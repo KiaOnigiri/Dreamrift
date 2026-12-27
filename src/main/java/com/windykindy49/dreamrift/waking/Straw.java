@@ -41,6 +41,9 @@ public final class Straw {
     /** A morning is about to be laid out for this one: how near it stands in it, counted from the far end of the field; -1 if it is not there. */
     static int near(Dreamer d) {
         int n = WakingData.peek(d).getInt(TIMES);
+        if (WakingData.peek(d).getBoolean(COMES)) {
+            return -1;
+        }
         if (n < 0) {
             WakingData.of(d).putInt(TIMES, n + 1);
             return -1;

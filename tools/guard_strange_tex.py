@@ -261,10 +261,8 @@ def scarecrow():
         b = f[n]; b.fill(HAY[dark]); b.box(1, 1, 10, 10, HAY[light]); b.box(2, 2, 9, 9, HAY[dark])
         for x, y in ((3, 1), (4, 1), (8, 1), (1, 4), (1, 8), (10, 3), (10, 6), (10, 7), (5, 10), (6, 10)): b.dot(x, y, HAY[dark])
         for x, y in ((2, 0), (3, 0), (9, 0), (0, 6), (11, 2), (11, 9), (7, 11), (8, 11)): b.dot(x, y, HAY[light])
-        # (its rim is frayed)
-        for x, y in ((0, 0), (11, 0), (0, 11), (11, 11), (6, 0), (0, 3), (11, 5), (3, 11), (10, 11)): b.dot(x, y, CLEAR)
     for n in ('front', 'back', 'left', 'right'):
-        f[n].fill(HAY[1]); [f[n].dot(x, 0, HAY[2]) for x in (2, 3, 7, 8)]; f[n].dot(0, 0, CLEAR); f[n].dot(11, 0, CLEAR)
+        f[n].fill(HAY[1]); [f[n].dot(x, 0, HAY[2]) for x in (2, 3, 7, 8)]
     # ---- the coat, and what is under it: straw at the neck, a rope about the waist
     f = faces(s, 16, 16, 8, 12, 4)
     for n, seed, sunny in (('front', 21, 0), ('back', 23, 0), ('right', 25, 1), ('left', 27, -1)):
@@ -286,10 +284,11 @@ def scarecrow():
     # ---- arms and legs
     limb(s, 40, 16, COAT, 41, True); limb(s, 32, 48, COAT, 51, True, {'front': (1, 3, 2, 3), 'left': (0, 3, 2, 3)})
     limb(s, 0, 16, CLOTH, 61, False, {'front': (1, 4, 3, 3)}); limb(s, 48, 48, CLOTH, 71, False)
-    # (and in the middle of what sticks out of each of them, more of it)
-    f = faces(s, 32, 12, 2, 2, 2)
-    for n in f: f[n].fill(HAY[1])
-    for n in ('front', 'back', 'left', 'right', 'bottom'): f[n].dot(0, 1, HAY[2]); f[n].dot(1, 0, HAY[0])
+    # (and what one sees who looks into a sleeve)
+    f = faces(s, 48, 12, 4, 0, 4)
+    for n in ('top', 'bottom'):
+        for y, row in enumerate(('1210', '2312', '1121', '0211')):
+            for x, c in enumerate(row): f[n].dot(x, y, HAY[int(c)])
     # ---- what is left on the ground
     b = s.part(48, 32, 16, 16); r = random.Random(11)
     for k in range(16):

@@ -32,11 +32,13 @@ import net.minecraft.block.FarmlandBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -175,16 +177,23 @@ public final class StrangeTest3 {
         });
         after(40, () -> {
             check("it takes one, and then it waits", guest.isAlive() && !it().out());
+            // (it has picked up something of somebody's; the shovel is its own)
+            guest.equipStack(EquipmentSlot.OFFHAND, new ItemStack(Items.DIAMOND, 3));
+            guest.setEquipmentDropChance(EquipmentSlot.OFFHAND, 2.0F);
+            guest.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SHOVEL));
             ready();
         });
         until("the second", 60, () -> guest.isRemoved());
         after(1, () -> {
+            List<ItemEntity> left = ow.getEntitiesByClass(ItemEntity.class, new Box(PEN).expand(6.0), e -> true);
             check("and goes for the next after that", guest.isRemoved() && it().out());
+            check("what they have picked up somewhere stays, and nothing else", left.size() == 1 && left.get(0).getStack().isOf(Items.DIAMOND) && left.get(0).getStack().getCount() == 3);
+            left.forEach(Entity::discard);
             // ---- whom it lets be
             pen(EntityType.ZOMBIE).setCustomName(Text.literal("Fred"));
             ready();
         });
-        after(60, () -> {
+        after(140, () -> {
             check("whoever has a name is let be, and meanwhile it has gone back", guest.isAlive() && !it().out());
             clear();
             pen(EntityType.HUSK).getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(60.0);
@@ -204,7 +213,7 @@ public final class StrangeTest3 {
             pen(EntityType.HUSK);
             ready();
         });
-        after(60, () -> {
+        after(140, () -> {
             check("it has to have seen them", guest.isAlive() && !it().out());
             for (BlockPos q : BlockPos.iterate(AT.add(4, 0, -3), AT.add(4, 4, 3))) {
                 ow.setBlockState(q, Blocks.AIR.getDefaultState(), 2);

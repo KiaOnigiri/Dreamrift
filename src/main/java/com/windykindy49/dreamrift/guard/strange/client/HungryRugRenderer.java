@@ -81,9 +81,16 @@ public class HungryRugRenderer implements BlockEntityRenderer<HungryRugEntity> {
         }
     }
 
-    /** Something under the rug. The rug lies over it: what is drawn on it is lifted, and that is all. */
+    /** Something under the rug. The rug lies over it in one step or in two: what is drawn on it is lifted, and that is all. */
     private static void lump(Sheet s, int high, int creeps) {
-        s.top(-4, -4 + creeps, 4, 4 + creeps, 1 + high);
+        if (high > 1) {
+            step(s, 5, 0, high / 2, creeps);
+        }
+        step(s, high > 1 ? 3 : 4, high / 2, high, creeps);
+    }
+
+    private static void step(Sheet s, int half, int from, int to, int creeps) {
+        s.top(-half, -half + creeps, half, half + creeps, 1 + to);
         for (int k = 0; k < 4; k++) {
             s.m.push();
             if (k % 2 == 0) {
@@ -92,7 +99,7 @@ public class HungryRugRenderer implements BlockEntityRenderer<HungryRugEntity> {
             float aside = k == 1 ? -creeps * P : k == 3 ? creeps * P : 0.0F;
             s.m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F * k));
             s.m.translate(aside, 0.0F, 0.0F);
-            s.wall(-4, 1, 4, 1 + high, 4, PLAIN, 6, PLAIN);
+            s.wall(-half, 1 + from, half, 1 + to, half, PLAIN, 6, PLAIN);
             s.m.pop();
         }
     }

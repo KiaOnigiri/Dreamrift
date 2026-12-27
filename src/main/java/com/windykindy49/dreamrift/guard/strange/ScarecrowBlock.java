@@ -153,8 +153,13 @@ public class ScarecrowBlock extends BlockWithEntity {
     @SuppressWarnings("deprecation")
     @Override
     public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState now, boolean moved) {
-        if (world instanceof ServerWorld here && !now.isOf(this) && state.get(HALF) == DoubleBlockHalf.LOWER && !Owls.dreamt(here)) {
-            Muster.leave(here, pos);
+        if (world instanceof ServerWorld here && !now.isOf(this) && state.get(HALF) == DoubleBlockHalf.LOWER) {
+            if (world.getBlockEntity(pos) instanceof ScarecrowEntity s) {
+                s.falls(here);
+            }
+            if (!Owls.dreamt(here)) {
+                Muster.leave(here, pos);
+            }
         }
         super.onStateReplaced(state, world, pos, now, moved);
     }

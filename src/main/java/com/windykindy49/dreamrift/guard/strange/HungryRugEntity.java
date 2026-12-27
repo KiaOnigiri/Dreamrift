@@ -48,7 +48,7 @@ public class HungryRugEntity extends StrangeBlockEntity {
     /** One that is nobody's yet, and lies where it always has. */
     private boolean wild;
     // ---- how it is seen: how wide and how high it is rolled, in texels, and since when; how it twitches
-    private int wide = 14, high = 20, rolled, twitch, breath;
+    private int wide = 20, high = 20, rolled, twitch, breath;
 
     public HungryRugEntity(BlockPos pos, BlockState state) {
         super(Strange.HUNGRY_RUG_ENTITY, pos, state);
@@ -184,8 +184,8 @@ public class HungryRugEntity extends StrangeBlockEntity {
         this.since = 0;
         this.foe = !this.wild && (Foes.monster(e) || Owls.dreamt(world) && Foes.uninvited(e) || this.minds(e));
         this.until = world.getTime() + (this.foe ? HOLDS : LETS);
-        // (a texel or two of room about them, and up to the shoulders)
-        this.wide = Math.max(8, MathHelper.ceil(e.getWidth() * 16.0F / 2.0F) * 2 + 4);
+        // (a texel or two of room about them, and up to the shoulders; whoever walks upright has arms, and those are not counted in how wide they are)
+        this.wide = Math.max(8, MathHelper.ceil((e.getWidth() * 16.0F + (e.getHeight() > e.getWidth() * 1.8F ? 9.0F : 3.0F)) / 2.0F) * 2);
         this.high = MathHelper.clamp(Math.round(e.getHeight() * 16.0F * 0.7F), 6, 30);
         e.stopRiding();
         e.fallDistance = 0.0F;

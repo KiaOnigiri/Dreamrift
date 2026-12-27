@@ -43,10 +43,10 @@ public class ScarecrowModel {
         ModelPartData head = upper.addChild("head", ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F), ModelTransform.pivot(0.0F, -12.0F, 0.0F));
         head.addChild("hat", ModelPartBuilder.create().uv(0, 32).cuboid(-6.0F, -1.0F, -6.0F, 12.0F, 1.0F, 12.0F).uv(32, 0).cuboid(-4.0F, -5.0F, -4.0F, 8.0F, 4.0F, 8.0F),
             ModelTransform.of(0.0F, -7.0F, 0.0F, -0.07F, 0.0F, 0.05F));
-        upper.addChild("right_arm", ModelPartBuilder.create().uv(40, 16).cuboid(-3.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F).uv(32, 12).cuboid(-2.0F, 7.0F, -1.0F, 2.0F, 2.0F, 2.0F), ModelTransform.pivot(-5.0F, -10.0F, 0.0F));
-        upper.addChild("left_arm", ModelPartBuilder.create().uv(32, 48).cuboid(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F).uv(32, 12).cuboid(0.0F, 7.0F, -1.0F, 2.0F, 2.0F, 2.0F), ModelTransform.pivot(5.0F, -10.0F, 0.0F));
-        root.addChild("right_leg", ModelPartBuilder.create().uv(0, 16).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F).uv(32, 12).cuboid(-1.0F, 9.0F, -1.0F, 2.0F, 2.0F, 2.0F), ModelTransform.pivot(-2.0F, 12.0F, 0.0F));
-        root.addChild("left_leg", ModelPartBuilder.create().uv(48, 48).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F).uv(32, 12).cuboid(-1.0F, 9.0F, -1.0F, 2.0F, 2.0F, 2.0F), ModelTransform.pivot(2.0F, 12.0F, 0.0F));
+        upper.addChild("right_arm", ModelPartBuilder.create().uv(40, 16).cuboid(-3.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F).uv(48, 12).cuboid(-3.0F, 7.0F, -2.0F, 4.0F, 0.0F, 4.0F), ModelTransform.pivot(-5.0F, -10.0F, 0.0F));
+        upper.addChild("left_arm", ModelPartBuilder.create().uv(32, 48).cuboid(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F).uv(48, 12).cuboid(-1.0F, 7.0F, -2.0F, 4.0F, 0.0F, 4.0F), ModelTransform.pivot(5.0F, -10.0F, 0.0F));
+        root.addChild("right_leg", ModelPartBuilder.create().uv(0, 16).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F).uv(48, 12).cuboid(-2.0F, 9.0F, -2.0F, 4.0F, 0.0F, 4.0F), ModelTransform.pivot(-2.0F, 12.0F, 0.0F));
+        root.addChild("left_leg", ModelPartBuilder.create().uv(48, 48).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F).uv(48, 12).cuboid(-2.0F, 9.0F, -2.0F, 4.0F, 0.0F, 4.0F), ModelTransform.pivot(2.0F, 12.0F, 0.0F));
         return TexturedModelData.of(data, 64, 64);
     }
 

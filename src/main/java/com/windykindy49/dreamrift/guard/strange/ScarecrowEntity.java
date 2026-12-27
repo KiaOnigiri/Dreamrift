@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.guard.strange;
 
 import com.windykindy49.dreamrift.core.Deeds;
+import com.windykindy49.dreamrift.entity.UninvitedEntity;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.watch.Owls;
@@ -11,15 +12,21 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.Predicate;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.EndermanEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PhantomEntity;
 import net.minecraft.entity.mob.ZombieVillagerEntity;
 import net.minecraft.entity.passive.RabbitEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -32,6 +39,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldEvents;
 
 /**
  * What a scarecrow does. While anybody awake has it before their eyes it is an old coat with straw in it, and so it is while they look at the one it has in mind. When nobody does, there is one of them less, and
@@ -45,6 +53,8 @@ public class ScarecrowEntity extends StrangeBlockEntity {
     public static int FIELD = 9;
     /** So high it is with its hat on. */
     static final double HIGH = 2.2;
+    /** For so many ticks nobody must have looked at it before it goes back, or holds itself another way. */
+    private static final int STAYS = 100;
     /** The first four of its poses are for the poles, the rest are for the ground. */
     public static final int RESTS = 4, POSES = 8;
     /** From how far off one makes it out, and how much of the world one has before one's eyes: that of the widest view there is, and a little more. */
@@ -187,14 +197,19 @@ public class ScarecrowEntity extends StrangeBlockEntity {
             LivingEntity e = awake && world.getTime() >= s.ready ? Foes.first(world, s.eyes(), REACH * s.keen(), x -> s.wants(world, x)) : null;
             if (e != null) {
                 s.takes(world, e);
-            } else if (s.look.out ? s.unseen >= 40 : s.unseen >= 100 && world.random.nextInt(150) == 0) {
-                s.turns(world, s.rests(another(world, s.look.pose, 0, RESTS), s.head(world)));
+            } else if (s.unseen >= STAYS && (s.look.out || world.random.nextInt(150) == 0)) {
+                s.shifts(world);
             }
         }
     }
 
     @Override
     void lies(ServerWorld world) {
+    }
+
+    /** On its poles, and not as it was before. */
+    private void shifts(ServerWorld world) {
+        this.turns(world, this.rests(another(world, this.look.pose, 0, RESTS), this.head(world)));
     }
 
     /** One pose or another of these, but not the one it has now. */
@@ -240,6 +255,7 @@ public class ScarecrowEntity extends StrangeBlockEntity {
             near = null;
         } else {
             // (nobody has seen what became of them: there is nothing left, and nothing to be had for it)
+            leaves((MobEntity)e);
             e.discard();
         }
         this.straw = at;
@@ -252,6 +268,34 @@ public class ScarecrowEntity extends StrangeBlockEntity {
         if (host != null) {
             Deeds.grant(host, "scarecrow_takes");
         }
+    }
+
+    /** What they had picked up somewhere was never theirs, and stays where they stood: whoever has lost it may be looking for it. */
+    private static void leaves(MobEntity e) {
+        if (e instanceof UninvitedEntity u) {
+            u.flee();
+        }
+        if (e instanceof EndermanEntity m && m.getCarriedBlock() != null) {
+            e.dropStack(new ItemStack(m.getCarriedBlock().getBlock()));
+        }
+        NbtCompound n = e.writeNbt(new NbtCompound());
+        for (String of : new String[]{"Hand", "Armor"}) {
+            NbtList has = n.getList(of + "Items", NbtElement.COMPOUND_TYPE), odds = n.getList(of + "DropChances", NbtElement.FLOAT_TYPE);
+            for (int i = 0; i < has.size(); i++) {
+                if (odds.getFloat(i) > 1.0F) {
+                    e.dropStack(ItemStack.fromNbt(has.getCompound(i)));
+                }
+            }
+        }
+        NbtList pack = n.getList("Inventory", NbtElement.COMPOUND_TYPE);
+        for (int i = 0; i < pack.size(); i++) {
+            e.dropStack(ItemStack.fromNbt(pack.getCompound(i)));
+        }
+    }
+
+    /** Its poles are taken away, and what there was of it is straw. */
+    void falls(ServerWorld world) {
+        world.syncWorldEvent(WorldEvents.BLOCK_BROKEN, BlockPos.ofFloored(this.look.at.add(0.0, 1.2, 0.0)), Block.getRawIdFromState(Blocks.HAY_BLOCK.getDefaultState()));
     }
 
     /** All at once it is there and not here, and holds itself like that. */
@@ -279,6 +323,9 @@ public class ScarecrowEntity extends StrangeBlockEntity {
     private void bides(ServerWorld world) {
         PlayerEntity p = world.getClosestPlayer(this.pos.getX() + 0.5, this.pos.getY(), this.pos.getZ() + 0.5, 64.0, false);
         if (!Straw.dreamt(world) || p == null) {
+            if (this.unseen >= STAYS && world.random.nextInt(60) == 0) {
+                this.shifts(world);
+            }
             return;
         }
         Straw.met((ServerPlayerEntity)p, this.pos);
@@ -290,7 +337,7 @@ public class ScarecrowEntity extends StrangeBlockEntity {
                 this.say(world, this.foot(), Strange.STRAW_RUSTLES, 0.6F);
             }
         } else if (this.look.out && !this.gone && this.unseen >= 160) {
-            this.turns(world, this.rests(another(world, this.look.pose, 0, RESTS), this.head(world)));
+            this.shifts(world);
         }
     }
 
@@ -359,7 +406,7 @@ public class ScarecrowEntity extends StrangeBlockEntity {
     @Override
     public void markRemoved() {
         super.markRemoved();
-        if (FIELDS.containsKey(this.world)) {
+        if (this.world instanceof ServerWorld && FIELDS.containsKey(this.world)) {
             FIELDS.get(this.world).remove(this.pos);
         }
     }
