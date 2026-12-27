@@ -106,6 +106,38 @@ public final class Quiet {
         return d != null && d.count(WATCHES) >= OLD_HAND;
     }
 
+    /** Whether somebody watches over the sleep of this player just now. */
+    public static boolean watched(UUID who) {
+        return ON != 0 && Duty.over(who);
+    }
+
+    /** From now on they are not weary for a day and a night, whatever they have dreamt, and nothing comes down out of the sky for want of sleep. */
+    static void unwearied(MinecraftServer server, UUID who) {
+        Dreamer d = DreamerState.peek(server, who);
+        if (d != null) {
+            data(d).putLong("unwearied", server.getOverworld().getTime() + 24000L);
+            DreamerState.of(server).markDirty();
+        }
+    }
+
+    /** Whether they still are so. */
+    static boolean fresh(ServerPlayerEntity player) {
+        return peek(DreamerState.peek(player.getServer(), player.getUuid())).getLong("unwearied") > player.getServer().getOverworld().getTime();
+    }
+
+    /** Once a second. */
+    private static void freshens(MinecraftServer server) {
+        if (ON == 0 || server.getTicks() % 20 != 9) {
+            return;
+        }
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            if (fresh(p)) {
+                p.removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);
+                p.resetStat(net.minecraft.stat.Stats.CUSTOM.getOrCreateStat(net.minecraft.stat.Stats.TIME_SINCE_REST));
+            }
+        }
+    }
+
     /** Whether this one has stood so many watches that their chair folds up. */
     public static boolean veteran(ServerPlayerEntity player) {
         return ON != 0 && DreamerState.of(player).count(WATCHES) >= VETERAN;
@@ -118,6 +150,7 @@ public final class Quiet {
         Restless.init();
         QuietLearn.init();
         ServerTickEvents.END_SERVER_TICK.register(Duty::tick);
+        ServerTickEvents.END_SERVER_TICK.register(Quiet::freshens);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> Duty.stop());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> QuietWorld.forget());
         // whoever is struck down there starts up on their chair, and has lost nothing

@@ -25,6 +25,7 @@ enter.no_dream | You can't enter now | Сейчас войти нельзя
 enter.no_headboard | Dreams are not available | Сны недоступны
 enter.not_lucid | You can't enter this dream yet | Вы пока не можете войти в этот сон
 enter.sealed | The rift is sealed | Разлом закрыт
+enter.watched | Somebody sits by their bed and lets nobody in | У кровати кто-то сидит и никого не пускает
 enter.weary | You can't fall asleep | Вы не можете уснуть
 fastener.already | This place is already fastened | Это место уже закреплено
 fastener.no_place | There is nothing to fasten here | Здесь нечего закреплять

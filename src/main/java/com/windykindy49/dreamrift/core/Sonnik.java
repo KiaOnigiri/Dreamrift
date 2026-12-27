@@ -59,7 +59,7 @@ public final class Sonnik {
         "bed_gift_pirates", "bed_gift_space", "bed_gift_castle", "bed_gift_dinos", "bed_gift_dacha", "bed_books", "bed_book_1", "bed_book_2", "bed_book_3", "bed_pages", "bed_stickers",
         "quiet_restless", "quiet_chair", "quiet_island", "quiet_sleep", "quiet_noise", "quiet_hands", "quiet_pillow", "quiet_light", "quiet_clock", "quiet_sleepless", "quiet_mosquito", "quiet_drop",
         "quiet_creak", "quiet_draught", "quiet_shadow", "quiet_thought", "quiet_alarm", "quiet_cat", "quiet_cockerel", "quiet_sleepers", "quiet_things", "quiet_candle", "quiet_egg", "quiet_garden",
-        "quiet_chill", "quiet_moth", "quiet_snail", "quiet_pay", "quiet_watchman", "quiet_gear", "quiet_service", "quiet_thrower", "quiet_box", "quiet_watch_cat", "quiet_five", "quiet_logbook");
+        "quiet_chill", "quiet_moth", "quiet_snail", "quiet_pay", "quiet_watchman", "quiet_gear", "quiet_service", "quiet_thrower", "quiet_box", "quiet_watch_cat", "quiet_five", "quiet_logbook", "quiet_friend", "quiet_self");
     /** The entries of the story of the First Dreamer: these are found where they lie and nowhere else, and a loose page never holds one. */
     public static final java.util.Set<String> STORY = java.util.Set.of("page_1", "page_2", "page_3", "page_4", "page_5", "page_6", "page_7", "page_8", "page_9",
         "page_10", "page_11", "page_12", "last_pier", "first_island");

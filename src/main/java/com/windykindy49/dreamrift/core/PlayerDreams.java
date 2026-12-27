@@ -393,6 +393,10 @@ public final class PlayerDreams {
         if (friend(guest, host)) {
             return null;
         }
+        // (somebody sits by their bed, and lets nobody pass)
+        if (com.windykindy49.dreamrift.quiet.Quiet.watched(host.getUuid())) {
+            return "watched";
+        }
         if (Rules.is(Rules.Row.ENTER, "key")) {
             return "key";
         }

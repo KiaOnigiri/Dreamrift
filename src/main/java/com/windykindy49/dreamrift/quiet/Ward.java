@@ -36,7 +36,23 @@ public abstract class Ward {
     static Ward by(ServerWorld world, BlockPos chair, ServerPlayerEntity who) {
         Sleeper sleeps = Sleeper.by(world, chair, who);
         Thing lies = Thing.by(world, chair, who);
-        return sleeps == null || lies instanceof Egg && lies.home.getSquaredDistance(chair) < sleeps.home.getSquaredDistance(chair) ? lies : sleeps;
+        Ward first = sleeps == null || lies instanceof Egg && lies.home.getSquaredDistance(chair) < sleeps.home.getSquaredDistance(chair) ? lies : sleeps;
+        if (first != null) {
+            return first;
+        }
+        // (and where there is nobody and nothing else, oneself; or whoever watches over themselves there already)
+        Ward own = Sleeper.own(world, chair, who);
+        return own != null ? own : Duty.own(world, chair);
+    }
+
+    /** Whether there is no morning to it: hour follows upon hour till it is lost. */
+    boolean endless() {
+        return false;
+    }
+
+    /** It is not there any more in the waking world, and of itself: whether that is as good as a night that has been stood. */
+    boolean slept() {
+        return false;
     }
 
     /** Which of all that are watched over it is: see {@link WardEntity}. */

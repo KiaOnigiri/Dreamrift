@@ -192,6 +192,12 @@ public final class QuietClient {
         return MathHelper.lerp(delta, minutesBefore, minutes);
     }
 
+    /** By what the sky goes. (Where it strikes seven and it is night still, the morning has thought better of it, and it is as dark as at half past three.) */
+    static float late(float delta) {
+        float m = minutes(delta);
+        return m > 480.5F && ended == 0 ? MathHelper.lerp(MathHelper.clamp((m - 480.5F) / 9.0F, 0.0F, 1.0F), 480.0F, 330.0F) : m;
+    }
+
     /** Whoever is watched over, as far as they are to be seen from here. */
     static WardEntity ward() {
         return ward;
@@ -213,7 +219,7 @@ public final class QuietClient {
     /** By which the light of the world goes: the game's own time for what the clock says. The night over, morning comes quickly; and when somebody lights a lamp it is light at once. */
     private static long time() {
         // (before ten the last of the day goes, and quicker than it does elsewhere)
-        float at = MathHelper.lerp(dawn, 16000.0F + minutes * (minutes < 0.0F ? 46.0F : 1000.0F / 60.0F), 24300.0F);
+        float late = late(1.0F), at = MathHelper.lerp(dawn, 16000.0F + late * (late < 0.0F ? 46.0F : 1000.0F / 60.0F), 24300.0F);
         if (ended == 1) {
             float u = MathHelper.clamp(endedFor / 92.0F, 0.0F, 1.0F);
             at = MathHelper.lerp(u * u * (3.0F - 2.0F * u), Math.max(at, 22200.0F), 24700.0F);

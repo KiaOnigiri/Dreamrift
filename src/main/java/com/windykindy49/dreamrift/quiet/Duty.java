@@ -184,6 +184,22 @@ public final class Duty {
         return null;
     }
 
+    /** Whether somebody watches over this one just now. */
+    static boolean over(UUID who) {
+        Duty d = ALL.get(who);
+        return d != null && d.phase == RUNS && !d.inside().isEmpty();
+    }
+
+    /** Whom somebody by this chair watches over already, of those who have only themselves to watch over; null if nobody does. */
+    static Ward own(ServerWorld world, BlockPos chair) {
+        for (Duty d : ALL.values()) {
+            if (d.ward.endless() && d.phase < ENDS && d.ward.from == world.getRegistryKey() && d.ward.home.getSquaredDistance(chair) <= (Ward.BY + 1.2) * (Ward.BY + 1.2) + 1.0) {
+                return d.ward;
+            }
+        }
+        return null;
+    }
+
     /** The watch that is kept at this place of the quiet world. */
     public static Duty at(net.minecraft.world.World world, double x) {
         if (QuietWorld.is(world) && !world.isClient()) {
@@ -620,7 +636,7 @@ public final class Duty {
             }
         }
         if (this.ticks % 20 == 0 && !this.holds(from)) {
-            this.end(false);
+            this.end(this.ward.slept());
             return;
         }
         this.least = Math.min(this.least, this.ward.left());
@@ -686,6 +702,16 @@ public final class Duty {
 
     /** The sun is up. Whoever has slept so well does not want to hear of it. */
     public void dawns() {
+        if (this.phase == RUNS && this.ward.endless()) {
+            // (there is no end to it: it has struck six, and then it strikes seven)
+            if (this.won) {
+                this.heap();
+            } else {
+                this.won = true;
+                this.goesOnFor();
+            }
+            return;
+        }
         if (this.phase != RUNS || this.won) {
             return;
         }
@@ -759,6 +785,18 @@ public final class Duty {
         if (into < 0) {
             return;
         }
+        if (into == 0 && this.ward.endless()) {
+            this.strike(0, 1, 1);
+        }
+        if (this.ward.endless() && this.more % this.hours == 0) {
+            // (and every eighth hour somebody else does so, from the roof)
+            if (this.cock == null) {
+                Daybreak.comes(this);
+            } else if (this.cock.isRemoved()) {
+                this.heap();
+            }
+            return;
+        }
         if (into >= HOUR) {
             this.heap();
             return;
@@ -783,14 +821,29 @@ public final class Duty {
         }
         this.ward.dozesOff(this.more);
         for (ServerPlayerEntity p : this.inside()) {
-            this.fromSky(p, QuietThings.TICKS_BACK, 1.0F, 1.0F);
+            if (!this.ward.endless()) {
+                this.fromSky(p, QuietThings.TICKS_BACK, 1.0F, 1.0F);
+            }
             QuietNet.clock(p, this);
         }
+    }
+
+    /** How many full hours they have slept while somebody watched. */
+    int lasted() {
+        return !this.won || this.ward.slept() ? MathHelper.clamp(this.hour(), 0, this.hours) : this.ward.endless() ? this.hours + this.held : this.hours;
     }
 
     /** Another five minutes are over, and nobody has woken: the heap by the bed grows. */
     private void heap() {
         this.held = this.more;
+        if (this.ward.endless()) {
+            for (ServerPlayerEntity p : this.inside()) {
+                Quiet.owes(p, new ItemStack(QuietGear.HOUR, 1 + this.more / 4));
+                QuietLearn.alone(p, this.hours + this.more);
+            }
+            this.goesOnFor();
+            return;
+        }
         List<ItemStack> all = Payday.more(this.more, this.ward);
         Vec3d at = this.head();
         for (ServerPlayerEntity p : this.inside()) {
@@ -852,6 +905,9 @@ public final class Duty {
 
     /** What the clock says, in minutes after ten in the evening; less than nothing before that. */
     float minutes() {
+        if (this.more > 0 && this.ward.endless()) {
+            return 60.0F * (this.hours + this.more - 1) + 60.0F * MathHelper.clamp((this.ticks - this.from5 + QUIETER) / (float)(HOUR + QUIETER), 0.0F, 1.0F);
+        }
         if (this.phase == RUNS && this.more > 0 && this.asks == 0) {
             return 60.0F * this.hours - 5.0F + 5.0F * MathHelper.clamp((this.ticks - this.from5) / (float)HOUR, 0.0F, 1.0F);
         }
@@ -867,7 +923,7 @@ public final class Duty {
 
     /** How much later it gets in a tick. */
     float pace() {
-        return this.phase != RUNS ? 0.0F : this.more == 0 ? 60.0F / (HOUR + LULL) : this.asks == 0 && this.ticks >= this.from5 ? 5.0F / HOUR : 0.0F;
+        return this.phase != RUNS ? 0.0F : this.more == 0 ? 60.0F / (HOUR + LULL) : this.ward.endless() ? 60.0F / (HOUR + QUIETER) : this.asks == 0 && this.ticks >= this.from5 ? 5.0F / HOUR : 0.0F;
     }
 
     /** Whether so many minutes past some hour have just gone. */
@@ -896,7 +952,7 @@ public final class Duty {
             }
         }
         int hour = this.hour();
-        if (hour < 0 || hour >= this.hours) {
+        if (hour < 0 || hour >= this.hours || this.won) {
             return;
         }
         if (this.gatesFor < hour) {
@@ -1433,7 +1489,7 @@ public final class Duty {
             }
         }
         if (ran && !this.kept.isEmpty()) {
-            Logbook.writes(this.world.getServer(), this.ward.kind(), this.ward.name, this.kept, this.won ? this.hours : MathHelper.clamp(this.hour(), 0, this.hours), this.eyes, this.won, this.held);
+            Logbook.writes(this.world.getServer(), this.ward.kind(), this.ward.name, this.kept, this.lasted(), this.eyes, this.won, this.ward.endless() ? 0 : this.held);
         }
         this.island.lift(this.world);
         ALL.remove(this.ward.id);

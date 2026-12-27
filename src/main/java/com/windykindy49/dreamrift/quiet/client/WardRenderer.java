@@ -4,7 +4,10 @@ import com.windykindy49.dreamrift.quiet.entity.WardEntity;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
@@ -18,7 +21,9 @@ import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.feature.VillagerClothingFeatureRenderer;
 import net.minecraft.client.render.entity.model.CatEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
+import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.model.VillagerResemblingModel;
+import net.minecraft.client.util.DefaultSkinHelper;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -55,7 +60,8 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
         {{4.6F, 0.6F, 15.0F, 26.0F, 16.0F}, {4.0F, 1.6F, 17.0F, -24.0F, 12.0F}, {3.0F, 1.9F, 19.2F, 20.0F, 9.0F}, {2.0F, 0.9F, 21.2F, -14.0F, 7.0F}, {1.4F, 0.2F, 23.4F, 10.0F, 5.0F}},
         {{17.6F, -7.6F, 10.0F, 7.0F, 3.0F}, {16.6F, -6.0F, 12.6F, -10.0F, -5.0F}, {17.8F, -5.0F, 14.6F, 12.0F, 6.0F}, {16.4F, -4.4F, 17.4F, -8.0F, -4.0F}, {17.4F, -6.6F, 20.6F, 9.0F, 3.0F}}};
     /** How high whoever lies there is, so far from the middle of the bed towards its foot (the quilt being two dots thick, its middle is one above them): a grown one, and a child. */
-    private static final float[][] GROWN = {{-8.0F, 8.7F}, {-1.0F, 8.5F}, {4.0F, 7.6F}, {14.0F, 7.3F}, {17.0F, 6.6F}}, CHILD = {{-10.0F, 6.2F}, {-4.0F, 6.0F}, {4.6F, 5.3F}, {8.4F, 1.5F}, {17.0F, 1.2F}};
+    private static final float[][] GROWN = {{-8.0F, 8.7F}, {-1.0F, 8.5F}, {4.0F, 7.6F}, {14.0F, 7.3F}, {17.0F, 6.6F}}, CHILD = {{-10.0F, 6.2F}, {-4.0F, 6.0F}, {4.6F, 5.3F}, {8.4F, 1.5F}, {17.0F, 1.2F}},
+        PLAYER = {{-8.0F, 5.3F}, {-1.0F, 5.1F}, {4.0F, 4.7F}, {14.0F, 4.7F}, {17.0F, 4.2F}};
     /** How the hems hang on each: down the sides of the bed, half lifted, or flat on the floor. */
     private static final float[] HANGS = {82.0F, 58.0F, 40.0F, 9.0F};
 
@@ -68,6 +74,7 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
     private final ModelPart bedHead, bedFoot, quilt, folkRoot, head, body, arms, rightLeg, leftLeg;
     private final ModelPart[] seg = new ModelPart[5], hemL = new ModelPart[5], hemR = new ModelPart[5];
     private final VillagerResemblingModel<VillagerEntity> folk;
+    private final PlayerEntityModel<AbstractClientPlayerEntity> wide, slim;
     private final VillagerClothingFeatureRenderer<VillagerEntity, VillagerResemblingModel<VillagerEntity>> clothes;
     private final Map<WardEntity, LivingEntity> likes = new WeakHashMap<>();
 
@@ -83,6 +90,8 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
         }
         this.folkRoot = context.getPart(EntityModelLayers.VILLAGER);
         this.folk = new VillagerResemblingModel<>(this.folkRoot);
+        this.wide = new PlayerEntityModel<>(context.getPart(EntityModelLayers.PLAYER), false);
+        this.slim = new PlayerEntityModel<>(context.getPart(EntityModelLayers.PLAYER_SLIM), true);
         this.head = this.folkRoot.getChild("head");
         this.body = this.folkRoot.getChild("body");
         this.arms = this.folkRoot.getChild("arms");
@@ -185,7 +194,7 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
             ThingRenderer.render(w, delta, matrices, consumers, light);
             return;
         }
-        LivingEntity like = this.like(w);
+        LivingEntity like = plays(w) ? null : this.like(w);
         float t = w.age + delta, rocks = MathHelper.lerp(delta, w.rocksBefore, w.rocks), bare = MathHelper.lerp(delta, w.bareBefore, w.bare);
         matrices.push();
         // from here on +z is where the head is
@@ -197,7 +206,9 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
             this.bed(matrices, consumers, w.colour(), light);
             matrices.translate(0.0F, 0.5625F, 0.0F);
         }
-        if (like instanceof Cat cat) {
+        if (plays(w)) {
+            this.player(w, delta, matrices, consumers, light);
+        } else if (like instanceof Cat cat) {
             this.cat(w, cat, delta, matrices, consumers, light);
         } else if (like instanceof VillagerEntity v) {
             this.folk(w, v, delta, bare, matrices, consumers, light);
@@ -262,6 +273,56 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
         matrices.pop();
     }
 
+    /** Whether it is somebody who plays here themselves. */
+    private static boolean plays(WardEntity w) {
+        return w.kind() == WardEntity.SELF || w.kind() == WardEntity.FRIEND;
+    }
+
+    /** One's own figure in one's own skin, or that of a friend, with its eyes shut. */
+    private void player(WardEntity w, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+        NbtCompound looks = w.looks();
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (!looks.containsUuid("player") || client.getNetworkHandler() == null) {
+            return;
+        }
+        java.util.UUID id = looks.getUuid("player");
+        PlayerListEntry entry = client.getNetworkHandler().getPlayerListEntry(id);
+        Identifier skin = entry != null ? entry.getSkinTexture() : DefaultSkinHelper.getTexture(id);
+        PlayerEntityModel<AbstractClientPlayerEntity> m = "slim".equals(entry != null ? entry.getModel() : DefaultSkinHelper.getModel(id)) ? this.slim : this.wide;
+        float t = w.age + delta, k = 0.9375F, breath = w.breath(delta), turn = MathHelper.lerp(delta, w.turnBefore, w.turn), up = MathHelper.lerp(delta, w.upBefore, w.up);
+        up = up * up * (3.0F - 2.0F * up);
+        matrices.push();
+        matrices.translate(0.0F, 0.14F + breath * 0.004F, 0.965F - 32.0F * DOT * k);
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(turn * 58.0F * (1.0F - up)));
+        float hip = 12.0F * DOT * k;
+        matrices.translate(0.0F, hip, 0.0F);
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-up * 80.0F));
+        matrices.translate(0.0F, -hip, 0.0F);
+        matrices.scale(-k, -k, k);
+        matrices.translate(0.0F, -1.501F, 0.0F);
+        m.setVisible(true);
+        m.child = m.sneaking = m.riding = false;
+        m.head.setAngles(-0.10F + up * 0.05F, turn * 0.35F + up * MathHelper.sin(t * 0.18F) * 0.5F, MathHelper.sin(t * 0.021F) * 0.05F * (1.0F - up));
+        m.body.setAngles(0.0F, 0.0F, 0.0F);
+        m.body.zScale = 1.0F + breath * 0.05F;
+        m.rightArm.setAngles(-up * 0.55F, 0.0F, 0.12F + breath * 0.015F);
+        m.leftArm.setAngles(-up * 0.55F, 0.0F, -0.12F - breath * 0.015F);
+        m.rightLeg.setAngles(-up * 1.396F, up * 0.12F, 0.03F);
+        m.leftLeg.setAngles(-up * 1.396F, -up * 0.12F, -0.03F);
+        m.hat.copyTransform(m.head);
+        m.jacket.copyTransform(m.body);
+        m.rightSleeve.copyTransform(m.rightArm);
+        m.leftSleeve.copyTransform(m.leftArm);
+        m.rightPants.copyTransform(m.rightLeg);
+        m.leftPants.copyTransform(m.leftLeg);
+        // (their eyes are shut; whoever wakes has them open)
+        boolean shut = up < 0.12F && w.mood() != WardEntity.WAKES;
+        m.render(matrices, consumers.getBuffer(RenderLayer.getEntityTranslucent(shut ? com.windykindy49.dreamrift.client.wonder.Skins.asleep(skin) : skin)), light, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
+        m.body.zScale = 1.0F;
+        matrices.pop();
+    }
+
     private void cat(WardEntity w, Cat cat, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
         float breath = w.breath(delta), up = MathHelper.lerp(delta, w.upBefore, w.up);
         boolean half = w.mood() == WardEntity.HALF;
@@ -308,7 +369,7 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
         float hang = MathHelper.lerp(MathHelper.clamp(bare - a, 0.0F, 1.0F), HANGS[a], HANGS[a + 1]);
         for (int i = 0; i < 5; i++) {
             ModelPart p = this.seg[i];
-            float along = begins + between(bare, i, 2), on = MathHelper.clamp(3.0F - bare, 0.0F, 1.0F), high = between(bare, i, 1) + on * over(baby ? CHILD : GROWN, along);
+            float along = begins + between(bare, i, 2), on = MathHelper.clamp(3.0F - bare, 0.0F, 1.0F), high = between(bare, i, 1) + on * over(baby ? CHILD : plays(w) ? PLAYER : GROWN, along);
             if (i < 2) {
                 high += breath * 0.34F * on * (baby ? 0.7F : 1.0F);
             }

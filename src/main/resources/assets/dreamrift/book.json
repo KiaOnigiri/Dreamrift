@@ -11586,6 +11586,44 @@
       ]
     },
     {
+      "id": "quiet_friend",
+      "cat": "quiet",
+      "icon": "minecraft:light_blue_bed",
+      "title": "sonnik.dreamrift.quiet_friend.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.quiet_friend.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.quiet_friend.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "quiet_self",
+      "cat": "quiet",
+      "icon": "minecraft:player_head",
+      "title": "sonnik.dreamrift.quiet_self.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.quiet_self.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.quiet_self.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.quiet_self.2"
+        }
+      ],
+      "items": []
+    },
+    {
       "id": "wing_postcards",
       "cat": "hotel",
       "icon": "dreamrift:wing_postcard",

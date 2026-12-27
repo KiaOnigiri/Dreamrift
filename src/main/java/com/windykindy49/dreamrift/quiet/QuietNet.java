@@ -31,7 +31,7 @@ public final class QuietNet {
         float now = d.minutes();
         buf.writeFloat(now);
         buf.writeFloat(d.pace());
-        buf.writeVarInt(d.hours);
+        buf.writeVarInt(d.ward.endless() ? d.hours + d.more + 1 : d.hours);
         buf.writeByte(d.phase <= Duty.RUNS ? 0 : d.well ? 1 : 2);
         buf.writeVarInt(d.beat - d.ticks);
         buf.writeBlockPos(d.island.here);

@@ -44,7 +44,7 @@ public final class Daybreak {
         }
         duty.foes.clear();
         Vec3d perch = perch(duty), from = Vec3d.ofCenter(duty.island.here).add(44.0, 22.0, -8.0);
-        cock.sets(from, perch, duty.inside().size());
+        cock.sets(from, perch, duty.inside().size() + duty.more / duty.hours);
         duty.cock = cock;
         if (!duty.world.spawnEntity(cock)) {
             duty.end(true);

@@ -125,6 +125,16 @@ public final class QuietLearn {
         }
     }
 
+    /** They have watched over themselves for so many hours by now. */
+    static void alone(ServerPlayerEntity player, int hours) {
+        if (hours >= 12) {
+            grant(player, "self_twelve");
+        }
+        if (hours >= 24) {
+            grant(player, "self_round");
+        }
+    }
+
     /** For everybody who watches there at this moment. */
     public static void all(Duty duty, String deed) {
         for (ServerPlayerEntity p : duty == null ? java.util.List.<ServerPlayerEntity>of() : duty.inside()) {
@@ -202,6 +212,10 @@ public final class QuietLearn {
             learn(p, "things", "egg");
         } else if (duty.ward instanceof Patch) {
             learn(p, "things", "garden");
+        } else if (duty.ward instanceof Sleeper s && s.kind == Sleeper.Kind.SELF) {
+            learn(p, "self", "logbook");
+        } else if (duty.ward instanceof Sleeper s && s.kind == Sleeper.Kind.FRIEND) {
+            learn(p, "friend");
         }
     }
 
@@ -225,7 +239,9 @@ public final class QuietLearn {
         }
         if (ward instanceof Sleeper s) {
             learn(p, "sleepers");
-            if (s.kind == Sleeper.Kind.SMITH) {
+            if (s.kind == Sleeper.Kind.SELF) {
+                grant(p, "self");
+            } else if (s.kind == Sleeper.Kind.SMITH) {
                 grant(p, "smith");
             } else if (s.kind == Sleeper.Kind.CAT) {
                 grant(p, "catnap");

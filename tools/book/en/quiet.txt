@@ -732,3 +732,46 @@ There is one for all: whoever's copy it is, every watch is written down in it. T
 **A moon** is an hour the sleeper has slept through. **An eye half open**: they all but woke. **Two wide open**: they woke.
 
 Under the red ribbon are the nights, under the blue one those who have watched the longest over themselves.
+
+// ------------------------------------------------------------
+@@ quiet_friend.title
+The Sleep of a Friend
+
+@@ quiet_friend.hint
+Set the chair beside the body of a sleeping player
+
+@@ quiet_friend
+> Watch over a friend: both of you will sleep sound.
+
+When a friend sleeps by a [[headboard|headboard]], their body lies in the bed. Set the chair beside it and sit down. This is open after the Night Terror has been beaten.
+
+@@ quiet_friend.1
+**As long as you sit there, no stranger comes into their dream**, neither awake nor through a [[rifts|rift]]. Friends come in as they always did.
+
+If they wake of themselves after four hours of the watch, the night counts. But if they are woken by those who come, they are thrown out of their own dream too.
+
+For a whole night both of you have a day **without weariness**: whatever you have dreamt, you may lie down again at once, and no phantoms come.
+
+// ------------------------------------------------------------
+@@ quiet_self.title
+You Yourself
+
+@@ quiet_self.hint
+Set the chair beside your own empty bed
+
+@@ quiet_self
+> To see yourself asleep: look more closely.
+
+The chair by your own bed, and nobody in it. You nod off, and it is you who lies there.
+
+@@ quiet_self.1
+**There is no morning here.** At six the cockerel comes, and at seven it all begins again, with more of them every hour. Every eighth hour the cockerel is back, and stronger.
+
+Every hour is paid for, and the later the better. And nobody takes that away.
+
+@@ quiet_self.2
+It ends in one way only: you wake. How many hours you have held out is written into [[quiet_logbook|the book of watches]], under the blue ribbon.
+
+It is open after the Eater of Dreams has been beaten. Friends may sit down beside you.
+
+The thoughts here are your own.

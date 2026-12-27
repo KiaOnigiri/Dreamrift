@@ -5,6 +5,19 @@ t(f'quiet.{M}.five.first', 'Mm… five more minutes…', 'Мм… ещё пят�
 for _k, (_en, _ru) in enumerate((('Just five… and that is all…', 'Ну ещё пять… и всё, честно…'), ('It is dark out there still…', 'Там же темно ещё…'), ('Somebody turn the sun off…', 'Выключите солнце…'), ('Who ever thought of mornings…', 'Кто вообще придумал утро…'))):
     t(f'quiet.{M}.five.again.{_k}', _en, _ru)
 t(f'quiet.{M}.five.cat', 'Mrr… *a paw over the nose*', 'Мрр… *лапа на нос*')
+# ---------------------------------------------------------------- oneself, and a friend
+t(f'quiet.{M}.not_yet.self', 'Mm… watch over myself… not yet…', 'Мм… себя сторожить… рано ещё…')
+t(f'quiet.{M}.not_yet.friend', 'Mm… not me… not yet…', 'Мм… не меня… рано ещё…')
+t(f'quiet.{M}.enough.self', 'Mm… enough of me for tonight…', 'Мм… хватит меня на сегодня…')
+t(f'quiet.{M}.enough.friend', 'Mm… enough for tonight… thank you…', 'Мм… на сегодня хватит… спасибо…')
+t(f'message.{M}.enter.watched', 'Somebody sits by their bed and lets nobody pass', 'У кровати кто-то сидит и никого не пускает')
+# (what one lies awake over oneself)
+for _k, (_en, _ru) in enumerate((('the gate is still open', 'калитка осталась открытой'), ('was that a creeper', 'это был крипер?'), ('the furnace is still on', 'печь так и горит'), ('which chest was it in', 'в каком это сундуке'),
+        ('a torch would have done it', 'факела бы хватило'), ('the dog is still sitting there', 'собака так и сидит там'), ('one more block, then bed', 'ещё один блок и спать'), ('the roof is not finished', 'крыша не доделана'),
+        ('everybody saw that', 'все это видели'), ('where is the other boot', 'где второй сапог'))):
+    t(f'quiet.{M}.thought.own.{_k}', _en, _ru)
+t(f'quiet.{M}.thought.own.died', 'my things are still at %s, %s', 'мои вещи так и лежат на %s, %s')
+t(f'quiet.{M}.thought.own.levels', '%s levels, and what for', 'уровней уже %s, а толку')
 # ---------------------------------------------------------------- the book of watches
 t(f'item.{M}.quiet_logbook', 'Book of Watches', 'Книга дежурств')
 _G = f'gui.{M}.quiet_logbook.'

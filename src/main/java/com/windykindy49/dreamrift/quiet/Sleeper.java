@@ -31,7 +31,7 @@ import net.minecraft.village.VillagerProfession;
 public final class Sleeper extends Ward {
     /** Who it is. How sharp their ears are, and how often of themselves they do what is theirs to do. */
     enum Kind {
-        BABY(0.6F, WardEntity.BABY), VILLAGER(1.0F, WardEntity.VILLAGER), SMITH(1.0F, WardEntity.SMITH), CAT(1.5F, WardEntity.CAT);
+        BABY(0.6F, WardEntity.BABY), VILLAGER(1.0F, WardEntity.VILLAGER), SMITH(1.0F, WardEntity.SMITH), CAT(1.5F, WardEntity.CAT), SELF(1.0F, WardEntity.SELF), FRIEND(1.0F, WardEntity.FRIEND);
 
         final float ear;
         final int shown;
@@ -48,6 +48,8 @@ public final class Sleeper extends Ward {
     /** What a blanket that is drawn up again gives, and for how long one is busy with it; what a second of rocking gives. */
     public static double TUCKED = 7.0, ROCKED = 1.5;
     public static int TUCKS = 26;
+    /** After how many hours a friend may wake by themselves, and it is a night they have slept through. */
+    public static int FRIENDLY = 4;
     /** What a bare shoulder costs, and a child that whimpers, in a second. */
     public static double COLD = 0.35, WHIMPERS = 1.2;
 
@@ -79,6 +81,20 @@ public final class Sleeper extends Ward {
         this.looks = n;
     }
 
+    /** One who plays here: whoever sits there themselves, or a friend whose body lies there while they dream. */
+    private Sleeper(ServerWorld from, java.util.UUID id, String name, Kind kind, BlockPos head, BlockState bed) {
+        super(id, from, head);
+        this.kind = kind;
+        this.name = net.minecraft.text.Text.literal(name);
+        this.facing = bed.get(BedBlock.FACING);
+        this.colour = ((BedBlock)bed.getBlock()).getColor().getId();
+        this.lie = 0.5625;
+        this.looks = new NbtCompound();
+        this.looks.putString("id", "minecraft:player");
+        this.looks.putUuid("player", id);
+        this.looks.putString("name", name);
+    }
+
     private static boolean asleep(Entity e) {
         return e instanceof VillagerEntity v ? v.isSleeping() : e instanceof CatEntity c && (c.isInSleepingPose() || c.hasStatusEffect(ModEffects.SLEEP));
     }
@@ -91,6 +107,14 @@ public final class Sleeper extends Ward {
             if (far < least && !Compat.guarded(world, e.getBlockPos(), who)) {
                 least = far;
                 best = e;
+            }
+        }
+        // (a friend who has gone away into their dreams, and has left their body here)
+        for (com.windykindy49.dreamrift.entity.SleepingBodyEntity b : world.getEntitiesByClass(com.windykindy49.dreamrift.entity.SleepingBodyEntity.class, new Box(chair).expand(BY + 1.0, 2.0, BY + 1.0), b -> b.isInBed() && !b.sits() && b.getOwner() != null)) {
+            double far = b.squaredDistanceTo(Vec3d.ofBottomCenter(chair));
+            BlockPos head = head(world, b.getBlockPos());
+            if (far < least && far < (BY + 1.2) * (BY + 1.2) && head != null && !b.getOwner().equals(who.getUuid()) && friend(world, b.getOwner()) != null) {
+                return new Sleeper(world, b.getOwner(), b.getOwnerName(), Kind.FRIEND, head, world.getBlockState(head));
             }
         }
         if (best == null || least > (BY + 1.2) * (BY + 1.2)) {
@@ -110,11 +134,52 @@ public final class Sleeper extends Ward {
         return new Sleeper(world, best, Kind.CAT, at, Direction.fromRotation(best.bodyYaw), -1, best.getY() - at.getY());
     }
 
+    /** Where the pillow is of the bed that stands there; null if there is none. */
+    private static BlockPos head(ServerWorld world, BlockPos at) {
+        BlockState s = world.getBlockState(at);
+        return !(s.getBlock() instanceof BedBlock) ? null : s.get(BedBlock.PART) == BedPart.HEAD ? at.toImmutable() : at.offset(s.get(BedBlock.FACING));
+    }
+
+    /** Somebody who dreams a dream of their own just now; null if they do not. */
+    private static ServerPlayerEntity friend(ServerWorld world, java.util.UUID id) {
+        ServerPlayerEntity p = world.getServer().getPlayerManager().getPlayer(id);
+        return p != null && com.windykindy49.dreamrift.core.SleepManager.isDreaming(p) && !QuietWorld.is(p.getWorld()) ? p : null;
+    }
+
+    /** One's own bed, and nobody in it: then one watches over oneself. */
+    static Sleeper own(ServerWorld world, BlockPos chair, ServerPlayerEntity who) {
+        BlockPos home = who.getSpawnPointDimension() == world.getRegistryKey() ? who.getSpawnPointPosition() : null;
+        BlockPos head = home == null || home.getSquaredDistance(chair) > (BY + 1.2) * (BY + 1.2) + 1.0 ? null : head(world, home);
+        BlockState bed = head == null ? null : world.getBlockState(head);
+        return bed == null || !(bed.getBlock() instanceof BedBlock) || bed.get(BedBlock.OCCUPIED) || Compat.guarded(world, head, who) ? null : new Sleeper(world, who.getUuid(), who.getGameProfile().getName(), Kind.SELF, head, bed);
+    }
+
+    /** Whether it is somebody who plays here themselves. */
+    private boolean plays() {
+        return this.kind == Kind.SELF || this.kind == Kind.FRIEND;
+    }
+
     // ------------------------------------------------------------------------------------------------ in the waking world
 
     @Override
     int stage() {
-        return this.kind == Kind.BABY ? 0 : 1;
+        return switch (this.kind) {
+            case BABY -> 0;
+            case FRIEND -> 2;
+            case SELF -> 3;
+            default -> 1;
+        };
+    }
+
+    /** There is no end to it, but that they wake. */
+    @Override
+    boolean endless() {
+        return this.kind == Kind.SELF;
+    }
+
+    @Override
+    boolean slept() {
+        return this.kind == Kind.FRIEND && this.duty.hour() >= FRIENDLY;
     }
 
     @Override
@@ -124,6 +189,10 @@ public final class Sleeper extends Ward {
 
     @Override
     void declines(ServerWorld from, ServerPlayerEntity who) {
+        if (this.plays()) {
+            this.says(from, who, "not_yet." + (this.kind == Kind.SELF ? "self" : "friend"));
+            return;
+        }
         Entity e = from.getEntity(this.id);
         if (e instanceof VillagerEntity v) {
             // (in his sleep)
@@ -136,6 +205,10 @@ public final class Sleeper extends Ward {
 
     @Override
     void enough(ServerWorld from, ServerPlayerEntity who) {
+        if (this.plays()) {
+            this.says(from, who, "enough." + (this.kind == Kind.SELF ? "self" : "friend"));
+            return;
+        }
         Entity e = from.getEntity(this.id);
         if (e instanceof VillagerEntity v) {
             from.playSound(null, v.getBlockPos(), v.isBaby() ? QuietThings.WHIMPER : QuietThings.MUMBLES, SoundCategory.NEUTRAL, 0.8F, 0.95F + from.random.nextFloat() * 0.1F);
@@ -147,8 +220,19 @@ public final class Sleeper extends Ward {
         }
     }
 
+    private void says(ServerWorld from, ServerPlayerEntity to, String what) {
+        from.playSound(null, this.home, QuietThings.MUMBLES, SoundCategory.NEUTRAL, 0.8F, 0.95F + from.random.nextFloat() * 0.1F);
+        to.sendMessage(net.minecraft.text.Text.translatable("chat.type.text", this.name, net.minecraft.text.Text.translatable("quiet.dreamrift." + what)), false);
+    }
+
     @Override
     boolean still(ServerWorld from) {
+        if (this.kind == Kind.SELF) {
+            return !from.isChunkLoaded(this.home) || from.getBlockState(this.home).getBlock() instanceof BedBlock && !from.getBlockState(this.home).get(BedBlock.OCCUPIED);
+        }
+        if (this.kind == Kind.FRIEND) {
+            return friend(from, this.id) != null;
+        }
         Entity e = from.getEntity(this.id);
         // (whose piece of the world is not there just now is asleep there)
         return e == null ? !from.shouldTickEntity(this.home) : e.isAlive() && asleep(e);
@@ -173,6 +257,17 @@ public final class Sleeper extends Ward {
 
     @Override
     void leave(ServerWorld from, boolean well) {
+        if (this.kind == Kind.FRIEND) {
+            ServerPlayerEntity p = friend(from, this.id);
+            if (p != null && !well) {
+                com.windykindy49.dreamrift.core.SleepManager.wake(p, com.windykindy49.dreamrift.core.SleepManager.Wake.WOKEN, 0.0F, null);
+            } else if (well && this.duty.won) {
+                Quiet.unwearied(from.getServer(), this.id);
+            }
+        }
+        if (this.plays()) {
+            return;
+        }
         if (from.getEntity(this.id) instanceof MobEntity m) {
             m.removeStatusEffect(ModEffects.DEEP_SLEEP);
             m.removeStatusEffect(ModEffects.SLEEP);
@@ -190,6 +285,11 @@ public final class Sleeper extends Ward {
     /** A child leaves its rattle, a smith the felt he stands on, a cat the cushion of whoever is on duty: the first time always, and now and then again. */
     @Override
     void gives(ServerPlayerEntity to, com.windykindy49.dreamrift.core.Dreamer d) {
+        if (this.kind == Kind.FRIEND) {
+            Quiet.unwearied(to.getServer(), to.getUuid());
+            QuietLearn.grant(to, "friend");
+            return;
+        }
         if (this.duty.from() != null && this.duty.from().getEntity(this.id) instanceof VillagerEntity v && Restless.badly(v)) {
             QuietLearn.grant(to, "rested");
         }

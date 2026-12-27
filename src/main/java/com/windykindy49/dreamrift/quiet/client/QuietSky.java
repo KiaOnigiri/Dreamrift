@@ -103,7 +103,7 @@ final class QuietSky {
     /** By what the sky goes: the clock, till the night is over; then it hurries on into the morning. */
     private static float late(float delta) {
         // (he who comes at the end brings the morning along, a piece with every crow)
-        float m = MathHelper.lerp(QuietClient.dawn(delta), QuietClient.minutes(delta), 520.0F);
+        float m = MathHelper.lerp(QuietClient.dawn(delta), QuietClient.late(delta), 520.0F);
         if (QuietClient.ended == 1) {
             float u = MathHelper.clamp((QuietClient.endedFor + delta) / 100.0F, 0.0F, 1.0F);
             return MathHelper.lerp(u * u * (3.0F - 2.0F * u), Math.max(m, 400.0F), 530.0F);
