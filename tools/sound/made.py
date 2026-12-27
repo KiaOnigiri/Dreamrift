@@ -17,7 +17,7 @@ FAMILY = {}                                                              # the n
 STEP, DIG, TINY, SMALL, THING, WORK, VOICE, HURT, CALL, BIG, HUGE, AIR, TUNE = -31, -27, -31, -26, -22, -24, -22, -19, -18, -14, -10.5, -25, -20
 
 def sound(family, takes=1, loud=THING, **how):
-    """how: keep=True leaves its silence; quality of the ogg q=3; tail softness fade; loop=seconds laid over the seam."""
+    """how: keep=True leaves its silence; quality of the ogg q=3; tail softness fade; loop=seconds laid over the seam; rate=samples in a second, for what is kept in memory whole."""
     def deco(f):
         files = [family] if takes == 1 else [f'{family}{i + 1}' for i in range(takes)]
         FAMILY[family] = files
@@ -27,13 +27,13 @@ def sound(family, takes=1, loud=THING, **how):
         return f
     return deco
 
-def write(name, x, q):
+def write(name, x, q, rate=SR):
     x = np.atleast_2d(np.asarray(x, float)); os.makedirs(OUT, exist_ok=True)
     with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as f: path = f.name
     r = np.random.default_rng(1); y = np.clip(x.T * 32767 + r.uniform(-0.5, 0.5, x.T.shape) + 0, -32767, 32767).round().astype('<i2')
     with wave.open(path, 'wb') as w:
         w.setnchannels(x.shape[0]); w.setsampwidth(2); w.setframerate(SR); w.writeframes(y.tobytes())
-    r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', path, '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-serial_offset', '1', '-c:a', 'libvorbis', '-q:a', str(q), os.path.join(OUT, name + '.ogg')]); os.unlink(path)
+    r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', path, '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-serial_offset', '1', *(['-ar', str(rate)] if rate != SR else []), '-c:a', 'libvorbis', '-q:a', str(q), os.path.join(OUT, name + '.ogg')]); os.unlink(path)
     if r.returncode: sys.exit('ffmpeg failed on ' + name)
 
 def quiet_start(x, k=0):
@@ -47,14 +47,14 @@ def step(name):
     b = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', os.path.join(OUT, name + '.ogg'), '-ac', '2', '-f', 'f32le', '-'], capture_output=True).stdout; y = np.frombuffer(b, '<f4').reshape(-1, 2); return float(np.max(np.abs(y[0] - y[-1])))
 
 def make(name):
-    f, n, i, how = MADE[name]; how = dict(how); t = time.time(); q = how.pop('q', 3); loop = how.pop('loop', 0); x = f(n, i)
+    f, n, i, how = MADE[name]; how = dict(how); t = time.time(); q = how.pop('q', 3); loop = how.pop('loop', 0); rate = how.pop('rate', SR); x = f(n, i)
     if np.isnan(x).any(): sys.exit('not a number in ' + name)
     if loop:
         from .kit import seamless
         x = seamless(x, loop); how['keep'] = True; how.setdefault('low', 24.0); steps = []
         while len(steps) < 6 and (not steps or steps[-1] > 0.002): write(name, finish(quiet_start(x, len(steps)), **how), q); steps.append(step(name))
         if steps[-1] > min(steps): write(name, finish(quiet_start(x, int(np.argmin(steps))), **how), q)
-    else: write(name, finish(x, **how), q)
+    else: write(name, finish(x, **how), q, rate)
     return name, time.time() - t
 
 def run(names, workers=2):

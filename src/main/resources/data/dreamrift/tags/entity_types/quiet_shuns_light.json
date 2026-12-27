@@ -1,0 +1,39 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:phantom",
+    "minecraft:vex",
+    {
+      "id": "dreamrift:sleepless",
+      "required": false
+    },
+    {
+      "id": "dreamrift:nightmare",
+      "required": false
+    },
+    {
+      "id": "dreamrift:wandering_nightmare",
+      "required": false
+    },
+    {
+      "id": "dreamrift:omen",
+      "required": false
+    },
+    {
+      "id": "dreamrift:dream_mote",
+      "required": false
+    },
+    {
+      "id": "dreamrift:crypt_guard",
+      "required": false
+    },
+    {
+      "id": "dreamrift:quiet_sleepless",
+      "required": false
+    },
+    {
+      "id": "dreamrift:quiet_shadow",
+      "required": false
+    }
+  ]
+}

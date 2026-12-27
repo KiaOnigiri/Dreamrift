@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "candles=1": {
+      "model": "dreamrift:block/quiet_unfading_candle_1"
+    },
+    "candles=2": {
+      "model": "dreamrift:block/quiet_unfading_candle_2"
+    },
+    "candles=3": {
+      "model": "dreamrift:block/quiet_unfading_candle_3"
+    },
+    "candles=4": {
+      "model": "dreamrift:block/quiet_unfading_candle_4"
+    }
+  }
+}

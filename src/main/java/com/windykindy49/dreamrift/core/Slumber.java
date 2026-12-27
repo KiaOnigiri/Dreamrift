@@ -115,7 +115,7 @@ public final class Slumber {
             || e instanceof com.windykindy49.dreamrift.entity.UninvitedEntity || e instanceof SleeplessEntity || e instanceof DrowserEntity || e instanceof DreamMothEntity
             || e instanceof com.windykindy49.dreamrift.entity.ShadeEntity || e.getMaxHealth() > 150.0F || e instanceof com.windykindy49.dreamrift.entity.SandmanEntity
             || e instanceof com.windykindy49.dreamrift.entity.TerrorShadowEntity || com.windykindy49.dreamrift.item.MidnightItems.vigil(e)
-            || com.windykindy49.dreamrift.forge.ForgeEffects.warded(e);
+            || com.windykindy49.dreamrift.forge.ForgeEffects.warded(e) || com.windykindy49.dreamrift.quiet.Guards.wakeful(e);
     }
 
     /** A dose of sleepy sand. */

@@ -86,7 +86,7 @@ public final class MidnightItems {
 
     /** One who does not wake sleepers by walking past: under the potion of quiet step, or in the cloak of midnight. */
     public static boolean quiet(LivingEntity e) {
-        return e.hasStatusEffect(ModEffects.QUIET_STEP) || cloaked(e) || com.windykindy49.dreamrift.forge.ForgeEffects.softStep(e);
+        return e.hasStatusEffect(ModEffects.QUIET_STEP) || cloaked(e) || com.windykindy49.dreamrift.forge.ForgeEffects.softStep(e) || com.windykindy49.dreamrift.quiet.QuietGear.felted(e);
     }
 
     /** By how much creatures see this one from less far: 1 for no change. The cloak works only in the dark. */

@@ -28,6 +28,7 @@ public class SleepingBodyEntity extends Entity {
     public static final ChunkTicketType<ChunkPos> TICKET = ChunkTicketType.create("dreamrift_body", Comparator.comparingLong(ChunkPos::toLong), 60);
 
     private static final TrackedData<Boolean> WALKING = DataTracker.registerData(SleepingBodyEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Boolean> SITS = DataTracker.registerData(SleepingBodyEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     /** Ticks of sleepwalking left; the body lies down again where it stands when they run out. */
     private int walkTicks;
     /** How fast it walks, in half-steps a tick: two is its own pace. */
@@ -50,6 +51,17 @@ public class SleepingBodyEntity extends Entity {
         this.dataTracker.startTracking(OWNER_NAME, "");
         this.dataTracker.startTracking(IN_BED, false);
         this.dataTracker.startTracking(WALKING, false);
+        this.dataTracker.startTracking(SITS, false);
+    }
+
+    /** Whether it has nodded off on a chair, and stands upon its seat, so to say. */
+    public boolean sits() {
+        return this.dataTracker.get(SITS);
+    }
+
+    public void sit() {
+        this.dataTracker.set(SITS, true);
+        this.setNoGravity(true);
     }
 
     public boolean isWalking() {
@@ -58,7 +70,7 @@ public class SleepingBodyEntity extends Entity {
 
     /** Makes the body get up and walk in its sleep for so many ticks; a tether by the bed keeps it where it lies. */
     public boolean walk(int ticks, net.minecraft.util.math.Vec3d goal) {
-        if (ticks > 0 && !this.isWalking() && com.windykindy49.dreamrift.block.SleepBlocks.BedLeash.near(this.getWorld(), this.getBlockPos())) {
+        if (ticks > 0 && (this.sits() || !this.isWalking() && com.windykindy49.dreamrift.block.SleepBlocks.BedLeash.near(this.getWorld(), this.getBlockPos()))) {
             return false;
         }
         // leggings with an anchor of the body in them hold it where it lies

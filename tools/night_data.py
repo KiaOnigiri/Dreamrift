@@ -82,13 +82,14 @@ _add_tag('blocks', 'minecraft', 'mineable/pickaxe', [f'{M}:{_g}_nail' for _g in 
 _add_tag('items', M, 'crosses_layers', [f'{M}:night_vial'])
 
 # whom one has to stand up to in person: near one of them no guard stirs (guard/Foes.java). A wandering nightmare counts once it has grown great, a double while he is fought
-tag('entity_types', M, 'bosses', [f'{M}:{_b}' for _b in ('night_terror', 'dream_eater', 'hotel_manager', 'deep_insomnia', 'bed_bogey')])
+tag('entity_types', M, 'bosses', [f'{M}:{_b}' for _b in ('night_terror', 'dream_eater', 'hotel_manager', 'deep_insomnia', 'bed_bogey', 'quiet_cockerel')])
 
 # what each is made after; the trophy stays with its owner (item/KeepsTrophyRecipe)
 _AFTER = {'bad': 'nightmare_trophy', 'midnight': 'terror_trophy', 'pin': 'bogey_trophy', 'eater': 'eater_trophy', 'double': 'double_trophy', 'thirteenth': 'manager_trophy', 'sleepless': 'deep_folded'}
 for _g in _NAILS:
     tag('items', M, f'trophies/{_g}', [f'{M}:{_AFTER[_g]}'])
-tag('items', M, 'trophies', [f'#{M}:trophies/{_g}' for _g in _NAILS])
+tag('items', M, 'trophies/cockerel', [f'{M}:cockerel_trophy'])
+tag('items', M, 'trophies', [f'#{M}:trophies/{_g}' for _g in (*_NAILS, 'cockerel')])
 def _after(grade, pattern, key):
     shaped(f'{grade}_nail', pattern, dict(key, T=f'#{M}:trophies/{grade}', V=f'{M}:night_vial'), f'{grade}_nail')
     p = f'{D}/{M}/recipes/{grade}_nail.json'

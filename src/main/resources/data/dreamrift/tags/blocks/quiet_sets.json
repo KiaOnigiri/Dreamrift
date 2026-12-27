@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "#dreamrift:quiet_posts",
+    "#minecraft:wool_carpets",
+    "#dreamrift:quiet_flames",
+    "minecraft:end_rod",
+    "minecraft:moss_carpet",
+    "dreamrift:quiet_night_light",
+    "dreamrift:quiet_unfading_candle",
+    "dreamrift:quiet_spent_light",
+    {
+      "id": "dreamrift:moth_lantern",
+      "required": false
+    }
+  ]
+}

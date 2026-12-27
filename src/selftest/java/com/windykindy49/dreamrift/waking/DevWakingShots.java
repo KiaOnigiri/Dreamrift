@@ -45,7 +45,7 @@ public final class DevWakingShots {
     private static boolean begun, acted, ended, noisy;
     private static int ticks, since, frames, framesAt, number, inWorld;
     private static boolean reached;
-    static DevHome home;
+    public static DevHome home;
 
     private DevWakingShots() {
     }
@@ -78,7 +78,7 @@ public final class DevWakingShots {
     private static String film;
 
     /** Every picture the game draws, one after another, so many of them: whether there is a seam in what goes on just now. */
-    static void film(String name, int many, Consumer<MinecraftClient> act) {
+    public static void film(String name, int many, Consumer<MinecraftClient> act) {
         step("film " + name, c -> {
             film = name;
             filming = many;
@@ -178,12 +178,12 @@ public final class DevWakingShots {
         say(file + " at " + client.player.getBlockPos().toShortString() + " in " + client.world.getRegistryKey().getValue().getPath() + (WakingClient.kind != 0 ? ", false morning " + WakingClient.kind : ""));
     }
 
-    static void step(String name, Consumer<MinecraftClient> act, BooleanSupplier until, int most, int wait, String shot) {
+    public static void step(String name, Consumer<MinecraftClient> act, BooleanSupplier until, int most, int wait, String shot) {
         STEPS.add(new Step(name, act, until, most, wait, shot));
     }
 
     /** Something is done on the side of the server, and so many ticks go by. */
-    static void server(String name, int wait, Consumer<ServerPlayerEntity> act) {
+    public static void server(String name, int wait, Consumer<ServerPlayerEntity> act) {
         boolean[] done = new boolean[1];
         step(name, c -> c.getServer().execute(() -> {
             try {
@@ -195,15 +195,15 @@ public final class DevWakingShots {
         }), () -> done[0], 400, wait, null);
     }
 
-    static void shot(String name, int wait) {
+    public static void shot(String name, int wait) {
         step(name, c -> { }, null, 0, wait, name);
     }
 
-    static ServerPlayerEntity player(MinecraftClient c) {
+    public static ServerPlayerEntity player(MinecraftClient c) {
         return c.getServer().getPlayerManager().getPlayer(c.player.getUuid());
     }
 
-    static Dreamer d(ServerPlayerEntity p) {
+    public static Dreamer d(ServerPlayerEntity p) {
         return DreamerState.of(p);
     }
 
@@ -222,7 +222,7 @@ public final class DevWakingShots {
         return m != null && m.state == Morning.RISEN ? m.shot.shift : 0;
     }
 
-    static void place(ServerPlayerEntity p, Vec3d eye, Vec3d at) {
+    public static void place(ServerPlayerEntity p, Vec3d eye, Vec3d at) {
         Vec3d to = at.subtract(eye);
         float yaw = (float)(MathHelper.atan2(to.z, to.x) * 180.0 / Math.PI) - 90.0F, pitch = (float)(-MathHelper.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * 180.0 / Math.PI);
         p.getAbilities().allowFlying = true;
@@ -232,7 +232,7 @@ public final class DevWakingShots {
         p.setVelocity(Vec3d.ZERO);
     }
 
-    static void time(long at) {
+    public static void time(long at) {
         server("time", 2, p -> p.getServer().getOverworld().setTimeOfDay(at));
     }
 
@@ -261,7 +261,7 @@ public final class DevWakingShots {
         server("wake", 1, p -> SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null));
     }
 
-    static void settled(int wait) {
+    public static void settled(int wait) {
         step("the world has come", c -> { }, () -> {
             MinecraftClient c = MinecraftClient.getInstance();
             return c.currentScreen == null && c.world != null && c.worldRenderer.isTerrainRenderComplete() && !HeldFrame.holding();
@@ -320,6 +320,7 @@ public final class DevWakingShots {
                 case "book" -> book(g.contains(":") ? List.of(g.substring(g.indexOf(':') + 1).split("\\+")) : com.windykindy49.dreamrift.core.Sonnik.ENTRIES.stream().filter(e -> e.startsWith("waking_")).toList());
                 case "deeds" -> deeds();
                 case "words" -> words();
+                case "quiet" -> com.windykindy49.dreamrift.quiet.DevQuietShots.all(g.contains(":") ? List.of(g.substring(g.indexOf(':') + 1).split("\\+")) : List.of("way", "sky", "sleep", "foes", "end"));
                 case "own" -> DevOwnShots.own(List.of(g.substring(4).split("\\+")));
                 case "wing" -> DevOwnShots.wing(List.of(g.substring(5).split("\\+")));
                 case "ears" -> DevWakingEars.all(g.contains(":") ? List.of(g.substring(g.indexOf(':') + 1).split("\\+")) : List.of("steps_extra", "steps_early", "steps_other", "door_late", "voice_other", "rooster_low", "halls"));

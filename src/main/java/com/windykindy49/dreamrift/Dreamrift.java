@@ -48,6 +48,7 @@ public final class Dreamrift implements ModInitializer {
         com.windykindy49.dreamrift.guard.Foes.init();
         com.windykindy49.dreamrift.core.Fright.init();
         com.windykindy49.dreamrift.guard.Muster.init();
+        com.windykindy49.dreamrift.guard.Mind.init();
         Visits.init();
         DayDiary.init();
         com.windykindy49.dreamrift.core.DiaryEvents.init();
@@ -100,6 +101,7 @@ public final class Dreamrift implements ModInitializer {
         com.windykindy49.dreamrift.plane.FirstDream.init();
         com.windykindy49.dreamrift.hotel.Hotel.init();
         com.windykindy49.dreamrift.waking.Waking.init();
+        com.windykindy49.dreamrift.quiet.Quiet.init();
         com.windykindy49.dreamrift.bed.Bed.init();
         com.windykindy49.dreamrift.guard.watch.Watch.init();
         com.windykindy49.dreamrift.guard.strange.Strange.init();

@@ -1,0 +1,186 @@
+package com.windykindy49.dreamrift.quiet;
+
+import com.windykindy49.dreamrift.item.MidnightItems;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.block.BlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.GameEventTags;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockStateRaycastContext;
+import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.event.BlockPositionSource;
+import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.event.PositionSource;
+import net.minecraft.world.event.Vibrations;
+import net.minecraft.world.event.listener.GameEventDispatcher;
+import net.minecraft.world.event.listener.GameEventListener;
+
+/**
+ * How one hears in one's sleep: as the sculk does. Whatever sets it off is heard here, wool deadens it, and whoever goes softly goes unheard. Nearer than eight blocks every step
+ * is heard, farther off only what is louder than a step, and beyond sixteen nothing.
+ */
+public final class Hearing implements GameEventListener {
+    /** How near a step is heard, and how near anything is. */
+    public static int NEAR = 8, FAR = 16;
+    /** How much of the depth of a sleep the common noises take away: a step, a blow, a block set down, one broken, a door, a bang. */
+    public static double STEP = 0.55, BLOW = 2.6, SET = 3.6, BROKEN = 4.6, DOOR = 3.0, BANG = 45.0;
+    private static final Map<GameEvent, Double> LOUD = new HashMap<>();
+
+    /** A blow with something that makes no sound is being struck: nothing of it is heard. */
+    static boolean hush;
+
+    private final Duty duty;
+    private final PositionSource at;
+    private final BlockPos bed;
+    private GameEventDispatcher with;
+
+    Hearing(Duty duty, BlockPos bed) {
+        this.duty = duty;
+        this.bed = bed;
+        this.at = new BlockPositionSource(bed);
+    }
+
+    private static double loud(GameEvent event) {
+        if (LOUD.isEmpty()) {
+            LOUD.put(GameEvent.SWIM, 0.4);
+            LOUD.put(GameEvent.FLAP, 0.4);
+            LOUD.put(GameEvent.HIT_GROUND, 1.2);
+            LOUD.put(GameEvent.SPLASH, 1.0);
+            LOUD.put(GameEvent.PROJECTILE_SHOOT, 1.1);
+            LOUD.put(GameEvent.PROJECTILE_LAND, 1.4);
+            LOUD.put(GameEvent.ENTITY_INTERACT, 0.3);
+            LOUD.put(GameEvent.ITEM_INTERACT_START, 0.3);
+            LOUD.put(GameEvent.ITEM_INTERACT_FINISH, 0.5);
+            LOUD.put(GameEvent.EQUIP, 0.7);
+            LOUD.put(GameEvent.ENTITY_MOUNT, 0.5);
+            LOUD.put(GameEvent.ENTITY_DISMOUNT, 0.5);
+            LOUD.put(GameEvent.EAT, 0.8);
+            LOUD.put(GameEvent.DRINK, 0.7);
+            LOUD.put(GameEvent.ENTITY_DIE, 1.2);
+            LOUD.put(GameEvent.ENTITY_PLACE, 1.5);
+            LOUD.put(GameEvent.CONTAINER_OPEN, 1.8);
+            LOUD.put(GameEvent.CONTAINER_CLOSE, 1.8);
+            LOUD.put(GameEvent.FLUID_PLACE, 2.0);
+            LOUD.put(GameEvent.FLUID_PICKUP, 1.6);
+            LOUD.put(GameEvent.BLOCK_CHANGE, 1.2);
+            LOUD.put(GameEvent.BLOCK_ACTIVATE, 1.4);
+            LOUD.put(GameEvent.BLOCK_DEACTIVATE, 1.2);
+            LOUD.put(GameEvent.BLOCK_ATTACH, 1.2);
+            LOUD.put(GameEvent.BLOCK_DETACH, 1.2);
+            LOUD.put(GameEvent.PRIME_FUSE, 2.0);
+            LOUD.put(GameEvent.NOTE_BLOCK_PLAY, 7.0);
+            LOUD.put(GameEvent.INSTRUMENT_PLAY, 30.0);
+            LOUD.put(GameEvent.ENTITY_ROAR, 14.0);
+            LOUD.put(GameEvent.SHRIEK, 30.0);
+        }
+        if (event == GameEvent.STEP) {
+            return STEP;
+        }
+        if (event == GameEvent.ENTITY_DAMAGE) {
+            return BLOW;
+        }
+        if (event == GameEvent.BLOCK_PLACE) {
+            return SET;
+        }
+        if (event == GameEvent.BLOCK_DESTROY) {
+            return BROKEN;
+        }
+        if (event == GameEvent.BLOCK_OPEN || event == GameEvent.BLOCK_CLOSE) {
+            return DOOR;
+        }
+        if (event == GameEvent.EXPLODE || event == GameEvent.LIGHTNING_STRIKE) {
+            return BANG;
+        }
+        return LOUD.getOrDefault(event, 0.5 + 0.2 * Vibrations.getFrequency(event));
+    }
+
+    void begin(ServerWorld world) {
+        if (world.getChunk(this.bed) instanceof WorldChunk chunk) {
+            this.with = chunk.getGameEventDispatcher(ChunkSectionPos.getSectionCoord(this.bed.getY()));
+            this.with.addListener(this);
+        }
+    }
+
+    void end() {
+        if (this.with != null) {
+            this.with.removeListener(this);
+            this.with = null;
+        }
+    }
+
+    @Override
+    public PositionSource getPositionSource() {
+        return this.at;
+    }
+
+    @Override
+    public int getRange() {
+        return FAR;
+    }
+
+    @Override
+    public boolean listen(ServerWorld world, GameEvent event, GameEvent.Emitter by, Vec3d at) {
+        if (hush || !event.isIn(GameEventTags.VIBRATIONS)) {
+            return false;
+        }
+        Entity who = by.sourceEntity();
+        BlockState on = by.affectedState();
+        if (who != null && (who.isSpectator() || who.occludeVibrationSignals() || who.bypassesSteppingEffects() && event.isIn(GameEventTags.IGNORE_VIBRATIONS_SNEAKING))) {
+            return false;
+        }
+        if (on != null && on.isIn(BlockTags.DAMPENS_VIBRATIONS)) {
+            return false;
+        }
+        double loud = loud(event), far = at.distanceTo(Vec3d.ofCenter(this.bed));
+        boolean step = event == GameEvent.STEP || event == GameEvent.SWIM || event == GameEvent.FLAP;
+        if (far > (step ? NEAR : FAR)) {
+            return false;
+        }
+        if (step) {
+            loud *= this.tread(who);
+        }
+        loud *= far <= NEAR ? 1.0 : 1.0 - 0.85 * (far - NEAR) / Math.max(1.0, FAR - NEAR);
+        if (loud <= 0.0 || deadened(world, at, Vec3d.ofCenter(this.bed))) {
+            return false;
+        }
+        this.duty.heard((float)loud, at, who);
+        return true;
+    }
+
+    /** How loud somebody treads: in boots every step is heard, on one's bare feet hardly one in three. */
+    private double tread(Entity who) {
+        if (who instanceof PlayerEntity p) {
+            if (MidnightItems.quiet(p)) {
+                return 0.0;
+            }
+            ItemStack feet = p.getEquippedStack(EquipmentSlot.FEET);
+            return feet.isEmpty() ? 0.35 : 1.0;
+        }
+        if (who instanceof com.windykindy49.dreamrift.quiet.entity.CreakEntity) {
+            return com.windykindy49.dreamrift.quiet.entity.CreakEntity.TREADS;
+        }
+        return who instanceof LivingEntity ? 0.6 : 1.0;
+    }
+
+    /** Whether there is wool between, on every side: so it is with the sculk. */
+    private static boolean deadened(ServerWorld world, Vec3d from, Vec3d to) {
+        Vec3d a = new Vec3d(Math.floor(from.x) + 0.5, Math.floor(from.y) + 0.5, Math.floor(from.z) + 0.5), b = new Vec3d(Math.floor(to.x) + 0.5, Math.floor(to.y) + 0.5, Math.floor(to.z) + 0.5);
+        for (Direction d : Direction.values()) {
+            if (world.raycast(new BlockStateRaycastContext(a.offset(d, 1.0E-5), b, s -> s.isIn(BlockTags.OCCLUDES_VIBRATION_SIGNALS))).getType() != HitResult.Type.BLOCK) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
