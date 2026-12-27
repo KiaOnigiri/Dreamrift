@@ -740,11 +740,9 @@ def talk():
             elif rim == 1:
                 c = LINEN[7] if x == 1 or y == 1 else LINEN[4]
             elif rim < 6:                                                                   # the hem is folded over: a little lighter, and it throws a shade inwards
-                c = blend(c, LINEN[8], 0.45)
+                c = LINEN[8] if clumps(x * 0.6, y, 4, 2.6, 0.0, 0.5) else LINEN[7]
             elif rim == 6:
-                c = blend(c, LINEN[1], 0.38)
-            elif rim == 7:
-                c = blend(c, LINEN[2], 0.16)
+                c = LINEN[4]
             img.putpixel((x, y), c)
     # the running stitch that holds the hem
     for k in range(6, 42):
@@ -791,13 +789,13 @@ def talk():
                 rim = min(x, y, 23 - x, 17 - y)
                 if (x in (0, 23)) and (y in (0, 17)):
                     continue
-                c = blend(linen(x + 5, y + 9, 5), LINEN[8] if k else LINEN[4], 0.55 if k else 0.30)
+                c = (LINEN[8] if k else LINEN[5]) if clumps(x * 0.6, y, 5, 2.4, 0.0, 0.42) else (LINEN[7] if k else LINEN[4])
                 if rim == 0:
-                    c = blend(LINEN[1], thread[1], 0.35 if k else 0.0)
+                    c = thread[0] if k else LINEN[1]
                 elif rim == 1:
-                    c = blend(c, LINEN[8], 0.5) if y == 1 or x == 1 else blend(c, LINEN[2], 0.35)
+                    c = (LINEN[8] if k else LINEN[7]) if y == 1 or x == 1 else (LINEN[5] if k else LINEN[3])
                 elif rim == 2 and ((x if y in (2, 15) else y) % 4 < 2 or k and (x if y in (2, 15) else y) % 4 == 2):
-                    c = thread[2] if k else blend(c, LINEN[1], 0.75)
+                    c = thread[2] if k else LINEN[2]
                 img.putpixel((k * 24 + x, 48 + y), c)
     return img
 
