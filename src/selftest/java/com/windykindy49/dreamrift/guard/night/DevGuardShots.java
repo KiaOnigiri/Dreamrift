@@ -127,6 +127,19 @@ public final class DevGuardShots {
             // gtell: the hour goes on, or stands
             case "gclock" -> server(client, (s, p) -> s.getGameRules().get(net.minecraft.world.GameRules.DO_DAYLIGHT_CYCLE).set(a[1].equals("on"), s));
             case "geye" -> server(client, (s, p) -> stands(p, where(s, p), Vec3d.of(base).add(d(a[1]), d(a[2]), d(a[3])), Vec3d.of(base).add(d(a[4]), d(a[5]), d(a[6]))));
+            // gstand dx dy dz yaw pitch: to stand there on one's own feet
+            case "gstand" -> server(client, (s, p) -> {
+                p.getAbilities().flying = false;
+                p.sendAbilitiesUpdate();
+                p.teleport(where(s, p), base.getX() + d(a[1]), base.getY() + d(a[2]), base.getZ() + d(a[3]), Float.parseFloat(a[4]), Float.parseFloat(a[5]));
+            });
+            // gwave: the Sleepless come now; gdrop <what> dx dy dz: it lies there
+            case "gwave" -> server(client, (s, p) -> BorrowedNight.hurry = true);
+            case "gdrop" -> server(client, (s, p) -> {
+                net.minecraft.entity.ItemEntity e = new net.minecraft.entity.ItemEntity(where(s, p), base.getX() + d(a[2]), base.getY() + d(a[3]), base.getZ() + d(a[4]), new ItemStack(Registries.ITEM.get(new Identifier(a[1].contains(":") ? a[1] : "dreamrift:" + a[1]))), 0.0, 0.0, 0.0);
+                e.setPickupDelayInfinite();
+                where(s, p).spawnEntity(e);
+            });
             // gflower dx dy dz age open [tub] [water] [bare]
             case "gflower" -> server(client, (s, p) -> {
                 ServerWorld w = where(s, p);
