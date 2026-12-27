@@ -63,7 +63,7 @@ public class DreamriftJei implements IModPlugin {
     @Override
     public void registerItemSubtypes(ISubtypeRegistration registration) {
         // an essence of a cow's dream is not an essence of a spider's
-        registration.useNbtForSubtypes(ModItems.DREAM_ESSENCE, ModItems.DREAM_FRAGMENT);
+        registration.useNbtForSubtypes(ModItems.DREAM_ESSENCE, ModItems.DREAM_FRAGMENT, com.windykindy49.dreamrift.bed.item.BedItems.SOCK, com.windykindy49.dreamrift.bed.item.BedItems.STICKER);
     }
 
     @Override

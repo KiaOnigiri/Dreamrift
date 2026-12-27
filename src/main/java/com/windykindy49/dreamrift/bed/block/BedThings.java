@@ -394,7 +394,7 @@ public final class BedThings {
                 return;
             }
             if (this.next-- <= 0) {
-                NightRun run = Rooms.is(this.world) ? Rooms.run(Rooms.plotAt(this.pos.getX())) : null;
+                NightRun run = Rooms.run(this.world, this.pos);
                 // the more afraid the child, the fainter it is heard, and at last it is out of tune
                 float fear = run == null ? 0.0F : run.fear() / 100.0F;
                 this.world.playSound(null, this.pos, fear > 0.55F ? BedSounds.LULLABY_SOUR : BedSounds.LULLABY, SoundCategory.RECORDS, 1.6F - 1.15F * fear, 1.0F);
@@ -608,7 +608,7 @@ public final class BedThings {
             if (world.isClient()) {
                 return ActionResult.SUCCESS;
             }
-            NightRun run = Rooms.is(world) ? Rooms.run(Rooms.plotAt(pos.getX())) : null;
+            NightRun run = Rooms.run(world, pos);
             if (run != null) {
                 NbtCompound r = run.record();
                 if (r.getInt("bucket_night") != run.count()) {

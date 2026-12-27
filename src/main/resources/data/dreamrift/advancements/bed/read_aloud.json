@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:bed_page"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.bed.read_aloud.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.bed.read_aloud.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:bed/read_1"
+}

@@ -73,6 +73,7 @@ public final class DrawNet {
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeBoolean(hand == Hand.MAIN_HAND);
         buf.writeVarInt(waxes(player));
+        buf.writeVarInt(com.windykindy49.dreamrift.bed.other.Stickers.all(com.windykindy49.dreamrift.core.DreamerState.of(player)));
         BedNet.send(player, OPEN, buf);
     }
 }

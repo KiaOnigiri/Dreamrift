@@ -13,7 +13,6 @@ import com.windykindy49.dreamrift.bed.entity.SoldierEntity;
 import com.windykindy49.dreamrift.bed.entity.TopEntity;
 import com.windykindy49.dreamrift.bed.night.NightRun;
 import com.windykindy49.dreamrift.bed.night.Shade;
-import com.windykindy49.dreamrift.bed.room.Room;
 import com.windykindy49.dreamrift.bed.room.Strip;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -92,7 +91,8 @@ final class Shadows {
                 return;
             }
             if (!evening) {
-                Vec3d moon = Rooms.at(plot, Room.NIGHT_LIGHT[0] + 2.0, Room.NIGHT_LIGHT[1], Room.NIGHT_LIGHT[2]);
+                double[] l = Night.lamp();
+                Vec3d moon = Rooms.at(plot, Rooms.strip(e.getZ()), l[0], l[1], l[2]);
                 double far = moon.distanceTo(middle);
                 if (far < 56.0) {
                     this.want = moon;
@@ -114,11 +114,14 @@ final class Shadows {
         if (e instanceof DustEntity || e instanceof SockEntity || e instanceof BearEntity) {
             return 2;
         }
+        if (e instanceof com.windykindy49.dreamrift.bed.entity.HostEntity) {
+            return 1;
+        }
         return e instanceof CarEntity || e instanceof TopEntity || e instanceof FigureEntity ? 0 : -1;
     }
 
     static void tick(MinecraftClient client) {
-        if (client.player == null || !Night.in(client.world)) {
+        if (client.player == null || !Night.in(client.world) || Abroad.book()) {
             if (!CASTS.isEmpty()) {
                 CASTS.clear();
                 near = List.of();

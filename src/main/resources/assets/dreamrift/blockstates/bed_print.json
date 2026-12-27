@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "ink=white": {
+      "model": "dreamrift:block/bed_print_white"
+    },
+    "ink=cream": {
+      "model": "dreamrift:block/bed_print_cream"
+    },
+    "ink=grass": {
+      "model": "dreamrift:block/bed_print_grass"
+    },
+    "ink=leaf": {
+      "model": "dreamrift:block/bed_print_leaf"
+    },
+    "ink=gray": {
+      "model": "dreamrift:block/bed_print_gray"
+    },
+    "ink=red": {
+      "model": "dreamrift:block/bed_print_red"
+    },
+    "ink=rose": {
+      "model": "dreamrift:block/bed_print_rose"
+    },
+    "ink=sky": {
+      "model": "dreamrift:block/bed_print_sky"
+    },
+    "ink=sea": {
+      "model": "dreamrift:block/bed_print_sea"
+    },
+    "ink=gold": {
+      "model": "dreamrift:block/bed_print_gold"
+    },
+    "ink=bark": {
+      "model": "dreamrift:block/bed_print_bark"
+    },
+    "ink=night": {
+      "model": "dreamrift:block/bed_print_night"
+    },
+    "ink=orange": {
+      "model": "dreamrift:block/bed_print_orange"
+    },
+    "ink=violet": {
+      "model": "dreamrift:block/bed_print_violet"
+    },
+    "ink=sun": {
+      "model": "dreamrift:block/bed_print_sun"
+    },
+    "ink=lamp": {
+      "model": "dreamrift:block/bed_print_lamp"
+    }
+  }
+}

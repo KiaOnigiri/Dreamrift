@@ -71,6 +71,56 @@ final class DevBed2 {
         return f != null && f >= from && f <= to;
     }
 
+    private static BlockPos bedThere() {
+        for (BlockPos q : BlockPos.iterate(at(Room.GLADE_X - 5, 0, Room.GLADE_Z - 5), at(Room.GLADE_X + 5, 4, Room.GLADE_Z + 5))) {
+            if (rooms().getBlockState(q).getBlock() instanceof BedBlock) {
+                return q.toImmutable();
+            }
+        }
+        return null;
+    }
+
+    /** The little house is a likeness: its bed does not go off, nothing comes off it, nothing opens in it, nothing is put to it; and whoever sleeps in the open has one of cubes. */
+    private static void likeness() {
+        BlockPos bed = bedThere();
+        if (bed == null) {
+            return;
+        }
+        com.windykindy49.dreamrift.core.Dreamer d = d();
+        net.minecraft.nbt.NbtCompound had = d.bedroom;
+        net.minecraft.world.GameMode was = p.interactionManager.getGameMode();
+        p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+        put(p, Room.GLADE_X + 0.5, 0.0, Room.GLADE_Z + 7.5, 180.0F, 0.0F);
+        hold(ItemStack.EMPTY);
+        boolean lies = click(bed, net.minecraft.util.math.Direction.UP).isAccepted();
+        check("bed: nobody lies down in the bed of the little house, and it does not go off", !lies && rooms().getBlockState(bed).getBlock() instanceof BedBlock && !p.isSleeping() && p.getHealth() == 20.0F);
+        BlockPos chest = at(Room.GLADE_X + 5, 0, Room.GLADE_Z + 5);
+        net.minecraft.block.BlockState there = rooms().getBlockState(chest);
+        rooms().setBlockState(chest, net.minecraft.block.Blocks.ENDER_CHEST.getDefaultState());
+        boolean opens = click(chest, net.minecraft.util.math.Direction.UP).isAccepted() || p.currentScreenHandler != p.playerScreenHandler;
+        boolean comes = p.interactionManager.tryBreakBlock(chest);
+        check("bed: nothing opens in it, and nothing comes off it", !opens && !comes && rooms().getBlockState(chest).isOf(net.minecraft.block.Blocks.ENDER_CHEST));
+        hold(new ItemStack(net.minecraft.item.Items.OAK_PLANKS));
+        boolean put = click(chest, net.minecraft.util.math.Direction.UP).isAccepted();
+        check("bed: and nothing is put to it", !put && rooms().getBlockState(chest.up()).isAir() && held().getCount() == 1);
+        hold(ItemStack.EMPTY);
+        rooms().setBlockState(chest, there);
+        // ---- somebody who sleeps in the open
+        BlockPos high = DevBedDoor.overworld().getSpawnPos().withY(250);
+        d.bedroom = com.windykindy49.dreamrift.core.Snapshot.capture(DevBedDoor.overworld(), high, 5, 1, 5);
+        Gifts.own(run());
+        int cubes = 0;
+        for (BlockPos q : BlockPos.iterate(at(Room.GLADE_X - 5, 0, Room.GLADE_Z - 5), at(Room.GLADE_X + 5, 7, Room.GLADE_Z + 5))) {
+            cubes += rooms().getBlockState(q).isOf(com.windykindy49.dreamrift.bed.block.BedBlocks.CUBE) ? 1 : 0;
+        }
+        note("a house of cubes: " + cubes + " of them, the bed " + (bedThere() != null) + ", one comes in " + (rooms().getBlockState(at(Room.GLADE_X - 2, 0, Room.GLADE_Z + 3)).isAir() && rooms().getBlockState(at(Room.GLADE_X - 2, 1, Room.GLADE_Z + 2)).isAir()));
+        check("bed: for whoever sleeps in the open there stands a house of toy cubes, with a bed in it", cubes > 120 && bedThere() != null && rooms().getBlockState(at(Room.GLADE_X - 2, 0, Room.GLADE_Z + 3)).isAir());
+        d.bedroom = had;
+        Gifts.own(run());
+        check("bed: and with what one had about one it is one's own again", bedThere() != null);
+        p.changeGameMode(was);
+    }
+
     static void script() {
         into(1);
         after(100, () -> {
@@ -95,6 +145,7 @@ final class DevBed2 {
                 home |= rooms().getBlockState(q).getBlock() instanceof BedBlock;
             }
             check("bed: on the carpet stands the dreamer's own house, and their bed in it", home);
+            likeness();
             run.set(NightRun.Phase.EVENING, NightRun.EVENING * 3 / 4, 0.0F);
             // one stands and looks at a lump of dust; it is turned the other way
             walker = dust(130.0, 0.0, 226.0, 1);

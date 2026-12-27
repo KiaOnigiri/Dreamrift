@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "t": "dreamrift:block/bed_outline",
+    "particle": "dreamrift:block/bed_outline"
+  },
+  "elements": []
+}

@@ -542,6 +542,8 @@ final class NumbersTable {
         Numbers.expose("bed.bogey_struck", com.windykindy49.dreamrift.bed.night.Bogeyman.class, "STRUCK", "How much a blow at him adds; three times as much when he is small.", 0.0, 30.0);
         Numbers.expose("bed.bogey_laughs_after", com.windykindy49.dreamrift.bed.night.Bogeyman.class, "LAUGHS", "For how long one has to make a face at him, in ticks.");
         Numbers.expose("bed.bogey_night", com.windykindy49.dreamrift.bed.night.Bogeyman.class, "LASTS", "How long the dark of the seventh night lasts at the most, in ticks.");
+        Numbers.expose("bed.bogey_game_harder", com.windykindy49.dreamrift.bed.night.Bogeyman.class, "HARDER", "When he plays at being large again: how many times over he gets a little harder.");
+        Numbers.expose("bed.bogey_game_buttons", com.windykindy49.dreamrift.bed.night.Bogeyman.class, "PRIZE", "And how many buttons there are for laughing him small in it, one more for each time he got harder.");
         Numbers.expose("bed.bogey_clap", com.windykindy49.dreamrift.bed.entity.BogeyEntity.class, "CLAP", "How long the arms are in the air before he claps, in ticks; how long he keeps his hands before his eyes when he is shone at.");
         Numbers.expose("bed.bogey_blinded", com.windykindy49.dreamrift.bed.entity.BogeyEntity.class, "BLINDED", "How long he keeps his hands before his eyes when somebody shines into them, in ticks.");
         Numbers.expose("bed.doll_searches", com.windykindy49.dreamrift.bed.entity.DollEntity.class, "SEARCHES", "How long she looks through her house before she goes out of it, in ticks.");
@@ -572,5 +574,23 @@ final class NumbersTable {
         Numbers.expose("bed.rapier_rests", com.windykindy49.dreamrift.bed.item.Toys2.class, "RESTS", "How long till the next lunge, in ticks.");
         Numbers.expose("bed.cocoa_mends", com.windykindy49.dreamrift.bed.item.Toys2.class, "MENDS", "How much a cup of cocoa mends, in half hearts.");
         Numbers.expose("bed.parachute_falls", com.windykindy49.dreamrift.bed.item.Toys3.class, "FALLS", "How fast one comes down under the handkerchief parachute, in blocks a tick.", 0.04, 1.0);
+        Numbers.expose("bed.other_evening", com.windykindy49.dreamrift.bed.other.Visit.class, "EVENING", "How long the evening lasts in another child's room, in ticks.", 400.0, 72000.0);
+        Numbers.expose("bed.other_darkness", com.windykindy49.dreamrift.bed.other.Visit.class, "DARKNESS", "And how long the dark does at the most.", 400.0, 72000.0);
+        Numbers.expose("bed.other_helps_every", com.windykindy49.dreamrift.bed.other.Visit.class, "HELPS", "How often whoever lives in that room lends a hand in the dark once they have been helped, in ticks.", 100.0, 72000.0);
+        Numbers.expose("bed.height_pillows", com.windykindy49.dreamrift.bed.other.Heights.class, "NEED", "How many pillows have to be thrown down before height is no height any more; there are eleven.", 1.0, 11.0);
+        Numbers.expose("bed.water_rises", com.windykindy49.dreamrift.bed.other.Waters.class, "A_STEP", "How long the water takes to rise by a block, in ticks.", 40.0, 4000.0);
+        Numbers.expose("bed.water_pike_after", com.windykindy49.dreamrift.bed.other.Waters.class, "SWIMS", "How long one may swim before the pike comes, in ticks.", 10.0, 2000.0);
+        Numbers.expose("bed.storm_own_thunder", com.windykindy49.dreamrift.bed.other.Storms.class, "NEED", "How many times one has to be louder than the thunder before the Thunderer goes.", 1.0, 40.0);
+        Numbers.expose("bed.silence_sings", com.windykindy49.dreamrift.bed.other.Hush.class, "SINGS", "How long something sings that has been wound, in ticks.", 60.0, 6000.0);
+        Numbers.expose("bed.silence_lies", com.windykindy49.dreamrift.bed.other.Hush.class, "LIES", "How long Hush lies on what sounds till it is still, in ticks.", 20.0, 2000.0);
+        Numbers.expose("bed.silence_in_the_box", com.windykindy49.dreamrift.bed.other.Hush.class, "IN_BOX", "How long she stays in the box while nobody shuts it, in ticks.", 20.0, 2000.0);
+        Numbers.expose("bed.book_wolf_takes", com.windykindy49.dreamrift.bed.other.Folded.class, "TAKES", "How many times the wolf may take somebody before the book that folds falls shut.", 1.0, 1000.0);
+        Numbers.expose("bed.book_rubber_waits", com.windykindy49.dreamrift.bed.other.Outlines.class, "WAITS", "How long after the first thing has been coloured the rubber lies still, in ticks.", 0.0, 20000.0);
+        Numbers.expose("bed.book_rubber_takes", com.windykindy49.dreamrift.bed.other.Outlines.class, "TAKES", "How long it takes to rub a thing out, in ticks.", 10.0, 2000.0);
+        Numbers.expose("bed.page_calms", com.windykindy49.dreamrift.bed.item.Toys5.class, "TAKES", "How much of the fear a book page takes when it is read aloud, of a hundred.", 0.0, 100.0);
+        Numbers.expose("bed.page_near", com.windykindy49.dreamrift.bed.item.Toys5.class, "NEAR", "How near the bed one has to be for that, in blocks.", 2.0, 64.0);
+        Numbers.expose("bed.shield_noticed", com.windykindy49.dreamrift.bed.item.Toys5.class, "NOTICED", "From what part of the usual way creatures notice somebody who crouches behind the cardboard shield.", 0.0, 1.0);
+        Numbers.expose("bed.ship_pace", com.windykindy49.dreamrift.bed.entity.ShipEntity.class, "QUICK", "How many times as fast as a boat the ship out of the bottle is.", 0.5, 4.0);
+        Numbers.expose("bed.plough_wound", com.windykindy49.dreamrift.bed.entity.PloughEntity.class, "WINDS", "How long the clockwork triceratops goes when it is wound to the end, in ticks.", 40.0, 6000.0);
     }
 }

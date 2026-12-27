@@ -84,7 +84,7 @@ final class DevBed9 {
             d().counters.put("bed_nights", 9);
             boolean old = Bed.story(d()) == 3;
             d().counters.put("bed_nights", 2);
-            check("bed: nights watched through before there was anything told of them do not skip what is told now", old && Bed.story(d()) == 2 && Opened.by(3) == 0 && Opened.by(4) == Opened.HOUSE);
+            check("bed: nights watched through before there was anything told of them do not skip what is told now", old && Bed.story(d()) == 2 && Opened.by(3) == 0 && Opened.by(4) == (Opened.HOUSE | Opened.BOOK1));
             // somebody has built where the front will swing
             rooms().setBlockState(at(157, 3, 30), Bricks.BLOCKS[0][DyeColor.RED.getId()].getDefaultState());
             rooms().setBlockState(at(BRICK[0], BRICK[1], BRICK[2]), Bricks.BLOCKS[0][DyeColor.BLUE.getId()].getDefaultState());
@@ -102,7 +102,7 @@ final class DevBed9 {
         after(3, () -> DevBedDoor.hold(() -> inRoom(p)));
         after(1, () -> {
             note("in the room of the fourth night after " + (server.getTicks() - began) + " ticks");
-            check("bed: in the fourth night the doll's house stands open before one is in the room", run().night() == 4 && run().opened() == Opened.HOUSE && server.getTicks() - began < 260);
+            check("bed: in the fourth night the doll's house stands open before one is in the room", run().night() == 4 && (run().opened() & Opened.WAYS) == Opened.HOUSE && server.getTicks() - began < 260);
             Sheet s = Opened.sheet(Opened.HOUSE);
             int wrong = 0, all = 0;
             String first = "";

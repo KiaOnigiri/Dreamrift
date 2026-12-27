@@ -120,8 +120,10 @@ final class Look {
 
     /** A box from one corner to the other, one texel a sixteenth of a block, its picture counted from the corner of the world it stands in; {@code uv} moves it. */
     static void box(VertexConsumer to, MatrixStack.Entry e, float x0, float y0, float z0, float x1, float y1, float z1, float uv, int argb, int light) {
-        Matrix4f p = e.getPositionMatrix();
-        Matrix3f n = e.getNormalMatrix();
+        box(to, e.getPositionMatrix(), e.getNormalMatrix(), x0, y0, z0, x1, y1, z1, uv, argb, light);
+    }
+
+    static void box(VertexConsumer to, Matrix4f p, Matrix3f n, float x0, float y0, float z0, float x1, float y1, float z1, float uv, int argb, int light) {
         int o = OverlayTexture.DEFAULT_UV;
         // up and down
         corner(to, p, n, x0, y1, z0, x0 + uv, z0 + uv, argb, light, o, 0, 1, 0);

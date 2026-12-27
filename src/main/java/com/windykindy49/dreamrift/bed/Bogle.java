@@ -72,6 +72,12 @@ public final class Bogle {
         d.memory.putString("bogey", "guards");
     }
 
+    /** Whether he is just now being as large as he was, in this one's own room, because they have asked him to: then he is not at their side as well. */
+    public static boolean busy(ServerPlayerEntity player) {
+        com.windykindy49.dreamrift.bed.night.NightRun run = Rooms.is(player.getWorld()) ? Rooms.run(player) : null;
+        return run != null && run.bogeyman.playsWith(player);
+    }
+
     /** How large he is just now for this one, in blocks; 0 while he is as he is. */
     public static float size(ServerPlayerEntity player) {
         Large l = LARGE.get(player.getUuid());

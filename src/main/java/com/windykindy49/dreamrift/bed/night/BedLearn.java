@@ -77,6 +77,14 @@ public final class BedLearn {
             for (Item b : Bricks.all()) {
                 m.put(b, "bed_bricks");
             }
+            m.put(BedItems.SHIP, "bed_gift_pirates");
+            m.put(BedItems.GLOW_STAR, "bed_gift_space");
+            m.put(BedItems.SHIELD, "bed_gift_castle");
+            m.put(BedItems.PLOUGH, "bed_gift_dinos");
+            m.put(BedItems.JAM, "bed_gift_dacha");
+            m.put(BedItems.PAGE, "bed_pages");
+            m.put(BedItems.BOOKMARK, "bed_pages");
+            m.put(BedItems.STICKER, "bed_stickers");
             byItem = m;
         }
         return byItem;

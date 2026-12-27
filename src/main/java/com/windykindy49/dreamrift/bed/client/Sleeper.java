@@ -100,6 +100,10 @@ final class Sleeper {
                 this.turned = e.age;
                 this.turnWas = this.turn;
                 float want = fear > 0.35F ? MathHelper.sin(age * 0.045F * (0.6F + fear)) * 42.0F * fear + 14.0F : 26.0F;
+                if (!Night.own()) {
+                    // (whose room it is one is not told: they lie with their face to the wall, and only their hair is to be seen)
+                    want = -118.0F + (fear > 0.35F ? MathHelper.sin(age * 0.05F) * 14.0F * fear : 0.0F);
+                }
                 this.turn += (want - this.turn) * 0.06F;
             }
             Identifier skin = skin(e);
@@ -188,7 +192,7 @@ final class Sleeper {
                         continue;
                     }
                     float y = tops[i] + swell[i] * up + OVER;
-                    Sprite s = patch(Z0 + z > 214 ? "white" : Room.patch(X0 + x, Z0 + z));
+                    Sprite s = patch(Z0 + z > 214 ? "white" : Night.patch(X0 + x, Z0 + z));
                     float x0 = ox + x - OVER, z0 = oz + z - OVER, x1 = ox + x + 1.0F + OVER, z1 = oz + z + 1.0F + OVER, ty = oy + y;
                     float u0 = s.getMinU(), u1 = s.getMaxU(), v0 = s.getMinV(), v1 = s.getMaxV();
                     face(c, e, x0, ty, z0, x0, ty, z1, x1, ty, z1, x1, ty, z0, u0, v0, u0, v1, u1, v1, u1, v0, 0xFFFFFFFF, light);

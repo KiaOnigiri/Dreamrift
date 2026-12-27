@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "facing=north,which=1": {
+      "model": "dreamrift:block/bed_bookmark_1",
+      "y": 0
+    },
+    "facing=north,which=2": {
+      "model": "dreamrift:block/bed_bookmark_2",
+      "y": 0
+    },
+    "facing=north,which=3": {
+      "model": "dreamrift:block/bed_bookmark_3",
+      "y": 0
+    },
+    "facing=south,which=1": {
+      "model": "dreamrift:block/bed_bookmark_1",
+      "y": 180
+    },
+    "facing=south,which=2": {
+      "model": "dreamrift:block/bed_bookmark_2",
+      "y": 180
+    },
+    "facing=south,which=3": {
+      "model": "dreamrift:block/bed_bookmark_3",
+      "y": 180
+    },
+    "facing=east,which=1": {
+      "model": "dreamrift:block/bed_bookmark_1",
+      "y": 90
+    },
+    "facing=east,which=2": {
+      "model": "dreamrift:block/bed_bookmark_2",
+      "y": 90
+    },
+    "facing=east,which=3": {
+      "model": "dreamrift:block/bed_bookmark_3",
+      "y": 90
+    },
+    "facing=west,which=1": {
+      "model": "dreamrift:block/bed_bookmark_1",
+      "y": 270
+    },
+    "facing=west,which=2": {
+      "model": "dreamrift:block/bed_bookmark_2",
+      "y": 270
+    },
+    "facing=west,which=3": {
+      "model": "dreamrift:block/bed_bookmark_3",
+      "y": 270
+    }
+  }
+}

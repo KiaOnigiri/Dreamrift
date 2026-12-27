@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=up": [
+      {
+        "model": "dreamrift:block/bed_glow_star_0"
+      },
+      {
+        "model": "dreamrift:block/bed_glow_star_1"
+      },
+      {
+        "model": "dreamrift:block/bed_glow_star_2"
+      }
+    ],
+    "facing=down": [
+      {
+        "model": "dreamrift:block/bed_glow_star_0",
+        "x": 180
+      },
+      {
+        "model": "dreamrift:block/bed_glow_star_1",
+        "x": 180
+      },
+      {
+        "model": "dreamrift:block/bed_glow_star_2",
+        "x": 180
+      }
+    ],
+    "facing=north": [
+      {
+        "model": "dreamrift:block/bed_glow_star_0",
+        "x": 90
+      },
+      {
+        "model": "dreamrift:block/bed_glow_star_1",
+        "x": 90
+      },
+      {
+        "model": "dreamrift:block/bed_glow_star_2",
+        "x": 90
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "dreamrift:block/bed_glow_star_0",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/bed_glow_star_1",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/bed_glow_star_2",
+        "x": 90,
+        "y": 180
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "dreamrift:block/bed_glow_star_0",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/bed_glow_star_1",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/bed_glow_star_2",
+        "x": 90,
+        "y": 270
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "dreamrift:block/bed_glow_star_0",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/bed_glow_star_1",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/bed_glow_star_2",
+        "x": 90,
+        "y": 90
+      }
+    ]
+  }
+}
