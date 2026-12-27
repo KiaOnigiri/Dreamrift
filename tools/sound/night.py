@@ -97,6 +97,14 @@ def _(n, i):
     home = mix((lev(bell(392.0, 2.4, 'anvil', 1.4, 0.9, name=(n, 'in')), -17), 0), (lev(burst((n, 'b'), (190, 0.8, 0.10, 1.0), (900, 1.0, 0.03, 0.6)), -17), 0), (lev(low((n, 'g'), 0.6, 54), -20), 0.0), (lev(wire((n, 's'), 98.0, 2.6, 0.6, 1.2), -26), 0.05))
     return inside(mix((torn, 0), (reverse(torn), 0.50), (wound, 0.55), (home, 1.98)), 'sky', 0.38, 2.2)
 
+@sound('nail_crow', 1, CALL + 2, fade=2.6)
+def _(n, i):
+    """It has all but come out, and crows: iron, from under the ground, with the whole length of the shaft for a throat; and the sky has to hear it. Whoever is not of the day lets go."""
+    from .waking import crow
+    c = crow(n, 588, 0.98, 22.0); iron = sum(ring(c, f, 26) * a for f, a in ((392, 0.8), (930, 0.7), (1760, 0.5), (2790, 0.35)))
+    return inside(mix((lev(creak((n, 'c'), 0.4, 60, 120, ((620, 12), (1480, 13), (3100, 13)), 0.25), -29), 0), (lev(bell(294.0, 2.6, 'anvil', 1.4, 0.8, name=(n, 'b')), -25), 0.22), (lev(c, -17), 0.24), (lev(iron, -22), 0.25), (lev(wire((n, 's'), 98.0, 2.8, 0.5, 1.2), -28), 0.3),
+        (lev(whoosh((n, 'w'), 1.7, 900, 240, 0.2, 0.7, 0.3), -28), 1.05)), 'sky', 0.42, 2.8)
+
 @sound('sleepless_shrinks', 2, THING, fade=0.5)
 def _(n, i):
     """All of it goes together at once, cloth and bones, with the sound a rubber toy makes when it is let go."""

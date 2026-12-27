@@ -129,6 +129,16 @@ public class SleeplessModel extends EntityModel<SleeplessEntity> {
         // the hands feel before them for whoever is asleep
         this.rightHand.pitch = after ? -0.35F + MathHelper.sin(t * 0.5F) * 0.12F : 0.15F + tremor * 2.0F;
         this.leftHand.pitch = after ? -0.35F + MathHelper.sin(t * 0.5F + 1.3F) * 0.12F : 0.15F - tremor * 2.0F;
+        if (this.riding) {
+            // it sits, with its knees before it and its hands in its lap
+            this.rightLeg.pitch = this.leftLeg.pitch = -1.45F;
+            this.rightLeg.yaw = 0.30F;
+            this.leftLeg.yaw = -0.30F;
+            this.skirt.pitch = -this.body.pitch - 0.9F;
+            this.rightArm.pitch = this.leftArm.pitch = -0.62F + tremor;
+        } else {
+            this.rightLeg.yaw = this.leftLeg.yaw = 0.0F;
+        }
         float strike = this.handSwingProgress;
         if (strike > 0.0F) {
             float s = MathHelper.sin(strike * (float)Math.PI);

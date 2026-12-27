@@ -1,0 +1,581 @@
+package com.windykindy49.dreamrift.guard.shade;
+
+import com.windykindy49.dreamrift.core.Deeds;
+import com.windykindy49.dreamrift.core.FirstDreamer;
+import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.night.Grounds;
+import com.windykindy49.dreamrift.guard.night.SpindleEntity;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.GuardianEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.PathAwareEntity;
+import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.village.VillageGossipType;
+import net.minecraft.world.World;
+
+/**
+ * What the teller of tales does. When an enemy comes within hearing the book opens and reads itself aloud, page after page; they come and sit down round it, as many as it has pages. Whoever has heard enough of it by
+ * the end goes home. But if one of them is struck, everybody has heard that, and the story is over. In one night a story is good for as many as it has pages, whether they come all at once or one by one, and
+ * wherever it is told.
+ */
+public class StorytellerEntity extends BlockEntity {
+    /** For how long it reads a page, in ticks. */
+    public static int PAGE = 160;
+    /** How many pages it reads of a book, and by that how many sit down at the most. */
+    public static int MOST = 12;
+    /** How far it is heard, in blocks. */
+    public static double HEARS = 12.0;
+    /** How often the voice begins anew, in ticks. */
+    static final int BREATH = 44;
+    /** Whoever is not in their place after so many ticks sits down where they are. */
+    private static final int WALKS = 140;
+
+    /** Somebody's place, how long they have been on their way to it, whether they sit, and on which page they came. */
+    private static final class Seat {
+        private final Vec3d at;
+        private final int from;
+        private int walks;
+        private boolean sits;
+
+        private Seat(Vec3d at, int from) {
+            this.at = at;
+            this.from = from;
+        }
+    }
+
+    private ItemStack book = ItemStack.EMPTY;
+    private UUID owner;
+    private Tales.Story story = Tales.Story.NONE;
+    // ---- of this moment
+    private boolean telling, friendly, still, fresh;
+    private int page, since;
+    private double farther = 1.0;
+    private final Map<MobEntity, Seat> seats = new LinkedHashMap<>();
+    // ---- what whoever looks at it knows
+    private int pages;
+    private int[] listeners = new int[0];
+    private String text = "";
+    private boolean old;
+    public StorytellerMotion motion;
+
+    public StorytellerEntity(BlockPos pos, BlockState state) {
+        super(ShadeGuards.STORYTELLER_ENTITY, pos, state);
+    }
+
+    // ---- what is kept
+    @Override
+    public void readNbt(NbtCompound nbt) {
+        super.readNbt(nbt);
+        if (nbt.containsUuid("Owner")) {
+            this.owner = nbt.getUuid("Owner");
+        }
+        if (nbt.contains("Telling")) {
+            // (as it is told to whoever looks on)
+            this.telling = nbt.getBoolean("Telling");
+            this.page = nbt.getInt("Page");
+            this.pages = nbt.getInt("Pages");
+            this.old = nbt.getBoolean("Old");
+            this.text = nbt.getString("Text");
+            this.listeners = nbt.getIntArray("Listeners");
+        } else {
+            this.holds(ItemStack.fromNbt(nbt.getCompound("Book")));
+        }
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound nbt) {
+        super.writeNbt(nbt);
+        if (this.owner != null) {
+            nbt.putUuid("Owner", this.owner);
+        }
+        this.writeWhatStays(nbt);
+    }
+
+    private NbtCompound writeWhatStays(NbtCompound nbt) {
+        if (!this.book.isEmpty()) {
+            nbt.put("Book", this.book.writeNbt(new NbtCompound()));
+        }
+        return nbt;
+    }
+
+    @Override
+    public NbtCompound toInitialChunkDataNbt() {
+        NbtCompound n = new NbtCompound();
+        boolean old = this.oldStory();
+        n.putBoolean("Telling", this.telling);
+        n.putInt("Page", this.page);
+        n.putInt("Pages", this.length());
+        n.putBoolean("Old", old);
+        if (this.telling && !old && this.page < this.story.pages().size()) {
+            String s = this.story.pages().get(this.page).replaceAll("\\s+", " ").strip();
+            n.putString("Text", s.length() > 200 ? s.substring(0, s.offsetByCodePoints(0, Math.min(180, s.codePointCount(0, s.length())))) : s);
+        }
+        n.putIntArray("Listeners", this.seats.entrySet().stream().filter(e -> e.getValue().sits).mapToInt(e -> e.getKey().getId()).toArray());
+        return n;
+    }
+
+    @Override
+    public Packet<ClientPlayPacketListener> toUpdatePacket() {
+        return BlockEntityUpdateS2CPacket.create(this);
+    }
+
+    private void tell() {
+        if (this.world instanceof ServerWorld w) {
+            w.getChunkManager().markForUpdate(this.pos);
+        }
+    }
+
+    @Override
+    public void markRemoved() {
+        super.markRemoved();
+        if (this.world instanceof ServerWorld w) {
+            this.lets(w, null, false);
+        }
+    }
+
+    // ---- the book on it
+    private void holds(ItemStack what) {
+        this.book = what;
+        this.story = Tales.Story.of(what, Math.max(1, MOST));
+        this.pages = this.length();
+    }
+
+    ItemStack book() {
+        return this.book;
+    }
+
+    /** One that is only dreamt of has no book of its own: it tells the old story, the one everybody has in their dreams. */
+    private boolean oldStory() {
+        return this.book.isEmpty() && this.dreamt();
+    }
+
+    private int length() {
+        return this.oldStory() ? FirstDreamer.PAGES : this.story.pages().size();
+    }
+
+    /** Puts a book on it. Says whether there is anything in it to tell. */
+    boolean takes(ItemStack what) {
+        if (Tales.Story.of(what, 1) == Tales.Story.NONE) {
+            return false;
+        }
+        this.holds(what.copyWithCount(1));
+        this.fresh = this.world instanceof ServerWorld w && this.places(w) > 0;
+        this.markDirty();
+        this.tell();
+        return true;
+    }
+
+    /** Takes it off again. */
+    ItemStack gives() {
+        if (this.world instanceof ServerWorld w && this.telling) {
+            this.breaks(w, null);
+        }
+        ItemStack was = this.book;
+        this.holds(ItemStack.EMPTY);
+        this.fresh = false;
+        this.markDirty();
+        this.tell();
+        return was;
+    }
+
+    /** What has been taken up has its book with it, if it is that of one whose guards keep what they have; else the book lies beside it. */
+    List<ItemStack> takenUp(List<ItemStack> all) {
+        if (this.book.isEmpty()) {
+            return all;
+        }
+        if (Grounds.keeps(this.world, this.owner)) {
+            for (ItemStack s : all) {
+                if (s.isOf(ShadeGuards.STORYTELLER_ITEM)) {
+                    BlockItem.setBlockEntityNbt(s, ShadeGuards.STORYTELLER_ENTITY, this.writeWhatStays(new NbtCompound()));
+                }
+            }
+            return all;
+        }
+        List<ItemStack> with = new ArrayList<>(all);
+        with.add(this.book.copy());
+        return with;
+    }
+
+    // ---- what it is told, and what one can ask of it
+    void belongs(PlayerEntity p) {
+        this.owner = p.getUuid();
+        this.markDirty();
+        this.stands();
+    }
+
+    private void stands() {
+        Grounds.stands(this.world, this.pos, this.owner, ShadeGuards.STORYTELLER);
+    }
+
+    UUID owner() {
+        return this.owner;
+    }
+
+    boolean dreamt() {
+        return this.world != null && Grounds.dreamt(this.world, this.owner);
+    }
+
+    public boolean telling() {
+        return this.telling;
+    }
+
+    public int page() {
+        return this.page;
+    }
+
+    public int pages() {
+        return this.pages;
+    }
+
+    /** Whether there is a place in its story yet tonight. */
+    public boolean fresh() {
+        return this.fresh;
+    }
+
+    /** What is on the page it reads; null if that is one of the old story. */
+    public String text() {
+        return this.old ? null : this.text;
+    }
+
+    /** By what number whoever looks on knows those who sit here. */
+    public int[] listeners() {
+        return this.listeners;
+    }
+
+    int sit() {
+        return (int)this.seats.values().stream().filter(s -> s.sits).count();
+    }
+
+    int called() {
+        return this.seats.size();
+    }
+
+    int signal() {
+        return this.telling ? Math.min(15, this.page + 1) : 0;
+    }
+
+    /** The middle of the open book. */
+    public Vec3d eyes() {
+        return new Vec3d(this.pos.getX() + 0.5, this.pos.getY() + 1.05, this.pos.getZ() + 0.5);
+    }
+
+    // ------------------------------------------------------------------------------------------------ the tick
+
+    static void tick(World world, BlockPos pos, BlockState state, StorytellerEntity e) {
+        if (world instanceof ServerWorld w) {
+            e.tick(w);
+        }
+    }
+
+    /** Which story it has. */
+    Tales.Story story() {
+        return this.story;
+    }
+
+    /** For how many more there is a place just now. */
+    private int places(ServerWorld w) {
+        return this.oldStory() ? this.length() - this.seats.size() : Tales.room(w, this.story);
+    }
+
+    /** So many more have heard it. */
+    private void heardBy(ServerWorld w, int more) {
+        if (!this.oldStory() && more > 0) {
+            Tales.heard(w, this.story, more);
+        }
+        this.fresh = this.places(w) > 0;
+    }
+
+    private void tick(ServerWorld w) {
+        boolean hushed = Foes.hushed(w, Vec3d.ofCenter(this.pos));
+        long now = w.getTime() + Grounds.turn(this.pos);
+        if (now % 20L == 0L) {
+            this.farther = Grounds.sight(w, this.pos, this.owner);
+            this.fresh = this.places(w) > 0;
+        }
+        if (now % 200L == 0L) {
+            this.stands();
+        }
+        if (now % 4L == 0L || hushed) {
+            this.still = hushed || Grounds.alone(w, this.pos, this.owner) || w.isReceivingRedstonePower(this.pos) || Grounds.nightmare(w, this.pos);
+            if (this.still && this.telling) {
+                this.lets(w, null, false);
+                this.shuts(w, ShadeGuards.STORY_SHUTS);
+                return;
+            }
+        }
+        if (!this.telling) {
+            if (!this.still && this.fresh && now % 10L == 0L && Foes.first(w, this.eyes(), HEARS * this.farther, e -> this.foe(w, e)) != null) {
+                this.begins(w, false);
+            }
+            return;
+        }
+        this.since++;
+        if (this.since % BREATH == 6 && this.since + BREATH / 2 < PAGE) {
+            this.sounds(w, ShadeGuards.STORY_VOICE, 1.0F, 0.94F + w.random.nextFloat() * 0.12F);
+        }
+        if (now % 10L == 0L) {
+            this.looksAbout(w);
+        }
+        if (this.since >= PAGE) {
+            this.since = 0;
+            if (++this.page >= this.length()) {
+                this.ends(w);
+            } else {
+                this.sounds(w, ShadeGuards.STORY_PAGE, 0.9F, 0.95F + w.random.nextFloat() * 0.1F);
+                this.says();
+            }
+        }
+    }
+
+    private void sounds(ServerWorld w, SoundEvent what, float loud, float pitch) {
+        Vec3d at = this.eyes();
+        w.playSound(null, at.x, at.y, at.z, what, SoundCategory.BLOCKS, loud, pitch);
+    }
+
+    /** Whatever looks at it from without, a comparator or an eye, sees that something has changed. */
+    private void says() {
+        this.tell();
+        if (this.world != null) {
+            this.world.updateComparators(this.pos, this.getCachedState().getBlock());
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ the story
+
+    /** Begins to read; to its friends as well, if somebody has asked it to. */
+    boolean begins(ServerWorld w, boolean friendly) {
+        if (this.telling || this.places(w) <= 0 || this.still) {
+            return false;
+        }
+        this.telling = true;
+        this.friendly = friendly;
+        this.page = this.since = 0;
+        w.setBlockState(this.pos, this.getCachedState().with(Storyteller.TELLS, true), Block.NOTIFY_LISTENERS);
+        this.sounds(w, ShadeGuards.STORY_OPENS, 1.0F, 0.97F + w.random.nextFloat() * 0.06F);
+        this.looksAbout(w);
+        this.says();
+        return true;
+    }
+
+    private void shuts(ServerWorld w, SoundEvent with) {
+        this.telling = false;
+        if (w.getBlockState(this.pos).isOf(ShadeGuards.STORYTELLER)) {
+            w.setBlockState(this.pos, this.getCachedState().with(Storyteller.TELLS, false), Block.NOTIFY_LISTENERS);
+        }
+        this.sounds(w, with, 1.0F, 0.97F + w.random.nextFloat() * 0.06F);
+        this.says();
+    }
+
+    /**
+     * Everybody gets up before the end; and if somebody has disturbed them, that is whom they are after. Whoever has heard how a story begins has heard it, so that their places are gone, and if it is {@code spoilt}
+     * nobody else wants to hear it tonight either.
+     */
+    private void lets(ServerWorld w, LivingEntity after, boolean spoilt) {
+        int sat = this.seats.size();
+        for (MobEntity e : List.copyOf(this.seats.keySet())) {
+            Tales.rises(e, this);
+            if (after != null && Foes.monster(e) && e.canTarget(after)) {
+                e.setTarget(after);
+            }
+        }
+        this.seats.clear();
+        this.heardBy(w, spoilt ? this.length() : sat);
+    }
+
+    /** It is broken off in the middle. */
+    private void breaks(ServerWorld w, LivingEntity by) {
+        this.lets(w, by, true);
+        this.shuts(w, ShadeGuards.STORY_BROKEN);
+    }
+
+    /** One of those who listen has been hurt. If somebody has struck them everybody has seen it. */
+    void disturbed(MobEntity e, LivingEntity by) {
+        if (by instanceof PlayerEntity && this.world instanceof ServerWorld w && this.telling) {
+            this.breaks(w, by);
+        } else {
+            Tales.rises(e, this);
+            this.seats.remove(e);
+            this.tell();
+        }
+    }
+
+    /** The last page has been read. */
+    private void ends(ServerWorld w) {
+        int home = 0;
+        ServerPlayerEntity p = this.owner == null ? null : w.getServer().getPlayerManager().getPlayer(this.owner);
+        for (Map.Entry<MobEntity, Seat> s : List.copyOf(this.seats.entrySet())) {
+            MobEntity e = s.getKey();
+            // (whoever has come in the second half has understood nothing of it)
+            boolean all = s.getValue().from * 2 <= this.length();
+            if (e instanceof VillagerEntity v) {
+                Tales.rises(e, this);
+                if (all) {
+                    this.pleased(w, v);
+                }
+            } else if (all && Foes.boss(e)) {
+                Tales.rises(e, this);
+            } else if (all) {
+                Tales.home(e, this, this.eyes());
+                home++;
+            } else {
+                Tales.rises(e, this);
+            }
+        }
+        this.seats.clear();
+        // (people remember it, and tell it to one another)
+        this.heardBy(w, this.friendly ? this.length() : home);
+        this.shuts(w, ShadeGuards.STORY_SHUTS);
+        if (p != null && home > 0) {
+            Deeds.grant(p, "story_heard");
+        }
+    }
+
+    /** A villager who has heard a new story to the end thinks well of whoever it belongs to: as well as it was long. */
+    private void pleased(ServerWorld w, VillagerEntity v) {
+        if (this.owner != null) {
+            v.getGossip().startGossip(this.owner, VillageGossipType.MINOR_POSITIVE, this.length());
+        }
+        w.spawnParticles(ParticleTypes.HAPPY_VILLAGER, v.getX(), v.getBodyY(0.8), v.getZ(), 7, 0.35, 0.35, 0.35, 0.0);
+    }
+
+    // ------------------------------------------------------------------------------------------------ whoever listens
+
+    /** An enemy who has ears, and feet to come on. */
+    private boolean foe(ServerWorld w, LivingEntity e) {
+        return e instanceof PathAwareEntity m && Foes.monster(e) && !(e instanceof GuardianEntity) && !e.hasNoGravity() && this.may(w, m);
+    }
+
+    private boolean may(ServerWorld w, MobEntity e) {
+        return Tales.free(e) && !e.isAiDisabled() && !e.hasVehicle() && !e.hasPassengers() && !e.isSubmergedInWater() && !SpindleEntity.caught(e) && w.isSpaceEmpty(e, e.getBoundingBox().contract(0.06));
+    }
+
+    private boolean friend(ServerWorld w, LivingEntity e) {
+        return this.friendly && e instanceof VillagerEntity v && v.isAlive() && !v.isSleeping() && v.getCustomer() == null && this.may(w, v);
+    }
+
+    /** Strikes off whoever is gone, and calls whoever else has come within hearing while there is a place. */
+    private void looksAbout(ServerWorld w) {
+        boolean changed = this.seats.keySet().removeIf(e -> {
+            boolean gone = !e.isAlive() || e.isRemoved() || e.getWorld() != w || e.squaredDistanceTo(this.eyes()) > 32.0 * 32.0;
+            if (gone) {
+                Tales.rises(e, this);
+            }
+            return gone;
+        });
+        while (this.places(w) > 0) {
+            LivingEntity e = Foes.first(w, this.eyes(), HEARS * this.farther, x -> this.foe(w, x) || this.friend(w, x));
+            if (!(e instanceof MobEntity m)) {
+                break;
+            }
+            this.seats.put(m, new Seat(this.place(w, m), this.page));
+            Tales.sits(m, this);
+            changed = true;
+        }
+        if (changed) {
+            this.tell();
+        }
+    }
+
+    /** The nearest place that nobody has: six close about it, and ten behind those. */
+    private Vec3d place(ServerWorld w, MobEntity e) {
+        Vec3d best = null;
+        for (int i = 0; i < 16; i++) {
+            double r = i < 6 ? 2.6 : 4.2, a = i < 6 ? Math.PI / 6.0 + i * Math.PI / 3.0 : (i - 6) * Math.PI / 5.0;
+            double x = this.pos.getX() + 0.5 + Math.cos(a) * r, z = this.pos.getZ() + 0.5 + Math.sin(a) * r;
+            Vec3d at = this.floor(w, x, z);
+            if (at == null || this.seats.values().stream().anyMatch(s -> s.at.squaredDistanceTo(at) < 0.8)) {
+                continue;
+            }
+            // (first those in front)
+            if (best == null || at.squaredDistanceTo(e.getPos()) + (i < 6 ? 0.0 : 24.0) < best.squaredDistanceTo(e.getPos()) + (best.squaredDistanceTo(this.eyes()) < 12.0 ? 0.0 : 24.0)) {
+                best = at;
+            }
+        }
+        return best == null ? e.getPos() : best;
+    }
+
+    private Vec3d floor(ServerWorld w, double x, double z) {
+        for (int dy : new int[]{0, 1, -1, 2, -2}) {
+            BlockPos under = BlockPos.ofFloored(x, this.pos.getY() + dy - 1, z);
+            var shape = w.getBlockState(under).getCollisionShape(w, under);
+            if (shape.isEmpty()) {
+                continue;
+            }
+            double y = under.getY() + shape.getMax(net.minecraft.util.math.Direction.Axis.Y);
+            if (w.isSpaceEmpty(new Box(x - 0.3, y + 0.01, z - 0.3, x + 0.3, y + 1.85, z + 0.3)) && w.getFluidState(BlockPos.ofFloored(x, y + 0.1, z)).isEmpty()) {
+                return new Vec3d(x, y, z);
+            }
+        }
+        return null;
+    }
+
+    /** One tick of somebody who has been called: they come, and sit down. */
+    void leads(MobEntity e) {
+        Seat s = this.seats.get(e);
+        if (s == null) {
+            Tales.rises(e, this);
+            return;
+        }
+        if (s.sits) {
+            Tales.stays(e, this.eyes());
+            return;
+        }
+        double dx = s.at.x - e.getX(), dz = s.at.z - e.getZ();
+        if (dx * dx + dz * dz < 0.36 && Math.abs(s.at.y - e.getY()) < 1.2 || ++s.walks > WALKS) {
+            s.sits = true;
+            this.sounds((ServerWorld)this.world, ShadeGuards.STORY_SITS, 0.35F, 0.85F + e.getRandom().nextFloat() * 0.3F);
+            this.tell();
+            return;
+        }
+        if (s.walks % 15 == 1) {
+            e.getNavigation().startMovingTo(s.at.x, s.at.y, s.at.z, 1.0);
+        }
+        Tales.walks(e);
+    }
+
+    // ------------------------------------------------------------------------------------------------ for whoever looks at it
+
+    static void seen(World world, BlockPos pos, BlockState state, StorytellerEntity e) {
+        if (e.motion == null) {
+            e.motion = new StorytellerMotion(e.telling);
+        }
+        e.motion.tick(world, e);
+    }
+
+    /** How brightly the candle on it burns. */
+    static int light(BlockState state) {
+        return state.get(Storyteller.TELLS) ? 9 : 0;
+    }
+
+    /** For a page, and for pictures: it stands as if it told this page. */
+    public void pictured(int page, int pages, String text) {
+        this.telling = page >= 0;
+        this.page = MathHelper.clamp(page, 0, Math.max(0, pages - 1));
+        this.pages = pages;
+        this.text = text;
+    }
+}

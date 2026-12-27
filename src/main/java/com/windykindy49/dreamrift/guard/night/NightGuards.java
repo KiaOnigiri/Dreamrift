@@ -118,6 +118,11 @@ public final class NightGuards {
         });
     }
 
+    /** What sets such a guard down: not where none may stand, and not one more than there may be. */
+    public static Item standing(Block guard, Item.Settings settings) {
+        return new NightItems.Standing(guard, settings);
+    }
+
     /** The harm a seed of the flower does. Nobody stands behind it: whoever is hit has nobody to turn on. */
     static DamageSource bySeed(World world) {
         return new DamageSource(world.getRegistryManager().get(RegistryKeys.DAMAGE_TYPE).entryOf(BY_SEED));

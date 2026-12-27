@@ -149,6 +149,7 @@ public final class ModItems {
     public static final Item PIN_NAIL = add("pin_nail", new BlockItem(ModBlocks.PIN_NAIL, new FabricItemSettings().maxCount(1).rarity(net.minecraft.util.Rarity.RARE)));
     public static final Item DOUBLE_NAIL = add("double_nail", new BlockItem(ModBlocks.DOUBLE_NAIL, new FabricItemSettings().maxCount(1).rarity(net.minecraft.util.Rarity.RARE)));
     public static final Item THIRTEENTH_NAIL = add("thirteenth_nail", new BlockItem(ModBlocks.THIRTEENTH_NAIL, new FabricItemSettings().maxCount(1).rarity(net.minecraft.util.Rarity.RARE)));
+    public static final Item COCKEREL_NAIL = add("cockerel_nail", new BlockItem(ModBlocks.COCKEREL_NAIL, new FabricItemSettings().maxCount(1).rarity(net.minecraft.util.Rarity.RARE)));
     public static final Item UNFINISHED_NEEDLE = add("unfinished_needle", new com.windykindy49.dreamrift.item.NeedleItems.Unfinished(new FabricItemSettings().maxCount(1)));
     public static final Item DREAMER_NEEDLE = add("dreamer_needle", new com.windykindy49.dreamrift.item.NeedleItems.Needle(new FabricItemSettings().maxCount(1).rarity(net.minecraft.util.Rarity.RARE)));
 

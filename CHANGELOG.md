@@ -25,6 +25,20 @@ What changed from version to version, the newest first. The in-game book says ho
   one that throws pillows and one that sings. A cat of one's own can go on duty. After ten watches the Sleepless give one's bed a wide berth, after thirty one more guard serves beside one, and after a hundred the chair folds up.
 - 34 chapters in the dream book, 34 deeds in a tab of their own, more than 300 sounds, 116 numbers for a server to set; `/dreamrift quiet [on|off]`, and `quiet_hours` in `dreamrift.json`.
 
+**Two stranger ones on the watch, and two nights to sit up for.**
+
+- **One's own shadow** can be pinned to the floor by whoever has made peace with their double. It stays at its post and does what its owner does, wherever they are, half a second later: strikes with the same weapon and half as hard, shoots,
+  presses a button with an empty hand. Until morning its owner has no shadow, and everybody can see that. Bright light wipes it out, and in the morning it comes home by itself.
+- **The storyteller** is a cushion with a signed book on it that reads itself aloud when somebody comes who was not asked. As many as it has pages sit down round it and listen, and those who have heard it to the end go home. In one
+  night a story has no more places than that, and whoever strikes a listener has all of them on their feet. Villagers like to listen, too.
+- **A star falls** now and then on a clear night, not far off and never near anything somebody has built: a line across the sky, a blow, a crater. Until dawn it is too hot to touch, and small thieves with sacks come and break it up, moths
+  lick at it, and later the Sleepless come. Walls are nothing to them. Whoever is struck down on the way loses what they had, and it flies back. What is left in the morning is a star for the constellations and splinters that shine under water;
+  the ground closes, block for block.
+- **The flower of one night** takes a week to have a bud and opens under the next full moon, once, if somebody is there to see it. Hares made of dusk come for its nectar, moths, phantoms and the Sleepless. A bottle of what they leave gives five
+  quiet nights. Its first seed lies in the grass, and under a full moon the moths know where.
+- Whoever goes by and does not care for either has lost nothing: nothing of theirs is touched, and by morning there is nothing to see.
+- 114 sounds, 4 deeds, 4 chapters of the book, 31 numbers for a server to set.
+
 ## 1.4.0
 
 **The Thirteenth Hour, to the top of the house.** Behind the landing after No. 60 the door opens now, and there are forty numbers more. The last of them is No. 100, and in No. 100 stands a clock.

@@ -936,6 +936,41 @@
         },
         {
           "k": "",
+          "if": "quiet_cockerel",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:night_vial"
+            },
+            {
+              "tag": "dreamrift:trophies/cockerel"
+            },
+            {
+              "item": "dreamrift:night_vial"
+            },
+            {
+              "item": "dreamrift:reinforced_onirite"
+            },
+            {
+              "item": "minecraft:copper_block"
+            },
+            {
+              "item": "dreamrift:reinforced_onirite"
+            },
+            null,
+            {
+              "item": "dreamrift:night_vial"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:cockerel_nail",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
           "if": "hotel_manager",
           "t": "craft",
           "wide": 3,
@@ -1014,7 +1049,8 @@
         "dreamrift:eater_nail",
         "dreamrift:double_nail",
         "dreamrift:thirteenth_nail",
-        "dreamrift:sleepless_nail"
+        "dreamrift:sleepless_nail",
+        "dreamrift:cockerel_nail"
       ],
       "grows": [
         "bed_bogey_after",
@@ -1022,6 +1058,7 @@
         "eater",
         "hotel_manager",
         "midnight",
+        "quiet_cockerel",
         "waking_table"
       ]
     },
@@ -16113,10 +16150,6 @@
           "k": "book.dreamrift.guard_moonflower.3"
         },
         {
-          "t": "text",
-          "k": "book.dreamrift.guard_moonflower.4"
-        },
-        {
           "k": "",
           "t": "craft",
           "wide": 3,
@@ -16268,10 +16301,6 @@
           "k": "book.dreamrift.guard_spindle.3"
         },
         {
-          "t": "text",
-          "k": "book.dreamrift.guard_spindle.4"
-        },
-        {
           "k": "",
           "t": "craft",
           "wide": 3,
@@ -16306,6 +16335,246 @@
       ],
       "items": [
         "dreamrift:sentinel_spindle"
+      ]
+    },
+    {
+      "id": "guard_door",
+      "cat": "guard",
+      "icon": "dreamrift:nowhere_door",
+      "title": "sonnik.dreamrift.guard_door.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.guard_door.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_door.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_door.2"
+        }
+      ],
+      "items": [
+        "dreamrift:nowhere_door"
+      ]
+    },
+    {
+      "id": "guard_rug",
+      "cat": "guard",
+      "icon": "dreamrift:hungry_rug",
+      "title": "sonnik.dreamrift.guard_rug.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.guard_rug.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_rug.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_rug.2"
+        }
+      ],
+      "items": [
+        "dreamrift:hungry_rug"
+      ]
+    },
+    {
+      "id": "guard_scarecrow",
+      "cat": "guard",
+      "icon": "dreamrift:scarecrow",
+      "title": "sonnik.dreamrift.guard_scarecrow.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.guard_scarecrow.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_scarecrow.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_scarecrow.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_scarecrow.3"
+        }
+      ],
+      "items": [
+        "dreamrift:scarecrow"
+      ]
+    },
+    {
+      "id": "guard_shadow",
+      "cat": "guard",
+      "icon": "dreamrift:shadow_pin",
+      "title": "sonnik.dreamrift.guard_shadow.title",
+      "pages": [
+        {
+          "t": "mob",
+          "e": "dreamrift:pinned_shadow",
+          "s": 34,
+          "k": "book.dreamrift.guard_shadow.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_shadow.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_shadow.3"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "tag": "dreamrift:trophies/double"
+            },
+            null,
+            {
+              "item": "dreamrift:nightmare_scrap"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "dreamrift:nightmare_scrap"
+            },
+            null,
+            {
+              "item": "minecraft:iron_nugget"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:shadow_pin",
+            "count": 2
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:shadow_pin"
+      ]
+    },
+    {
+      "id": "guard_storyteller",
+      "cat": "guard",
+      "icon": "dreamrift:storyteller",
+      "title": "sonnik.dreamrift.guard_storyteller.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_storyteller.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_storyteller.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_storyteller.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_storyteller.4"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "dreamrift:dream_essence"
+            },
+            null,
+            {
+              "item": "dreamrift:sonnik_page"
+            },
+            {
+              "item": "minecraft:lectern"
+            },
+            {
+              "item": "dreamrift:sonnik_page"
+            },
+            null,
+            {
+              "item": "dreamrift:sleep_planks"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:storyteller",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:storyteller"
+      ]
+    },
+    {
+      "id": "guard_star",
+      "cat": "guard",
+      "icon": "dreamrift:fallen_star",
+      "title": "sonnik.dreamrift.guard_star.title",
+      "pages": [
+        {
+          "t": "mob",
+          "e": "dreamrift:sack_thief",
+          "s": 44,
+          "k": "book.dreamrift.guard_star.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_star.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_star.3"
+        }
+      ],
+      "items": [
+        "dreamrift:fallen_star",
+        "dreamrift:star_splinter"
+      ],
+      "grows": [
+        "guard_shadow"
+      ]
+    },
+    {
+      "id": "guard_flower",
+      "cat": "guard",
+      "icon": "dreamrift:one_night_nectar",
+      "title": "sonnik.dreamrift.guard_flower.title",
+      "pages": [
+        {
+          "t": "mob",
+          "e": "dreamrift:dusk_hare",
+          "s": 52,
+          "k": "book.dreamrift.guard_flower.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_flower.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_flower.3"
+        }
+      ],
+      "items": [
+        "dreamrift:one_night_seed",
+        "dreamrift:one_night_nectar"
       ]
     }
   ]

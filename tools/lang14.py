@@ -27,6 +27,8 @@ enter.not_lucid | You can't enter this dream yet | Вы пока не может
 enter.sealed | The rift is sealed | Разлом закрыт
 enter.watched | Somebody sits by their bed and lets nobody in | У кровати кто-то сидит и никого не пускает
 enter.weary | You can't fall asleep | Вы не можете уснуть
+fallen_star.hot | It is still hot | Ещё горячая
+fallen_star.still | While the star is hot, nothing stirs here | Пока звезда горячая, здесь всё стоит
 fastener.already | This place is already fastened | Это место уже закреплено
 fastener.no_place | There is nothing to fasten here | Здесь нечего закреплять
 fastener.not_own | That can't be used here | Здесь это использовать нельзя
@@ -61,7 +63,10 @@ moon_nail.nailed | The moon is held already | Луна уже прибита
 moon_nail.still | While the moon is held, nothing stirs here | Пока луна прибита, здесь всё стоит
 guard.full_here | No more than %s guards can stand in one place | В одном месте не бывает больше стражей, чем %s
 guard.full | You can't have more than %s guards yet | Пока у вас не может быть больше стражей, чем %s
+guard.elsewhere | A guard can't be placed here | Здесь нельзя поставить стража
 moon_nail.owed | The last night has not been paid back yet | Прошлая ночь ещё не возвращена
+one_night_flower.near | There is one already growing nearby | Рядом уже растёт такой же
+one_night_flower.still | While the flower is open, nothing stirs here | Пока цветок открыт, здесь всё стоит
 stone_owl.elsewhere | An owl can't be placed here | Здесь нельзя поставить сову
 stone_owl.not_yours | Owl of %s | Сова игрока %s
 stone_owl.monsters | Warns of monsters | Предупреждает о чудовищах
@@ -74,8 +79,24 @@ hollow_guard.strangers | Attacks monsters and other players | Нападает �
 hollow_guard.no_pvp | Players can't fight each other here | Игрокам здесь нельзя сражаться друг с другом
 hollow_guard.follows | Follows you | Идёт за вами
 hollow_guard.stays | Guards this place | Сторожит это место
+hungry_rug.not_yours | Rug of %s | Коврик игрока %s
+hungry_rug.monsters | Holds monsters longer | Дольше держит чудовищ
+hungry_rug.strangers | Holds monsters and other players longer | Дольше держит чудовищ и чужих игроков
+hungry_rug.no_pvp | Players can't fight each other here | Игрокам здесь нельзя сражаться друг с другом
+scarecrow.not_yours | Scarecrow of %s | Пугало игрока %s
+scarecrow.monsters | Takes monsters | Забирает чудовищ
+scarecrow.strangers | Takes monsters and strikes other players | Забирает чудовищ и бьёт чужих игроков
+scarecrow.no_pvp | Players can't fight each other here | Игрокам здесь нельзя сражаться друг с другом
 guard.not_here | It can't stand here | Здесь не поставить
 sentinel_spindle.not_yours | This is someone else's spindle | Это чужое веретено
+shadow_pin.bright | It is too bright here | Здесь слишком светло
+shadow_pin.not_yet | Your shadow won't stay | Тень не держится
+shadow_pin.not_yours | This is someone else's shadow | Это чужая тень
+shadow_pin.without | You have no shadow right now | Сейчас у вас нет тени
+storyteller.not_yet | You haven't finished the old story | Вы не дочитали старую историю
+storyteller.not_yours | This is someone else's storyteller | Это чужой сказочник
+storyteller.nothing | There is no story in it | Здесь нечего рассказывать
+storyteller.told | Everyone has heard this one tonight | Сегодня эту уже слышали
 garden.elsewhere | A garden bed can't be placed here | Здесь нельзя поставить грядку
 garden.far | A garden bed can't be placed here | Здесь нельзя поставить грядку
 garden.many | Garden beds in one dream: %s at most | Грядок в одном сне: не больше %s

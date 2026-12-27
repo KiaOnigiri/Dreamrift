@@ -48,6 +48,8 @@ public class SleeplessEntity extends HostileEntity {
     private static final net.minecraft.entity.data.TrackedData<Boolean> SHADE = net.minecraft.entity.data.DataTracker.registerData(SleeplessEntity.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.BOOLEAN);
     /** Whether it goes straight on through whatever there is, for there is no way as short as that; how long it takes no offence any more; and how dark it is, for the one who sees it. */
     private boolean slides;
+    /** Whether it goes about what it has come for just now: something may have taken hold of it, or have called it away. */
+    private boolean bent;
     private int calm;
     private float sunk, sunkBefore;
     /** How small it looks: it takes a moment. */
@@ -123,7 +125,7 @@ public class SleeplessEntity extends HostileEntity {
     }
 
     /** One that has come for the nail is out of reach of everything that is only there: lava, a fall, water, an anvil, powder, a trap that shoots by itself. Only somebody's hand reaches it, and a guard. */
-    private static boolean byHand(DamageSource source) {
+    public static boolean byHand(DamageSource source) {
         return source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY) || !source.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_EXPLOSION) && (source.getAttacker() instanceof LivingEntity
             || source.getTypeRegistryEntry().getKey().map(k -> k.getValue().getNamespace().equals(com.windykindy49.dreamrift.Dreamrift.ID)).orElse(false));
     }
@@ -200,6 +202,13 @@ public class SleeplessEntity extends HostileEntity {
     private void slides(boolean now) {
         this.slides = now;
         this.noClip = now;
+    }
+
+    /** Something has called it aside: out in the open it goes on foot, like anybody. */
+    public void onFoot() {
+        if (this.slides && !this.within()) {
+            this.slides(false);
+        }
     }
 
     /** One step straight on, through whatever there is: along the ground wherever there is some to tread on, else by and by up or down to where it is bound for. */
@@ -324,7 +333,7 @@ public class SleeplessEntity extends HostileEntity {
         }
         if (this.slides) {
             boolean in = this.within();
-            if (!this.pulls() || this.getTarget() != null) {
+            if (!this.pulls() || this.getTarget() != null || !this.bent) {
                 // it has something else to see to now: out of the wall, and then it is one like the others
                 if (in) {
                     this.slide(this.getTarget() != null ? this.getTarget().getPos() : this.getPos().add(this.getRotationVector().multiply(4.0, 0.0, 4.0)), 0.0);
@@ -342,7 +351,7 @@ public class SleeplessEntity extends HostileEntity {
             this.discard();
             return;
         }
-        if (this.age % 40 == 0) {
+        if (this.age % 40 == 0 && this.wakes()) {
             boolean woke = false;
             for (Entity e : world.getOtherEntities(this, this.getBoundingBox().expand(WAKE_RADIUS), e -> Slumber.sleeps(e) && !(e instanceof SleepingBodyEntity))) {
                 woke |= Slumber.rouse(e);
@@ -351,6 +360,11 @@ public class SleeplessEntity extends HostileEntity {
                 world.playSound(null, this.getBlockPos(), ModSounds.SLEEPLESS_WAKE, SoundCategory.HOSTILE, 1.0F, 1.0F);
             }
         }
+    }
+
+    /** Whether it cannot bear that anybody sleeps: it wakes them, and goes for their bodies. */
+    protected boolean wakes() {
+        return true;
     }
 
     /** It goes into a wall, or comes out of it: something dark is left on it for a moment. */
@@ -375,6 +389,16 @@ public class SleeplessEntity extends HostileEntity {
         @Override
         public boolean canStart() {
             return SleeplessEntity.this.nail != null && SleeplessEntity.this.getTarget() == null;
+        }
+
+        @Override
+        public void start() {
+            SleeplessEntity.this.bent = true;
+        }
+
+        @Override
+        public void stop() {
+            SleeplessEntity.this.bent = false;
         }
 
         @Override
@@ -424,7 +448,7 @@ public class SleeplessEntity extends HostileEntity {
 
         @Override
         public boolean canStart() {
-            if (SleeplessEntity.this.getTarget() != null || SleeplessEntity.this.pulls()) {
+            if (SleeplessEntity.this.getTarget() != null || SleeplessEntity.this.pulls() || !SleeplessEntity.this.wakes()) {
                 return false;
             }
             List<SleepingBodyEntity> near = SleeplessEntity.this.getWorld().getEntitiesByClass(SleepingBodyEntity.class, SleeplessEntity.this.getBoundingBox().expand(24.0), e -> !e.isRemoved() && !com.windykindy49.dreamrift.quiet.Quiet.shunned(e.getServer(), e.getOwner()));

@@ -38,10 +38,19 @@ public final class Fright {
         m.setAttacker(null);
     }
 
+    /** Of a few places that lie away from it, the farthest: a single one may be no more than a step off. */
     private static void runs(HostileEntity m, Vec3d at) {
-        Vec3d to = NoPenaltyTargeting.findFrom(m, 14, 7, at);
-        if (to != null && to.squaredDistanceTo(at) > m.squaredDistanceTo(at)) {
-            m.getNavigation().startMovingTo(to.x, to.y, to.z, 1.3);
+        Vec3d best = null;
+        double far = m.squaredDistanceTo(at);
+        for (int i = 0; i < 5; i++) {
+            Vec3d to = NoPenaltyTargeting.findFrom(m, 14, 7, at);
+            if (to != null && to.squaredDistanceTo(at) > far) {
+                far = to.squaredDistanceTo(at);
+                best = to;
+            }
+        }
+        if (best != null) {
+            m.getNavigation().startMovingTo(best.x, best.y, best.z, 1.3);
         }
     }
 

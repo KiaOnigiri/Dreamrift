@@ -195,6 +195,11 @@ public final class Uninvited {
         if (d.count("sleeps_begun") < u.getInt("next") && forced == null) {
             return;
         }
+        if (com.windykindy49.dreamrift.guard.kept.FlowerItems.calm(d) && forced == null) {
+            // the dreams of whoever has drunk of the flower are too quiet for him
+            putOff(d, 1);
+            return;
+        }
         if (camp(player.getServer(), d) == null) {
             // nowhere near for him to lie down: he tries another night
             putOff(d, 1);

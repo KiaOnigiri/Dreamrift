@@ -45,7 +45,7 @@ public final class Grounds {
     }
 
     /** Whether somebody may set a guard here: in no world of the mod but their own dream, and not under the nose of anything great. */
-    static boolean open(World world, BlockPos pos, PlayerEntity player) {
+    public static boolean open(World world, BlockPos pos, PlayerEntity player) {
         if (player == null || player.getAbilities().creativeMode) {
             return true;
         }
@@ -57,7 +57,7 @@ public final class Grounds {
     }
 
     /** The same, and it is said why nothing comes of it. */
-    static boolean refused(World world, BlockPos pos, PlayerEntity player) {
+    public static boolean refused(World world, BlockPos pos, PlayerEntity player) {
         if (open(world, pos, player)) {
             return false;
         }
@@ -69,7 +69,7 @@ public final class Grounds {
     }
 
     /** Whether there are as many guards in this place, or as many of this player's, as there may be. That is said too, by the roll itself; whoever only looks on leaves it to the one who knows. */
-    static boolean full(PlayerEntity player, BlockPos pos) {
+    public static boolean full(PlayerEntity player, BlockPos pos) {
         if (!(player instanceof ServerPlayerEntity p) || Muster.room(p, pos)) {
             return false;
         }
@@ -78,14 +78,14 @@ public final class Grounds {
     }
 
     /** It stands here, and is on the roll by the name of its block. (Said again of one that is on it already it changes nothing.) */
-    static void stands(World world, BlockPos pos, UUID owner, Block what) {
+    public static void stands(World world, BlockPos pos, UUID owner, Block what) {
         if (world instanceof ServerWorld w) {
             Muster.enter(w, pos, owner, what.getTranslationKey());
         }
     }
 
     /** Whether there is nobody about whom it could guard. It dozes then. */
-    static boolean alone(ServerWorld world, BlockPos pos, UUID owner) {
+    public static boolean alone(ServerWorld world, BlockPos pos, UUID owner) {
         return !Muster.attended(world, Vec3d.ofCenter(pos), owner);
     }
 
@@ -95,17 +95,17 @@ public final class Grounds {
     }
 
     /** How much farther than others this one sees. */
-    static double sight(ServerWorld world, BlockPos pos, UUID owner) {
+    public static double sight(ServerWorld world, BlockPos pos, UUID owner) {
         return Muster.sight(world, pos, whose(world, pos, owner));
     }
 
     /** Whether it keeps what it has when it is taken up. */
-    static boolean keeps(World world, UUID owner) {
+    public static boolean keeps(World world, UUID owner) {
         return world instanceof ServerWorld w && Muster.won(w.getServer(), owner, Muster.Won.BOGEY);
     }
 
     /** Which day it is. A new one begins with the first light, as it does for the roll. */
-    static long day(ServerWorld world) {
+    public static long day(ServerWorld world) {
         return (world.getServer().getOverworld().getTimeOfDay() + 1000L) / 24000L;
     }
 
@@ -128,12 +128,12 @@ public final class Grounds {
     }
 
     /** Whether this is only dreamt: it stands in a dream, and nobody has set it there. */
-    static boolean dreamt(World world, UUID owner) {
+    public static boolean dreamt(World world, UUID owner) {
         return owner == null && DreamWorld.isDreamWorld(world);
     }
 
     /** Whether the dream it stands in is a nightmare that nobody has answered yet. */
-    static boolean nightmare(ServerWorld world, BlockPos pos) {
+    public static boolean nightmare(ServerWorld world, BlockPos pos) {
         if (!DreamWorld.isDreamWorld(world)) {
             return false;
         }
@@ -142,7 +142,7 @@ public final class Grounds {
     }
 
     /** Whose dream is dreamt here. */
-    static UUID dreamer(ServerWorld world, BlockPos pos) {
+    public static UUID dreamer(ServerWorld world, BlockPos pos) {
         int plot = Math.floorDiv(pos.getX() - 8 + DreamWorld.PLOT / 2, DreamWorld.PLOT);
         Map<Integer, UUID> known = PLOTS.computeIfAbsent(world.getServer(), k -> new java.util.HashMap<>());
         UUID who = known.get(plot);
@@ -158,12 +158,12 @@ public final class Grounds {
     }
 
     /** Not all of them look about in one tick: by how many this one is behind the others. */
-    static long turn(BlockPos pos) {
+    public static long turn(BlockPos pos) {
         return pos.hashCode() * 0x9E3779B1L >>> 7 & 63L;
     }
 
     /** Whether players may be stopped by such things at all: where they may fight, and the server is not a peaceful one. */
-    static boolean war(ServerWorld world) {
+    public static boolean war(ServerWorld world) {
         return world.getServer().isPvpEnabled() && Rules.mode() != Rules.Mode.PEACEFUL && !DreamWorld.isDreamWorld(world);
     }
 }

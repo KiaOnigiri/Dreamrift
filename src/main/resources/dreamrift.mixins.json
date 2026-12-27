@@ -35,6 +35,7 @@
     "WeakRaidJoinsMixin",
     "guard.OwlPhantomAccessor",
     "guard.OwlShieldsMixin",
+    "guard.ListensMixin",
     "hotel.HotelBellMixin",
     "hotel.HotelBlindMixin",
     "hotel.HotelBreakDoorMixin",

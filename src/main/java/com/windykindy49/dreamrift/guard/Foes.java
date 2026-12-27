@@ -8,6 +8,7 @@ import com.windykindy49.dreamrift.core.Slumber;
 import com.windykindy49.dreamrift.entity.SleeplessEntity;
 import com.windykindy49.dreamrift.entity.UninvitedEntity;
 import com.windykindy49.dreamrift.entity.WanderingNightmareEntity;
+import com.windykindy49.dreamrift.guard.shade.Tales;
 import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.plane.Plane;
 import com.windykindy49.dreamrift.waking.WakingWorld;
@@ -109,9 +110,9 @@ public final class Foes {
         return till != null && till >= e.getWorld().getTime();
     }
 
-    /** A monster that is up and about: not one that is asleep, nor one that has been tamed; and never a boss of this mod. */
+    /** A monster that is up and about: not one that is asleep or listens to a story, nor one that has been tamed; and never a boss of this mod. */
     public static boolean monster(LivingEntity e) {
-        return e instanceof Monster && !boss(e) && e.isAlive() && !e.isSpectator() && !Slumber.sleeps(e) && !(e instanceof Tameable t && t.getOwnerUuid() != null)
+        return e instanceof Monster && !boss(e) && e.isAlive() && !e.isSpectator() && !Slumber.sleeps(e) && !Tales.listens(e) && !(e instanceof Tameable t && t.getOwnerUuid() != null)
             // (he whom one has woken on an island is no business of theirs: they stand as still as everybody else there)
             && !(e instanceof net.minecraft.entity.mob.WardenEntity && com.windykindy49.dreamrift.quiet.QuietWorld.is(e.getWorld()));
     }
