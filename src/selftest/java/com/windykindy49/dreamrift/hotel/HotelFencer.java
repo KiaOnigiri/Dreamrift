@@ -33,7 +33,7 @@ final class HotelFencer {
     private Vec3d ringAt;
     private float health;
     float lost, dealt;
-    int hits, leaps, ticks;
+    int hits, leaps, ticks, winds, bills, rings;
     boolean asleep;
 
     HotelFencer(HotelBot b, Fight f, int minds, long seed) {
@@ -79,6 +79,9 @@ final class HotelFencer {
         int act = boss.act(), t = boss.since();
         if (act != this.act) {
             this.act = act;
+            this.winds += act == ManagerEntity.WINDS ? 1 : 0;
+            this.bills += act == ManagerEntity.BILLS ? 1 : 0;
+            this.rings += act == ManagerEntity.RINGS ? 1 : 0;
             this.heeds = this.random.nextInt(100) < this.minds;
             this.side = this.random.nextBoolean() ? 1 : -1;
         }
@@ -214,6 +217,6 @@ final class HotelFencer {
 
     @Override
     public String toString() {
-        return this.b.p.getGameProfile().getName() + ": " + this.hits + " blows, " + Math.round(this.lost) + " halves of a heart, " + this.leaps + " leaps, took " + Math.round(this.dealt) + " from him";
+        return this.b.p.getGameProfile().getName() + ": " + this.hits + " blows, " + Math.round(this.lost) + " halves of a heart, " + this.leaps + " leaps, took " + Math.round(this.dealt) + " from him, saw him at his watch " + this.winds + " times, at his bills " + this.bills + ", ring " + this.rings;
     }
 }

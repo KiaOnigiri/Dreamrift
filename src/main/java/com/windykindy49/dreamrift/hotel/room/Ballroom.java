@@ -73,7 +73,7 @@ public final class Ballroom extends Anchors.Landing {
             int n = Integer.parseInt(a[2]);
             for (int k = 0; k < n; k++) {
                 DancerEntity d = this.room.spawn(HotelEntities.DANCER, c.floor(), 0.0F);
-                d.dance(c.floor(), wide, deep, k * Math.PI * 2.0 / n, (i % 2 == 0 ? 1 : -1) * 0.011, i * 5 + k);
+                d.dance(c.floor(), wide, deep, k * Math.PI * 2.0 / n, (i % 2 == 0 ? 0.1 : -0.1) / Math.max(wide, deep), i * 5 + k);
                 this.couples.add(d);
             }
             i++;
@@ -180,11 +180,26 @@ public final class Ballroom extends Anchors.Landing {
 
     // ------------------------------------------------------------------------------------------------ what the fight asks for
 
-    /** They stop dancing, and the hall falls silent. */
+    /** They stop dancing and leave him the floor, and the hall falls silent. */
     void hush() {
         this.hushed = true;
-        for (DancerEntity d : this.couples) {
-            d.music(false);
+        this.couples.removeIf(d -> d.isRemoved());
+        Room.Place g = this.room.spot("gallery");
+        if (g == null) {
+            this.couples.forEach(d -> d.music(false));
+        } else {
+            // each to the place that is nearest by the way they stand: they look on from between the columns
+            Vec3d m = g.floor();
+            double r = java.lang.Double.parseDouble(g.arg());
+            int n = this.couples.size();
+            java.util.function.ToDoubleFunction<DancerEntity> way = d -> net.minecraft.util.math.MathHelper.atan2(d.getZ() - m.z, d.getX() - m.x);
+            List<DancerEntity> all = new ArrayList<>(this.couples);
+            all.sort(java.util.Comparator.comparingDouble(way));
+            double first = n == 0 ? 0.0 : way.applyAsDouble(all.get(0));
+            for (int i = 0; i < n; i++) {
+                double a = first + i * Math.PI * 2.0 / n;
+                all.get(i).leaves(m.add(Math.cos(a) * r, 0.0, Math.sin(a) * r), this.fight.up);
+            }
         }
         for (Lodger l : this.room.here()) {
             l.player().networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.StopSoundS2CPacket(HotelSounds.WALTZ_HALL.getId(), SoundCategory.RECORDS));

@@ -567,7 +567,14 @@ public final class Fight {
                 }
                 return;
             }
-            case ManagerEntity.STANDS, ManagerEntity.COUNTS -> this.turnTo(l, 6.0F);
+            case ManagerEntity.STANDS, ManagerEntity.COUNTS -> {
+                if (this.aside > 0) {
+                    this.aside--;
+                    this.turnFrom(l, 12.0F);
+                } else {
+                    this.turnTo(l, 6.0F);
+                }
+            }
             case ManagerEntity.STEPS -> {
                 if (t <= 6 && l != null) {
                     // forward by a step, on the beat, and then he is still
@@ -727,6 +734,15 @@ public final class Fight {
         boolean winds = this.stage > 0 || this.strokes % 2 == 0;
         if (winds && this.wound != this.strokes && this.clock <= latest && this.staff == null && this.comes.isEmpty() && this.tape.size() >= BACK) {
             if (this.clock >= earliest) {
+                if (this.shy && !this.turnedAway && this.clock + TURNS <= latest) {
+                    // first of all, and with his hand on the door
+                    this.turnedAway = true;
+                    this.aside = TURNS;
+                    this.guards = Math.max(this.guards, TURNS + 2);
+                    this.stand(TURNS);
+                    return;
+                }
+                this.turnedAway = false;
                 this.wound = this.strokes;
                 this.act(ManagerEntity.WINDS, 0);
                 return;
@@ -766,6 +782,10 @@ public final class Fight {
     }
 
     private int steps, wound = -1, rang = -1;
+    /** How long it takes him to turn his back on somebody; for how long he goes on doing so; and whether he has done it. */
+    private static final int TURNS = 16;
+    private int aside;
+    private boolean turnedAway;
     /** Whether he was opened the last time he was at his watch, and has not had it wound since. */
     private boolean shy;
 
@@ -998,6 +1018,8 @@ public final class Fight {
         }
         this.replay = null;
         this.shy |= this.boss.act() == ManagerEntity.WINDS;
+        this.turnedAway = false;
+        this.aside = 0;
         this.boss.back(false);
         this.knocks.clear();
         this.hands.clear();

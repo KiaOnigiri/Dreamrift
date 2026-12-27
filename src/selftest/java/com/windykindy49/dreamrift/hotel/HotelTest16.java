@@ -120,7 +120,7 @@ final class HotelTest16 {
         // ------------------------------------------------------------------------------------------------ before anything has begun
         after(3, () -> {
             check("in the hundredth number a clock stands in the middle of a hall", fight != null && he() != null && he().act() == ManagerEntity.CLOCK && !fight.on());
-            check("and those who have overslept once too often dance about it", all(DancerEntity.class).size() >= 9);
+            check("and those who have overslept once too often dance about it, thirteen couples of them", all(DancerEntity.class).size() == 13 && all(DancerEntity.class).stream().allMatch(d -> d.state() == DancerEntity.DANCES && Math.abs(d.getY() - floor()) < 0.1));
             check("the door at the far end has no number", hall.room.exit.number.isEmpty());
             xaver.p.getInventory().clear();
             for (BlockPos p : BlockPos.iterate(hall.room.at, hall.room.at.add(hall.room.plan.sx - 1, hall.room.plan.sy - 1, hall.room.plan.sz - 1))) {
@@ -163,6 +163,7 @@ final class HotelTest16 {
             return ++was > 60;
         });
         after(1, () -> check("and does not get it open", fight.openings() == at && !he().open() && fight.life() == Fight.LIFE));
+        after(1, () -> check("those who danced have made room and look on from the gallery", all(DancerEntity.class).size() == 13 && all(DancerEntity.class).stream().allMatch(d -> d.state() == DancerEntity.STANDS && d.getY() > hall.room.spot("hall").floor().y + 7.5)));
         until("he winds his watch", 400, () -> {
             heal(xaver);
             if (he().act() != ManagerEntity.WINDS) {

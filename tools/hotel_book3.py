@@ -258,12 +258,12 @@ A lamp that burns already does not bring her a second time.''',
     bch('hotel_room_nested', 'hotel', 'hotel_suitcase_large', 'Get to the door of the room that lies in a suitcase that lies in a suitcase', 'Дойдите до двери комнаты, которая лежит в чемодане, который лежит в чемодане', title=('A Suitcase in a Suitcase', 'Чемодан в чемодане'))
     tx('''The door on is there, with the right number on it, and it is as high as your knee.
 
-**Get into the open suitcase on the bed.** In it is the same room, twice as large. The door comes up to your chest now.
+**Get into the open suitcase on the carpet.** In it is the same room, twice as large. The door comes up to your chest now.
 
 **And once more.**''',
        '''Дверь дальше на месте, и номер на ней верный, только высотой она тебе по колено.
 
-**Залезь в открытый чемодан на кровати.** В нём та же самая комната, но вдвое больше. Дверь теперь тебе по грудь.
+**Залезь в открытый чемодан на ковре.** В нём та же самая комната, но вдвое больше. Дверь теперь тебе по грудь.
 
 **И ещё раз.**''')
     bch('hotel_room_watchers', 'hotel', 'hotel_suitcase_medium', 'Cross the room where some of the luggage is watching', 'Пройдите комнату, где часть багажа за вами наблюдает', title=('Luggage with Eyes', 'Багаж с глазами'))
@@ -297,12 +297,12 @@ If one of them carries for you already, or you wear the whole livery, the others
 
 **Ты остаёшься на том же месте**, меняется только день. Обходи препятствие в том дне, где его нет.''')
     bch('hotel_room_cords', 'hotel', 'hotel_cord', 'Open the door with two bell cords', 'Откройте дверь с двумя шнурами', title=('Two Cords', 'Два шнура'), items=['hotel_cord'])
-    tx('''Over the door hang two bells, and at the two ends of the room a cord for each. The door opens when both are pulled within a second of each other.
+    tx('''Over the door hang two lamps, and from each a wire goes along the walls to a cord at its own end of the room. The door opens when both are pulled within a second of each other.
 
 **With a friend** that is all there is to it.
 
 **Alone** you have your echo, which does everything after you ten seconds later ([[hotel_echo]]). Pull one cord, walk over to the other, and wait there. Keep off your own track. When your echo pulls the first cord, pull the second.''',
-       '''Над дверью два колокольчика, а в разных концах комнаты по шнуру к каждому. Дверь откроется, если дёрнуть за оба с разницей меньше секунды.
+       '''Над дверью две лампы, и от каждой по стене идёт проволока к шнуру в своём конце комнаты. Дверь откроется, если дёрнуть за оба с разницей меньше секунды.
 
 **Вдвоём** это просто.
 

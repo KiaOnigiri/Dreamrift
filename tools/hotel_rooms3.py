@@ -1043,8 +1043,8 @@ for x in (26, 30):
 r.fill(27, FA + 5, 71, 29, FA + 5, 71, gilt('x')); r.fill(26, FA + 6, 71, 30, FA + 6, 71, gilt('x'))
 r.put(27, FA + 3, 71, h('sconce', facing='north', lit='true')); r.put(29, FA + 3, 71, h('sconce', facing='north', lit='true')); r.put(28, FA + 4, 71, h('clock', facing='north'))
 r.runner([(28, z) for z in (70, 71, 72)], y=FA + 1, colour='red')
-# whoever has ever overslept here is dancing on the gallery
-r.spot('dance', CX, FA + 9, CZ, 'south', '19.9,19.9,9')
+# whoever has ever overslept here is dancing: thirteen couples in two rings, one against the other; and when he is called they look on from the gallery
+r.spot('dance', CX, FA + 1, CZ, 'south', '7.6,7.6,5'); r.spot('dance', CX, FA + 1, CZ, 'south', '12.6,12.6,8'); r.spot('gallery', CX, FA + 9, CZ, 'south', '19.9')
 
 # ================================================================================================ thirteen doors: where somebody is put for whom a key has been turned
 r = R('strange_corridor', 9, 7, 27, kind='passage', numbers=None, decor='strange')
