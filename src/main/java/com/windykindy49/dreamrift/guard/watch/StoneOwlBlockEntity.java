@@ -64,6 +64,8 @@ public class StoneOwlBlockEntity extends BlockEntity {
     private int foe;
     /** It is no more than the stone it is made of: so it is while a boss is about, while there is nobody near for it to guard, in a nightmare, and wherever it has only been dreamt along with something else. */
     private boolean sleeps, dozes, rolled;
+    /** The one of its master's that never dozes: day and night are the same to it. */
+    private boolean wakeful;
     /** How much farther than others it sees and hears: its master has got the better of the Night Terror. */
     private double keen = 1.0;
     /** It comes out of a pocket where it has kept in mind that it minded strangers. */
@@ -133,10 +135,11 @@ public class StoneOwlBlockEntity extends BlockEntity {
     static void watches(World w, BlockPos pos, BlockState state, StoneOwlBlockEntity owl) {
         ServerWorld world = (ServerWorld)w;
         long now = world.getTime() + (pos.asLong() * 31L & 63L);
-        boolean dream = Owls.dreamt(world), day = !dream && world.isDay();
+        boolean dream = Owls.dreamt(world);
         if (!owl.stirs(world, state, dream, now % 10 == 0)) {
             return;
         }
+        boolean day = !dream && !owl.wakeful && world.isDay();
         if (now % (day ? 40 : 10) == 0) {
             owl.look(world, state, day);
         }
@@ -163,6 +166,10 @@ public class StoneOwlBlockEntity extends BlockEntity {
                     Muster.enter(world, this.pos, this.owner, "block.dreamrift.stone_owl");
                 }
                 this.dozes = !Muster.attended(world, this.eyes(), this.owner);
+                if (this.wakeful != Muster.sleepless(world, this.pos)) {
+                    this.wakeful = !this.wakeful;
+                    world.updateListeners(this.pos, state, state, Block.NOTIFY_LISTENERS);
+                }
             }
             this.keen = Muster.sight(world.getServer(), this.owner);
         }
@@ -292,6 +299,7 @@ public class StoneOwlBlockEntity extends BlockEntity {
         if (nbt.contains("Foe")) {
             this.foe = nbt.getInt("Foe");
             this.sleeps = nbt.getBoolean("Sleeps");
+            this.wakeful = nbt.getBoolean("Wakeful");
         }
     }
 
@@ -300,6 +308,7 @@ public class StoneOwlBlockEntity extends BlockEntity {
         NbtCompound n = new NbtCompound();
         n.putInt("Foe", this.foe);
         n.putBoolean("Sleeps", this.sleeps);
+        n.putBoolean("Wakeful", this.wakeful);
         return n;
     }
 
@@ -343,7 +352,7 @@ public class StoneOwlBlockEntity extends BlockEntity {
             this.slumber();
             return;
         }
-        boolean day = sunny(world);
+        boolean day = !this.wakeful && sunny(world);
         Entity enemy = this.foe == 0 ? null : world.getEntityById(this.foe);
         if (enemy != null && (!enemy.isAlive() || enemy.squaredDistanceTo(this.eyes()) > 40.0 * 40.0)) {
             enemy = null;

@@ -92,6 +92,7 @@ public class HollowGuardEntity extends PathAwareEntity {
     public static final int RISES = 0, STANDS = 1, GOES = 2, SINKS = 3;
     /** How long it takes to get up, and to come to rest. */
     public static final int RISE = 44, SINK = 26;
+    private static final String ROLL = "entity.dreamrift.hollow_guard";
     /** The mark on a stand whose guard minded strangers, and after it whose guard it was. */
     private static final String MINDS = "dreamrift.minds.";
     private static final int STRANGERS = 1, FOLLOWS = 2, SMALL = 4, ARMS = 8, PLATE = 16, WOOD = 32, HUSHED = 64;
@@ -127,8 +128,8 @@ public class HollowGuardEntity extends PathAwareEntity {
     private int since, strikesIn, coolsIn, guardIn, stuck, onRound, waits, glance, away, heardIn;
     private float glanceYaw;
     private boolean struck, over, loaded, alone, night;
-    /** Where it stands on the roll of the guards. */
-    private BlockPos post;
+    /** The place it has on the roll of the guards; and where it was when it was given that, for another may have been standing on the roll with the very same place. */
+    private BlockPos post, stood;
     private BlockPos light;
     private final Map<UUID, Integer> beyond = new HashMap<>();
     // ---- on the side of whoever looks at it
@@ -348,14 +349,25 @@ public class HollowGuardEntity extends PathAwareEntity {
         return true;
     }
 
-    /** Has itself put down on the roll of those who stand guard: here is its post, and till then its candle burns, unless the night is held up. */
+    /**
+     * Has itself put down on the roll of those who stand guard: here is its post, or here it is on its way, and till then its candle burns, unless the night is held up. Each of them has a line of its own,
+     * though one may have walked off and another have got up in the very same place.
+     */
     private void enroll(ServerWorld world) {
-        BlockPos at = BlockPos.ofFloored(this.home);
-        if (this.post != null && !this.post.equals(at)) {
-            Muster.leave(world, this.post);
+        BlockPos at = BlockPos.ofFloored(this.follows() ? this.getPos() : this.home);
+        String who = this.post == null ? null : Muster.who(world, this.post);
+        boolean mine = who == null || who.equals(ROLL);
+        if (this.post == null || !mine || !at.equals(this.stood)) {
+            if (this.post != null && mine) {
+                Muster.leave(world, this.post);
+            }
+            this.stood = at;
+            while (Muster.who(world, at) != null) {
+                at = at.up();
+            }
+            this.post = at;
         }
-        this.post = at;
-        Muster.enter(world, at, this.owner, "entity.dreamrift.hollow_guard", world.getServer().getOverworld().getTime() + this.left(world) + 1200L);
+        Muster.enter(world, this.post, this.owner, ROLL, world.getServer().getOverworld().getTime() + this.left(world) + 1200L);
     }
 
     /** The candle is another one from now on, with so much wax in it. */
@@ -656,7 +668,7 @@ public class HollowGuardEntity extends PathAwareEntity {
             }
             return;
         }
-        if (this.age % 600 == 0 || this.post == null) {
+        if (this.age % (this.follows() ? 100 : 600) == 0 || this.post == null) {
             this.enroll(world);
         }
         if (this.age % 20 == 0) {
@@ -1410,6 +1422,10 @@ public class HollowGuardEntity extends PathAwareEntity {
         if (this.light != null) {
             nbt.putLong("Light", this.light.asLong());
         }
+        if (this.post != null) {
+            nbt.putLong("Post", this.post.asLong());
+            nbt.putLong("Stood", this.stood.asLong());
+        }
         NbtList pose = new NbtList();
         for (TrackedData<EulerAngle> p : POSE) {
             pose.add(this.dataTracker.get(p).toNbt());
@@ -1433,6 +1449,8 @@ public class HollowGuardEntity extends PathAwareEntity {
         this.full = Math.max(1, nbt.getInt("Full"));
         this.owner = nbt.containsUuid("Owner") ? nbt.getUuid("Owner") : null;
         this.light = nbt.contains("Light") ? BlockPos.fromLong(nbt.getLong("Light")) : null;
+        this.post = nbt.contains("Post") ? BlockPos.fromLong(nbt.getLong("Post")) : null;
+        this.stood = nbt.contains("Post") ? BlockPos.fromLong(nbt.getLong("Stood")) : null;
         this.dataTracker.set(FLAGS, nbt.getByte("Flags"));
         this.dataTracker.set(STATE, nbt.contains("State") ? nbt.getByte("State") : (byte)GOES);
         NbtList pose = nbt.getList("StandPose", NbtElement.LIST_TYPE);

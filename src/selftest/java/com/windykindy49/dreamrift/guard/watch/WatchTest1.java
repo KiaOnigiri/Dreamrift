@@ -311,6 +311,17 @@ public final class WatchTest1 {
         });
         after(90, () -> {
             check("by day it dozes, and one sixteen blocks off goes by", owl(ow, AT).noticed() == 0);
+            String which = "wake/minecraft:overworld/" + AT.asLong();
+            Muster.ask(anna, which);
+            check("nobody but whoever has beaten Insomnia can ask it not to", !Muster.sleepless(ow, AT));
+            DreamerState.of(anna).bump("wins.deep_insomnia", 1);
+            Muster.ask(anna, which);
+            DreamerState.of(anna).counters.remove("wins.deep_insomnia");
+        });
+        after(60, () -> {
+            check("the one that never dozes sees by day as it does by night", Muster.sleepless(ow, AT) && owl(ow, AT).noticed() == 1);
+            Muster.leave(ow, AT);
+            Muster.enter(ow, AT, anna.getUuid(), "block.dreamrift.stone_owl");
             made.get(0).refreshPositionAndAngles(AT.getX() + 9.5, Y, AT.getZ() + 0.5, 0.0F, 0.0F);
         });
         after(90, () -> {

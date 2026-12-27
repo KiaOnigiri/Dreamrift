@@ -661,6 +661,15 @@ public final class WatchTest2 {
             touch(anna, g);
             anna.setSneaking(false);
             anna.teleport(ow, AT.getX() - 9.5, Y, AT.getZ() - 6.5, 90.0F, 0.0F);
+        });
+        after(60, () -> {
+            // ---- one has walked off, and another gets up in the very same place
+            HollowGuardEntity first = g, second = raise(AT.getX() + 0.5, AT.getZ() + 0.5, Items.IRON_SWORD, Items.AIR);
+            check("where one has walked off another may get up, and both are on the roll", second != null && second != first && Muster.of(server, anna.getUuid()) == 2);
+            second.discard();
+            stands().forEach(Entity::discard);
+            check("and when the one is a stand again the other is on it still", Muster.of(server, anna.getUuid()) == 1);
+            g = first;
             check("its master lies down, with the guard at their heels", g.follows() && SleepManager.fallAsleep(anna, false));
         });
         until("its master dreams", 600, () -> SleepManager.isDreaming(anna) && anna.getWorld() != ow);
