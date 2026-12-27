@@ -47,7 +47,7 @@ final class Creatures5 {
                 this.look.small(p, 1.0F, whole, m, to, light, overlay);
             } else {
                 p.drawn = e.drawn();
-                this.look.large(p, seen, m, to, light, overlay);
+                this.look.large(p, seen * BogeyLook.COARSE, m, to, light, overlay);
             }
         }
 

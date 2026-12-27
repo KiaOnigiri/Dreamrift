@@ -3,17 +3,13 @@ package com.windykindy49.dreamrift.world;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.windykindy49.dreamrift.Dreamrift;
-import com.windykindy49.dreamrift.block.StoneBedBlock;
 import com.windykindy49.dreamrift.entity.SleepwalkerEntity;
 import com.windykindy49.dreamrift.registry.ModBlocks;
 import com.windykindy49.dreamrift.registry.ModEntities;
 import java.util.Optional;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.LanternBlock;
-import net.minecraft.block.SlabBlock;
 import net.minecraft.block.StairsBlock;
-import net.minecraft.block.enums.SlabType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.structure.ShiftableStructurePiece;
 import net.minecraft.structure.StructureContext;
@@ -197,15 +193,6 @@ public class BuiltStructure extends Structure {
             this.boundingBox.move(0, ground - this.boundingBox.getMinY() + deltaY, 0);
             this.settled = true;
             return true;
-        }
-
-        private static BlockState brick(Random random) {
-            int k = random.nextInt(10);
-            return (k < 5 ? Blocks.STONE_BRICKS : k < 8 ? Blocks.MOSSY_STONE_BRICKS : Blocks.CRACKED_STONE_BRICKS).getDefaultState();
-        }
-
-        private static BlockState cobble(Random random) {
-            return (random.nextInt(3) == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE).getDefaultState();
         }
 
         private void set(StructureWorldAccess world, BlockBox box, int x, int y, int z, BlockState state) {

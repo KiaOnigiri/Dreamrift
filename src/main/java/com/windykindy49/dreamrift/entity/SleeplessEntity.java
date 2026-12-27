@@ -206,8 +206,10 @@ public class SleeplessEntity extends HostileEntity {
     private void slide(net.minecraft.util.math.Vec3d to, double near) {
         double dx = to.x - this.getX(), dz = to.z - this.getZ(), far = Math.sqrt(dx * dx + dz * dz), pace = far <= near ? 0.0 : Math.min(this.pace(), far - near);
         double x = far < 1.0E-3 ? 0.0 : dx / far * pace, z = far < 1.0E-3 ? 0.0 : dz / far * pace, y = this.getY();
-        double ground = this.ground(this.getX() + x, y, this.getZ() + z);
-        double up = !Double.isNaN(ground) ? net.minecraft.util.math.MathHelper.clamp(ground - y, -0.35, 0.35) : pace <= 0.0 ? net.minecraft.util.math.MathHelper.clamp(to.y - y, -0.2, 0.2) : (to.y - y) * Math.min(1.0, pace / Math.max(far - near, pace));
+        // (where it lies as high over it as it is far away, or higher, there is nothing for it but to go up through the air: a pillar is no farther off than a meadow)
+        double over = to.y - y, foot = this.pace();
+        double ground = Math.abs(over) > Math.max(0.0, far - near) + 1.0 ? Double.NaN : this.ground(this.getX() + x, y, this.getZ() + z);
+        double up = !Double.isNaN(ground) ? net.minecraft.util.math.MathHelper.clamp(ground - y, -0.35, 0.35) : far - near > Math.abs(over) ? over * pace / (far - near) : net.minecraft.util.math.MathHelper.clamp(over, -foot, foot);
         // (whoever is struck is thrown back in a wall as well, and gathers itself in half a second)
         net.minecraft.util.math.Vec3d v = this.getVelocity(), want = new net.minecraft.util.math.Vec3d(x, up, z);
         this.setVelocity(this.hurtTime > 0 ? v.add(want.subtract(v).multiply(0.25)) : want);

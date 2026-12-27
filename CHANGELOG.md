@@ -24,16 +24,6 @@ What changed from version to version, the newest first. The in-game book says ho
 
 ## Next
 
-**Two that stand guard by night.** For whoever has drawn the night out with a nail and has nobody to watch by it, and for every other night as well.
-
-- **The moonflower** grows out of a bulb and stands two blocks high. By day it hangs its head; at dusk it opens, one petal after another, and goes with the moon across the sky, so that one can tell the hour by it. It is a lamp,
-  moths come to it, and whatever monster comes within fourteen blocks is shot at with seeds of light. Watered with moon water it shoots twice as often till the morning. Shears take a petal or two off it in a night: for dye, for another
-  bulb, for a tea by whose light one sees under the open sky till dawn. Where there is no earth it grows in a tub.
-- **The sentinel spindle** stands on three legs of brass and throws its needle at whoever comes within twelve blocks. The thread goes round them, the needle into the ground behind their back, and for five seconds they come no nearer, are half
-  as fast and cannot jump; by moon thread it is eight. A click tells it whom to mind: monsters, beasts that stray from the herd, strangers where players may fight, or whoever has no owner. How much thread is left one sees by how thick it is.
-- Both of them stand in one's own dream of the house, too, and mind that. In a nightmare they are asleep, and near anybody one has to stand up to oneself they do nothing at all.
-- 2 deeds, 2 chapters, 20 numbers for a server to set, 40 sounds.
-
 **The Thirteenth Hour, to the top of the house.** Behind the landing after No. 60 the door opens now, and there are forty numbers more. The last of them is No. 100, and in No. 100 stands a clock.
 
 - **After lights out, No. 61 to 70.** The lamps come on where somebody goes by, and go on burning where they have been. The cart takes them along again.
@@ -119,8 +109,8 @@ With this the chapter is whole.
 
 - **A bottle of night.** Hold an empty bottle up to a clear sky at night, and a minute of it is in the bottle. Three to a night. Where nights are counted by the minute it can be let out again.
 - **Nails for the moon.** Each is made after the likeness of a trophy, and the trophy stays in the grid. Set one on the ground under the moon and strike it three times: a thread runs up from its head, the moon hangs by it, and the night
-  stands still, for everybody, from three minutes to fifteen. The Sleepless come to draw it, two of them and then one more every minute; whoever can't come near pulls at the thread, and whoever finds nowhere to stand pulls at it from the
-  moon. What was held has to be paid back, minute for minute, by the nights that follow.
+  stands still, for everybody, from three minutes to fifteen. The Sleepless come to draw it, two of them and then one more every minute, straight on through whatever has been built, and whoever finds nowhere to stand pulls at the thread
+  from the moon. Only a hand or a guard reaches them, no lava and no trap; and within sixteen blocks of a nail that holds nothing can be broken or built. What was held has to be paid back, minute for minute, by the nights that follow.
 - **Seven of them**, by what each is made after. By the giant drawing pin whoever comes is no larger than a toy. The nail with two heads is in two places. The thirteenth goes back into the ground once by itself. The sleepless one needs
   nobody to watch by it.
 - **A later check-out** is for sale at the desk of the hotel, and while its master is fought the night stands still.
@@ -134,8 +124,16 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
   round as an owl can. It hoots as many times as have come, right in your dream if you are asleep, and you and your friends see them through walls. Phantoms keep away from it, a comparator tells how many it sees, and by day it dozes.
 - **The hollow guard** gets up from an armour stand when a watchman's candle is lit in its helmet, and there is nobody in it. It fights with what it has been given: a sword, an axe, a trident, a bow or a crossbow without arrows, a shield
   between the blows, or its bare hands. It keeps the place it stood in, comes along with you if you ask it to, walks its round with a lantern, and in the morning it is the stand it was, in the pose it had, with every thing it wore.
-- If you dream of the place an owl sits in, it watches there as well. Neither of the two has any business with the great ones: where one of those is, they stand still.
-- 47 sounds, 2 deeds, 2 chapters of the book, 14 numbers for a server to set.
+- **The moonflower** grows out of a bulb and stands two blocks high. By day it hangs its head; at dusk it opens, and goes with the moon across the sky, so that one can tell the hour by it. It is a lamp,
+  moths come to it, and whatever monster comes within fourteen blocks is shot at with seeds of light. Watered with moon water it shoots twice as often till the morning. Shears take a petal or two off it in a night: for dye, for another
+  bulb, for a tea by whose light one sees under the open sky till dawn. Where there is no earth it grows in a tub.
+- **The sentinel spindle** stands on four legs of copper and throws its needle at whoever comes within twelve blocks. The thread goes round them, the needle into the ground behind their back, and for five seconds they come no nearer, are half
+  as fast and cannot jump; by moon thread it is eight. A click tells it whom to mind: monsters, beasts that stray from the herd, strangers where players may fight, or whoever has no owner. How much thread is left one sees by how thick it is.
+- What stands by one's house stands in one's own dream of it, too, and watches there; the hollow guard stays with the body. In a nightmare all of them are asleep. None of them has any business with the great ones: where one of those is, they
+  stand still, and whoever wants to get the better of it does so alone.
+- **There is room for four.** With each of the great ones one has beaten there is room for two more, and all one's guards learn something from it. Twelve get along in one place. A guard dozes when neither its owner nor a friend is within
+  sixty-four blocks. The book keeps a roll of them: who stands where, and who is to come home.
+- 87 sounds, 4 deeds, 5 chapters of the book, 34 numbers for a server to set.
 
 **The dream book is another book.**
 
