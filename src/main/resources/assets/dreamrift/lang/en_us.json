@@ -3842,6 +3842,8 @@
   "entity.dreamrift.quiet_thief": "Thief",
   "entity.dreamrift.quiet_magpie": "Magpie",
   "entity.dreamrift.quiet_moon_moth": "Moon Moth",
+  "entity.dreamrift.quiet_thief.tongs": "Thief with Tongs",
+  "entity.dreamrift.quiet_thief.spoon": "Thief with a Spoon",
   "block.dreamrift.quiet_cocoon": "Cocoon",
   "item.dreamrift.quiet_tongs": "Tongs",
   "item.dreamrift.quiet_tongs_full": "Tongs with an Ember",

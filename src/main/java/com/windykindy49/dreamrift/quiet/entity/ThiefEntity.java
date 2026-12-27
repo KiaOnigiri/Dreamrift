@@ -68,6 +68,12 @@ public class ThiefEntity extends NightEntity {
         return this.dataTracker.get(KIND);
     }
 
+    /** (There are others of the trade, and each is called by what they have with them.) */
+    @Override
+    protected net.minecraft.text.Text getDefaultName() {
+        return net.minecraft.text.Text.translatable("entity.dreamrift.quiet_thief." + (this.kind() == 1 ? "spoon" : "tongs"));
+    }
+
     /** Whether he has something that is not his. */
     public boolean laden() {
         return !this.load.isEmpty();

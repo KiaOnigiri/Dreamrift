@@ -56,6 +56,8 @@ for _k, _en, _ru in (('quiet.warden.breath', 'Warden breathes in his sleep', 'В
 # ---------------------------------------------------------------- the forge, the sack, the cocoon; who comes for them, and who comes of it
 for _n, _en, _ru in (('quiet_thief', 'Thief', 'Воришка'), ('quiet_magpie', 'Magpie', 'Сорока'), ('quiet_moon_moth', 'Moon Moth', 'Лунный мотыль')):
     t(f'entity.{M}.{_n}', _en, _ru)
+t(f'entity.{M}.quiet_thief.tongs', 'Thief with Tongs', 'Воришка с клещами')
+t(f'entity.{M}.quiet_thief.spoon', 'Thief with a Spoon', 'Воришка с ложкой')
 t(f'block.{M}.quiet_cocoon', 'Cocoon', 'Кокон')
 for _n, _en, _ru in (('quiet_tongs', 'Tongs', 'Клещи'), ('quiet_tongs_full', 'Tongs with an Ember', 'Клещи с жаром'), ('quiet_spoon', 'Spoon', 'Ложка'), ('quiet_spoon_full', 'Spoonful of Sand', 'Ложка с песком'),
         ('quiet_ember', 'Ember', 'Жар'), ('quiet_spoonful', 'Handful of Sand', 'Горсть песка')):
