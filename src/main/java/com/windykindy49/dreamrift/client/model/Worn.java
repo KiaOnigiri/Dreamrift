@@ -163,7 +163,7 @@ public final class Worn {
             top.addChild("head", ModelPartBuilder.create().uv(0, 0).cuboid(-4.5F, -8.6F, -5.4F, 9.0F, 9.0F, 1.0F).uv(30, 9).cuboid(-0.5F, -4.6F, -6.2F, 1.0F, 2.0F, 1.0F)
                 .uv(52, 0).cuboid(-4.5F, -7.6F, -4.4F, 1.0F, 7.0F, 2.0F).uv(58, 0).mirrored().cuboid(3.5F, -7.6F, -4.4F, 1.0F, 7.0F, 2.0F)
                 .uv(20, 0).cuboid(-4.0F, -5.0F, -4.0F, 8.0F, 1.0F, 8.0F, new Dilation(0.35F)).uv(24, 9).cuboid(-1.0F, -5.5F, 4.2F, 2.0F, 2.0F, 1.0F)
-                .uv(20, 9).cuboid(-1.5F, -4.0F, 4.4F, 1.0F, 5.0F, 0.0F).uv(22, 9).cuboid(0.5F, -4.0F, 4.4F, 1.0F, 4.0F, 0.0F), ModelTransform.NONE);
+                .uv(20, 9).cuboid(-1.5F, -4.0F, 4.39F, 1.0F, 5.0F, 0.0F, Figures.FORE).cuboid(-1.5F, -4.0F, 4.41F, 1.0F, 5.0F, 0.0F, Figures.HIND).uv(22, 9).cuboid(0.5F, -4.0F, 4.39F, 1.0F, 4.0F, 0.0F, Figures.FORE).cuboid(0.5F, -4.0F, 4.41F, 1.0F, 4.0F, 0.0F, Figures.HIND), ModelTransform.NONE);
             top.addChild("hat", ModelPartBuilder.create(), ModelTransform.NONE);
             top.addChild("body", ModelPartBuilder.create(), ModelTransform.NONE);
             top.addChild("right_arm", ModelPartBuilder.create(), ModelTransform.pivot(-5.0F, 2.0F, 0.0F));
@@ -218,7 +218,7 @@ public final class Worn {
             ModelPartData top = data.getRoot();
             top.addChild("head", ModelPartBuilder.create(), ModelTransform.NONE);
             top.addChild("hat", ModelPartBuilder.create(), ModelTransform.NONE);
-            ModelPartData body = top.addChild("body", ModelPartBuilder.create().uv(0, 5).cuboid(-3.5F, -0.1F, -2.3F, 7.0F, 4.0F, 0.0F).uv(0, 0).cuboid(-3.5F, -0.1F, -2.3F, 7.0F, 0.0F, 5.0F), ModelTransform.NONE);
+            ModelPartData body = top.addChild("body", ModelPartBuilder.create().uv(0, 5).cuboid(-3.5F, -0.1F, -2.31F, 7.0F, 4.0F, 0.0F, Figures.FORE).cuboid(-3.5F, -0.1F, -2.29F, 7.0F, 4.0F, 0.0F, Figures.HIND).uv(0, 0).cuboid(-3.5F, -0.11F, -2.3F, 7.0F, 0.0F, 5.0F, Figures.TOP).cuboid(-3.5F, -0.09F, -2.3F, 7.0F, 0.0F, 5.0F, Figures.UNDER), ModelTransform.NONE);
             body.addChild("eye", ModelPartBuilder.create().uv(24, 0).cuboid(-1.5F, 0.0F, -0.6F, 3.0F, 2.0F, 1.0F), ModelTransform.pivot(0.0F, 3.6F, -2.3F));
             top.addChild("right_arm", ModelPartBuilder.create(), ModelTransform.pivot(-5.0F, 2.0F, 0.0F));
             top.addChild("left_arm", ModelPartBuilder.create(), ModelTransform.pivot(5.0F, 2.0F, 0.0F));

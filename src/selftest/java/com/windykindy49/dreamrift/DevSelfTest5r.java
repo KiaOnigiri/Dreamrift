@@ -565,6 +565,14 @@ public final class DevSelfTest5r {
                             fit = PlaneField.stream(rx, rz) && PlaneField.level(rx, rz) == here + (k >= 1 ? 1 : 0);
                         }
                     }
+                    // (and it stays up there for as far as the thing gets: farther on it may turn, and come down again)
+                    net.minecraft.util.math.Vec3d on = new net.minecraft.util.math.Vec3d(x + sx + 0.5, 0.0, z + sz + 0.5);
+                    for (int k = 0; k < 40 && fit; k++) {
+                        int rx = net.minecraft.util.math.MathHelper.floor(on.x), rz = net.minecraft.util.math.MathHelper.floor(on.z);
+                        fit = PlaneField.stream(rx, rz) && PlaneField.level(rx, rz) > here;
+                        net.minecraft.util.math.Vec3d f = PlaneField.flow(on.x, on.z);
+                        on = f.lengthSquared() < 1.0e-6 ? on : on.add(f.x / Math.hypot(f.x, f.z) * 0.5, 0.0, f.z / Math.hypot(f.x, f.z) * 0.5);
+                    }
                     if (fit) {
                         borneFrom = new BlockPos(x - sx, here + 1, z - sz);
                         borneWay = alongX ? sx : sz * 2;
