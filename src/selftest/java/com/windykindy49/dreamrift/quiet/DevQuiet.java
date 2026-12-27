@@ -29,7 +29,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.VillagerProfession;
 
-/** The checks of the quiet hour. q1: the way in, what is there, how it is heard, how one gets out. q2: the ways to the bed, in five houses. q3: a whole night, two at once, and every way it can break off. q4: how whoever comes can be kept from it by whatever stands in their way. q5: those who come after midnight. q6: he who ends the night. q7: things that need a quiet night. q8: what of it there is in the waking world. q9: that walls are nothing to those who come, and nothing on the island gives way; and that nobody has two nights in one, or anything twice. q10: five minutes more. */
+/** The checks of the quiet hour. q1: the way in, what is there, how it is heard, how one gets out. q2: the ways to the bed, in five houses. q3: a whole night, two at once, and every way it can break off. q4: how whoever comes can be kept from it by whatever stands in their way. q5: those who come after midnight. q6: he who ends the night. q7: things that need a quiet night. q8: what of it there is in the waking world. q9: that walls are nothing to those who come, and nothing on the island gives way; and that nobody has two nights in one, or anything twice. q10: five minutes more. q11: somebody of iron, a friend, and oneself. q12: him under the sculk. q13: a forge, a sack and a cocoon. */
 public final class DevQuiet {
     static ServerWorld ow;
     private static final java.util.List<ServerPlayerEntity> GUESTS = new java.util.ArrayList<>();
@@ -104,6 +104,10 @@ public final class DevQuiet {
         if (!skip.contains("q12")) {
             DevQuietBelow.script(server);
             name("q12");
+        }
+        if (!skip.contains("q13")) {
+            DevQuietGoods.script(server);
+            name("q13");
         }
         after(1, () -> {
             Firm.open = false;
