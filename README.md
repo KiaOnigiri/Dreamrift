@@ -100,7 +100,7 @@ up, each of them rows from the near wall to the far one; `spots` name the two ga
 | `behind` | the sound that is heard through its door | silence |
 | `mirror` | whether it may be laid mirrored | `true` |
 | `args.part` | what it may be asked for as, one or several: `plain`, `key` (the door is locked and the key lies in something that can be searched), `odd`, `dread`, `cozy` | `plain` |
-| `args.staff` | who may come in: `bellhop`, `cart`, `paperer`, `matron`, `neighbour`, `oversleeper` | nobody |
+| `args.staff` | who may come in: `bellhop`, `cart`, `paperer`, `matron`, `neighbour`, `oversleeper`, `echo`; two at once: `matron+neighbour` | nobody |
 | `args.twists` | what else may be untrue in it beyond the hundredth number: `waltz`, `steps`, `clock`, `dark`, `feather`, `liar`, `locked` | what its kind allows |
 | `args.beyond` | `false` keeps it out of the numbers beyond the hundredth | `true` |
 
@@ -234,7 +234,7 @@ from LibriVox (`en_US-norman-medium`, `en_US-kristin-medium`), from syllables ma
 | `behind` | звук, который слышен через дверь | тишина |
 | `mirror` | можно ли ставить её зеркально | `true` |
 | `args.part` | в каком качестве её можно позвать, одно или несколько: `plain`, `key` (дверь заперта, ключ лежит в том, что можно обыскать), `odd`, `dread`, `cozy` | `plain` |
-| `args.staff` | кто может зайти: `bellhop`, `cart`, `paperer`, `matron`, `neighbour`, `oversleeper` | никто |
+| `args.staff` | кто может зайти: `bellhop`, `cart`, `paperer`, `matron`, `neighbour`, `oversleeper`, `echo`; двое сразу: `matron+neighbour` | никто |
 | `args.twists` | что ещё в ней может быть не так после сотого номера: `waltz`, `steps`, `clock`, `dark`, `feather`, `liar`, `locked` | то, что допускает её вид |
 | `args.beyond` | `false` — не встречается после сотого номера | `true` |
 

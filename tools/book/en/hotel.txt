@@ -1565,3 +1565,37 @@ A cabin is any small room, up to twenty-five blocks of floor, with a lift panel 
 To ride, use the panel and choose a button, or press the digit on your keyboard. Everybody goes, and everything that is in the cabin. And to call it, use the shut doors from outside.
 
 [[hotel_plan_doors|A number plate]] in the cabin or by the doors gives a floor its name, and the dial over the doors shows where the lift is.
+
+// ------------------------------------------------------------
+@@ wing_postcards.title
+Postcards Never Sent
+
+@@ wing_postcards.hint
+Read a postcard found in the hotel
+
+@@ wing_postcards.1
+> Somebody's letter that was never sent: it was to you.
+
+Somebody wrote eleven postcards in this hotel and sent none of them. On each of the ten floors one lies in a drawer, a suitcase or a wardrobe, with whatever else has been left there. The last is not on any floor: it is in a room whose number the hotel does not have.
+
+Take a postcard in your hand to look at it, and turn it over with a click.
+
+You find the postcard of a floor only until you have read it. One that you have missed is hidden again the next night, in another room of the same floor.
+
+Read in the order of the floors, they tell who built the hotel and why it has no thirteenth room.
+
+// ------------------------------------------------------------
+@@ wing_door.title
+The Revolving Door
+
+@@ wing_door.hint
+Come upon the revolving door on a river of dreams
+
+@@ wing_door.1
+> A door in the middle of a river: no need to knock.
+
+On about one night in three, while you are on the [[plane|common plane]], a revolving door comes up out of a river of dreams near you. Light falls through its wings, and a waltz is heard from inside. It turns for a minute and a quarter and goes down again.
+
+Push a wing, and it takes you in: you are in [[hotel_lobby|the lobby of the hotel]], without a card or a deposit. The rest of the night is spent there.
+
+It takes nobody in by itself. One can always walk past.

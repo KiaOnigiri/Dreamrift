@@ -918,7 +918,8 @@ public final class PlaneField {
                     int rx = MathHelper.floor(island.x + 0.5 + dx * out), rz = MathHelper.floor(island.z + 0.5 + dz * out);
                     joined = streamBase(rx, rz) && (island.covers(rx, rz) || island.covers(rx - (int)Math.signum(dx), rz) || island.covers(rx, rz - (int)Math.signum(dz)));
                 }
-                return joined ? island : null;
+                // (nor does one lie over a quiet backwater: there are few of those)
+                return joined && backwaterNear(island.x + 0.5, island.z + 0.5, radius * 1.07 + 1.0) == null ? island : null;
             }
             // a step across the stream: towards it if too far, away if too close
             double move = MathHelper.clamp(off - want, -3.0, 3.0);

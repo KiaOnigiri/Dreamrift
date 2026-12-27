@@ -507,6 +507,7 @@ public final class DevSelfTest5y {
         after(20, () -> {
             List<SleeplessEntity> all = pullers();
             SleeplessEntity near = all.stream().min(java.util.Comparator.comparingDouble(e -> e.squaredDistanceTo(AT.toCenterPos()))).orElseThrow(), far = all.stream().max(java.util.Comparator.comparingDouble(e -> e.squaredDistanceTo(AT.toCenterPos()))).orElseThrow();
+            Dreamrift.LOG.info("SELFTEST note: the night: about the pin " + all.stream().map(e -> (e.small() ? "a toy " : "large ") + e.getHeight() + " at " + Math.round(Math.sqrt(e.squaredDistanceTo(AT.toCenterPos())))).toList());
             check("whoever is near it is no larger than a toy, and whoever is far off is", all.size() == 2 && near.small() && !far.small() && near.getHeight() < far.getHeight() * 0.6F);
             two = night().notches();
         });

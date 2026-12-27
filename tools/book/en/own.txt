@@ -1,0 +1,343 @@
+@@ section.own.title
+Beyond No. 100
+
+@@ section.own
+A room of your own behind any door you choose, and a corridor that does not end.
+
+// ------------------------------------------------------------
+@@ own_key.title
+The Key without a Number
+
+@@ own_key.hint
+Be offered the key without a number
+
+@@ own_key.1
+> A key that has no door: choose any.
+
+When the clock of the hotel has stopped, the Porter takes a key without a number off its hook and asks you for one. Any number from 1 to 9999 will do if nobody else on the server has it. Only 13 will not, nor 113, nor any other that ends so: the hotel has no such rooms.
+
+If you leave the board without an answer, he asks again the next night. Until then the key waits at every desk of the hotel, under the sign of a key.
+
+With the number you get the key and [[own_door|a plate for a door]]. Both are yours for good and come home with you, however the night ends.
+
+@@ own_key.2
+## At the desk
+Under the same sign the Porter keeps the sheet of your number. He takes tips, and dreams out of the vials you carry.
+
+**A plate** for another door: 4 tips.
+**A second key** for a friend: 6 tips.
+**A new key** if the old one is lost: 10 tips. The lock is changed, and the old key fits it no longer.
+**Another number**: 13 tips. The plates on your doors change by themselves.
+**The suite**, 17 by 17 blocks: 40 tips and 64 dreams.
+**The penthouse**, 33 by 33 blocks: 100 tips and 192 dreams.
+
+// ------------------------------------------------------------
+@@ own_door.title
+A Door of Your Own
+
+@@ own_door.hint
+Get a plate with your own number
+
+@@ own_door.1
+> One's own name on a strange door: to go in without knocking.
+
+Hang the plate on any door in the waking world. It takes root overnight: hung before midnight, it has grown into the door by dawn; hung later, it needs the next night too. You can have three such doors.
+
+To take a plate down, crouch and touch it with an empty hand. If somebody breaks the door, the plate drops with it.
+
+## The key
+Your number is there between sunset and dawn. At night put the key in your door. It opens, and you see [[own_room|your room]] through it. You leave where you came in.
+
+The key does not turn by day, in a door whose plate has not taken root, or for 10 seconds after a blow, given or taken.
+
+@@ own_door.2
+## While you are inside
+The number on the door glows and light falls from under it. Anybody can see that, wait there and knock, and the knock is heard in the room. If the door is broken, you are thrown out in front of it, with all your things.
+
+## Asleep
+A door of yours that stands within five blocks of your bed is in your own dream as well. And on the [[plane|common plane]], with the key on you, you find your doors on firm ground not far from where they really stand. They open there too.
+
+Out of a dream you can take into the room only what would wake up with you, and out of the room into a dream only what crosses between layers. Everything else waits at the threshold and is given back: the things of the dream when you return to it, the things of the room when you come in awake.
+
+// ------------------------------------------------------------
+@@ own_room.title
+Your Number
+
+@@ own_room.hint
+Enter a number of one of the guests
+
+@@ own_room.1
+> A room that is not there by day: where you are at home.
+
+It is always the same hour in here, the thirteenth. No creature appears, no phantom comes, and behind the window there is rain or stars.
+
+The first time you find the room furnished. All of it is made of ordinary blocks: move it, break it, take it along, build what you like instead. Only the outermost wall and the door cannot be broken.
+
+Furnaces, hoppers and crops work only while somebody is inside. What lies in the chests stays there.
+
+@@ own_room.2
+## Three sizes
+**The number**: 9 by 9 blocks, 5 high.
+**The suite**: 17 by 17 blocks, 7 high.
+**The penthouse**: 33 by 33 blocks, 12 high, with windows onto the sky of the plane.
+
+You pay [[own_key|the Porter]] for a larger one, and it is ready when nobody is inside. The door stays where it is, the other walls move away from it, and what you have built stays in its place.
+
+## Dawn
+Half a minute before dawn the clock strikes, a little later there is a knock, and at dawn all who are inside stand in front of the door they came by.
+
+@@ own_room.3
+## Nothing happens to you here
+Guests cannot strike one another in the room. Nobody dies in it either: at the last moment you are outside your door with half a heart and all your things.
+
+In an ordinary bed the night passes as it does at home. By a dreamer's headboard you fall asleep and dream, and your body stays in the room. Your respawn point does not change.
+
+?hotel_guest_card If the owner has a permanent guest's [[hotel_guest_card|card]], nobody can strike or rob a body that sleeps there while the door holds.
+
+@@ own_room.4
+Glass in a brass frame, for this house or any other. In your number whatever glass you set into the outer wall is a window: behind it there is rain, or stars.
+
+// ------------------------------------------------------------
+@@ own_second.title
+A Key for a Friend
+
+@@ own_second.hint
+Order a second key at the desk
+
+@@ own_second.1
+> To give a key away: not to be alone.
+
+For 6 tips the Porter cuts a second key to [[own_key|your number]], three at the most.
+
+It opens your doors at night, whether you are in or not. Inside, your friend can do all that you can, but not take down a plate.
+
+**To take a key back**, strike it out on the sheet at the desk; beside it is the name of whoever used it last. It fits nothing any more; what its holder left at the threshold goes to the lost and found.
+
+// ------------------------------------------------------------
+@@ wing_beyond.title
+The Wing without End
+
+@@ wing_beyond.hint
+Enter room 101 of the hotel
+
+@@ wing_beyond.1
+> At the end, and the corridor goes on: somebody is ahead of you.
+
+Once somebody of your party has stopped the clock of the hotel, the door on the landing after No. 100 has a number: 101. The corridor goes on behind it, and nobody has found its end.
+
+**The rooms** are those of all the floors, in no order. In almost every second plain room something is wrong that has nothing to do with it. Each of these things has a chapter here once you have met it.
+
+**The landings** come after every tenth number, and the lift has a page for every hundred.
+
+@@ wing_beyond.2
+**The staff** keep to the same rules and give the same signs, but the signs go by faster: 1.2 times as fast up to No. 200, and a little faster with every hundred, up to 1.6 times.
+
+**A mistake** takes you back one number more than below, two more after No. 200, three more after No. 300.
+
+**No. 113** does not exist, nor does 213. Behind 112 and 212 one can [[hotel_room_thirteen|stand still]] as behind 12.
+
+The guest book says who has been farthest, ever and in one night.
+
+// ------------------------------------------------------------
+@@ wing_two.title
+Two at Once
+
+@@ wing_two.hint
+Enter room 201 of the hotel
+
+@@ wing_two.1
+> Trouble does not come alone: look behind the door.
+
+From No. 201 on two things are wrong at once in a plain room, and one more than its own in an odd one.
+
+Two that would get in each other's way never come together, so there is always a way through, and each keeps to its own rule as if it were alone.
+
+**Stop at the door.** Listen, look round, and when you have found one thing, look for the other. In cosy rooms and on landings all is well.
+
+// ------------------------------------------------------------
+@@ wing_waltz.title
+Strayed Music
+
+@@ wing_waltz.hint
+Get through a room where a waltz is played
+
+@@ wing_waltz.1
+Two shadows from the ballroom have wandered into somebody's room and dance round the middle of it.
+
+@@ wing_waltz.2
+> The music has stopped: stop as well.
+
+**Walk only while it plays.** It plays for three and a half to seven and a half seconds and is silent for two or three. You always hear it run down first.
+
+Whoever moves in the silence has the couple after them. Their touch costs two hearts and takes you back to the door.
+
+// ------------------------------------------------------------
+@@ wing_steps.title
+Steps behind You
+
+@@ wing_steps.hint
+Get through a room with somebody's steps behind you
+
+@@ wing_steps.1
+> To hear that one is followed: walk on.
+
+A few paces from the door you hear that somebody is walking behind you. They walk when you walk, and stop a moment after you have stopped.
+
+**Do not look round.** Nothing happens to anybody who walks on to the next door.
+
+Whoever looks back sees nobody. The lamps go out, and you stand at the door you came in by. If you have to turn, turn to the side, never to where you have come from.
+
+// ------------------------------------------------------------
+@@ wing_clock.title
+Until the Clock Has Struck
+
+@@ wing_clock.hint
+Leave a room before its clock has struck thirteen
+
+@@ wing_clock.1
+> To count the strokes and lose count at twelve: pack your things.
+
+A clock ticks in the wall by the far door. At equal intervals it strikes, and with every stroke lamps go out, first those by the way in, last those by the way on.
+
+**Be gone before the thirteenth stroke.** There is time enough to walk through the room four times, and more in a room where something has to be found.
+
+With the thirteenth stroke the room is vacated, and you with it: one number back, and as many more as [[wing_beyond|the wing]] adds.
+
+// ------------------------------------------------------------
+@@ wing_dark.title
+Timid Lamps
+
+@@ wing_dark.hint
+Get through a room whose lamps go out as you walk
+
+@@ wing_dark.1
+> A light that is afraid of you: do not scare it.
+
+The lamps burn as long as nobody in the room moves. At the first step they go out.
+
+**Stand for a moment, look, remember, and go.** Less than a second after everybody has stopped they are lit again.
+
+Walking in the dark does you no harm, but [[hotel_tremble|your hands begin to shake]], and what else there is in the room is not seen in the dark either.
+
+// ------------------------------------------------------------
+@@ wing_feather.title
+Light as a Feather
+
+@@ wing_feather.hint
+Get through a room where you weigh almost nothing
+
+@@ wing_feather.1
+> To fly under the ceiling: there is no more room to grow.
+
+Dust hangs in the air of this room and does not fall, and neither do you: a jump carries you up to the ceiling, and you come down slowly.
+
+By itself this is only pleasant, and what stands on top of a wardrobe can be reached.
+
+**Walk and do not jump** when there is somebody in the room to be careful of: in the air one can neither stop nor hide.
+
+// ------------------------------------------------------------
+@@ wing_liar.title
+One Door Too Many
+
+@@ wing_liar.hint
+Find a door with a wrong number in a room beyond No. 100
+
+@@ wing_liar.1
+> Two doors where there was one: read what is written.
+
+There is one door more in the room than there should be. It hangs in the same wall as the right one or not far from it, and its number is nearly right: two digits have changed places, or it is ten too many, or one too few.
+
+**Read the number before you touch the handle.** The next number is always greater by one, and only 13 is passed over.
+
+Behind the wrong door you are three numbers back, and as many more as [[wing_beyond|the wing]] adds.
+
+// ------------------------------------------------------------
+@@ wing_gifts.title
+With Compliments of the House
+
+@@ wing_gifts.hint
+Open a parcel on a landing beyond No. 100
+
+@@ wing_gifts.1
+> A present without a name: you were expected.
+
+After some of the hundreds a parcel with a red ribbon waits on the landing for whoever has come so far. Everybody of the party opens it for themselves, once. What is in it is yours for good and comes home with you.
+
+@@ wing_gifts.2
+**After No. 200: a suitcase.** Opened in the waking world, it is your [[hotel_cloakroom|cloakroom]] at the hotel, with all that you have left there. You can put things in and take them out. It is of no use to a thief: everybody finds their own things in it.
+
+@@ wing_gifts.3
+**After No. 300: two windows with a view.** Hang them on walls, two blocks by two each. In the one you see what is in front of the other, however far away it hangs, in another dimension or in your own number. The picture is renewed every ten seconds while somebody is over there, and every two minutes while nobody is. Broken off the wall, a window can be hung again.
+
+@@ wing_gifts.4
+**After No. 500: two door chains.** Put one on a door from the side you are going to be on. From that side the door opens as always. From the other it opens to nobody: not to a hand, not to a villager, not to redstone. It can still be broken. A touch from the inside takes the chain off.
+
+@@ wing_gifts.5
+**After No. 1000: two exit signs** that shine green by themselves, and with them [[wing_staff|the ways of the staff]].
+
+// ------------------------------------------------------------
+@@ wing_staff.title
+Staff Only
+
+@@ wing_staff.hint
+Open the parcel after room 1000
+
+@@ wing_staff.1
+> To leave by the wrong door: it was meant so.
+
+Whoever has opened the parcel after No. 1000 may use the ways of the staff between their own doors.
+
+In your number, touch the door **with the key in your hand**. You are asked which of your doors to leave by, and the door opens there. With an empty hand it opens where you came in, as always.
+
+This works once a night, for the owner of the number and awake, and only to doors whose plates [[own_door|have taken root]].
+
+// ------------------------------------------------------------
+@@ wing_thirteen.title
+No. 1313
+
+@@ wing_thirteen.hint
+Find room 1313
+
+@@ wing_thirteen.1
+> To find what does not exist: it has waited for you.
+
+After No. 1312 the corridor looks like any other. Stand still in it for thirteen seconds, as after every twelfth number, and a door comes through the wallpaper.
+
+Somebody lived here for a long time and has moved out. The cat sleeps on the bed. On the table lie the last [[wing_postcards|postcard]] and a [[wing_tag|tag]], both for you.
+
+And one more thing. Whoever has been here may ask the Porter for the number 13: he writes it down without a word.
+
+// ------------------------------------------------------------
+@@ wing_tag.title
+A Tag of Brass
+
+@@ wing_tag.hint
+Take the tag from the table in room 1313
+
+@@ wing_tag.1
+A brass tag with 13 struck into it. There is one for every guest who comes there, and it is to be had nowhere else.
+
+There is [[hotel_cat|somebody]] in the hotel who has worn a blank one all his life. When you meet him, on a landing, in the lobby or in a cosy room, give him this one.
+
+// ------------------------------------------------------------
+@@ wing_cat.title
+Cat Thirteen
+
+@@ wing_cat.hint
+Give the tag to the Cat without a Number
+
+@@ wing_cat.1
+He has a number now, and he goes home with whoever has given it to him.
+
+@@ wing_cat.2
+> The cat has come by himself: the house is ready.
+
+The next morning he sits beside you. Lost, or fallen out of the world, he is back the morning after. Nothing can hurt him.
+
+**He follows you.** Touch him, and he stays and falls asleep; touch him again, and he comes along.
+
+**Where he sleeps, nothing hostile comes out of the dark** within 24 blocks of him.
+
+**When you lie down, he sleeps on your feet** for as long as you dream: nothing appears near your body. He hisses at what comes within 12 blocks, and you hear it in your dream.
+
+**He hisses at whatever is behind your back,** within 12 blocks. A creeper close to him forgets what it came for.

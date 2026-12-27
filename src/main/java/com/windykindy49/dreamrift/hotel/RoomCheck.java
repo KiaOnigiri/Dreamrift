@@ -33,7 +33,7 @@ import com.windykindy49.dreamrift.hotel.wing.Twists;
 final class RoomCheck {
     /** Rooms in which one simply walks from one door to the other; all the others have ways of their own. */
     private static final Set<String> WALKED = Set.of("plain", "cozy");
-    private static final Set<String> MOODS = Set.of("uneasy", "scary", "cozy"), STAFF = Set.of("bellhop", "cart", "paperer", "matron", "neighbour", "oversleeper");
+    private static final Set<String> MOODS = Set.of("uneasy", "scary", "cozy"), STAFF = Set.of("bellhop", "cart", "paperer", "matron", "neighbour", "oversleeper", "echo");
 
     private final RoomPlan plan;
     private final Consumer<String> tell;
@@ -84,7 +84,8 @@ final class RoomCheck {
         for (String[] list : new String[][]{{"staff", String.join(", ", STAFF)}, {"twists", String.join(", ", Twists.names())}}) {
             JsonArray names = JsonHelper.getArray(p.args, list[0], new JsonArray());
             for (JsonElement e : names) {
-                if (!List.of(list[1].split(", ")).contains(e.getAsString())) {
+                // (two of the staff may come at once: one+other)
+                if (!List.of(list[1].split(", ")).containsAll(List.of(e.getAsString().split(list[0].equals("staff") ? "\\+" : ",")))) {
                     this.tell.accept("\"" + list[0] + "\" has \"" + e.getAsString() + "\", which is not known; there are " + list[1]);
                 }
             }

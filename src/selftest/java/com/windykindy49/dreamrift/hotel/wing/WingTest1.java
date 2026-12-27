@@ -307,7 +307,8 @@ public final class WingTest1 {
                 wrong += all.size() == (from == 111 ? 9 : 10) ? 0 : 1;
                 for (HotelOpen.Drawn d : all) {
                     floors.merge((d.plan().from - 1) / 10, 1, Integer::sum);
-                    boolean p = d.plan().kind.equals("plain") && d.number() % 100 != 12;
+                    // (one where something has to be looked for has enough to it as it is)
+                    boolean p = d.plan().kind.equals("plain") && d.number() % 100 != 12 && !Further.searched(d.plan());
                     plain += p ? 1 : 0;
                     odd += p && !d.twists().isEmpty() ? 1 : 0;
                     wild += d.twists().size() > 1 || d.plan().kind.equals("cozy") && !d.twists().isEmpty() ? 1 : 0;

@@ -407,11 +407,11 @@ public final class DevCreatures {
                     w.setBlockState(new BlockPos(-3, Y + 2, 1), Blocks.WALL_TORCH.getDefaultState().with(net.minecraft.block.WallTorchBlock.FACING, net.minecraft.util.math.Direction.NORTH), Block.NOTIFY_LISTENERS);
                 }
                 if (how == 0 || how == 3) {
-                    camera(w, 0.5, Y + 1.5, 1.6, 3.4, 180.0, 8.0);
+                    camera(w, 0.5, Y + 1.5, 1.6, 3.4, 0.0, 8.0);
                 } else if (how == 1) {
-                    camera(w, 0.5, Y + 0.4, -2.5, 4.2, 200.0, 24.0);
+                    camera(w, 0.5, Y + 0.4, -2.5, 4.2, 20.0, 24.0);
                 } else {
-                    camera(w, -2.5, Y + 0.3, -2.5, 1.5, 205.0, 42.0);
+                    camera(w, -2.5, Y + 0.3, -2.5, 1.5, 25.0, 42.0);
                 }
             }, how == 1 ? 47 : 40));
         }
