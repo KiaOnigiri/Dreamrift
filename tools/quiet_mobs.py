@@ -239,65 +239,45 @@ def _(s, v):
 
 
 # ================================================================== the thought
-# somebody has scrawled on the night with a thick pen, and gone round and round. (As large as this is the least of them; the others are larger in the grain, as the slimes are)
-INK = pal('0b0a12', '16141f', '242130', '3a354c')
+# somebody has scrawled on the night with a thick pen, and gone round and round: a block of ink, and about it what the pen has done, as the slime has its skin about it. (As large as this is the least of them;
+# the others are larger in the grain, as the slimes are)
+INK = pal('0b0a12', '16141f', '242130', '4a4463', '665e84')
 m = Mob('thought', 64, 32)
-m.part('heart', None, (0, 16, 0), (18, 30, 12))
-m.box('heart', 'heart', (-2, -2, -2), (4, 4, 4))
-m.part('cage', None, (0, 16, 0), (-24, 14, 38))
-m.box('cage', 'cage', (-3, -3, -3), (6, 6, 6))
-for k, r in enumerate(((0, 0, 0), (0, 90, 0), (90, 0, 0))):
-    m.part(f'loop{k}', None, (0, 16, 0), r)
-    m.box(f'loop{k}', f'loop{k}', (-4, -4, 0), (8, 8, 0))
-SCRAWL = ["""
+m.part('heart', None, (0, 16, 0))
+m.box('heart', 'heart', (-3, -3, -3), (6, 6, 6))
+m.part('shell', None, (0, 16, 0))
+m.box('shell', 'shell', (-4, -4, -4), (8, 8, 8))
+SCRAWL = [[*r] for r in """
 .bbbbb..
 b.....b.
 b.aaa..b
 b.a..a.b
-b..b.a.b
-.b...a.b
-..aaa..b
-.....bb.""", """
-..aaaa..
-.a....a.
-a..bb..a
-a.b..b.a
-.a.b.b.a
-..a..b.a
-.b.bb.a.
-b...aa..""", """
-...bbbb.
-.bb....b
+b.a.aa.b
+b..a...b
+.b....b.
+..bbbb..""".strip('\n').split('\n')]
+SCRAWL2 = [[*r] for r in """
+..bbbbb.
+.b.....b
 b..aaa.b
 b.a...ab
-b.a.b.a.
-.b.a.b.a
-..b...ba
-...bbb.."""]
-CAGE = ["""
-.bbbb.
-b....b
-b.aa.b
-.a..ab
-..a.b.
-.aab..""", """
-..aaa.
-.a...a
-a.bb.a
-a.b.b.
-.a..b.
-..bb.."""]
+b.a.a.a.
+b..aa..b
+.b....b.
+..bbbb..""".strip('\n').split('\n')]
+
+
+def _round(rows, quarters):
+    """The same scrawl, begun from another side."""
+    for _ in range(quarters): rows = [list(r) for r in zip(*rows[::-1])]
+    return [''.join(r) for r in rows]
 
 
 @m.paint
 def _(s, v):
-    clump(s, 'heart', INK, 0.8, amp=1.0, cell=2.2, seed=31, light={'top': 0.4, 'bottom': -0.3, 'back': 0, 'left': 0, 'right': 0})
-    key = {'a': INK[2], 'b': INK[3], '.': CLEAR}
-    for f in SIDES:
-        flat(s, 'cage', CLEAR, (f,)); art(s, 'cage', f, CAGE[len(f) % 2].strip('\n').split('\n'), key, turn=f in ('back', 'left'))
-    for k in range(3):
-        for f in ('front', 'back'):
-            flat(s, f'loop{k}', CLEAR, (f,)); art(s, f'loop{k}', f, SCRAWL[k].strip('\n').split('\n'), key, turn=f == 'back')
+    clump(s, 'heart', INK[:3], 0.6, amp=0.9, cell=2.6, seed=31, light={'top': 0.5, 'bottom': -0.3, 'back': 0, 'left': 0, 'right': 0})
+    for k, f in enumerate(SIDES):
+        flat(s, 'shell', CLEAR, (f,)); art(s, 'shell', f, _round((SCRAWL, SCRAWL2)[k % 2], (0, 1, 3, 2, 1, 0)[k]), {'a': INK[3], 'b': INK[4], '.': CLEAR}, turn=k in (2, 3))
 
 
 # ================================================================== the alarm clock

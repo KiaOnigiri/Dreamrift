@@ -248,7 +248,11 @@ final class DevQuietShots2 {
         }
         if (what.contains("cock")) {
             late(352.0F);
-            server("he comes", 1, p -> Daybreak.comes(duty));
+            // (nobody stops him here: he may crow as often as he likes, and it is not the end of the night)
+            server("he comes", 1, p -> {
+                CockerelEntity.THIRD = 99;
+                Daybreak.comes(duty);
+            });
             see(13.0, 7.0, 15.0, 0.0, 6.0, 0.0, 48, "q2_cock_comes");
             when("he draws breath", () -> duty.cock.state() == CockerelEntity.BREATHES && duty.cock.since > 40, 400);
             cock(7.5, 1.0, 7.5, 2.8, 2, "q2_cock_breath");
@@ -263,28 +267,35 @@ final class DevQuietShots2 {
             for (int i = 0; i < 6; i++) {
                 cock(4.4, 1.0, 5.0, 2.2, 26, "q2_cock_fights_" + i);
             }
-            when("and up again", () -> duty.cock.state() == CockerelEntity.BREATHES && duty.cock.since > 20, 1600);
+            when("and up again", () -> duty.cock.state() == CockerelEntity.BREATHES && duty.cock.since > 20, 6000);
             server("a thread", 6, p -> duty.cock.noose(p));
             cock(9.0, -3.0, 9.0, 3.0, 4, "q2_cock_noose");
             server("pulls", 3, p -> duty.cock.pulls(p));
             server("pulls", 3, p -> duty.cock.pulls(p));
             server("pulls", 3, p -> duty.cock.pulls(p));
-            when("he lies", () -> duty.cock.state() == CockerelEntity.LIES || duty.cock.state() == CockerelEntity.BREATHES && duty.cock.since > 90, 200);
+            when("he lies", () -> duty.cock.state() == CockerelEntity.LIES || duty.cock.state() == CockerelEntity.BREATHES && duty.cock.since > 90, 1200);
             cock(4.0, 1.6, 4.4, 0.8, 8, "q2_cock_lies");
-            when("once more", () -> duty.cock.state() == CockerelEntity.BREATHES && duty.cock.since > 16, 2200);
+            when("once more", () -> duty.cock.state() == CockerelEntity.BREATHES && duty.cock.since > 16, 6000);
             server("a cloth", 7, p -> {
                 place(p, duty.cock.getPos().add(1.8, 0.0, 1.8), duty.cock.getPos().add(0.0, 3.6, 0.0));
                 duty.cock.covers(p, 14);
             });
             cock(4.6, 1.6, 4.8, 3.0, 2, "q2_cock_cloth");
-            when("he lies there and sleeps", () -> duty.cock.state() == CockerelEntity.LIES, 200);
+            when("he lies there and sleeps", () -> duty.cock.state() == CockerelEntity.LIES, 1200);
             cock(4.0, 1.8, 4.4, 1.0, 10, "q2_cock_cloth_lies");
             server("enough", 1, p -> duty.cock.damage(p.getDamageSources().playerAttack(p), 2000.0F));
             cock(6.0, 1.6, 6.5, 2.2, 30, "q2_cock_beaten");
             cock(7.0, 2.0, 8.0, 3.0, 34, "q2_cock_sun");
             cock(9.0, 3.0, 11.0, 4.0, 40, "q2_cock_after");
             shot("q2_cock_dawn", 40);
+            server("as ever", 1, p -> CockerelEntity.THIRD = 3);
         }
+    }
+
+    /** Whether there is nothing between an eye there and that, and room for a head. */
+    static boolean clear(Vec3d eye, Vec3d at) {
+        return duty.world.isSpaceEmpty(new net.minecraft.util.math.Box(eye, eye).expand(0.35)) && duty.world.raycast(new net.minecraft.world.RaycastContext(eye, at, net.minecraft.world.RaycastContext.ShapeType.COLLIDER,
+            net.minecraft.world.RaycastContext.FluidHandling.NONE, duty.inside().get(0))).getType() == net.minecraft.util.hit.HitResult.Type.MISS;
     }
 
     /** The camera, so far from him to the side, up and before him. */
@@ -293,9 +304,17 @@ final class DevQuietShots2 {
         step("see " + name, c -> c.getServer().execute(() -> {
             CockerelEntity k = duty.cock;
             if (k != null) {
+                Vec3d o = k.getPos(), best = null;
+                for (int n = 0; n < 12 && best == null; n++) {
+                    // (first as it was meant, then from farther and farther round: he may have a hill or a tree at his side)
+                    double a = Math.toRadians(k.bodyYaw + (n % 2 == 0 ? n : -n - 1) * 15.0), fx = -Math.sin(a), fz = Math.cos(a);
+                    Vec3d eye = o.add(fx * before - fz * side, up, fz * before + fx * side);
+                    if (clear(eye, o.add(0.0, at, 0.0))) {
+                        best = eye;
+                    }
+                }
                 double a = Math.toRadians(k.bodyYaw), fx = -Math.sin(a), fz = Math.cos(a);
-                Vec3d o = k.getPos();
-                place(player(c), o.add(fx * before - fz * side, up, fz * before + fx * side), o.add(0.0, at, 0.0));
+                place(player(c), best != null ? best : o.add(fx * before - fz * side, up + 5.0, fz * before + fx * side), o.add(0.0, at, 0.0));
             }
             done[0] = true;
         }), () -> done[0], 200, wait, name);

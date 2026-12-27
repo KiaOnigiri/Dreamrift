@@ -105,7 +105,11 @@ def _pillow():
         {'from': [1, 3, 5], 'to': [15, 13, 11], 'faces': {'north': p(0, 0, 14, 10), 'south': p(14, 0, 14, 10), 'west': p(0, 10, 6, 10), 'east': p(6, 10, 6, 10), 'up': p(0, 20, 14, 6), 'down': p(14, 20, 14, 6)}}]
         + [{'from': [x, y, 7], 'to': [x + 2, y + 2, 9], 'faces': corner} for x in (0, 14) for y in (2, 12)]}
 w(f'{A}/models/item/quiet_pillow_soft.json', _pillow())
-w(f'{A}/models/item/quiet_pillow.json', {'parent': 'minecraft:item/handheld', 'textures': {'layer0': f'{M}:item/quiet_pillow'}, 'overrides': [{'predicate': {f'{M}:soft': 1}, 'model': f'{M}:item/quiet_pillow_soft'}]})
+# (a picture that fills its square is a wall before one's eyes: in one's own hand it is a little smaller and lower than a sword is)
+w(f'{A}/models/item/quiet_pillow.json', {'parent': 'minecraft:item/handheld', 'textures': {'layer0': f'{M}:item/quiet_pillow'}, 'display': {
+    'firstperson_righthand': {'rotation': [0, -90, 25], 'translation': [1.13, 2.2, 1.13], 'scale': [0.5, 0.5, 0.5]}, 'firstperson_lefthand': {'rotation': [0, 90, -25], 'translation': [1.13, 2.2, 1.13], 'scale': [0.5, 0.5, 0.5]},
+    'thirdperson_righthand': {'rotation': [0, -90, 55], 'translation': [0, 4.0, 0.5], 'scale': [0.7, 0.7, 0.7]}, 'thirdperson_lefthand': {'rotation': [0, 90, -55], 'translation': [0, 4.0, 0.5], 'scale': [0.7, 0.7, 0.7]}},
+    'overrides': [{'predicate': {f'{M}:soft': 1}, 'model': f'{M}:item/quiet_pillow_soft'}]})
 
 # ---------------------------------------------------------------- what is paid for a watch, and what one can have for it
 for _n in ('quiet_silver_hour', 'quiet_felt_soles', 'quiet_owl_lens', 'quiet_moon_feed', 'quiet_plan_thrower', 'quiet_plan_box', 'quiet_earplugs', 'quiet_rattle', 'quiet_folding_chair'):

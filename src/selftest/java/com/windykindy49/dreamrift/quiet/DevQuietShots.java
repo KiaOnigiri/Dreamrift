@@ -460,11 +460,37 @@ public final class DevQuietShots {
             shot("q_alarm_ring_a", 3);
             shot("q_alarm_ring_b", 4);
             // ---- and the cat
-            server("a cat", 30, p -> {
+            server("a cat", 4, p -> {
                 duty.foes.values().forEach(Entity::discard);
                 who[0] = out(Hours.Who.CAT, 0.0, -2.0);
             });
-            look(3.0, 2.4, -5.0, 0.0, 0.3, 0.0, 6, "q_cat");
+            for (int i = 0; i < 3; i++) {
+                // (it is off at once: one has to look after it)
+                boolean[] seen = new boolean[1];
+                step("after the cat", c -> c.getServer().execute(() -> {
+                    Vec3d at = who[0].getPos();
+                    for (int n = 0; n < 16 && !seen[0]; n++) {
+                        double a = n * Math.PI / 8.0;
+                        Vec3d eye = at.add(Math.cos(a) * 3.2, 1.7, Math.sin(a) * 3.2);
+                        if (DevQuietShots2.clear(eye, at.add(0.0, 0.4, 0.0)) || n == 15) {
+                            place(player(c), eye, at.add(0.0, 0.3, 0.0));
+                            seen[0] = true;
+                        }
+                    }
+                    seen[0] = true;
+                }), () -> seen[0], 200, 2, "q_cat_" + i);
+            }
+            server("it is stroked", 90, p -> {
+                Vec3d by = Vec3d.ofBottomCenter(duty.island.here);
+                who[0].setPosition(by.add(1.0, 0.0, 0.0));
+                for (int n = 0; n < 3; n++) {
+                    ((com.windykindy49.dreamrift.quiet.entity.RushCatEntity)who[0]).interactMob(p, net.minecraft.util.Hand.MAIN_HAND);
+                }
+                p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(net.minecraft.item.Items.COD));
+                ((com.windykindy49.dreamrift.quiet.entity.RushCatEntity)who[0]).interactMob(p, net.minecraft.util.Hand.MAIN_HAND);
+                p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(QuietThings.PILLOW));
+            });
+            see(1.9, 1.9, 2.2, 0.0, 0.5, 0.4, 6, "q_cat_purrs");
             server("gone", 2, p -> duty.foes.values().forEach(Entity::discard));
         }
         DevQuietShots2.there(what);

@@ -425,6 +425,15 @@ public final class Duty {
         this.out(w, SleepManager.Wake.RISEN, false);
     }
 
+    /** Somebody wakes, by whatever it is, when the night is over already, and before they have been sent home: what they have earned they have. */
+    static void earned(ServerPlayerEntity player) {
+        Duty duty = of(player.getUuid());
+        Watcher w = duty == null || duty.phase != ENDS ? null : duty.watcher(player.getUuid());
+        if (w != null && w.state == Watcher.IN && !w.settled) {
+            duty.settles(w, player);
+        }
+    }
+
     /** Whoever is about to wake has this in their pockets here, and not a thing more or less when they come again. */
     static void pockets(ServerPlayerEntity player) {
         Duty duty = of(player);
@@ -1161,7 +1170,7 @@ public final class Duty {
                 if (w.settled) {
                     this.home(w);
                 } else {
-                    this.settles(w);
+                    this.settles(w, this.player(w));
                 }
                 return;
             }
@@ -1173,10 +1182,9 @@ public final class Duty {
     private BlockPos stoodBy;
 
     /** What one of them has earned is put by for them, and what they have done is remembered. */
-    private void settles(Watcher w) {
+    private void settles(Watcher w, ServerPlayerEntity by) {
         long t = System.nanoTime();
         w.settled = true;
-        ServerPlayerEntity by = this.player(w);
         // (whoever has only looked in towards the end has not stood it)
         if (this.well && by != null && w.stood >= this.ticks * STOOD) {
             Quiet.stood(by, this.ward, this.least >= Payday.CALM);
@@ -1192,7 +1200,7 @@ public final class Duty {
     /** One of them is sent home, with what is theirs, and what they have earned. */
     private void home(Watcher w) {
         if (!w.settled) {
-            this.settles(w);
+            this.settles(w, this.player(w));
         }
         long t = System.nanoTime();
         this.out(w, this.well ? SleepManager.Wake.SELF : SleepManager.Wake.WOKEN, false);
@@ -1269,7 +1277,8 @@ public final class Duty {
     static void stop() {
         for (Duty d : all()) {
             try {
-                d.well = false;
+                // (a night that has been stood to its end has been stood, though the game goes down before everybody is home)
+                d.well &= d.phase == ENDS;
                 d.over();
             } catch (RuntimeException e) {
                 Dreamrift.LOG.error("A watch could not be put away", e);

@@ -18,6 +18,11 @@ class Mob(Model):
         super().__init__(name, w, h)
         self.scale = scale
 
+    def box(self, part, name, at, size, ramp=None, grain=None, grow=0.0, **kw):
+        # (what is flat has two faces in one place, and neither is before the other: a hair apart, as the wings of the bee are, they do not flicker)
+        more = {} if grain is None else {'grain': grain}
+        return super().box(part, name, at, size, ramp, grow=grow or (0.001 if 0 in size else 0.0), **more, **kw)
+
     def skin(self, variant=0, ramps=None):
         s = Skin(self.w, self.h)
         for (name, u, v, w, h, d, *_rest) in self.boxes:

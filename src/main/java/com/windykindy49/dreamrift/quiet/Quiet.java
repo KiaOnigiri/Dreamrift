@@ -367,6 +367,7 @@ public final class Quiet {
         }
         player.closeHandledScreen();
         player.stopRiding();
+        Duty.earned(player);
         Duty.pockets(player);
         Stash.give(player, own.getCompound("stash"));
         own.remove("stash");

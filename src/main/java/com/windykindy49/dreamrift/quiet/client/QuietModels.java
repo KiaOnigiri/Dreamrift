@@ -511,16 +511,12 @@ final class QuietModels {
 
     /** A tangle: it is drawn anew eight times a second, and never twice alike. */
     static final class Thought {
-        private final ModelPart root, heart, cage;
-        private final ModelPart[] loop = new ModelPart[3];
+        private final ModelPart root, heart, shell;
 
         Thought(ModelPart root) {
             this.root = root;
             this.heart = root.getChild("heart");
-            this.cage = root.getChild("cage");
-            for (int k = 0; k < 3; k++) {
-                this.loop[k] = root.getChild("loop" + k);
-            }
+            this.shell = root.getChild("shell");
         }
 
         private static float odd(int a, int b) {
@@ -532,16 +528,13 @@ final class QuietModels {
         void render(MatrixStack matrices, VertexConsumer vertices, int light, float t, int id, float swell) {
             rest(this.root);
             int now = (int)(t / 2.6F) + id * 31;
-            this.heart.pitch += odd(now, 1) * 0.12F;
-            this.heart.yaw += odd(now, 2) * 0.12F;
-            this.cage.pitch += odd(now, 3) * 0.24F;
-            this.cage.roll += odd(now, 4) * 0.24F;
-            for (int k = 0; k < 3; k++) {
-                this.loop[k].pitch += odd(now, 5 + k) * 0.30F;
-                this.loop[k].yaw += odd(now, 8 + k) * 0.30F;
-                this.loop[k].roll += odd(now, 11 + k) * 0.30F + k * 0.6F;
-                this.loop[k].xScale = this.loop[k].yScale = 1.0F + odd(now, 14 + k) * 0.05F + swell * 0.10F;
-            }
+            // (it is drawn over and over, and never twice the same)
+            this.heart.pitch += odd(now, 1) * 0.10F;
+            this.heart.yaw += odd(now, 2) * 0.10F;
+            this.shell.pitch += odd(now, 3) * 0.16F;
+            this.shell.yaw += odd(now, 4) * 0.16F;
+            this.shell.roll += odd(now, 5) * 0.16F;
+            this.shell.xScale = this.shell.yScale = this.shell.zScale = 1.0F + odd(now, 6) * 0.04F + swell * 0.10F;
             this.root.render(matrices, vertices, light, net.minecraft.client.render.OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
         }
     }
