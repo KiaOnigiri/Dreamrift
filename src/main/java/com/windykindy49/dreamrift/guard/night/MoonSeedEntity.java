@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.guard.night;
 
+import com.windykindy49.dreamrift.guard.Foes;
 import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -106,6 +107,11 @@ public class MoonSeedEntity extends ProjectileEntity {
         super.onEntityHit(hit);
         if (hit.getEntity() instanceof LivingEntity e && this.getWorld() instanceof ServerWorld w) {
             Vec3d v = this.getVelocity();
+            if (Foes.hushed(w, this.getPos())) {
+                // (it was on its way when he came: it is only light now)
+                this.burst(hit.getPos());
+                return;
+            }
             if (e.damage(NightGuards.bySeed(w), MoonflowerEntity.HURTS)) {
                 e.takeKnockback(0.12, -v.x, -v.z);
                 if (MoonflowerEntity.GLOWS > 0) {

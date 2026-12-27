@@ -209,12 +209,14 @@ public class MoonflowerEntity extends BlockEntity {
     }
 
     private void tick(ServerWorld world, BlockPos pos) {
-        long now = world.getTime() + (pos.asLong() * 31L & 63L);
+        // while something great is about it is a lamp, and no more than that
+        boolean hushed = Foes.hushed(world, Vec3d.ofCenter(pos));
+        long now = world.getTime() + Grounds.turn(pos);
         if (now % 10L == 0L) {
             this.seeToSky(world, pos);
         }
         BlockState up = world.getBlockState(pos.up());
-        if (!Moonflower.blooms(up)) {
+        if (hushed || !Moonflower.blooms(up)) {
             if (this.target != null) {
                 this.target = null;
                 this.tell();

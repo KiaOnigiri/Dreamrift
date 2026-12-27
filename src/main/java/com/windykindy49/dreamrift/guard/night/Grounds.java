@@ -7,6 +7,7 @@ import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.Nightmares;
 import com.windykindy49.dreamrift.core.Onirite;
 import com.windykindy49.dreamrift.core.Rules;
+import com.windykindy49.dreamrift.guard.Foes;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -44,7 +45,7 @@ final class Grounds {
             // (whoever only looks on does not know whose dream it is, and leaves it to the one who does)
             return DreamWorld.isDreamWorld(world) && (!(player instanceof ServerPlayerEntity p) || Onirite.ownDream(p, DreamerState.of(p)));
         }
-        return world.isClient() || world.getEntitiesByClass(LivingEntity.class, new Box(pos).expand(BOSS), e -> e.isAlive() && (e instanceof EnderDragonEntity || e instanceof Monster && e.getMaxHealth() > 150.0F)).isEmpty();
+        return world.isClient() || world.getEntitiesByClass(LivingEntity.class, new Box(pos).expand(BOSS), e -> e.isAlive() && (Foes.boss(e) || e instanceof EnderDragonEntity || e instanceof Monster && e.getMaxHealth() > 150.0F)).isEmpty();
     }
 
     /** The same, and it is said why nothing comes of it. */
@@ -87,6 +88,11 @@ final class Grounds {
             }
         }
         return who;
+    }
+
+    /** Not all of them look about in one tick: by how many this one is behind the others. */
+    static long turn(BlockPos pos) {
+        return pos.hashCode() * 0x9E3779B1L >>> 7 & 63L;
     }
 
     /** Whether players may be stopped by such things at all: where they may fight, and the server is not a peaceful one. */

@@ -1,7 +1,6 @@
 package com.windykindy49.dreamrift.guard.night;
 
 import static com.windykindy49.dreamrift.DevDeepDoor.after;
-import static com.windykindy49.dreamrift.DevDeepDoor.check;
 import static com.windykindy49.dreamrift.DevDeepDoor.note;
 import static com.windykindy49.dreamrift.DevDeepDoor.until;
 
@@ -195,6 +194,14 @@ public final class DevNightGuards {
 
     private static List<MoonSeedEntity> seeds() {
         return ow.getEntitiesByClass(MoonSeedEntity.class, new Box(at).expand(40.0), e -> true);
+    }
+
+    private static void check(String name, boolean ok) {
+        DevDeepDoor.check(name, () -> ok);
+    }
+
+    private static void check(String name, java.util.function.BooleanSupplier ok) {
+        DevDeepDoor.check(name, ok);
     }
 
     public static void script(MinecraftServer s, Set<String> skip) {
@@ -474,13 +481,17 @@ public final class DevNightGuards {
                     all.add(e);
                 }
             }
-            long t = System.nanoTime();
-            for (int k = 0; k < 60; k++) {
+            // (the clock of the world stands still meanwhile: every one of them takes its turn at looking about all the same)
+            long t = 0L;
+            for (int k = 0; k < 900; k++) {
+                if (k == 300) {
+                    t = System.nanoTime();
+                }
                 for (MoonflowerEntity e : all) {
                     MoonflowerEntity.tick(ow, e.getPos(), e.getCachedState(), e);
                 }
             }
-            double ms = (System.nanoTime() - t) / 60.0 / 1.0E6;
+            double ms = (System.nanoTime() - t) / 600.0 / 1.0E6;
             note("the guards: " + all.size() + " flowers take " + String.format("%.3f", ms) + " ms a tick");
             check("a field of them costs next to nothing", ms < 3.0);
             clear(26);
@@ -510,7 +521,45 @@ public final class DevNightGuards {
                 return may;
             });
         });
+        // ---- while something great is about
+        after(5, () -> {
+            clear(40);
+            hour(16000L);
+            bloom(at, false);
+            boss(ModEntities.NIGHT_TERROR, 20.0);
+            one = stand(EntityType.HUSK, 7.0, 2.0, false);
+            two = stand(EntityType.HUSK, 7.0, -2.0, false);
+        });
+        after(100, () -> {
+            check("while a boss of the mod is about it shoots at nobody", one.getHealth() == one.getMaxHealth() && two.getHealth() == two.getMaxHealth() && seeds().isEmpty());
+            check("but it stays open, and is a light", Moonflower.blooms(head(at)));
+            // one that is on its way already
+            MoonSeedEntity seed = new MoonSeedEntity(ow, new Vec3d(at.getX() + 4.5, Y + 1.0, at.getZ() + 2.5), new Vec3d(1.0, 0.0, 0.0), one, at, p.getUuid());
+            ow.spawnEntity(seed);
+        });
+        after(20, () -> {
+            check("and a seed that is in the air already hurts nobody", one.getHealth() == one.getMaxHealth() && seeds().isEmpty());
+            boss.discard();
+        });
+        after(70, () -> {
+            check("when he has gone it goes on", one.getHealth() < one.getMaxHealth() || two.getHealth() < two.getMaxHealth());
+            clear(40);
+            bloom(at, false);
+            one = stand(EntityType.HUSK, 7.0, 2.0, false);
+            boss(ModEntities.WANDERING_NIGHTMARE, 20.0);
+            ((com.windykindy49.dreamrift.entity.WanderingNightmareEntity)boss).enlarge(100.0F);
+        });
+        after(80, () -> {
+            check("a nightmare that has grown great is one of them", one.getHealth() == one.getMaxHealth());
+            clear(40);
+        });
         dream(false);
+    }
+
+    private static LivingEntity boss;
+
+    private static void boss(EntityType<? extends MobEntity> type, double dx) {
+        boss = stand(type, dx, 0.0, false);
     }
 
     // ------------------------------------------------------------------------------------------------ in a dream
@@ -564,6 +613,7 @@ public final class DevNightGuards {
             d.nightmare = "";
             p.clearStatusEffects();
             p.setHealth(20.0F);
+            p.teleport(ow, at.getX() + 0.5, Y, at.getZ() + 30.5, 180.0F, 0.0F);
         });
     }
 
@@ -727,14 +777,11 @@ public final class DevNightGuards {
             check("that has cost it a throw", spindle(at).left() == SpindleEntity.CAPACITY - 1);
             check("and a comparator tells of it", low(at, ow).getComparatorOutput(ow, at) == 15);
             check("bound, one is half as fast", Math.abs(one.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED) / one.getAttributeBaseValue(EntityAttributes.GENERIC_MOVEMENT_SPEED) - 0.5) < 0.05);
-            check("and does not jump", () -> {
-                one.setVelocity(Vec3d.ZERO);
-                one.jump();
-                return one.getVelocity().y <= 0.0;
-            });
+            one.getJumpControl().setActive();
             far = spindle(at).bound();
             n = 0;
         });
+        after(3, () -> check("and does not jump", one.getY() < Y + 0.05 && one.getVelocity().y < 0.1));
         for (int i = 0; i < 16; i++) {
             after(5, () -> {
                 if (spindle(at).state() == SpindleEntity.HELD) {
@@ -833,6 +880,26 @@ public final class DevNightGuards {
             }
             note("the guards: a spindle takes " + String.format("%.4f", (System.nanoTime() - t) / 2000.0 / 1.0E6) + " ms a tick");
         });
+        // ---- while something great is about
+        after(5, () -> {
+            clear(40);
+            hour(16000L);
+            set(at, SpindleEntity.MOON);
+            one = stand(EntityType.HUSK, 7.0, 2.0, false);
+        });
+        until("somebody is held before he comes", 200, () -> spindle(at).state() == SpindleEntity.HELD);
+        after(5, () -> {
+            check("somebody is held", one.hasStatusEffect(NightGuards.TIED));
+            boss(ModEntities.NIGHT_TERROR, 20.0);
+            two = stand(EntityType.HUSK, 7.0, -2.0, false);
+        });
+        after(3, () -> check("when a boss of the mod comes it lets go of whomever it holds", spindle(at).state() == SpindleEntity.REELING && spindle(at).still() && !one.hasStatusEffect(NightGuards.TIED) && SpindleEntity.holder(one) == null));
+        after(120, () -> {
+            check("and while he is about it throws at nobody", spindle(at).state() == SpindleEntity.RESTS && !one.hasStatusEffect(NightGuards.TIED) && !two.hasStatusEffect(NightGuards.TIED));
+            boss.discard();
+        });
+        until("when he has gone it goes on", 100, () -> spindle(at).state() == SpindleEntity.HELD);
+        after(2, () -> clear(40));
         dream(true);
     }
 

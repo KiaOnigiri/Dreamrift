@@ -271,6 +271,11 @@ public class SpindleEntity extends BlockEntity {
         return new Vec3d(pos.getX() + 0.5, pos.getY() + 0.97, pos.getZ() + 0.5);
     }
 
+    /** Whether there is nothing between it and somebody. (It looks from a hair over its own head, or it would see nothing but itself.) */
+    private boolean sees(ServerWorld world, LivingEntity e) {
+        return MoonflowerEntity.clear(world, eye(this.pos).add(0.0, 0.08, 0.0), MoonflowerEntity.middle(e), e);
+    }
+
     /** Too great to be held: they are only made to miss a step. */
     static boolean great(LivingEntity e) {
         return e instanceof EnderDragonEntity || e instanceof WitherEntity || e instanceof WardenEntity || e.getMaxHealth() > 150.0F || e.getWidth() >= 1.9F || e.getWidth() * e.getWidth() * e.getHeight() > 8.0F;
@@ -323,7 +328,7 @@ public class SpindleEntity extends BlockEntity {
         SpindleEntity by = CAUGHT.get(e);
         Long until = LET_BE.get(e);
         return (by == null || by == this || by.isRemoved()) && (until == null || until <= world.getTime()) && this.minds(e) && (!(e instanceof AnimalEntity || e instanceof WaterCreatureEntity) || this.strays(e))
-            && MoonflowerEntity.clear(world, eye(this.pos), MoonflowerEntity.middle(e), e);
+            && this.sees(world, e);
     }
 
     // ---- the tick
@@ -353,16 +358,18 @@ public class SpindleEntity extends BlockEntity {
     }
 
     private void tick(ServerWorld world) {
-        long now = world.getTime() + (this.pos.asLong() * 31L & 63L);
+        // while something great is about it lets go of whomever it holds, and stands still
+        boolean hushed = Foes.hushed(world, Vec3d.ofCenter(this.pos));
+        long now = world.getTime() + Grounds.turn(this.pos);
         this.since++;
-        if (now % 4L == 0L) {
-            boolean quiet = world.isReceivingRedstonePower(this.pos) || Grounds.nightmare(world, this.pos);
+        if (now % 4L == 0L || hushed && !this.still) {
+            boolean quiet = hushed || world.isReceivingRedstonePower(this.pos) || Grounds.nightmare(world, this.pos);
             if (quiet != this.still) {
                 this.still = quiet;
-                if (quiet && (this.state == WINDS || this.state == HELD)) {
-                    boolean held = this.state == HELD;
+                if (quiet && (this.state == WINDS || this.state == THROWS || this.state == HELD)) {
+                    boolean out = this.state != WINDS;
                     this.loose();
-                    this.go(held ? REELING : RESTS);
+                    this.go(out ? REELING : RESTS);
                 }
                 this.tell();
             }
@@ -420,7 +427,7 @@ public class SpindleEntity extends BlockEntity {
 
     /** The needle is there. */
     private void arrives(ServerWorld world) {
-        if (!this.inReach(1.0) || !MoonflowerEntity.clear(world, eye(this.pos), MoonflowerEntity.middle(this.target), this.target)) {
+        if (!this.inReach(1.0) || !this.sees(world, this.target)) {
             this.reel(world);
             return;
         }
