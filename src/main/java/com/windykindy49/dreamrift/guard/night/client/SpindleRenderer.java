@@ -17,7 +17,9 @@ import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.SlimeEntity;
+import net.minecraft.entity.mob.SpiderEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
@@ -227,9 +229,11 @@ final class SpindleRenderer implements BlockEntityRenderer<SpindleEntity> {
         if (state == SpindleEntity.HELD && at != null) {
             Vec3d p = at.getLerpedPos(delta).subtract(foot);
             double high = at.getHeight() * 0.55, wide = at.getWidth() * 0.5, deep = wide, yaw = 0.0;
-            if (at instanceof AnimalEntity beast && at.getHeight() < at.getWidth() * 1.7F) {
-                // whoever goes on four legs is longer than they are wide
-                deep = wide * 1.5;
+            if (at instanceof LivingEntity beast && (at instanceof SpiderEntity || at instanceof AnimalEntity && at.getHeight() < at.getWidth() * 1.7F)) {
+                // whoever goes on four legs is longer than they are wide, and whoever goes on eight is that between them
+                boolean eight = at instanceof SpiderEntity;
+                deep = wide * (eight ? 1.42 : 1.5);
+                wide *= eight ? 0.62 : 1.0;
                 yaw = Math.toRadians(MathHelper.lerpAngleDegrees(delta, beast.prevBodyYaw, beast.bodyYaw));
             } else if (at instanceof SlimeEntity) {
                 wide = deep = wide * 1.34;

@@ -202,6 +202,11 @@ public final class DevGuardShots {
                 }
                 say("nailed: " + BorrowedNight.nailed(s));
             });
+            // gstrike dx dy dz: one blow more
+            case "gstrike" -> server(client, (s, p) -> {
+                BorrowedNight.strike(where(s, p), at(a, 1), where(s, p).getBlockState(at(a, 1)), p);
+                say("nailed: " + BorrowedNight.nailed(s));
+            });
             // gthings: all that the two of them have, in the pockets; gput <slot> <what> [n]
             case "gthings" -> server(client, (s, p) -> {
                 p.getInventory().clear();
