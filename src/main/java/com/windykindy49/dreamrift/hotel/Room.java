@@ -362,6 +362,11 @@ public final class Room {
             pos.add(net.minecraft.nbt.NbtDouble.of(d));
         }
         n.put("Pos", pos);
+        // (what hangs on a wall remembers the block it hung in, and complains when that is somewhere else)
+        BlockPos in = BlockPos.ofFloored(at);
+        n.putInt("TileX", in.getX());
+        n.putInt("TileY", in.getY());
+        n.putInt("TileZ", in.getZ());
         net.minecraft.entity.EntityType.getEntityFromNbt(n, this.world()).ifPresent(e -> {
             e.refreshPositionAndAngles(at.x, at.y, at.z, this.flip ? e.applyMirror(BlockMirror.FRONT_BACK) : e.getYaw(), e.getPitch());
             if (e instanceof net.minecraft.entity.mob.MobEntity mob) {
