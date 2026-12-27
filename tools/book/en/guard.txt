@@ -248,7 +248,7 @@ Somebody stands in the field by the house, and nearer with every false morning
 As long as you look at it, it is a sack, an old coat and straw. Look away, and there is one monster less in the yard. The scarecrow stands where the monster stood, with a little straw about it. Nobody has ever seen it walk.
 
 @@ guard_scarecrow.1
-You must not get in its way by looking. While anybody has their eyes on it, or on the one it has chosen, nothing happens. Once everybody looks away it is there already, and the poles are bare. Leave it alone for a while, and it is back in its place, only with its head turned another way.
+You must not get in its way by looking. While anybody has their eyes on it, or on the one it has chosen, nothing happens. Once everybody looks away it is there already, and the poles are bare. Look away once more, and it is back in its place, only with its head turned another way.
 
 It takes one, and then waits for long. It leaves alone whoever has too much life in them, until they are weaker, and whoever you have given a name, put into a boat or taken on a lead. There is no loot to be had after it and no experience, only what they had picked up somewhere themselves.
 

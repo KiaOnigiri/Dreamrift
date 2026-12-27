@@ -17,14 +17,20 @@ import static com.windykindy49.dreamrift.waking.DevWaking.sleep;
 import com.windykindy49.dreamrift.DevSelfTest;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
+import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.strange.ScarecrowBlock;
 import com.windykindy49.dreamrift.guard.strange.Strange;
 import com.windykindy49.dreamrift.guard.strange.StrangeStraw;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Heightmap;
 
 /** How one comes by a scarecrow: it stands in the field of a false morning, and nearer in each; one goes up to it without looking away, and it is by the bed when one wakes. */
 public final class DevStraw {
@@ -51,9 +57,13 @@ public final class DevStraw {
     private static void by(double blocks, boolean looks) {
         Vec3d foot = Vec3d.ofBottomCenter(pole), house = m().home.middle().add(m().shot.shift, 0.0, 0.0), way = house.subtract(foot).multiply(1.0, 0.0, 1.0).normalize();
         Vec3d at = foot.add(way.multiply(blocks));
-        double y = ww().getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int)Math.floor(at.x), (int)Math.floor(at.z));
+        double y = ww().getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int)Math.floor(at.x), (int)Math.floor(at.z));
         to(new Vec3d(at.x, y, at.z));
         look(looks ? foot.add(0.0, 1.4, 0.0) : at.add(way.multiply(20.0)).add(0.0, 1.4, 0.0));
+    }
+
+    private static ActionResult touches() {
+        return p.interactionManager.interactBlock(p, ww(), p.getMainHandStack(), Hand.MAIN_HAND, new BlockHitResult(Vec3d.ofCenter(pole), Direction.UP, pole, false));
     }
 
     private static void morning(int stage, Runnable first) {
@@ -69,6 +79,7 @@ public final class DevStraw {
 
     public static void script(MinecraftServer server) {
         after(1, () -> {
+            DevWaking.begin();
             WakingData.of(d()).remove("straw");
             WakingData.stage(d(), 0);
             check("before the first of them has been seen through nobody stands there", () -> Straw.near(d()) == -1);
@@ -90,7 +101,7 @@ public final class DevStraw {
             note("it stands " + at.distanceTo(p.getPos()) + " from her");
             check("whoever looks away finds the poles bare, and it stands somewhere else and watches", () -> StrangeStraw.out(ww(), pole) && at.distanceTo(Vec3d.ofBottomCenter(pole)) > 1.5);
             by(2.0, true);
-            p.interactionManager.interactBlock(p, ww(), p.getMainHandStack(), net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.util.hit.BlockHitResult(Vec3d.ofCenter(pole), net.minecraft.util.math.Direction.UP, pole, false));
+            touches();
             check("a hand on bare poles is a hand on two poles", () -> !WakingData.peek(d()).getBoolean("straw_comes"));
             by(30.0, false);
         });
@@ -102,8 +113,7 @@ public final class DevStraw {
         after(20, () -> {
             check("and there it is, and one stands before it", () -> !StrangeStraw.out(ww(), pole));
             d().known.remove("entry.guard_scarecrow");
-            net.minecraft.util.ActionResult r = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(p, ww(), net.minecraft.util.Hand.MAIN_HAND,
-                new net.minecraft.util.hit.BlockHitResult(Vec3d.ofCenter(pole), net.minecraft.util.math.Direction.UP, pole, false));
+            ActionResult r = touches();
             check("a hand is laid on it, and the book has a chapter about it", () -> r.isAccepted() && WakingData.peek(d()).getBoolean("straw_comes") && Sonnik.knows(d(), "guard_scarecrow"));
             m().leave(p);
         });
@@ -113,10 +123,9 @@ public final class DevStraw {
             check("awake in earnest, one has it by one's bed", () -> !SleepManager.isAsleep(p) && p.getWorld() == ow && pole != null && StrangeStraw.wild(ow, pole) && pole.isWithinDistance(p.getPos(), 5.5));
             check("and it is taken along once", () -> !WakingData.peek(d()).getBoolean("straw_comes") && WakingData.peek(d()).getInt("straw") == -Straw.AGAIN);
             if (pole != null) {
-                check("it is nobody's till a hand is laid on it", () -> !StrangeStraw.out(ow, pole) && com.windykindy49.dreamrift.guard.Muster.who(ow, pole) == null);
-                p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, net.minecraft.item.ItemStack.EMPTY);
+                check("it is nobody's till a hand is laid on it", () -> !StrangeStraw.out(ow, pole) && Muster.who(ow, pole) == null);
                 ScarecrowBlock.touch(ow, pole, p);
-                check("and then it is theirs, and keeps watch", () -> !StrangeStraw.wild(ow, pole) && p.getUuid().equals(com.windykindy49.dreamrift.guard.Muster.who(ow, pole)));
+                check("and then it is theirs, and keeps watch", () -> !StrangeStraw.wild(ow, pole) && p.getUuid().equals(ScarecrowBlock.entity(ow, pole).owner()) && "block.dreamrift.scarecrow".equals(Muster.who(ow, pole)));
                 ow.breakBlock(pole, false);
             }
             // ---- and nearer each time

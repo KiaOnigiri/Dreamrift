@@ -82,9 +82,9 @@ public final class StrangeTest3 {
         who.setPitch(0.0F);
     }
 
-    /** With their back to all of it. */
+    /** With their back to all of it, and near enough to hear it. */
     private static void away(ServerPlayerEntity who) {
-        looks(who, who == bob ? 6.0 : 0.0, 14.0, who == bob ? 6.0 : 0.0, 40.0);
+        looks(who, who == bob ? 6.0 : 1.0, 10.0, who == bob ? 6.0 : 1.0, 40.0);
     }
 
     private static <T extends MobEntity> T pen(EntityType<T> type) {
@@ -175,7 +175,7 @@ public final class StrangeTest3 {
             check("and when nobody does it is on its poles again", !it().out() && it().look().pose() < ScarecrowEntity.RESTS && ow.getBlockState(AT).getComparatorOutput(ow, AT) == 15);
             pen(EntityType.ZOMBIE);
         });
-        after(40, () -> {
+        after(20, () -> {
             check("it takes one, and then it waits", guest.isAlive() && !it().out());
             // (it has picked up something of somebody's; the shovel is its own)
             guest.equipStack(EquipmentSlot.OFFHAND, new ItemStack(Items.DIAMOND, 3));
