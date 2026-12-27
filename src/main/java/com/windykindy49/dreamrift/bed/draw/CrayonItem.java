@@ -58,6 +58,14 @@ public final class CrayonItem extends Item {
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack stack = user.getStackInHand(hand);
+        if (user instanceof ServerPlayerEntity sp && Rooms.is(world) && Rooms.strip(user.getZ()) > 1) {
+            // (in the colouring book one's own wax does as well as that which lies there)
+            BlockHitResult hit = look(world, user);
+            if (hit != null && com.windykindy49.dreamrift.bed.other.Elsewhere.colours(sp, hit.getBlockPos())) {
+                this.spent(sp.getServerWorld(), user, stack, hand);
+                return TypedActionResult.success(stack);
+            }
+        }
         if (this.wax == Wax.BLACK || this.wax == Wax.PINK) {
             // a hole and a smile are drawn at one go
             if (world instanceof ServerWorld sw) {

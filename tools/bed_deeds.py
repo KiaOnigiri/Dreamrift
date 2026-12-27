@@ -32,7 +32,17 @@ def bed_deeds():
             ('order', 'captain', 'bed_soldier', 'task', 'Orders are orders', 'Приказ есть приказ', 'Complete an order of the tin captain', 'Выполните приказ оловянного капитана'),
             ('drew', 'root', 'bed_crayon_yellow', 'task', 'If I draw it, it is there', 'Нарисовал, значит есть', 'Draw something with a crayon', 'Нарисуйте что-нибудь мелком'),
             ('all_waxes', 'drew', 'bed_crayon_pink', 'goal', 'The whole box', 'Вся коробка', 'Draw with each of the eight crayons', 'Порисуйте каждым из восьми мелков'),
-            ('friend', 'drew', 'bed_drawing', 'goal', 'A friend of paper', 'Бумажный друг', 'Place a drawing on the floor to bring it to life', 'Положите рисунок на пол, чтобы он ожил')]:
+            ('friend', 'drew', 'bed_drawing', 'goal', 'A friend of paper', 'Бумажный друг', 'Place a drawing on the floor to bring it to life', 'Положите рисунок на пол, чтобы он ожил'),
+            ('visited', 'night_7', 'bed_lost_space', 'task', "Somebody else's wardrobe", 'Чужой шкаф', "Enter another child's room through the back of the wardrobe", 'Попадите в чужую детскую через заднюю стенку шкафа'),
+            ('errand', 'visited', 'bed_lost_dacha', 'task', 'One good turn', 'Услуга за услугу', "Bring a toy in another child's room what it has lost", 'Верните игрушке в чужой детской то, что она потеряла'),
+            ('calmed', 'visited', 'bed_pillow', 'goal', 'Sleep tight', 'Спи спокойно', "Keep a child asleep until morning in another child's room", 'Сохраните сон ребёнка до утра в чужой детской'),
+            ('all_rooms', 'calmed', 'bed_ship_bottle', 'challenge', 'Five times good night', 'Пять раз спокойной ночи', 'Keep a child asleep until morning in each of the five kinds of rooms', 'Сохраните сон ребёнка до утра в каждой из пяти чужих комнат'),
+            ('all_stickers', 'calmed', 'bed_album', 'challenge', 'Not one missing', 'Все до одной', 'Collect all 24 stickers', 'Соберите все 24 наклейки'),
+            ('read_1', 'night_3', mc('paper'), 'task', 'Edgeways', 'Бочком', 'Read the book that folds to the end', 'Дочитайте книгу-раскладушку до конца'),
+            ('read_2', 'read_1', mc('oak_trapdoor'), 'task', 'Knock, knock', 'Тук-тук', 'Read the book with flaps to the end', 'Дочитайте книгу с окошками до конца'),
+            ('read_3', 'read_2', 'bed_book_wax', 'task', 'In colour', 'Теперь в цвете', 'Read the book to colour in to the end', 'Дочитайте книгу-раскраску до конца'),
+            ('read_all', 'read_3', 'bed_mark', 'goal', 'Well read', 'Начитанность', 'Read all three books to the end', 'Дочитайте до конца все три книги'),
+            ('read_aloud', 'read_1', 'bed_page', 'task', 'Just one more page', 'Ещё одну страничку', 'Read a book page aloud by a sleeping child', 'Прочитайте книжную страницу вслух у кровати спящего ребёнка')]:
         t(A_ + did + '.title', en, ru)
         t(A_ + did + '.desc', den, dru)
         d = {'display': {'icon': {'item': icon if ':' in icon else f'{M}:{icon}'}, 'title': {'translate': A_ + did + '.title'}, 'description': {'translate': A_ + did + '.desc'}, 'frame': frame,

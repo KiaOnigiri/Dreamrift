@@ -1,0 +1,146 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dreamrift:item/bed_sticker_pirates_height"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.01
+      },
+      "model": "dreamrift:item/bed_sticker_pirates_water"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.02
+      },
+      "model": "dreamrift:item/bed_sticker_pirates_storm"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.03
+      },
+      "model": "dreamrift:item/bed_sticker_pirates_silence"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.04
+      },
+      "model": "dreamrift:item/bed_sticker_space_height"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.05
+      },
+      "model": "dreamrift:item/bed_sticker_space_water"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.06
+      },
+      "model": "dreamrift:item/bed_sticker_space_storm"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.07
+      },
+      "model": "dreamrift:item/bed_sticker_space_silence"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.08
+      },
+      "model": "dreamrift:item/bed_sticker_castle_height"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.09
+      },
+      "model": "dreamrift:item/bed_sticker_castle_water"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.1
+      },
+      "model": "dreamrift:item/bed_sticker_castle_storm"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.11
+      },
+      "model": "dreamrift:item/bed_sticker_castle_silence"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.12
+      },
+      "model": "dreamrift:item/bed_sticker_dinos_height"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.13
+      },
+      "model": "dreamrift:item/bed_sticker_dinos_water"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.14
+      },
+      "model": "dreamrift:item/bed_sticker_dinos_storm"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.15
+      },
+      "model": "dreamrift:item/bed_sticker_dinos_silence"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.16
+      },
+      "model": "dreamrift:item/bed_sticker_dacha_height"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.17
+      },
+      "model": "dreamrift:item/bed_sticker_dacha_water"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.18
+      },
+      "model": "dreamrift:item/bed_sticker_dacha_storm"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.19
+      },
+      "model": "dreamrift:item/bed_sticker_dacha_silence"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.2
+      },
+      "model": "dreamrift:item/bed_sticker_book1"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.21
+      },
+      "model": "dreamrift:item/bed_sticker_book2"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.22
+      },
+      "model": "dreamrift:item/bed_sticker_book3"
+    },
+    {
+      "predicate": {
+        "dreamrift:sticker": 0.23
+      },
+      "model": "dreamrift:item/bed_sticker_friend"
+    }
+  ]
+}

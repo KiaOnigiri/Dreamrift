@@ -50,6 +50,18 @@ public final class BedSounds {
         BOGEY_LAUGHS = add("bogey_laughs"), BOGEY_GROWS = add("bogey_grows"), BOGEY_SHRINKS = add("bogey_shrinks"), BOGEY_SULKS = add("bogey_sulks"), BOGEY_SMALL = add("bogey_small"), MUSIC_BOGEY = add("music_bogey"), MUSIC_BOGEY_LARGE = add("music_bogey_large"),
         MUSIC_BOGEY_SMALL = add("music_bogey_small"), STAR_LAMP = add("star_lamp");
 
+    // other children's rooms: the way there, what comes there in the dark, what helps against it, and who lives there
+    public static final SoundEvent LITTLE_DOOR = add("little_door"), TILE_FALLS = add("tile_falls"), FALLING = add("falling"), HERON_RISES = add("heron_rises"), HERON_STEPS = add("heron_steps"), HERON_SNAPS = add("heron_snaps"),
+        TAP_DRIPS = add("tap_drips"), TAP_RUNS = add("tap_runs"), PIKE_COMES = add("pike_comes"), PIKE_BITES = add("pike_bites"), PIKE_BUMPS = add("pike_bumps"), PLUG_TUG = add("plug_tug"), PLUG_OUT = add("plug_out"),
+        THUNDER = add("thunder"), LUG_PUSHES = add("lug_pushes"), BOX_SINGS = add("box_sings"), BOX_SHUTS = add("box_shuts");
+    public static final SoundEvent[] RINGS = each("rings_"), SINGS = each("sings_"), HOSTS = each("host_");
+    public static final SoundEvent AIR_OTHER = add("air_other"), AIR_HEIGHT = add("air_height"), AIR_WATER = add("air_water"), AIR_RAIN = add("air_rain"), MUSIC_OTHER = add("music_other");
+    // the books
+    public static final SoundEvent PAGE_TURNS = add("page_turns"), POPS_UP = add("pops_up"), WOLF_RIDES = add("wolf_rides"), WOLF_SNAPS = add("wolf_snaps"), TAB_PULLED = add("tab_pulled"), FLAP = add("flap"), FLAP_SCRATCHES = add("flap_scratches"),
+        FOUND_ONE = add("found_one"), PAW = add("paw"), TALE_ENDS = add("tale_ends"), MUSIC_BOOK = add("music_book");
+    // what one brings home
+    public static final SoundEvent STICKER_ON = add("sticker_on"), STICKER_OFF = add("sticker_off"), CORK = add("cork"), PLOUGH = add("plough"), READS = add("reads");
+
     // what the room is made of, when one walks on it, strikes it, takes it down and puts it up
     /** Boards of a floor on which one is as large as a thumb: broad, varnished, hollow underneath. */
     public static final BlockSoundGroup BOARD = group("board");
@@ -71,6 +83,16 @@ public final class BedSounds {
 
     private static SoundEvent block(String matter, String what) {
         return Registry.register(Registries.SOUND_EVENT, Dreamrift.id("block.bed_" + matter + "." + what), SoundEvent.of(Dreamrift.id("block.bed_" + matter + "." + what)));
+    }
+
+    /** One for each of the five rooms. */
+    private static SoundEvent[] each(String name) {
+        com.windykindy49.dreamrift.bed.room.Theme[] all = com.windykindy49.dreamrift.bed.room.Theme.values();
+        SoundEvent[] out = new SoundEvent[all.length];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = add(name + all[i].id);
+        }
+        return out;
     }
 
     private static SoundEvent add(String name) {

@@ -333,7 +333,7 @@ public abstract class Foe extends PathAwareEntity implements Mats.Small {
                 net.minecraft.block.BlockState s = world.getBlockState(p);
                 if (s.getHardness(world, p) >= 0.0F && !s.getCollisionShape(world, p).isEmpty()) {
                     this.playSound(com.windykindy49.dreamrift.bed.BedSounds.BRICK_OFF, 0.8F, 0.7F);
-                    return world.breakBlock(p, true, this);
+                    return world.breakBlock(p, !com.windykindy49.dreamrift.bed.LittleHouse.of(world, p), this);
                 }
             }
         }

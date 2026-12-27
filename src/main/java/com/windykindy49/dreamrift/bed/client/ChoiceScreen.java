@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.bed.client;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.bed.BedNet;
 import com.windykindy49.dreamrift.bed.BedSounds;
+import com.windykindy49.dreamrift.bed.night.Bogeyman;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.gui.DrawContext;
@@ -15,22 +16,37 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
-/** Two drawings by the child: the Bogey goes with somebody by the hand, or he lies under the bed and watches. Whichever one takes, it is so. Nothing is chosen by going away from it. */
+/**
+ * Two drawings by the child: the Bogey goes with somebody by the hand, or he lies under the bed and watches. Whichever one takes, it is so. Nothing is chosen by going away from it. Whoever knows him
+ * already finds a third with them: he is as large as he was, and both are laughing.
+ */
 public class ChoiceScreen extends Screen {
-    private static final int W = 128, H = 84, GAP = 26, PAPER = 7;
+    private static final int W = 128, H = 84, GAP = 12, PAPER = 7, WIDE = W + PAPER * 2, HIGH = H + PAPER * 2 + 14;
+    private static final String[] NAMES = {"guards", "with", "again"};
     private final int known;
+    private final boolean plays;
 
-    /** {@code known}: what became of him till now. */
-    public ChoiceScreen(int known) {
+    /** {@code known}: what became of him till now; {@code plays}: whether he may be asked to be large once more. */
+    public ChoiceScreen(int known, boolean plays) {
         super(Text.translatable("entity.dreamrift.bed_bogey"));
         this.known = known;
+        this.plays = plays;
     }
 
     @Override
     protected void init() {
-        int y = Math.max(8, this.height / 2 - 56), x = this.width / 2;
-        this.addDrawableChild(new Drawing(x - GAP / 2 - W - PAPER, y, true));
-        this.addDrawableChild(new Drawing(x + GAP / 2 - PAPER, y, false));
+        int x = this.width / 2, row = this.plays && this.width >= WIDE * 3 + GAP * 4 ? 3 : 2, y = Math.max(8, this.height / 2 - HIGH / 2);
+        if (this.plays && row == 2) {
+            // (where the window has no room for three beside each other the third lies under the two)
+            y = Math.max(4, this.height / 2 - HIGH - 3);
+            this.addDrawableChild(new Drawing(x - WIDE / 2, Math.min(y + HIGH + 6, this.height - HIGH - 2), Bogeyman.PLAYS));
+        }
+        int left = x - (WIDE * row + GAP * (row - 1)) / 2;
+        this.addDrawableChild(new Drawing(left, y, Bogeyman.COMES_ALONG));
+        this.addDrawableChild(new Drawing(left + WIDE + GAP, y, Bogeyman.STAYS));
+        if (row == 3) {
+            this.addDrawableChild(new Drawing(left + (WIDE + GAP) * 2, y, Bogeyman.PLAYS));
+        }
     }
 
     @Override
@@ -44,27 +60,27 @@ public class ChoiceScreen extends Screen {
         return false;
     }
 
-    private void choose(boolean with) {
+    private void choose(int what) {
         PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeBoolean(with);
+        buf.writeByte(what);
         ClientPlayNetworking.send(BedNet.CHOSEN, buf);
         this.close();
     }
 
     private final class Drawing extends ClickableWidget {
-        private final boolean with;
+        private final int what;
         private final Identifier picture;
 
-        Drawing(int x, int y, boolean with) {
-            super(x, y, W + PAPER * 2, H + PAPER * 2 + 14, Text.translatable("screen.dreamrift.bed.bogey." + (with ? "with" : "guards")));
-            this.with = with;
-            this.picture = Dreamrift.id("textures/gui/bed/bogey_" + (with ? "with" : "guards") + ".png");
+        Drawing(int x, int y, int what) {
+            super(x, y, WIDE, HIGH, Text.translatable("screen.dreamrift.bed.bogey." + NAMES[what]));
+            this.what = what;
+            this.picture = Dreamrift.id("textures/gui/bed/bogey_" + NAMES[what] + ".png");
         }
 
         @Override
         protected void renderButton(DrawContext c, int mx, int my, float delta) {
             int x = this.getX(), y = this.getY() - (this.isSelected() ? 2 : 0);
-            boolean is = ChoiceScreen.this.known == (this.with ? 1 : 2);
+            boolean is = this.what != Bogeyman.PLAYS && ChoiceScreen.this.known == (this.what == Bogeyman.COMES_ALONG ? Bogeyman.WITH : Bogeyman.GUARDS);
             // a leaf out of the album, with a shadow under it
             c.fill(x + 2, this.getY() + 3, x + this.width + 2, this.getY() + this.height + 3, 0x60000000);
             c.fill(x, y, x + this.width, y + this.height, this.isSelected() ? 0xFFFFFDF2 : 0xFFF1EBDA);
@@ -77,14 +93,14 @@ public class ChoiceScreen extends Screen {
 
         @Override
         public void onClick(double mx, double my) {
-            ChoiceScreen.this.choose(this.with);
+            ChoiceScreen.this.choose(this.what);
         }
 
         @Override
         public boolean keyPressed(int key, int scan, int mods) {
             if (this.isFocused() && (key == 257 || key == 32 || key == 335)) {
                 this.playDownSound(ChoiceScreen.this.client.getSoundManager());
-                ChoiceScreen.this.choose(this.with);
+                ChoiceScreen.this.choose(this.what);
                 return true;
             }
             return false;

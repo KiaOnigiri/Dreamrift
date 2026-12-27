@@ -313,7 +313,7 @@ public class SitterEntity extends Foe {
                 for (net.minecraft.util.math.BlockPos p : net.minecraft.util.math.BlockPos.iterate(f.add(-1, 0, -1), f.add(1, 1, 1))) {
                     net.minecraft.block.BlockState s = this.getWorld().getBlockState(p);
                     if (s.getHardness(this.getWorld(), p) >= 0.0F && !s.isAir() && !s.isOf(com.windykindy49.dreamrift.bed.block.Fort.CLOTH) && !s.isOf(com.windykindy49.dreamrift.bed.block.Fort.HUB)) {
-                        this.getWorld().breakBlock(p.toImmutable(), true, this);
+                        this.getWorld().breakBlock(p.toImmutable(), !com.windykindy49.dreamrift.bed.LittleHouse.of(this.getWorld(), p), this);
                     }
                 }
             }

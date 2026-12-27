@@ -29,6 +29,10 @@ public final class BedBlocks {
     public static final Block BOARDS = add("bed_boards", Mats.mat(room(MapColor.OAK_TAN, BedSounds.BOARD).luminance(s -> s.get(Mats.LIT) ? Lumen.LIT : 0), Mats.LIT, Mats.SEAM, Mats.TONE));
     public static final Block WALLPAPER = add("bed_wallpaper", Mats.mat(room(MapColor.PALE_YELLOW, BedSounds.CARD), Mats.INK));
     public static final Block PLASTER = add("bed_plaster", Mats.make(() -> new Clear(room(MapColor.OFF_WHITE, BlockSoundGroup.CALCITE).nonOpaque().luminance(s -> s.get(Mats.STAR) ? Lumen.STAR : 0)), Mats.STAR));
+    /** The ceilings of other children's rooms: painted, and let through what the plaster of one's own lets through. */
+    public static final Block CEILING = add("bed_ceiling", Mats.make(() -> new Clear(room(MapColor.OFF_WHITE, BlockSoundGroup.CALCITE).nonOpaque()), Mats.COLOR));
+    /** The canopy over a bed: cloth, and the light comes through it, or whoever lies under it lay in the dark. */
+    public static final Block AWNING = add("bed_awning", Mats.make(() -> new Clear(room(MapColor.OFF_WHITE, BedSounds.WOOL).nonOpaque()), Mats.COLOR));
     public static final Block PAINT = add("bed_paint", Mats.mat(room(MapColor.OFF_WHITE, BedSounds.BOARD), Mats.COLOR, Mats.CUT));
     public static final Block WOOD = add("bed_wood", Mats.mat(room(MapColor.OAK_TAN, BedSounds.BOARD), Mats.AXIS, Mats.WOOD));
     public static final Block CLOTH = add("bed_cloth", Mats.mat(room(MapColor.OFF_WHITE, BedSounds.WOOL), Mats.COLOR));
@@ -78,6 +82,40 @@ public final class BedBlocks {
         }
     }));
 
+    /** The water of a dream: it stands where it has been let in, and goes nowhere by itself. In all else it is water. */
+    public static final Block TIDE = add("bed_tide", new Tide(FabricBlockSettings.create().mapColor(MapColor.WATER_BLUE).replaceable().noCollision().strength(100.0F).dropsNothing().liquid().allowsSpawning((s, w, p, t) -> false)));
+    /** What the books are printed on. */
+    public static final Block PRINT = add("bed_print", Mats.mat(room(MapColor.OFF_WHITE, BedSounds.CARD).luminance(s -> s.get(Mats.PRINTED).equals("sun") || s.get(Mats.PRINTED).equals("lamp") ? 15 : 0), Mats.PRINTED));
+    /** The clouds of the colouring book, once they are something: cotton wool. Whoever jumps on one is thrown up as high as the next. */
+    public static final Block CLOUD = add("bed_cloud", Mats.mat(room(MapColor.OFF_WHITE, BedSounds.FLUFF).jumpVelocityMultiplier(2.7F), Mats.PUFF));
+    /** What has only been drawn: one walks through it. */
+    public static final Block OUTLINE = add("bed_outline", Mats.make(() -> new Shaped(room(MapColor.CLEAR, BedSounds.CARD).nonOpaque().noCollision(), false, s -> VoxelShapes.fullCube()),
+        net.minecraft.state.property.Properties.DOWN, net.minecraft.state.property.Properties.EAST, net.minecraft.state.property.Properties.NORTH, net.minecraft.state.property.Properties.SOUTH, net.minecraft.state.property.Properties.UP, net.minecraft.state.property.Properties.WEST));
+    /** The pages of a book that lies open: whoever lays a hand on them is in it. */
+    public static final Block OPEN_PAGE = add("bed_open_page", Mats.make(() -> new Mats.Mat(room(MapColor.OFF_WHITE, BedSounds.CARD).luminance(s -> 4)) {
+        @Override
+        public net.minecraft.util.ActionResult onUse(net.minecraft.block.BlockState state, net.minecraft.world.World world, net.minecraft.util.math.BlockPos pos, net.minecraft.entity.player.PlayerEntity player, net.minecraft.util.Hand hand, net.minecraft.util.hit.BlockHitResult hit) {
+            if (hand == net.minecraft.util.Hand.OFF_HAND) {
+                return net.minecraft.util.ActionResult.PASS;
+            }
+            if (player instanceof net.minecraft.server.network.ServerPlayerEntity p) {
+                com.windykindy49.dreamrift.bed.other.Elsewhere.reads(p, state.get(Mats.BOOK));
+            }
+            return net.minecraft.util.ActionResult.success(world.isClient());
+        }
+    }, Mats.BOOK));
+    /** The marks that hang from those books: silk, and it bears one. */
+    public static final Block BOOKMARK = add("bed_bookmark", Mats.make(() -> new Mats.Strap(room(MapColor.RED, BedSounds.WOOL).nonOpaque()), Mats.FACING, Mats.BOOK));
+    /** The dark in the wardrobe of somebody else's room, behind their coats: whoever goes into it comes out among their own. */
+    public static final Block BACK = add("bed_back", Mats.make(() -> new Shaped(room(MapColor.BLACK, BlockSoundGroup.WOOL).noCollision(), false, s -> VoxelShapes.fullCube()) {
+        @Override
+        public void onEntityCollision(net.minecraft.block.BlockState state, net.minecraft.world.World world, net.minecraft.util.math.BlockPos pos, net.minecraft.entity.Entity entity) {
+            if (entity instanceof net.minecraft.server.network.ServerPlayerEntity player && !player.isSpectator()) {
+                com.windykindy49.dreamrift.bed.other.Elsewhere.back(player);
+            }
+        }
+    }));
+
     private BedBlocks() {
     }
 
@@ -109,9 +147,11 @@ public final class BedBlocks {
     }
 
     public static void init() {
-        CUTOUT.addAll(List.of(FRINGE, SHEET, LOOPS, RIBBON, TAPE, TAPE_FLAT));
+        CUTOUT.addAll(List.of(FRINGE, SHEET, LOOPS, RIBBON, TAPE, TAPE_FLAT, OUTLINE, BOOKMARK));
         GLASS.add(PANE);
         BedThings.init();
+        GlowStar.init();
+        Marks.init();
         Doll.init();
     }
 }

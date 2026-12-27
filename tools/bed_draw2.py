@@ -342,4 +342,27 @@ def _(p):
     p.floor(82)
 
 
+@draws('bogey_again', 84)
+def _(p):
+    # he is as large as he was, on tiptoe, by the strip on the door frame that shows how much one has grown; and both of them laugh
+    for i in range(3):
+        x0 = 2 + i * 42
+        p.line([(x0, 4), (x0 + 12, 10), (x0 + 30, 10), (x0 + 42, 4)], N, 1.2, 0.8, 0.4)
+        for k, (dx, dy) in enumerate(((7, 9), (21, 12.4), (35, 9))):
+            p.dot(x0 + dx, dy, 2.0, (R, Y, G, U, P, O)[(i * 3 + k) % 6])
+    p.box(110, 18, 118, 81, N, 'F2E4C4', 1.6, 80, 2.2, 0.8)
+    for i in range(9):
+        p.line([(110, 24 + i * 6.4), (114.5 if i % 2 else 117, 24 + i * 6.4)], K, 1.2, 1.2, 0.1, False)
+    p.line([(98, 16), (124, 15)], R, 2.0, 1.3, 0.2)
+    bogey(p, 78, 79, 53, 1, True)
+    for q in (-1, 1):
+        p.line([(78 + q * 17, 44), (78 + q * 27, 33), (78 + q * 24, 21)], K, 5.6, 1.15, 0.4)
+        for k in (-1.2, 0.0, 1.2):
+            p.line([(78 + q * 24, 22), (78 + q * 24 + k * 3.4, 15)], K, 1.5, 1.1, 0.2)
+    torch(p, 36, 62, 1, -0.42, 20, 7)
+    p.man(23, 80, 26, G, (0.7, 0.15), 1, R)
+    p.line([(8, 40), (12, 37), (15, 41), (19, 37)], O, 1.5, 1.1, 0.2).line([(4, 50), (8, 47), (11, 51)], O, 1.5, 1.1, 0.2)
+    p.floor(82)
+
+
 print('drawings of the room, the later nights among them:', len(MADE))

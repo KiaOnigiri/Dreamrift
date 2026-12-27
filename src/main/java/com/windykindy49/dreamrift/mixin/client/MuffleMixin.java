@@ -27,6 +27,15 @@ public abstract class MuffleMixin {
         }
     }
 
+    /** (In one room of the chapter «Under the bed» somebody goes about near whom nothing at all is to be heard.) */
+    @Inject(method = "getAdjustedVolume(FLnet/minecraft/sound/SoundCategory;)F", at = @At("RETURN"), cancellable = true)
+    private void dreamrift$hushed(float volume, SoundCategory category, CallbackInfoReturnable<Float> cir) {
+        float heard = com.windykindy49.dreamrift.bed.client.Abroad.heard();
+        if (heard < 1.0F && category != SoundCategory.MASTER) {
+            cir.setReturnValue(cir.getReturnValueF() * heard);
+        }
+    }
+
     @Inject(method = "getAdjustedPitch", at = @At("RETURN"), cancellable = true)
     private void dreamrift$lower(SoundInstance sound, CallbackInfoReturnable<Float> cir) {
         if (dreamrift$worldly(sound.getCategory()) && ClientDream.muffled()) {

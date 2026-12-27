@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "dreamrift:block/bed_open_page_3",
+    "side": "dreamrift:block/bed_pages",
+    "bottom": "dreamrift:block/bed_sheet_white"
+  }
+}

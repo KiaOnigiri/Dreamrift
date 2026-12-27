@@ -182,26 +182,32 @@ def rapier():
 # ================================================================== out of the wardrobe
 @item('fur')
 def fur():
-    c = tones('3a2416', '5c3a22', '7e5434', 'a07048', 'c09064', 'dcb488', n=9)
-    img = thing({'f': P(c, puff(2.6), lo=2, hi=8)}, '''
-................
-......#..#......
-....#f#f#ff#.#..
-...#ffffffffff#.
-..#fffffffffff#.
-.#ffffffffffff#.
-..#ffffffffffff#
-.#fffffffffffff#
-.#ffffffffffff#.
-#fffffffffffff#.
-.#fffffffffffff#
-.#ffffffffffff#.
-..#ffffffffff#..
-.#ff#fff#fff#...
-..##.###.##.....
-................
-''')
-    return dots(img, [(5, 5, 8), (6, 6, 7), (9, 5, 7), (10, 6, 6), (4, 9, 7), (5, 10, 6), (8, 9, 7), (9, 10, 6), (12, 9, 6), (6, 5, 2), (7, 6, 1), (10, 5, 2), (5, 9, 2), (6, 10, 1), (9, 9, 2), (10, 10, 1)], c)
+    # a tuft torn out of somebody's coat: seven locks combed one way, from the dark root to the light tips, and nothing at the rim is even
+    c = tones('2c1a12', '4a2e1e', '6e4729', '94643c', 'b98753', 'd9ae7c', 'f0d6ab', n=12)
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    # where a lock grows, where it bends, where it ends, and how much lighter or darker than its neighbours it is
+    locks = [((2.6, 11.6), (1.6, 7.6), (3.8, 3.8), 0.0), ((3.2, 12.4), (3.0, 6.3), (7.1, 1.9), -0.10), ((3.7, 12.7), (4.9, 6.3), (11.2, 1.9), 0.08), ((4.5, 13.1), (6.7, 7.8), (14.1, 3.6), -0.10),
+             ((4.9, 13.3), (8.0, 9.5), (14.5, 7.5), 0.08), ((5.2, 13.6), (8.4, 11.7), (13.0, 10.6), -0.07), ((5.4, 13.8), (7.7, 13.4), (10.4, 12.8), 0.05)]
+    px = {}
+    for a, b, e, tone in locks:
+        for k in range(61):
+            t = k / 60
+            at_ = [a[i] * (1 - t) ** 2 + 2 * b[i] * t * (1 - t) + e[i] * t * t for i in (0, 1)]
+            dx, dy = ((b[i] - a[i]) * (1 - t) + (e[i] - b[i]) * t for i in (0, 1))
+            far = math.hypot(dx, dy) or 1.0
+            for off in (-1.0, -0.5, 0.0, 0.5, 1.0):
+                if abs(off) <= max(1.4 * (1 - t) ** 0.6, 0.01):
+                    q = (int(at_[0] - dy / far * off), int(at_[1] + dx / far * off))
+                    if 0 <= q[0] < 16 and 0 <= q[1] < 16:
+                        px[q] = (0.16 + 0.82 * t ** 0.85 + tone + (0.07 if off < 0 else -0.13 if off > 0.4 else 0.0), t)
+    for q, (v, t) in px.items():
+        img.putpixel(q, at(c, max(0.0, min(1.0, v))))
+    # only the root has a rim: the tips go off into the air
+    for (x, y), (v, t) in px.items():
+        for q in ((x + 1, y), (x, y + 1), (x - 1, y)):
+            if t <= 0.4 and 0 <= q[0] < 16 and 0 <= q[1] < 16 and q not in px:
+                img.putpixel(q, at(c, 0.07))
+    return img
 
 
 @item('silk')
