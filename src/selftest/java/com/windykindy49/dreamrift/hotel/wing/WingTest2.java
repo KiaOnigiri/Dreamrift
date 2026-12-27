@@ -153,8 +153,9 @@ public final class WingTest2 {
             looked = room.world().getBlockState(s.pos) + " at " + s.pos.toShortString() + ", from " + by + (s.opened ? ", opened" : ", shut");
         });
         after(12, () -> {
+            String lies = room.world().getEntitiesByClass(net.minecraft.entity.ItemEntity.class, room.space().expand(6.0), e -> true).stream().map(e -> e.getStack() + " at " + e.getPos() + ", " + e.age + " old").toList().toString();
             jonas.gather();
-            check("who looks has it (" + looked + ")", jonas.count(WingThings.POSTCARD) == 1);
+            check("who looks has it (" + looked + "; he is at " + jonas.p.getPos() + " in " + jonas.room() + ", there lay " + lies + ", he has " + jonas.count(WingThings.POSTCARD) + ")", jonas.count(WingThings.POSTCARD) == 1);
             Room again = HotelOpen.behind(jonas, 1, Postcards::place);
             check("while he has it on him there is no other", again != null && card(again, 1) == null);
             HotelOpen.take(jonas, WingThings.POSTCARD);
