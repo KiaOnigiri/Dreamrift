@@ -134,12 +134,13 @@ final class DevWindows {
                         BlockPos b = next.poll();
                         windows++;
                         for (Direction d : Direction.values()) {
-                            about |= now.getOrDefault(b.offset(d), DeepBuild.WATER) != was.getOrDefault(b.offset(d), DeepBuild.WATER);
                             if (panes.remove(b.offset(d))) {
                                 next.add(b.offset(d));
                             }
                         }
-                        about |= now.get(b) != was.get(b);
+                        for (BlockPos q : BlockPos.iterate(b.add(-1, -1, -1), b.add(1, 1, 1))) {
+                            about |= now.getOrDefault(q, DeepBuild.WATER) != was.getOrDefault(q, DeepBuild.WATER);
+                        }
                     }
                     if (!about) {
                         plain.merge(piece.name(), 1, Integer::sum);
