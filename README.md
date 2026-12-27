@@ -23,9 +23,9 @@ Three files in `config`, written by the mod on first start:
   plane, behaviour beside land-claim mods, whether the game's "experimental settings" question is passed over (`world_warning`),
   whether the hotel of the side chapter "The Thirteenth Hour" stands in dreams (`hotel`: on, gentle or off), whether its guests may have
   numbers of their own behind the doors of their houses (`own_rooms`), whether there are the
-  side chapters of false awakenings (`false_awakening`), of deep sleep (`deep_sleep`) and under the bed (`under_the_bed`), and whether
-  dreams have wonders in them (`wonders`).
-- `dreamrift-numbers.json`: 724 numbers of the mod (how long, how many, how much, how far, how fast), and the life and the blow of
+  side chapters of false awakenings (`false_awakening`), of deep sleep (`deep_sleep`), under the bed (`under_the_bed`) and of the quiet hour
+  (`quiet_hours`), and whether dreams have wonders in them (`wonders`).
+- `dreamrift-numbers.json`: 836 numbers of the mod (how long, how many, how much, how far, how fast), and the life and the blow of
   each of its creatures. `dreamrift-numbers.txt` beside it says what each number is and what it may be.
 - `dreamrift-sound.json`, on each player's own computer: whether dreams and the plane answer with an echo and hearing sinks as one falls asleep (`echo`), whether the mod plays its own
   music (`music`), whether something is heard far off now and then (`far_things`), whether one's heart is heard near a nightmare (`heart`).
@@ -38,8 +38,8 @@ Two more are each player's own as well. `dreamrift-waking.json` switches off the
 
 Commands, for operators: `/dreamrift mode [peaceful|neighbourly|war]`, `/dreamrift invasion [on|off]`, `/dreamrift seepage [on|off]`,
 `/dreamrift hotel [on|gentle|off]`, `/dreamrift waking [on|off]`, `/dreamrift deep [on|off|where|open|pier|layer|memory]`,
-`/dreamrift bed [on|off]`, `/dreamrift ownrooms [on|off]`, `/dreamrift guestbook erase <guest>`, `/dreamrift hotel rooms`, `/dreamrift hotel room <room>`,
-`/dreamrift numbers`, `/dreamrift numbers reload`.
+`/dreamrift bed [on|off]`, `/dreamrift quiet [on|off]`, `/dreamrift ownrooms [on|off]`, `/dreamrift guestbook erase <guest>`, `/dreamrift hotel rooms`,
+`/dreamrift hotel room <room>`, `/dreamrift numbers`, `/dreamrift numbers reload`.
 
 ## Data packs
 
@@ -158,8 +158,9 @@ from LibriVox (`en_US-norman-medium`, `en_US-kristin-medium`), from syllables ma
   рядом с модами привата, пропускать ли вопрос игры об «экспериментальных настройках» (`world_warning`), стоит ли в снах отель
   боковой главы «Тринадцатый час» (`hotel`: on, gentle или off), может ли постоялец иметь свой номер за дверями своего дома
   (`own_rooms`), есть ли боковые главы о ложных пробуждениях (`false_awakening`),
-  о глубоком сне (`deep_sleep`) и о том, что под кроватью (`under_the_bed`), и бывают ли в снах чудеса (`wonders`).
-- `dreamrift-numbers.json`: 724 числа мода (сколько длится, сколько бывает, сколько стоит, как далеко, как быстро) и жизнь и удар
+  о глубоком сне (`deep_sleep`), о том, что под кроватью (`under_the_bed`), и о тихом часе (`quiet_hours`), и бывают ли в снах чудеса
+  (`wonders`).
+- `dreamrift-numbers.json`: 836 чисел мода (сколько длится, сколько бывает, сколько стоит, как далеко, как быстро) и жизнь и удар
   каждого его существа. Рядом лежит `dreamrift-numbers.txt`: что значит каждое число и каким оно может быть.
 - `dreamrift-sound.json`, у каждого игрока на своём компьютере: отвечают ли сны и план эхом и гаснет ли слух, пока засыпаешь (`echo`), играет ли мод свою музыку (`music`),
   слышно ли иногда что-то вдалеке (`far_things`), слышно ли сердце рядом с кошмаром (`heart`). Насколько всё это громко, решают ползунки
@@ -172,8 +173,8 @@ from LibriVox (`en_US-norman-medium`, `en_US-kristin-medium`), from syllables ma
 
 Команды для операторов: `/dreamrift mode [peaceful|neighbourly|war]`, `/dreamrift invasion [on|off]`, `/dreamrift seepage [on|off]`,
 `/dreamrift hotel [on|gentle|off]`, `/dreamrift waking [on|off]`, `/dreamrift deep [on|off|where|open|pier|layer|memory]`,
-`/dreamrift bed [on|off]`, `/dreamrift ownrooms [on|off]`, `/dreamrift guestbook erase <guest>`, `/dreamrift hotel rooms`, `/dreamrift hotel room <room>`,
-`/dreamrift numbers`, `/dreamrift numbers reload`.
+`/dreamrift bed [on|off]`, `/dreamrift quiet [on|off]`, `/dreamrift ownrooms [on|off]`, `/dreamrift guestbook erase <guest>`, `/dreamrift hotel rooms`,
+`/dreamrift hotel room <room>`, `/dreamrift numbers`, `/dreamrift numbers reload`.
 
 ## Датапаки
 
