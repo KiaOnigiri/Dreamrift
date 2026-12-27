@@ -235,7 +235,7 @@ final class DevAfarTour {
         add("hotel_lobby", 100, (one, two) -> Dreamrift.LOG.info("AFAR TOUR they are guests of one house: " + DevHotelTour.together(one, two)), null);
         if (asked("desk")) {
             // the Porter asks for a number, and the game types it in; then plate, second key and a larger room are ordered at the sheet
-            add("hotel_ask", 120, (one, two) -> DevHotelTour.speak(one), null);
+            add("hotel_ask", 600, (one, two) -> DevHotelTour.speak(one), (one, two) -> OwnTour.named(one));
             add("hotel_sheet", 160, (one, two) -> OwnTour.sheet(one), null);
             add("hotel_ordered", 20, (one, two) -> OwnTour.ordered(one), null);
             add("hotel_book", 80, (one, two) -> DevHotelTour.book(one), null);

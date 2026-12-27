@@ -201,10 +201,17 @@ public final class OwnTour {
     // ------------------------------------------------------------------------------------------------ at the desk, and by the ways of the staff
 
     /** The Porter's sheet about it, and enough in the pockets for all that can be ordered there. */
+    /** Whether the Porter has written down a number for this one. */
+    public static boolean named(ServerPlayerEntity p) {
+        return OwnState.of(p.getServer()).of(p.getUuid()) != null;
+    }
+
     public static void sheet(ServerPlayerEntity p) {
         Suite s = OwnState.of(p.getServer()).of(p.getUuid());
         Dreamrift.LOG.info("AFAR TOUR the number asked for is " + (s == null ? "none" : s.number) + ", keys " + p.getInventory().count(OwnThings.KEY) + ", plates " + p.getInventory().count(OwnThings.PLATE));
-        OwnOpen.give(p, 417);
+        if (s == null) {
+            OwnOpen.give(p, 417);
+        }
         p.getInventory().insertStack(new ItemStack(com.windykindy49.dreamrift.hotel.HotelItems.TIP, 64));
         p.getInventory().insertStack(HotelOpen.vial(100));
         OwnDesk.look(p);
