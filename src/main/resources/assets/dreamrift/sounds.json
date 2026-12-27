@@ -7126,6 +7126,12 @@
       "dreamrift:nail_again"
     ]
   },
+  "block.moon_nail.crow": {
+    "subtitle": "subtitles.dreamrift.block.moon_nail.crow",
+    "sounds": [
+      "dreamrift:nail_crow"
+    ]
+  },
   "entity.sleepless.shrinks": {
     "subtitle": "subtitles.dreamrift.entity.sleepless.shrinks",
     "sounds": [

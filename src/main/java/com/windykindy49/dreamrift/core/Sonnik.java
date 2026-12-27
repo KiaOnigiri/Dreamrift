@@ -77,7 +77,7 @@ public final class Sonnik {
             BY_ITEM.put(flower, "guard_moonflower");
         }
         BY_ITEM.put(com.windykindy49.dreamrift.guard.night.NightGuards.SPINDLE_ITEM, "guard_spindle");
-        for (Item nail : List.of(ModItems.BAD_NAIL, ModItems.MIDNIGHT_NAIL, ModItems.EATER_NAIL, ModItems.SLEEPLESS_NAIL, ModItems.PIN_NAIL, ModItems.DOUBLE_NAIL, ModItems.THIRTEENTH_NAIL)) {
+        for (Item nail : List.of(ModItems.BAD_NAIL, ModItems.MIDNIGHT_NAIL, ModItems.EATER_NAIL, ModItems.SLEEPLESS_NAIL, ModItems.PIN_NAIL, ModItems.DOUBLE_NAIL, ModItems.THIRTEENTH_NAIL, ModItems.COCKEREL_NAIL)) {
             BY_ITEM.put(nail, "moon_nail");
         }
         BY_ITEM.put(com.windykindy49.dreamrift.guard.watch.Watch.STONE_OWL_ITEM, "guard_owl");

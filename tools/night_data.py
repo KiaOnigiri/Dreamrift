@@ -1,6 +1,6 @@
 # Borrowed night (1.4.0): the bottle, the nails with their trophies, and what is kept of the last ones of the chapters beside the way (trophies.py). Pictures: night_tex.py. Run from gen_data.py after the data of everything else, before the names are written.
 _N = f'{M}:block/'
-_NAILS = ('bad', 'midnight', 'pin', 'eater', 'double', 'thirteenth', 'sleepless')
+_NAILS = ('bad', 'midnight', 'pin', 'eater', 'double', 'thirteenth', 'sleepless', 'cockerel')
 _HEADS = (13, 9.5, 6, 2.5)                                                                # how high the head is over the ground, by how far the nail is in
 _FLAT = (11.5, 7.5, 3.5, 0)                                                               # the same of the drawing pin's plate (block/MoonNailBlock.java)
 
@@ -48,11 +48,21 @@ def _nail_model(grade, depth, holds):
         # its other head, a little way under the first; when it is all the way in, that one lies on the ground
         low = max(0.0, top - 3.6)
         els.append(box([3.5, low, 3.5], [12.5, low + 1.6, 12.5], {**{d: face('#nail', [8, 0, 16, 1.6]) for d in ('north', 'south', 'east', 'west')}, 'up': face('#nail', [8, 3, 16, 11]), 'down': face('#nail', [8, 11, 16, 16])}))
+    if grade == 'cockerel':
+        # what a cock has on its head, and in the middle of its face
+        # (its sheet has the front of it on the left; and there are its eyes, which are open as long as the moon hangs by it)
+        comb = lambda u, v, w_, h_: face('#comb', [u, v, u + w_, v + h_])
+        eye = 8 if holds else 0
+        els[-1]['faces'].update(west=comb(eye, 12, 8, 2.5), east=face('#comb', [eye + 8, 12, eye, 14.5]))
+        els.append(box([7.5, top + 2.5, 4.5], [8.5, top + 5.5, 11.5], {'west': comb(0, 0, 7, 3), 'east': face('#comb', [7, 0, 0, 3]), 'up': comb(0, 4, 1, 7), 'north': comb(2, 4, 1, 3), 'south': comb(4, 4, 1, 3)}))
+        els.append(box([7, top + 0.2, 2.5], [9, top + 1.7, 4], {'north': comb(8, 0, 2, 1.5), 'up': comb(8, 2, 2, 1.5), 'down': comb(8, 4, 2, 1.5), 'east': comb(11, 0, 1.5, 1.5), 'west': comb(11, 0, 1.5, 1.5)}))
     if holds:
         els += _held(5.6, 10.4, top - 2.0, top - 0.4) if grade != 'double' else _held(5.6, 10.4, max(1.7, top - 1.9), top - 0.1)
     if depth == 0:
         _leans(els)
     tex = {'nail': f'{_N}nail_{grade}', 'crown': f'{_N}nail_{grade}' + ('_eye' if grade == 'sleepless' and holds else ''), 'thread': f'{_N}nail_thread', 'cracks': f'{_N}nail_cracks', 'particle': f'{_N}nail_{grade}'}
+    if grade == 'cockerel':
+        tex['comb'] = f'{_N}nail_comb'
     if not holds:
         del tex['thread'], tex['cracks']
     return {'parent': 'minecraft:block/block', 'textures': tex, 'elements': els}
@@ -85,11 +95,10 @@ _add_tag('items', M, 'crosses_layers', [f'{M}:night_vial'])
 tag('entity_types', M, 'bosses', [f'{M}:{_b}' for _b in ('night_terror', 'dream_eater', 'hotel_manager', 'deep_insomnia', 'bed_bogey', 'quiet_cockerel')])
 
 # what each is made after; the trophy stays with its owner (item/KeepsTrophyRecipe)
-_AFTER = {'bad': 'nightmare_trophy', 'midnight': 'terror_trophy', 'pin': 'bogey_trophy', 'eater': 'eater_trophy', 'double': 'double_trophy', 'thirteenth': 'manager_trophy', 'sleepless': 'deep_folded'}
+_AFTER = {'bad': 'nightmare_trophy', 'midnight': 'terror_trophy', 'pin': 'bogey_trophy', 'eater': 'eater_trophy', 'double': 'double_trophy', 'thirteenth': 'manager_trophy', 'sleepless': 'deep_folded', 'cockerel': 'cockerel_trophy'}
 for _g in _NAILS:
     tag('items', M, f'trophies/{_g}', [f'{M}:{_AFTER[_g]}'])
-tag('items', M, 'trophies/cockerel', [f'{M}:cockerel_trophy'])
-tag('items', M, 'trophies', [f'#{M}:trophies/{_g}' for _g in (*_NAILS, 'cockerel')])
+tag('items', M, 'trophies', [f'#{M}:trophies/{_g}' for _g in _NAILS])
 def _after(grade, pattern, key):
     shaped(f'{grade}_nail', pattern, dict(key, T=f'#{M}:trophies/{grade}', V=f'{M}:night_vial'), f'{grade}_nail')
     p = f'{D}/{M}/recipes/{grade}_nail.json'
@@ -102,6 +111,7 @@ _after('eater', ['VTV', 'OBO', ' V '], {'B': 'minecraft:iron_block', 'O': f'{M}:
 _after('pin', ['VTV', 'RIR', ' O '], {'R': 'minecraft:red_dye', 'I': 'minecraft:iron_block', 'O': f'{M}:reinforced_onirite'})
 _after('double', ['VTV', 'IOI', ' V '], {'I': 'minecraft:iron_block', 'O': f'{M}:reinforced_onirite'})
 _after('thirteenth', ['VTV', 'OGO', ' V '], {'G': 'minecraft:gold_block', 'O': f'{M}:reinforced_onirite'})
+_after('cockerel', ['VTV', 'OCO', ' V '], {'C': 'minecraft:copper_block', 'O': f'{M}:reinforced_onirite'})
 _after('sleepless', ['VTV', 'ODO', 'V V'], {'D': 'minecraft:diamond', 'O': f'{M}:reinforced_onirite'})
 
 # what is kept of the last ones of the chapters beside the way: each is a block that looks at whoever has set it down, and a thing one can keep in one's own dream

@@ -277,7 +277,7 @@ public final class DevCreatures {
 
     /** The nails, set down and driven in; the moon on its thread; those who have come to pull. */
     private static void nails(ServerWorld w) {
-        Block[] all = {ModBlocks.BAD_NAIL, ModBlocks.MIDNIGHT_NAIL, ModBlocks.PIN_NAIL, ModBlocks.EATER_NAIL, ModBlocks.DOUBLE_NAIL, ModBlocks.THIRTEENTH_NAIL, ModBlocks.SLEEPLESS_NAIL};
+        Block[] all = {ModBlocks.BAD_NAIL, ModBlocks.MIDNIGHT_NAIL, ModBlocks.PIN_NAIL, ModBlocks.EATER_NAIL, ModBlocks.DOUBLE_NAIL, ModBlocks.THIRTEENTH_NAIL, ModBlocks.SLEEPLESS_NAIL, ModBlocks.COCKEREL_NAIL};
         net.minecraft.state.property.IntProperty in = com.windykindy49.dreamrift.block.MoonNailBlock.DRIVEN;
         net.minecraft.state.property.BooleanProperty holds = com.windykindy49.dreamrift.block.MoonNailBlock.HOLDS;
         Runnable lawn = () -> {

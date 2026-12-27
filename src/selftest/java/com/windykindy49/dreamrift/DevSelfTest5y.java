@@ -106,6 +106,7 @@ public final class DevSelfTest5y {
                     case 'D' -> Items.DIAMOND;
                     case 'R' -> Items.RED_DYE;
                     case 'G' -> Items.GOLD_BLOCK;
+                    case 'C' -> Items.COPPER_BLOCK;
                     case 'O' -> nail == ModItems.BAD_NAIL ? ModItems.MATURE_ONIRITE : ModItems.REINFORCED_ONIRITE;
                     default -> Items.AIR;
                 };
@@ -142,7 +143,7 @@ public final class DevSelfTest5y {
             p.teleport(ow, AT.getX() + 6.5, Y, AT.getZ() + 0.5, 90.0F, 0.0F);
             set(Blocks.AIR);
             numbers = new int[]{BorrowedNight.BAD_HOLDS, BorrowedNight.MIDNIGHT_HOLDS, BorrowedNight.BAD_NOTCH, BorrowedNight.MIDNIGHT_NOTCH, BorrowedNight.FROM_AFAR, BorrowedNight.FIRST_COME, BorrowedNight.SLEEPLESS_NOTCH, BorrowedNight.EATER_NOTCH,
-                BorrowedNight.PIN_NOTCH, BorrowedNight.DOUBLE_NOTCH, BorrowedNight.THIRTEENTH_NOTCH};
+                BorrowedNight.PIN_NOTCH, BorrowedNight.DOUBLE_NOTCH, BorrowedNight.THIRTEENTH_NOTCH, BorrowedNight.COCKEREL_NOTCH};
             // ---- what they are made after
             check("a bad dream's nail is made after the trophy of a nightmare, and the trophy stays", makes(ModItems.BAD_NAIL, ModItems.NIGHTMARE_TROPHY, " T ", "VIO"));
             check("a midnight nail after the head of the Night Terror, and the head stays", makes(ModItems.MIDNIGHT_NAIL, ModItems.TERROR_TROPHY, "VTV", " B ", " O "));
@@ -151,6 +152,7 @@ public final class DevSelfTest5y {
                 && makes(ModItems.DOUBLE_NAIL, ModItems.DOUBLE_TROPHY, "VTV", "BOB", " V ") && makes(ModItems.THIRTEENTH_NAIL, ModItems.MANAGER_TROPHY, "VTV", "OGO", " V "));
             Item folded = net.minecraft.registry.Registries.ITEM.get(Dreamrift.id("deep_folded"));
             check("a sleepless nail after Insomnia, folded up", makes(ModItems.SLEEPLESS_NAIL, folded, "VTV", "ODO", "V V"));
+            check("the nail of the third cocks after the weathervane of the First Cockerel, and that stays too", makes(ModItems.COCKEREL_NAIL, net.minecraft.registry.Registries.ITEM.get(Dreamrift.id("cockerel_trophy")), "VTV", "OCO", " V "));
             check("a lesser trophy does not make a greater nail", !makes(ModItems.EATER_NAIL, ModItems.NIGHTMARE_TROPHY, "VTV", "OBO", " V "));
             // ---- the bottle
             pockets.clear();
@@ -476,7 +478,7 @@ public final class DevSelfTest5y {
             away();
             hour(16000L);
             BorrowedNight.FIRST_COME = 100000;
-            BorrowedNight.PIN_NOTCH = BorrowedNight.DOUBLE_NOTCH = BorrowedNight.THIRTEENTH_NOTCH = notch;
+            BorrowedNight.PIN_NOTCH = BorrowedNight.DOUBLE_NOTCH = BorrowedNight.THIRTEENTH_NOTCH = BorrowedNight.COCKEREL_NOTCH = notch;
             p.teleport(ow, AT.getX() + 3.5, Y, AT.getZ() + 0.5, 90.0F, 0.0F);
             set(nail);
             strike();
@@ -575,11 +577,31 @@ public final class DevSelfTest5y {
         DevSelfTest.until("the thirteenth has been torn out twice", 600, () -> !BorrowedNight.nailed(server));
         after(2, () -> {
             check("but once a night only", ow.getBlockState(AT).isAir());
+        });
+        // ---- the nail of the third cocks: twice it crows and stays, and whoever drew at it is gone; at the third time it is morning
+        nails(ModBlocks.COCKEREL_NAIL, 20, () -> {
+            check("the nail of the third cocks holds the moon", BorrowedNight.nailed(server));
+            comes(1.4, 0.0, AT);
+            comes(0.0, 18.0, AT).setAiDisabled(true);
+        });
+        for (int k = 1; k <= 2; k++) {
+            int time = k;
+            DevSelfTest.until("it has crowed " + (time == 1 ? "once" : "twice"), 400, () -> night().writeNbt(new NbtCompound()).getInt("crowed") >= time || !BorrowedNight.nailed(server));
+            after(1, () -> {
+                check((time == 1 ? "nearly drawn, it crows" : "nearly drawn again, it crows again") + ", stays in the ground by its last notch, and nobody pulls at it any more",
+                    BorrowedNight.nailed(server) && in() == 1 && night().notches() == 1 && pullers().isEmpty());
+                comes(1.4, 0.0, AT);
+            });
+        }
+        DevSelfTest.until("the third cocks have crowed", 400, () -> !BorrowedNight.nailed(server));
+        after(2, () -> {
+            check("at the third cocks it comes out, they are gone, and it goes towards morning", ow.getBlockState(AT).isAir() && pullers().isEmpty() && night().writeNbt(new NbtCompound()).getInt("slide") > 0);
             away();
             forgive();
             BorrowedNight.PIN_NOTCH = numbers[8];
             BorrowedNight.DOUBLE_NOTCH = numbers[9];
             BorrowedNight.THIRTEENTH_NOTCH = numbers[10];
+            BorrowedNight.COCKEREL_NOTCH = numbers[11];
             BorrowedNight.FIRST_COME = numbers[5];
         });
         walls();
@@ -787,6 +809,7 @@ public final class DevSelfTest5y {
                 case "pin" -> ModBlocks.PIN_NAIL;
                 case "double" -> ModBlocks.DOUBLE_NAIL;
                 case "thirteenth" -> ModBlocks.THIRTEENTH_NAIL;
+                case "cockerel" -> ModBlocks.COCKEREL_NAIL;
                 default -> ModBlocks.EATER_NAIL;
             };
             after(2, () -> {
