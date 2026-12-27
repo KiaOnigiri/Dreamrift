@@ -11,9 +11,6 @@ w(f'{A}/models/item/stone_owl.json', {'parent': 'minecraft:builtin/entity', 'gui
 imodel('watch_candle', parent='minecraft:item/handheld')
 block_self('stone_owl')
 tag_add('blocks', 'minecraft', 'mineable/pickaxe', [f'{M}:stone_owl'])
-# whom one has to meet oneself: no guard goes for them, and none is set down near them (the Great Nightmare is told apart in guard/Foes.java)
-tag('entity_types', M, 'bosses', ['minecraft:ender_dragon', 'minecraft:wither', f'{M}:night_terror', f'{M}:terror_shadow', f'{M}:dream_eater'])
-
 shaped('stone_owl', ['G G', 'DFD', 'DDD'], {'G': f'{M}:moon_glass', 'D': f'{M}:dreamstone', 'F': 'minecraft:feather'}, 'stone_owl')
 shaped('watch_candle', ['T', 'H', 'P'], {'T': f'{M}:dream_thread', 'H': 'minecraft:honeycomb', 'P': f'{M}:dream_pollen'}, 'watch_candle', 2)
 

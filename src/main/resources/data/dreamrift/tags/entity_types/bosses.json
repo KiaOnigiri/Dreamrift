@@ -1,10 +1,10 @@
 {
   "replace": false,
   "values": [
-    "minecraft:ender_dragon",
-    "minecraft:wither",
     "dreamrift:night_terror",
-    "dreamrift:terror_shadow",
-    "dreamrift:dream_eater"
+    "dreamrift:dream_eater",
+    "dreamrift:hotel_manager",
+    "dreamrift:deep_insomnia",
+    "dreamrift:bed_bogey"
   ]
 }

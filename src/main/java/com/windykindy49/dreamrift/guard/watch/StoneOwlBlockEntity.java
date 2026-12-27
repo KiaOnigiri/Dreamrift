@@ -59,7 +59,7 @@ public class StoneOwlBlockEntity extends BlockEntity {
     private long hootAt;
     /** The one it keeps an eye on, for whoever looks at it; 0 for nobody. */
     private int foe;
-    /** It sleeps like the stone it is: so it is in a nightmare, and wherever it has only been dreamt along with something else. */
+    /** It is no more than the stone it is made of: so it is while a boss is about, in a nightmare, and wherever it has only been dreamt along with something else. */
     private boolean sleeps;
     // ---- how it is seen: the head turned about, bent and tilted; the lids; the ears, the wings, the light in its eyes
     private float yaw, wasYaw, pitch, wasPitch, roll, wasRoll, ears, wasEars, wings, wasWings, glow, wasGlow;
@@ -122,10 +122,7 @@ public class StoneOwlBlockEntity extends BlockEntity {
         ServerWorld world = (ServerWorld)w;
         long now = world.getTime() + (pos.asLong() * 31L & 63L);
         boolean dream = Owls.dreamt(world), day = !dream && world.isDay();
-        if (dream && now % 10 == 0) {
-            owl.dreams(world, state);
-        }
-        if (owl.sleeps) {
+        if (!owl.stirs(world, state, dream, now % 10 == 0)) {
             return;
         }
         if (now % (day ? 40 : 10) == 0) {
@@ -137,17 +134,32 @@ public class StoneOwlBlockEntity extends BlockEntity {
         owl.hoot(world);
     }
 
-    /** In the dream of whoever has one at home there is one too, and it serves whoever dreams it. It has no eyes for a nightmare; nor does it wake in a dream that is not one's own. */
-    private void dreams(ServerWorld world, BlockState state) {
-        ServerPlayerEntity host = Owls.dreamer(world, this.pos);
-        this.owner = host == null ? null : host.getUuid();
-        boolean sleeps = host == null || !DreamerState.of(host).nightmare.isEmpty();
+    /**
+     * Whether it does anything at all now. Near a boss it does not. In the dream of whoever has one at home there is one too, and it serves whoever dreams it; but it has no eyes for a nightmare, nor does
+     * it wake in a dream that is not one's own.
+     */
+    private boolean stirs(ServerWorld world, BlockState state, boolean dream, boolean asks) {
+        boolean sleeps = Foes.hushed(world, this.eyes());
+        if (!sleeps && dream) {
+            if (!asks) {
+                return !this.sleeps;
+            }
+            ServerPlayerEntity host = Owls.dreamer(world, this.pos);
+            this.owner = host == null ? null : host.getUuid();
+            sleeps = host == null || !DreamerState.of(host).nightmare.isEmpty();
+        }
         if (sleeps != this.sleeps) {
             this.sleeps = sleeps;
             this.seen.clear();
             this.fresh = this.hoots = this.foe = 0;
+            this.known.clear();
+            if (this.noticed != 0) {
+                this.noticed = 0;
+                world.updateComparators(this.pos, state.getBlock());
+            }
             world.updateListeners(this.pos, state, state, Block.NOTIFY_LISTENERS);
         }
+        return !sleeps;
     }
 
     /** Whom it minds. Whoever comes into a dream without being asked is minded in any case. */

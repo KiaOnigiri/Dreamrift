@@ -1118,6 +1118,12 @@ public final class DevSelfTest {
         if (!skip.contains("5y")) {
             DevSelfTest5y.script(server);
         }
+        if (!skip.contains("g1")) {
+            com.windykindy49.dreamrift.guard.watch.WatchTest1.script(server);
+        }
+        if (!skip.contains("g2")) {
+            com.windykindy49.dreamrift.guard.watch.WatchTest2.script(server);
+        }
         // (a long one, and by itself: only where it is asked for by name)
         if (System.getProperty("dreamrift.trial") != null) {
             DevSelfTest5x.script(server);

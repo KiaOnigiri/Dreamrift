@@ -62,7 +62,7 @@ stone_owl.elsewhere | An owl can't be placed here | Здесь нельзя по
 stone_owl.not_yours | Owl of %s | Сова игрока %s
 stone_owl.monsters | Warns of monsters | Предупреждает о чудовищах
 stone_owl.strangers | Warns of monsters and other players | Предупреждает о чудовищах и чужих игроках
-watch_candle.asleep | It can't be lit in a dream | Во сне её нельзя зажечь
+watch_candle.elsewhere | It can't be lit here | Здесь её нельзя зажечь
 watch_candle.helmet | The stand needs a helmet | Стойке нужен шлем
 hollow_guard.not_yours | Guard of %s | Латник игрока %s
 hollow_guard.monsters | Attacks monsters | Нападает на чудовищ

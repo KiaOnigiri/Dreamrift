@@ -70,12 +70,9 @@ public final class Owls {
         return null;
     }
 
-    /** Whether this player may set an owl down here: anywhere awake, and asleep in a dream of their own. Not where a boss is. */
+    /** Whether this player may set an owl down here: anywhere awake, and asleep in a dream of their own. Not where a boss is about. */
     static boolean allowed(ServerPlayerEntity p, ServerWorld world, BlockPos pos) {
-        if (dreamt(world) && (dreamer(world, pos) != p || !DreamerState.of(p).nightmare.isEmpty())) {
-            return false;
-        }
-        return world.getEntitiesByClass(LivingEntity.class, new Box(pos).expand(48.0), e -> e.isAlive() && Foes.boss(e)).isEmpty();
+        return !Foes.hushed(world, Vec3d.ofCenter(pos)) && (!dreamt(world) || dreamer(world, pos) == p && DreamerState.of(p).nightmare.isEmpty());
     }
 
     /** Whether an owl of theirs or of a friend has its eye on somebody, for this player to see through walls. */
@@ -109,7 +106,7 @@ public final class Owls {
             return false;
         }
         for (StoneOwlBlockEntity owl : in(who.getWorld())) {
-            if (who.squaredDistanceTo(owl.eyes()) < StoneOwlBlockEntity.PHANTOMS * StoneOwlBlockEntity.PHANTOMS) {
+            if (!owl.sleeps() && who.squaredDistanceTo(owl.eyes()) < StoneOwlBlockEntity.PHANTOMS * StoneOwlBlockEntity.PHANTOMS) {
                 return true;
             }
         }

@@ -134,7 +134,7 @@ public class HollowGuardRenderer extends MobEntityRenderer<HollowGuardEntity, Ho
             h = 1.0F - HollowGuardModel.smooth((t - 13.0F) / 8.0F);
         }
         float hurt = MathHelper.clamp((g.hurtTime - delta) / 10.0F, 0.0F, 1.0F), changes = Math.abs(1.0F - 2.0F * g.cold(delta));
-        return h * (1.0F - 0.55F * hurt) * (0.25F + 0.75F * changes) * (0.62F + 0.38F * MathHelper.clamp(g.getHealth() / g.getMaxHealth(), 0.0F, 1.0F));
+        return h * (1.0F - 0.66F * g.low(delta)) * (1.0F - 0.55F * hurt) * (0.25F + 0.75F * changes) * (0.62F + 0.38F * MathHelper.clamp(g.getHealth() / g.getMaxHealth(), 0.0F, 1.0F));
     }
 
     /** (A small stand has a head that is not as small as the rest of it.) */

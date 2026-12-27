@@ -562,8 +562,34 @@ public final class WatchTest2 {
             DevSelfTest.night();
             // ---- bosses, and one who sleeps
             g = raise(AT.getX() + 0.5, AT.getZ() + 0.5, Items.IRON_SWORD, Items.AIR);
-            LivingEntity wither = put(EntityType.WITHER, ow, AT.getX() + 7.5, Y, AT.getZ() + 0.5, true);
-            check("it does not go for those one has to meet oneself", !g.wants(wither) && !g.wants(ModEntities.NIGHT_TERROR.create(ow)) && g.wants(EntityType.ZOMBIE.create(ow)));
+        });
+        after(50, () -> {
+            put(ModEntities.NIGHT_TERROR, ow, AT.getX() + 20.5, Y, AT.getZ() + 0.5, true);
+            for (int i = 0; i < 2; i++) {
+                ZombieEntity z = put(EntityType.ZOMBIE, ow, AT.getX() + 3.0, Y, AT.getZ() + 2.5 - i * 4, true);
+                Foes.mark(z, 2000);
+            }
+            ArmorStandEntity st = stand(AT.getX() - 3.5, AT.getZ() + 0.5, 0.0F, Items.IRON_SWORD, Items.AIR);
+            hold(anna, new ItemStack(Watch.WATCH_CANDLE));
+            touch(anna, st);
+            check("no candle is lit where a boss is", !st.isRemoved() && anna.getMainHandStack().getCount() == 1);
+            hold(anna, ItemStack.EMPTY);
+            st.discard();
+        });
+        after(100, () -> {
+            check("near a boss it lifts no hand, neither against him nor against those he has brought along", g.getTarget() == null && g.state() == HollowGuardEntity.STANDS
+                && made.stream().skip(1).allMatch(e -> ((LivingEntity)e).getHealth() == ((LivingEntity)e).getMaxHealth()));
+            g.damage(ow.getDamageSources().mobAttack((LivingEntity)made.get(0)), 2.0F);
+            g.damage(ow.getDamageSources().mobAttack((LivingEntity)made.get(1)), 2.0F);
+        });
+        after(40, () -> {
+            check("nor when it is struck", g.getTarget() == null && ((LivingEntity)made.get(1)).getHealth() == ((LivingEntity)made.get(1)).getMaxHealth() && ((LivingEntity)made.get(0)).getHealth() == ((LivingEntity)made.get(0)).getMaxHealth());
+            check("a boss is no foe of its anywhere, and a zombie is", !g.wants((LivingEntity)made.get(0)) && g.wants((LivingEntity)made.get(1)));
+            made.get(0).discard();
+        });
+        until("the two that are left are beaten", 400, () -> made.stream().skip(1).noneMatch(Entity::isAlive));
+        after(1, () -> {
+            check("he is gone, and it sees to the rest", made.stream().skip(1).noneMatch(Entity::isAlive));
             clear();
             anna.removeStatusEffect(ModEffects.WEARINESS);
         });

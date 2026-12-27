@@ -91,7 +91,7 @@ public class HollowGuardEntity extends PathAwareEntity {
     public static final int RISES = 0, STANDS = 1, GOES = 2, SINKS = 3;
     /** How long it takes to get up, and to come to rest. */
     public static final int RISE = 44, SINK = 26;
-    private static final int STRANGERS = 1, FOLLOWS = 2, SMALL = 4, ARMS = 8, PLATE = 16, WOOD = 32;
+    private static final int STRANGERS = 1, FOLLOWS = 2, SMALL = 4, ARMS = 8, PLATE = 16, WOOD = 32, HUSHED = 64;
 
     private static final TrackedData<Byte> STATE = DataTracker.registerData(HollowGuardEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final TrackedData<Byte> FLAGS = DataTracker.registerData(HollowGuardEntity.class, TrackedDataHandlerRegistry.BYTE);
@@ -124,7 +124,7 @@ public class HollowGuardEntity extends PathAwareEntity {
     private BlockPos light;
     private final Map<UUID, Integer> beyond = new HashMap<>();
     // ---- on the side of whoever looks at it
-    private float rest, wasRest, cold, wasCold;
+    private float rest, wasRest, cold, wasCold, low, wasLow;
     private int shown;
 
     public HollowGuardEntity(EntityType<? extends HollowGuardEntity> type, World world) {
@@ -226,6 +226,11 @@ public class HollowGuardEntity extends PathAwareEntity {
         return MathHelper.lerp(delta, this.wasCold, this.cold);
     }
 
+    /** How low its flame has sunk, 0 to 1: so it does while a boss is about, for that fight is not its own. */
+    public float low(float delta) {
+        return MathHelper.lerp(delta, this.wasLow, this.low);
+    }
+
     /** Whether there is wood to be seen as it gets up and as it comes to rest; and of what sort the stand is. */
     public boolean wood() {
         return this.flag(WOOD);
@@ -246,7 +251,7 @@ public class HollowGuardEntity extends PathAwareEntity {
 
     /** Whom it would raise its hand against, if they came near enough. */
     public boolean wants(LivingEntity e) {
-        return e != this && !(e instanceof HollowGuardEntity) && !Foes.boss(e) && (Foes.monster(e) || this.minds() && this.fair() && Foes.stranger(e, this.owner));
+        return e != this && !(e instanceof HollowGuardEntity) && (Foes.monster(e) || this.minds() && this.fair() && Foes.stranger(e, this.owner));
     }
 
     /** Whether players are fought on this server at all. */
@@ -260,7 +265,7 @@ public class HollowGuardEntity extends PathAwareEntity {
     static boolean raise(ServerPlayerEntity p, ArmorStandEntity stand, ItemStack candle) {
         ServerWorld world = p.getServerWorld();
         NbtCompound was = stand.writeNbt(new NbtCompound());
-        String no = SleepManager.isAsleep(p) || Owls.dreamt(world) ? "asleep" : stand.getEquippedStack(EquipmentSlot.HEAD).isEmpty() ? "helmet" : null;
+        String no = SleepManager.isAsleep(p) || Owls.dreamt(world) || Foes.hushed(world, stand.getPos()) ? "elsewhere" : stand.getEquippedStack(EquipmentSlot.HEAD).isEmpty() ? "helmet" : null;
         if (no != null) {
             p.sendMessage(Text.translatable("message.dreamrift.watch_candle." + no), true);
             return false;
@@ -535,9 +540,11 @@ public class HollowGuardEntity extends PathAwareEntity {
         this.shown++;
         this.wasRest = this.rest;
         this.wasCold = this.cold;
+        this.wasLow = this.low;
         int s = this.state();
         this.rest += MathHelper.clamp(this.still() - this.rest, -0.09F, 0.09F);
         this.cold += MathHelper.clamp((this.minds() ? 1.0F : 0.0F) - this.cold, -0.09F, 0.09F);
+        this.low += MathHelper.clamp((this.flag(HUSHED) ? 1.0F : 0.0F) - this.low, -0.07F, 0.07F);
         if (this.age <= 1) {
             this.rest = this.wasRest = this.still();
             this.cold = this.wasCold = this.minds() ? 1.0F : 0.0F;
@@ -551,8 +558,12 @@ public class HollowGuardEntity extends PathAwareEntity {
 
     @Override
     protected void mobTick() {
-        super.mobTick();
         ServerWorld world = (ServerWorld)this.getWorld();
+        boolean hushed = Foes.hushed(world, this.getPos());
+        if (hushed != this.flag(HUSHED)) {
+            this.flag(HUSHED, hushed);
+        }
+        super.mobTick();
         this.since++;
         if ((!this.loaded || this.age % 20 == 7) && this.copy(world)) {
             return;
@@ -589,6 +600,13 @@ public class HollowGuardEntity extends PathAwareEntity {
                 this.snuff();
                 return;
             }
+        }
+        if (hushed) {
+            // a boss is about, and he and all he has brought along are none of its business: it lets its arms hang and stands where it is, and only the candle burns on
+            this.setTarget(null);
+            this.clearActiveItem();
+            this.hold(this.getYaw());
+            return;
         }
         this.look(world);
         LivingEntity foe = this.getTarget();

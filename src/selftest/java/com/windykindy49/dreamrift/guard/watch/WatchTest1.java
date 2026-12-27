@@ -319,13 +319,29 @@ public final class WatchTest1 {
             note("the phantom came no nearer than " + nearest + ", target " + phantom.getTarget() + ", hp of the player " + anna.getHealth());
             check("a phantom keeps away from it", nearest > 17.0 && phantom.getTarget() == null && anna.getHealth() == 20.0F);
             clear();
-            // ---- a boss, and other worlds
-            put(EntityType.WITHER, ow, AT.getX() + 20.5, Y + 2, AT.getZ() + 0.5, true);
+            // ---- a boss, with two he has brought along
+            put(ModEntities.NIGHT_TERROR, ow, AT.getX() + 20.5, Y, AT.getZ() + 0.5, true);
+            put(EntityType.ZOMBIE, ow, AT.getX() + 18.5, Y, AT.getZ() + 2.5, true);
+            put(EntityType.ZOMBIE, ow, AT.getX() + 18.5, Y, AT.getZ() - 1.5, true);
+            listen(anna);
+        });
+        after(70, () -> {
+            listen(anna);
+            check("near a boss it is no more than a stone: nobody is noticed, nobody pointed out, and it does not call", owl(ow, AT).sleeps() && owl(ow, AT).noticed() == 0 && times("block.stone_owl.hoot") == 0
+                && made.stream().noneMatch(Foes::marked));
+            PhantomEntity high = put(EntityType.PHANTOM, ow, AT.getX() + 4.5, Y + 40, AT.getZ() + 0.5, true);
+            check("nor does it keep phantoms from anybody then", TargetPredicate.createAttackable().setBaseMaxDistance(64.0).test(high, anna));
+            high.discard();
             hold(anna, new ItemStack(Watch.STONE_OWL_ITEM));
             listen(anna);
             click(anna, AT.add(3, -1, 3), Direction.UP);
             listen(anna);
             check("no owl is set down where a boss is, and one is told so", ow.getBlockState(AT.add(3, 0, 3)).isAir() && anna.getMainHandStack().getCount() == 1 && !said.isEmpty());
+            made.get(0).discard();
+        });
+        after(70, () -> {
+            listen(anna);
+            check("he is gone, and it is awake: two are noticed, and it hoots twice", !owl(ow, AT).sleeps() && owl(ow, AT).noticed() == 2 && times("block.stone_owl.hoot") == 2);
             clear();
             boolean none = true;
             for (String w : new String[]{"plane", "hotel", "deep", "bed_room", "own_room"}) {
