@@ -44,7 +44,8 @@ final class DevQuietBot {
     private static BlockPos b, chair;
     private static ServerPlayerEntity p;
     private static Duty duty;
-    private static int blow, hour;
+    private static int blow, hour, falls;
+    private static boolean there;
     private static float least;
     private static StringBuilder told;
 
@@ -108,11 +109,22 @@ final class DevQuietBot {
             duty = Duty.of(p.getUuid());
             p.stopRiding();
             hour = -1;
+            falls = 0;
+            there = true;
             least = 1.0F;
         });
         until(name + ": till the morning", 24000, () -> {
             if (duty.phase == Duty.RUNS) {
-                plays(skill, child);
+                // (struck down they are on their chair for ten seconds, and nod off again)
+                if (in(p)) {
+                    if (!there) {
+                        p.stopRiding();
+                    }
+                    plays(skill, child);
+                } else if (there) {
+                    falls++;
+                }
+                there = in(p);
                 least = Math.min(least, duty.ward.left());
                 if (duty.hour() != hour) {
                     hour = duty.hour();
@@ -122,7 +134,7 @@ final class DevQuietBot {
             return duty.phase != Duty.RUNS || duty.ticks >= duty.start(duty.hours) - 2;
         });
         after(1, () -> {
-            note("BOT " + name + ": " + (duty.phase == Duty.RUNS || duty.well ? "kept" : "LOST at " + hour) + ", least " + Math.round(least * 100.0F) + ", by the hour" + told);
+            note("BOT " + name + ": " + (duty.phase == Duty.RUNS || duty.well ? "kept" : "LOST at " + hour) + ", least " + Math.round(least * 100.0F) + ", struck down " + falls + ", by the hour" + told);
             if (duty.phase != Duty.OVER) {
                 duty.over();
             }
