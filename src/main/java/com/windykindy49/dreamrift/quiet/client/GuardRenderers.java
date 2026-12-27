@@ -89,15 +89,15 @@ final class GuardRenderers {
             matrices.push();
             turns.rotate(matrices);
             yoke.rotate(matrices);
-            Vec3d end = new Vec3d(0.0, -0.8 / 16.0 - Math.cos(drawn) * 7.0 / 16.0, 0.8 / 16.0 + Math.sin(drawn) * 7.0 / 16.0);
+            Vec3d end = new Vec3d(0.0, -1.0 / 16.0 - Math.cos(drawn) * 8.0 / 16.0, 1.0 / 16.0 + Math.sin(drawn) * 8.0 / 16.0);
             VertexConsumer b = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(BAND));
             for (int s = -1; s <= 1; s += 2) {
-                Vec3d from = new Vec3d(s * 7.4 / 16.0, -10.6 / 16.0, 0.0), to = end.add(s * 3.6 / 16.0, 0.0, 0.0);
+                Vec3d from = new Vec3d(s * 6.0 / 16.0, -9.0 / 16.0, 0.0), to = end.add(s * 4.0 / 16.0, 0.0, 0.0);
                 band(b, matrices.peek(), from, to, light);
             }
             if (laid) {
                 spoon.rotate(matrices);
-                matrices.translate(0.0F, -6.6F / 16.0F, -2.4F / 16.0F);
+                matrices.translate(0.0F, -7.5F / 16.0F, -2.5F / 16.0F);
                 matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180.0F));
                 matrices.scale(0.62F, 0.52F, 0.62F);
                 MinecraftClient.getInstance().getItemRenderer().renderItem(new ItemStack(QuietThings.PILLOW), ModelTransformationMode.NONE, light, OverlayTexture.DEFAULT_UV, matrices, consumers, null, 0);
@@ -106,7 +106,7 @@ final class GuardRenderers {
         }
 
         private static void band(VertexConsumer v, MatrixStack.Entry m, Vec3d a, Vec3d b, int light) {
-            double w = 0.05;
+            double w = 0.0625;
             QuietRenderers.corner(v, m, a.x, a.y - w, a.z, 0.0F, 0.0F, 1.0F, 1.0F, light);
             QuietRenderers.corner(v, m, a.x, a.y + w, a.z, 0.0F, 1.0F, 1.0F, 1.0F, light);
             QuietRenderers.corner(v, m, b.x, b.y + w, b.z, 1.0F, 1.0F, 1.0F, 1.0F, light);

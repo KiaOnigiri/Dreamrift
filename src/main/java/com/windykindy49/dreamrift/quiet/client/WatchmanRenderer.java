@@ -65,8 +65,8 @@ final class WatchmanRenderer extends MobEntityRenderer<WatchmanEntity, WatchmanR
     }
 
     static final class Man extends EntityModel<WatchmanEntity> {
-        private final ModelPart root, hips, cart, body, tails, scarf, head, whiskers, capA, capB, capC, pole, lantern, clapper, ball, box, cat, catTail, clock;
-        private final ModelPart[] arm = new ModelPart[2], fore = new ModelPart[2], leg = new ModelPart[2], boot = new ModelPart[2], wheel = new ModelPart[2];
+        private final ModelPart root, hips, cart, body, tails, scarf, head, whiskers, capA, capB, capC, pole, lantern, clapper, ball, box, cat, catTail;
+        private final ModelPart[] arm = new ModelPart[2], leg = new ModelPart[2], wheel = new ModelPart[2];
         private float delta;
 
         Man(ModelPart root) {
@@ -87,17 +87,14 @@ final class WatchmanRenderer extends MobEntityRenderer<WatchmanEntity, WatchmanR
             for (int k = 0; k < 2; k++) {
                 String side = k == 0 ? "_l" : "_r";
                 this.arm[k] = this.body.getChild("arm" + side);
-                this.fore[k] = this.arm[k].getChild("fore" + side);
                 this.leg[k] = this.hips.getChild("leg" + side);
-                this.boot[k] = this.leg[k].getChild("boot" + side);
                 this.wheel[k] = this.cart.getChild("wheel" + side);
             }
-            this.pole = this.fore[0].getChild("pole");
+            this.pole = this.arm[0].getChild("pole");
             this.lantern = this.pole.getChild("lantern");
             this.box = this.cart.getChild("box");
             this.cat = this.box.getChild("awning").getChild("cat");
             this.catTail = this.cat.getChild("cat_tail");
-            this.clock = this.box.getChild("clock");
         }
 
         @Override
@@ -127,18 +124,15 @@ final class WatchmanRenderer extends MobEntityRenderer<WatchmanEntity, WatchmanR
             for (int k = 0; k < 2; k++) {
                 float swing = MathHelper.sin(a + (k == 0 ? 0.0F : MathHelper.PI));
                 this.leg[k].pitch = swing * 0.62F * w;
-                this.boot[k].pitch = Math.max(0.0F, -swing) * 0.30F * w;
             }
             // the left has the pole: it is set down with every other step. The right draws the cart behind him, or strikes the clapper
             float pole = MathHelper.sin(a * 0.5F) * 0.20F * w;
-            this.arm[0].pitch += -0.42F + pole;
-            this.fore[0].pitch += -0.52F;
-            this.pole.pitch = 1.36F - pole * 0.8F;
-            this.lantern.pitch = -(this.pole.pitch + this.fore[0].pitch + this.arm[0].pitch + this.body.pitch) + MathHelper.sin(t * 0.12F) * 0.09F + step * 0.16F * w;
+            this.arm[0].pitch = -0.80F + pole;
+            this.pole.pitch = 0.75F - pole * 0.8F;
+            this.lantern.pitch = -(this.pole.pitch + this.arm[0].pitch + this.body.pitch) + MathHelper.sin(t * 0.12F) * 0.09F + step * 0.16F * w;
             this.lantern.roll = MathHelper.sin(t * 0.083F) * 0.07F;
-            this.arm[1].pitch += MathHelper.lerp(claps, 0.62F * Math.max(w, 0.35F), -0.95F);
-            this.arm[1].roll += MathHelper.lerp(claps, 0.0F, -0.25F);
-            this.fore[1].pitch += MathHelper.lerp(claps, 0.28F, -0.55F);
+            this.arm[1].pitch = MathHelper.lerp(claps, 0.55F * Math.max(w, 0.35F), -1.25F);
+            this.arm[1].roll = MathHelper.lerp(claps, 0.04F, -0.30F);
             float hit = claps * (MathHelper.sin(t * 0.698F) > 0.2F ? 1.0F : 0.0F);
             this.clapper.roll += claps * (0.35F + hit * 0.45F);
             this.clapper.pitch += claps * -0.9F;
@@ -155,7 +149,6 @@ final class WatchmanRenderer extends MobEntityRenderer<WatchmanEntity, WatchmanR
             // whoever lies up there breathes, and the end of a tail is never quite asleep
             this.cat.yScale = 1.0F + MathHelper.sin(t * 0.07F) * 0.04F;
             this.catTail.yaw = 1.5708F + MathHelper.sin(t * 0.045F) * 0.16F;
-            this.clock.roll = MathHelper.sin(t * 0.11F) * 0.05F + shake * 3.0F;
             return this.cart;
         }
 

@@ -51,7 +51,7 @@ def clean(grid, w, h, times=2):
     return grid
 
 
-def clump(s, name, tones, base=2.0, faces=SIDES, amp=0.9, cell=3.0, seed=1, rag=1.0, run=None, light=None, lo=0, hi=None, times=2, grain=(1.0, 1.0)):
+def clump(s, name, tones, base=2.0, faces=SIDES, amp=0.9, cell=3.0, seed=1, rag=1.0, run=None, light=None, lo=0, hi=None, times=1, grain=(1.0, 1.0)):
     """Covers a box with clumps of a few tones. base: the tone in the middle of its front; run(u, v): by how much lighter it is at u across and v down (0 to 1), with a ragged border between one tone and the next.
     grain: how close the clumps lie across and down (wood that stands on end is long in y: (1.6, 0.4))."""
     hi = len(tones) - 1 if hi is None else hi; light = LIGHT if light is None else {**LIGHT, **light}
@@ -64,7 +64,7 @@ def clump(s, name, tones, base=2.0, faces=SIDES, amp=0.9, cell=3.0, seed=1, rag=
             for x in range(fw):
                 sx = s.strip_x(name, f, x) if f in ROUND else x + 40
                 yy = y + (_hash(sx, 3, seed) - 0.5) * 2.2 * rag
-                t = base + light[f] + (_smooth(sx * 1.15 * grain[0], yy * grain[1], seed + (0 if f in ROUND else 7), cell) - 0.5) * 2 * amp
+                t = base + light[f] + (_smooth(sx * 1.4 * grain[0], yy * 1.2 * grain[1], seed + (0 if f in ROUND else 7), cell) - 0.5) * 2.4 * amp
                 if run:
                     v = min(1.0, max(0.0, (yy + 0.5) / fh)) if f in ROUND else 0.0 if f == 'top' else 1.0
                     t += run((x + 0.5) / fw, v)
@@ -116,3 +116,25 @@ def dots(s, name, where, colour):
         fx, fy, fw, fh = s.faces(name)[f]
         for x, y in at:
             if 0 <= x < fw and 0 <= y < fh: s.px[fx + x, fy + y] = colour
+
+
+def planks(s, name, tones, base=2.0, faces=SIDES, seed=1, high=4, light=None):
+    """Boards as the game has them: each four texels high, a dark line under it, a seam here and there; on whatever stands on end they stand too."""
+    light = LIGHT if light is None else {**LIGHT, **light}; hi = len(tones) - 1
+    for f in faces:
+        fx, fy, fw, fh = s.faces(name)[f]
+        for y in range(fh):
+            for x in range(fw):
+                row, low = y // high, y % high == high - 1 and fh > 2
+                seam = fw > 5 and (x + 3 + row * 7) % 11 == 10
+                t = base + light[f] + (_smooth(x * 0.5, row * 5 + (y % high) * 0.9, seed + ord(f[0]), 2.2) - 0.5) * 1.7 + (_hash(row, seed, 5) - 0.5) * 0.8 - (1.5 if low else 0) - (1.2 if seam else 0)
+                s.px[fx + x, fy + y] = tones[max(0, min(hi, int(math.floor(t + 0.5))))]
+
+
+def frame(s, name, colour, faces=SIDES, wide=1):
+    """An edge of one colour round every side."""
+    for f in faces:
+        fx, fy, fw, fh = s.faces(name)[f]
+        for y in range(fh):
+            for x in range(fw):
+                if min(x, fw - 1 - x) < wide or min(y, fh - 1 - y) < wide: s.px[fx + x, fy + y] = colour

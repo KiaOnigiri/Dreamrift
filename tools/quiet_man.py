@@ -1,325 +1,224 @@
-"""«The quiet hour»: the Night Watchman, an old man in a greatcoat with a lantern on a pole, and the cart he pulls along: drawers for what is small, an awning, carpets on top, and on the carpets a cat.
+"""«The quiet hour»: the Night Watchman, an old villager in a greatcoat with a lantern on a pole, and the cart he pulls along: drawers for what is small, an awning, carpets on top, and on the carpets a cat.
 Told as the others are (bed_form.py); quiet_mobs.py writes his form and his skin along with theirs."""
-import math
-from bed_form import Model, SCALE, POSES, wheel, on_wheel
+from bed_form import SCALE, POSES
 from px import rgb
-from tone import tones, blend
-from skin import Skin, cols, plain, soft, cloth, fur, _hash, _smooth
+from skin import Skin
+from quiet_skin import Mob, pal, clump, flat, art, both, cut, dots, planks, frame, SIDES, ROUND, CLEAR
 
-CLEAR = (0, 0, 0, 0)
-SIDES = ('right', 'front', 'left', 'back', 'top', 'bottom')
-COAT = tones('0c1a1e', '15302f', '224a45', '34675c', '4f8876', '7bb09a', n=9)
-FELT = cols('3a3a42', '55565f', '74757e', '96979e', 'b8b9bd')
-SKIN = cols('7a4c3c', '9c6850', 'be8a6a', 'd8a884', 'eec6a2')
-HAIR = cols('6c6a72', '8f8d95', 'b4b2b8', 'd6d4d8', 'f0eff2')
-CAP = cols('2c3a5c', '43588a', '6680b0', '93acd0')
-CREAM = cols('a8977c', 'cbbd9e', 'e6dcc2', 'f7f1e0')
-SCARF = cols('5a1e1a', '842f24', 'b04a34', 'd06c4c')
-BRASS = tones('3e2206', '6a420e', '96691a', 'bf9128', 'dfb948', 'f3dd82', 'fff6cc', n=9)
-WOOD = tones('22140c', '3a2416', '553621', '724b2e', '8f623e', 'aa7e54', 'c59e74', n=9)
-POLE = tones('2a1c12', '47301e', '654530', '846046', n=5)
+COAT = pal('1b3a37', '26504a', '33655c', '437c6e')
+FACE = pal('8d5f4b', 'a87359', 'bd8b72')
+HAIR = pal('a19fa6', 'c4c2c8', 'e2e0e4')
+CAP = pal('34466f', '435a8a', '5673a6')
+CREAM = pal('c9bb9b', 'e2d7bd', 'f3ecd9')
+SCARF = pal('80291f', 'a33a2b', 'bf5140')
+GOLD = pal('a8761f', 'd1a02f', 'eec755')
+IRON = pal('2b2c36', '3c3e4b', '55586a')
+SPRUCE = pal('4a331d', '5f4427', '735332', '86633d')
+OAK = pal('7a6038', '957648', 'ad8c56', 'c2a16a')
+FELT = pal('55565f', '6d6e77', '87888f')
+FUR = pal('a95f24', 'cc7d35', 'e29f55', 'f3d3a4')
+FLAME = pal('d9822b', 'f6b13c', 'ffdf7a', 'fff6cf')
+INK = rgb('07060a')
 
-m = Model('watchman', 128, 128)
-# ---- he himself
-m.part('hips', None, (0, 13, 0))
-m.part('body', 'hips', (0, 0, 0), (4, 0, 0))
-m.box('body', 'body', (-4, -13, -2.5), (8, 14, 5), COAT, cloth(5, 0.10), round=0.10)
-m.box('body', 'cape', (-5, -13.5, -3.5), (10, 6, 7), COAT, cloth(4, 0.12), light=0.05)
-m.box('body', 'scarf', (-3.5, -14.6, -3), (7, 3, 6), SCARF, cloth(3, 0.12), round=0.10)
-m.part('tails', 'body', (0, 0.5, 0))
-m.box('tails', 'tails', (-4.5, 0, -3), (9, 9, 6), COAT, cloth(5, 0.12), light=-0.03)
-m.part('scarf_end', 'body', (2.2, -12.4, -3.0), (4, 0, -4))
-m.box('scarf_end', 'scarf_end', (-1, 0, -0.5), (2, 8, 1), SCARF, cloth(3, 0.12), light=0.04)
-m.part('head', 'body', (0, -14, -0.6))
-m.box('head', 'head', (-3.5, -7, -3.5), (7, 7, 7), SKIN, plain, round=0.10)
-m.box('head', 'hair', (-4, -5, -2.5), (8, 5, 7), HAIR, fur(3, 0.16), light=-0.04)
-m.part('nose', 'head', (0, -3.4, -3.4))
-m.box('nose', 'nose', (-1, -1, -2), (2, 3, 2), SKIN, plain, light=0.06)
-m.part('whiskers', 'head', (0, -1.9, -3.7))
-m.box('whiskers', 'whiskers', (-4, -0.6, -0.8), (8, 4, 1), HAIR, plain)
-m.part('cap', 'head', (0, -6.4, 0.2), (-8, 0, 3))
-m.box('cap', 'cap', (-4, -2, -4), (8, 3, 8), CREAM, cloth(3, 0.10))
-m.box('cap', 'cap_a', (-3.5, -5, -3.5), (7, 3, 7), CAP, cloth(3, 0.10), light=0.03)
-m.part('cap_b', 'cap', (0.6, -4.8, 0.6), (-28, 0, 24))
-m.box('cap_b', 'cap_b', (-2.5, -4, -2.5), (5, 4, 5), CAP, cloth(3, 0.10), light=0.05)
-m.part('cap_c', 'cap_b', (0.3, -3.6, 0.4), (-44, 0, 34))
-m.box('cap_c', 'cap_c', (-1.5, -5, -1.5), (3, 5, 3), CAP, cloth(3, 0.10), light=0.02)
-m.part('tassel', 'cap_c', (0, -4.8, 0))
-m.box('tassel', 'tassel', (-1.5, -2.6, -1.5), (3, 3, 3), CREAM, fur(2, 0.16), light=0.06)
+m = Mob('watchman', 128, 128)
+# ---- he himself: as the villagers are, but that he has both his hands free
+m.part('hips', None, (0, 12, 0))
+m.part('body', 'hips', (0, 0, 0), (3, 0, 0))
+m.box('body', 'body', (-4, -12, -3), (8, 12, 6))
+m.box('body', 'coat', (-4, -12, -3), (8, 12, 6), grow=0.5)
+m.box('body', 'scarf', (-4, -13, -3), (8, 3, 6), grow=0.75)
+m.part('tails', 'body', (0, 0, 0))
+m.box('tails', 'tails', (-4, 0, -3), (8, 8, 6), grow=0.5)
+m.part('scarf_end', 'body', (2, -11, -4))
+m.box('scarf_end', 'scarf_end', (-1, 0, -0.5), (2, 7, 1))
+m.part('head', 'body', (0, -12, 0))
+m.box('head', 'head', (-4, -10, -4), (8, 10, 8))
+m.part('nose', 'head', (0, -2, 0))
+m.box('nose', 'nose', (-1, -1, -6), (2, 4, 2))
+m.part('whiskers', 'head', (0, -2, -4))
+m.box('whiskers', 'whiskers', (-4, 0, -1), (8, 3, 1))
+# a nightcap, bent as the hats of the witches are
+m.part('cap', 'head', (0, -8, 0))
+m.box('cap', 'brim', (-4, -2, -4), (8, 2, 8), grow=0.6)
+m.box('cap', 'cap', (-3.5, -5, -3.5), (7, 3, 7))
+m.part('cap_b', 'cap', (0, -5, 0), (-14, 0, 14))
+m.box('cap_b', 'cap_b', (-2, -4, -2), (5, 5, 5))
+m.part('cap_c', 'cap_b', (0, -3, 1), (-34, 0, 30))
+m.box('cap_c', 'cap_c', (-1, -4, -1), (3, 5, 3))
+m.part('tassel', 'cap_c', (0.5, -4, 0.5))
+m.box('tassel', 'tassel', (-1, -2, -1), (2, 2, 2))
 for s_, side in ((1, 'l'), (-1, 'r')):
-    first = s_ == 1
-    def bar(part, name, at, size, ramp=COAT, grain=plain, **kw):
-        if first: m.box(part, name, at, size, ramp, grain, **kw)
-        else: m.box(part, name + '_', (-at[0] - size[0], at[1], at[2]), size, like=name, mirror=True, grow=kw.get('grow', 0.0))
-    m.part(f'arm_{side}', 'body', (4.6 * s_, -11.4, 0), (-10, 0, -6 * s_))
-    bar(f'arm_{side}', 'arm', (-1.4, -1, -1.5), (3, 8, 3), grain=cloth(4, 0.10), light=0.02)
-    m.part(f'fore_{side}', f'arm_{side}', (0.1 * s_, 6.6, 0), (-24, 0, 0))
-    bar(f'fore_{side}', 'fore', (-1.4, 0, -1.5), (3, 6, 3), grain=cloth(4, 0.10), grow=0.1)
-    bar(f'fore_{side}', 'cuff', (-1.9, 4, -2), (4, 2, 4), light=0.08)
-    bar(f'fore_{side}', 'hand', (-0.9, 5.8, -1), (2, 3, 2), SKIN, light=0.02)
-    m.part(f'leg_{side}', 'hips', (2.0 * s_, 0.5, 0))
-    bar(f'leg_{side}', 'leg', (-1.5, 0, -1.5), (3, 6, 3), COAT, light=-0.12)
-    m.part(f'boot_{side}', f'leg_{side}', (0, 5.0, 0))
-    bar(f'boot_{side}', 'shaft', (-2, 0, -2), (4, 4, 4), FELT, fur(3, 0.12), light=0.02)
-    bar(f'boot_{side}', 'boot', (-2, 3.5, -4), (4, 2, 6), FELT, fur(3, 0.12), round=0.10)
-    bar(f'boot_{side}', 'sole', (-2, 4.6, -4), (4, 1, 6), WOOD, light=-0.12, grow=0.08)
-# what he has in his left hand: a pole as tall as himself, and at the top of it a lantern on a hook
-m.part('pole', 'fore_l', (0.2, 7.2, 0), (34, 0, 6))
-m.box('pole', 'pole', (-0.5, -26, -0.5), (1, 40, 1), POLE, plain)
-m.box('pole', 'crook', (-0.5, -27, -4.5), (1, 1, 5), BRASS, plain, light=-0.05)
-m.part('lantern', 'pole', (0, -26, -4.0), (-28, 0, 0))
-m.box('lantern', 'ring', (-1, 0, 0), (2, 2, 0), BRASS, plain)
-m.box('lantern', 'roof', (-2, 1.6, -2), (4, 1, 4), BRASS, plain, light=0.05)
-m.box('lantern', 'glass', (-1.5, 2.6, -1.5), (3, 5, 3), BRASS, plain)
-m.box('lantern', 'floor', (-2, 7.4, -2), (4, 1, 4), BRASS, plain, light=-0.05)
+    m.part(f'arm_{side}', 'body', (6 * s_, -10, 0))
+    m.part(f'leg_{side}', 'hips', (2 * s_, 0, 0))
+    if s_ == 1: m.box('arm_l', 'arm', (-2, -2, -2), (4, 12, 4)); m.box('leg_l', 'leg', (-2, 0, -2), (4, 12, 4))
+    else: m.box('arm_r', 'arm_', (-2, -2, -2), (4, 12, 4), like='arm', mirror=True); m.box('leg_r', 'leg_', (-2, 0, -2), (4, 12, 4), like='leg', mirror=True)
+# what he has in his left hand: a pole taller than himself, and at the top of it a lantern on a hook
+m.part('pole', 'arm_l', (0, 9, 0), (45, 0, 0))
+m.box('pole', 'pole', (-0.5, -26, -0.5), (1, 40, 1))
+m.box('pole', 'hook', (-0.5, -26, -5.5), (1, 1, 5))
+m.part('lantern', 'pole', (0, -25, -5))
+m.box('lantern', 'lantern', (-2, 2, -2), (4, 5, 4))
+m.box('lantern', 'top', (-1, 0, -1), (2, 2, 2))
 # and at his belt a clapper: a board, and a ball on a string that strikes it
-m.part('clapper', 'body', (-4.6, -1.0, -1.2), (6, 0, 8))
-m.box('clapper', 'paddle', (-0.5, 0, -1.5), (1, 6, 3), WOOD, plain, light=0.10)
-m.part('ball', 'clapper', (-0.9, 1.4, 0))
-m.box('ball', 'ball', (-0.5, 0, -0.5), (1, 2, 1), BRASS, plain)
+m.part('clapper', 'body', (-5, -1, -1), (0, 0, 6))
+m.box('clapper', 'paddle', (-0.5, 0, -1.5), (1, 6, 3))
+m.part('ball', 'clapper', (-1, 1, 0))
+m.box('ball', 'ball', (-0.5, 0, -0.5), (1, 2, 1))
 
 # ---- and the cart, which goes after him by itself: it stands with its axle over nought, and looks the way he does
 m.part('cart', None, (0, 24, 0))
 m.part('box', 'cart', (0, -8, 0), (-3, 0, 0))
-m.box('box', 'chest', (-7, -9, -6), (14, 10, 13), WOOD, plain)
-m.box('box', 'rim', (-8, -10, -7), (16, 1, 15), WOOD, plain, light=0.08)
-m.box('box', 'floor_', (-8, 1, -7), (16, 1, 15), WOOD, plain, light=-0.08)
+m.box('box', 'chest', (-7, -10, -6), (14, 10, 12))
+m.box('box', 'rim', (-8, -11, -7), (16, 1, 14))
+m.box('box', 'floor', (-8, 0, -7), (16, 1, 14))
 for s_, side in ((1, 'l'), (-1, 'r')):
-    m.part(f'shaft_{side}', 'box', (5.5 * s_, 0.5, -6), (9, -5 * s_, 0))
-    if s_ == 1: m.box('shaft_l', 'shaft_', (-0.5, -0.5, -17), (1, 1, 17), WOOD, plain, light=0.04)
-    else: m.box('shaft_r', 'shaft_r', (-0.5, -0.5, -17), (1, 1, 17), like='shaft_')
-    m.part(f'wheel_{side}', 'cart', (8.8 * s_, -7, 0))
+    m.part(f'shaft_{side}', 'box', (6 * s_, 0.5, -7), (9, 0, 0))
+    m.part(f'wheel_{side}', 'cart', (9 * s_, -7, 0))
+    if s_ == 1: m.box('shaft_l', 'shaft', (-0.5, -0.5, -16), (1, 1, 16))
+    else: m.box('shaft_r', 'shaft_', (-0.5, -0.5, -16), (1, 1, 16), like='shaft')
+    # (a wheel is laid of three boxes that go through one another; of each only that is painted which is not in the next)
     for i, (h, d) in enumerate(((14, 6), (10, 10), (6, 14))):
-        if s_ == 1: m.box('wheel_l', f'wheel{i}', (-0.5, -h / 2, -d / 2), (1, h, d), WOOD, plain, grow=0.012 * i)
-        else: m.box('wheel_r', f'wheel{i}_', (-0.5, -h / 2, -d / 2), (1, h, d), like=f'wheel{i}', grow=0.012 * i)
-    for z in (-6.2, 6.2):
+        if s_ == 1: m.box('wheel_l', f'wheel{i}', (-1, -h // 2, -d // 2), (2, h, d))
+        else: m.box('wheel_r', f'wheel{i}_', (-1, -h // 2, -d // 2), (2, h, d), like=f'wheel{i}')
+    for z in (-6, 6):
         n = f'post_{side}{"f" if z < 0 else "b"}'
-        m.part(n, 'box', (7.0 * s_, -10, z))
-        if s_ == 1 and z < 0: m.box(n, 'post', (-0.5, -13, -0.5), (1, 13, 1), POLE, plain, light=0.05)
-        else: m.box(n, n, (-0.5, -13, -0.5), (1, 13, 1), like='post')
-m.part('bar', 'box', (0, 0, -21.4), (0, 0, 0))
-m.box('bar', 'bar_', (-5, 1.8, -0.5), (10, 1, 1), WOOD, plain, light=0.06)
+        m.part(n, 'box', (7 * s_, -11, z))
+        m.box(n, 'post' if s_ == 1 and z < 0 else n, (-0.5, -12, -0.5), (1, 12, 1), like=None if s_ == 1 and z < 0 else 'post')
 m.part('awning', 'box', (0, -23, 0))
-m.box('awning', 'ridge', (-8.5, -2, -2.5), (17, 1, 5), CREAM, plain)
-m.part('slope_f', 'awning', (0, -2, -2.4), (22, 0, 0))
-m.box('slope_f', 'slope', (-8.5, 0, -7), (17, 1, 7), CREAM, plain)
-m.box('slope_f', 'hem', (-8.5, 1, -7), (17, 3, 0), CREAM, plain)
-m.part('slope_b', 'awning', (0, -2, 2.4), (22, 180, 0))
-m.box('slope_b', 'slope_', (-8.5, 0, -7), (17, 1, 7), like='slope')
-m.box('slope_b', 'hem_', (-8.5, 1, -7), (17, 3, 0), like='hem')
-# wares: three carpets in rolls, a clock on a nail, a night light, and bundles
-for k, (x, y, z, roll) in enumerate(((-4.6, -10, 1.0, 0), (0.0, -10, 0.4, 0), (-2.4, -13, 0.8, 0))):
-    m.part(f'roll{k}', 'box', (x, y, z), (0, (6, -4, 3)[k], 0))
-    m.box(f'roll{k}', f'roll{k}', (-2, -4, -5.5), (4, 4, 11), (SCARF, CAP, COAT)[k], cloth(3, 0.12), round=0.14)
-m.part('light', 'box', (4.6, -10, -3.4))
-m.box('light', 'stand', (-1.5, -1, -1.5), (3, 1, 3), BRASS, plain)
-m.box('light', 'shade', (-2, -5, -2), (4, 4, 4), CREAM, plain)
-m.part('clock', 'box', (-7.6, -20.5, -6.4), (0, 0, 0))
-m.box('clock', 'clock', (-2, 0, -0.5), (4, 5, 1), BRASS, plain, round=0.1)
-m.part('sack', 'box', (4.4, -10, 3.4), (0, 22, 0))
-m.box('sack', 'sack', (-2.5, -5, -2.5), (5, 5, 5), CREAM, cloth(4, 0.14), light=-0.12, round=0.2)
-m.box('sack', 'knot', (-1, -6.4, -1), (2, 2, 2), CREAM, cloth(3, 0.14), light=-0.08)
+m.box('awning', 'awning', (-9, -1, -8), (18, 1, 16))
+m.box('awning', 'top_', (-9, -2, -4), (18, 1, 8))
+for k, z in enumerate((-8, 8)):
+    m.part(f'hem{k}', 'awning', (0, 0, z))
+    m.box(f'hem{k}', 'hem' if k == 0 else 'hem_', (-9, 0, 0), (18, 3, 0), like=None if k == 0 else 'hem')
+# wares: three carpets in rolls, a night light, a sack
+for k, (x, y, z) in enumerate(((-5, -11, 0), (-1, -11, 0), (-3, -15, 0))):
+    m.part(f'roll{k}', 'box', (x, y, z))
+    m.box(f'roll{k}', f'roll{k}', (-2, -4, -5), (4, 4, 10))
+m.part('light', 'box', (4, -11, -3))
+m.box('light', 'shade', (-2, -5, -2), (4, 5, 4))
+m.part('sack', 'box', (4, -11, 3))
+m.box('sack', 'sack', (-2.5, -5, -2.5), (5, 5, 5))
+m.box('sack', 'knot', (-1, -7, -1), (2, 2, 2))
 # and on the awning a cat, who does not care where he is pulled to
-m.part('cat', 'awning', (2.6, -2, 0.2), (0, 28, 0))
-FUR = cols('8a4a1c', 'b06a2a', 'd08c44', 'e8b06c', 'f8d8a8')
-m.box('cat', 'curl', (-3.5, -3, -2.5), (7, 3, 5), FUR, fur(3, 0.12), round=0.18)
-m.part('cat_head', 'cat', (-2.6, -1.4, -2.0), (0, 24, 0))
-m.box('cat_head', 'cat_head', (-2, -2, -2.4), (4, 3, 3), FUR, fur(2, 0.10), light=0.05)
-m.box('cat_head', 'ears', (-2, -3, -1.0), (4, 1, 1), FUR, plain, light=-0.05)
-m.part('cat_tail', 'cat', (3.2, -1.0, -2.2), (0, 90, 0))
-m.box('cat_tail', 'cat_tail', (-0.5, 0, 0), (1, 1, 7), FUR, fur(2, 0.12))
+m.part('cat', 'awning', (2, -2, 0), (0, 28, 0))
+m.box('cat', 'curl', (-4, -4, -3), (8, 4, 6))
+m.part('cat_head', 'cat', (-3, -2, -2), (0, 24, 0))
+m.box('cat_head', 'cat_head', (-2.5, -2, -4), (5, 4, 4))
+m.box('cat_head', 'ear', (-2.5, -3, -1), (1, 1, 2)); m.box('cat_head', 'ear_', (1.5, -3, -1), (1, 1, 2), like='ear')
+m.part('cat_tail', 'cat', (3, -1, -3), (0, 90, 0))
+m.box('cat_tail', 'cat_tail', (-0.5, 0, -0.5), (1, 1, 8))
+RIM = ['    bbbbbb    ', '  bboooooobb  ', ' boo  oo  oob ', ' bo   oo   ob ', 'bo o  oo  o ob', 'bo  o oo o  ob', 'booooohhooooob', 'booooohhooooob', 'bo  o oo o  ob', 'bo o  oo  o ob', ' bo   oo   ob ', ' boo  oo  oob ', '  bboooooobb  ', '    bbbbbb    ']
 
 
 @m.paint
 def _(s, v):
-    ink = rgb('07060a')
-    # his face: eyes that have seen many nights, with bags under them; and they smile
-    for x in (1, 5):
-        s.put('head', 'front', x, 3, ink); s.put('head', 'front', x, 4, SKIN[1])
-    for x in range(7):
-        s.put('head', 'front', x, 1, SKIN[2])
-    for x in (0, 1, 5, 6):
-        s.put('head', 'front', x, 2, HAIR[3])
-    s.put('head', 'front', 0, 4, SKIN[2]); s.put('head', 'front', 6, 4, SKIN[2])
-    s.put('nose', 'front', 0, 1, cols('c8745c')[0]); s.put('nose', 'front', 1, 1, cols('b8604c')[0]); s.put('nose', 'front', 0, 0, SKIN[4])
-    # hair only behind and at the sides
-    for f in ('front', 'top', 'bottom'):
-        s.clear('hair', f)
-    fx, fy, fw, fh = s.faces('hair')['left']
-    # the moustache: two brushes, parted under the nose, that come down past his chin
-    for f in ('front', 'back'):
-        fx, fy, fw, fh = s.faces('whiskers')[f]
-        for y in range(fh):
-            for x in range(fw):
-                d = abs(x - 3.5)
-                on = y == 0 and d < 2.6 or y == 1 and d < 3.8 or y == 2 and 0.8 < d or y == 3 and 2.2 < d < 3.8
-                s.px[fx + x, fy + y] = HAIR[4 if y == 0 and d < 1.6 else 3 if x % 2 == 0 else 2] if on else CLEAR
-    for f in ('left', 'right', 'top', 'bottom'):
-        s.clear('whiskers', f)
-    # the coat: a double row of buttons, a belt, a hem that is wet; the cape has a rim
-    for y in (6, 8, 10, 12):
-        for x in (2, 5):
-            s.put('body', 'front', x, y, BRASS[7]); s.put('body', 'front', x, y + 1 if y < 12 else y, COAT[1] if y < 12 else BRASS[5])
-    for f in ('front', 'left', 'back', 'right'):
-        fx, fy, fw, fh = s.faces('body')[f]
+    # his face is that of any old villager: one brow, eyes that have seen many nights, a nose; and white whiskers, which not all of them have
+    clump(s, 'head', FACE, 1.4, amp=0.6, cell=3.0, seed=1, run=lambda u, w: 0.4 - 0.8 * w)
+    art(s, 'head', 'front', ['.hhhhhh.', 'dwk..kwd', '.dd..dd.'], {'h': HAIR[1], 'w': rgb('f4f1ec'), 'k': INK, 'd': FACE[0]}, at=(0, 5))
+    for f in ('left', 'right', 'back'):
+        clump(s, 'head', HAIR, 0.9, faces=(f,), amp=0.8, cell=2.2, seed=2, light={'back': -0.3})
+    for f in ('left', 'right'):
+        x0 = 0 if f == 'left' else 5
+        for y in range(10):
+            for x in range(3): s.put('head', f, x0 + x, y, FACE[1 if (x + y) % 5 else 0])
+        for y in range(8, 10):
+            for x in range(8): s.put('head', f, x, y, FACE[1])
+    clump(s, 'nose', FACE, 1.6, amp=0.4, seed=3); dots(s, 'nose', {'front': [(0, 3), (1, 3)]}, FACE[0])
+    clump(s, 'whiskers', HAIR, 1.6, amp=0.7, cell=2.0, seed=4)
+    for f in ('front', 'back'): art(s, 'whiskers', f, [' ...... ', '........', '...  ...'], {})
+    for f in ('left', 'right', 'top', 'bottom'): flat(s, 'whiskers', CLEAR if f == 'bottom' else HAIR[1], (f,))
+    art(s, 'whiskers', 'left', [' ', '.', '.'], {}); art(s, 'whiskers', 'right', [' ', '.', '.'], {})
+    # the coat: buttons, a belt, a dark hem
+    clump(s, 'body', COAT, 1.0, amp=0.6, seed=5); clump(s, 'arm', COAT, 1.6, amp=0.7, cell=2.8, seed=6, run=lambda u, w: 0.4 - 0.8 * w)
+    clump(s, 'coat', COAT, 1.7, amp=0.7, cell=3.0, seed=7, run=lambda u, w: 0.5 - 1.0 * w); clump(s, 'tails', COAT, 1.4, amp=0.7, cell=3.0, seed=8, run=lambda u, w: 0.4 - 1.0 * w)
+    flat(s, 'coat', CLEAR, ('bottom', 'top')); flat(s, 'tails', CLEAR, ('bottom', 'top'))
+    for f in ROUND:
+        fw = s.faces('coat')[f][2]
         for x in range(fw):
-            s.px[fx + x, fy + 11] = cols('3c2616', '5a3a22')[1 if x % 5 else 0]
-        fx, fy, fw, fh = s.faces('cape')[f]
-        for x in range(fw):
-            s.px[fx + x, fy + fh - 1] = COAT[7 if x % 2 else 6]; s.px[fx + x, fy + fh - 2] = COAT[2]
-        fx, fy, fw, fh = s.faces('tails')[f]
-        for x in range(fw):
-            for y in range(fh):
-                if f == 'front' and x in (4,):
-                    s.px[fx + x, fy + y] = COAT[1]
-                if f == 'back' and x in (4,) and y > 2:
-                    s.px[fx + x, fy + y] = COAT[0]
-                if y == fh - 1:
-                    s.px[fx + x, fy + y] = COAT[1] if (x + ord(f[0])) % 3 else CLEAR
-    s.put('body', 'front', 3, 11, BRASS[6]); s.put('body', 'front', 4, 11, BRASS[7])
-    # the scarf: stripes, a fringe
-    for n in ('scarf', 'scarf_end'):
-        for f in SIDES:
-            fx, fy, fw, fh = s.faces(n)[f]
-            for y in range(fh):
-                for x in range(fw):
-                    if n == 'scarf_end' and y in (4, 5) or n == 'scarf' and x % 5 == 3 and f not in ('top', 'bottom'):
-                        s.px[fx + x, fy + y] = CREAM[2 if y % 2 else 1]
-                    if n == 'scarf_end' and y == fh - 1 and x % 2 and f in ('front', 'back'):
-                        s.px[fx + x, fy + y] = CLEAR
-    # the cap: cream and blue by turns, round and round
-    for n in ('cap_a', 'cap_b', 'cap_c'):
-        for f in ('front', 'left', 'back', 'right'):
-            fx, fy, fw, fh = s.faces(n)[f]
-            for y in range(fh):
-                if (y + (0 if n == 'cap_b' else 1)) % 3 == 0:
-                    for x in range(fw):
-                        s.px[fx + x, fy + y] = CREAM[2 if (x + y) % 4 else 1]
-    # the lantern: four panes with a flame behind them
-    for f in ('front', 'left', 'back', 'right'):
-        fx, fy, fw, fh = s.faces('glass')[f]
-        for y in range(fh):
-            for x in range(fw):
-                s.px[fx + x, fy + y] = rgb('fff2b0') if x == 1 and y in (2, 3) else rgb('ffc85c') if x == 1 or y in (2, 3) else rgb('e8923a')
-    for f in ('front', 'back'):
-        fx, fy, fw, fh = s.faces('ring')[f]
-        s.px[fx, fy + 1] = BRASS[5]; s.px[fx + 1, fy + 1] = BRASS[4]; s.px[fx, fy] = BRASS[6]; s.px[fx + 1, fy] = BRASS[5]
-    # ---- the cart: boards, drawers with a knob to each and a label that nobody can read any more
-    for n in ('chest', 'rim', 'floor_', 'shaft_', 'bar_', 'paddle'):
-        for f in SIDES:
-            fx, fy, fw, fh = s.faces(n)[f]
-            for y in range(fh):
-                for x in range(fw):
-                    g = (_smooth(x * 0.4, y * 1.7, ord(n[0]) + 5, 2.0) - 0.5) * 2.4
-                    base = 4.2 + {'top': 1.4, 'bottom': -2.2, 'back': -0.4}.get(f, 0) + (0.9 if y == 0 else -1.0 if y == fh - 1 and fh > 1 else 0)
-                    s.px[fx + x, fy + y] = WOOD[max(0, min(8, int(round(base + g))))]
-    for f in ('front', 'left', 'back', 'right'):
-        fx, fy, fw, fh = s.faces('chest')[f]
-        step = 7 if f in ('front', 'back') else 6
-        for y in range(fh):
-            for x in range(fw):
-                i, j = x % step, y % 5
-                if j == 0 or i == 0:
-                    s.px[fx + x, fy + y] = WOOD[1]
-                elif j == 1 or i == 1:
-                    s.px[fx + x, fy + y] = WOOD[6]
-                if j == 3 and i == step // 2 and x < fw - 1:
-                    s.px[fx + x, fy + y] = BRASS[7]
-                if j == 2 and i in (step // 2, step // 2 + 1):
-                    s.px[fx + x, fy + y] = CREAM[2 if i % 2 else 1]
-    # wheels: a tyre, a hub, six spokes, and between them one sees through
+            s.put('coat', f, x, 10, SPRUCE[0]); s.put('coat', f, x, 11, SPRUCE[1]); s.put('tails', f, x, 7, COAT[0])
+    for y in range(8): s.put('tails', 'front', 4, y, COAT[0])
+    for y in (4, 6, 8):
+        for x in (2, 5): s.put('coat', 'front', x, y, GOLD[2])
+    art(s, 'coat', 'front', ['gg', 'gg'], {'g': GOLD[1]}, at=(3, 10))
+    # his hands, and a cuff to each sleeve; felt boots
+    for f in ROUND:
+        for x in range(4):
+            s.put('arm', f, x, 8, COAT[3]); s.put('arm', f, x, 9, FACE[1 if x % 3 else 2]); s.put('arm', f, x, 10, FACE[1]); s.put('arm', f, x, 11, FACE[0])
+    flat(s, 'arm', FACE[0], ('bottom',))
+    clump(s, 'leg', COAT, 0.6, amp=0.4, seed=9)
+    for f in ROUND:
+        for x in range(4):
+            for y in range(6, 12): s.put('leg', f, x, y, FELT[2 if y == 6 else 0 if y == 11 else 1])
+    flat(s, 'leg', FELT[0], ('bottom',))
+    for n in ('scarf', 'scarf_end'): clump(s, n, SCARF, 1.2, amp=0.6, cell=2.4, seed=10)
+    for f in ROUND:
+        for x in range(s.faces('scarf')[f][2]):
+            if (s.strip_x('scarf', f, x)) % 5 == 2:
+                for y in range(3): s.put('scarf', f, x, y, CREAM[1])
+        for x in range(s.faces('scarf_end')[f][2]): s.put('scarf_end', f, x, 3, CREAM[1]); s.put('scarf_end', f, x, 6, CREAM[1])
+    # his cap: cream and blue by turns
+    clump(s, 'brim', CREAM, 1.2, amp=0.6, cell=2.6, seed=11)
+    for n, b, k in (('cap', 1.2, 12), ('cap_b', 1.4, 13), ('cap_c', 1.5, 14)):
+        clump(s, n, CAP, b, amp=0.6, cell=2.6, seed=k)
+        for f in ROUND:
+            for x in range(s.faces(n)[f][2]): s.put(n, f, x, 1 if n != 'cap_b' else 2, CREAM[1])
+    clump(s, 'tassel', CREAM, 1.6, amp=0.4, seed=15)
+    # the lantern: iron, and a light in it
+    flat(s, 'top', IRON[1]); flat(s, 'top', IRON[2], ('top',)); flat(s, 'hook', IRON[1]); flat(s, 'lantern', IRON[1])
+    for f in ROUND: art(s, 'lantern', f, ['iiii', 'iabi', 'icbi', 'iabi', 'jjjj'], {'i': IRON[1], 'j': IRON[0], 'a': FLAME[1], 'b': FLAME[2], 'c': FLAME[3]})
+    clump(s, 'pole', SPRUCE, 1.6, amp=0.8, cell=2.4, seed=16, grain=(1, 0.5)); clump(s, 'paddle', OAK, 2.0, amp=0.6, seed=17); flat(s, 'ball', IRON[2])
+    # ---- the cart: spruce, with drawers in it, and a knob to each
+    planks(s, 'chest', SPRUCE, 1.6, seed=21); planks(s, 'rim', SPRUCE, 2.4, seed=22); planks(s, 'floor', SPRUCE, 1.6, seed=23)
+    for f in ('front', 'back'): art(s, 'chest', f, ['dddddddddddddd', 'doooooddoooood', 'doogooddoogood', 'doooooddoooood', 'dddddddddddddd', 'dddddddddddddd', 'doooooddoooood', 'doogooddoogood', 'doooooddoooood', 'dddddddddddddd'], {'d': SPRUCE[0], 'o': OAK[1], 'g': GOLD[2]})
+    for f in ('left', 'right'): art(s, 'chest', f, ['dddddddddddd', 'dooooooooood', 'dooooggooood', 'dooooooooood', 'dddddddddddd'] * 2, {'d': SPRUCE[0], 'o': OAK[1], 'g': GOLD[2]})
     for i, (h, d) in enumerate(((14, 6), (10, 10), (6, 14))):
-        for f in SIDES:
+        flat(s, f'wheel{i}', IRON[1]); flat(s, f'wheel{i}', IRON[2], ('top',)); flat(s, f'wheel{i}', IRON[0], ('bottom',))
+        for f in ('left', 'right'):
             fx, fy, fw, fh = s.faces(f'wheel{i}')[f]
             for y in range(fh):
                 for x in range(fw):
-                    if f in ('left', 'right'):
-                        dx, dy = x - (fw - 1) / 2, y - (fh - 1) / 2
-                        r = math.hypot(dx, dy); a = math.degrees(math.atan2(dy, dx)) % 60
-                        if r > 7.4: c = CLEAR
-                        elif r > 6.2: c = cols('2c2a30', '45434c')[1 if dy < 0 else 0]
-                        elif r > 5.3: c = WOOD[6 if dy < 0 else 4]
-                        elif r < 1.9: c = BRASS[6 if dy < 0 else 4]
-                        elif min(a, 60 - a) * r / 57.3 < 0.50: c = WOOD[6 if dy < 0 else 5]
-                        else: c = CLEAR
-                    else:
-                        c = cols('2c2a30', '3a3840')[(x + y) % 2]
-                    s.px[fx + x, fy + y] = c
-    # the awning: stripes; its hem hangs in scallops
-    for n in ('ridge', 'slope', 'hem'):
+                    q, r = x + 7 - d // 2, y + 7 - h // 2; mid = 2 <= q <= 11 and 2 <= r <= 11
+                    c = RIM[r][q]
+                    s.px[fx + x, fy + y] = CLEAR if c == ' ' or mid != (i == 1) else {'b': IRON[1], 'o': OAK[1], 'h': GOLD[0]}[c]
+    clump(s, 'shaft', SPRUCE, 2.2, amp=0.6, seed=24, grain=(0.5, 1)); clump(s, 'post', SPRUCE, 1.8, amp=0.6, seed=25, grain=(1, 0.5))
+    # the awning is of wool, white and blue; its hem hangs in scallops
+    for n in ('awning', 'top_', 'hem'):
         for f in SIDES:
             fx, fy, fw, fh = s.faces(n)[f]
             for y in range(fh):
                 for x in range(fw):
-                    wide = f in ('front', 'back', 'top', 'bottom')
-                    k = (x if wide else 0) // 3 % 2
-                    t = (2 if k else 3) + (-1 if f == 'bottom' or n == 'hem' and y == 0 else 0)
-                    c = (CAP if k else CREAM)[max(0, min(3, t - (1 if _smooth(x, y, 61, 2.5) > 0.66 else 0)))]
-                    if n == 'hem' and y == fh - 1 and x % 3 != 1:
-                        c = CLEAR
-                    s.px[fx + x, fy + y] = c
-    # rolled carpets: at the ends one sees how they are rolled
-    for k, pal in ((0, SCARF), (1, CAP), (2, COAT)):
-        for f in ('front', 'back'):
-            fx, fy, fw, fh = s.faces(f'roll{k}')[f]
-            for y in range(fh):
-                for x in range(fw):
-                    d = max(abs(x - 1.5), abs(y - 1.5))
-                    s.px[fx + x, fy + y] = CREAM[2] if d < 1 else pal[1] if (x, y) in ((0, 0), (3, 0), (0, 3), (3, 3)) else pal[3 if k < 2 else 5]
-        for f in ('left', 'right', 'top'):
-            fx, fy, fw, fh = s.faces(f'roll{k}')[f]
-            for y in range(fh):
-                for x in range(fw):
-                    q = x if f != 'top' else y
-                    if q in (2, (fw if f != 'top' else fh) - 3):
-                        s.px[fx + x, fy + y] = CREAM[1]
-    # the night light: a paper shade with stars pricked in it
-    for f in SIDES:
-        fx, fy, fw, fh = s.faces('shade')[f]
-        for y in range(fh):
-            for x in range(fw):
-                s.px[fx + x, fy + y] = rgb('ffe7a4' if (x * 3 + y * 5 + ord(f[0])) % 7 == 0 else 'e8b868' if y < 3 else 'c98f48')
-    for f in ('front', 'back'):
-        fx, fy, fw, fh = s.faces('clock')[f]
-        for y in range(fh):
-            for x in range(fw):
-                s.px[fx + x, fy + y] = CLEAR if (x in (0, 3) and y in (0, 4)) else CREAM[3] if 0 < x < 3 and 0 < y < 4 else BRASS[6]
-        s.px[fx + 1, fy + 2] = ink; s.px[fx + 2, fy + 1] = ink
-    # the cat: stripes, and his eyes are shut
-    for f in SIDES:
-        fx, fy, fw, fh = s.faces('curl')[f]
-        for y in range(fh):
-            for x in range(fw):
-                if (x if f != 'left' and f != 'right' else x) % 3 == 1 and f != 'bottom' and (y < 2 or f == 'top'):
-                    s.px[fx + x, fy + y] = FUR[1 if (x + y) % 2 else 0]
-    for x in (0, 1, 2, 3):
-        s.put('cat_head', 'front', x, 1, FUR[0] if x in (0, 3) else FUR[4])
-    s.put('cat_head', 'front', 1, 2, cols('d07a6a')[0]); s.put('cat_head', 'front', 2, 2, FUR[4])
-    for f in ('front', 'back'):
-        fx, fy, fw, fh = s.faces('ears')[f]
-        s.px[fx + 1, fy] = CLEAR; s.px[fx + 2, fy] = CLEAR
-    fx, fy, fw, fh = s.faces('ears')['top']
-    s.px[fx + 1, fy] = CLEAR; s.px[fx + 2, fy] = CLEAR
-    for f in ('left', 'right', 'top', 'bottom'):
-        fx, fy, fw, fh = s.faces('cat_tail')[f]
-        for x in range(fw):
-            for y in range(fh):
-                k = x if fw > fh else y
-                if k % 2: s.px[fx + x, fy + y] = FUR[1]
+                    k = x // 3 % 2 if f in ('front', 'back', 'top', 'bottom') else 1 if f == 'left' else 0
+                    low = f == 'bottom' or n == 'hem' and y == 2 or f in ('front', 'back') and n != 'hem' and fh == 1
+                    s.px[fx + x, fy + y] = CLEAR if n == 'hem' and y == 2 and x % 3 != 1 else CAP[1 if low else 2] if k else CREAM[1 if low else 2]
+    for k, tones in enumerate((SCARF, CAP, COAT[1:])):
+        clump(s, f'roll{k}', tones, 1.0, amp=0.7, cell=2.6, seed=31 + k)
+        for f in ('front', 'back'): art(s, f'roll{k}', f, ['....', '.cc.', '.cd.', '....'], {'c': CREAM[1], 'd': tones[0]})
+        for f in ('left', 'right'): art(s, f'roll{k}', f, ['.c......c.'] * 4, {'c': CREAM[0]})
+        art(s, f'roll{k}', 'top', ['....', 'cccc'] + ['....'] * 6 + ['cccc', '....'], {'c': CREAM[1]})
+    # a night light: a paper shade with stars pricked in it
+    clump(s, 'shade', FLAME[:3], 1.2, amp=0.5, cell=2.0, seed=35); dots(s, 'shade', {f: [(1, 1), (2, 3)] for f in ROUND}, FLAME[3])
+    for f in ROUND:
+        for x in range(4): s.put('shade', f, x, 4, SPRUCE[1]); s.put('shade', f, x, 0, SPRUCE[1])
+    clump(s, 'sack', OAK, 2.2, amp=0.7, cell=2.4, seed=36, run=lambda u, w: 0.4 - 0.9 * w); clump(s, 'knot', OAK, 1.6, amp=0.5, seed=37)
+    # the cat: a red one, with stripes, and his eyes are shut
+    clump(s, 'curl', FUR[:3], 1.2, amp=0.5, cell=2.6, seed=41); clump(s, 'cat_head', FUR[:3], 1.6, amp=0.4, seed=42); flat(s, 'ear', FUR[0]); clump(s, 'cat_tail', FUR[:3], 1.0, amp=0.4, seed=43)
+    art(s, 'curl', 'top', ['.s.s.s..'] * 6, {'s': FUR[0]}); 
+    for f in ('front', 'back'): art(s, 'curl', f, ['.s.s.s..', '.s.s.s..'], {'s': FUR[0]})
+    art(s, 'cat_head', 'front', ['..s..', 's...s', '.wpw.', '.www.'], {'s': FUR[0], 'w': FUR[3], 'p': rgb('c9705c')}); art(s, 'cat_head', 'top', ['.s.s.', '.s.s.'], {'s': FUR[0]}, at=(0, 1))
 
 
 def glow(sk):
     """Two lights he has about him."""
     g = Skin(sk.w, sk.h); g.boxes = dict(sk.boxes)
-    for n in ('glass', 'shade'):
-        for f in ('front', 'left', 'back', 'right') + (('top',) if n == 'shade' else ()):
+    for n in ('lantern', 'shade'):
+        for f in ROUND:
             fx, fy, fw, fh = g.faces(n)[f]
             for y in range(fh):
                 for x in range(fw):
-                    g.px[fx + x, fy + y] = sk.px[fx + x, fy + y]
+                    if sk.px[fx + x, fy + y] in (FLAME if n == 'lantern' else FLAME[2:]): g.px[fx + x, fy + y] = sk.px[fx + x, fy + y]
     return g
 
 
 m.glow = glow
 SCALE['watchman'] = 8
-POSES['watchman'] = [{'cart': {'move': (0, 0, 24)}}]
+POSES['watchman'] = [{'cart': {'move': (0, 0, 26)}, 'arm_l': {'rot': (-45, 0, 0)}, 'arm_r': {'rot': (20, 0, 0)}}]
