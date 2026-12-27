@@ -13,7 +13,7 @@ Nothing new, only what was wrong. Whoever plays an earlier version should take t
 - On a server one could be set back by a step on the way from one world to another.
 - Whoever was shaken awake and lay down again at once saw the whole next night darker than it is.
 - A piece of the world with a shard of memory in it could now and then fail to be saved.
-- A child's drawing called up by command ended the game. So did nothing else: every creature, block and thing of the mod has now been called up, laid and used in every world there is, a quarter of a million times.
+- A child's drawing called up by command ended the game. Every creature, block and thing of the mod has since been called up, laid and used in every world there is, and nothing else does.
 
 ## 1.3.0
 
