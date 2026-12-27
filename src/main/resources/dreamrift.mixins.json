@@ -51,6 +51,8 @@
     "waking.DreamtHonoursMixin",
     "waking.BeastMixin",
     "waking.BeastLeapMixin",
+    "quiet.IslandChangesMixin",
+    "quiet.IslandWaterMixin",
     "bed.FloatingAccessor",
     "bed.SmallMixin",
     "bed.ClimbMixin",

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P V",
+    "TWT",
+    "P P"
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "W": {
+      "tag": "minecraft:wool"
+    },
+    "V": {
+      "item": "dreamrift:night_vial"
+    },
+    "T": {
+      "item": "dreamrift:dream_thread"
+    }
+  },
+  "result": {
+    "item": "dreamrift:quiet_chair",
+    "count": 1
+  }
+}

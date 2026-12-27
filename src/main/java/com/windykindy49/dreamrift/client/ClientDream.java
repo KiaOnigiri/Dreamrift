@@ -410,7 +410,7 @@ public final class ClientDream {
                 ModSounds.NIGHTMARE_AMBIENT, SoundCategory.AMBIENT, 0.35F, 0.7F + r.nextFloat() * 0.2F, false);
         }
         while (wakeKey.wasPressed()) {
-            if (inDream && dreaming || com.windykindy49.dreamrift.deep.Deep.is(client.world)) {
+            if (inDream && dreaming || com.windykindy49.dreamrift.deep.Deep.is(client.world) || com.windykindy49.dreamrift.quiet.QuietWorld.is(client.world)) {
                 ClientPlayNetworking.send(Net.WAKE, PacketByteBufs.create());
             }
         }

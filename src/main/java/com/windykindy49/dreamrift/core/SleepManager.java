@@ -70,12 +70,19 @@ public final class SleepManager {
         /** The one whose dream it was has woken, and the dream went out. */
         ENDED(false),
         /** Left the game, or the dream was taken away from under the dreamer. */
-        LEFT(false);
+        LEFT(false),
+        /** Has nodded off on a chair, and gets up from it. */
+        RISEN(false);
 
         public final boolean own;
 
         Wake(boolean own) {
             this.own = own;
+        }
+
+        /** Whether one comes to by oneself, and not with a start. */
+        public boolean soft() {
+            return this.own || this == RISEN;
         }
     }
 
@@ -907,6 +914,77 @@ public final class SleepManager {
         return true;
     }
 
+    /**
+     * Somebody nods off on a chair: their body stays on it, and where they themselves go is for whoever asked for this to say. All that is theirs is noted, and is given back when they wake.
+     * It is no night's sleep: nothing is earned by it, and nobody's own dream is built.
+     */
+    public static boolean nod(ServerPlayerEntity player, Vec3d seat, float yaw, String host) {
+        if (isAsleep(player) || !player.isAlive()) {
+            return false;
+        }
+        MinecraftServer server = player.getServer();
+        PlayerDreams.endLinger(server, player.getUuid());
+        Dreamer d = DreamerState.of(player);
+        d.bodyWorld = player.getWorld().getRegistryKey().getValue().toString();
+        d.bodyX = seat.x;
+        d.bodyY = seat.y;
+        d.bodyZ = seat.z;
+        d.bodyYaw = yaw;
+        d.viaBed = false;
+        d.hostType = host;
+        d.hostUuid = null;
+        d.hostGone = 0;
+        d.guestOf = null;
+        d.guestPlot = -1;
+        d.intruder = false;
+        d.terror = null;
+        d.deep = false;
+        d.earned.clear();
+        d.essence = null;
+        d.seeped = 0;
+        d.place = "";
+        d.placeKey = "";
+        d.placeReady = false;
+        d.placeDone = false;
+        d.template = null;
+        d.story = 0;
+        d.great = "";
+        d.freeFlight = false;
+        d.nightmare = "";
+        d.wakeAfter = 0;
+        if (d.plot >= com.windykindy49.dreamrift.plane.Plane.AWAY) {
+            d.plot -= com.windykindy49.dreamrift.plane.Plane.AWAY;
+        }
+        d.away = false;
+        d.rawOnirite = 0;
+        d.onPlane = false;
+        d.viaPlane = false;
+        d.viaAnchor = false;
+        d.cameIn = null;
+        d.dreamAt = null;
+        d.realHealth = player.getHealth();
+        d.realFood = player.getHungerManager().getFoodLevel();
+        d.realSaturation = player.getHungerManager().getSaturationLevel();
+        com.windykindy49.dreamrift.net.Net.forged(player, com.windykindy49.dreamrift.forge.Forge.lieDown(player, d));
+        d.realInventory = player.getInventory().writeNbt(new NbtList());
+        d.asleep = true;
+        d.sleepStart = server.getOverworld().getTime();
+        d.dreamsThisSleep = 0;
+        nodding(player);
+        return true;
+    }
+
+    /** Sees to it that the body of whoever has nodded off is on its chair. */
+    public static void nodding(ServerPlayerEntity player) {
+        if (body(player.getUuid()) == null) {
+            spawnBody(player.getServer(), player, DreamerState.of(player));
+            SleepingBodyEntity body = body(player.getUuid());
+            if (body != null) {
+                body.sit();
+            }
+        }
+    }
+
     private static void spawnBody(MinecraftServer server, ServerPlayerEntity player, Dreamer d) {
         ServerWorld world = server.getWorld(RegistryKey.of(RegistryKeys.WORLD, new Identifier(d.bodyWorld)));
         if (world == null) {
@@ -1048,7 +1126,7 @@ public final class SleepManager {
         }
         finish(player, d, reason, true);
         if (reason != Wake.LEFT) {
-            (reason.own ? Passage.AWAKE : reason == Wake.FALL ? Passage.FALL : Passage.START).send(player, pillow, 0);
+            (reason.soft() ? Passage.AWAKE : reason == Wake.FALL ? Passage.FALL : Passage.START).send(player, lying != null && lying.sits() ? null : pillow, 0);
         }
         move(player, to, at.x, at.y, at.z, look, 0.0F);
         player.fallDistance = 0.0F;
@@ -1080,7 +1158,7 @@ public final class SleepManager {
             }
         }
         com.windykindy49.dreamrift.block.SleepBlocks.WindChimes.heard(to, player.getBlockPos());
-        to.playSound(null, player.getBlockPos(), reason.own ? ModSounds.WAKE_UP : ModSounds.WAKE_SHOCK, SoundCategory.PLAYERS, 0.9F, 1.0F);
+        to.playSound(null, player.getBlockPos(), reason.soft() ? ModSounds.WAKE_UP : ModSounds.WAKE_SHOCK, SoundCategory.PLAYERS, 0.9F, 1.0F);
         com.windykindy49.dreamrift.bed.Rooms.afterWake(player, d);
         TimeRules.onWake(server, player, reason, everybody);
         com.windykindy49.dreamrift.waking.Morning.onWake(player, d, reason);
@@ -1092,6 +1170,7 @@ public final class SleepManager {
     private static void finish(ServerPlayerEntity player, Dreamer d, Wake reason, boolean willMove) {
         MinecraftServer server = player.getServer();
         com.windykindy49.dreamrift.waking.Morning.onFinish(player, d);
+        com.windykindy49.dreamrift.quiet.Quiet.onFinish(player, d);
         // (for those who do not come here by way of wake: who leave the game, or are taken elsewhere)
         com.windykindy49.dreamrift.bed.Rooms.beforeWake(player, d, reason);
         com.windykindy49.dreamrift.hotel.own.Own.beforeWake(player, d);

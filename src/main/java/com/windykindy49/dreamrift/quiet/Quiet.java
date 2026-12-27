@@ -1,0 +1,228 @@
+package com.windykindy49.dreamrift.quiet;
+
+import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.core.Dreamer;
+import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.SleepManager;
+import com.windykindy49.dreamrift.core.Slumber;
+import com.windykindy49.dreamrift.item.MidnightItems;
+import com.windykindy49.dreamrift.plane.Nest;
+import com.windykindy49.dreamrift.quiet.entity.WardEntity;
+import com.windykindy49.dreamrift.waking.Stash;
+import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.block.BedBlock;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.damage.DamageTypes;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.TypedActionResult;
+import net.minecraft.util.math.BlockPos;
+
+/**
+ * The quiet hour: a side chapter of the mod. Whoever sets a chair by the bed of one who sleeps, and sits down on it by night, nods off and watches over them from within: against everything
+ * that keeps people from sleeping, from ten in the evening till morning. Nobody is ever brought there who has not sat down.
+ */
+public final class Quiet {
+    /** Whether there is such a chapter on this server at all: 1 or 0. Without it the chair is a chair. */
+    public static int ON = 1;
+    /** What is kept of a player for this chapter, among what the mod remembers of them. */
+    private static final String DATA = "quiet";
+    /** How often they have seen a child through the night, and anybody at all. */
+    static final String CRADLES = "cradles", WATCHES = "watches";
+    /** After so many watches one may sit even by the Warden. */
+    public static int OLD_HAND = 10;
+
+    private Quiet() {
+    }
+
+    static NbtCompound data(Dreamer d) {
+        if (!d.memory.contains(DATA, NbtElement.COMPOUND_TYPE)) {
+            d.memory.put(DATA, new NbtCompound());
+        }
+        return d.memory.getCompound(DATA);
+    }
+
+    private static NbtCompound peek(Dreamer d) {
+        return d == null ? new NbtCompound() : d.memory.getCompound(DATA);
+    }
+
+    /**
+     * Whom one may watch over. A child in its cradle from the first (0); once a child has slept through a whole night by one, grown people, cats, and things that need a quiet night (1); once
+     * the Night Terror is beaten, the golem, a friend, the forge, the sack of the Sandman (2); once the Eater of Dreams is, oneself, the lighthouse and the cocoon (3); and an old hand, the Warden (4).
+     */
+    static boolean open(MinecraftServer server, UUID who, int stage) {
+        if (stage <= 0) {
+            return true;
+        }
+        Dreamer d = who == null ? null : DreamerState.peek(server, who);
+        if (d == null) {
+            return false;
+        }
+        return switch (stage) {
+            case 1 -> peek(d).getInt(CRADLES) > 0;
+            case 2 -> peek(d).getInt(CRADLES) > 0 && d.count(MidnightItems.WINS) > 0;
+            case 3 -> peek(d).getInt(CRADLES) > 0 && d.count(Nest.WINS) > 0;
+            default -> peek(d).getInt(WATCHES) >= OLD_HAND;
+        };
+    }
+
+    public static void init() {
+        Registry.register(Registries.CHUNK_GENERATOR, Dreamrift.id("quiet"), QuietGenerator.CODEC);
+        QuietThings.init();
+        ServerTickEvents.END_SERVER_TICK.register(Duty::tick);
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> Duty.stop());
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> QuietWorld.forget());
+        // whoever is struck down there starts up on their chair, and has lost nothing
+        ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
+            if (entity instanceof ServerPlayerEntity player && QuietWorld.is(player.getWorld())) {
+                player.setHealth(1.0F);
+                Duty duty = Duty.of(player);
+                Slumber.later(() -> {
+                    if (player.isDisconnected() || !QuietWorld.is(player.getWorld())) {
+                        return;
+                    }
+                    if (duty != null) {
+                        duty.torn(player);
+                    } else {
+                        SleepManager.wake(player, SleepManager.Wake.WOKEN, 0.0F, null);
+                    }
+                });
+                return false;
+            }
+            return true;
+        });
+        // those who watch together do each other no harm
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayerEntity hurt && QuietWorld.is(hurt.getWorld()) && !source.isOf(DamageTypes.GENERIC_KILL)
+            && source.getAttacker() instanceof ServerPlayerEntity by && by != hurt));
+        // one who has nothing to do there is not there: whoever comes back to a game that broke off in a watch wakes at once, as from any dream
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            if (QuietWorld.is(handler.player.getWorld()) && !SleepManager.isAsleep(handler.player)) {
+                Slumber.later(() -> {
+                    if (!handler.player.isDisconnected() && QuietWorld.is(handler.player.getWorld()) && !SleepManager.isAsleep(handler.player)) {
+                        BlockPos to = server.getOverworld().getSpawnPos();
+                        SleepManager.move(handler.player, server.getOverworld(), to.getX() + 0.5, to.getY(), to.getZ() + 0.5, 0.0F, 0.0F);
+                    }
+                });
+            }
+        });
+        UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+            if (!QuietWorld.is(world) || player.isSpectator()) {
+                return ActionResult.PASS;
+            }
+            BlockState state = world.getBlockState(hit.getBlockPos());
+            if (state.getBlock() instanceof BedBlock) {
+                return ActionResult.SUCCESS;
+            }
+            if (player instanceof ServerPlayerEntity sp && Duty.busy(sp)) {
+                return ActionResult.FAIL;
+            }
+            // what is kept in an End chest is the same everywhere, and what the mod's own things do is done for good, wherever they are
+            if (state.isOf(Blocks.ENDER_CHEST) || own(state) && !state.isIn(QuietThings.WORKS)) {
+                return player.isSneaking() && !player.getStackInHand(hand).isEmpty() ? ActionResult.PASS : ActionResult.SUCCESS;
+            }
+            return Guards.sets(player, world, hand, hit);
+        });
+        UseItemCallback.EVENT.register((player, world, hand) -> {
+            ItemStack held = player.getStackInHand(hand);
+            return QuietWorld.is(world) && player instanceof ServerPlayerEntity sp && Duty.busy(sp) ? TypedActionResult.fail(held) : TypedActionResult.pass(held);
+        });
+        AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (player.isSpectator()) {
+                return ActionResult.PASS;
+            }
+            if (player instanceof ServerPlayerEntity sp && Duty.busy(sp)) {
+                return ActionResult.FAIL;
+            }
+            if (player.getStackInHand(hand).isOf(QuietThings.PILLOW) && !(entity instanceof WardEntity)) {
+                if (player instanceof ServerPlayerEntity sp) {
+                    PillowItem.strike(sp, entity);
+                }
+                return world.isClient() ? ActionResult.PASS : ActionResult.SUCCESS;
+            }
+            return ActionResult.PASS;
+        });
+        AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> QuietWorld.is(world) && player instanceof ServerPlayerEntity sp && Duty.busy(sp) ? ActionResult.FAIL : ActionResult.PASS);
+        net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(
+            CommandManager.literal("dreamrift").requires(s -> s.hasPermissionLevel(2)).then(CommandManager.literal("quiet").executes(c -> {
+                c.getSource().sendFeedback(() -> Text.translatable(ON != 0 ? "command.dreamrift.quiet.on" : "command.dreamrift.quiet.off"), false);
+                return ON;
+            }).then(CommandManager.literal("on").executes(c -> {
+                turn(true);
+                c.getSource().sendFeedback(() -> Text.translatable("command.dreamrift.quiet.on"), true);
+                return 1;
+            })).then(CommandManager.literal("off").executes(c -> {
+                turn(false);
+                c.getSource().sendFeedback(() -> Text.translatable("command.dreamrift.quiet.off"), true);
+                return 1;
+            })))));
+    }
+
+    /** Whoever keeps the server switches the chapter on or off. Off, whoever keeps a watch wakes from it with all that is theirs. */
+    public static void turn(boolean on) {
+        ON = on ? 1 : 0;
+        com.windykindy49.dreamrift.core.Rules.save();
+        if (!on) {
+            Duty.stop();
+        }
+    }
+
+    private static boolean own(BlockState state) {
+        return Registries.BLOCK.getId(state.getBlock()).getNamespace().equals(Dreamrift.ID);
+    }
+
+    /** The key one wakes by has been pressed. */
+    public static void rises(ServerPlayerEntity player) {
+        Duty duty = QuietWorld.is(player.getWorld()) ? Duty.of(player) : null;
+        if (duty != null) {
+            duty.rises(player);
+        }
+    }
+
+    /** Something has been built or broken on an island. */
+    public static void changed(net.minecraft.server.world.ServerWorld world, BlockPos at, BlockState now) {
+        Duty.changed(world, at, now);
+    }
+
+    /** Somebody keeps a watch for the first time, or again. */
+    static void first(ServerPlayerEntity player) {
+        data(DreamerState.of(player)).putInt("begun", data(DreamerState.of(player)).getInt("begun") + 1);
+    }
+
+    /** The first thing in every waking: what was put by for a watch is given back. Called before the pockets of the dream are written down. */
+    public static void onFinish(ServerPlayerEntity player, Dreamer d) {
+        NbtCompound own = peek(d);
+        if (!own.contains("stash", NbtElement.COMPOUND_TYPE)) {
+            return;
+        }
+        player.closeHandledScreen();
+        player.stopRiding();
+        Stash.give(player, own.getCompound("stash"));
+        own.remove("stash");
+        // (whoever has kept a watch has not slept, and their dreams are as they left them)
+        d.realInventory = player.getInventory().writeNbt(new NbtList());
+        player.getInventory().clear();
+        player.getInventory().readNbt(d.dreamInventory.copy());
+        d.sleepStart = player.getServer().getOverworld().getTime();
+        DreamerState.of(player.getServer()).markDirty();
+        Duty.woken(player);
+        QuietNet.over(player);
+    }
+}

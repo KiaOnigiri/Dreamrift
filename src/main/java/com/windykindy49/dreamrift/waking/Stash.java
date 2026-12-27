@@ -20,11 +20,11 @@ import net.minecraft.util.Identifier;
  * experience, what works in their blood, how whole and how fed they are, where they would come back to life. In the false morning they have copies;
  * when it is over, whichever way it ends, this is given back to the last thing, and of the copies nothing is left.
  */
-final class Stash {
+public final class Stash {
     private Stash() {
     }
 
-    static NbtCompound take(ServerPlayerEntity p) {
+    public static NbtCompound take(ServerPlayerEntity p) {
         NbtCompound n = new NbtCompound();
         n.put("inventory", p.getInventory().writeNbt(new NbtList()));
         n.putInt("slot", p.getInventory().selectedSlot);
@@ -56,7 +56,7 @@ final class Stash {
         return n;
     }
 
-    static void give(ServerPlayerEntity p, NbtCompound n) {
+    public static void give(ServerPlayerEntity p, NbtCompound n) {
         p.getInventory().clear();
         p.getInventory().readNbt(n.getList("inventory", NbtElement.COMPOUND_TYPE).copy());
         p.getInventory().selectedSlot = Math.max(0, Math.min(8, n.getInt("slot")));

@@ -96,6 +96,7 @@ public final class Dreamrift implements ModInitializer {
         com.windykindy49.dreamrift.plane.FirstDream.init();
         com.windykindy49.dreamrift.hotel.Hotel.init();
         com.windykindy49.dreamrift.waking.Waking.init();
+        com.windykindy49.dreamrift.quiet.Quiet.init();
         com.windykindy49.dreamrift.bed.Bed.init();
         net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.RECIPE_SERIALIZER, id("moon_notch"), com.windykindy49.dreamrift.forge.MoonNotchRecipe.SERIALIZER);
         net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.RECIPE_SERIALIZER, id("keeps_trophy"), com.windykindy49.dreamrift.item.KeepsTrophyRecipe.SERIALIZER);

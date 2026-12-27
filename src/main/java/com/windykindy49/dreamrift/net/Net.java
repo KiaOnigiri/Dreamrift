@@ -66,6 +66,8 @@ public final class Net {
         ServerPlayNetworking.registerGlobalReceiver(WAKE, (server, player, handler, buf, sender) -> server.execute(() -> {
             if (SleepManager.isDreaming(player)) {
                 SleepManager.tryWake(player);
+            } else {
+                com.windykindy49.dreamrift.quiet.Quiet.rises(player);
             }
         }));
     }

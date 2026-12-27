@@ -17,13 +17,13 @@ public abstract class MorningTimeMixin implements WorldAccess {
 
     @Inject(method = "getTimeOfDay", at = @At("HEAD"), cancellable = true)
     private void dreamrift$morning(CallbackInfoReturnable<Long> cir) {
-        if (!this.isClient() && WakingWorld.is((World)(Object)this)) {
-            cir.setReturnValue(WakingWorld.time);
+        if (!this.isClient() && WakingWorld.passing((World)(Object)this)) {
+            cir.setReturnValue(WakingWorld.hour((World)(Object)this));
         }
     }
 
     @Override
     public long getLunarTime() {
-        return !this.isClient() && WakingWorld.is((World)(Object)this) ? WakingWorld.time : this.getLevelProperties().getTimeOfDay();
+        return !this.isClient() && WakingWorld.passing((World)(Object)this) ? WakingWorld.hour((World)(Object)this) : this.getLevelProperties().getTimeOfDay();
     }
 }

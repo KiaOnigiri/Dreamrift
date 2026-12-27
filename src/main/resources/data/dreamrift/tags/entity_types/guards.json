@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "dreamrift:stone_owl",
+      "required": false
+    },
+    {
+      "id": "dreamrift:moonflower",
+      "required": false
+    },
+    {
+      "id": "dreamrift:spindle_sentry",
+      "required": false
+    },
+    {
+      "id": "dreamrift:hollow_knight",
+      "required": false
+    }
+  ]
+}

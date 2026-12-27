@@ -1,0 +1,71 @@
+# The quiet hour: the world of its islands, the watchman's chair, the pillow, the moonlight, its sounds. Pictures: quiet_tex.py. Run from gen_data.py after the data of everything else.
+w(f'{D}/{M}/dimension_type/quiet.json', {'ultrawarm': False, 'natural': True, 'coordinate_scale': 1.0, 'has_skylight': True, 'has_ceiling': False, 'ambient_light': 0.06,
+    'monster_spawn_light_level': 0, 'monster_spawn_block_light_limit': 0, 'piglin_safe': False, 'bed_works': True, 'respawn_anchor_works': False, 'has_raids': False,
+    'logical_height': 384, 'min_y': -64, 'height': 384, 'infiniburn': '#minecraft:infiniburn_overworld', 'effects': f'{M}:quiet'})
+w(f'{D}/{M}/dimension/quiet.json', {'type': f'{M}:quiet', 'generator': {'type': f'{M}:quiet', 'biome_source': {'type': 'minecraft:fixed', 'biome': 'minecraft:the_void'}}})
+
+# ---------------------------------------------------------------- what stands guard: whoever makes one names it here; what is not there yet is passed over
+_may = lambda *names: [{'id': n if ':' in n else f'{M}:{n}', 'required': False} for n in names]
+tag('items', M, 'guards', _may('stone_owl', 'moonflower', 'spindle_sentry', 'hollow_knight'))
+tag('entity_types', M, 'guards', _may('stone_owl', 'moonflower', 'spindle_sentry', 'hollow_knight'))
+tag('items', M, 'quiet_brings', [f'{M}:sonnik'])
+tag('blocks', M, 'quiet_works', [f'{M}:quiet_chair'] + _may('stone_owl', 'moonflower', 'spindle_sentry', 'hollow_knight'))
+_add_tag('blocks', 'minecraft', 'mineable/axe', [f'{M}:quiet_chair'])
+
+# ---------------------------------------------------------------- the watchman's chair: a high back with a moon let into it, and the pillow on it
+_CH = {'wood': f'{M}:block/quiet_chair', 'back': f'{M}:block/quiet_chair_back', 'pillow': f'{M}:block/quiet_pillow', 'particle': f'{M}:block/quiet_chair'}
+def _wood(a, b, skip=(), **own):
+    """A piece of the frame, cut from the plank where it lies; what is higher than the block goes on from its foot."""
+    x0, y0, z0, x1, y1, z1 = *a, *b
+    q = lambda v: v % 16 if v % 16 or v == 0 else 16
+    up = lambda lo, hi: (16 - (hi - lo) - (lo % 16) if lo % 16 + hi - lo <= 16 else 0)
+    v0 = up(y0, y1); v1 = min(16, v0 + y1 - y0)
+    uv = {'north': [16 - x1, v0, 16 - x0, v1], 'south': [x0, v0, x1, v1], 'west': [z0, v0, z1, v1], 'east': [16 - z1, v0, 16 - z0, v1], 'up': [x0, z0, x1, z1], 'down': [x0, z0, x1, z1]}
+    return dict({'from': list(a), 'to': list(b), 'faces': {s: {'uv': uv[s], 'texture': '#wood'} for s in uv if s not in skip}}, **own)
+def _chair(pillow):
+    els = [
+        _wood((2, 6, 2), (14, 8, 14)),                                                                # the seat
+        _wood((2, 0, 2), (4, 6, 4), ('up',)), _wood((12, 0, 2), (14, 6, 4), ('up',)),                 # its feet in front
+        _wood((2, 0, 12), (4, 6, 14), ('up',)), _wood((12, 0, 12), (14, 6, 14), ('up',)),
+        _wood((2, 8, 12), (4, 23, 14), ('down',)), _wood((12, 8, 12), (14, 23, 14), ('down',)),       # and the posts of its back
+        _wood((3, 2, 4), (4, 3, 12), ('north', 'south')), _wood((12, 2, 4), (13, 3, 12), ('north', 'south')),
+        _wood((4, 3, 12.5), (12, 4, 13.5), ('west', 'east')),
+        # the back itself is one board, sawn through: a moon above, three bars below
+        {'from': [4, 10, 12.75], 'to': [12, 22, 13.25], 'faces': {'north': {'uv': [4, 2, 12, 14], 'texture': '#back'}, 'south': {'uv': [12, 2, 4, 14], 'texture': '#back'}, 'up': {'uv': [4, 2, 12, 2.5], 'texture': '#back'}}},
+    ]
+    for x in (2, 12):                                                                                 # a small round knob on each post
+        els.append(_wood((x + 0.25, 23, 12.25), (x + 1.75, 24.5, 13.75), ('down',)))
+    if pillow:
+        side = {'uv': [2, 13, 13, 15], 'texture': '#pillow'}
+        els.append({'from': [2.5, 8, 2.5], 'to': [13.5, 10, 12], 'faces': {'up': {'uv': [2.5, 2, 13.5, 11.5], 'texture': '#pillow'}, 'north': side, 'south': side, 'west': dict(side, uv=[2, 13, 11.5, 15]), 'east': dict(side, uv=[2, 13, 11.5, 15])}})
+    return {'parent': 'minecraft:block/block', 'textures': _CH, 'elements': els, 'display': {
+        'gui': {'rotation': [28, 215, 0], 'translation': [0, -2.6, 0], 'scale': [0.56] * 3}, 'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.28] * 3},
+        'fixed': {'rotation': [0, 180, 0], 'translation': [0, -2.5, 0], 'scale': [0.52] * 3}, 'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 1.5, 0], 'scale': [0.34] * 3},
+        'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, -1.5, 0], 'scale': [0.36] * 3}, 'firstperson_lefthand': {'rotation': [0, 225, 0], 'translation': [0, -1.5, 0], 'scale': [0.36] * 3}}}
+w(f'{A}/models/block/quiet_chair.json', _chair(True))
+w(f'{A}/models/block/quiet_chair_bare.json', _chair(False))
+w(f'{A}/models/item/quiet_chair.json', {'parent': f'{M}:block/quiet_chair'})
+w(f'{A}/blockstates/quiet_chair.json', {'variants': {f'facing={d},pillow={p}': dict({'model': f'{M}:block/quiet_chair' + ('' if p == 'true' else '_bare')}, **({'y': y} if y else {}))
+    for d, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)) for p in ('true', 'false')}})
+w(f'{A}/models/block/quiet_bed.json', {'textures': {'particle': 'minecraft:block/oak_planks'}, 'elements': []})
+w(f'{A}/blockstates/quiet_bed.json', {'variants': {'': {'model': f'{M}:block/quiet_bed'}}})
+block_self('quiet_chair')
+# planks, wool, a bottle of night and two threads of dream: nobody gets round a first night by a headboard
+shaped('quiet_chair', ['P V', 'TWT', 'P P'], {'P': '#minecraft:planks', 'W': '#minecraft:wool', 'V': f'{M}:night_vial', 'T': f'{M}:dream_thread'}, 'quiet_chair')
+
+imodel('quiet_moonlight')
+imodel('quiet_pillow', parent='minecraft:item/handheld')
+
+# ---------------------------------------------------------------- what is seen in the air
+for _n, _k in (('quiet_letter', 4), ('quiet_mist', 4), ('quiet_moon', 3), ('quiet_feather', 3), ('quiet_wet', 2)):
+    w(f'{A}/particles/{_n}.json', {'textures': [f'{M}:{_n}_{_i}' for _i in range(_k)]})
+
+# ---------------------------------------------------------------- sounds (one file of a family is named: tools/sound/quiet.py says how many takes there are)
+_Q = {'quiet.nods_off': 'quiet_nods_off1', 'quiet.stroke': 'quiet_stroke1', 'quiet.gate': 'quiet_gate1', 'quiet.stirs': 'quiet_stirs1', 'quiet.mumbles': 'quiet_mumbles1', 'quiet.tuck': 'quiet_tuck1', 'quiet.rock': 'quiet_rock1',
+    'quiet.whimper': 'quiet_whimper1', 'quiet.wakes': 'quiet_wakes', 'quiet.morning': 'quiet_morning', 'quiet.breath': 'quiet_breath1', 'quiet.snore': 'quiet_snore1', 'quiet.melt': 'quiet_melt1', 'quiet.seep': 'quiet_seep1',
+    'quiet.lit': 'quiet_lit1', 'quiet.dim': 'quiet_dim1', 'quiet.light': 'quiet_light1', 'item.quiet_pillow.puff': 'quiet_puff1', 'block.quiet_chair.sit': 'quiet_sit1',
+    'entity.quiet_sleepless.whisper': 'quiet_whisper1', 'entity.quiet_mosquito.whine': 'quiet_whine', 'entity.quiet_mosquito.bite': 'quiet_bite1', 'entity.quiet_mosquito.death': 'quiet_squashed1',
+    'entity.quiet_drop.plip': 'quiet_plip1', 'entity.quiet_drop.death': 'quiet_burst1',
+    **{f'quiet.lullaby.{_v}': f'quiet_lull_{_v}' for _v in ('box', 'harp', 'bow', 'hum', 'bells', 'clock')}}
+SOUNDS.update({k: ([v], False) for k, v in _Q.items()})
+SOUNDS['quiet.air'] = (['air_quiet'], True)
