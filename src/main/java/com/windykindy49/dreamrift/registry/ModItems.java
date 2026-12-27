@@ -105,6 +105,9 @@ public final class ModItems {
     public static final Item EATER_FANG = add("eater_fang", new com.windykindy49.dreamrift.item.EaterItems.Fang(new FabricItemSettings().maxCount(1).rarity(net.minecraft.util.Rarity.EPIC)));
     public static final Item EATER_TROPHY = add("eater_trophy", new com.windykindy49.dreamrift.item.MidnightItems.Trophy(ModBlocks.EATER_TROPHY, new FabricItemSettings().rarity(net.minecraft.util.Rarity.RARE), "dreamrift:dream_eater"));
     public static final Item TERROR_TROPHY = add("terror_trophy", new com.windykindy49.dreamrift.item.MidnightItems.Trophy(ModBlocks.TERROR_TROPHY, new FabricItemSettings().rarity(net.minecraft.util.Rarity.RARE)));
+    public static final Item MANAGER_TROPHY = add("manager_trophy", new com.windykindy49.dreamrift.item.MidnightItems.Trophy(ModBlocks.MANAGER_TROPHY, new FabricItemSettings().rarity(net.minecraft.util.Rarity.RARE), "dreamrift:hotel_manager"));
+    public static final Item BOGEY_TROPHY = add("bogey_trophy", new com.windykindy49.dreamrift.item.MidnightItems.Trophy(ModBlocks.BOGEY_TROPHY, new FabricItemSettings().rarity(net.minecraft.util.Rarity.RARE), "dreamrift:bed_bogey"));
+    public static final Item DOUBLE_TROPHY = add("double_trophy", new com.windykindy49.dreamrift.item.MidnightItems.Trophy(ModBlocks.DOUBLE_TROPHY, new FabricItemSettings().rarity(net.minecraft.util.Rarity.RARE), "dreamrift:waking_double"));
     public static final Item CRYPT_SEAL = block("crypt_seal", ModBlocks.CRYPT_SEAL);
     public static final Item VIGIL_BRAZIER = block("vigil_brazier", ModBlocks.VIGIL_BRAZIER);
     public static final Item BLACK_ALTAR = block("black_altar", ModBlocks.BLACK_ALTAR);
@@ -143,6 +146,9 @@ public final class ModItems {
     public static final Item MIDNIGHT_NAIL = add("midnight_nail", new BlockItem(ModBlocks.MIDNIGHT_NAIL, new FabricItemSettings().maxCount(1).rarity(net.minecraft.util.Rarity.RARE)));
     public static final Item EATER_NAIL = add("eater_nail", new BlockItem(ModBlocks.EATER_NAIL, new FabricItemSettings().maxCount(1).rarity(net.minecraft.util.Rarity.RARE)));
     public static final Item SLEEPLESS_NAIL = add("sleepless_nail", new BlockItem(ModBlocks.SLEEPLESS_NAIL, new FabricItemSettings().maxCount(1).rarity(net.minecraft.util.Rarity.EPIC)));
+    public static final Item PIN_NAIL = add("pin_nail", new BlockItem(ModBlocks.PIN_NAIL, new FabricItemSettings().maxCount(1).rarity(net.minecraft.util.Rarity.RARE)));
+    public static final Item DOUBLE_NAIL = add("double_nail", new BlockItem(ModBlocks.DOUBLE_NAIL, new FabricItemSettings().maxCount(1).rarity(net.minecraft.util.Rarity.RARE)));
+    public static final Item THIRTEENTH_NAIL = add("thirteenth_nail", new BlockItem(ModBlocks.THIRTEENTH_NAIL, new FabricItemSettings().maxCount(1).rarity(net.minecraft.util.Rarity.RARE)));
     public static final Item UNFINISHED_NEEDLE = add("unfinished_needle", new com.windykindy49.dreamrift.item.NeedleItems.Unfinished(new FabricItemSettings().maxCount(1)));
     public static final Item DREAMER_NEEDLE = add("dreamer_needle", new com.windykindy49.dreamrift.item.NeedleItems.Needle(new FabricItemSettings().maxCount(1).rarity(net.minecraft.util.Rarity.RARE)));
 

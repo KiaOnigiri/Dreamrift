@@ -277,7 +277,7 @@ public final class DevCreatures {
 
     /** The nails, set down and driven in; the moon on its thread; those who have come to pull. */
     private static void nails(ServerWorld w) {
-        Block[] all = {ModBlocks.BAD_NAIL, ModBlocks.MIDNIGHT_NAIL, ModBlocks.EATER_NAIL, ModBlocks.SLEEPLESS_NAIL};
+        Block[] all = {ModBlocks.BAD_NAIL, ModBlocks.MIDNIGHT_NAIL, ModBlocks.PIN_NAIL, ModBlocks.EATER_NAIL, ModBlocks.DOUBLE_NAIL, ModBlocks.THIRTEENTH_NAIL, ModBlocks.SLEEPLESS_NAIL};
         net.minecraft.state.property.IntProperty in = com.windykindy49.dreamrift.block.MoonNailBlock.DRIVEN;
         net.minecraft.state.property.BooleanProperty holds = com.windykindy49.dreamrift.block.MoonNailBlock.HOLDS;
         Runnable lawn = () -> {
@@ -292,9 +292,15 @@ public final class DevCreatures {
                     }
                 }
             }
-            com.windykindy49.dreamrift.net.Net.nail(viewer, null, 0, 0);
+            com.windykindy49.dreamrift.net.Net.nail(viewer, null, 0, 0, null);
         };
-        for (int k = 0; k < 4; k++) {
+        // (the first picture of all comes before the hour has changed: it is not looked at)
+        VIEWS.add(new View("n0_nothing", () -> {
+            lawn.run();
+            w.setTimeOfDay(4500L);
+            camera(w, 0.5, Y + 0.4, 0.5, 4.6, 0.0, 26.0);
+        }, 40));
+        for (int k = 0; k < all.length; k++) {
             Block nail = all[k];
             String id = Registries.BLOCK.getId(nail).getPath();
             VIEWS.add(new View("n1_" + id, () -> {
@@ -304,12 +310,12 @@ public final class DevCreatures {
                     w.setBlockState(new BlockPos(3 - i * 2, Y, 0), nail.getDefaultState().with(in, i), Block.NOTIFY_LISTENERS);
                 }
                 camera(w, 0.5, Y + 0.4, 0.5, 4.6, 0.0, 26.0);
-            }, 12));
+            }, 30));
             VIEWS.add(new View("n2_" + id + "_near", () -> {
                 lawn.run();
                 w.setTimeOfDay(18000L);
                 w.setBlockState(new BlockPos(0, Y, 0), nail.getDefaultState().with(in, 2).with(holds, true), Block.NOTIFY_LISTENERS);
-                com.windykindy49.dreamrift.net.Net.nail(viewer, new BlockPos(0, Y, 0), 2, 0);
+                com.windykindy49.dreamrift.net.Net.nail(viewer, new BlockPos(0, Y, 0), 2, 0, null);
                 camera(w, 0.5, Y + 0.45, 0.5, 1.7, 24.0, 32.0);
             }, 60));
         }
@@ -319,7 +325,7 @@ public final class DevCreatures {
                 lawn.run();
                 w.setTimeOfDay(15000L);
                 w.setBlockState(new BlockPos(0, Y, 0), ModBlocks.MIDNIGHT_NAIL.getDefaultState().with(in, 3).with(holds, true), Block.NOTIFY_LISTENERS);
-                com.windykindy49.dreamrift.net.Net.nail(viewer, new BlockPos(0, Y, 0), 3, 0);
+                com.windykindy49.dreamrift.net.Net.nail(viewer, new BlockPos(0, Y, 0), 3, 0, null);
                 viewer.teleport(w, 0.5 - far, Y + (far > 20 ? 4.0 : 0.2), 0.5 + far * 0.35, -90.0F - (float)Math.toDegrees(Math.atan2(0.35, 1.0)) * 0.6F, far > 20 ? -16.0F : -20.0F);
             }, 70));
         }
@@ -329,7 +335,7 @@ public final class DevCreatures {
                 lawn.run();
                 w.setTimeOfDay(15500L);
                 w.setBlockState(new BlockPos(0, Y, 0), ModBlocks.EATER_NAIL.getDefaultState().with(in, 2).with(holds, true), Block.NOTIFY_LISTENERS);
-                com.windykindy49.dreamrift.net.Net.nail(viewer, new BlockPos(0, Y, 0), 2, 0);
+                com.windykindy49.dreamrift.net.Net.nail(viewer, new BlockPos(0, Y, 0), 2, 0, null);
                 for (int i = 0; i < 3; i++) {
                     com.windykindy49.dreamrift.entity.SleeplessEntity e = ModEntities.SLEEPLESS.create(w);
                     double a = i * 2.1 + 0.5, r = kind == 0 ? 1.5 : 6.0 + i;
@@ -345,14 +351,78 @@ public final class DevCreatures {
                 camera(w, 0.5, Y + (kind == 0 ? 0.8 : 2.4), 0.5, kind == 0 ? 4.2 : 10.0, 64.0, kind == 0 ? 10.0 : -6.0);
             }, 60));
         }
+        // about a drawing pin they are toys, and a step farther off they are not; and of a nail with two heads there are two, each on a thread
+        VIEWS.add(new View("n6_toys", () -> {
+            lawn.run();
+            w.setTimeOfDay(15500L);
+            w.setBlockState(new BlockPos(0, Y, 0), ModBlocks.PIN_NAIL.getDefaultState().with(in, 2).with(holds, true), Block.NOTIFY_LISTENERS);
+            com.windykindy49.dreamrift.net.Net.nail(viewer, new BlockPos(0, Y, 0), 2, 0, null);
+            for (int i = 0; i < 4; i++) {
+                com.windykindy49.dreamrift.entity.SleeplessEntity e = ModEntities.SLEEPLESS.create(w);
+                double a = i * 1.7 + 0.5, r = i == 3 ? 4.0 : 1.4;
+                double x = 0.5 + Math.cos(a) * r, z = 0.5 + Math.sin(a) * r;
+                float yaw = (float)Math.toDegrees(Math.atan2(-(0.5 - x), 0.5 - z));
+                e.refreshPositionAndAngles(x, Y, z, yaw, 0.0F);
+                e.setAiDisabled(true);
+                e.setPersistent();
+                e.bodyYaw = e.prevBodyYaw = e.headYaw = e.prevHeadYaw = yaw;
+                e.shrink(i < 3);
+                w.spawnEntity(e);
+            }
+            camera(w, 0.5, Y + 0.7, 0.5, 5.0, 64.0, 14.0);
+        }, 70));
+        VIEWS.add(new View("n7_two_of_them", () -> {
+            lawn.run();
+            w.setTimeOfDay(15000L);
+            BlockPos other = new BlockPos(3, Y, -5);
+            for (BlockPos q : new BlockPos[]{new BlockPos(0, Y, 0), other}) {
+                w.setBlockState(q, ModBlocks.DOUBLE_NAIL.getDefaultState().with(in, 2).with(holds, true), Block.NOTIFY_LISTENERS);
+            }
+            com.windykindy49.dreamrift.net.Net.nail(viewer, new BlockPos(0, Y, 0), 2, 0, other);
+            viewer.teleport(w, 0.5 - 7.0, Y + 0.2, 0.5 + 1.0, -100.0F, -12.0F);
+        }, 70));
+        // what is kept of the last ones: on a wall, on the floor, and in the light of day
+        for (int k = 0; k < 4; k++) {
+            int how = k;
+            VIEWS.add(new View("n8_keepsakes_" + k, () -> {
+                lawn.run();
+                w.setTimeOfDay(how == 3 ? 18000L : 4500L);
+                Block[] kept = {ModBlocks.MANAGER_TROPHY, ModBlocks.BOGEY_TROPHY, ModBlocks.DOUBLE_TROPHY};
+                for (int x = -4; x <= 4; x++) {
+                    for (int y = 0; y < 4; y++) {
+                        w.setBlockState(new BlockPos(x, Y + y, 2), (y == 0 ? Blocks.DARK_OAK_PLANKS : Blocks.CALCITE).getDefaultState(), Block.NOTIFY_LISTENERS);
+                    }
+                }
+                net.minecraft.state.property.DirectionProperty facing = net.minecraft.block.HorizontalFacingBlock.FACING;
+                for (int i = 0; i < 3; i++) {
+                    BlockPos on = new BlockPos(2 - i * 2, i == 2 ? Y + 1 : Y + 1, 1);
+                    if (i == 2) {
+                        w.setBlockState(on.down(), Blocks.DARK_OAK_SLAB.getDefaultState().with(net.minecraft.block.SlabBlock.TYPE, net.minecraft.block.enums.SlabType.TOP), Block.NOTIFY_LISTENERS);
+                    }
+                    w.setBlockState(on, kept[i].getDefaultState().with(facing, net.minecraft.util.math.Direction.NORTH), Block.NOTIFY_LISTENERS);
+                    w.setBlockState(new BlockPos(3 - i * 3, Y, -3), kept[i].getDefaultState().with(facing, net.minecraft.util.math.Direction.NORTH), Block.NOTIFY_LISTENERS);
+                }
+                if (how == 3) {
+                    w.setBlockState(new BlockPos(3, Y + 2, 1), Blocks.WALL_TORCH.getDefaultState().with(net.minecraft.block.WallTorchBlock.FACING, net.minecraft.util.math.Direction.NORTH), Block.NOTIFY_LISTENERS);
+                    w.setBlockState(new BlockPos(-3, Y + 2, 1), Blocks.WALL_TORCH.getDefaultState().with(net.minecraft.block.WallTorchBlock.FACING, net.minecraft.util.math.Direction.NORTH), Block.NOTIFY_LISTENERS);
+                }
+                if (how == 0 || how == 3) {
+                    camera(w, 0.5, Y + 1.5, 1.6, 3.4, 0.0, 8.0);
+                } else if (how == 1) {
+                    camera(w, 0.5, Y + 0.4, -2.5, 4.2, 20.0, 24.0);
+                } else {
+                    camera(w, -2.5, Y + 0.3, -2.5, 1.5, 25.0, 42.0);
+                }
+            }, how == 1 ? 47 : 40));
+        }
         // those who sit on the moon: as one sees them, and through half-closed eyes
         for (int k = 0; k < 4; k++) {
-            int many = k == 0 ? 2 : k == 1 ? 4 : 9, wide = k == 3 ? 70 : 26;
+            int many = k == 0 ? 2 : k == 1 ? 4 : 9, wide = k == 3 ? 70 : 30;
             add("n5_from_the_moon_" + k, () -> {
                 lawn.run();
                 w.setTimeOfDay(15000L);
                 w.setBlockState(new BlockPos(0, Y, 0), ModBlocks.EATER_NAIL.getDefaultState().with(in, 2).with(holds, true), Block.NOTIFY_LISTENERS);
-                com.windykindy49.dreamrift.net.Net.nail(viewer, new BlockPos(0, Y, 0), 2, many);
+                com.windykindy49.dreamrift.net.Net.nail(viewer, new BlockPos(0, Y, 0), 2, many, null);
                 viewer.teleport(w, 0.5 - 7.0, Y + 0.2, 0.5 + 3.0, -90.0F, -35.0F);
             }, () -> net.minecraft.client.MinecraftClient.getInstance().options.getFov().setValue(wide), 60 + k * 9);
         }

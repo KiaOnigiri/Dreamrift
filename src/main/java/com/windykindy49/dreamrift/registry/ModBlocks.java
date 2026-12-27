@@ -27,11 +27,21 @@ public final class ModBlocks {
         .strength(2.0F).sounds(ModSoundGroups.DREAMWOOD).nonOpaque().luminance(s -> s.get(DreamerHeadboardBlock.LIT) ? 7 : 0)));
     public static final Block MOTH_LANTERN = add("moth_lantern", new MothLanternBlock(FabricBlockSettings.create().mapColor(MapColor.GOLD)
         .strength(1.5F).sounds(ModSoundGroups.BRASS).nonOpaque().luminance(s -> 12).pistonBehavior(PistonBehavior.DESTROY)));
-    /** The four nails the moon can hang from, by what each is made after. */
+    /** The nails the moon can hang from, by what each is made after. */
     public static final Block BAD_NAIL = nail("bad_nail", com.windykindy49.dreamrift.block.MoonNailBlock.Grade.BAD, MapColor.TERRACOTTA_PURPLE);
     public static final Block MIDNIGHT_NAIL = nail("midnight_nail", com.windykindy49.dreamrift.block.MoonNailBlock.Grade.MIDNIGHT, MapColor.BLACK);
     public static final Block EATER_NAIL = nail("eater_nail", com.windykindy49.dreamrift.block.MoonNailBlock.Grade.EATER, MapColor.OFF_WHITE);
     public static final Block SLEEPLESS_NAIL = nail("sleepless_nail", com.windykindy49.dreamrift.block.MoonNailBlock.Grade.SLEEPLESS, MapColor.LIGHT_BLUE_GRAY);
+    public static final Block PIN_NAIL = nail("pin_nail", com.windykindy49.dreamrift.block.MoonNailBlock.Grade.PIN, MapColor.RED);
+    public static final Block DOUBLE_NAIL = nail("double_nail", com.windykindy49.dreamrift.block.MoonNailBlock.Grade.DOUBLE, MapColor.IRON_GRAY);
+    public static final Block THIRTEENTH_NAIL = nail("thirteenth_nail", com.windykindy49.dreamrift.block.MoonNailBlock.Grade.THIRTEENTH, MapColor.GOLD);
+    /** What is kept of the last ones of the chapters beside the way. */
+    public static final Block MANAGER_TROPHY = add("manager_trophy", new com.windykindy49.dreamrift.block.Keepsakes.Pendulum(FabricBlockSettings.create().mapColor(MapColor.DARK_RED).strength(1.5F).sounds(BlockSoundGroup.WOOD).nonOpaque()
+        .pistonBehavior(PistonBehavior.BLOCK)));
+    public static final Block BOGEY_TROPHY = add("bogey_trophy", new com.windykindy49.dreamrift.block.Keepsakes.Horns(FabricBlockSettings.create().mapColor(MapColor.OAK_TAN).strength(0.6F).sounds(BlockSoundGroup.WOOD).nonOpaque()
+        .pistonBehavior(PistonBehavior.BLOCK)));
+    public static final Block DOUBLE_TROPHY = add("double_trophy", new com.windykindy49.dreamrift.block.Keepsakes.Tea(FabricBlockSettings.create().mapColor(MapColor.WHITE).strength(0.4F).sounds(BlockSoundGroup.GLASS).nonOpaque()
+        .pistonBehavior(PistonBehavior.BLOCK)));
     public static final Block SLEEP_HOURGLASS = add("sleep_hourglass", new SleepHourglassBlock(FabricBlockSettings.create().mapColor(MapColor.PALE_YELLOW)
         .strength(0.8F).sounds(BlockSoundGroup.GLASS).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
     public static final Block ALARM_CLOCK = add("alarm_clock", new AlarmClockBlock(FabricBlockSettings.create().mapColor(MapColor.ORANGE)

@@ -40,6 +40,11 @@ public class SleeplessEntity extends HostileEntity {
     public static double WAKE_RADIUS = 10.0;
     /** What its hands are doing: nothing, pulling at a thread from where it stands, or drawing a nail. */
     private static final net.minecraft.entity.data.TrackedData<Byte> HANDS = net.minecraft.entity.data.DataTracker.registerData(SleeplessEntity.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.BYTE);
+    /** Whether it is no larger than a toy just now. */
+    private static final net.minecraft.entity.data.TrackedData<Boolean> SMALL = net.minecraft.entity.data.DataTracker.registerData(SleeplessEntity.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.BOOLEAN);
+    public static final float TOY = 0.42F;
+    /** How small it looks: it takes a moment. */
+    private float shrunk, shrunkBefore;
     private BlockPos quarry;
     /** The nail it has come to draw, how near it has been to it, and how long it has come no nearer. */
     private BlockPos nail;
@@ -68,6 +73,56 @@ public class SleeplessEntity extends HostileEntity {
     protected void initDataTracker() {
         super.initDataTracker();
         this.dataTracker.startTracking(HANDS, (byte)0);
+        this.dataTracker.startTracking(SMALL, false);
+    }
+
+    public boolean small() {
+        return this.dataTracker.get(SMALL);
+    }
+
+    /** By a drawing pin as large as this one it is no larger than whoever plays with such things; farther off it is what it was. Small, it is as easily broken as a toy. */
+    public void shrink(boolean small) {
+        if (small != this.small()) {
+            this.dataTracker.set(SMALL, small);
+            this.calculateDimensions();
+            this.playSound(ModSounds.SLEEPLESS_SHRINKS, 0.8F, small ? 1.15F : 0.75F);
+        }
+    }
+
+    @Override
+    public void onTrackedDataSet(net.minecraft.entity.data.TrackedData<?> data) {
+        super.onTrackedDataSet(data);
+        if (SMALL.equals(data)) {
+            this.calculateDimensions();
+        }
+    }
+
+    @Override
+    public net.minecraft.entity.EntityDimensions getDimensions(net.minecraft.entity.EntityPose pose) {
+        return this.small() ? super.getDimensions(pose).scaled(TOY) : super.getDimensions(pose);
+    }
+
+    @Override
+    public float getSoundPitch() {
+        return super.getSoundPitch() * (this.small() ? 1.7F : 1.0F);
+    }
+
+    @Override
+    public boolean damage(DamageSource source, float amount) {
+        return super.damage(source, this.small() ? amount * 3.0F : amount);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        this.shrunkBefore = this.shrunk;
+        this.shrunk = net.minecraft.util.math.MathHelper.clamp(this.shrunk + (this.small() ? 0.12F : -0.12F), 0.0F, 1.0F);
+    }
+
+    /** How large it is drawn: 1 as it is, {@link #TOY} when it is small. */
+    public float drawn(float delta) {
+        float k = net.minecraft.util.math.MathHelper.lerp(delta, this.shrunkBefore, this.shrunk);
+        return net.minecraft.util.math.MathHelper.lerp(k * k * (3.0F - 2.0F * k), 1.0F, TOY);
     }
 
     public int hands() {
@@ -86,6 +141,10 @@ public class SleeplessEntity extends HostileEntity {
 
     public boolean pulls() {
         return this.nail != null;
+    }
+
+    public boolean pullsAt(BlockPos nail) {
+        return nail != null && nail.equals(this.nail);
     }
 
     /** Five ticks of its coming: 0 while it is on its way or has somebody to see to, 2 when it has the nail in its hands; 1 when it gets no nearer, and pulls at the thread from where it stands. */
@@ -261,6 +320,7 @@ public class SleeplessEntity extends HostileEntity {
         if (this.nail != null) {
             nbt.put("Nail", NbtHelper.fromBlockPos(this.nail));
         }
+        nbt.putBoolean("Small", this.small());
     }
 
     @Override
@@ -270,6 +330,7 @@ public class SleeplessEntity extends HostileEntity {
             this.quarry = NbtHelper.toBlockPos(nbt.getCompound("Quarry"));
         }
         this.nail = nbt.contains("Nail") ? NbtHelper.toBlockPos(nbt.getCompound("Nail")) : null;
+        this.dataTracker.set(SMALL, nbt.getBoolean("Small"));
     }
 
     @Override

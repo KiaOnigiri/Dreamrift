@@ -88,6 +88,14 @@ public final class MobRenderers {
             });
         }
 
+        /** By a drawing pin as large as an arm it is no larger than a toy. */
+        @Override
+        protected void scale(SleeplessEntity entity, MatrixStack matrices, float delta) {
+            float k = entity.drawn(delta);
+            matrices.scale(k, k, k);
+            this.shadowRadius = 0.4F * k;
+        }
+
         @Override
         public Identifier getTexture(SleeplessEntity entity) {
             return TEXTURE;

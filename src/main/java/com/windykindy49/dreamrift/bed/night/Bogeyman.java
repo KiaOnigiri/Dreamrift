@@ -486,6 +486,10 @@ public final class Bogeyman {
         for (ServerPlayerEntity p : this.run.players()) {
             BedLearn.grant(p, "bogey_laughed");
             BedLearn.learn(p, "bed_bogey_after");
+            Dreamer with = DreamerState.of(p);
+            if (com.windykindy49.dreamrift.block.Keepsakes.due(with, "bogey", p.getRandom())) {
+                with.memory.putBoolean("bogey_horns", true);
+            }
         }
         if (this.plays) {
             // it was a game: he is again what he was before it, and there is nothing to be decided

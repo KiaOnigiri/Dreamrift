@@ -71,7 +71,9 @@ public final class DreamriftClient implements ClientModInitializer {
             return to == null ? null : net.minecraft.util.math.GlobalPos.create(world.getRegistryKey(), to);
         }));
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModBlocks.MOON_GLASS, ModBlocks.SHIFTING_BRICK);
-        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModBlocks.BAD_NAIL, ModBlocks.MIDNIGHT_NAIL, ModBlocks.EATER_NAIL, ModBlocks.SLEEPLESS_NAIL);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModBlocks.BAD_NAIL, ModBlocks.MIDNIGHT_NAIL, ModBlocks.EATER_NAIL, ModBlocks.SLEEPLESS_NAIL, ModBlocks.PIN_NAIL, ModBlocks.DOUBLE_NAIL, ModBlocks.THIRTEENTH_NAIL);
+        com.windykindy49.dreamrift.client.render.PendulumRenderer.register();
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), ModBlocks.MANAGER_TROPHY, ModBlocks.BOGEY_TROPHY, ModBlocks.DOUBLE_TROPHY);
         com.windykindy49.dreamrift.client.MoonThread.init();
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.SLEEP_LEAVES, RenderLayer.getCutoutMipped());
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), ModBlocks.SLEEP_SAPLING, ModBlocks.RAIN_WELL);

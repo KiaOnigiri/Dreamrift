@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,still=true": {
+      "model": "dreamrift:block/manager_trophy"
+    },
+    "facing=east,still=true": {
+      "model": "dreamrift:block/manager_trophy",
+      "y": 90
+    },
+    "facing=south,still=true": {
+      "model": "dreamrift:block/manager_trophy",
+      "y": 180
+    },
+    "facing=west,still=true": {
+      "model": "dreamrift:block/manager_trophy",
+      "y": 270
+    },
+    "facing=north,still=false": {
+      "model": "dreamrift:block/manager_trophy"
+    },
+    "facing=east,still=false": {
+      "model": "dreamrift:block/manager_trophy",
+      "y": 90
+    },
+    "facing=south,still=false": {
+      "model": "dreamrift:block/manager_trophy",
+      "y": 180
+    },
+    "facing=west,still=false": {
+      "model": "dreamrift:block/manager_trophy",
+      "y": 270
+    }
+  }
+}

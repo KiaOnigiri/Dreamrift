@@ -2196,6 +2196,7 @@ mus_window
 music_box
 music_box_wind1
 music_box_wind2
+nail_again
 nail_blow1
 nail_blow2
 nail_blow3
@@ -2205,6 +2206,8 @@ nail_creak3
 nail_creak4
 nail_dull1
 nail_dull2
+nail_false1
+nail_false2
 nail_holds
 nail_hum1
 nail_hum2
@@ -2536,6 +2539,8 @@ sleepless_death
 sleepless_hurt1
 sleepless_hurt2
 sleepless_hurt3
+sleepless_shrinks1
+sleepless_shrinks2
 sleepless_step1
 sleepless_step2
 sleepless_step3
