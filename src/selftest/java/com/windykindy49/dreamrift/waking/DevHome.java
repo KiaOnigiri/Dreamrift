@@ -46,11 +46,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 /** A home to dream of, for checks and pictures: a house of two rooms with everything in it that a dream can get wrong, a yard, a well, a field, a tree and those who live there. */
-final class DevHome {
+public final class DevHome {
     final ServerWorld w;
     /** The north-western corner of the house, at the level of its floor. */
-    final BlockPos o;
-    final BlockPos head, foot, door, inner, chest, sign, well, outside;
+    public final BlockPos o;
+    public final BlockPos head, foot, door, inner, chest, sign, well, outside;
     final List<Entity> folk = new ArrayList<>();
 
     private DevHome(ServerWorld w, BlockPos o) {

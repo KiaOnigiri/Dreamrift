@@ -1,0 +1,306 @@
+package com.windykindy49.dreamrift.quiet;
+
+import static com.windykindy49.dreamrift.waking.DevWakingShots.home;
+import static com.windykindy49.dreamrift.waking.DevWakingShots.place;
+import static com.windykindy49.dreamrift.waking.DevWakingShots.player;
+import static com.windykindy49.dreamrift.waking.DevWakingShots.server;
+import static com.windykindy49.dreamrift.waking.DevWakingShots.settled;
+import static com.windykindy49.dreamrift.waking.DevWakingShots.shot;
+import static com.windykindy49.dreamrift.waking.DevWakingShots.step;
+
+import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.core.Dreamer;
+import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.SleepManager;
+import com.windykindy49.dreamrift.quiet.block.ChairBlock;
+import com.windykindy49.dreamrift.quiet.entity.MosquitoEntity;
+import com.windykindy49.dreamrift.quiet.entity.SeatEntity;
+import com.windykindy49.dreamrift.quiet.entity.WardEntity;
+import java.util.List;
+import net.minecraft.block.Blocks;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.passive.CatEntity;
+import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.village.VillagerProfession;
+
+/** The quiet hour as the game draws it: quiet:way+sky+sleep+foes+wall+light+end+woken, and grown, smith or cat for whoever sleeps. */
+public final class DevQuietShots {
+    private static BlockPos chair;
+    private static Duty duty;
+    private static Entity sleeper;
+
+    private DevQuietShots() {
+    }
+
+    private static boolean in(ServerPlayerEntity p) {
+        return p != null && QuietWorld.is(p.getWorld());
+    }
+
+    private static ServerPlayerEntity me() {
+        return player(MinecraftClient.getInstance());
+    }
+
+    /** Whoever sleeps in the bed of the house, a chair beside it, and the night. */
+    private static void room(List<String> what) {
+        server("the sleeper and the chair", 20, p -> {
+            ServerWorld w = p.getServer().getOverworld();
+            w.setTimeOfDay(w.getTimeOfDay() / 24000L * 24000L + 15200L);
+            for (Entity e : w.getEntitiesByClass(MobEntity.class, new Box(home.head).expand(60.0), e -> true)) {
+                e.discard();
+            }
+            Dreamer d = DreamerState.of(p);
+            d.awakened = true;
+            d.rank = Math.max(d.rank, Dreamer.RANK_SLEEPER);
+            Quiet.data(d).putInt(Quiet.CRADLES, 1);
+            Direction to = Direction.fromVector(home.head.getX() - home.foot.getX(), 0, home.head.getZ() - home.foot.getZ());
+            chair = null;
+            for (BlockPos by : new BlockPos[]{home.head, home.foot}) {
+                for (int far = 2; far >= 1 && chair == null; far--) {
+                    for (Direction side : new Direction[]{to.rotateYClockwise(), to.rotateYCounterclockwise()}) {
+                        BlockPos at = by.offset(side, far);
+                        if (chair == null && w.getBlockState(at).isAir() && w.getBlockState(at.up()).isAir() && w.getBlockState(at.down()).isOpaque()) {
+                            chair = at;
+                            w.setBlockState(at, QuietThings.CHAIR.getDefaultState().with(ChairBlock.FACING, side.getOpposite()));
+                            ((ChairBlock.Kept)w.getBlockEntity(at)).owner = p.getUuid();
+                        }
+                    }
+                }
+            }
+            Dreamrift.LOG.info("WAKINGSHOT the bed is at " + home.head.toShortString() + ", the chair at " + chair);
+            if (what.contains("cat")) {
+                // (a cat sleeps on the foot of nobody's bed)
+                CatEntity c = DevHouses.cat(w, home.foot);
+                c.refreshPositionAndAngles(home.foot.getX() + 0.5, home.foot.getY() + 0.5625, home.foot.getZ() + 0.5, 180.0F, 0.0F);
+                c.setTamed(true);
+                sleeper = c;
+            } else {
+                boolean child = !what.contains("grown") && !what.contains("smith");
+                VillagerEntity v = DevHouses.sleeper(w, home.head, child, what.contains("smith") ? VillagerProfession.TOOLSMITH : VillagerProfession.FARMER);
+                sleeper = v;
+            }
+            p.getInventory().clear();
+        });
+    }
+
+    private static void sit() {
+        server("sits down", 6, p -> {
+            p.getAbilities().flying = false;
+            p.getAbilities().allowFlying = false;
+            p.sendAbilitiesUpdate();
+            Duty.probes = true;
+            SeatEntity.sit(p, chair, p.getServerWorld().getBlockState(chair).get(ChairBlock.FACING).asRotation());
+        });
+    }
+
+    private static void there() {
+        step("on the island", c -> { }, () -> in(me()), 700, 0, null);
+        settled(30);
+        server("whose watch it is", 1, p -> duty = Duty.of(p.getUuid()));
+    }
+
+    /** The clock is put forward; {@code far} is minutes after ten. */
+    private static void late(float minutes) {
+        server("it is " + minutes + " after ten", 12, p -> {
+            duty.ticks = Duty.DUSK + Math.round(minutes / 60.0F * (Duty.HOUR + Duty.LULL));
+            QuietNet.clock(p, duty);
+        });
+    }
+
+    /** The camera, by the bed as it stands on the island. */
+    private static void see(double x, double y, double z, double tx, double ty, double tz, int wait, String name) {
+        boolean[] done = new boolean[1];
+        step("see " + name, c -> c.getServer().execute(() -> {
+            ServerPlayerEntity p = player(c);
+            p.stopRiding();
+            Vec3d o = Vec3d.ofBottomCenter(duty.island.here);
+            place(p, o.add(x, y, z), o.add(tx, ty, tz));
+            done[0] = true;
+        }), () -> done[0], 200, wait, name);
+    }
+
+    private static void ward(java.util.function.Consumer<Sleeper> act, int wait) {
+        server("the sleeper", wait, p -> act.accept((Sleeper)duty.ward));
+    }
+
+    private static MobEntity foe(Hours.Who who, double x, double y, double z) {
+        Vec3d at = Vec3d.ofBottomCenter(duty.island.here).add(x, y, z);
+        return duty.send(who, new Duty.Gate(0, at), 0);
+    }
+
+    public static void all(List<String> what) {
+        room(what);
+        boolean way = what.contains("way");
+        if (way) {
+            server("in the room", 1, p -> place(p, Vec3d.ofBottomCenter(chair).add(0.0, 2.1, 0.0).add(Vec3d.of(home.foot.subtract(home.head)).multiply(2.0)), Vec3d.ofCenter(home.head)));
+            settled(30);
+            shot("q_room", 4);
+        }
+        sit();
+        if (way) {
+            shot("q_seated", 4);
+            shot("q_nods", 34);
+        }
+        there();
+        if (way) {
+            shot("q_there", 40);
+        }
+        see(24.0, 15.0, 30.0, 0.0, 0.0, 0.0, 40, "q_isle");
+        see(-17.0, 9.0, 21.0, 0.0, 1.0, 0.0, 20, "q_isle_near");
+        if (what.contains("sky")) {
+            float[] at = {-8.0F, 90.0F, 241.0F, 389.0F, 468.0F};
+            for (int i = 0; i < at.length; i++) {
+                late(at[i]);
+                see(0.0, 14.0, -6.0, 0.0, 19.0, 4.0, 14, "q_moon_" + (int)at[i]);
+                see(-14.0, 11.0, 0.0, 6.0, 9.0, 0.0, 6, "q_east_" + (int)at[i]);
+            }
+            late(118.0F);
+            see(0.0, 14.0, -6.0, 0.0, 19.0, 4.0, 14, null);
+            server("a stroke", 4, p -> QuietNet.stroke(p, 1, 12));
+            shot("q_stroke", 5);
+            see(26.0, 9.0, 0.0, 40.0, 2.0, -12.0, 6, "q_far");
+        }
+        if (what.contains("sleep")) {
+            late(70.0F);
+            for (int cover = 0; cover < 4; cover++) {
+                int down = cover;
+                ward(s -> {
+                    s.depth = 92.0F - down * 26.0F;
+                    s.bare(-9);
+                    s.bare(down);
+                }, 60);
+                see(1.9, 2.1, 2.6, 0.0, 0.5, 0.5, 6, "q_quilt_" + cover);
+            }
+            see(-0.1, 2.6, 0.2, 0.0, 0.6, 0.35, 6, "q_above");
+            ward(s -> {
+                s.depth = 96.0F;
+                s.bare(-9);
+            }, 90);
+            see(1.6, 1.9, 1.7, 0.0, 0.8, 0.3, 40, "q_deep");
+            for (int k = 0; k < 3; k++) {
+                server("rocks", 5, p -> duty.tends(p));
+            }
+            for (int k = 0; k < 9; k++) {
+                server("rocks", 2, p -> duty.tends(p));
+            }
+            shot("q_rocks", 0);
+            ward(s -> s.depth = 11.0F, 50);
+            see(1.6, 1.9, 1.7, 0.0, 0.8, 0.3, 4, "q_light_sleep");
+            see(0.0, 14.0, -6.0, 0.0, 17.0, 4.0, 6, "q_lids");
+            ward(s -> s.depth = 80.0F, 30);
+        }
+        if (what.contains("foes")) {
+            late(130.0F);
+            server("they come", 1, p -> {
+                duty.beat = duty.ticks + 30;
+                foe(Hours.Who.SLEEPLESS, 2.0, 0.0, 9.0);
+                foe(Hours.Who.DROP, -1.0, 0.0, 9.5);
+                foe(Hours.Who.MOSQUITO, 0.5, 0.5, 8.0);
+            });
+            see(1.0, 1.6, 5.4, 0.7, 0.9, 9.5, 14, "q_foes");
+            server("they are held", 1, p -> duty.foes.values().forEach(e -> com.windykindy49.dreamrift.guard.Mind.of(e).hold(400)));
+            shot("q_foes_held", 20);
+            for (int i = 0; i < 4; i++) {
+                shot("q_foes_on_" + i, 7);
+            }
+            server("gone", 2, p -> duty.foes.values().forEach(Entity::discard));
+            server("each by itself", 30, p -> {
+                foe(Hours.Who.MOSQUITO, 0.0, 0.0, 10.0);
+                duty.foes.values().forEach(e -> com.windykindy49.dreamrift.guard.Mind.of(e).hold(900));
+            });
+            server("near it", 1, p -> near(p, 1.5, 0.35));
+            shot("q_mosquito", 3);
+            server("gone", 2, p -> duty.foes.values().forEach(Entity::discard));
+            server("a drop", 24, p -> foe(Hours.Who.DROP, 0.0, 0.0, 10.0));
+            server("near it", 1, p -> near(p, 1.9, 0.5));
+            shot("q_drop", 3);
+            server("gone", 2, p -> duty.foes.values().forEach(Entity::discard));
+            // by the bed
+            server("by the bed", 1, p -> {
+                foe(Hours.Who.SLEEPLESS, 1.0, 0.0, 0.0);
+                MobEntity m = foe(Hours.Who.MOSQUITO, 0.0, 0.0, 0.0);
+                m.setPosition(duty.head().add(0.0, 0.3, 0.0));
+            });
+            see(2.4, 2.3, 2.6, 0.3, 0.8, 0.0, 110, "q_whispers");
+            see(-1.3, 1.5, 1.2, 0.0, 0.8, 0.0, 170, "q_drinks");
+            server("gone", 2, p -> duty.foes.values().forEach(Entity::discard));
+        }
+        if (what.contains("gate")) {
+            late(56.0F);
+            server("a gate", 1, p -> {
+                duty.gates = List.of(new Duty.Gate(0, Vec3d.ofBottomCenter(duty.island.here).add(3.0, 0.0, 15.0)), new Duty.Gate(0, Vec3d.ofBottomCenter(duty.island.here).add(-9.0, 0.0, 13.0)));
+                QuietNet.gates(p, duty);
+            });
+            see(0.0, 2.0, 7.0, 1.0, 1.0, 15.0, 110, "q_gate");
+        }
+        if (what.contains("wall")) {
+            // a wall across the way, and one of them in it
+            server("a wall", 5, p -> {
+                BlockPos o = duty.island.here.add(0, 0, 10);
+                for (int x = -3; x <= 3; x++) {
+                    for (int y = 0; y < 3; y++) {
+                        duty.world.setBlockState(o.add(x, y, 0), Blocks.WHITE_TERRACOTTA.getDefaultState());
+                    }
+                }
+                MobEntity m = foe(Hours.Who.SLEEPLESS, 0.0, 0.0, 10.0);
+                com.windykindy49.dreamrift.guard.Mind.of(m).hold(600);
+            });
+            see(2.0, 1.9, 13.0, 0.0, 1.0, 10.0, 14, "q_wall");
+        }
+        if (what.contains("light")) {
+            server("moonlight", 40, p -> {
+                Vec3d at = Vec3d.ofBottomCenter(duty.island.here).add(0.0, 0.4, 12.0);
+                com.windykindy49.dreamrift.quiet.entity.LightEntity.scatter(duty.world, at, 5);
+            });
+            see(0.0, 1.8, 17.5, 0.0, 0.2, 12.0, 3, "q_moonlight");
+            server("things in hand", 6, p -> {
+                p.getInventory().setStack(p.getInventory().selectedSlot, new ItemStack(QuietThings.PILLOW));
+                p.getInventory().setStack(p.getInventory().selectedSlot + 1, new ItemStack(QuietThings.MOONLIGHT, 12));
+                p.getInventory().setStack(p.getInventory().selectedSlot + 2, new ItemStack(QuietThings.CHAIR_ITEM));
+            });
+            shot("q_pillow", 8);
+        }
+        if (what.contains("end")) {
+            late(299.0F);
+            see(-6.0, 6.0, -10.0, 6.0, 7.0, 4.0, 10, null);
+            server("morning", 1, p -> duty.end(true));
+            shot("q_morning_a", 40);
+            shot("q_morning_b", 45);
+            step("back on the chair", c -> { }, () -> !in(me()), 300, 30, "q_back");
+        } else if (what.contains("woken")) {
+            see(0.0, 12.0, -6.0, 0.0, 15.0, 4.0, 10, null);
+            server("awake", 1, p -> duty.end(false));
+            shot("q_woken_a", 7);
+            shot("q_woken_b", 8);
+            shot("q_woken_c", 14);
+            step("back on the chair", c -> { }, () -> !in(me()), 300, 30, "q_back_woken");
+        }
+        server("done", 10, p -> {
+            Duty.stop();
+            Duty.probes = false;
+            if (sleeper != null) {
+                sleeper.discard();
+            }
+        });
+    }
+
+    /** The camera close to the first of them. */
+    private static void near(ServerPlayerEntity p, double far, double up) {
+        for (MobEntity e : duty.foes.values()) {
+            if (e.isAlive()) {
+                Vec3d at = e.getPos().add(0.0, e instanceof MosquitoEntity ? 0.35 : e.getHeight() * 0.5, 0.0), front = Vec3d.fromPolar(0.0F, e.getYaw() + 32.0F).multiply(far);
+                p.stopRiding();
+                place(p, at.add(front).add(0.0, up, 0.0), at);
+                return;
+            }
+        }
+    }
+}
