@@ -490,6 +490,15 @@ final class DevSelfTest5k {
             lie();
         });
         after(40, () -> {
+            if (Uninvited.walker(p.getUuid()) == null) {
+                // (what he may come for tonight lies where he cannot get to it: then he does not come, and that is as it should be. Another night)
+                Dreamrift.LOG.info("SELFTEST note: he has not come: " + Uninvited.kept);
+                rise();
+                lie();
+                DevSelfTest.still(() -> Uninvited.walker(p.getUuid()) != null);
+            }
+        });
+        after(1, () -> {
             walker = Uninvited.walker(p.getUuid());
             ok = walker != null;
             check("under neighbourly rules he comes only for a memory that gives nothing away, and brings no seed", ok && walker.quarryKind().equals(PlayerDreams.KILLS) && !walker.wantsSeed());

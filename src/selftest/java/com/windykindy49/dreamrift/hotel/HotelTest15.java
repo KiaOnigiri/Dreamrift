@@ -509,10 +509,11 @@ final class HotelTest15 {
             Luggage.FORGOTTEN = k;
         });
         inside("in a room where somebody has left their cart", () -> {
-            List<LuggageCartEntity> c = all(LuggageCartEntity.class);
+            // (the next room is laid already, and somebody may have left theirs there as well)
+            List<LuggageCartEntity> c = hotel().getEntitiesByClass(LuggageCartEntity.class, room.space(), Entity::isAlive);
             check("it stands there", c.size() == 1);
             c.get(0).interact(viggo.p, Hand.MAIN_HAND);
-            check("folded up it goes into a pocket", viggo.count(HotelItems.LUGGAGE_CART) == 1 && all(LuggageCartEntity.class).isEmpty());
+            check("folded up it goes into a pocket", viggo.count(HotelItems.LUGGAGE_CART) == 1 && hotel().getEntitiesByClass(LuggageCartEntity.class, room.space(), Entity::isAlive).isEmpty());
             check("and is its finder's for good", !HotelTest1.find(viggo, HotelItems.LUGGAGE_CART).isEmpty());
         });
         after(2, () -> {
