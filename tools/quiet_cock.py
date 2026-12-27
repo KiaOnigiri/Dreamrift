@@ -115,7 +115,7 @@ m.box('cloth', 'cloth', (-5.5, 0, -9.5), (11, 14, 16), CLOTH, plain)
 
 def along(f, x, y, w, h):
     """How far from his front a texel lies on this side of a box, and how far across."""
-    return {'left': (x, y), 'right': (w - 1 - x, y), 'top': (h - 1 - y, x), 'bottom': (y, x), 'front': (0, x), 'back': (0, x)}[f]
+    return {'left': (x, y), 'right': (w - 1 - x, y), 'top': (h - 1 - y, x), 'bottom': (h - 1 - y, x), 'front': (0, x), 'back': (0, x)}[f]
 
 
 def feathers(s, n, pal, wide=4, deep=4, base=2.0, faces=SIDES, seed=1, edge=1.5, run=lambda a, b: 0.0, down=False):
@@ -143,8 +143,8 @@ def vanes(s, n, pal, faces, count, base=2.0, tips=None, seed=5, shaft=1.2):
         fx, fy, fw, fh = s.faces(n)[f]
         for y in range(fh):
             for x in range(fw):
-                # across the wing is x; from its bone back is y, but on its upper side the other way round
-                a = fh - 1 - y if f == 'top' else y
+                # across the wing is x; from its bone back is y, the wrong way round
+                a = fh - 1 - y
                 k = int(x * count / fw); w = fw / count; j = x - k * w; mid = abs(j - (w - 1) / 2) / (w / 2)
                 long = fh - (_hash(k, 1, seed) * 1.6 + 0.4) - mid * 2.4 - (0 if tips is None else tips(k / max(1, count - 1)) * fh)
                 if a >= long:
@@ -282,7 +282,7 @@ def _(s, v):
             for x in range(fw):
                 ys = [y for y in range(fh) if s.px[fx + x, fy + y][3]]
                 if ys:
-                    end = min(ys) if f == 'top' else max(ys); d = 1 if f == 'top' else -1
+                    end = min(ys); d = 1
                     s.px[fx + x, fy + end] = DAWN[5]
                     if fy <= fy + end + d < fy + fh and 0 <= end + d < fh: s.px[fx + x, fy + end + d] = blend(s.px[fx + x, fy + end + d], DAWN[3], 0.8)
     # legs
@@ -299,7 +299,7 @@ def _(s, v):
             fx, fy, fw, fh = s.faces(n)[f]
             for y in range(fh):
                 for x in range(fw):
-                    a = {'left': x, 'right': fw - 1 - x, 'top': fh - 1 - y, 'bottom': y}.get(f, 0)
+                    a = {'left': x, 'right': fw - 1 - x, 'top': fh - 1 - y, 'bottom': fh - 1 - y}.get(f, 0)
                     t = 4.0 + (1.3 if a % 2 == 0 else -1.0) + {'top': 1.0, 'bottom': -2.0}.get(f, 0)
                     s.px[fx + x, fy + y] = SCALY[max(0, min(7, int(round(t))))]
     # the sickles: a shaft from end to end, barbs that slant off it, green where they catch the light, a hem of dawn at the last tip
@@ -310,7 +310,7 @@ def _(s, v):
             fx, fy, fw, fh = s.faces(n)[f]
             for y in range(fh):
                 for x in range(fw):
-                    a = {'left': x, 'right': fw - 1 - x, 'top': fh - 1 - y, 'bottom': y}.get(f, 0) + at
+                    a = {'left': x, 'right': fw - 1 - x, 'top': fh - 1 - y, 'bottom': fh - 1 - y}.get(f, 0) + at
                     whole = 42.0
                     if f in ('left', 'right'):
                         off = abs(y - 2.5) - 0.5; half = 2.6 * min(1.0, 0.55 + a / 14.0) * (1.0 if a < 33 else max(0.0, (whole - a) / 9.0) ** 0.7)

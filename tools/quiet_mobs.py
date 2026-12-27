@@ -106,7 +106,7 @@ def _(s, v):
             fx, fy, fw, fh = s.faces(n)[f]
             for y in range(fh):
                 for x in range(fw):
-                    along = x if f == 'left' else fw - 1 - x if f == 'right' else y if f == 'bottom' else fh - 1 - y
+                    along = x if f == 'left' else fw - 1 - x if f == 'right' else fh - 1 - y
                     if along == 0:
                         s.px[fx + x, fy + y] = CHALK[1 if f == 'bottom' else 2]
                     elif f == 'bottom' or f in ('left', 'right') and y == fh - 1:
@@ -117,7 +117,7 @@ def _(s, v):
         fx, fy, fw, fh = s.faces('sting')[f]
         for y in range(fh):
             for x in range(fw):
-                far = {'top': fh - 1 - y, 'bottom': y, 'right': x, 'left': fw - 1 - x}[f]
+                far = {'top': y, 'bottom': y, 'right': x, 'left': fw - 1 - x}[f]
                 s.px[fx + x, fy + y] = HORN[4] if far > 6 else CHALK[0] if far in (5, 6) else HORN[2]
     # feathered feelers
     for f in ('top', 'bottom'):
@@ -154,7 +154,7 @@ def mosquito_glow(sk):
             fx, fy, fw, fh = g.faces(n)[f]
             for y in range(fh):
                 for x in range(fw):
-                    along = {'left': x, 'right': fw - 1 - x, 'bottom': y, 'top': fh - 1 - y}.get(f, 2)
+                    along = {'left': x, 'right': fw - 1 - x, 'bottom': fh - 1 - y, 'top': fh - 1 - y}.get(f, 2)
                     d = math.hypot(x - (fw - 1) / 2, y - (fh - 1) / 2)
                     if along == 0 and f not in ('front', 'back'):
                         continue
@@ -649,6 +649,7 @@ POSES.update({'mosquito': [dict(_wings, **legs(0)), dict(_wings, **legs(1), bell
 import quiet_cock                                                       # (the First Cockerel, who is large enough for a file of his own)
 import quiet_man                                                        # (the Night Watchman and his cart)
 import quiet_guards                                                     # (two guards made after his plans)
+import quiet_wards                                                      # (whoever comes for things, and a chick)
 
 
 
