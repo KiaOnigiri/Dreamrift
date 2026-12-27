@@ -350,6 +350,11 @@ public final class HotelBot {
         this.p.refreshPositionAndAngles(at.x, at.y, at.z, yaw, pitch);
     }
 
+    /** What comes next is somewhere else: the way there is looked for anew. */
+    void elsewhere() {
+        this.path = null;
+    }
+
     /** One tick of walking there, or of swimming, if there is no way on foot. Returns 1 on arrival, 0 on the way, -1 if there is no way. */
     public int step(Vec3d to) {
         if (this.put != null && this.p.getPos().squaredDistanceTo(this.put) > 0.01) {
