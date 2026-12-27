@@ -17,6 +17,8 @@ import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.SlimeEntity;
+import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -224,14 +226,21 @@ final class SpindleRenderer implements BlockEntityRenderer<SpindleEntity> {
         int there = lightAt(world, foot.add(end), kind);
         if (state == SpindleEntity.HELD && at != null) {
             Vec3d p = at.getLerpedPos(delta).subtract(foot);
-            double high = at.getHeight() * 0.55, wide = at.getWidth() * 0.5;
+            double high = at.getHeight() * 0.55, wide = at.getWidth() * 0.5, deep = wide, yaw = 0.0;
+            if (at instanceof AnimalEntity beast && at.getHeight() < at.getWidth() * 1.7F) {
+                // whoever goes on four legs is longer than they are wide
+                deep = wide * 1.5;
+                yaw = Math.toRadians(MathHelper.lerpAngleDegrees(delta, beast.prevBodyYaw, beast.bodyYaw));
+            } else if (at instanceof SlimeEntity) {
+                wide = deep = wide * 1.34;
+            }
             Vec3d mid = p.add(0.0, high, 0.0), out = mid.subtract(eye).multiply(1.0, 0.0, 1.0).normalize();
             // it falls round them wide, and is drawn tight
             float tight = 1.0F - (float)Math.pow(1.0F - MathHelper.clamp((s.wasLoop + delta) / 7.0F, 0.0F, 1.0F), 3.0);
-            double r = MathHelper.lerp(tight, wide * 1.45 + 0.55, wide * 1.04 + 0.03), shakes = 0.02 + quiver * 0.16;
+            double a = MathHelper.lerp(tight, wide * 1.45 + 0.55, wide * 1.04 + 0.03), b = MathHelper.lerp(tight, deep * 1.45 + 0.55, deep * 1.04 + 0.03), r = Rope.edge(a, b, yaw, out), shakes = 0.02 + quiver * 0.16;
             double turn = Math.atan2(out.z, out.x);
-            Rope.loop(matrices, buf, mid.add(0.0, 0.03, 0.0), r, r, 0.05 + 0.10 * (1.0 - tight), turn, kind, Rope.THICK * 1.15, there);
-            Rope.loop(matrices, buf, mid.add(0.0, -0.07, 0.0), r * 0.98, r * 0.98, -0.04, turn + 1.0, kind, Rope.THICK * 1.15, there);
+            Rope.loop(matrices, buf, mid.add(0.0, 0.03, 0.0), a, b, yaw, 0.05 + 0.10 * (1.0 - tight), turn, kind, Rope.THICK * 1.15, there);
+            Rope.loop(matrices, buf, mid.add(0.0, -0.07, 0.0), a * 0.98, b * 0.98, yaw, -0.04, turn + 1.0, kind, Rope.THICK * 1.15, there);
             Rope.draw(matrices, buf, eye, mid.subtract(out.multiply(r)), e.leash() ? 0.0 : 0.12 * (1.0 - tight) + 0.04, shakes, time, kind, Rope.THICK, own, there);
             Vec3d stake = e.stake().subtract(foot);
             if (e.leash()) {

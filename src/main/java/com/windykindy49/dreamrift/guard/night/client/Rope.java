@@ -54,13 +54,20 @@ final class Rope {
         }
     }
 
-    /** A loop about an upright thing: round it at this height, so wide; {@code tilt} is how much higher it lies on one side than on the other. */
-    static void loop(MatrixStack matrices, VertexConsumer buf, Vec3d mid, double rx, double rz, double tilt, double turn, int kind, double thick, int light) {
-        int n = 14;
+    /** How far from the middle of a loop its edge is on this side: {@code wide} is half of it across the way it is turned, {@code deep} half of it along that. */
+    static double edge(double wide, double deep, double yaw, Vec3d side) {
+        double across = side.x * Math.cos(yaw) + side.z * Math.sin(yaw), along = -side.x * Math.sin(yaw) + side.z * Math.cos(yaw), l = Math.hypot(across, along);
+        return l < 1.0E-4 ? wide : l * wide * deep / Math.hypot(across * deep, along * wide);
+    }
+
+    /** A loop about somebody: round them at this height, so wide and so deep, turned as they are; {@code tilt} is how much higher it lies on one side than on the other. */
+    static void loop(MatrixStack matrices, VertexConsumer buf, Vec3d mid, double wide, double deep, double yaw, double tilt, double turn, int kind, double thick, int light) {
+        int n = wide > 0.6 || deep > 0.6 ? 20 : 14;
+        double c = Math.cos(yaw), s = Math.sin(yaw);
         Vec3d was = null;
         for (int i = 0; i <= n; i++) {
-            double a = turn + Math.PI * 2.0 * i / n;
-            Vec3d now = mid.add(Math.cos(a) * rx, Math.sin(a - turn) * tilt, Math.sin(a) * rz);
+            double a = turn + Math.PI * 2.0 * i / n, across = Math.cos(a) * wide, along = Math.sin(a) * deep;
+            Vec3d now = mid.add(across * c - along * s, Math.sin(a - turn) * tilt, across * s + along * c);
             if (was != null) {
                 draw(matrices, buf, was, now, 0.0, 0.0, 0.0F, kind, thick, light, light);
             }
