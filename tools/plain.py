@@ -2,14 +2,15 @@
 
 What is lit by reckoning (tools/form.py) comes out with hundreds of tones, a hair apart; the game paints a creature with a dozen or two. Tones that lie nearer
 to each other than the eye steps are made one, and a texel that differs a little from everything about it, which is dirt and not light, takes the tone of
-what is about it. The skins named here go through it as they are saved (px.save)."""
+what is about it. The skins named here go through it as they are saved (px.save). And a block that is half clear is so in three depths at the most, as the game's own glass."""
 import numpy as np
 from PIL import Image
 
 STEP, HUE, LONE = 0.05, 0.022, 1.6
 CALM = {f'entity/{n}.png' for n in '''
     bed/doll_0 bed/doll_1 bed/paper_folk bed/paper_flaps bed/paper_behind bed/paper_door
-    stone_owl wonder_swing sky_whale sky_whale_withered wing_door wing_door_light lost_trader woven_guardian sandman nightmare sleepwalker sleepwalker_awake crypt_guard'''.split()}
+    stone_owl wonder_swing sky_whale sky_whale_withered wing_door wing_door_light lost_trader woven_guardian sandman nightmare sleepwalker sleepwalker_awake crypt_guard
+    great_nightmare wandering_nightmare sleepless drowser uninvited first_dreamer rag_guardian dream_moth raft worn_cloak'''.split()}
 # those who are to have fewer still: as many tones as a villager has
 PLAINER = {f'entity/deep/{n}.png' for n in '''
     ferrywoman diver diver_named goldfish lamp_jelly_0 lamp_jelly_1 lamp_jelly_2 tailor_fish bundle thought stranger harpoon hook swing train
@@ -19,12 +20,15 @@ _WOOL = 'white orange magenta light_blue yellow lime pink gray light_gray cyan p
 THINGS = {f'block/{n}.png' for n in '''
     belly_wall belly_seam bed_quilt bed_quilt_under hotel_rain_pane_night_0 hotel_rain_pane_night_1 hotel_rain_pane_night_2 hotel_rain_pane_night_3 nest_wattle nest_wattle_1 nest_wattle_2 nest_twigs
     twin_chest_side oniric_forge_side oniric_forge_front workbench_top workbench_top_on dream_loom_front trial_chest_front trial_chest_side rapids_chest_front memory_seam interpreter_top garden_bed_top
-    lighthouse_lamp_lit offering_bowl_inside dream_gap hotel_table_lamp_lit music_box_inside bed_switch_box'''.split()} | {
+    lighthouse_lamp_lit offering_bowl_inside dream_gap hotel_table_lamp_lit music_box_inside bed_switch_box
+    eater_trophy eater_trophy_1 rag_guardian dream_glaze_side deep_film nail_cracks trace_shadow hotel_rain_pane
+    first_dream_orb moon_bridge dream_globe_glass deep_dream_glass moon_glass deep_paper_ice deep_glass'''.split()} | {
     f'block/bed_wax_{c}_body.png' for c in _WOOL} | {f'block/hotel_wallpaper_{k}_{c}_torn.png' for k in ('lozenge', 'stripe', 'damask', 'fan', 'sprig', 'moth') for c in _WOOL} | {f'item/{n}.png' for n in '''
     bed_fur hotel_through_door bed_broken_car dream_mobile bed_broken_soldier hotel_watch bed_travel_fort hotel_livery_trousers hotel_umbrella bed_broken_bear wind_chimes bed_sticker_pirates_water sleep_fish
     wing_postcard_4 hotel_hairpin'''.split()}
 # how wide a step is, for each
-WIDE = {**dict.fromkeys(CALM, 1.0), **dict.fromkeys(PLAINER, 1.5), **dict.fromkeys(THINGS, 1.0), 'gui/deep_pearl_table.png': 0.8, 'block/bed_wax_white_body.png': 0.3}
+WIDE = {**dict.fromkeys(CALM, 1.0), **dict.fromkeys(PLAINER, 1.5), **dict.fromkeys(THINGS, 1.0), 'gui/deep_pearl_table.png': 0.8, 'block/bed_wax_white_body.png': 0.3,
+    'entity/great_nightmare.png': 1.3, 'entity/rag_guardian.png': 1.3, 'entity/sleepless.png': 0.8, 'entity/drowser.png': 0.8, 'entity/worn_cloak.png': 0.8}
 _M1 = np.array([[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566], [0.0883024619, 0.2817188376, 0.6299787005]])
 _M2 = np.array([[0.2104542553, 0.7936177850, -0.0040720468], [1.9779984951, -2.4285922050, 0.4505937099], [0.0259040371, 0.7827717662, -0.8086757660]])
 
@@ -34,6 +38,21 @@ def _seen(colours, wide=1.0):
     c = colours.astype(np.float64) / 255.0
     c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
     return np.cbrt(c @ _M1.T) @ _M2.T / np.array([STEP, HUE, HUE]) / wide
+
+
+def sheer(a, most=3):
+    """How clear each texel is: whole, gone, or one of a few depths between."""
+    half = (a > 0) & (a < 255)
+    depths, often = np.unique(a[half], return_counts=True)
+    if len(depths) <= most:
+        return a
+    mid = np.interp((np.arange(most) + 0.5) / most, (np.cumsum(often) - often / 2) / often.sum(), depths)
+    for _ in range(12):
+        k = np.abs(depths[:, None] - mid[None]).argmin(1)
+        mid = np.array([np.average(depths[k == j], weights=often[k == j]) if (k == j).any() else mid[j] for j in range(most)])
+    out = a.copy()
+    out[half] = np.round(mid)[np.abs(a[half][:, None] - mid[None]).argmin(1)]
+    return out
 
 
 def calm(img, wide=1.0):
@@ -90,6 +109,9 @@ if __name__ == '__main__':
             if tones(img) <= tones(now) + 3:
                 break
             img = now
+        a = np.asarray(img).copy(); depth = sheer(a[..., 3])
+        if (depth != a[..., 3]).any():
+            a[..., 3] = depth; img = Image.fromarray(a)
         if img is not was:
             img.save(p); done += 1
     print('%d of %d pictures in fewer tones' % (done, len(there)))

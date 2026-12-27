@@ -174,11 +174,10 @@ def great_nightmare():
             k = n.split('.')[0]; tall[k] = max(tall.get(k, 0.0), -f.geo[n].at[1])
     def quilled(t):
         far = max(0.0, -t.ly) / tall[t.part.split('.')[0]]
-        v = 0.02 + far ** 1.5 * 0.86 + {'front': 0.05, 'top': 0.06, 'back': -0.08}.get(t.face, 0.0) - (0.06 if t.fy % 3 == 2 else 0.0)
-        c = at(BONE, max(0.0, min(1.0, v)))
-        return blend(at(HIDE, 0.30), c, min(1.0, far * 1.8)) if far < 0.55 else c
+        side = {'front': 0.05, 'top': 0.06, 'back': -0.08}.get(t.face, 0.0)
+        return at(HIDE, 0.28 + side) if far < 0.34 else at(BONE, (0.22 if far < 0.58 else 0.44 if far < 0.80 else 0.80) + side)      # in four flat bands
     f.over(quilled, ['quill', 'nape', 'rump', 'barb', 'knot'])
-    f.over(lambda t: at(BONE, max(0.02, min(1.0, 0.06 + max(0.0, -t.lz) / 6.6 * 0.88 + {'top': 0.08, 'bottom': -0.18}.get(t.face, 0.0)))), 'claw_')
+    f.over(lambda t: at(BONE, (0.16 if t.lz > -2.0 else 0.46 if t.lz > -4.4 else 0.84) + {'top': 0.08, 'bottom': -0.14}.get(t.face, 0.0)), 'claw_')
 
     # ------------------------------------------------ the legs burn out towards the ground: ash below the knee
     def ashen(t):
