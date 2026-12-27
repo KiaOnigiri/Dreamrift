@@ -27,6 +27,17 @@ public final class DevBedDoor {
         DevSelfTest.still(till);
     }
 
+    /** For the pictures: sets the one who looks down there, with an eye on that spot. */
+    public static void looks(ServerPlayerEntity viewer, net.minecraft.util.math.Vec3d eye, net.minecraft.util.math.Vec3d at) {
+        net.minecraft.util.math.Vec3d by = at.subtract(eye);
+        viewer.stopRiding();
+        viewer.changeGameMode(net.minecraft.world.GameMode.SPECTATOR);
+        viewer.teleport(viewer.getServerWorld(), eye.x, eye.y - viewer.getStandingEyeHeight(), eye.z, (float)(net.minecraft.util.math.MathHelper.atan2(-by.x, by.z) * 57.29577951308232),
+            (float)(-net.minecraft.util.math.MathHelper.atan2(by.y, Math.hypot(by.x, by.z)) * 57.29577951308232));
+        viewer.setNoGravity(true);
+        DevBedShots.stands = viewer.getPos();
+    }
+
     /** Whether it goes on just now. */
     public static boolean goes() {
         return DevSelfTest.hold == null;

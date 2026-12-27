@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "t": "dreamrift:block/bed_glow_star_0",
+    "particle": "dreamrift:block/bed_glow_star_0"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0.3,
+        0
+      ],
+      "to": [
+        16,
+        0.3,
+        16
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "texture": "#t",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#t",
+          "uv": [
+            0,
+            16,
+            16,
+            0
+          ]
+        }
+      }
+    }
+  ]
+}

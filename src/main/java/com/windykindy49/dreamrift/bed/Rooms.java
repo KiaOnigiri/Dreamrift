@@ -44,6 +44,8 @@ import net.minecraft.world.World;
 public final class Rooms {
     /** Rooms lie so far apart; and where, from the corner of its plot, the floor of a room begins. */
     public static final int PLOT = 1024, X0 = 16, Y0 = 16, Z0 = 16;
+    /** How far to the south of one's own room the next place lies that one gets to out of it: first the room of another child, then the book one has gone into. All of them are told in the same measure. */
+    public static final int STRIP = 1024;
     /** How many may be in one room at a time. */
     public static int MOST = 4;
     public static final RegistryKey<World> WORLD = RegistryKey.of(RegistryKeys.WORLD, Dreamrift.id("bed_room"));
@@ -76,6 +78,24 @@ public final class Rooms {
         return Math.floorDiv((int)Math.floor(x), PLOT);
     }
 
+    /** Which of the places of a plot lies there: 0 the dreamer's own room, 1 the room of another child, 2 a book. */
+    public static int strip(double z) {
+        return Math.max(0, Math.floorDiv((int)Math.floor(z), STRIP));
+    }
+
+    /** Whether somebody, or something, is in a room of a dreamer's own, and not in one of the other places that lie by it. */
+    public static boolean own(net.minecraft.entity.Entity who) {
+        return is(who.getWorld()) && strip(who.getZ()) == 0;
+    }
+
+    public static BlockPos pos(int plot, int strip, int x, int y, int z) {
+        return new BlockPos(plot * PLOT + X0 + x, Y0 + y, strip * STRIP + Z0 + z);
+    }
+
+    public static Vec3d at(int plot, int strip, double x, double y, double z) {
+        return new Vec3d(plot * PLOT + X0 + x, Y0 + y, strip * STRIP + Z0 + z);
+    }
+
     public static BlockPos pos(int plot, int x, int y, int z) {
         return new BlockPos(plot * PLOT + X0 + x, Y0 + y, Z0 + z);
     }
@@ -86,11 +106,11 @@ public final class Rooms {
 
     /** A place of the world in the measure of the room it lies in. */
     public static Vec3d local(Vec3d p) {
-        return new Vec3d(p.x - plotAt(p.x) * PLOT - X0, p.y - Y0, p.z - Z0);
+        return new Vec3d(p.x - plotAt(p.x) * PLOT - X0, p.y - Y0, p.z - strip(p.z) * STRIP - Z0);
     }
 
     public static BlockPos local(BlockPos p) {
-        return new BlockPos(p.getX() - plotAt(p.getX()) * PLOT - X0, p.getY() - Y0, p.getZ() - Z0);
+        return new BlockPos(p.getX() - plotAt(p.getX()) * PLOT - X0, p.getY() - Y0, p.getZ() - strip(p.getZ()) * STRIP - Z0);
     }
 
     public static Box box(int plot) {
@@ -99,7 +119,12 @@ public final class Rooms {
 
     /** The night that goes on in the room this one is in, or null. */
     public static NightRun run(net.minecraft.entity.Entity who) {
-        return is(who.getWorld()) ? RUNS.get(plotAt(who.getX())) : null;
+        return own(who) ? RUNS.get(plotAt(who.getX())) : null;
+    }
+
+    /** The night that goes on in the room this spot lies in, or null. */
+    public static NightRun run(World world, BlockPos at) {
+        return is(world) && strip(at.getZ()) == 0 ? RUNS.get(plotAt(at.getX())) : null;
     }
 
     public static NightRun run(int plot) {
@@ -111,6 +136,7 @@ public final class Rooms {
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> stop());
         // the room is somebody's: nothing of it is broken. What is one's own there is told by its own blocks
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, be) -> !is(world) || player.isCreative() || state.getHardness(world, pos) >= 0.0F);
+        LittleHouse.init();
     }
 
     /** The server goes down. Whoever is in a room is about to be woken, and what they laid in the shoe box goes with them as it would on any other morning. */
@@ -126,6 +152,7 @@ public final class Rooms {
         OPENING.clear();
         GROUND.clear();
         CRAWLING.clear();
+        com.windykindy49.dreamrift.bed.other.Elsewhere.stop();
         LIGHTS.clear();
         THROUGH.clear();
     }
@@ -164,6 +191,7 @@ public final class Rooms {
                 enter(player, e.getValue()[0]);
             }
         }
+        com.windykindy49.dreamrift.bed.other.Elsewhere.tick(server);
         if (server.getTicks() % 20 == 0) {
             lights(server);
         }
@@ -210,8 +238,35 @@ public final class Rooms {
         }
     }
 
+    /** Another place of a plot by a number that no room has. */
+    private static int ground(int plot, int strip) {
+        return plot + strip * 100000000;
+    }
+
+    private static final int[] OTHER_SPOT = {90, 146}, OTHER_MIDDLE = {60, 186};
+
+    /** Keeps the ground of one of the other places of a plot for a while: it is less than a room. */
+    public static void holds(MinecraftServer server, int plot, int strip, int ticks) {
+        int id = ground(plot, strip);
+        KEPT.merge(id, ticks, Math::max);
+        GROUND.computeIfAbsent(id, p -> Ground.keep(world(server), HELD, new ChunkPos(pos(plot, strip, OTHER_SPOT[0], 0, OTHER_SPOT[1])), new ChunkPos(pos(plot, strip, OTHER_MIDDLE[0], 0, OTHER_MIDDLE[1])), 7, p));
+    }
+
+    /** Whether one can be set down there. */
+    public static boolean there(MinecraftServer server, int plot, int strip) {
+        ChunkPos c = new ChunkPos(pos(plot, strip, OTHER_SPOT[0], 0, OTHER_SPOT[1]));
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
+                if (world(server).getChunkManager().getWorldChunk(c.x + x, c.z + z) == null) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     /** Whether one can be set down in the room: the ground by the foot of the bed is there, and what this night has open is open. */
-    static boolean ready(ServerWorld rooms, int plot) {
+    public static boolean ready(ServerWorld rooms, int plot) {
         keep(rooms.getServer(), plot, 100);
         if (OPENING.containsKey(plot) || !Openings.known(rooms.getServer(), plot)) {
             return false;
@@ -263,7 +318,7 @@ public final class Rooms {
     }
 
     /** The dreamer under whose bed there is light in this dream, or null: it is a dream of one's own or a friend's, no nightmare holds it, and tonight's watch is not over. */
-    static Dreamer lit(MinecraftServer server, Dreamer d, int plot) {
+    public static Dreamer lit(MinecraftServer server, Dreamer d, int plot) {
         Dreamer host = d;
         if (d.guestOf != null) {
             host = d.intruder ? null : DreamerState.peek(server, d.guestOf);
@@ -320,7 +375,6 @@ public final class Rooms {
     }
 
     static void enter(ServerPlayerEntity player, int plot) {
-        MinecraftServer server = player.getServer();
         Dreamer d = DreamerState.of(player);
         NbtCompound back = new NbtCompound();
         back.putDouble("x", player.getX());
@@ -328,8 +382,20 @@ public final class Rooms {
         back.putDouble("z", player.getZ());
         back.putFloat("yaw", player.getYaw());
         d.memory.put("bed_back", back);
+        double[] mark = com.windykindy49.dreamrift.bed.block.Marks.of(player, plot);
+        if (mark != null) {
+            settle(player, plot, mark[0], mark[1], mark[2], (float)mark[3], 0.0F);
+        } else {
+            settle(player, plot, Room.ENTRY[0], Room.ENTRY[1], Room.ENTRY[2], -146.0F, -6.0F);
+        }
+        BedNet.crawl(player, BedNet.THERE);
+    }
+
+    /** Sets one down in a room, wherever they come from; its night begins with them, or goes on. */
+    public static void settle(ServerPlayerEntity player, int plot, double x, double y, double z, float yaw, float pitch) {
+        MinecraftServer server = player.getServer();
         player.stopRiding();
-        Pockets.in(player, d);
+        Pockets.in(player, DreamerState.of(player));
         // what one has drunk or been struck by stays with the one who sleeps, not with the one who is as small as a thumb
         NightRun run = RUNS.get(plot);
         if (run != null && run.players().isEmpty() && run.old()) {
@@ -344,18 +410,17 @@ public final class Rooms {
             RUNS.put(plot, run);
         }
         keep(server, plot, 100);
-        Vec3d to = at(plot, Room.ENTRY[0], Room.ENTRY[1], Room.ENTRY[2]);
-        SleepManager.move(player, world(server), to.x, to.y, to.z, -146.0F, -6.0F);
+        Vec3d to = at(plot, x, y, z);
+        SleepManager.move(player, world(server), to.x, to.y, to.z, yaw, pitch);
         player.setVelocity(Vec3d.ZERO);
         player.fallDistance = 0.0F;
         run.join(player);
-        BedNet.crawl(player, BedNet.THERE);
     }
 
     /** Where one has just gone through something that leads elsewhere: it is done when the tick is over, since the world is still moving them. */
     private static final Map<UUID, Runnable> THROUGH = new HashMap<>();
 
-    static void through(ServerPlayerEntity player, Runnable what) {
+    public static void through(ServerPlayerEntity player, Runnable what) {
         THROUGH.putIfAbsent(player.getUuid(), what);
     }
 
@@ -375,6 +440,7 @@ public final class Rooms {
         if (run != null) {
             run.part(player);
         }
+        com.windykindy49.dreamrift.bed.other.Elsewhere.parts(player);
         NbtCompound back = d.memory.getCompound("bed_back");
         Pockets.out(player, d);
         BedNet.out(player);
@@ -400,6 +466,7 @@ public final class Rooms {
             Doors.forget(player);
             return;
         }
+        com.windykindy49.dreamrift.bed.other.Elsewhere.beforeWake(player, d);
         NightRun run = run(player);
         if (run != null) {
             if (reason == SleepManager.Wake.DEATH) {

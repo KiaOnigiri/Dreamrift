@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dreamrift:item/bed_jam"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "dreamrift:eaten": 0.3
+      },
+      "model": "dreamrift:item/bed_jam_1"
+    },
+    {
+      "predicate": {
+        "dreamrift:eaten": 0.7
+      },
+      "model": "dreamrift:item/bed_jam_2"
+    }
+  ]
+}

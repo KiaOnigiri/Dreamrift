@@ -50,6 +50,17 @@ public final class BedEntities {
 
     public static final EntityType<BogeyEntity> BOGEY = add("bed_bogey", FabricEntityTypeBuilder.<BogeyEntity>create(SpawnGroup.MISC, BogeyEntity::new).dimensions(EntityDimensions.changing(6.0F, 12.0F)).trackRangeBlocks(320).trackedUpdateRate(1).fireImmune());
 
+    // those of other children's rooms, and of the books
+    public static final EntityType<WayEntity> WAY = add("bed_way", still(WayEntity::new, 1.0F, 13.0F, 128));
+    public static final EntityType<GadgetEntity> GADGET = add("bed_gadget", FabricEntityTypeBuilder.<GadgetEntity>create(SpawnGroup.MISC, GadgetEntity::new).dimensions(EntityDimensions.changing(2.8F, 0.9F)).trackRangeBlocks(200).trackedUpdateRate(3).fireImmune());
+    public static final EntityType<HostEntity> HOST = add("bed_host", FabricEntityTypeBuilder.<HostEntity>create(SpawnGroup.MISC, HostEntity::new).dimensions(EntityDimensions.fixed(2.2F, 3.6F)).trackRangeBlocks(200).fireImmune());
+    public static final EntityType<DreadEntity> DREAD = add("bed_dread", FabricEntityTypeBuilder.<DreadEntity>create(SpawnGroup.MISC, DreadEntity::new).dimensions(EntityDimensions.changing(6.0F, 12.0F)).trackRangeBlocks(240).trackedUpdateRate(1).fireImmune());
+    public static final EntityType<FloatEntity> FLOAT = add("bed_float", FabricEntityTypeBuilder.<FloatEntity>create(SpawnGroup.MISC, FloatEntity::new).dimensions(EntityDimensions.fixed(4.2F, 1.2F)).trackRangeBlocks(200).trackedUpdateRate(2).fireImmune());
+    public static final EntityType<PaperEntity> PAPER = add("bed_paper_folk", FabricEntityTypeBuilder.<PaperEntity>create(SpawnGroup.MISC, PaperEntity::new).dimensions(EntityDimensions.changing(3.0F, 5.0F)).trackRangeBlocks(200).trackedUpdateRate(1).fireImmune());
+    public static final EntityType<StickerEntity> STICKER = add("bed_sticker", FabricEntityTypeBuilder.<StickerEntity>create(SpawnGroup.MISC, StickerEntity::new).dimensions(EntityDimensions.fixed(0.5F, 0.5F)).trackRangeBlocks(64).trackedUpdateRate(40));
+    public static final EntityType<ShipEntity> SHIP = add("bed_ship", FabricEntityTypeBuilder.<ShipEntity>create(SpawnGroup.MISC, ShipEntity::new).dimensions(EntityDimensions.fixed(1.6F, 0.7F)).trackRangeBlocks(128).trackedUpdateRate(3));
+    public static final EntityType<PloughEntity> PLOUGH = add("bed_plough", FabricEntityTypeBuilder.<PloughEntity>create(SpawnGroup.MISC, PloughEntity::new).dimensions(EntityDimensions.fixed(0.9F, 0.9F)).trackRangeBlocks(96).trackedUpdateRate(2));
+
     private BedEntities() {
     }
 
@@ -77,5 +88,6 @@ public final class BedEntities {
         FabricDefaultAttributeRegistry.register(SITTER, SitterEntity.attributes());
         FabricDefaultAttributeRegistry.register(HAND, HandEntity.attributes());
         FabricDefaultAttributeRegistry.register(BOGEY, BogeyEntity.attributes());
+        FabricDefaultAttributeRegistry.register(HOST, HostEntity.attributes());
     }
 }

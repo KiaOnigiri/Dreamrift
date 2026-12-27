@@ -13,6 +13,9 @@ public final class Lumen {
             case "moon" -> 14;
             case "window" -> 9;
             case "moon_off", "bulb_off" -> 0;
+            case "ember", "flame", "amber" -> 14;
+            case "lava" -> 13;
+            case "crystal" -> 5;
             default -> 12;
         };
     }

@@ -4502,6 +4502,406 @@
       "dreamrift:bed_star_lamp2"
     ]
   },
+  "bed.little_door": {
+    "subtitle": "subtitles.dreamrift.bed.little_door",
+    "sounds": [
+      "dreamrift:bed_little_door1",
+      "dreamrift:bed_little_door2",
+      "dreamrift:bed_little_door3"
+    ]
+  },
+  "bed.tile_falls": {
+    "subtitle": "subtitles.dreamrift.bed.tile_falls",
+    "sounds": [
+      "dreamrift:bed_tile_falls1",
+      "dreamrift:bed_tile_falls2",
+      "dreamrift:bed_tile_falls3",
+      "dreamrift:bed_tile_falls4"
+    ]
+  },
+  "bed.falling": {
+    "subtitle": "subtitles.dreamrift.bed.falling",
+    "sounds": [
+      "dreamrift:bed_falling1",
+      "dreamrift:bed_falling2"
+    ]
+  },
+  "bed.heron_rises": {
+    "subtitle": "subtitles.dreamrift.bed.heron_rises",
+    "sounds": [
+      "dreamrift:bed_heron_rises1",
+      "dreamrift:bed_heron_rises2",
+      "dreamrift:bed_heron_rises3"
+    ]
+  },
+  "bed.heron_steps": {
+    "subtitle": "subtitles.dreamrift.bed.heron_steps",
+    "sounds": [
+      "dreamrift:bed_heron_steps1",
+      "dreamrift:bed_heron_steps2",
+      "dreamrift:bed_heron_steps3",
+      "dreamrift:bed_heron_steps4"
+    ]
+  },
+  "bed.heron_snaps": {
+    "subtitle": "subtitles.dreamrift.bed.heron_snaps",
+    "sounds": [
+      "dreamrift:bed_heron_snaps1",
+      "dreamrift:bed_heron_snaps2",
+      "dreamrift:bed_heron_snaps3"
+    ]
+  },
+  "bed.tap_drips": {
+    "subtitle": "subtitles.dreamrift.bed.tap_drips",
+    "sounds": [
+      "dreamrift:bed_tap_drips1",
+      "dreamrift:bed_tap_drips2",
+      "dreamrift:bed_tap_drips3",
+      "dreamrift:bed_tap_drips4",
+      "dreamrift:bed_tap_drips5"
+    ]
+  },
+  "bed.tap_runs": {
+    "subtitle": "subtitles.dreamrift.bed.tap_runs",
+    "sounds": [
+      "dreamrift:bed_tap_runs1",
+      "dreamrift:bed_tap_runs2",
+      "dreamrift:bed_tap_runs3",
+      "dreamrift:bed_tap_runs4"
+    ]
+  },
+  "bed.pike_comes": {
+    "subtitle": "subtitles.dreamrift.bed.pike_comes",
+    "sounds": [
+      "dreamrift:bed_pike_comes1",
+      "dreamrift:bed_pike_comes2",
+      "dreamrift:bed_pike_comes3"
+    ]
+  },
+  "bed.pike_bites": {
+    "subtitle": "subtitles.dreamrift.bed.pike_bites",
+    "sounds": [
+      "dreamrift:bed_pike_bites1",
+      "dreamrift:bed_pike_bites2",
+      "dreamrift:bed_pike_bites3"
+    ]
+  },
+  "bed.pike_bumps": {
+    "subtitle": "subtitles.dreamrift.bed.pike_bumps",
+    "sounds": [
+      "dreamrift:bed_pike_bumps1",
+      "dreamrift:bed_pike_bumps2",
+      "dreamrift:bed_pike_bumps3"
+    ]
+  },
+  "bed.plug_tug": {
+    "subtitle": "subtitles.dreamrift.bed.plug_tug",
+    "sounds": [
+      "dreamrift:bed_plug_tug1",
+      "dreamrift:bed_plug_tug2",
+      "dreamrift:bed_plug_tug3",
+      "dreamrift:bed_plug_tug4"
+    ]
+  },
+  "bed.plug_out": {
+    "subtitle": "subtitles.dreamrift.bed.plug_out",
+    "sounds": [
+      "dreamrift:bed_plug_out1",
+      "dreamrift:bed_plug_out2"
+    ]
+  },
+  "bed.thunder": {
+    "subtitle": "subtitles.dreamrift.bed.thunder",
+    "sounds": [
+      "dreamrift:bed_thunder1",
+      "dreamrift:bed_thunder2",
+      "dreamrift:bed_thunder3",
+      "dreamrift:bed_thunder4"
+    ]
+  },
+  "bed.lug_pushes": {
+    "subtitle": "subtitles.dreamrift.bed.lug_pushes",
+    "sounds": [
+      "dreamrift:bed_lug_pushes1",
+      "dreamrift:bed_lug_pushes2",
+      "dreamrift:bed_lug_pushes3"
+    ]
+  },
+  "bed.box_sings": {
+    "subtitle": "subtitles.dreamrift.bed.box_sings",
+    "sounds": [
+      "dreamrift:bed_box_sings1",
+      "dreamrift:bed_box_sings2",
+      "dreamrift:bed_box_sings3"
+    ]
+  },
+  "bed.box_shuts": {
+    "subtitle": "subtitles.dreamrift.bed.box_shuts",
+    "sounds": [
+      "dreamrift:bed_box_shuts1",
+      "dreamrift:bed_box_shuts2"
+    ]
+  },
+  "bed.rings_pirates": {
+    "subtitle": "subtitles.dreamrift.bed.rings_pirates",
+    "sounds": [
+      "dreamrift:bed_rings_pirates1",
+      "dreamrift:bed_rings_pirates2",
+      "dreamrift:bed_rings_pirates3"
+    ]
+  },
+  "bed.sings_pirates": {
+    "subtitle": "subtitles.dreamrift.bed.sings_pirates",
+    "sounds": [
+      "dreamrift:bed_sings_pirates1",
+      "dreamrift:bed_sings_pirates2",
+      "dreamrift:bed_sings_pirates3"
+    ]
+  },
+  "bed.host_pirates": {
+    "subtitle": "subtitles.dreamrift.bed.host_pirates",
+    "sounds": [
+      "dreamrift:bed_host_pirates1",
+      "dreamrift:bed_host_pirates2",
+      "dreamrift:bed_host_pirates3",
+      "dreamrift:bed_host_pirates4",
+      "dreamrift:bed_host_pirates5"
+    ]
+  },
+  "bed.rings_space": {
+    "subtitle": "subtitles.dreamrift.bed.rings_space",
+    "sounds": [
+      "dreamrift:bed_rings_space1",
+      "dreamrift:bed_rings_space2",
+      "dreamrift:bed_rings_space3"
+    ]
+  },
+  "bed.sings_space": {
+    "subtitle": "subtitles.dreamrift.bed.sings_space",
+    "sounds": [
+      "dreamrift:bed_sings_space1",
+      "dreamrift:bed_sings_space2",
+      "dreamrift:bed_sings_space3"
+    ]
+  },
+  "bed.host_space": {
+    "subtitle": "subtitles.dreamrift.bed.host_space",
+    "sounds": [
+      "dreamrift:bed_host_space1",
+      "dreamrift:bed_host_space2",
+      "dreamrift:bed_host_space3",
+      "dreamrift:bed_host_space4",
+      "dreamrift:bed_host_space5"
+    ]
+  },
+  "bed.rings_castle": {
+    "subtitle": "subtitles.dreamrift.bed.rings_castle",
+    "sounds": [
+      "dreamrift:bed_rings_castle1",
+      "dreamrift:bed_rings_castle2",
+      "dreamrift:bed_rings_castle3"
+    ]
+  },
+  "bed.sings_castle": {
+    "subtitle": "subtitles.dreamrift.bed.sings_castle",
+    "sounds": [
+      "dreamrift:bed_sings_castle1",
+      "dreamrift:bed_sings_castle2",
+      "dreamrift:bed_sings_castle3"
+    ]
+  },
+  "bed.host_castle": {
+    "subtitle": "subtitles.dreamrift.bed.host_castle",
+    "sounds": [
+      "dreamrift:bed_host_castle1",
+      "dreamrift:bed_host_castle2",
+      "dreamrift:bed_host_castle3",
+      "dreamrift:bed_host_castle4",
+      "dreamrift:bed_host_castle5"
+    ]
+  },
+  "bed.rings_dinos": {
+    "subtitle": "subtitles.dreamrift.bed.rings_dinos",
+    "sounds": [
+      "dreamrift:bed_rings_dinos1",
+      "dreamrift:bed_rings_dinos2",
+      "dreamrift:bed_rings_dinos3"
+    ]
+  },
+  "bed.sings_dinos": {
+    "subtitle": "subtitles.dreamrift.bed.sings_dinos",
+    "sounds": [
+      "dreamrift:bed_sings_dinos1",
+      "dreamrift:bed_sings_dinos2",
+      "dreamrift:bed_sings_dinos3"
+    ]
+  },
+  "bed.host_dinos": {
+    "subtitle": "subtitles.dreamrift.bed.host_dinos",
+    "sounds": [
+      "dreamrift:bed_host_dinos1",
+      "dreamrift:bed_host_dinos2",
+      "dreamrift:bed_host_dinos3",
+      "dreamrift:bed_host_dinos4",
+      "dreamrift:bed_host_dinos5"
+    ]
+  },
+  "bed.rings_dacha": {
+    "subtitle": "subtitles.dreamrift.bed.rings_dacha",
+    "sounds": [
+      "dreamrift:bed_rings_dacha1",
+      "dreamrift:bed_rings_dacha2",
+      "dreamrift:bed_rings_dacha3"
+    ]
+  },
+  "bed.sings_dacha": {
+    "subtitle": "subtitles.dreamrift.bed.sings_dacha",
+    "sounds": [
+      "dreamrift:bed_sings_dacha1",
+      "dreamrift:bed_sings_dacha2",
+      "dreamrift:bed_sings_dacha3"
+    ]
+  },
+  "bed.host_dacha": {
+    "subtitle": "subtitles.dreamrift.bed.host_dacha",
+    "sounds": [
+      "dreamrift:bed_host_dacha1",
+      "dreamrift:bed_host_dacha2",
+      "dreamrift:bed_host_dacha3",
+      "dreamrift:bed_host_dacha4",
+      "dreamrift:bed_host_dacha5"
+    ]
+  },
+  "bed.page_turns": {
+    "subtitle": "subtitles.dreamrift.bed.page_turns",
+    "sounds": [
+      "dreamrift:bed_page_turns1",
+      "dreamrift:bed_page_turns2",
+      "dreamrift:bed_page_turns3",
+      "dreamrift:bed_page_turns4"
+    ]
+  },
+  "bed.pops_up": {
+    "subtitle": "subtitles.dreamrift.bed.pops_up",
+    "sounds": [
+      "dreamrift:bed_pops_up1",
+      "dreamrift:bed_pops_up2",
+      "dreamrift:bed_pops_up3",
+      "dreamrift:bed_pops_up4",
+      "dreamrift:bed_pops_up5"
+    ]
+  },
+  "bed.wolf_rides": {
+    "subtitle": "subtitles.dreamrift.bed.wolf_rides",
+    "sounds": [
+      "dreamrift:bed_wolf_rides1",
+      "dreamrift:bed_wolf_rides2",
+      "dreamrift:bed_wolf_rides3",
+      "dreamrift:bed_wolf_rides4",
+      "dreamrift:bed_wolf_rides5"
+    ]
+  },
+  "bed.wolf_snaps": {
+    "subtitle": "subtitles.dreamrift.bed.wolf_snaps",
+    "sounds": [
+      "dreamrift:bed_wolf_snaps1",
+      "dreamrift:bed_wolf_snaps2",
+      "dreamrift:bed_wolf_snaps3"
+    ]
+  },
+  "bed.tab_pulled": {
+    "subtitle": "subtitles.dreamrift.bed.tab_pulled",
+    "sounds": [
+      "dreamrift:bed_tab_pulled1",
+      "dreamrift:bed_tab_pulled2",
+      "dreamrift:bed_tab_pulled3"
+    ]
+  },
+  "bed.flap": {
+    "subtitle": "subtitles.dreamrift.bed.flap",
+    "sounds": [
+      "dreamrift:bed_flap1",
+      "dreamrift:bed_flap2",
+      "dreamrift:bed_flap3",
+      "dreamrift:bed_flap4"
+    ]
+  },
+  "bed.flap_scratches": {
+    "subtitle": "subtitles.dreamrift.bed.flap_scratches",
+    "sounds": [
+      "dreamrift:bed_flap_scratches1",
+      "dreamrift:bed_flap_scratches2",
+      "dreamrift:bed_flap_scratches3",
+      "dreamrift:bed_flap_scratches4"
+    ]
+  },
+  "bed.found_one": {
+    "subtitle": "subtitles.dreamrift.bed.found_one",
+    "sounds": [
+      "dreamrift:bed_found_one1",
+      "dreamrift:bed_found_one2",
+      "dreamrift:bed_found_one3",
+      "dreamrift:bed_found_one4",
+      "dreamrift:bed_found_one5"
+    ]
+  },
+  "bed.paw": {
+    "subtitle": "subtitles.dreamrift.bed.paw",
+    "sounds": [
+      "dreamrift:bed_paw1",
+      "dreamrift:bed_paw2",
+      "dreamrift:bed_paw3"
+    ]
+  },
+  "bed.tale_ends": {
+    "subtitle": "subtitles.dreamrift.bed.tale_ends",
+    "sounds": [
+      "dreamrift:bed_tale_ends"
+    ]
+  },
+  "bed.sticker_on": {
+    "subtitle": "subtitles.dreamrift.bed.sticker_on",
+    "sounds": [
+      "dreamrift:bed_sticker_on1",
+      "dreamrift:bed_sticker_on2",
+      "dreamrift:bed_sticker_on3"
+    ]
+  },
+  "bed.sticker_off": {
+    "subtitle": "subtitles.dreamrift.bed.sticker_off",
+    "sounds": [
+      "dreamrift:bed_sticker_off1",
+      "dreamrift:bed_sticker_off2",
+      "dreamrift:bed_sticker_off3"
+    ]
+  },
+  "bed.cork": {
+    "subtitle": "subtitles.dreamrift.bed.cork",
+    "sounds": [
+      "dreamrift:bed_cork1",
+      "dreamrift:bed_cork2"
+    ]
+  },
+  "bed.plough": {
+    "subtitle": "subtitles.dreamrift.bed.plough",
+    "sounds": [
+      "dreamrift:bed_plough1",
+      "dreamrift:bed_plough2",
+      "dreamrift:bed_plough3",
+      "dreamrift:bed_plough4"
+    ]
+  },
+  "bed.reads": {
+    "subtitle": "subtitles.dreamrift.bed.reads",
+    "sounds": [
+      "dreamrift:bed_reads1",
+      "dreamrift:bed_reads2",
+      "dreamrift:bed_reads3",
+      "dreamrift:bed_reads4",
+      "dreamrift:bed_reads5",
+      "dreamrift:bed_reads6"
+    ]
+  },
   "bed.dust_gone": {
     "subtitle": "subtitles.dreamrift.bed.dust_gone",
     "sounds": [
@@ -7517,6 +7917,38 @@
       }
     ]
   },
+  "bed.air_other": {
+    "sounds": [
+      {
+        "name": "dreamrift:air_bed_other",
+        "stream": true
+      }
+    ]
+  },
+  "bed.air_height": {
+    "sounds": [
+      {
+        "name": "dreamrift:air_bed_height",
+        "stream": true
+      }
+    ]
+  },
+  "bed.air_water": {
+    "sounds": [
+      {
+        "name": "dreamrift:air_bed_water",
+        "stream": true
+      }
+    ]
+  },
+  "bed.air_rain": {
+    "sounds": [
+      {
+        "name": "dreamrift:air_bed_rain",
+        "stream": true
+      }
+    ]
+  },
   "bed.music_evening": {
     "sounds": [
       {
@@ -7561,6 +7993,22 @@
     "sounds": [
       {
         "name": "dreamrift:mus_bed_bogey_small",
+        "stream": true
+      }
+    ]
+  },
+  "bed.music_other": {
+    "sounds": [
+      {
+        "name": "dreamrift:mus_bed_other",
+        "stream": true
+      }
+    ]
+  },
+  "bed.music_book": {
+    "sounds": [
+      {
+        "name": "dreamrift:mus_bed_book",
         "stream": true
       }
     ]

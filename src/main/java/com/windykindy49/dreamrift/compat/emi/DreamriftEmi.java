@@ -30,6 +30,8 @@ public class DreamriftEmi implements EmiPlugin {
         // an essence of a cow's dream is not an essence of a spider's
         registry.setDefaultComparison(ModItems.DREAM_ESSENCE, Comparison.compareNbt());
         registry.setDefaultComparison(ModItems.DREAM_FRAGMENT, Comparison.compareNbt());
+        registry.setDefaultComparison(com.windykindy49.dreamrift.bed.item.BedItems.SOCK, Comparison.compareNbt());
+        registry.setDefaultComparison(com.windykindy49.dreamrift.bed.item.BedItems.STICKER, Comparison.compareNbt());
         CATEGORIES.clear();
         for (Views.Kind kind : Views.Kind.values()) {
             EmiRecipeCategory category = new EmiRecipeCategory(kind.id(), EmiStack.of(kind.icon())) {

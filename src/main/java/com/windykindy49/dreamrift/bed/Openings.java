@@ -6,19 +6,23 @@ import com.windykindy49.dreamrift.bed.night.Field;
 import com.windykindy49.dreamrift.bed.room.Opened;
 import com.windykindy49.dreamrift.bed.room.Sheet;
 import com.windykindy49.dreamrift.core.Dreamer;
-import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.LongPredicate;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 
 /**
  * Lays what has come open in a room over what stood there before: some thousands of blocks a tick, while whoever is coming still creeps in under the
@@ -32,15 +36,21 @@ public final class Openings {
     private final ServerWorld world;
     private final int plot;
     private final int places;
-    /** What is left: a place, and one column of chunks of it. */
-    private final ArrayDeque<int[]> todo = new ArrayDeque<>();
+    /** What is left: a place, one column of chunks of it, and how far one has come there. What lies over something else stands behind it. */
+    private final List<int[]> todo = new ArrayList<>();
+    /** Whether the ground of a column of chunks is there. */
+    private final LongPredicate there;
     private boolean begun;
-    private int at;
 
     private Openings(ServerWorld world, int plot, int places) {
+        this(world, plot, places, c -> world.getChunkManager().getWorldChunk(ChunkPos.getPackedX(c), ChunkPos.getPackedZ(c)) != null);
+    }
+
+    Openings(ServerWorld world, int plot, int places, LongPredicate there) {
         this.world = world;
         this.plot = plot;
         this.places = places;
+        this.there = there;
     }
 
     private void begin() {
@@ -50,7 +60,7 @@ public final class Openings {
                 Sheet s = Opened.sheet(place);
                 for (int cz = Rooms.Z0 + s.z0 >> 4; cz <= Rooms.Z0 + s.z1 >> 4; cz++) {
                     for (int cx = this.x(s.x0) >> 4; cx <= this.x(s.x1) >> 4; cx++) {
-                        this.todo.add(new int[]{place, cx, cz});
+                        this.todo.add(new int[]{place, cx, cz, 0});
                     }
                 }
             }
@@ -71,7 +81,7 @@ public final class Openings {
                     Opened.sheet(place);
                 }
             }
-            Field.known(p);
+            Field.known(p & Opened.WAYS);
             if ((p & Opened.HOUSE) != 0) {
                 DollHouse.known();
             }
@@ -115,22 +125,19 @@ public final class Openings {
             }
             this.begin();
         }
-        int sets = 0, looks = 0, waits = 0;
-        while (!this.todo.isEmpty() && sets < SETS && looks < LOOKS && waits < this.todo.size()) {
-            int[] c = this.todo.peek();
-            if (this.world.getChunkManager().getWorldChunk(c[1], c[2]) == null) {
-                // (this one is not there yet: another first)
-                this.todo.add(this.todo.poll());
-                waits++;
-                continue;
+        int sets = 0, looks = 0;
+        while (sets < SETS && looks < LOOKS) {
+            int[] c = this.next();
+            if (c == null) {
+                break;
             }
             Sheet s = Opened.sheet(c[0]);
             BlockState[] states = states(c[0]);
             int x0 = Math.max(s.x0, (c[1] << 4) - this.x(0)), x1 = Math.min(s.x1, (c[1] << 4) + 15 - this.x(0)), z0 = Math.max(s.z0, (c[2] << 4) - Rooms.Z0), z1 = Math.min(s.z1, (c[2] << 4) + 15 - Rooms.Z0);
             int w = x1 - x0 + 1, l = z1 - z0 + 1, all = w * l * (s.y1 - s.y0 + 1);
             BlockPos.Mutable p = new BlockPos.Mutable();
-            for (; this.at < all && sets < SETS && looks < LOOKS; this.at++, looks++) {
-                int x = x0 + this.at % w, z = z0 + this.at / w % l, y = s.y0 + this.at / (w * l);
+            for (; c[3] < all && sets < SETS && looks < LOOKS; c[3]++, looks++) {
+                int x = x0 + c[3] % w, z = z0 + c[3] / w % l, y = s.y0 + c[3] / (w * l);
                 BlockState want = states[s.get(x, y, z)], is = this.world.getBlockState(p.set(this.x(x), Rooms.Y0 + y, Rooms.Z0 + z));
                 if (is == want || !is.isAir() && is.getHardness(this.world, p) >= 0.0F || is.isOf(want.getBlock()) && is.contains(Properties.LIT) && is.with(Properties.LIT, want.get(Properties.LIT)) == want) {
                     // it is so already, or somebody has built there, or it is only the light of the door that has fallen on it
@@ -139,15 +146,29 @@ public final class Openings {
                 this.world.setBlockState(p.toImmutable(), want, Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
                 sets++;
             }
-            if (this.at >= all) {
-                this.at = 0;
-                this.todo.poll();
+            if (c[3] >= all) {
+                this.todo.remove(c);
                 if (this.todo.stream().noneMatch(o -> o[0] == c[0])) {
                     BedState.of(this.world.getServer()).room(this.plot).putInt("opened", open(this.world.getServer(), this.plot) | c[0]);
                 }
             }
         }
         return this.todo.isEmpty();
+    }
+
+    /** What can be gone on with, or null: its ground is there, and nothing is left to do beneath it. So a thing is always laid over what it lies over, whichever ground comes first. */
+    private int[] next() {
+        Set<Long> waits = new HashSet<>();
+        for (int[] c : this.todo) {
+            long column = ChunkPos.toLong(c[1], c[2]);
+            if (!waits.contains(column)) {
+                if (this.there.test(column)) {
+                    return c;
+                }
+                waits.add(column);
+            }
+        }
+        return null;
     }
 
     /** What of this room should be open by now and is not is laid open at once: nobody goes into a night that lacks a part of it. */

@@ -55,6 +55,9 @@ final class RoomSky {
 
     /** The colour things sink into that are too far off to be seen well. */
     static Vec3d air() {
+        if (Abroad.book()) {
+            return Abroad.air();
+        }
         float late = Night.evening(0.0F), dark = Night.dark(0.0F), dawn = Night.dawn(0.0F), lamp = Night.lamp(0.0F);
         Vec3d v = new Vec3d(0.54, 0.41, 0.30).lerp(new Vec3d(0.15, 0.10, 0.15), late).lerp(new Vec3d(0.016, 0.020, 0.045), dark);
         return v.lerp(new Vec3d(0.54, 0.43, 0.42), dawn).lerp(new Vec3d(0.42, 0.38, 0.34), lamp);
@@ -83,6 +86,15 @@ final class RoomSky {
         RenderSystem.disableCull();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
+        if (Abroad.book()) {
+            Abroad.page(m);
+            RenderSystem.disableBlend();
+            RenderSystem.enableCull();
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthMask(true);
+            return;
+        }
+        boolean own = Night.own();
         m.push();
         // (all of it is drawn a tenth as large and as far off, which looks the same: a sky six hundred blocks away would lie beyond what the game lets one see)
         m.scale(0.1F, 0.1F, 0.1F);
@@ -111,7 +123,7 @@ final class RoomSky {
         color(b, p, x1, -900.0F, z, was);
         color(b, p, x1, AT[3], z, was);
         BufferRenderer.drawWithGlobalProgram(b.end());
-        float star = MathHelper.clamp(late * 1.8F - 0.9F, 0.0F, 1.0F) * (1.0F - dawn);
+        float star = Abroad.storm() ? 0.0F : MathHelper.clamp(late * 1.8F - 0.9F, 0.0F, 1.0F) * (1.0F - dawn);
         if (star > 0.02F) {
             b.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
             for (int i = 0; i < 260; i++) {
@@ -127,7 +139,7 @@ final class RoomSky {
             BufferRenderer.drawWithGlobalProgram(b.end());
         }
         // the moon hangs where its light comes from, however one moves about the room
-        float up = MathHelper.clamp(late * 2.0F - 0.7F, 0.0F, 1.0F) * (1.0F - dawn);
+        float up = Abroad.storm() ? 0.0F : MathHelper.clamp(late * 2.0F - 0.7F, 0.0F, 1.0F) * (1.0F - dawn);
         if (up > 0.01F) {
             Vec3d way = new Vec3d(0.315, 0.56, -1.0).normalize();
             m.push();
@@ -145,6 +157,16 @@ final class RoomSky {
         }
         // the houses across the street, darker than the sky behind them
         float day = (1.0F - late) * 0.9F + dawn * 0.9F;
+        if (!own) {
+            Abroad.view(m, day, age, delta);
+            Abroad.wall(m.peek().getPositionMatrix(), air(), delta);
+            m.pop();
+            RenderSystem.disableBlend();
+            RenderSystem.enableCull();
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthMask(true);
+            return;
+        }
         int lit = (int)(255.0F * Math.min(1.0F, 0.85F + day));
         RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
         flat(b, p, STREET, -430.0F, -250.0F, -470.0F, 470.0F, 88.0F, lit);
