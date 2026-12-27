@@ -136,7 +136,10 @@ public final class SleepManager {
                     if (isAsleep(handler.player)) {
                         wake(handler.player, Wake.LEFT, 0.0F, null);
                     }
+                    looked(handler.player);
                 });
+            } else {
+                looked(handler.player);
             }
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
@@ -224,8 +227,16 @@ public final class SleepManager {
     private static boolean stray(ServerPlayerEntity player) {
         Dreamer d = DreamerState.peek(player.getServer(), player.getUuid());
         World in = player.getWorld();
-        return d != null && !d.asleep && d.sleepStart > 0L && player.interactionManager.isSurvivalLike() && (DreamWorld.isDreamWorld(in) || com.windykindy49.dreamrift.plane.Plane.is(in)
+        return d != null && !d.whole && !d.asleep && d.sleepStart > 0L && player.interactionManager.isSurvivalLike() && (DreamWorld.isDreamWorld(in) || com.windykindy49.dreamrift.plane.Plane.is(in)
             || com.windykindy49.dreamrift.deep.Deep.is(in) || com.windykindy49.dreamrift.hotel.Hotel.is(in) || com.windykindy49.dreamrift.bed.Rooms.is(in));
+    }
+
+    /** (once: whoever is awake in a dream after that has been sent there by somebody, with their own things on them) */
+    private static void looked(ServerPlayerEntity player) {
+        Dreamer d = DreamerState.peek(player.getServer(), player.getUuid());
+        if (d != null && !d.whole) {
+            DreamerState.of(player).whole = true;
+        }
     }
 
     /** Such a one sleeps again, for a moment. What they have on them are the pockets of the dream; only in the room under the bed it is what one has there, and that stays there. */

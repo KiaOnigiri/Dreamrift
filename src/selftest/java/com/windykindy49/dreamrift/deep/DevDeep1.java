@@ -386,6 +386,7 @@ public final class DevDeep1 {
             of.dreamInventory = q.getInventory().writeNbt(new net.minecraft.nbt.NbtList());
             of.realInventory = new net.minecraft.nbt.NbtList();
             of.asleep = false;
+            of.whole = false;
             server.getPlayerManager().remove(q);
         });
         after(5, () -> stray = DevDeepDoor.fake(server, "Stray"));
@@ -394,7 +395,7 @@ public final class DevDeep1 {
                 Dreamer of = DreamerState.of(stray);
                 String all = of.write().toString();
                 note("the stray one is in " + stray.getWorld().getRegistryKey().getValue() + " at " + stray.getPos() + ", their body lay at " + of.bodyX + " " + of.bodyY + " " + of.bodyZ + "; the dreamer has " + of.dreamInventory);
-                return !SleepManager.isAsleep(stray) && stray.getWorld() == server.getOverworld() && stray.squaredDistanceTo(of.bodyX, of.bodyY, of.bodyZ) < 9.0 && stray.getInventory().isEmpty()
+                return of.whole && !SleepManager.isAsleep(stray) && stray.getWorld() == server.getOverworld() && stray.squaredDistanceTo(of.bodyX, of.bodyY, of.bodyZ) < 9.0 && stray.getInventory().isEmpty()
                     && all.indexOf("minecraft:emerald") >= 0 && all.indexOf("minecraft:emerald") == all.lastIndexOf("minecraft:emerald");
             });
             stray.networkHandler.onDisconnected(net.minecraft.text.Text.literal("gone"));
