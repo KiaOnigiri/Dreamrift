@@ -13,17 +13,21 @@ import com.windykindy49.dreamrift.quiet.block.ChairBlock;
 import com.windykindy49.dreamrift.quiet.entity.AlarmEntity;
 import com.windykindy49.dreamrift.quiet.entity.CreakEntity;
 import com.windykindy49.dreamrift.quiet.entity.DraughtEntity;
+import com.windykindy49.dreamrift.quiet.entity.MothEntity;
 import com.windykindy49.dreamrift.quiet.entity.RushCatEntity;
 import com.windykindy49.dreamrift.quiet.entity.ShadowEntity;
+import com.windykindy49.dreamrift.quiet.entity.SnailEntity;
 import com.windykindy49.dreamrift.quiet.entity.ThoughtEntity;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.state.property.Properties;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -63,13 +67,38 @@ final class DevQuietBot {
             b = at;
             DevHouses.hold(ow, b, true);
             DevHouses.land(ow, b, 33);
-            DevHouses.room(ow, b, true);
-            chair = DevHouses.bed(ow, b.add(-1, 0, -2));
+            boolean candle = name.startsWith("candle"), egg = name.startsWith("egg"), garden = name.startsWith("garden");
+            if (!garden) {
+                DevHouses.room(ow, b, true);
+            }
+            if (candle || egg) {
+                // (what one watches stands where the bed would stand)
+                ow.setBlockState(b.add(-1, 0, -2), candle ? Blocks.CANDLE.getDefaultState().with(Properties.LIT, true) : QuietThings.EGG.getDefaultState());
+                chair = b.add(1, 0, -2);
+                if (egg) {
+                    ow.setBlockState(b.add(-2, 0, -2), Blocks.LANTERN.getDefaultState());
+                }
+            } else if (garden) {
+                for (int x = -2; x <= 2; x++) {
+                    for (int z = -1; z <= 2; z++) {
+                        BlockPos q = b.add(x, 0, z);
+                        ow.setBlockState(q.down(), z == 1 ? Blocks.WATER.getDefaultState() : Blocks.FARMLAND.getDefaultState().with(net.minecraft.block.FarmlandBlock.MOISTURE, 7));
+                        if (z != 1) {
+                            ow.setBlockState(q, Blocks.WHEAT.getDefaultState().with(net.minecraft.block.CropBlock.AGE, 4), 2);
+                        }
+                    }
+                }
+                chair = b.add(0, 0, -3);
+            } else {
+                chair = DevHouses.bed(ow, b.add(-1, 0, -2));
+            }
             p = DevQuiet.guest(server, "Bot" + b.getZ(), b);
             ow.setBlockState(chair, QuietThings.CHAIR.getDefaultState().with(ChairBlock.FACING, Direction.WEST));
             ((ChairBlock.Kept)ow.getBlockEntity(chair)).owner = p.getUuid();
             Quiet.data(DreamerState.of(p)).putInt(Quiet.CRADLES, 1);
-            DevHouses.sleeper(ow, b.add(-1, 0, -2), child, VillagerProfession.FARMER);
+            if (!candle && !egg && !garden) {
+                DevHouses.sleeper(ow, b.add(-1, 0, -2), child, VillagerProfession.FARMER);
+            }
             NOTICED.clear();
             told = new StringBuilder();
         });
@@ -151,7 +180,7 @@ final class DevQuietBot {
         } else if (who instanceof RushCatEntity cat) {
             cat.interactMob(p, Hand.MAIN_HAND);
             blow = 16;
-        } else if (child || who instanceof DraughtEntity || who instanceof AlarmEntity) {
+        } else if (child || who instanceof DraughtEntity || who instanceof AlarmEntity || who instanceof MothEntity m && m.state() != MothEntity.LIES || who instanceof SnailEntity n && n.state() != SnailEntity.LIES) {
             p.setStackInHand(Hand.MAIN_HAND, new ItemStack(QuietThings.PILLOW));
             if (who instanceof AlarmEntity a && a.state() == AlarmEntity.OVER) {
                 a.interactMob(p, Hand.MAIN_HAND);
