@@ -511,8 +511,8 @@ public final class HotelBlockRenderers {
             }
             lies(m, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(DIAL)), 0.012F, 6.4F, 6.4F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F);
             VertexConsumer buf = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(HANDS));
-            lies(m, buf, 0.07F, 0.9F, 4.6F, 0.0F, 0.0F, 0.5F, 1.0F, hour);
-            lies(m, buf, 0.13F, 0.9F, 6.0F, 0.5F, 0.0F, 1.0F, 1.0F, minute);
+            lies(m, buf, 0.07F, 0.9F, 4.6F, 0.0F, 15.0F / 64.0F, 0.5F, 1.0F, hour);
+            lies(m, buf, 0.13F, 0.9F, 6.0F, 0.5F, 3.0F / 64.0F, 1.0F, 1.0F, minute);
             m.pop();
         }
 

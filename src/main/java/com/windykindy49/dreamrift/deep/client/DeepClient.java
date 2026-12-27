@@ -153,6 +153,7 @@ public final class DeepClient {
         EntityModelLayerRegistry.registerModelLayer(BundleModel.LAYER, BundleModel::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(SuitModel.LAYER, SuitModel::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(FallenWhaleModel.LAYER, FallenWhaleModel::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(FallenWhaleModel.GARDEN, FallenWhaleModel::garden);
         EntityModelLayerRegistry.registerModelLayer(AnchormanModel.LAYER, AnchormanModel::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ThrownModels.HOOK, ThrownModels.Hook::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(ThrownModels.HARPOON, ThrownModels.Harpoon::texturedModelData);

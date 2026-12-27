@@ -9,16 +9,18 @@ import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
 
-/** How the Bogey looks, large and small: under the bed, and by the side of whoever took him along. */
+/** How the Bogey looks, large and small: under the bed, and by the side of whoever took him along. The large one is told in texels four times as large as anybody else's, as a ghast is. */
 public final class BogeyLook {
     private static final Identifier SKIN = Look.skin("bogey"), GLOW = Look.skin("bogey_glow"), TEETH = Look.skin("bogey_teeth"), LITTLE = Look.skin("bogle"), LITTLE_GLOW = Look.skin("bogle_glow");
     /** How high the large form is, in its own texels, and the small one with its horns. */
-    public static final float HIGH = 234.0F, LOW = 26.0F;
+    public static final float HIGH = 59.0F, LOW = 26.0F;
+    /** How many sixteenths of a block a texel of the large form measures at size one. */
+    static final float COARSE = 4.0F;
     private static final String FACE = "body/upper/face";
-    private static final int[] BODY_HAIR = {12, 12, 12}, UPPER_HAIR = {12, 11, 10, 8, 6};
-    private final Look.Form large, small, glove;
+    /** What he wears, one over the other, from below. */
+    private static final String[] COATS = {"body/tier0", "body/tier1", "body/upper/tier2", "body/upper/tier3", "body/upper/tuft"}, LITTLE_COATS = {"body/tier0", "body/tier1", "body/tuft"};
+    private final Look.Form large, small;
 
     /** What he is doing, for whoever draws him large. {@code how}: see {@link com.windykindy49.dreamrift.bed.entity.BogeyEntity}, or {@link #ROARS}. */
     public static final class Pose {
@@ -33,7 +35,6 @@ public final class BogeyLook {
     public BogeyLook(EntityRendererFactory.Context ctx) {
         this.large = new Look.Form(ctx.getPart(Look.layer("bogey")));
         this.small = new Look.Form(ctx.getPart(Look.layer("bogle")));
-        this.glove = new Look.Form(ctx.getPart(Look.layer("hand")));
     }
 
     private static float mix(float t, float a, float b) {
@@ -62,19 +63,19 @@ public final class BogeyLook {
         Look.stand(m);
         Look.Form f = this.large.rest();
         ModelPart body = f.part("body"), upper = f.part("body/upper"), face = f.part(FACE), jaw = f.part(FACE + "/jaw");
-        ModelPart al = f.part("body/upper/arm_l"), ar = f.part("body/upper/arm_r"), fl = f.part("body/upper/arm_l/fore_l"), fr = f.part("body/upper/arm_r/fore_r"), hr = f.part("body/upper/arm_r/fore_r/hand_r");
+        ModelPart al = f.part("body/upper/arm_l"), ar = f.part("body/upper/arm_r"), fl = f.part("body/upper/arm_l/fore_l"), fr = f.part("body/upper/arm_r/fore_r");
         ModelPart ll = f.part(FACE + "/eye_l/lid_l"), lr = f.part(FACE + "/eye_r/lid_r"), pl = f.part("body/foot_l"), pr = f.part("body/foot_r");
         float a = p.age, breath = sin(a * (p.dark ? 0.045F : 0.07F));
         // ---- he goes a step at a time: one foot is in the air, and all of him leans over the other
         float step = p.gone - MathHelper.floor(p.gone), lift = sin(step * 3.1415927F) * (1.0F - p.leans);
         boolean left = (MathHelper.floor(p.gone) & 1) == 0;
         ModelPart up = left ? pl : pr, on = left ? pr : pl;
-        up.pivotY -= 15.0F * lift;
+        up.pivotY -= 4.0F * lift;
         up.pitch -= 0.32F * lift;
-        up.pivotZ += mix(step, 20.0F, -20.0F) * (1.0F - p.leans);
-        on.pivotZ += mix(step, -20.0F, 20.0F) * (1.0F - p.leans);
+        up.pivotZ += mix(step, 5.0F, -5.0F) * (1.0F - p.leans);
+        on.pivotZ += mix(step, -5.0F, 5.0F) * (1.0F - p.leans);
         body.roll = (left ? -1.0F : 1.0F) * 0.055F * lift;
-        body.pivotY += 1.6F * lift;
+        body.pivotY += 0.4F * lift;
         float swings = mix(step, 1.0F, -1.0F) * (left ? 1.0F : -1.0F) * (1.0F - p.leans);
         // ---- he breathes: slowly, and with all of him
         body.xScale = 1.0F + 0.012F * breath;
@@ -175,62 +176,43 @@ public final class BogeyLook {
             default -> {
             }
         }
-        ll.pivotY += 4.0F * lids - 5.0F * merry;
-        lr.pivotY += 4.0F * lids - 5.0F * merry;
+        ll.pivotY += lids - 1.25F * merry;
+        lr.pivotY += lids - 1.25F * merry;
         shuts(f, FACE, lids, merry > 0.5F);
-        f.part(FACE + "/eye_l/lid_l/lash_l").visible = f.part(FACE + "/eye_r/lid_r/lash_r").visible = merry <= 0.5F;
         // when he is no friend of anybody's his brows are down; when somebody has drawn on him it does not look like much
         ll.roll = (p.drawn == 0 ? -0.10F : 0.06F) + 0.14F * merry;
         lr.roll = -ll.roll;
         for (int j = 0; j < 4; j++) {
-            f.part("body/upper/arm_r/fore_r/hand_r/finger" + j).pitch += (j < 3 ? -1.0F : 1.0F) * (shut + kneads * sin(a * 0.09F + j * 1.3F));
+            float closes = (j < 3 ? -1.0F : 1.0F) * (shut + kneads * sin(a * 0.09F + j * 1.3F));
+            f.part("body/upper/arm_r/fore_r/hand_r/finger" + j).pitch += closes;
+            f.part("body/upper/arm_l/fore_l/hand_l/mitten" + j).pitch += closes * 0.8F;
         }
-        this.hair(f, "body/body_t", BODY_HAIR, a, wild, lift, breath);
-        this.hair(f, "body/upper/upper_t", UPPER_HAIR, a, wild, lift, breath);
-        for (int i = 0; i < 5; i++) {
-            f.part(FACE + "/jaw/beard" + i).pitch += 0.05F * sin(a * 0.08F + i) - 0.7F * jaw.pitch * 0.4F - wild * 0.5F;
-        }
-        for (String s : new String[]{"l", "r"}) {
-            for (int i = 0; i < 4; i++) {
-                f.part("body/upper/arm_" + s + "/arm_" + s + "_h" + i + "/arm_" + s + "_f" + i).pitch -= 0.04F * sin(a * 0.07F + i * 1.6F) + wild * 0.8F;
-                f.part("body/upper/arm_" + s + "/fore_" + s + "/fore_" + s + "_h" + i + "/fore_" + s + "_f" + i).pitch -= 0.04F * sin(a * 0.08F + i * 1.6F + 1.0F) + wild * 0.8F;
-            }
-        }
+        coats(f, COATS, a, wild, lift);
+        f.part(FACE + "/jaw/beard").pitch += 0.05F * sin(a * 0.08F) - 0.28F * jaw.pitch - wild * 0.5F;
         f.part(FACE + "/chalk_moustache").visible = (p.drawn & 1) != 0;
         f.part(FACE + "/chalk_glasses").visible = (p.drawn & 2) != 0;
         f.part(FACE + "/chalk_freckles").visible = (p.drawn & 4) != 0;
         float dim = p.dark ? 0.34F : 1.0F;
         f.draw(m, to.getBuffer(RenderLayer.getEntityCutout(SKIN)), light, overlay, dim, dim, Math.min(1.0F, dim * 1.06F), 1.0F);
-        // ---- the glove on his left hand
-        m.push();
-        for (ModelPart q : new ModelPart[]{body, upper, al, fl, f.part("body/upper/arm_l/fore_l/hand_l")}) {
-            q.rotate(m);
-        }
-        m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
-        m.translate(0.0F, -18.0F / 16.0F, 0.0F);
-        Look.Form g = this.glove.rest();
-        g.part("arm").visible = false;
-        Creatures4.Fist.fingers(g, "", a, Math.max(0.0F, shut * 0.8F), 1.0F, kneads);
-        g.draw(m, to.getBuffer(RenderLayer.getEntityCutout(Creatures4.Fist.SKIN)), light, overlay, Math.min(1.0F, dim * 1.4F), Math.min(1.0F, dim * 1.4F), Math.min(1.0F, dim * 1.4F), 1.0F);
-        m.pop();
         // ---- his eyes; and in the dark his teeth
         f.draw(m, to.getBuffer(RenderLayer.getEyes(GLOW)), Look.BRIGHT, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
         if (p.dark) {
             // (a hair's breadth before those that are there already: the two would fight for the same place)
             float t = 0.62F + 0.08F * breath;
-            m.translate(0.0F, 0.0F, -0.3F / 16.0F);
+            m.translate(0.0F, 0.0F, -0.06F / 16.0F);
             f.draw(m, to.getBuffer(RenderLayer.getEyes(TEETH)), Look.BRIGHT, OverlayTexture.DEFAULT_UV, t, t, t, 1.0F);
         }
         m.pop();
     }
 
-    /** Each lock of his hair goes by itself, those lower down later than those above them. */
-    private void hair(Look.Form f, String under, int[] rounds, float a, float wild, float lift, float breath) {
-        String tier = under.substring(under.lastIndexOf('/') + 1);
-        for (int k = 0; k < rounds.length; k++) {
-            for (int i = 0; i < rounds[k]; i++) {
-                f.part(under + k + "_" + i + "/" + tier + k + "_" + i + "t").pitch -= 0.035F * sin(a * 0.075F + i * 1.7F - k * 0.8F) + 0.02F * breath + 0.05F * lift + wild * (0.7F + 0.5F * sin(a * 1.15F + i * 1.1F));
-            }
+    /** His hair goes a little by itself, and what is lower down later than what is above it: most of all when he shakes himself. */
+    private static void coats(Look.Form f, String[] coats, float a, float wild, float lift) {
+        for (int k = 0; k < coats.length; k++) {
+            ModelPart coat = f.part(coats[k]);
+            float late = (coats.length - 1 - k) * 0.7F;
+            coat.yaw += 0.010F * sin(a * 0.075F - late) + 0.34F * wild * sin(a * 1.15F - late);
+            coat.roll += 0.006F * sin(a * 0.06F - late) + 0.10F * wild * sin(a * 0.9F - late);
+            coat.xScale = coat.zScale = 1.0F + 0.06F * wild + 0.012F * lift;
         }
     }
 
@@ -306,12 +288,7 @@ public final class BogeyLook {
         lr.roll = p.how == LAUGHS ? 0.0F : 0.20F * sad - 0.05F;
         hl.roll += 0.05F * sin(a * 0.13F);
         hr.roll -= 0.05F * sin(a * 0.13F + 1.0F);
-        int[] rounds = {10, 10, 8, 6};
-        for (int k = 0; k < rounds.length; k++) {
-            for (int i = 0; i < rounds[k]; i++) {
-                f.part("body/body_t" + k + "_" + i + "/body_t" + k + "_" + i + "t").pitch -= 0.06F * sin(a * 0.12F + i * 1.7F - k * 0.9F) + 0.18F * Math.abs(step) * runs;
-            }
-        }
+        coats(f, LITTLE_COATS, a * 1.6F, 0.0F, Math.abs(step) * runs);
         f.draw(m, to, LITTLE, light, overlay);
         VertexConsumer eyes = to.getBuffer(RenderLayer.getEyes(LITTLE_GLOW));
         f.draw(m, eyes, Look.BRIGHT, OverlayTexture.DEFAULT_UV, 0.85F, 0.85F, 0.85F, 1.0F);

@@ -4,58 +4,44 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 /**
- * How the head of a moonflower stands at this moment: how far it is open, whither it looks, how far its petals are drawn back before a shot. It is reckoned by whoever looks at it; the one who keeps the
- * world knows only whether it is open and at whom it aims. All of it is told in units of a sixteenth of a block, from the foot of the stalk.
+ * How the flower of a moonflower stands at this moment: whither it looks, and how far it is drawn back before a shot. It is reckoned by whoever looks at it; the one who keeps the world knows only whether it is open
+ * and at whom it aims. Angles are in degrees and as the game has them for whoever turns their head: to the south is 0, to the west 90, and up is less than 0.
  */
 public final class FlowerMotion {
-    /** How high the standing part of the stalk ends. */
-    public static final double STALK = 20.0;
+    /** How high the stalk ends, on which the flower sits, and how far before that end the middle of the flower is, in sixteenths of a block. */
+    public static final double STALK = 24.0, BEFORE = 1.5;
     /** How long it takes to open, in ticks. */
     public static final int OPENS = 160;
+    /** No lower than this it looks at the moon, and no higher: lying on its back it would show nobody its face. */
+    private static final float LOW = 14.0F, HIGH = 40.0F;
 
-    public float open, wasOpen, flare, wasFlare, charge, wasCharge, kick, wasKick;
-    private float flares;
+    public float yaw, wasYaw, pitch, wasPitch, drawn, wasDrawn;
+    /** Whether it gathers light just now. */
+    public boolean gathers;
     private int aiming;
-    public Vec3d look = new Vec3d(0.0, -0.5, 0.85), wasLook = this.look;
 
-    /** Where the head sits on the bent end of the stalk when it looks this way: the bottom of its cup. */
-    public static Vec3d seat(Vec3d look) {
-        return new Vec3d(look.x * 3.4, STALK + 5.2 + 1.8 * look.y, look.z * 3.4);
+    /** The way one looks who has turned their head so. */
+    public static Vec3d look(float yaw, float pitch) {
+        return Vec3d.fromPolar(pitch, yaw);
     }
 
-    /** Whither a shut one hangs: in the morning to the west, where the moon has gone down, and round by the south to the east, where it will come up. */
-    public static Vec3d bowed(double day) {
-        double a = Math.PI * (1.0 - MathHelper.clamp(day, 0.0, 1.0)), p = Math.toRadians(122.0);
-        return new Vec3d(Math.cos(a) * Math.sin(p), Math.cos(p), Math.sin(a) * Math.sin(p));
+    private static float yawTo(Vec3d way) {
+        return (float)Math.toDegrees(MathHelper.atan2(-way.x, way.z));
     }
 
-    /** One that is open looks at the moon, but not so low that it would lie on its side. */
-    public static Vec3d up(Vec3d moon) {
-        double y = Math.max(moon.y, 0.34), level = Math.sqrt(moon.x * moon.x + moon.z * moon.z);
-        if (level < 1.0E-4) {
-            return new Vec3d(0.0, 1.0, 0.0);
-        }
-        double k = Math.sqrt(Math.max(0.0, 1.0 - y * y)) / level;
-        return moon.y >= y ? moon : new Vec3d(moon.x * k, y, moon.z * k);
+    /** It turns after the moon from the east round by the south to the west, and lifts its head to it a little. */
+    private static float yawToMoon(Vec3d moon) {
+        return yawTo(moon.add(0.0, 0.0, 0.55 * Math.max(0.0, moon.y)));
     }
 
-    /** From one way of looking to another, by no more than so much of a turn, in degrees. */
-    static Vec3d turn(Vec3d from, Vec3d to, double most) {
-        double c = MathHelper.clamp(from.dotProduct(to), -1.0, 1.0), a = Math.acos(c), by = Math.toRadians(most);
-        if (a < 1.0E-3 || a <= by) {
-            return to;
-        }
-        Vec3d side = to.subtract(from.multiply(c));
-        if (side.lengthSquared() < 1.0E-8) {
-            side = Math.abs(from.y) < 0.9 ? new Vec3d(0.0, 1.0, 0.0).subtract(from.multiply(from.y)) : new Vec3d(1.0, 0.0, 0.0).subtract(from.multiply(from.x));
-        }
-        return from.multiply(Math.cos(by)).add(side.normalize().multiply(Math.sin(by))).normalize();
+    private static float pitchToMoon(Vec3d moon) {
+        return -MathHelper.clamp((float)Math.toDegrees(Math.asin(MathHelper.clamp(moon.y, -1.0, 1.0))), LOW, HIGH);
     }
 
     /** It stands from the first as it ought to: nobody has seen it before. */
-    void stand(boolean wide, Vec3d moon, double day) {
-        this.open = this.wasOpen = wide ? 1.0F : 0.0F;
-        this.look = this.wasLook = wide ? up(moon) : bowed(day);
+    void stand(Vec3d moon) {
+        this.yaw = this.wasYaw = yawToMoon(moon);
+        this.pitch = this.wasPitch = pitchToMoon(moon);
     }
 
     /** It begins to gather light for a shot, so many ticks before it. */
@@ -65,35 +51,25 @@ public final class FlowerMotion {
 
     void shot() {
         this.aiming = 0;
-        this.kick = 1.0F;
-        this.flares = -26.0F;
+        this.drawn = -1.6F;
     }
 
     /** One tick. {@code at} is whither it aims, or null. */
-    void tick(boolean wide, Vec3d moon, double day, Vec3d at) {
-        this.wasOpen = this.open;
-        this.wasFlare = this.flare;
-        this.wasCharge = this.charge;
-        this.wasKick = this.kick;
-        this.wasLook = this.look;
-        this.open = MathHelper.clamp(this.open + (wide ? 1.0F : -1.0F) / OPENS, 0.0F, 1.0F);
-        if (at != null && this.open > 0.9F) {
-            double off = Math.toDegrees(Math.acos(MathHelper.clamp(this.look.dotProduct(at), -1.0, 1.0)));
-            this.look = turn(this.look, at, MathHelper.clamp(off * 0.34, 0.6, 16.0));
-        } else {
-            // it lifts its head as it opens, and lets it sink as it shuts
-            float s = MathHelper.clamp(this.open * 1.25F, 0.0F, 1.0F);
-            s = s * s * (3.0F - 2.0F * s);
-            Vec3d low = bowed(day), high = up(moon), to = s <= 0.0F ? low : s >= 1.0F ? high : turn(low, high, s * Math.toDegrees(Math.acos(MathHelper.clamp(low.dotProduct(high), -1.0, 1.0))));
-            this.look = turn(this.look, to, 3.0);
-        }
+    void tick(Vec3d moon, Vec3d at) {
+        this.wasYaw = this.yaw;
+        this.wasPitch = this.pitch;
+        this.wasDrawn = this.drawn;
+        float toYaw = at != null ? yawTo(at) : yawToMoon(moon), toPitch = at != null ? (float)-Math.toDegrees(Math.asin(MathHelper.clamp(at.y, -1.0, 1.0))) : pitchToMoon(moon);
+        float off = MathHelper.wrapDegrees(toYaw - this.yaw), most = at != null ? MathHelper.clamp(Math.abs(off) * 0.34F, 0.6F, 20.0F) : 3.0F;
+        this.yaw += MathHelper.clamp(off, -most, most);
+        off = toPitch - this.pitch;
+        most = at != null ? MathHelper.clamp(Math.abs(off) * 0.34F, 0.6F, 20.0F) : 3.0F;
+        this.pitch += MathHelper.clamp(off, -most, most);
         if (this.aiming > 0) {
             this.aiming--;
         }
-        boolean gathers = this.aiming > 0;
-        this.charge = gathers ? Math.min(1.0F, this.charge + 0.12F) : this.charge * 0.72F;
-        this.flares = (this.flares + ((gathers ? 20.0F : 0.0F) - this.flare) * 0.30F) * 0.66F;
-        this.flare += this.flares;
-        this.kick *= 0.70F;
+        this.gathers = this.aiming > 0;
+        // it draws back while it gathers light, and throws itself forward as it lets go
+        this.drawn += ((this.gathers ? 1.4F : 0.0F) - this.drawn) * (this.gathers ? 0.25F : 0.35F);
     }
 }

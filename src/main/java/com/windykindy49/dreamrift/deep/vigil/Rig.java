@@ -13,28 +13,22 @@ import org.joml.Vector3f;
 public final class Rig {
     /** What she does. */
     public static final int SITS = 0, HOLDS = 1, RISES = 2, FLIES = 3, GUST = 4, DUST = 5, GAZE = 6, THINKS = 7, LANDS = 8, DREAMS = 9, STARTLED = 10, LAST = 11, FOLDS = 12, COMES = 13;
-    /** How many eyes she has, how many of them on one side, how many of those on the fore wing. */
-    public static final int EYES_ALL = 100, SIDE = 50, FORE_HAS = 32;
+    /** How many eyes she has, and how many of them on one side. */
+    public static final int EYES_ALL = 100, SIDE = 50;
     /** How often she beats her wings while she holds the lid, in ticks; when in that the wings go up, and when they come down. */
     public static final int BEAT = 40, UP = 25, DOWN = 34;
     /** When in a gust the blow comes, and when the gaze of a wing strikes; how long each of the two is in all. */
     public static final int BLOWS = 22, GUST_LASTS = 44, STRIKES = 42, GAZE_LASTS = 64, THINKS_AT = 24, THINKS_LASTS = 46;
 
-    // ---- made by gen/insomnia.py
-    private static final float[][] CUTS = {{0.0F, 40.0F, 80.0F, 118.0F, 154.0F, 188.0F}, {0.0F, 36.0F, 70.0F, 100.0F, 128.0F}};
-    private static final float[][] ROOTS = {{14.0F, -10.0F, -7.0F}, {13.0F, -7.0F, 5.0F}};
-    /** Of the eyes of one side: on which wing, on which strip of it, how far out on that and how far back, and half of how wide it is. */
+    // ---- made by tools/deep_moth.py
+    /** So many of the hundred each eye one sees stands for; how many one sees on one side, and on the fore wing of that. */
+    public static final int EACH = 5, SEEN = 10, SEEN_FORE = 6;
+    private static final float[][] CUTS = {{0.0F, 40.0F, 80.0F, 120.0F, 156.0F, 188.0F}, {0.0F, 36.0F, 72.0F, 100.0F, 128.0F}};
+    private static final float[][] ROOTS = {{16.0F, -12.0F, -8.0F}, {16.0F, -8.0F, 4.0F}};
+    /** Of the eyes one sees on one side: on which wing, on which strip of it, how far out on that and how far back, and half of how wide it is. */
     private static final float[][] EYES = {
-        {0.0F, 2.0F, 19.0F, 8.0F, 13.0F}, {0.0F, 1.0F, 11.5F, 12.5F, 8.5F}, {0.0F, 3.0F, 24.5F, -0.5F, 8.5F}, {0.0F, 4.0F, 16.5F, -13.5F, 8.5F}, {0.0F, 1.0F, 30.5F, -10.5F, 8.5F},
-        {0.0F, 1.0F, 28.5F, 34.5F, 8.5F}, {0.0F, 0.0F, 21.0F, 32.0F, 6.0F}, {0.0F, 3.0F, 8.0F, 33.0F, 6.0F}, {0.0F, 2.0F, 23.0F, 38.0F, 6.0F}, {0.0F, 4.0F, 9.0F, 16.0F, 6.0F},
-        {0.0F, 1.0F, 8.0F, 50.0F, 6.0F}, {0.0F, 2.0F, 7.0F, 57.0F, 6.0F}, {0.0F, 0.0F, 25.0F, 8.0F, 6.0F}, {0.0F, 3.0F, 29.0F, 28.0F, 6.0F}, {0.0F, 2.0F, 27.0F, -21.0F, 6.0F},
-        {0.0F, 2.0F, 27.0F, 60.0F, 6.0F}, {0.0F, 3.0F, 31.0F, -25.0F, 4.0F}, {0.0F, 1.0F, 6.0F, -11.0F, 4.0F}, {0.0F, 3.0F, 10.0F, -30.0F, 4.0F}, {0.0F, 2.0F, 6.0F, -27.0F, 4.0F},
-        {0.0F, 1.0F, 26.0F, 62.0F, 4.0F}, {0.0F, 3.0F, 11.0F, 53.0F, 4.0F}, {0.0F, 3.0F, 7.0F, 13.0F, 4.0F}, {0.0F, 0.0F, 27.0F, -12.0F, 4.0F}, {0.0F, 3.0F, 5.0F, -9.0F, 4.0F},
-        {0.0F, 1.0F, 33.0F, 13.0F, 4.0F}, {0.0F, 0.0F, 29.0F, 49.0F, 4.0F}, {0.0F, 1.0F, 5.0F, 32.0F, 4.0F}, {0.0F, 4.0F, 7.0F, -36.0F, 4.0F}, {0.0F, 2.0F, 7.0F, 29.0F, 4.0F},
-        {0.0F, 1.0F, 16.0F, -24.0F, 4.0F}, {0.0F, 0.0F, 33.0F, 21.0F, 4.0F}, {1.0F, 1.0F, 17.0F, 62.0F, 13.0F}, {1.0F, 2.0F, 17.5F, 64.5F, 8.5F}, {1.0F, 3.0F, 16.5F, 71.5F, 8.5F},
-        {1.0F, 0.0F, 23.5F, 44.5F, 8.5F}, {1.0F, 1.0F, 26.0F, 91.0F, 6.0F}, {1.0F, 0.0F, 23.0F, 72.0F, 6.0F}, {1.0F, 2.0F, 17.0F, 90.0F, 6.0F}, {1.0F, 1.0F, 8.0F, 105.0F, 6.0F},
-        {1.0F, 1.0F, 7.0F, 86.0F, 6.0F}, {1.0F, 1.0F, 11.0F, 32.0F, 6.0F}, {1.0F, 2.0F, 5.0F, 41.0F, 4.0F}, {1.0F, 0.0F, 26.0F, 21.0F, 4.0F}, {1.0F, 3.0F, 6.0F, 48.0F, 4.0F},
-        {1.0F, 2.0F, 7.0F, 109.0F, 4.0F}, {1.0F, 1.0F, 29.0F, 21.0F, 4.0F}, {1.0F, 2.0F, 21.0F, 32.0F, 4.0F}, {1.0F, 3.0F, 5.0F, 91.0F, 4.0F}, {1.0F, 1.0F, 26.0F, 110.0F, 4.0F}};
+        {0.0F, 2.0F, 20.0F, 16.0F, 16.0F}, {0.0F, 1.0F, 20.0F, 12.0F, 12.0F}, {0.0F, 3.0F, 20.0F, -12.0F, 12.0F}, {0.0F, 1.0F, 24.0F, 44.0F, 12.0F}, {0.0F, 4.0F, 16.0F, -20.0F, 8.0F},
+        {0.0F, 3.0F, 16.0F, 32.0F, 8.0F}, {1.0F, 1.0F, 20.0F, 68.0F, 16.0F}, {1.0F, 0.0F, 20.0F, 60.0F, 12.0F}, {1.0F, 2.0F, 16.0F, 76.0F, 12.0F}, {1.0F, 1.0F, 16.0F, 104.0F, 8.0F}};
     // ---- end of what is made
 
     /** The angles of her wings at one moment. For each side: how far each wing is lifted, how far it is laid back, how far it is turned about its own length, and how much each strip is bent on from the last, upwards. */
@@ -195,7 +189,7 @@ public final class Rig {
 
     /** Which wing an eye is on, 0 the fore; and on which side, 0 the left. The left ones come first, on each side those of the fore wing. */
     public static int wing(int eye) {
-        return (int)EYES[eye % SIDE][0];
+        return (int)eye(eye)[0];
     }
 
     public static int side(int eye) {
@@ -204,7 +198,7 @@ public final class Rig {
 
     /** The strip it is on, how far out on that, how far back; half of how wide it is; all in sixteenths of a block. */
     public static float[] eye(int eye) {
-        return EYES[eye % SIDE];
+        return EYES[eye % SIDE / EACH];
     }
 
     /** Where all of them are, told from the middle of her body as the model is. */

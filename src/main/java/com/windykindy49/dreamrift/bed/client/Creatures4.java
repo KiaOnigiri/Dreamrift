@@ -28,8 +28,8 @@ final class Creatures4 {
     // ------------------------------------------------------------------ the one on the chair
     static final class Sitter extends Creatures.Body<SitterEntity> {
         private static final Identifier SKIN = Look.skin("sitter"), GLOW = Look.skin("sitter_glow");
-        /** How large a texel of him is, in sixteenths of a block, when nobody is afraid. */
-        private static final float SIZE = 0.97F;
+        /** How large a texel of him is, in sixteenths of a block, when nobody is afraid: he is told as coarsely as the Bogey is. */
+        private static final float SIZE = 3.88F;
 
         Sitter(EntityRendererFactory.Context ctx) {
             super(ctx, "sitter", 1.6F);
@@ -78,10 +78,10 @@ final class Creatures4 {
                 lr.pitch = 0.52F * step;
                 sl.pitch += 0.55F * Math.max(0.0F, MathHelper.cos(pos)) * pace;
                 sr.pitch += 0.55F * Math.max(0.0F, -MathHelper.cos(pos)) * pace;
-                hips.pivotY += 1.6F * Math.abs(step) + 0.7F * breath;
+                hips.pivotY += 0.4F * Math.abs(step) + 0.18F * breath;
             } else {
                 // he has no legs to go on: he goes on his hands
-                hips.pivotY += 62.0F;
+                hips.pivotY += 15.5F;
                 spine.pitch += 0.75F + 0.10F * MathHelper.sin(pos);
             }
             float stoops = 0.20F + 0.06F * breath + (e.getTarget() != null || holds ? 0.12F : 0.0F);
@@ -135,9 +135,9 @@ final class Creatures4 {
             if (rises < 1.0F) {
                 float down = 1.0F - rises;
                 if (lies) {
-                    hips.pivotY += 88.0F * down;
+                    hips.pivotY += 22.0F * down;
                     spine.pitch = mix(down, spine.pitch, 1.50F);
-                    spine.pivotY += 6.0F * down;
+                    spine.pivotY += 1.5F * down;
                     spine.zScale = mix(down, 1.0F, 0.42F);
                     ll.pitch = mix(down, ll.pitch, 1.52F);
                     lr.pitch = mix(down, lr.pitch, 1.50F);
@@ -150,11 +150,11 @@ final class Creatures4 {
                     ar.pitch = mix(down, ar.pitch, 0.3F);
                     al.roll = mix(down, al.roll, -1.5F);
                     ar.roll = mix(down, ar.roll, 1.2F);
-                    head.pivotY += 14.0F * down;
+                    head.pivotY += 3.5F * down;
                     head.pitch = mix(down, head.pitch, -1.45F);
                 } else {
                     // the seat is where his hips are; what hangs over the edge of it are his knees
-                    hips.pivotY += 74.0F * down;
+                    hips.pivotY += 18.5F * down;
                     ll.pitch = mix(down, ll.pitch, -1.50F);
                     lr.pitch = mix(down, lr.pitch, -1.46F);
                     sl.pitch = mix(down, sl.pitch, 1.52F);
@@ -173,7 +173,7 @@ final class Creatures4 {
                     ar.roll = mix(down, ar.roll, 0.16F);
                     fl.pitch = mix(down, fl.pitch, -0.10F);
                     fr.pitch = mix(down, fr.pitch, -0.05F);
-                    head.pivotY += 17.0F * down;
+                    head.pivotY += 4.25F * down;
                     head.pitch = mix(down, head.pitch, 0.30F);
                     head.yaw *= rises;
                 }
@@ -242,13 +242,14 @@ final class Creatures4 {
             if (!glove) {
                 palm.visible = false;
                 arm.visible = true;
-                int n = (int)Math.min(14, Math.ceil(back / s));
+                int n = (int)Math.min(18, Math.ceil(back / s * 1.28));
                 for (int i = 0; i < n; i++) {
                     // it is thicker the farther in one sees it, and goes up and down a little, like something that breathes
-                    arm.pivotZ = 13.0F + i * 15.5F;
+                    // (the ends of its hair hang over the piece before it)
+                    arm.pivotZ = 12.0F + i * 12.5F;
                     arm.pivotX = 1.4F * MathHelper.sin(age * 0.09F - i * 0.7F);
                     arm.pivotY = 15.0F + 0.8F * MathHelper.sin(age * 0.12F - i * 0.9F);
-                    arm.xScale = arm.yScale = 0.86F + i * 0.05F;
+                    arm.xScale = arm.yScale = 0.88F + i * 0.045F;
                     f.draw(m, to, SKIN, light, overlay);
                 }
             }

@@ -175,9 +175,6 @@ public final class LucidView {
             return;
         }
         float age = lasts - remains + delta, a = MathHelper.clamp(age / 8.0F, 0.0F, 1.0F) * MathHelper.clamp((remains - delta) / 10.0F, 0.0F, 1.0F);
-        // a stitch of the sign is one dot of the screen, or two, or three: never a dot and a half
-        int dots = Math.max(1, Math.round(client.getWindow().getFramebufferHeight() / 620.0F));
-        float size = (float)(dots / client.getWindow().getScaleFactor());
         MatrixStack matrices = context.getMatrices();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -186,8 +183,7 @@ public final class LucidView {
             context.setShaderColor(1.0F, 1.0F, 1.0F, a * beat);
             matrices.push();
             matrices.translate(Math.round(s.x * context.getScaledWindowWidth()), Math.round(s.y * context.getScaledWindowHeight() + MathHelper.sin(age * 0.09F) * 1.5F), 0.0F);
-            matrices.scale(size, size, 1.0F);
-            context.drawTexture(SIGNS, -16, -16, 32, 32, s.icon % 4 * 32.0F, s.icon / 4 * 32.0F, 32, 32, 128, 128);
+            context.drawTexture(SIGNS, -8, -8, s.icon % 4 * 16.0F, s.icon / 4 * 16.0F, 16, 16, 64, 64);
             matrices.pop();
         }
         context.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -208,14 +204,14 @@ public final class LucidView {
         if (shownFor > 0 && !client.options.hudHidden) {
             // so many stitches as there are moments left tonight, under the middle of the sight, and one that comes undone
             float a = MathHelper.clamp(shownFor / 14.0F, 0.0F, 1.0F);
-            int n = leftToShow + 1, x = w / 2 - n * 9 / 2, y = h / 2 + 16;
+            int n = leftToShow + 1, x = w / 2 - n * 17 / 2, y = h / 2 + 16;
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             for (int i = 0; i < n; i++) {
                 boolean spent = i == leftToShow;
                 float gone = spent ? MathHelper.clamp((70 - shownFor + delta) / 22.0F, 0.0F, 1.0F) : 0.0F;
                 context.setShaderColor(1.0F, 1.0F, 1.0F, a * (1.0F - gone));
-                context.drawTexture(SIGNS, x + i * 9, y + Math.round(gone * 7.0F), 9, 9, 128.0F * 0.75F, 128.0F * 0.75F, 32, 32, 128, 128);
+                context.drawTexture(SIGNS, x + i * 17, y + Math.round(gone * 7.0F), 48.0F, 48.0F, 16, 16, 64, 64);
             }
             context.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }

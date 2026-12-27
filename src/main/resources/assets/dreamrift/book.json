@@ -1041,9 +1041,17 @@
         {
           "t": "item",
           "items": [
-            "dreamrift:double_trophy"
+            "dreamrift:deep_folded"
           ],
           "k": "book.dreamrift.keepsakes.2",
+          "if": "deep_names"
+        },
+        {
+          "t": "item",
+          "items": [
+            "dreamrift:double_trophy"
+          ],
+          "k": "book.dreamrift.keepsakes.3",
           "if": "waking_table"
         },
         {
@@ -1051,7 +1059,7 @@
           "items": [
             "dreamrift:manager_trophy"
           ],
-          "k": "book.dreamrift.keepsakes.3",
+          "k": "book.dreamrift.keepsakes.4",
           "if": "hotel_manager"
         }
       ],
@@ -1062,6 +1070,7 @@
       ],
       "grows": [
         "bed_bogey_after",
+        "deep_names",
         "hotel_manager",
         "waking_table"
       ]

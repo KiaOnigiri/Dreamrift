@@ -578,10 +578,10 @@ public final class Yesterday extends Scene {
         return this.glance;
     }
 
-    /** For checks: it goes on from there, and no cat keeps it. */
+    /** For checks: it goes on from there, and nothing keeps it. */
     void skip(int to) {
         this.at = MathHelper.clamp(to, 0, this.track.ticks() - 1);
-        this.marvels = 0;
+        this.marvels = this.waits = 0;
         this.marvelled = 2;
     }
 
