@@ -11160,6 +11160,13 @@
       ],
       "items": [
         "dreamrift:deep_buoy"
+      ],
+      "grows": [
+        "deep_anchors",
+        "deep_sleeper",
+        "deep_street",
+        "deep_twilight",
+        "deep_whales"
       ]
     },
     {
@@ -11192,6 +11199,11 @@
       "items": [
         "dreamrift:deep_pearl",
         "dreamrift:deep_clam"
+      ],
+      "grows": [
+        "deep_sleeper",
+        "deep_street",
+        "deep_whales"
       ]
     },
     {
@@ -11339,15 +11351,21 @@
           "k": "book.dreamrift.deep_gifts.1"
         },
         {
-          "t": "item",
-          "items": [
-            "dreamrift:deep_whale_shell"
-          ],
+          "t": "text",
           "k": "book.dreamrift.deep_gifts.2"
         }
       ],
       "items": [
         "dreamrift:deep_whale_shell"
+      ],
+      "grows": [
+        "deep_anchors",
+        "deep_insomnia",
+        "deep_silence",
+        "deep_street",
+        "deep_twilight",
+        "deep_whales",
+        "deep_white"
       ]
     },
     {
@@ -12125,6 +12143,10 @@
       "items": [
         "dreamrift:deep_dome",
         "dreamrift:deep_passage"
+      ],
+      "grows": [
+        "deep_anchors",
+        "deep_whales"
       ]
     },
     {

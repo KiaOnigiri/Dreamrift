@@ -537,8 +537,8 @@ public final class DevSelfTest {
                 check("mixin audit", false);
             }
             check("dream dimension exists", DreamWorld.world(server) != null);
-            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 144);
-            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 88);
+            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 150);
+            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 94);
             check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 36);
             // ---- the deeds: the tab of advancements, filled from what a dreamer knows and is
             {
@@ -1160,6 +1160,8 @@ public final class DevSelfTest {
         });
         after(100, () -> {
             check("when the sand is out one wakes by oneself", !SleepManager.isAsleep(p));
+            Dreamrift.LOG.info("SELFTEST note: woken by the hourglass at the hour " + ow.getTimeOfDay() % 24000L + ", players " + server.getPlayerManager().getPlayerList().stream().map(q -> q.getEntityName() + (SleepManager.isAsleep(q) ? " asleep" : " awake")).toList()
+                + ", nailed " + com.windykindy49.dreamrift.core.BorrowedNight.nailed(server) + ", owed " + com.windykindy49.dreamrift.core.BorrowedNight.owed(server));
             check("and that brings the morning", ow.getTimeOfDay() % 24000L < 400L);
             SleepShrine.Piece piece = new SleepShrine.Piece(ow.random, 64, 64);
             BlockBox box = new BlockBox(48, ow.getBottomY(), 48, 96, ow.getTopY(), 96);
