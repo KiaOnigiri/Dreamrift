@@ -24,6 +24,7 @@ import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.entity.SleepingBodyEntity;
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.registry.ModEffects;
 import com.windykindy49.dreamrift.registry.ModEntities;
 import java.util.ArrayList;
@@ -560,6 +561,19 @@ public final class WatchTest2 {
         after(60, () -> {
             DevSelfTest.day();
             check("by day it burns on for ten minutes", !g.isRemoved() && g.state() == HollowGuardEntity.STANDS);
+            check("it is on the roll", Muster.of(server, anna.getUuid()) == 1 && Muster.here(ow, AT.add(3, 0, 0)) == 1);
+            // ---- where there is nobody to guard
+            anna.teleport(ow, AT.getX() + 100.5, Y, AT.getZ() + 0.5, 90.0F, 0.0F);
+        });
+        after(20, () -> put(EntityType.HUSK, ow, AT.getX() + 3.0, Y, AT.getZ() + 0.5, true));
+        after(80, () -> {
+            check("where there is nobody to guard it stands", made.get(0).isAlive() && ((LivingEntity)made.get(0)).getHealth() == ((LivingEntity)made.get(0)).getMaxHealth() && g.getTarget() == null);
+            anna.teleport(ow, AT.getX() - 6.5, Y, AT.getZ() + 0.5, 90.0F, 0.0F);
+        });
+        until("its master is back and it sees to the husk", 400, () -> !made.get(0).isAlive());
+        after(1, () -> {
+            check("its master is back, and it is awake", !made.get(0).isAlive());
+            clear();
         });
         after(60, () -> {
             check("and the coming of day does not put it out before that", g.state() == HollowGuardEntity.STANDS && g.wax() > 0.9F);
@@ -568,6 +582,7 @@ public final class WatchTest2 {
         until("it goes out by itself", 400, () -> g.isRemoved());
         after(2, () -> {
             check("when its time is over by day, it is a stand", stands().size() == 1 && guards().isEmpty() && all(Items.IRON_HELMET) == 1);
+            check("and off the roll", Muster.of(server, anna.getUuid()) == 0);
             sweep();
             DevSelfTest.night();
             g = raise(AT.getX() + 0.5, AT.getZ() + 0.5, Items.IRON_SWORD, Items.AIR);

@@ -91,6 +91,10 @@ public class StoneOwlBlockEntity extends BlockEntity {
         return this.noticed;
     }
 
+    boolean knows(LivingEntity e) {
+        return this.known.containsKey(e.getUuid());
+    }
+
     List<LivingEntity> seen() {
         return this.seen;
     }
@@ -193,7 +197,8 @@ public class StoneOwlBlockEntity extends BlockEntity {
         this.known.values().removeIf(t -> now - t > FORGETS);
         for (LivingEntity e : this.seen) {
             Foes.mark(e, MARKS);
-            if (this.known.put(e.getUuid(), now) == null) {
+            // (one of them calls for each that has come, however many owls sit about)
+            if (this.known.put(e.getUuid(), now) == null && !Owls.told(this, e)) {
                 if (this.fresh++ == 0) {
                     this.hootAt = now + GATHERS;
                 }

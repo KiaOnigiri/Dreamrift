@@ -52,15 +52,22 @@ final class DevWatchShots {
     /** Bare grass under a sky of its own, by day or by night. */
     private static void stage(long hour) {
         w = viewer.getServer().getOverworld();
-        viewer.changeGameMode(GameMode.SPECTATOR);
+        up();
         HollowGuardEntity.held = -1.0F;
         w.setTimeOfDay(hour);
         w.getEntitiesByClass(Entity.class, new Box(-40, Y - 30, -40, 40, Y + 60, 40), e -> e != viewer && !(e instanceof HollowGuardEntity)).forEach(Entity::discard);
         w.getEntitiesByClass(HollowGuardEntity.class, new Box(-40, Y - 30, -40, 40, Y + 60, 40), e -> true).forEach(Entity::discard);
         w.getEntitiesByClass(ArmorStandEntity.class, new Box(-40, Y - 30, -40, 40, Y + 60, 40), e -> true).forEach(Entity::discard);
         for (BlockPos q : BlockPos.iterate(-14, Y - 2, -14, 14, Y + 10, 14)) {
-            w.setBlockState(q, q.getY() == Y - 1 ? Blocks.GRASS_BLOCK.getDefaultState() : q.getY() == Y - 2 ? Blocks.DIRT.getDefaultState() : Blocks.AIR.getDefaultState(), 2);
+            w.setBlockState(q, q.getY() == Y - 1 ? Blocks.GRASS_BLOCK.getDefaultState() : q.getY() == Y - 2 ? Blocks.DIRT.getDefaultState() : Blocks.AIR.getDefaultState(), 2 | net.minecraft.block.Block.SKIP_DROPS | net.minecraft.block.Block.FORCE_STATE);
         }
+    }
+
+    /** In the air, and somebody to guard all the same: a guard takes no notice of whoever only looks on. */
+    private static void up() {
+        viewer.changeGameMode(GameMode.CREATIVE);
+        viewer.getAbilities().flying = true;
+        viewer.sendAbilitiesUpdate();
     }
 
     private static void owl(int x, int y, int z, int turned, boolean strangers) {
@@ -107,13 +114,10 @@ final class DevWatchShots {
 
     private static HollowGuardEntity guard(ArmorStandEntity s) {
         Vec3d at = s.getPos();
-        viewer.changeGameMode(GameMode.CREATIVE);
-        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker();
         viewer.getInventory().selectedSlot = 0;
         viewer.getInventory().setStack(0, new ItemStack(Watch.WATCH_CANDLE));
         com.windykindy49.dreamrift.guard.watch.WatchDoor.raise(viewer, s);
         viewer.getInventory().setStack(0, ItemStack.EMPTY);
-        viewer.changeGameMode(GameMode.SPECTATOR);
         return w.getEntitiesByClass(HollowGuardEntity.class, Box.of(at, 1.0, 4.0, 1.0), e -> !e.isRemoved()).stream().findFirst().orElseThrow();
     }
 

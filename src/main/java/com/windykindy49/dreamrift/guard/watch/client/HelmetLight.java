@@ -21,7 +21,9 @@ final class HelmetLight {
     }
 
     private static final Map<Identifier, Sheets> MADE = new HashMap<>();
-    private static final int[][] WARM = {{255, 236, 168}, {255, 206, 112}, {246, 162, 66}, {206, 108, 40}, {142, 62, 30}}, COLD = {{236, 246, 255}, {182, 216, 255}, {124, 168, 246}, {82, 112, 206}, {50, 62, 142}};
+    private static final int[][] WARM = {{255, 226, 146}, {248, 180, 86}, {212, 122, 50}, {146, 74, 38}, {84, 40, 34}, {42, 22, 30}}, COLD = {{226, 242, 255}, {160, 204, 252}, {98, 144, 232}, {58, 86, 176}, {34, 46, 108}, {20, 24, 56}};
+    /** From where on it is one tone darker, by the way from the flame. */
+    private static final double[] FALLS = {4.45, 5.0, 5.6, 6.25, 6.95};
 
     private HelmetLight() {
     }
@@ -91,10 +93,13 @@ final class HelmetLight {
                 if (s < 0 || !metal[x][y]) {
                     continue;
                 }
-                // where this spot is about the flame, which stands in the middle, a little lower than the eyes
-                double a = (x % (8 * k) + 0.5) / k - 4.0, b = (y % (8 * k) + 0.5) / k, d = s < 2 ? Math.sqrt(a * a + (b - 4.0) * (b - 4.0) + 20.0) : Math.sqrt(a * a + (b - 5.0) * (b - 5.0) + 16.0);
-                int tone = MathHelper.clamp((int)Math.floor((d - 4.0) / 0.72), 0, 4);
-                put(out, x, y, tones[tone], 235 - tone * 34);
+                // where this spot is about the flame, which stands in the middle, a little lower than the eyes: a pool of light round it, and the dark over that
+                double a = (x % (8 * k) + 0.5) / k - 4.0, b = (y % (8 * k) + 0.5) / k, d = s < 2 ? Math.sqrt(a * a + (b - 4.0) * (b - 4.0) + 26.0) : Math.sqrt(a * a + (b - 5.5) * (b - 5.5) * 0.8 + 16.0);
+                int tone = 0;
+                while (tone < FALLS.length && d >= FALLS[tone]) {
+                    tone++;
+                }
+                put(out, x, y, tones[tone], 250);
             }
         }
         return out;
@@ -120,7 +125,16 @@ final class HelmetLight {
                     continue;
                 }
                 boolean first = near <= k;
-                put(out, x, y, tones[first ? 1 : 2], (int)((first ? 205 : 84) * Math.min(1.0F, fades)));
+                // the lower and the nearer to the middle, the more of it
+                float down = MathHelper.clamp(((y - 8 * k + 0.5F) / k - 1.0F) / 3.0F, 0.35F, 1.0F);
+                // (what is so thin that there is air on both sides of it stands before the flame, and is dark against it)
+                boolean thin = false;
+                for (int d = 1; d <= 2 * k && !thin; d++) {
+                    for (int e = 1; e <= 2 * k; e++) {
+                        thin |= d + e <= 3 * k && open(metal, x - d, y, k) && open(metal, x + e, y, k);
+                    }
+                }
+                put(out, x, y, tones[first ? 1 : 2], (int)((first ? 178 : 46) * Math.min(1.0F, fades) * down * (thin ? 0.30F : 1.0F)));
             }
         }
         return out;

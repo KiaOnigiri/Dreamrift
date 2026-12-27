@@ -19,6 +19,7 @@ import com.windykindy49.dreamrift.core.Visits;
 import com.windykindy49.dreamrift.entity.ShadeEntity;
 import com.windykindy49.dreamrift.entity.UninvitedEntity;
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.registry.ModEffects;
 import com.windykindy49.dreamrift.registry.ModEntities;
 import java.util.ArrayList;
@@ -30,6 +31,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.TargetPredicate;
+import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
@@ -403,8 +405,10 @@ public final class WatchTest1 {
         after(70, () -> {
             ServerWorld dw = DreamWorld.world(server);
             listen(anna);
-            note("in the dream: noticed " + owl(dw, dreamt).noticed() + ", hoots " + times("block.stone_owl.hoot") + " and through the sleep " + times("block.stone_owl.hoot_dream"));
-            check("it hoots for a shade and for the Uninvited", owl(dw, dreamt).noticed() == 2 && times("block.stone_owl.hoot") == 2 && times("block.stone_owl.hoot_dream") == 0);
+            note("in the dream: noticed " + owl(dw, dreamt).noticed() + " (" + owl(dw, dreamt).seen().stream().map(e -> e.getType().getUntranslatedName()).toList() + "), hoots " + times("block.stone_owl.hoot") + " and through the sleep " + times("block.stone_owl.hoot_dream"));
+            // (the place is there twice, about the bed and as an island beyond: two owls, and one calls)
+            check("it hoots for a shade and for the Uninvited", owl(dw, dreamt).noticed() == 2 && times("block.stone_owl.hoot") == 2 && times("block.stone_owl.hoot_dream") == 0
+                && made.stream().filter(e -> e.getWorld() == dw).allMatch(e -> owl(dw, dreamt).seen().contains(e)));
             made.removeIf(e -> {
                 if (e.getWorld() == dw) {
                     e.discard();
@@ -435,9 +439,71 @@ public final class WatchTest1 {
         });
         after(20, () -> {
             check("one wakes, and the owl sits where it sat", !SleepManager.isAsleep(anna) && owl(ow, AT) != null && !owl(ow, AT).sleeps());
+            // ---- where there is nobody to guard
+            check("it is on the roll, and what is dreamt is not", Muster.here(ow, AT.add(1, 0, 0)) == 1 && Muster.of(server, anna.getUuid()) == 1);
+            anna.teleport(ow, AT.getX() + 100.5, Y, AT.getZ() + 0.5, 90.0F, 0.0F);
+            put(EntityType.ZOMBIE, ow, AT.getX() + 9.5, Y, AT.getZ() + 0.5, true);
+        });
+        after(60, () -> {
+            check("a hundred blocks away from its master it dozes: nobody is noticed", owl(ow, AT).sleeps() && owl(ow, AT).noticed() == 0 && !Foes.marked(made.get(0)));
+            anna.teleport(ow, AT.getX() + 2.5, Y, AT.getZ() + 0.5, 90.0F, 0.0F);
+        });
+        after(60, () -> {
+            check("its master is back, and so is the owl", !owl(ow, AT).sleeps() && owl(ow, AT).noticed() == 1);
+            clear();
+            // ---- two of them side by side
+            hold(anna, new ItemStack(Watch.STONE_OWL_ITEM));
+            click(anna, AT.add(6, -1, 0), Direction.UP);
+            hold(anna, ItemStack.EMPTY);
+        });
+        after(20, () -> {
+            listen(anna);
+            for (int i = 0; i < 3; i++) {
+                put(EntityType.ZOMBIE, ow, AT.getX() + 11.5, Y, AT.getZ() + 3.5 - i * 3, true);
+            }
+        });
+        after(100, () -> {
+            listen(anna);
+            check("where two sit side by side, one calls for each that has come", owl(ow, AT).noticed() == 3 && owl(ow, AT.add(6, 0, 0)).noticed() == 3 && times("block.stone_owl.hoot") == 3);
+            clear();
+            ow.setBlockState(AT.add(6, 0, 0), Blocks.AIR.getDefaultState());
+            // ---- twelve in one place, and no more
+            int before = 0;
+            for (int i = 0; i < 11; i++) {
+                BlockPos q = AT.add(-8 + i, 0, -8);
+                hold(anna, new ItemStack(Watch.STONE_OWL_ITEM));
+                click(anna, q.down(), Direction.UP);
+                before += ow.getBlockState(q).isOf(Watch.STONE_OWL) ? 1 : 0;
+            }
+            hold(anna, new ItemStack(Watch.STONE_OWL_ITEM, 2));
+            listen(anna);
+            click(anna, AT.add(5, -1, -8), Direction.UP);
+            listen(anna);
+            note("set " + before + " more; on the roll here " + Muster.here(ow, AT.add(0, 4, 0)));
+            check("twelve sit here, and the thirteenth stays in the hand, and one is told why", before == 11 && ow.getBlockState(AT.add(5, 0, -8)).isAir() && anna.getMainHandStack().getCount() == 2 && !said.isEmpty());
+            ArmorStandEntity st = WatchTest2.stand(AT.getX() + 5.5, AT.getZ() + 5.5, 0.0F, Items.IRON_SWORD, Items.AIR);
+            hold(anna, new ItemStack(Watch.WATCH_CANDLE, 2));
+            listen(anna);
+            WatchTest2.touch(anna, st);
+            listen(anna);
+            check("nor does any armour get up there, and the candle stays in the hand", !st.isRemoved() && anna.getMainHandStack().getCount() == 2 && !said.isEmpty());
+            hold(anna, ItemStack.EMPTY);
+            ow.breakBlock(AT.add(-8, 0, -8), false);
+            check("broken, it is off the roll", Muster.here(ow, AT.add(0, 4, 0)) == 11);
+            hold(anna, new ItemStack(Watch.WATCH_CANDLE, 2));
+            WatchTest2.touch(anna, st);
+            check("and there is room for one again: for a suit of armour as well", st.isRemoved() && anna.getMainHandStack().getCount() == 1 && Muster.here(ow, AT.add(0, 4, 0)) == 12);
+            hold(anna, ItemStack.EMPTY);
+            ow.getEntitiesByClass(HollowGuardEntity.class, new Box(AT).expand(30.0), e -> true).forEach(Entity::discard);
+            check("when it is a stand again it is off the roll", Muster.here(ow, AT.add(0, 4, 0)) == 11);
+            ow.getEntitiesByClass(ArmorStandEntity.class, new Box(AT).expand(30.0), e -> true).forEach(Entity::discard);
+            for (int i = 0; i < 12; i++) {
+                ow.setBlockState(AT.add(-8 + i, 0, -8), Blocks.AIR.getDefaultState());
+            }
+            check("and it is alone again", Muster.here(ow, AT.add(0, 4, 0)) == 1);
             // ---- and when what it sits on is gone
             ow.setBlockState(AT.down(), Blocks.AIR.getDefaultState());
-            check("with nothing under it, it falls down as a thing", ow.getBlockState(AT).isAir());
+            check("with nothing under it, it falls down as a thing, and is off the roll", ow.getBlockState(AT).isAir() && Muster.of(server, anna.getUuid()) == 0);
             ow.setBlockState(AT.down(), Blocks.GRASS_BLOCK.getDefaultState());
             int all = ow.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new Box(AT).expand(4.0), e -> e.getStack().isOf(Watch.STONE_OWL_ITEM)).size();
             check("and can be picked up", all == 1);

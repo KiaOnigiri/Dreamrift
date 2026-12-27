@@ -28,6 +28,7 @@ import net.minecraft.client.render.entity.model.EntityModelLoader;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.CrossbowItem;
@@ -40,6 +41,7 @@ import net.minecraft.util.UseAction;
 import net.minecraft.util.math.EulerAngle;
 import net.minecraft.util.math.MathHelper;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 import org.joml.Vector4f;
 
 /** Armour without anybody, a candle where the neck would be, and as it gets up and lies down again the wood it hung on. */
@@ -265,6 +267,10 @@ public class HollowGuardRenderer extends MobEntityRenderer<HollowGuardEntity, Ho
         public void render(MatrixStack matrices, VertexConsumerProvider to, int light, HollowGuardEntity g, float limb, float far, float delta, float age, float yaw, float pitch) {
             float burns = burns(g, delta), beats = 0.90F + 0.06F * MathHelper.sin(age * 0.37F + g.getId()) + 0.04F * MathHelper.sin(age * 1.13F);
             boolean cold = g.cold(delta) > 0.5F;
+            // a flame stands upright however the helmet is held: which way that is on the screen is to be had from the guard itself
+            Matrix4f body = matrices.peek().getPositionMatrix();
+            Vector3f up = new Vector3f(-body.m10(), -body.m11(), 0.0F);
+            up = up.length() < 0.2F * new Vector3f(body.m10(), body.m11(), body.m12()).length() ? new Vector3f(0.0F, 1.0F, 0.0F) : up.normalize();
             int left = MathHelper.clamp(MathHelper.ceil(g.wax() * 4.0F), 1, 4);
             matrices.push();
             toHead(this.getContextModel(), matrices);
@@ -275,10 +281,12 @@ public class HollowGuardRenderer extends MobEntityRenderer<HollowGuardEntity, Ho
                 float a = Math.min(1.0F, burns) * beats;
                 if (s != null) {
                     this.within.render(matrices, to.getBuffer(RenderLayer.getEntityTranslucentEmissive(cold ? s.coldWithin() : s.within())), LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, a);
-                    this.edges.render(matrices, to.getBuffer(RenderLayer.getEntityTranslucentEmissive(cold ? s.coldEdges() : s.edges())), LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, a);
+                    // (in broad daylight nobody sees a candle on iron)
+                    float day = g.getWorld() instanceof ClientWorld world ? LightmapTextureManager.getSkyLightCoordinates(light) / 15.0F * MathHelper.clamp((world.getSkyBrightness(delta) - 0.2F) / 0.8F, 0.0F, 1.0F) : 0.0F;
+                    this.edges.render(matrices, to.getBuffer(RenderLayer.getEntityTranslucentEmissive(cold ? s.coldEdges() : s.edges())), LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, a * (1.0F - 0.62F * day));
                 }
                 matrices.translate(0.0F, (1.6F - left) / 16.0F, 0.0F);
-                flame(matrices, to.getBuffer(RenderLayer.getEntityTranslucentEmissive(FLAME)), burns * (0.94F + 0.06F * beats), Math.floorMod((int)(age * 0.31F) + g.getId(), 4), cold);
+                flame(matrices, to.getBuffer(RenderLayer.getEntityTranslucentEmissive(FLAME)), burns * (0.94F + 0.06F * beats), Math.floorMod((int)(age * 0.31F) + g.getId(), 4), cold, up);
             }
             matrices.pop();
         }
@@ -291,15 +299,15 @@ public class HollowGuardRenderer extends MobEntityRenderer<HollowGuardEntity, Ho
         }
 
         /** A flame that looks at whoever looks at it: a picture of eight by eight, with its foot on the wick. */
-        private static void flame(MatrixStack matrices, VertexConsumer v, float high, int frame, boolean cold) {
+        private static void flame(MatrixStack matrices, VertexConsumer v, float high, int frame, boolean cold, Vector3f up) {
             Matrix4f m = matrices.peek().getPositionMatrix();
             Vector4f at = m.transform(new Vector4f(0.0F, 0.0F, 0.0F, 1.0F));
-            float px = new org.joml.Vector3f(m.m00(), m.m01(), m.m02()).length() / 16.0F, w = 3.0F * px * (0.75F + 0.25F * high), h = 6.4F * px * high;
-            float u = frame * 0.25F, t = cold ? 0.5F : 0.0F;
-            corner(v, at.x - w, at.y, at.z, u, t + 0.5F);
-            corner(v, at.x + w, at.y, at.z, u + 0.25F, t + 0.5F);
-            corner(v, at.x + w, at.y + h, at.z, u + 0.25F, t);
-            corner(v, at.x - w, at.y + h, at.z, u, t);
+            float px = new Vector3f(m.m00(), m.m01(), m.m02()).length() / 16.0F, w = 3.0F * px * (0.75F + 0.25F * high), h = 6.4F * px * high;
+            float u = frame * 0.25F, t = cold ? 0.5F : 0.0F, ax = up.y * w, ay = -up.x * w, bx = up.x * h, by = up.y * h;
+            corner(v, at.x - ax, at.y - ay, at.z, u, t + 0.5F);
+            corner(v, at.x + ax, at.y + ay, at.z, u + 0.25F, t + 0.5F);
+            corner(v, at.x + ax + bx, at.y + ay + by, at.z, u + 0.25F, t);
+            corner(v, at.x - ax + bx, at.y - ay + by, at.z, u, t);
         }
 
         private static void corner(VertexConsumer v, float x, float y, float z, float u, float t) {

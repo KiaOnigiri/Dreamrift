@@ -170,6 +170,9 @@ public class StoneOwlBlock extends BlockWithEntity implements Waterloggable {
         super.onPlaced(world, pos, state, placer, stack);
         if (placer instanceof PlayerEntity p && world.getBlockEntity(pos) instanceof StoneOwlBlockEntity owl) {
             owl.setOwner(p.getUuid());
+            if (world instanceof ServerWorld here && !Owls.dreamt(here)) {
+                Muster.enter(here, pos, p.getUuid(), "block.dreamrift.stone_owl");
+            }
         }
         if (placer instanceof ServerPlayerEntity p) {
             Sonnik.learn(p, "guard_owl");

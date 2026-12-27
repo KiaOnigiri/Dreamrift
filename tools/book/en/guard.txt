@@ -12,7 +12,7 @@ The stone owl
 Get a stone owl
 
 @@ guard_owl
-> An owl hoots for guests. Count how many times.
+> An owl hoots for guests, once for each.
 
 Set it on a floor, on a post, on a fence or on the ridge of a roof. At night it sees an enemy twenty-four blocks off, even an invisible one, and within seven blocks it hears them through a wall. Whoever it has noticed, you and your friends see through walls, and the rest of the watch sees to them first.
 

@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.entity.LivingEntity;
@@ -46,6 +47,16 @@ public final class Owls {
 
     private static Set<StoneOwlBlockEntity> in(World world) {
         return ALL.getOrDefault(world, Collections.emptySet());
+    }
+
+    /** Whether another owl of the same master, so near that both are heard, has called for this one already. */
+    static boolean told(StoneOwlBlockEntity owl, LivingEntity of) {
+        for (StoneOwlBlockEntity other : in(owl.getWorld())) {
+            if (other != owl && !other.sleeps() && Objects.equals(other.owner(), owl.owner()) && other.getPos().isWithinDistance(owl.getPos(), 48.0) && other.knows(of)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Whether this is a world of the mod's own, one that is only dreamt. */

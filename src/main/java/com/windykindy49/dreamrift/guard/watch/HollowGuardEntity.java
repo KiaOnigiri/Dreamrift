@@ -359,9 +359,12 @@ public class HollowGuardEntity extends PathAwareEntity {
     /** Puts on it what it has. */
     private void dress() {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
-            ItemStack has = luckless(this.has(slot));
+            ItemStack has = this.has(slot);
+            if (EnchantmentHelper.getLevel(Enchantments.LOOTING, has) > 0) {
+                has = luckless(has);
+            }
             if (!same(has, this.getEquippedStack(slot))) {
-                super.equipStack(slot, has);
+                super.equipStack(slot, has.copy());
             }
         }
     }
@@ -376,11 +379,9 @@ public class HollowGuardEntity extends PathAwareEntity {
     /** A copy of a thing without the luck that is on it: what falls to a guard is no more than would fall to a golem. (It goes on shimmering all the same.) */
     private static ItemStack luckless(ItemStack stack) {
         ItemStack s = stack.copy();
-        if (EnchantmentHelper.getLevel(Enchantments.LOOTING, s) > 0) {
-            for (NbtElement e : s.getEnchantments()) {
-                if (e instanceof NbtCompound n && EnchantmentHelper.getIdFromNbt(n) != null && EnchantmentHelper.getIdFromNbt(n).equals(EnchantmentHelper.getEnchantmentId(Enchantments.LOOTING))) {
-                    EnchantmentHelper.writeLevelToNbt(n, 0);
-                }
+        for (NbtElement e : s.getEnchantments()) {
+            if (e instanceof NbtCompound n && EnchantmentHelper.getIdFromNbt(n) != null && EnchantmentHelper.getIdFromNbt(n).equals(EnchantmentHelper.getEnchantmentId(Enchantments.LOOTING))) {
+                EnchantmentHelper.writeLevelToNbt(n, 0);
             }
         }
         return s;
@@ -624,7 +625,7 @@ public class HollowGuardEntity extends PathAwareEntity {
         if (this.age % 20 == 0) {
             int left = this.left(world);
             this.dataTracker.set(WAX, (byte)MathHelper.clamp(MathHelper.ceil(15.0F * left / this.full), left > 0 ? 1 : 0, 15));
-            if (left <= 0 && this.getTarget() == null && (this.follows() || this.state() == STANDS || this.away > 400)) {
+            if (left <= 0 && this.getTarget() == null && (this.follows() || this.state() == STANDS || this.away > 400 || hushed || this.alone)) {
                 this.snuff();
                 return;
             }
