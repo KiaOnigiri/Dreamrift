@@ -27,6 +27,10 @@ import net.minecraft.world.EmptyBlockView;
 final class Field {
     /** One can be there; one can stand on top of it; it opens to a hand; it is wet; one can climb in it; it bears whoever is in it; and no step is heard on it. */
     static final byte PASS = 1, TOP = 2, DOOR = 4, WET = 8, CLIMB = 16, SELF = 32, SOFT = 64;
+    /** Cloth hangs there, and over what is under it: anybody walks through it, and no air does. */
+    static final byte HANGS = -128;
+    /** What hangs so. (What can be drawn aside, only while it is drawn.) */
+    static final net.minecraft.registry.tag.TagKey<net.minecraft.block.Block> DRAPES = net.minecraft.registry.tag.TagKey.of(net.minecraft.registry.RegistryKeys.BLOCK, com.windykindy49.dreamrift.Dreamrift.id("quiet_drapes"));
 
     /** What it costs to go one block on, in ticks of an ordinary walk: on the level, across a corner, up along something, down; and what more to open a door, to go into something solid, to go on within it, through water, stooping. */
     static final int STEP = 8, ASLANT = 11, UP = 6, FALL = 3, OPEN = 4, INTO = 7, WITHIN = 1, SWIM = 1, STOOP = 1;
@@ -58,6 +62,9 @@ final class Field {
     }
 
     private static byte reckoned(BlockState s) {
+        if (s.isIn(DRAPES)) {
+            return s.contains(net.minecraft.state.property.Properties.OPEN) && s.get(net.minecraft.state.property.Properties.OPEN) ? PASS : (byte)(PASS | HANGS);
+        }
         boolean soft = s.isIn(BlockTags.DAMPENS_VIBRATIONS);
         if (s.getBlock() instanceof DoorBlock door) {
             return s.get(DoorBlock.OPEN) ? PASS : door.getBlockSetType().canOpenByHand() ? DOOR : 0;
@@ -169,6 +176,15 @@ final class Field {
         return index < 0 || index >= CELLS ? 0 : this.ground[index];
     }
 
+    /** Whether some cloth hangs there, so that no air comes through. */
+    boolean draped(int index) {
+        return draped(this.ground, index);
+    }
+
+    private static boolean draped(byte[] g, int at) {
+        return at >= 0 && at < CELLS && ((g[at] & HANGS) != 0 || at + LAYER < CELLS && (g[at] & PASS) != 0 && (g[at + LAYER] & HANGS) != 0);
+    }
+
     boolean solid(int index) {
         return (this.ground(index) & (PASS | DOOR)) == 0;
     }
@@ -255,10 +271,11 @@ final class Field {
             int i = to % N, k = to / N % N, j = to / LAYER;
             boolean open = (g[to] & (PASS | DOOR)) != 0, pass = (g[to] & PASS) != 0, floor = this.standing(g, to);
             // ---- what it costs to be there at all; and what more if one comes in from outside
-            int enter, into = 0;
+            int enter, into = 0, bar = 0;
             if (open) {
                 enter = STEP + ((g[to] & WET) != 0 ? SWIM : 0);
-                enter += pass ? 0 : this.gait == Gait.AIR ? DOOR_SHUT : OPEN;
+                bar = this.gait == Gait.AIR ? pass && !draped(g, to) ? 0 : DOOR_SHUT : pass ? 0 : OPEN;
+                enter += bar;
                 enter += pass && j + 1 < Island.HIGH && (g[to + LAYER] & (PASS | DOOR)) == 0 ? STOOP : 0;
             } else {
                 enter = this.gait == Gait.AIR ? WALL_SHUT : STEP + WITHIN;
@@ -306,7 +323,7 @@ final class Field {
                 boolean in = (g[from] & (PASS | DOOR)) == 0;
                 if (in || by[from] != 0 || this.standing(g, from)) {
                     // (a trapdoor that is shut is a floor)
-                    int down = open ? FALL + ((g[to] & WET) != 0 ? 2 : 0) + (pass ? hush : enter - STEP) : this.gait == Gait.AIR ? enter : UP + hush + (in ? 0 : into);
+                    int down = open ? FALL + ((g[to] & WET) != 0 ? 2 : 0) + (pass ? hush + bar : enter - STEP) : this.gait == Gait.AIR ? enter : UP + hush + (in ? 0 : into);
                     full = relax(pail, full, c, w, from, SINK, d + down + ((g[from] & (SELF | CLIMB)) == SELF ? INTO : 0));
                 }
             }
@@ -316,7 +333,7 @@ final class Field {
                 boolean in = (g[from] & (PASS | DOOR)) == 0;
                 boolean along = !open || in || ((g[to] | g[from]) & CLIMB) != 0 || (g[from] & WET) != 0 || ((by[from] | by[to]) & 2) != 0;
                 if (along || (by[from] & 1) != 0) {
-                    int up = open || this.gait != Gait.AIR ? UP + (pass || !open ? hush : enter - STEP) + (in ? 0 : into) + (along ? 0 : 1) : enter;
+                    int up = open || this.gait != Gait.AIR ? UP + (pass || !open ? hush + bar : enter - STEP) + (in ? 0 : into) + (along ? 0 : 1) : enter;
                     full = relax(pail, full, c, w, from, RISE, d + up);
                 }
             }

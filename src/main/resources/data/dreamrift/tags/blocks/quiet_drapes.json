@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:banners",
+    {
+      "id": "dreamrift:hotel_curtain",
+      "required": false
+    },
+    {
+      "id": "dreamrift:hotel_portiere",
+      "required": false
+    }
+  ]
+}

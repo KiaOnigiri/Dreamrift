@@ -313,7 +313,7 @@ public final class Stride {
                 break;
             }
             int next = Field.go(on, way);
-            if ((field.ground(next) & Field.PASS) == 0) {
+            if ((field.ground(next) & Field.PASS) == 0 || field.draped(next)) {
                 break;
             }
             on = next;

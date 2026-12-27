@@ -151,6 +151,21 @@ final class DevQuietFoes {
         until("where everything is shut a draught whistles at the door and goes elsewhere", DraughtEntity.WHISTLES + 260, () -> kept(!duty.foes.containsValue(draught) && draught.isRemoved()));
         after(1, () -> {
             check("and nothing has gone out", at(3, 0, 3).isOf(Blocks.TORCH) && at(-3, 0, 0).get(Properties.LIT) && !at(0, 0, 4).get(DoorBlock.OPEN));
+            // (a doorway without a door, and cloth in it)
+            was = duty.field(Field.Gait.AIR).far(duty.island.index(isl(0, 0, 9)));
+            put(0, 1, 4, Blocks.AIR.getDefaultState());
+            put(0, 0, 4, Blocks.AIR.getDefaultState());
+        });
+        after(3, () -> {
+            size = duty.field(Field.Gait.AIR).far(duty.island.index(isl(0, 0, 9)));
+            put(0, 1, 4, Blocks.RED_WALL_BANNER.getDefaultState().with(net.minecraft.block.WallBannerBlock.FACING, Direction.SOUTH));
+        });
+        after(3, () -> {
+            float cloth = duty.field(Field.Gait.AIR).far(duty.island.index(isl(0, 0, 9)));
+            check("cloth in a doorway is as good as a door against a draught: " + was + ", open " + size + ", cloth " + cloth, size < 120.0F && cloth >= 400.0F && was >= 400.0F);
+            BlockState d = Blocks.OAK_DOOR.getDefaultState().with(DoorBlock.FACING, Direction.NORTH);
+            duty.world.setBlockState(isl(0, 0, 4), d, 18);
+            duty.world.setBlockState(isl(0, 1, 4), d.with(DoorBlock.HALF, net.minecraft.block.enums.DoubleBlockHalf.UPPER), 18);
             door(true);
         });
         after(4, () -> draught = come(Hours.Who.DRAUGHT, 0, 9));

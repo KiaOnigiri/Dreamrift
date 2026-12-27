@@ -21,6 +21,8 @@ tag('blocks', M, 'quiet_flames', ['minecraft:torch', 'minecraft:wall_torch', 'mi
 tag('entity_types', M, 'quiet_stirs_air', _may('quiet_feathers'))
 # what one can set down on an island and take up again: what stands guard, or holds something that does; and, before the clock has struck ten, carpets and lamps. Nothing else gives way there
 tag('blocks', M, 'quiet_posts', [f'#{M}:guards'] + _may('moon_tub'))
+# (cloth that hangs in a window or a doorway: no draught comes through)
+tag('blocks', M, 'quiet_drapes', ['#minecraft:banners'] + _may('hotel_curtain', 'hotel_portiere'))
 tag('blocks', M, 'quiet_sets', [f'#{M}:quiet_posts', '#minecraft:wool_carpets', f'#{M}:quiet_flames', 'minecraft:end_rod', 'minecraft:moss_carpet', f'{M}:quiet_night_light', f'{M}:quiet_unfading_candle', f'{M}:quiet_spent_light'] + _may('moth_lantern'))
 # none of those who come is cold in the snow
 _add_tag('entity_types', 'minecraft', 'freeze_immune_entity_types', [f'{M}:quiet_{_c}' for _c in ('sleepless', 'mosquito', 'drop', 'creak', 'draught', 'shadow', 'thought', 'alarm', 'cat', 'chill', 'moth', 'snail', 'cockerel')])
