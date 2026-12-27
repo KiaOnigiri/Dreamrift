@@ -23,10 +23,12 @@ import org.joml.Vector3f;
 
 /** The door in its frame, the light that comes from under it, and, when it stands open, what is behind it: another door frame, and another behind that. */
 public class NowhereDoorRenderer implements BlockEntityRenderer<NowhereDoorEntity> {
-    private static final Identifier SKIN = Dreamrift.id("textures/entity/nowhere_door.png"), UNDER = Dreamrift.id("textures/entity/hotel_door_light.png");
+    private static final Identifier SKIN = Dreamrift.id("textures/entity/nowhere_door.png");
     private static final float P = 1.0F / 16.0F;
     /** A corner of the sheet that is plain white. */
-    private static final float WHITE_U = 126.0F / 128.0F, WHITE_V = 62.0F / 64.0F;
+    private static final float WHITE = 62.0F / 64.0F;
+    /** The slit under the leaf: towards its ends, in its middle, and where somebody stands before it. */
+    private static final int GLOW = 0xFFD98A, BRIGHT = 0xFFF3C4, FEET = 0x5A3A2C;
     private final NowhereDoorModel model;
 
     public NowhereDoorRenderer(BlockEntityRendererFactory.Context c) {
@@ -46,170 +48,146 @@ public class NowhereDoorRenderer implements BlockEntityRenderer<NowhereDoorEntit
     @Override
     public void render(NowhereDoorEntity door, float delta, MatrixStack m, VertexConsumerProvider to, int light, int overlay) {
         Direction f = door.getCachedState().get(NowhereDoorBlock.FACING);
-        float open = door.open(delta), shines = door.light(delta), t = door.getWorld() == null ? 0.0F : door.getWorld().getTime() % 24000L + delta;
-        shines *= 0.92F + 0.05F * MathHelper.sin(t * 0.11F) + 0.03F * MathHelper.sin(t * 0.47F);
+        float open = door.open(delta), shines = door.light(delta);
         m.push();
         m.translate(0.5F, 0.0F, 0.5F);
         m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-f.asRotation()));
         // (from here on z runs away from its front, and x from left to right for whoever stands before it)
-        VertexConsumer skin = to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN));
+        Vector3f up = m.peek().getNormalMatrix().transform(new Vector3f(0.0F, 1.0F, 0.0F));
+        Flat plain = new Flat(new Alight(to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), up.x, up.y, up.z), m.peek());
         if (open > 0.002F) {
             Vec3d eye = MinecraftClient.getInstance().gameRenderer.getCamera().getPos().subtract(door.getPos().getX() + 0.5, door.getPos().getY(), door.getPos().getZ() + 0.5).rotateY(f.asRotation() * MathHelper.RADIANS_PER_DEGREE);
-            Vector3f up = m.peek().getNormalMatrix().transform(new Vector3f(0.0F, 1.0F, 0.0F));
-            new Behind(new Alight(skin, up.x, up.y, up.z), m.peek(), eye).draw(0.55F + 0.45F * shines);
+            new Behind(plain, eye).draw();
+        } else if (shines > 0.02F) {
+            slit(plain, shines, door.stands(delta));
         }
         m.push();
         m.translate(0.0F, 1.5F, 0.0F);
         m.scale(-1.0F, -1.0F, 1.0F);
         m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
-        this.model.pose(open, door.shakes(delta));
+        this.model.pose(open, door.towards(), door.shakes(delta));
         this.model.render(m, to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), light, OverlayTexture.DEFAULT_UV);
         m.pop();
         if (shines > 0.02F) {
+            Flat shine = new Flat(to.getBuffer(RenderLayer.getEyes(SKIN)), m.peek());
             for (int side : new int[]{1, -1}) {
-                m.push();
-                if (side < 0) {
-                    m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
+                if (floor(door, side > 0 ? f : f.getOpposite())) {
+                    falls(shine, side, shines, open > 0.3F, door.stands(delta));
                 }
-                under(door, side > 0 ? f : f.getOpposite(), shines, door.stands(delta), open, m, to.getBuffer(RenderLayer.getEyes(UNDER)));
-                m.pop();
             }
         }
         m.pop();
     }
 
-    /** What comes out from under the leaf: a bright slit, darker where somebody seems to stand behind it, and what it throws on the floor. */
-    private static void under(NowhereDoorEntity door, Direction out, float l, float stands, float open, MatrixStack m, VertexConsumer buf) {
+    /** Where the leaf ends, and the two feet of whoever seems to stand behind it. */
+    private static final int[] CUTS = {-7, -4, -1, 1, 4, 7};
+
+    /** A line of light under the leaf, one texel high. */
+    private static void slit(Flat f, float l, float stands) {
+        for (int side = -1; side <= 1; side += 2) {
+            for (int i = 0; i < 5; i++) {
+                f.upright(CUTS[i], 0, CUTS[i + 1], 1, side, i % 2 == 1 && stands > 0.5F ? FEET : i == 0 || i == 4 ? GLOW : BRIGHT, l);
+            }
+        }
+    }
+
+    private static boolean floor(NowhereDoorEntity door, Direction out) {
         BlockPos before = door.getPos().offset(out);
-        boolean falls = door.getWorld() != null && door.getWorld().getBlockState(before.down()).isSideSolidFullSquare(door.getWorld(), before.down(), Direction.UP)
+        return door.getWorld() != null && door.getWorld().getBlockState(before.down()).isSideSolidFullSquare(door.getWorld(), before.down(), Direction.UP)
             && door.getWorld().getBlockState(before).getCollisionShape(door.getWorld(), before).isEmpty();
-        MatrixStack.Entry p = m.peek();
-        float w = NowhereDoorModel.HALF, z = 0.105F, y0 = NowhereDoorModel.SILL, y1 = 2.0F * P;
-        float[] cuts = {-w, -3.6F * P, -1.0F * P, 1.0F * P, 3.6F * P, w};
+    }
+
+    /** What it throws on the floor before the door: two steps of light, and one more while the door is open. */
+    private static void falls(Flat f, int side, float l, boolean open, float stands) {
         for (int i = 0; i < 5; i++) {
-            // (two feet)
-            float c = l * (i % 2 == 1 ? 1.0F - 0.94F * stands : 1.0F - 0.25F * stands), u0 = 0.5F + cuts[i], u1 = 0.5F + cuts[i + 1];
-            point(buf, p, cuts[i], y0, z, u0, P, c);
-            point(buf, p, cuts[i + 1], y0, z, u1, P, c);
-            point(buf, p, cuts[i + 1], y1, z, u1, 0.0F, c);
-            point(buf, p, cuts[i], y1, z, u0, 0.0F, c);
+            if (i % 2 == 0 || stands <= 0.5F) {
+                f.level(CUTS[i], 2, CUTS[i + 1], 4, side, 0x6B4A20, l);
+            }
         }
-        if (falls) {
-            float c = l * (1.0F - 0.35F * stands) * (0.8F + 0.5F * open), far = 1.05F + 0.7F * open;
-            flat(buf, p, -w, 0.13F, 0.0F, P, c);
-            flat(buf, p, -w - 0.30F, far, 0.0F, 0.5F, c);
-            flat(buf, p, w + 0.30F, far, 1.0F, 0.5F, c);
-            flat(buf, p, w, 0.13F, 1.0F, P, c);
+        f.level(-8, 4, 8, 8, side, open ? 0x4A3216 : 0x2C1D0C, l);
+        if (open) {
+            f.level(-10, 8, 10, 14, side, 0x24180B, l);
         }
     }
 
-    private static void point(VertexConsumer buf, MatrixStack.Entry p, float x, float y, float z, float u, float v, float l) {
-        buf.vertex(p.getPositionMatrix(), x, y, z).color(l, l, l, 1.0F).texture(u, v).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(p.getNormalMatrix(), 0.0F, 0.0F, 1.0F).next();
-    }
+    /** Pieces of one plain colour, in whole texels. */
+    private record Flat(VertexConsumer buf, MatrixStack.Entry p) {
+        /** One that stands so many texels before the middle of the door: from left to right, and from below. */
+        void upright(int x0, int y0, int x1, int y1, int z, int colour, float l) {
+            if (x1 > x0 && y1 > y0) {
+                this.at(x0 * P, y0 * P, z * P, colour, l);
+                this.at(x1 * P, y0 * P, z * P, colour, l);
+                this.at(x1 * P, y1 * P, z * P, colour, l);
+                this.at(x0 * P, y1 * P, z * P, colour, l);
+            }
+        }
 
-    private static void flat(VertexConsumer buf, MatrixStack.Entry p, float x, float z, float u, float v, float l) {
-        buf.vertex(p.getPositionMatrix(), x, 0.012F, z).color(l, l, l, 1.0F).texture(u, v).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(p.getNormalMatrix(), 0.0F, 1.0F, 0.0F).next();
+        /** One that lies on the floor on such a side of it, so many texels away. */
+        void level(int x0, int from, int x1, int till, int side, int colour, float l) {
+            // (a hair above the ground, and nobody sees it from below)
+            float a = (side > 0 ? from : till) * side * P, b = (side > 0 ? till : from) * side * P;
+            this.at(x0 * P, 0.01F, b, colour, l);
+            this.at(x1 * P, 0.01F, b, colour, l);
+            this.at(x1 * P, 0.01F, a, colour, l);
+            this.at(x0 * P, 0.01F, a, colour, l);
+        }
+
+        private void at(float x, float y, float z, int colour, float l) {
+            float k = l / 255.0F;
+            this.buf.vertex(this.p.getPositionMatrix(), x, y, z).color((colour >> 16 & 255) * k, (colour >> 8 & 255) * k, (colour & 255) * k, 1.0F).texture(WHITE, WHITE).overlay(OverlayTexture.DEFAULT_UV)
+                .light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(this.p.getNormalMatrix(), 0.0F, 1.0F, 0.0F).next();
+        }
     }
 
     /**
      * What is behind it. There is no such place: all of it is drawn flat in the opening of the door, each thing where the look of whoever stands before it meets the opening on its way there. So it can be looked
-     * into from the side, and nothing of it is to be seen past the frame. It is made of nothing but upright and level edges, so every piece of it is a rectangle, and none lies over another.
+     * into from the side, and nothing of it is to be seen past the frame. All of it is in whole texels: it does not glide past, it moves up by one, like a picture that is painted anew at every step.
      */
     private static final class Behind {
-        private static final int DEEP = 8;
-        private static final float STEP = 1.35F;
-        private final VertexConsumer buf;
-        private final MatrixStack.Entry p;
-        private final float ex, ey, ez;
+        /** How far it is from one frame to the next, in blocks; and how much of a step to the side the picture takes part in. */
+        private static final float STEP = 1.7F, ASIDE = 0.55F;
+        /** From near to far, and the farther, the lighter: there is somebody in, at the other end. */
+        private static final int[] WALLS = {0x0C0816, 0x130D22, 0x1B1230, 0x24183F, 0x2D1E4C}, FRAMES = {0x3A2210, 0x4D2F16, 0x65401F, 0x83562B, 0xA36F3A}, FLOORS = {0x1A0F1C, 0x241526, 0x321C30, 0x43263C, 0x57324A};
+        private static final int LEAF = 0x58408A;
+        private final Flat to;
+        private final float ex, ey, away;
 
-        private Behind(VertexConsumer buf, MatrixStack.Entry p, Vec3d eye) {
-            this.buf = buf;
-            this.p = p;
-            this.ex = (float)eye.x;
-            this.ey = (float)eye.y;
-            this.ez = (float)eye.z;
+        private Behind(Flat to, Vec3d eye) {
+            this.to = to;
+            this.ex = (float)eye.x * ASIDE * 16.0F;
+            this.ey = (float)eye.y * 16.0F;
+            this.away = Math.max(0.3F, (float)Math.abs(eye.z));
         }
 
-        /** How much smaller it looks from here what is so far behind the door. */
-        private float near(float deep) {
-            float away = Math.max(0.05F, Math.abs(this.ez));
-            return away / (away + deep);
+        /** Where in the opening one sees what is so far to the side, or so high, and so many blocks behind the door. */
+        private int seen(int v, float eye, float deep, int lo, int hi) {
+            return MathHelper.clamp(Math.round(eye + (v - eye) * this.away / (this.away + deep)), lo, hi);
         }
 
-        private float x(float x, float deep) {
-            return this.ex + (x - this.ex) * this.near(deep);
-        }
-
-        private float y(float y, float deep) {
-            return this.ey + (y - this.ey) * this.near(deep);
-        }
-
-        private void draw(float shines) {
-            float w = NowhereDoorModel.HALF, x0 = -w, x1 = w, y0 = NowhereDoorModel.SILL, y1 = NowhereDoorModel.HIGH;
-            for (int k = 1; k <= DEEP; k++) {
-                float d = k * STEP, was = d - STEP;
-                // what of the light at the far end gets as far as this
-                float far = shines * (float)Math.pow(0.74, DEEP - k), near = 0.30F * (float)Math.pow(0.55, k - 1);
-                float ox0 = clamp(this.x(-0.5F, d), x0, x1), ox1 = clamp(this.x(0.5F, d), x0, x1), oy0 = clamp(this.y(0.0F, d), y0, y1), oy1 = clamp(this.y(2.0F, d), y0, y1);
-                // the walls and the ceiling on the way to the next frame, and the floor with a runner on it
-                this.rect(x0, y0, ox0, y1, 9, 6, 20, 0.5F * near + 0.10F * far);
-                this.rect(ox1, y0, x1, y1, 9, 6, 20, 0.5F * near + 0.10F * far);
-                this.rect(ox0, oy1, ox1, y1, 9, 6, 20, 0.4F * near + 0.06F * far);
-                this.floor(ox0, ox1, y0, oy0, was, d, near, far);
-                // the frame
-                float ix0 = clamp(this.x(-w, d), ox0, ox1), ix1 = clamp(this.x(w, d), ox0, ox1), iy0 = clamp(this.y(NowhereDoorModel.SILL, d), oy0, oy1), iy1 = clamp(this.y(NowhereDoorModel.HIGH, d), oy0, oy1);
-                float lit = 0.75F * near + 0.55F * far;
-                this.rect(ox0, oy0, ix0, oy1, 122, 92, 104, lit);
-                this.rect(ix1, oy0, ox1, oy1, 122, 92, 104, lit);
-                this.rect(ix0, iy1, ix1, oy1, 104, 78, 92, lit);
-                this.rect(ix0, oy0, ix1, iy0, 214, 150, 70, lit);
-                x0 = ix0;
-                x1 = ix1;
-                y0 = iy0;
-                y1 = iy1;
-                if (x1 - x0 < 1.0E-4F || y1 - y0 < 1.0E-4F) {
-                    return;
-                }
+        private void draw() {
+            int x0 = -NowhereDoorModel.HALF, x1 = NowhereDoorModel.HALF, y0 = 0, y1 = NowhereDoorModel.HIGH;
+            for (int k = 0; k < FRAMES.length; k++) {
+                float d = (k + 1) * STEP;
+                int left = this.seen(-NowhereDoorModel.HALF - 1, this.ex, d, x0, x1), right = this.seen(NowhereDoorModel.HALF + 1, this.ex, d, x0, x1);
+                int low = this.seen(0, this.ey, d, y0, y1), high = this.seen(NowhereDoorModel.HIGH + 1, this.ey, d, low, y1);
+                // the floor, the walls and the ceiling as far as the next frame
+                this.to.upright(x0, y0, x1, low, 0, FLOORS[k], 1.0F);
+                this.to.upright(x0, low, left, y1, 0, WALLS[k], 1.0F);
+                this.to.upright(right, low, x1, y1, 0, WALLS[k], 1.0F);
+                this.to.upright(left, high, right, y1, 0, WALLS[k], 1.0F);
+                // the frame, one texel wide however far it is
+                int in = Math.min(left + 1, right), out = Math.max(right - 1, in), top = Math.max(high - 1, low);
+                this.to.upright(left, low, in, high, 0, FRAMES[k], 1.0F);
+                this.to.upright(out, low, right, high, 0, FRAMES[k], 1.0F);
+                this.to.upright(in, top, out, high, 0, FRAMES[k], 1.0F);
+                x0 = in;
+                x1 = out;
+                y0 = low;
+                y1 = top;
             }
             // and the last of them is shut, and there is light under it
-            float d = DEEP * STEP, slit = clamp(this.y(0.16F, d), y0, y1), glow = clamp(this.y(0.62F, d), y0, y1);
-            this.rect(x0, y0, x1, slit, 255, 214, 128, shines);
-            this.rect(x0, slit, x1, glow, 96, 58, 44, 0.75F * shines);
-            this.rect(x0, glow, x1, y1, 34, 22, 48, 0.5F * shines);
-        }
-
-        private void floor(float x0, float x1, float y0, float y1, float from, float till, float near, float far) {
-            int n = 5;
-            float low = y0;
-            for (int i = 0; i < n && low < y1; i++) {
-                float a = from + (till - from) * i / n, b = from + (till - from) * (i + 1) / n;
-                float top = i == n - 1 ? y1 : clamp(this.y(0.0F, b), low, y1);
-                float rx0 = clamp(this.x(-0.27F, (a + b) * 0.5F), x0, x1), rx1 = clamp(this.x(0.27F, (a + b) * 0.5F), x0, x1), l = near + 0.45F * far;
-                this.rect(x0, low, rx0, top, 44, 30, 46, l);
-                this.rect(rx0, low, rx1, top, i % 2 == 0 ? 92 : 74, i % 2 == 0 ? 46 : 36, i % 2 == 0 ? 112 : 94, l);
-                this.rect(rx1, low, x1, top, 44, 30, 46, l);
-                low = top;
-            }
-        }
-
-        private static float clamp(float v, float lo, float hi) {
-            return MathHelper.clamp(v, lo, hi);
-        }
-
-        private void rect(float x0, float y0, float x1, float y1, int r, int g, int b, float l) {
-            if (x1 - x0 < 1.0E-5F || y1 - y0 < 1.0E-5F) {
-                return;
-            }
-            float k = Math.min(1.0F, l) / 255.0F;
-            this.at(x0, y0, r * k, g * k, b * k);
-            this.at(x1, y0, r * k, g * k, b * k);
-            this.at(x1, y1, r * k, g * k, b * k);
-            this.at(x0, y1, r * k, g * k, b * k);
-        }
-
-        private void at(float x, float y, float r, float g, float b) {
-            this.buf.vertex(this.p.getPositionMatrix(), x, y, 0.0F).color(r, g, b, 1.0F).texture(WHITE_U, WHITE_V).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE)
-                .normal(0.0F, 1.0F, 0.0F).next();
+            this.to.upright(x0, y0, x1, Math.min(y0 + 1, y1), 0, BRIGHT, 1.0F);
+            this.to.upright(x0, y0 + 1, x1, y1, 0, LEAF, 1.0F);
         }
     }
 }

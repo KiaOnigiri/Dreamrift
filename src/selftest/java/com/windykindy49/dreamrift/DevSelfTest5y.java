@@ -582,7 +582,134 @@ public final class DevSelfTest5y {
             BorrowedNight.THIRTEENTH_NOTCH = numbers[10];
             BorrowedNight.FIRST_COME = numbers[5];
         });
+        walls();
         keepsakes();
+    }
+
+    private static final java.util.Map<BlockPos, net.minecraft.block.BlockState> WERE = new java.util.LinkedHashMap<>();
+    private static SleeplessEntity comer;
+    private static long began;
+    private static boolean seen;
+
+    private static void lay(BlockPos at, Block b) {
+        WERE.putIfAbsent(at.toImmutable(), ow.getBlockState(at));
+        ow.setBlockState(at, b.getDefaultState(), 2);
+    }
+
+    private static ActionResult hand(ItemStack with, BlockPos on) {
+        p.setStackInHand(Hand.MAIN_HAND, with);
+        return p.interactionManager.interactBlock(p, ow, with, Hand.MAIN_HAND, new net.minecraft.util.hit.BlockHitResult(on.toCenterPos().add(0.0, 0.5, 0.0), net.minecraft.util.math.Direction.UP, on, false));
+    }
+
+    /** Nothing that can be built is of any use against those who come for a nail, and nothing can be built or broken while the moon is held. */
+    private static void walls() {
+        nails(ModBlocks.MIDNIGHT_NAIL, 60, () -> check("a midnight nail holds the moon behind a wall as well", BorrowedNight.nailed(server)));
+        after(2, () -> {
+            for (BlockPos q : BlockPos.iterate(AT.add(-10, 0, -10), AT.add(10, 0, 10))) {
+                int far = Math.max(Math.abs(q.getX() - AT.getX()), Math.abs(q.getZ() - AT.getZ()));
+                if (far >= 3 && far <= 5) {
+                    for (int y = 0; y < 6; y++) {
+                        lay(q.up(y), Blocks.OBSIDIAN);
+                    }
+                } else if (far == 7 || far == 8) {
+                    lay(q.down(2), Blocks.STONE);
+                    lay(q.down(), Blocks.LAVA);
+                } else if (far == 9) {
+                    lay(q.down(2), Blocks.STONE);
+                    lay(q.down(), Blocks.WATER);
+                } else if (far == 10) {
+                    lay(q, Blocks.COBWEB);
+                    lay(q.up(), Blocks.COBWEB);
+                }
+            }
+            comer = comes(0.0, 14.0, AT);
+            began = ow.getTime();
+            seen = false;
+        });
+        DevSelfTest.until("whoever comes is at the nail", 400, () -> {
+            seen |= comer.isAlive() && !ow.isSpaceEmpty(comer, comer.getBoundingBox().contract(0.05));
+            return !comer.isAlive() || comer.hands() == 2;
+        });
+        after(1, () -> {
+            Dreamrift.LOG.info("SELFTEST note: the night: through webs, a moat, lava and three blocks of obsidian it took " + (ow.getTime() - began) + " ticks; at " + comer.getPos().subtract(AT.toCenterPos()) + ", health " + comer.getHealth());
+            check("webs, water, lava and three blocks of obsidian are nothing to whoever comes: it goes straight through, unhurt, and is no later than over a meadow", seen && comer.isAlive() && comer.hands() == 2 && comer.getHealth() == comer.getMaxHealth() && ow.getTime() - began < 170L);
+            check("lava, a fall and a wall do nothing to it, a hand does", !comer.damage(ow.getDamageSources().lava(), 4.0F) && !comer.damage(ow.getDamageSources().fall(), 4.0F) && !comer.damage(ow.getDamageSources().inWall(), 4.0F)
+                && !comer.damage(ow.getDamageSources().explosion(null, p), 4.0F));
+            // whoever strikes it from afar is not followed
+            p.teleport(ow, AT.getX() + 0.5, Y + 6.0, AT.getZ() + 14.5, 180.0F, 0.0F);
+            comer.damage(ow.getDamageSources().playerAttack(p), 2.0F);
+        });
+        after(12, () -> {
+            check("struck from afar it does not leave the nail", comer.getHealth() < comer.getMaxHealth() && comer.getTarget() == null);
+            p.teleport(ow, comer.getX() + 1.5, Y, comer.getZ(), 90.0F, 0.0F);
+            comer.damage(ow.getDamageSources().playerAttack(p), 2.0F);
+        });
+        after(4, () -> {
+            check("struck from close by it turns round", comer.getTarget() == p);
+            p.teleport(ow, AT.getX() + 13.5, Y, AT.getZ() + 0.5, 90.0F, 0.0F);
+        });
+        after(10, () -> {
+            check("but it is not to be led away", comer.getTarget() == null);
+            comer.discard();
+            // ---- hands off
+            BlockPos in = AT.add(11, 0, 0), out = AT.add(20, 0, 0);
+            lay(in, Blocks.DIRT);
+            lay(out, Blocks.DIRT);
+            lay(out.up(), Blocks.AIR);
+            lay(in.up(), Blocks.AIR);
+            boolean broke = p.interactionManager.tryBreakBlock(in);
+            check("near a nail that holds the moon nothing can be broken", !broke && ow.getBlockState(in).isOf(Blocks.DIRT));
+            ItemStack stones = new ItemStack(Items.STONE, 4);
+            hand(stones, in);
+            check("and nothing set down", ow.getBlockState(in.up()).isAir() && stones.getCount() == 4);
+            p.teleport(ow, out.getX() + 1.5, Y, out.getZ() + 0.5, 90.0F, 0.0F);
+            hand(stones, out);
+            check("a little farther off it can", ow.getBlockState(out.up()).isOf(Blocks.STONE) && stones.getCount() == 3 && p.interactionManager.tryBreakBlock(out.up()));
+            ow.createExplosion(null, in.getX() + 0.5, Y + 1.2, in.getZ() + 0.5, 3.0F, net.minecraft.world.World.ExplosionSourceType.TNT);
+            check("nor is anything blown up there, or pushed", ow.getBlockState(in).isOf(Blocks.DIRT)
+                && !net.minecraft.block.PistonBlock.isMovable(ow.getBlockState(in), ow, in, net.minecraft.util.math.Direction.EAST, false, net.minecraft.util.math.Direction.EAST)
+                && net.minecraft.block.PistonBlock.isMovable(Blocks.DIRT.getDefaultState(), ow, out, net.minecraft.util.math.Direction.EAST, false, net.minecraft.util.math.Direction.EAST));
+            p.teleport(ow, in.getX() + 1.5, Y, in.getZ() + 0.5, 90.0F, 0.0F);
+            lay(in, Blocks.OAK_TRAPDOOR);
+            hand(ItemStack.EMPTY, in);
+            check("but what opens opens", ow.getBlockState(in).get(net.minecraft.block.TrapdoorBlock.OPEN));
+            // ---- on a pillar no higher than a house they come up through the air
+            for (java.util.Map.Entry<BlockPos, net.minecraft.block.BlockState> e : WERE.entrySet()) {
+                ow.setBlockState(e.getKey(), e.getValue(), 2);
+            }
+            WERE.clear();
+            p.interactionManager.tryBreakBlock(AT);
+            check("the nail itself anybody can break", !BorrowedNight.nailed(server));
+            forgive();
+            for (int y = 0; y < 9; y++) {
+                lay(AT.up(y), Blocks.STONE_BRICKS);
+            }
+            ow.setBlockState(AT.up(9), ModBlocks.MIDNIGHT_NAIL.getDefaultState());
+            hour(16000L);
+            BorrowedNight.strike(ow, AT.up(9), ow.getBlockState(AT.up(9)), p);
+        });
+        after(10, () -> BorrowedNight.strike(ow, AT.up(9), ow.getBlockState(AT.up(9)), p));
+        after(10, () -> {
+            BorrowedNight.strike(ow, AT.up(9), ow.getBlockState(AT.up(9)), p);
+            comer = comes(0.0, 14.0, AT.up(9));
+            began = ow.getTime();
+        });
+        DevSelfTest.until("whoever comes is up on the pillar", 400, () -> comer.hands() == 2 || !comer.isAlive());
+        after(1, () -> {
+            Dreamrift.LOG.info("SELFTEST note: the night: up a pillar of nine it took " + (ow.getTime() - began) + " ticks; at " + comer.getPos().subtract(AT.up(9).toCenterPos()));
+            check("a pillar is no help either", comer.isAlive() && comer.hands() == 2 && ow.getTime() - began < 170L);
+            BorrowedNight.broken(ow, AT.up(9));
+            ow.setBlockState(AT.up(9), Blocks.AIR.getDefaultState());
+            for (java.util.Map.Entry<BlockPos, net.minecraft.block.BlockState> e : WERE.entrySet()) {
+                ow.setBlockState(e.getKey(), e.getValue(), 2);
+            }
+            WERE.clear();
+            away();
+            forgive();
+            p.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+            p.setHealth(20.0F);
+            BorrowedNight.FIRST_COME = numbers[5];
+        });
     }
 
     /** What is kept of the last ones: each does its small thing. */

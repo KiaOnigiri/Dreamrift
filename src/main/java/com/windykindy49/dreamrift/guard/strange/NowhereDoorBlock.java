@@ -194,7 +194,7 @@ public class NowhereDoorBlock extends BlockWithEntity {
     public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         NowhereDoorEntity d = entity(world, pos);
         if (d != null && world instanceof ServerWorld here) {
-            d.tried(here);
+            d.tried(here, player.getPos());
         }
         return ActionResult.success(world.isClient());
     }

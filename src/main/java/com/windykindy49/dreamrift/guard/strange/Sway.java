@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.guard.strange;
 
+import com.windykindy49.dreamrift.entity.SleeplessEntity;
 import com.windykindy49.dreamrift.guard.Foes;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -12,6 +13,7 @@ import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.TeleportTarget;
 
@@ -84,8 +86,11 @@ final class Sway {
         return who instanceof MobEntity && ALL.containsKey(who);
     }
 
-    /** It does not know any more whom it was after. */
+    /** It does not know any more whom it was after, nor what it came for. */
     static void forget(MobEntity who) {
+        if (who instanceof SleeplessEntity s) {
+            s.pullAt(null);
+        }
         who.setTarget(null);
         who.setAttacker(null);
         who.getNavigation().stop();
@@ -122,7 +127,8 @@ final class Sway {
             this.who.getNavigation().stop();
             this.who.setVelocity(this.who.getVelocity().multiply(0.2, 1.0, 0.2));
         } else if (this.who.age % 8 == 0 || this.who.getNavigation().isIdle()) {
-            this.who.getNavigation().startMovingTo(this.to.x, this.to.y, this.to.z, 1.0);
+            // (to the very spot: left to itself it would think a block off near enough)
+            this.who.getNavigation().startMovingAlong(this.who.getNavigation().findPathTo(BlockPos.ofFloored(this.to), 0), 1.0);
         }
     }
 

@@ -57,7 +57,7 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
     private final Map<UUID, Long> shy = new HashMap<>();
     // ---- how it is seen: how far it stands open, how it shakes, who seems to stand behind it, how strong the light is
     private float open, wasOpen, light, wasLight;
-    private int opening, shaking, knocking;
+    private int opening, shaking, knocking, towards = 1;
     private boolean narrow, met;
 
     public NowhereDoorEntity(BlockPos pos, BlockState state) {
@@ -219,7 +219,7 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
         if (this.enters) {
             // (the frame is shut for everybody, and so it does not walk in: it is taken in)
             int side = this.side(m.getPos());
-            Vec3d at = m.getPos().lerp(this.before(side, 0.12), 0.24);
+            Vec3d at = m.getPos().lerp(this.before(side, m.getWidth() * 0.5 + 0.06), 0.24);
             Direction f = side > 0 ? this.facing().getOpposite() : this.facing();
             m.refreshPositionAndAngles(at.x, m.getY(), at.z, f.asRotation(), 0.0F);
             m.setHeadYaw(f.asRotation());
@@ -233,7 +233,7 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
             Sway.call(m, front, 20);
         }
         double dx = m.getX() - front.x, dz = m.getZ() - front.z;
-        if (dx * dx + dz * dz < 0.8 && Math.abs(m.getY() - front.y) < 1.3) {
+        if (dx * dx + dz * dz < 1.1 * 1.1 && Math.abs(m.getY() - front.y) < 1.3) {
             this.enter(world, m);
         } else if (this.since > PATIENT || m.squaredDistanceTo(front) > 40.0 * 40.0) {
             this.shy.put(m.getUuid(), world.getTime() + SHY);
@@ -247,7 +247,7 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
         this.enters = true;
         this.since = 0;
         Sway.hold(m, STEPS + 4);
-        world.addSyncedBlockEvent(this.pos, this.getCachedState().getBlock(), OPENS, 0);
+        world.addSyncedBlockEvent(this.pos, this.getCachedState().getBlock(), OPENS, this.side(m.getPos()) > 0 ? 0 : 1);
         say(world, this.pos, Strange.DOOR_OPENS, 0.9F, 0.95F + world.random.nextFloat() * 0.1F);
     }
 
@@ -305,13 +305,13 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
         if (other != null) {
             other.until = into.getTime() + LOCKED;
             other.markDirty();
-            into.addSyncedBlockEvent(other.pos, other.getCachedState().getBlock(), OPENS, 1);
+            into.addSyncedBlockEvent(other.pos, other.getCachedState().getBlock(), OPENS, other.side(to) > 0 ? 0 : 1);
             say(into, other.pos, Strange.DOOR_OPENS, 0.9F, 1.0F);
             into.spawnParticles(ModParticles.NIGHT_DUST, to.x, to.y + 0.9, to.z, 14, 0.2, 0.5, 0.2, 0.02);
         }
         ServerPlayerEntity host = this.owner() == null ? null : server.getPlayerManager().getPlayer(this.owner());
         if (host != null && foe) {
-            Deeds.grant(host, "guard_door");
+            Deeds.grant(host, "wrong_address");
         }
     }
 
@@ -337,16 +337,16 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
         }
         BlockPos o = DreamWorld.origin(com.windykindy49.dreamrift.core.DreamerState.of(host).home());
         Vec3d best = null;
-        double far = 0.0;
-        for (int i = 0; i < 60; i++) {
-            double a = world.random.nextDouble() * Math.PI * 2.0, r = 22.0 + world.random.nextDouble() * (DreamWorld.EDGE - 26.0);
-            BlockPos at = BlockPos.ofFloored(o.getX() + 0.5 + Math.cos(a) * r, o.getY() + 6.0, o.getZ() + 0.5 + Math.sin(a) * r);
-            for (int k = 0; k < 16 && world.getBlockState(at.down()).getCollisionShape(world, at.down()).isEmpty(); k++) {
+        double far = 10.0 * 10.0;
+        for (int i = 0; i < 160; i++) {
+            double a = world.random.nextDouble() * Math.PI * 2.0, r = 8.0 + world.random.nextDouble() * (DreamWorld.EDGE - 12.0);
+            BlockPos at = BlockPos.ofFloored(o.getX() + 0.5 + Math.cos(a) * r, o.getY() + 14.0, o.getZ() + 0.5 + Math.sin(a) * r);
+            for (int k = 0; k < 30 && !world.getBlockState(at.down()).isSideSolidFullSquare(world, at.down(), Direction.UP); k++) {
                 at = at.down();
             }
             Vec3d p = Vec3d.ofBottomCenter(at);
             double d = p.squaredDistanceTo(Vec3d.ofBottomCenter(this.pos));
-            if (d > far && !world.getBlockState(at.down()).getCollisionShape(world, at.down()).isEmpty() && world.isSpaceEmpty(null, m.getDimensions(m.getPose()).getBoxAt(p).contract(0.02))) {
+            if (d > far && world.getBlockState(at.down()).isSideSolidFullSquare(world, at.down(), Direction.UP) && world.isSpaceEmpty(null, m.getDimensions(m.getPose()).getBoxAt(p).contract(0.02))) {
                 far = d;
                 best = p;
             }
@@ -356,11 +356,11 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
 
     // ------------------------------------------------------------------------------------------------ hands laid on it
 
-    /** One of the people tries it. */
-    void tried(ServerWorld world) {
+    /** One of the people tries it, from where they stand. */
+    void tried(ServerWorld world, Vec3d from) {
         if (this.guest == null) {
             boolean lit = this.getCachedState().get(NowhereDoorBlock.LIT);
-            world.addSyncedBlockEvent(this.pos, this.getCachedState().getBlock(), RATTLES, lit ? 1 : 0);
+            world.addSyncedBlockEvent(this.pos, this.getCachedState().getBlock(), RATTLES, !lit ? 0 : this.side(from) > 0 ? 1 : 2);
             say(world, this.pos, lit ? Strange.DOOR_SHUTS : Strange.DOOR_LOCKS, 0.8F, 0.96F + world.random.nextFloat() * 0.08F);
         }
     }
@@ -408,11 +408,13 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
             case OPENS -> {
                 this.opening = OPEN;
                 this.narrow = false;
+                this.towards = data == 0 ? 1 : -1;
             }
             case RATTLES -> {
-                if (data == 1) {
+                if (data > 0) {
                     this.opening = 7;
                     this.narrow = true;
+                    this.towards = data == 1 ? 1 : -1;
                 } else {
                     this.shaking = 10;
                 }
@@ -463,6 +465,11 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
 
     public float open(float delta) {
         return MathHelper.lerp(delta, this.wasOpen, this.open);
+    }
+
+    /** To which side it opens: 1 for its front, -1 for its back. It is always the one on which somebody stands. */
+    public int towards() {
+        return this.towards;
     }
 
     /** How strong the light behind it is, 0 to 1. */

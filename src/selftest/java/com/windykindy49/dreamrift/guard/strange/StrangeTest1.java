@@ -94,6 +94,10 @@ public final class StrangeTest1 {
         click(anna, pos.down(), Direction.UP);
     }
 
+    private static boolean deed() {
+        return anna.getAdvancementTracker().getProgress(server.getAdvancementLoader().get(Dreamrift.id("deeds/wrong_address"))).isDone();
+    }
+
     private static boolean at(Entity e, BlockPos pos, double r) {
         return e.isAlive() && e.getPos().distanceTo(Vec3d.ofBottomCenter(pos)) < r;
     }
@@ -136,16 +140,17 @@ public final class StrangeTest1 {
         });
         after(30, () -> {
             listen(anna);
-            check("it knocks from inside", times("block.nowhere_door.knock") == 1);
+            check("it knocks from inside, and the deed is not done yet", times("block.nowhere_door.knock") == 1 && !deed());
         });
         until("somebody has gone in", 300, () -> guest.getX() > AT.getX() + 30);
         after(4, () -> {
             note("came out at " + guest.getPos().subtract(Vec3d.ofBottomCenter(FAR)) + ", target " + guest.getTarget());
             check("they come out at the other door, and do not know what they came for", at(guest, FAR, 2.6) && guest.getTarget() == null);
-            check("the deed is done", anna.getAdvancementTracker().getProgress(server.getAdvancementLoader().get(Dreamrift.id("deeds/guard_door"))).isDone());
+            check("the deed is done", deed());
         });
         after(20, () -> {
             listen(anna);
+            note("heard since: " + WatchTest1.heard.stream().filter(h -> h.contains("door")).toList());
             check("a long way off something slams", times("block.nowhere_door.far") == 1 && times("block.nowhere_door.open") == 1);
             check("and both of them are locked for a minute", !lit(AT) && !lit(FAR) && door(AT).left() > 1100 && door(FAR).left() > 1100);
             clear();
@@ -160,6 +165,8 @@ public final class StrangeTest1 {
             bob.teleport(ow, AT.getX() + 0.5, Y, AT.getZ() + 1.2, 180.0F, 0.0F);
             put(EntityType.VILLAGER, ow, AT.getX() + 0.5, Y, AT.getZ() + 0.3, false);
             put(EntityType.IRON_GOLEM, ow, AT.getX() + 3.5, Y, AT.getZ() + 2.5, false);
+        });
+        after(12, () -> {
             listen(bob);
             click(bob, AT, Direction.SOUTH);
         });

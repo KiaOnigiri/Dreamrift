@@ -5,7 +5,7 @@ for _g, _en, _ru in (('bad', "Bad Dream's Nail", 'Гвоздь дурного с
     t(f'block.{M}.{_g}_nail', _en, _ru)
 for _g, _en, _ru in (('manager', "The Manager's Pendulum", 'Маятник Управляющего'), ('bogey', "The Bogey's Horns", 'Рога Буки'), ('double', 'Unfinished Tea', 'Недопитый чай')):
     t(f'block.{M}.{_g}_trophy', _en, _ru)
-for _k in ('night_vial.enough', 'night_vial.full', 'moon_nail.no_moon', 'moon_nail.nailed', 'moon_nail.owed'):
+for _k in ('night_vial.enough', 'night_vial.full', 'moon_nail.no_moon', 'moon_nail.nailed', 'moon_nail.owed', 'moon_nail.still'):
     t(f'message.{M}.{_k}', '', '')                                                          # (what they say stands in lang14.py)
 # the roll of the guards (guard/Muster.java)
 for _k in ('guard.full_here', 'guard.full'):

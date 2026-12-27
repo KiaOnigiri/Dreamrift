@@ -2,7 +2,38 @@
 The Watch
 
 @@ section.guard
-Those who are on their feet while you sleep. Each of them watches in its own way, and together they do it better.
+While you sleep, somebody has to be awake. This is about those who can be asked to.
+
+// ------------------------------------------------------------
+@@ guard_muster.title
+The roll
+
+@@ guard_muster.hint
+Set your first guard
+
+@@ guard_muster
+> If somebody stands guard over you, you owe somebody.
+
+To begin with there is room for **four**. With each of the great ones you get the better of there is room for two more, and all your guards learn something from them. What, you will see for yourself.
+
+Twelve get along in one place, whosever they are.
+
+@@ guard_muster.1
+A guard is awake as long as you, a friend of yours or your sleeping body is within sixty-four blocks of it. Go farther, and it dozes. One that is far away can be called home from this very page: at first light it lies at your feet.
+
+Against the great ones no guard stands up. Those who are feared by name everybody has to face alone.
+
+?midnight The Night Terror has taught them to look: they see farther now, by a quarter.
+
+?eater The Eater has taught them to mend: by morning a beaten guard is whole again.
+
+?hotel_manager The Manager has taught them not to leave their post: they are awake as long as you are within ninety-six blocks.
+
+?bed_bogey_after The Bogey has taught them to lose nothing: whoever you take from its place remembers all it had there.
+
+?waking_table The Double has taught them to be in two places at once: you call, and the guard is here.
+
+?deep_names Insomnia has taught one of them not to doze. Which, you choose.
 
 // ------------------------------------------------------------
 @@ guard_owl.title
@@ -40,7 +71,7 @@ Get a watchman's candle
 @@ guard_hollow
 > Armour that nobody wears clinks at night: there is someone at the door.
 
-Put at least a helmet on an armour stand, and click it with a watchman's candle. A light catches in the helmet, the armour shakes off its sleep, steps down from the stand and takes up its post. There is nobody in it.
+Put at least a helmet on an armour stand, and hold a watchman's candle to it. A light catches in the helmet, the armour shakes off its sleep, steps down from the stand and takes up its post. There is nobody in it.
 
 @@ guard_hollow.1
 The candle burns till dawn, and never less than ten minutes. When it goes out, the armour is a stand again, in the same place and in the same pose.
@@ -55,7 +86,7 @@ If it is beaten itself, every thing it has loses a quarter of its durability. Bu
 
 @@ guard_hollow.3
 ## How to come to terms with it
-**Click it with a thing**, and it takes it in its hand or puts it on, and gives you back what it had there.
+**Hold out a thing**, and it takes it in its hand or puts it on, and gives you back what it had there.
 
 **With an empty hand**, and its flame turns blue: now it goes for strangers too, if players may be fought on the server. Once more, and it is only monsters again.
 
@@ -72,6 +103,87 @@ If it was going along with you and you have lain down to sleep, it stands by you
 It leaves friends, animals and villagers alone. But if one is about whom you have to face yourself, the flame in its helmet shrinks, and it stands like a post till all is over.
 
 // ------------------------------------------------------------
+@@ guard_moonflower.title
+Moonflower
+
+@@ guard_moonflower.hint
+Obtain a moonflower bulb
+
+@@ guard_moonflower
+> A flower that turned to look after you: a quiet night.
+
+By day it sleeps with its head hanging. At dusk the petals come apart one by one, and the flower turns to the moon. It follows the moon all night, from east to west, and shows you what time it is.
+
+@@ guard_moonflower.1
+## Growing one
+Set the bulb in the ground where the sky can be seen. It grows only at night, and does not mind the cold. Give it [[moon_water|moon water]], and it grows a little at once.
+
+Where there is no ground, a tub will do.
+
+A grown flower can be dug up whole. It will take root in a new place, but has no petals to spare the first night. Under a roof it does not open.
+
+@@ guard_moonflower.2
+## What it cannot stand
+Monsters. The moonflower turns to whoever has come within fourteen blocks, gathers light and shoots a seed. That is two hearts. Whoever is hit can be seen through walls for a second.
+
+Watered with moon water, it shoots twice as often until morning.
+
+There is one moon for all of them. More than six close together are no use: they get no more light for it.
+
+@@ guard_moonflower.3
+## What it gives
+[[moth|Dream moths]] come to it sooner than to any other flower, and a [[lantern|lantern]] hung nearby gathers pollen.
+
+Once a night shears will take a petal or two off it, and by the next night they have grown again. The petals make light blue dye, a new bulb and moon tea. Whoever drinks it sees almost as if by day under the open sky, until morning.
+
+@@ guard_moonflower.4
+## In a dream
+A moonflower that grows by your house is in your dream as well. There it is always open and shoots at shades. There is nothing to be had of it in a dream, and in a nightmare it does not wake.
+
+Near somebody you have to stand up to yourself, it only shines.
+
+// ------------------------------------------------------------
+@@ guard_spindle.title
+Sentinel spindle
+
+@@ guard_spindle.hint
+Obtain a sentinel spindle
+
+@@ guard_spindle
+> A thread caught round your foot: you will be late everywhere.
+
+Legs of brass, a [[spindle|spindle]] on them, a needle in the eye. Whoever comes within twelve blocks has it thrown at them. The thread goes round them, and the needle sticks in the ground behind their back. For five seconds they can only walk away, half as fast as usual, and cannot jump.
+
+@@ guard_spindle.1
+## Thread
+Hold a ball of [[thread|dream thread]] or a [[spool|spool of moon thread]] to the spindle. How much is left can be seen by how thick it is wound. A ball lasts for eight throws, one notch of the spool for four. Moon thread holds for eight seconds. What was wound on last comes off first. Take the spindle away, and the balls that are still whole fall beside it; the one that was begun is lost.
+
+The spindle holds one at a time, and then takes three seconds to gather its thread.
+
+@@ guard_spindle.2
+## Whom to catch
+Touch it, and the bead under the spindle changes, and with it the picture on the tag.
+
+**Red**: monsters.
+
+**Green**: animals. The spindle leaves a herd alone until one of it strays, and brings the stray back.
+
+**Blue**: strange players, if they may fight here.
+
+**Violet**: everybody who has no owner.
+
+Someone else's spindle cannot be switched. A redstone signal keeps it still.
+
+@@ guard_spindle.3
+## Where to put it
+Right beside what you are guarding: a door, a bed, a [[moon_nail|nail]]. The thread keeps them away from the spindle itself. And whoever is running off, it does not let go any farther.
+
+It cannot hold the huge and the mighty. They stumble and walk on. And near somebody you have to stand up to yourself it does not throw at all.
+
+@@ guard_spindle.4
+## In a dream
+A spindle by your house stands in your dream as well, and there its thread never ends. The [[uninvited|Uninvited]] tears it in a second, but is not so calm after that. In a nightmare it sleeps.
+
 @@ guard_door.title
 The door to nowhere
 

@@ -275,6 +275,11 @@ public final class Muster extends PersistentState {
         if (player.getAbilities().creativeMode) {
             return true;
         }
+        String stands = Still.why(world, pos, world.getBlockState(pos), true);
+        if (stands != null) {
+            player.sendMessage(Text.translatable(stands), true);
+            return false;
+        }
         of(world.getServer()).look(world.getServer());
         Dreamer d = DreamerState.of(player);
         int close = MOST_HERE + (Won.COCKEREL.by(d) ? 4 : 0), all = places(d);

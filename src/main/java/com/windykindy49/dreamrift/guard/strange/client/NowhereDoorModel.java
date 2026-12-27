@@ -12,35 +12,37 @@ import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.MathHelper;
 
-/** A door out of some corridor: its frame, two panels to the leaf, a knob on either side, and between the floor and the leaf a gap for the light. Its front looks towards lesser z, its hinges are at lesser x. */
+/** A door out of some corridor, as large as doors are: two posts, what lies on them, and the leaf, which leaves a gap for the light. Its front looks towards lesser z, its hinges are at lesser x. */
 public class NowhereDoorModel {
     public static final EntityModelLayer LAYER = new EntityModelLayer(Dreamrift.id("nowhere_door"), "main");
-    /** The opening in the frame, in blocks from the middle of the floor: half its width, where it begins, and how high it is. */
-    static final float HALF = 6.0F / 16.0F, SILL = 0.5F / 16.0F, HIGH = 30.0F / 16.0F;
-    private final ModelPart frame, leaf;
+    /** The opening in the frame, in sixteenths of a block: half its width, its height, and the gap under the leaf. */
+    static final int HALF = 7, HIGH = 31, GAP = 1;
+    private final ModelPart frame, hinge, leaf;
 
     public NowhereDoorModel(ModelPart root) {
         this.frame = root.getChild("frame");
-        this.leaf = root.getChild("leaf");
+        this.hinge = root.getChild("hinge");
+        this.leaf = this.hinge.getChild("leaf");
     }
 
     public static TexturedModelData texturedModelData() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
-        root.addChild("frame", ModelPartBuilder.create().uv(0, 0).cuboid(-8.0F, -8.0F, -2.0F, 2.0F, 32.0F, 4.0F).uv(12, 0).mirrored().cuboid(6.0F, -8.0F, -2.0F, 2.0F, 32.0F, 4.0F).uv(66, 19).cuboid(-6.0F, -8.0F, -2.0F, 12.0F, 2.0F, 4.0F)
-            .uv(76, 12).cuboid(-8.0F, -8.0F, -3.0F, 16.0F, 1.0F, 6.0F).uv(52, 25).cuboid(-6.0F, 23.5F, -2.2F, 12.0F, 1.0F, 4.0F).uv(100, 0).cuboid(-8.0F, 20.0F, -2.6F, 2.0F, 4.0F, 5.0F).uv(114, 0).mirrored().cuboid(6.0F, 20.0F, -2.6F, 2.0F, 4.0F, 5.0F), ModelTransform.NONE);
-        root.addChild("leaf", ModelPartBuilder.create().uv(24, 0).cuboid(0.0F, -6.0F, -1.0F, 12.0F, 28.0F, 2.0F).uv(52, 0).cuboid(1.5F, -4.5F, -1.4F, 9.0F, 13.0F, 3.0F).uv(76, 0).cuboid(1.5F, 11.0F, -1.4F, 9.0F, 9.0F, 3.0F)
-            .uv(52, 16).cuboid(9.7F, 9.0F, -2.5F, 2.0F, 2.0F, 5.0F), ModelTransform.pivot(-6.0F, 0.0F, 0.0F));
-        return TexturedModelData.of(data, 128, 64);
+        root.addChild("frame", ModelPartBuilder.create().uv(32, 0).cuboid(-8.0F, -8.0F, -2.0F, 1.0F, 32.0F, 4.0F).uv(42, 0).cuboid(7.0F, -8.0F, -2.0F, 1.0F, 32.0F, 4.0F)
+            .uv(0, 36).cuboid(-7.0F, -8.0F, -2.0F, 14.0F, 1.0F, 4.0F), ModelTransform.NONE);
+        root.addChild("hinge", ModelPartBuilder.create(), ModelTransform.pivot(-7.0F, 0.0F, 0.0F)).addChild("leaf", ModelPartBuilder.create().uv(0, 0).cuboid(0.0F, -7.0F, -1.0F, 14.0F, 30.0F, 2.0F), ModelTransform.NONE);
+        return TexturedModelData.of(data, 64, 64);
     }
 
-    /** open: how far the leaf has swung, 0 to 1; shakes: by how many degrees it trembles in its frame. */
-    public void pose(float open, float shakes) {
-        this.leaf.yaw = (open * 104.0F + shakes) * MathHelper.RADIANS_PER_DEGREE;
+    /** open: how far the leaf has swung, 0 to 1, and to which side, 1 for the front and -1 for the back; shakes: by how many degrees it trembles in its frame. */
+    public void pose(float open, int side, float shakes) {
+        this.hinge.pivotZ = -side;
+        this.leaf.pivotZ = side;
+        this.hinge.yaw = (open * 90.0F * side + shakes) * MathHelper.RADIANS_PER_DEGREE;
     }
 
     public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay) {
         this.frame.render(matrices, vertices, light, overlay);
-        this.leaf.render(matrices, vertices, light, overlay);
+        this.hinge.render(matrices, vertices, light, overlay);
     }
 }

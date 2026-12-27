@@ -19,8 +19,9 @@ import net.minecraft.text.Text;
 public final class Sonnik {
     /** Every entry in the order the book shows them. */
     public static final List<String> ENTRIES = List.of("sonnik", "moth", "lantern", "drowser", "sand", "core", "headboard", "first_dream", "dreams", "vial",
-        "body", "time", "long_night", "night_vial", "moon_nail", "keepsakes", "guard_owl", "guard_hollow", "guard_door", "sleepless", "edge", "diary", "shade", "pillow", "hourglass", "alarm", "bell", "brew", "shrine",
+        "body", "time", "long_night", "night_vial", "moon_nail", "keepsakes", "guard_muster", "guard_owl", "guard_hollow", "sleepless", "edge", "diary", "shade", "pillow", "hourglass", "alarm", "bell", "brew", "shrine",
         "wonders", "creature_sleep", "spindle", "mob_dreams", "fragments", "token",
+        "guard_moonflower", "guard_spindle", "guard_door",
         "thread", "moon_water", "interpreter", "essence", "mobile", "potions", "lulling", "nightmare", "seed", "fears", "fear_chase", "fear_darkness", "fear_doors", "fear_falling",
         "fear_silence", "fear_lateness", "fear_double", "fear_mire", "fear_familiar", "lucid", "gifts", "seepage", "stains", "healing", "bedside",
         "places", "omen", "window", "pets", "together", "diary_more", "villagers", "place_dreams", "great", "abode", "story",
@@ -69,6 +70,10 @@ public final class Sonnik {
     public static void init() {
         BY_ITEM.put(ModItems.DREAM_POLLEN, "moth");
         BY_ITEM.put(ModItems.NIGHT_VIAL, "night_vial");
+        for (Item flower : List.of(com.windykindy49.dreamrift.guard.night.NightGuards.BULB, com.windykindy49.dreamrift.guard.night.NightGuards.MOONFLOWER_ITEM)) {
+            BY_ITEM.put(flower, "guard_moonflower");
+        }
+        BY_ITEM.put(com.windykindy49.dreamrift.guard.night.NightGuards.SPINDLE_ITEM, "guard_spindle");
         for (Item nail : List.of(ModItems.BAD_NAIL, ModItems.MIDNIGHT_NAIL, ModItems.EATER_NAIL, ModItems.SLEEPLESS_NAIL, ModItems.PIN_NAIL, ModItems.DOUBLE_NAIL, ModItems.THIRTEENTH_NAIL)) {
             BY_ITEM.put(nail, "moon_nail");
         }

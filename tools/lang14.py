@@ -57,6 +57,7 @@ night_vial.enough | This night can't be made any shorter | Эту ночь уж�
 night_vial.full | This night can't be made any longer | Эту ночь уже не удлинить
 moon_nail.no_moon | The moon can't be seen from here | Отсюда не видно луны
 moon_nail.nailed | The moon is held already | Луна уже прибита
+moon_nail.still | While the moon is held, nothing stirs here | Пока луна прибита, здесь всё стоит
 guard.full_here | No more than %s guards can stand in one place | В одном месте не бывает больше стражей, чем %s
 guard.full | You can't have more than %s guards yet | Пока у вас не может быть больше стражей, чем %s
 guard.elsewhere | A guard can't be placed here | Здесь нельзя поставить стража
@@ -73,6 +74,8 @@ hollow_guard.strangers | Attacks monsters and other players | Нападает �
 hollow_guard.no_pvp | Players can't fight each other here | Игрокам здесь нельзя сражаться друг с другом
 hollow_guard.follows | Follows you | Идёт за вами
 hollow_guard.stays | Guards this place | Сторожит это место
+guard.not_here | It can't stand here | Здесь не поставить
+sentinel_spindle.not_yours | This is someone else's spindle | Это чужое веретено
 garden.elsewhere | A garden bed can't be placed here | Здесь нельзя поставить грядку
 garden.far | A garden bed can't be placed here | Здесь нельзя поставить грядку
 garden.many | Garden beds in one dream: %s at most | Грядок в одном сне: не больше %s
