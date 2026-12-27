@@ -18,8 +18,10 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
@@ -57,7 +59,7 @@ import net.minecraft.util.math.Vec3d;
 public final class OwnRoom extends RoomKind {
     /** How much is copied: so far to every side of the bed, so far down and up. A plan that says otherwise is for another place: one the dream remembers (Visits), as it looked then. */
     private int side = 9, down = 1, up = 8;
-    private java.util.Map<BlockPos, BlockState> memory;
+    private Map<BlockPos, BlockState> memory;
     /** Blocks that are copied in one tick, and for how long the house waits for the ground they stand on. */
     private static final int AT_ONCE = 420, WAITS = 100;
     /** So many wrong guesses, and the thing gives itself away with a sound. */
@@ -226,23 +228,25 @@ public final class OwnRoom extends RoomKind {
         if (this.self != null) {
             this.room.world().spawnEntity(this.self);
         }
-        List<BlockPos> can = new ArrayList<>();
+        // (what might stand there instead is thought of once for each of them, and that is what will stand there)
+        Map<BlockPos, BlockState> can = new LinkedHashMap<>();
         for (BlockPos p : this.about(this.stand)) {
             BlockState st = this.room.world().getBlockState(p);
-            if (!(st.getBlock() instanceof BedBlock) && p.getSquaredDistance(this.stand) > 3.0 && wrong(st, this.room.random) != null) {
-                can.add(p);
+            BlockState other = st.getBlock() instanceof BedBlock || p.getSquaredDistance(this.stand) <= 3.0 ? null : wrong(st, this.room.random);
+            if (other != null) {
+                can.put(p, other);
             }
         }
         // what one knows best is what one has set down oneself: first what has a front, a colour or a use, and only then the walls
-        List<BlockPos> dear = new ArrayList<>(can);
+        List<BlockPos> dear = new ArrayList<>(can.keySet());
         dear.removeIf(p -> this.room.world().getBlockState(p).isOpaqueFullCube(this.room.world(), p) && !this.room.world().getBlockState(p).contains(Properties.HORIZONTAL_FACING));
-        List<BlockPos> from = dear.isEmpty() ? can : dear;
+        List<BlockPos> from = dear.isEmpty() ? new ArrayList<>(can.keySet()) : dear;
         if (from.isEmpty()) {
             return;
         }
         this.odd = from.get(this.room.random.nextInt(from.size()));
         this.right = this.room.world().getBlockState(this.odd);
-        this.room.set(this.odd, wrong(this.right, this.room.random));
+        this.room.set(this.odd, can.get(this.odd));
     }
 
     /** Another block in place of this one, near enough to be overlooked; null if nothing comes to mind. */
@@ -259,18 +263,24 @@ public final class OwnRoom extends RoomKind {
         for (DyeColor c : DyeColor.values()) {
             String head = c.asString() + "_";
             if (id.getPath().startsWith(head) && !(c == DyeColor.BLUE && id.getPath().startsWith("blue_ice"))) {
-                DyeColor o = DyeColor.byId((c.getId() + 3 + random.nextInt(9)) % 16);
-                add(out, st, new Identifier(id.getNamespace(), o.asString() + "_" + id.getPath().substring(head.length())));
+                List<String> others = new ArrayList<>();
+                for (int i = 3; i < 12; i++) {
+                    others.add(DyeColor.byId((c.getId() + i) % 16).asString() + "_" + id.getPath().substring(head.length()));
+                }
+                one(out, st, id.getNamespace(), others, random);
                 break;
             }
         }
         String[] woods = {"dark_oak", "oak", "spruce", "birch", "jungle", "acacia", "mangrove", "cherry", "crimson", "warped"};
         for (String w : woods) {
             if (id.getPath().contains(w)) {
-                String o = woods[random.nextInt(woods.length)];
-                if (!o.equals(w)) {
-                    add(out, st, new Identifier(id.getNamespace(), id.getPath().replace(w, o)));
+                List<String> others = new ArrayList<>();
+                for (String o : woods) {
+                    if (!o.equals(w)) {
+                        others.add(id.getPath().replace(w, o));
+                    }
                 }
+                one(out, st, id.getNamespace(), others, random);
                 break;
             }
         }
@@ -289,10 +299,16 @@ public final class OwnRoom extends RoomKind {
         return out.isEmpty() ? null : out.get(random.nextInt(out.size()));
     }
 
-    /** The block of that name with all the states of this one that it has too. */
-    private static void add(List<BlockState> out, BlockState st, Identifier id) {
-        if (Registries.BLOCK.containsId(id)) {
-            BlockState to = Registries.BLOCK.get(id).getDefaultState();
+    /** One of the blocks of these names, of those there are, with all the states of this one that it has too. */
+    private static void one(List<BlockState> out, BlockState st, String space, List<String> names, java.util.Random random) {
+        List<Identifier> there = new ArrayList<>();
+        for (String n : names) {
+            if (Registries.BLOCK.containsId(new Identifier(space, n))) {
+                there.add(new Identifier(space, n));
+            }
+        }
+        if (!there.isEmpty()) {
+            BlockState to = Registries.BLOCK.get(there.get(random.nextInt(there.size()))).getDefaultState();
             for (net.minecraft.state.property.Property<?> p : st.getProperties()) {
                 to = same(to, st, p);
             }
