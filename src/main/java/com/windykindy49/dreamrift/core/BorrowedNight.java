@@ -678,11 +678,11 @@ public final class BorrowedNight extends PersistentState {
     }
 
     /**
-     * They come out of the dark, two of them and then one more every time; three for every four while nobody is up to hold them off, for they are in no hurry then.
+     * They come out of the dark, two of them and then one more every time; one less while nobody is up to hold them off, for they are in no hurry then.
      * Where there is no ground for them to stand on, on a tower or an islet, they take the thread by its other end.
      */
     private void come(ServerWorld world, Vec3d at, boolean up) {
-        int n = Math.min(COME_MOST, up ? 2 + this.waves : Math.max(1, (2 + this.waves) * 3 / 4));
+        int n = Math.min(COME_MOST, (up ? 2 : 1) + this.waves);
         this.waves++;
         List<SleeplessEntity> come = new ArrayList<>();
         for (int i = 0; i < n; i++) {

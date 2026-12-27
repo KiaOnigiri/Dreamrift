@@ -341,9 +341,9 @@ public class MoonflowerEntity extends BlockEntity {
 
     /** Where its heart is when it looks at this spot, and whence its seeds fly. */
     public static Vec3d heart(BlockPos pos, Vec3d at) {
-        Vec3d foot = new Vec3d(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5), look = at.subtract(foot.add(0.0, 1.6, 0.0));
+        Vec3d top = new Vec3d(pos.getX() + 0.5, pos.getY() + FlowerMotion.STALK / 16.0, pos.getZ() + 0.5), look = at.subtract(top);
         look = look.lengthSquared() < 1.0E-4 ? new Vec3d(0.0, 1.0, 0.0) : look.normalize();
-        return foot.add(FlowerMotion.seat(look).add(look.multiply(2.5)).multiply(1.0 / 16.0));
+        return top.add(look.multiply((FlowerMotion.BEFORE + 1.0) / 16.0));
     }
 
     static Vec3d middle(Entity e) {
@@ -433,16 +433,12 @@ public class MoonflowerEntity extends BlockEntity {
     }
 
     static void seen(World world, BlockPos pos, BlockState state, MoonflowerEntity e) {
-        BlockState up = world.getBlockState(pos.up());
-        boolean wide = up.getBlock() instanceof Moonflower && up.get(Moonflower.OPEN) > 0;
         Vec3d moon = MoonflowerEntity.moon.apply(world);
-        double day = NightSky.night(world, 0.0F) ? 1.0 - NightSky.ofNight(world) : NightSky.ofDay(world);
         if (e.motion == null) {
             e.motion = new FlowerMotion();
-            e.motion.stand(wide, moon, day);
+            e.motion.stand(moon);
         }
         Entity at = e.seenTarget < 0 ? null : world.getEntityById(e.seenTarget);
-        Vec3d to = at == null || !at.isAlive() ? null : middle(at).subtract(pos.getX() + 0.5, pos.getY() + 1.6, pos.getZ() + 0.5).normalize();
-        e.motion.tick(wide, moon, day, to);
+        e.motion.tick(moon, at == null || !at.isAlive() ? null : middle(at).subtract(pos.getX() + 0.5, pos.getY() + FlowerMotion.STALK / 16.0, pos.getZ() + 0.5).normalize());
     }
 }

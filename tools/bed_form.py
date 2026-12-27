@@ -275,3 +275,15 @@ def spotted(name, tones, base=1, cell=2):
         v = base + (1 if h > 0.80 else -1 if h < 0.18 else 0) + (1 if t.face == 'top' else -1 if t.face == 'bottom' else 0)
         return tones[max(0, min(len(tones) - 1, v))]
     return f
+
+
+def pelt(name, tones, base=2, much=0.13):
+    """Short hair: one tone, and here and there a dash of the next, two pixels long; lighter above and darker below."""
+    n = _own(name)
+
+    def f(t):
+        c = t.fx + AROUND.get(t.face, 400)
+        h = _hash(c, (t.fy + c % 2) // 2, n + 3)
+        v = base + (1 if h > 1.0 - much else -1 if h < much else 0) + (1 if t.face == 'top' else -1 if t.face == 'bottom' else 0)
+        return tones[max(0, min(len(tones) - 1, v))]
+    return f

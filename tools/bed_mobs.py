@@ -806,7 +806,9 @@ m_branch = m
 
 
 import bed_mobs2                                                        # those of the later nights
-import bed_mobs3                                                        # the two largest of them
+import bed_beasts                                                       # the moth and the hamster
+import bed_sitter                                                       # the one on the chair
+import bed_mobs3                                                        # the hand
 import bed_bogey                                                        # and the one it is all about
 
 
