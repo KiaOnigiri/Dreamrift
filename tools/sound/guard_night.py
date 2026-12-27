@@ -9,8 +9,9 @@ from .deep2 import wire
 
 def petals(name, n, d, db=-31, rise=1):
     """So many petals come away from one another (or, falling, are laid together): each a breath of cloth and leaf."""
-    r = seed((name, 'petals')); ts = np.linspace(0.0, d, n) + r.uniform(-0.03, 0.03, n)
-    return mix(*[(lev(add(leaves((name, k), 0.22 + 0.10 * float(r.uniform(0, 1)), 0.15) * 0.8, puff((name, k, 'p'), 0.20, 620 + 260 * float(r.uniform(0, 1)), 0.3, 0.05)), db - 3.0 * float(r.uniform(0, 1)) + rise * (k / n - 0.5) * 3), max(0.0, float(t))) for k, t in enumerate(ts)])
+    r = seed((name, 'petals')); gaps = np.exp(r.normal(0.0, 0.55, n)); ts = np.concatenate([[0.0], np.cumsum(gaps)[:-1]]) / gaps[:-1].sum() * d if n > 1 else [0.0]
+    one = lambda k: hp(add(leaves((name, k), 0.20 + 0.16 * float(r.uniform(0, 1)), 0.15) * 0.9, puff((name, k, 'p'), 0.16 + 0.12 * float(r.uniform(0, 1)), 760 + 420 * float(r.uniform(0, 1)), 0.4, 0.06) * 0.7), 320)
+    return mix(*[(lev(one(k), db - 5.0 * float(r.uniform(0, 1)) + rise * (k / n - 0.5) * 3), max(0.0, float(t))) for k, t in enumerate(ts)])
 
 def light(name, d, a, b, hold=0.0):
     """Light that is drawn together: a hum that climbs and grows, with a hair of glass in it."""
