@@ -469,6 +469,12 @@ public final class DevDeepShots {
                 }
                 p.getWorld().spawnEntity(e);
             });
+            // gc <name>: how much memory the game (and the server in it) holds here, when what nobody needs has been thrown away
+            case "gc" -> {
+                System.gc();
+                Runtime r = Runtime.getRuntime();
+                say("MEMORY " + a[1] + ": " + (r.totalMemory() - r.freeMemory() >> 20) + " MB");
+            }
             // adv: the tab of the deep's own advancements
             case "adv" -> {
                 net.minecraft.client.network.ClientAdvancementManager all = client.player.networkHandler.getAdvancementHandler();
