@@ -531,8 +531,12 @@ final class HotelWays {
             if (Double.isNaN(y) || c.getX() == water.getX() && c.getZ() == water.getZ() || best != null && best.squaredDistanceTo(from) <= v.squaredDistanceTo(from)) {
                 continue;
             }
-            net.minecraft.util.hit.BlockHitResult hit = w.raycast(new net.minecraft.world.RaycastContext(v.add(0.0, 1.62, 0.0), at, net.minecraft.world.RaycastContext.ShapeType.OUTLINE, net.minecraft.world.RaycastContext.FluidHandling.SOURCE_ONLY, b.p));
-            if (hit.getBlockPos().equals(water) && HotelBot.path(w, from, v) != null) {
+            // (a look that goes just between two cells is let through by the one and not by the other: it has to hold a little to every side as well)
+            boolean seen = true;
+            for (double[] off : new double[][]{{0.0, 0.0}, {0.14, 0.06}, {-0.14, -0.06}, {0.06, -0.14}, {-0.06, 0.14}}) {
+                seen &= w.raycast(new net.minecraft.world.RaycastContext(v.add(0.0, 1.62, 0.0), at.add(off[0], 0.0, off[1]), net.minecraft.world.RaycastContext.ShapeType.OUTLINE, net.minecraft.world.RaycastContext.FluidHandling.SOURCE_ONLY, b.p)).getBlockPos().equals(water);
+            }
+            if (seen && HotelBot.path(w, from, v) != null) {
                 best = v;
             }
         }

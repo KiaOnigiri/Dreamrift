@@ -124,7 +124,8 @@ public final class HotelBot {
                     bot.level = 0;
                     bot.under.clear();
                 } else if (msg instanceof net.minecraft.network.packet.s2c.play.ExperienceBarUpdateS2CPacket x) {
-                    bot.level = x.getExperienceLevel();
+                    // (the names of the two are changed about: this one is the level)
+                    bot.level = x.getExperience();
                 } else if (msg instanceof net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket x && x.getEntityId() == player.getId()) {
                     bot.under.add(x.getEffectId());
                 }
