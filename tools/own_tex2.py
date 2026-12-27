@@ -58,13 +58,13 @@ def gift_bow():
     img = new()
     rows(img, 0, 8, '''
 ..aaa......aaa..
-.abbba....abbba.
-.ab.bba..abb.ba.
-.abb.bbaabb.bba.
-..abbbbccbbbba..
-...aaabccbaaa...
-.....abccba.....
-....abb..bba....
+.accba....abcca.
+.abbbba..abbbba.
+.abbbabccbabbba.
+.abbaabccbaabba.
+..aaabbccbbaaa..
+....aba..aba....
+....aa....aa....
 ''', {'a': (DYE['red'], 3), 'b': (DYE['red'], 5), 'c': (DYE['red'], 7)})
     return img
 
