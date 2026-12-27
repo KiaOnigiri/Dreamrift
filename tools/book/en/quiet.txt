@@ -775,3 +775,43 @@ It ends in one way only: you wake. How many hours you have held out is written i
 It is open after the Eater of Dreams has been beaten. Friends may sit down beside you.
 
 The thoughts here are your own.
+
+// ------------------------------------------------------------
+@@ quiet_golem.title
+The Iron Golem
+
+@@ quiet_golem.hint
+Sit down on the chair beside an iron golem
+
+@@ quiet_golem
+> Iron creaks in its sleep: it dreams of something soft.
+
+He has never slept in his life: nobody ever sat down beside him. Set the chair by a golem, sit down at night, and his head sinks by itself. This is open after the Night Terror has been beaten.
+
+@@ quiet_golem.1
+**All but deaf.** Stamp as much as you like. But he is huge, and now and then **he turns over**. First the iron groans, and then the whole house leaps: you, the foes and the crockery. Leap in time yourself, and you are not thrown.
+
+Guards fall over then. Those stay up that stand **on a carpet or on wool**.
+
+**He dreads water.** [[quiet_drop|Drops]] make him rust, and that itches. Hold the right button, and your sleeve does the rest.
+
+For the night he gives you [[quiet_plush|a giant of plush]], and till the evening he goes along with you himself. With a poppy.
+
+// ------------------------------------------------------------
+@@ quiet_plush.title
+The Plush Giant
+
+@@ quiet_plush.hint
+Watch over an iron golem until morning
+
+@@ quiet_plush
+> An old toy by the door: no stranger will come in.
+
+He sits in the doorway and sighs. If a foe comes near he gets up, opens his arms and hugs them. He holds them long, two at a time, and nobody hears it.
+
+@@ quiet_plush.1
+**A door that lives.** He lets no stranger pass, and draws in his belly before a friend.
+
+By day press him with an empty hand, and he **carries you on his shoulders**. Press him at night, and you fall asleep **in his lap**, without any bed, if you have slept by a [[headboard|headboard]] before.
+
+To take him along, sneak and press. If he is torn, mend him with wool.

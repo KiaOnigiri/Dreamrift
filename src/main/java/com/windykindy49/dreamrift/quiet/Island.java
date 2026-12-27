@@ -199,7 +199,7 @@ public final class Island {
         // a chunk that will not come is left out: there is nothing there in the dream
         if (this.todo.isEmpty() || ++this.waited > 300) {
             this.todo.clear();
-            for (Entity e : world.getOtherEntities(null, new Box(this.home).expand(REACH, 24.0, REACH), e -> (e instanceof AbstractDecorationEntity && !(e instanceof LeashKnotEntity) || e instanceof ArmorStandEntity) && e.isAlive()
+            for (Entity e : world.getOtherEntities(null, new Box(this.home).expand(REACH, 24.0, REACH), e -> (e instanceof AbstractDecorationEntity && !(e instanceof LeashKnotEntity) || e instanceof ArmorStandEntity || e instanceof com.windykindy49.dreamrift.quiet.guards.PlushEntity && !e.hasPassengers()) && e.isAlive()
                 && !this.barred.test(e.getBlockPos()))) {
                 NbtCompound n = new NbtCompound();
                 if (e.saveSelfNbt(n)) {
@@ -611,6 +611,10 @@ public final class Island {
             n.remove("UUID");
             net.minecraft.entity.EntityType.getEntityFromNbt(n, into).ifPresent(e -> {
                 e.setInvulnerable(true);
+                if (e instanceof com.windykindy49.dreamrift.quiet.guards.PlushEntity) {
+                    // (he has been here from the first, and no moonlight is in him)
+                    e.addCommandTag("dreamt");
+                }
                 Firm.own(() -> into.spawnEntity(e));
             });
         }

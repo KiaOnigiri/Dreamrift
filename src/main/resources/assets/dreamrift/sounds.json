@@ -6561,6 +6561,79 @@
       "dreamrift:quiet_ticks_back"
     ]
   },
+  "quiet.golem.nod": {
+    "subtitle": "subtitles.dreamrift.quiet.golem.nod",
+    "sounds": [
+      "dreamrift:quiet_iron_nods"
+    ]
+  },
+  "quiet.golem.groan": {
+    "subtitle": "subtitles.dreamrift.quiet.golem.groan",
+    "sounds": [
+      "dreamrift:quiet_iron_groans1",
+      "dreamrift:quiet_iron_groans2",
+      "dreamrift:quiet_iron_groans3"
+    ]
+  },
+  "quiet.golem.turn": {
+    "subtitle": "subtitles.dreamrift.quiet.golem.turn",
+    "sounds": [
+      "dreamrift:quiet_iron_turns1",
+      "dreamrift:quiet_iron_turns2",
+      "dreamrift:quiet_iron_turns3"
+    ]
+  },
+  "quiet.golem.rust": {
+    "subtitle": "subtitles.dreamrift.quiet.golem.rust",
+    "sounds": [
+      "dreamrift:quiet_rusts1",
+      "dreamrift:quiet_rusts2",
+      "dreamrift:quiet_rusts3"
+    ]
+  },
+  "quiet.golem.polish": {
+    "subtitle": "subtitles.dreamrift.quiet.golem.polish",
+    "sounds": [
+      "dreamrift:quiet_polishes1",
+      "dreamrift:quiet_polishes2",
+      "dreamrift:quiet_polishes3"
+    ]
+  },
+  "entity.quiet_plush_giant.sigh": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_plush_giant.sigh",
+    "sounds": [
+      "dreamrift:quiet_plush_sighs1",
+      "dreamrift:quiet_plush_sighs2",
+      "dreamrift:quiet_plush_sighs3",
+      "dreamrift:quiet_plush_sighs4"
+    ]
+  },
+  "entity.quiet_plush_giant.seam": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_plush_giant.seam",
+    "sounds": [
+      "dreamrift:quiet_plush_seams1",
+      "dreamrift:quiet_plush_seams2",
+      "dreamrift:quiet_plush_seams3",
+      "dreamrift:quiet_plush_seams4"
+    ]
+  },
+  "entity.quiet_plush_giant.hug": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_plush_giant.hug",
+    "sounds": [
+      "dreamrift:quiet_plush_hugs1",
+      "dreamrift:quiet_plush_hugs2",
+      "dreamrift:quiet_plush_hugs3"
+    ]
+  },
+  "entity.quiet_plush_giant.step": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_plush_giant.step",
+    "sounds": [
+      "dreamrift:quiet_plush_steps1",
+      "dreamrift:quiet_plush_steps2",
+      "dreamrift:quiet_plush_steps3",
+      "dreamrift:quiet_plush_steps4"
+    ]
+  },
   "entity.dream_moth.death": {
     "subtitle": "subtitles.dreamrift.entity.dream_moth.death",
     "sounds": [

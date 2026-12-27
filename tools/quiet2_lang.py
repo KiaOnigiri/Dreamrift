@@ -25,5 +25,17 @@ for _k, _en, _ru in (('empty', 'Nothing in it yet. After the first watch there w
         ('longest.title', 'Who has watched the longest over themselves', 'Кто дольше всех сторожил самого себя'), ('longest.empty', 'Nobody so far. The chair has to stand by your own bed', 'Пока никто. Стул надо поставить у своей кровати'),
         ('day', 'day %s', 'день %s'), ('hours', '%s h', '%s ч'), ('more', '+%s × 5 min', '+%s × 5 мин')):
     t(_G + _k, _en, _ru)
-for _k, _en, _ru in (('quiet.ticks_back', 'A clock is put back', 'Переводят часы назад'),):
+# ---------------------------------------------------------------- somebody of iron, and one of plush
+t(f'quiet.{M}.not_yet.golem', '*looks at the chair, and shakes his head*', '*смотрит на стул и качает головой*')
+t(f'quiet.{M}.enough.golem', '*creaks: enough for tonight*', '*скрипит: на сегодня хватит*')
+t(f'quiet.{M}.five.golem', '*a creak, in which one makes out «five minutes»*', '*скрежет, в котором слышно «пять минут»*')
+t(f'entity.{M}.quiet_plush_giant', 'Plush Giant', 'Плюшевый великан')
+t(f'item.{M}.quiet_plush_giant', 'Plush Giant', 'Плюшевый великан')
+t(f'viewer.{M}.quiet_watch.golem', 'Left by an Iron Golem you have watched over', 'Оставит железный голем, чей сон вы берегли')
+t(f'message.{M}.quiet.plush.not_yours', 'He belongs to %s', 'Он принадлежит %s')
+
+for _k, _en, _ru in (('quiet.ticks_back', 'A clock is put back', 'Переводят часы назад'), ('quiet.golem.nod', 'Iron Golem nods off', 'Железный голем клюёт носом'), ('quiet.golem.groan', 'Iron groans', 'Скрежещет железо'),
+        ('quiet.golem.turn', 'The whole house shakes', 'Дом ходит ходуном'), ('quiet.golem.rust', 'Iron rusts', 'Ржавеет железо'), ('quiet.golem.polish', 'A sleeve on iron', 'Рукав трёт железо'),
+        ('entity.quiet_plush_giant.sigh', 'Plush Giant sighs', 'Вздыхает плюшевый великан'), ('entity.quiet_plush_giant.seam', 'Seams creak', 'Скрипят швы'), ('entity.quiet_plush_giant.hug', 'Plush Giant hugs somebody', 'Обнимает плюшевый великан'),
+        ('entity.quiet_plush_giant.step', 'Soft steps', 'Мягкие шаги')):
     t(f'subtitles.{M}.{_k}', _en, _ru)

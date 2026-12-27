@@ -38,6 +38,7 @@ final class QuietViews {
         gift(out, "child", QuietGear.RATTLE);
         gift(out, "smith", QuietGear.FELT);
         gift(out, "cat", QuietThings.CAT_POST_ITEM);
+        gift(out, "golem", QuietThings.PLUSH_ITEM);
         gift(out, "cockerel", QuietThings.EGG_ITEM);
     }
 

@@ -49,6 +49,7 @@ public final class QuietLearn {
             m.put(QuietThings.FOLDING, "quiet_service");
             m.put(QuietGear.HOUR, "quiet_pay");
             m.put(QuietGear.LOGBOOK, "quiet_logbook");
+            m.put(QuietThings.PLUSH_ITEM, "quiet_plush");
             for (Item i : new Item[]{QuietGear.RATTLE, QuietGear.CAP, QuietGear.PLUGS, QuietGear.MASK}) {
                 m.put(i, "quiet_gear");
             }
@@ -216,6 +217,8 @@ public final class QuietLearn {
             learn(p, "self", "logbook");
         } else if (duty.ward instanceof Sleeper s && s.kind == Sleeper.Kind.FRIEND) {
             learn(p, "friend");
+        } else if (duty.ward instanceof Sleeper s && s.kind == Sleeper.Kind.GOLEM) {
+            learn(p, "golem");
         }
     }
 
@@ -241,6 +244,8 @@ public final class QuietLearn {
             learn(p, "sleepers");
             if (s.kind == Sleeper.Kind.SELF) {
                 grant(p, "self");
+            } else if (s.kind == Sleeper.Kind.GOLEM) {
+                grant(p, "golem");
             } else if (s.kind == Sleeper.Kind.SMITH) {
                 grant(p, "smith");
             } else if (s.kind == Sleeper.Kind.CAT) {

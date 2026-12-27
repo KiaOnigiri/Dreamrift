@@ -47,6 +47,8 @@ import net.minecraft.world.World;
  */
 final class WardRenderer extends EntityRenderer<WardEntity> {
     private static final Identifier SKIN = new Identifier("textures/entity/villager/villager.png"), LIDS = QuietRenderers.skin("lids_villager"), CAT_LIDS = QuietRenderers.skin("lids_cat");
+    private static final Identifier IRON = new Identifier("textures/entity/iron_golem/iron_golem.png"), IRON_LIDS = QuietRenderers.skin("lids_golem");
+    private static final Identifier[] RUST = {QuietRenderers.skin("rust_1"), QuietRenderers.skin("rust_2"), QuietRenderers.skin("rust_3")};
     private static final Identifier[] QUILTS = new Identifier[16];
     private static final float DOT = 1.0F / 16.0F;
 
@@ -75,6 +77,9 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
     private final ModelPart[] seg = new ModelPart[5], hemL = new ModelPart[5], hemR = new ModelPart[5];
     private final VillagerResemblingModel<VillagerEntity> folk;
     private final PlayerEntityModel<AbstractClientPlayerEntity> wide, slim;
+    private final ModelPart iron;
+    /** How far he has drawn himself up, before he turns over. */
+    private float heaves;
     private final VillagerClothingFeatureRenderer<VillagerEntity, VillagerResemblingModel<VillagerEntity>> clothes;
     private final Map<WardEntity, LivingEntity> likes = new WeakHashMap<>();
 
@@ -92,6 +97,7 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
         this.folk = new VillagerResemblingModel<>(this.folkRoot);
         this.wide = new PlayerEntityModel<>(context.getPart(EntityModelLayers.PLAYER), false);
         this.slim = new PlayerEntityModel<>(context.getPart(EntityModelLayers.PLAYER_SLIM), true);
+        this.iron = context.getPart(EntityModelLayers.IRON_GOLEM);
         this.head = this.folkRoot.getChild("head");
         this.body = this.folkRoot.getChild("body");
         this.arms = this.folkRoot.getChild("arms");
@@ -194,7 +200,7 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
             ThingRenderer.render(w, delta, matrices, consumers, light);
             return;
         }
-        LivingEntity like = plays(w) ? null : this.like(w);
+        LivingEntity like = plays(w) || w.kind() == WardEntity.GOLEM ? null : this.like(w);
         float t = w.age + delta, rocks = MathHelper.lerp(delta, w.rocksBefore, w.rocks), bare = MathHelper.lerp(delta, w.bareBefore, w.bare);
         matrices.push();
         // from here on +z is where the head is
@@ -208,6 +214,8 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
         }
         if (plays(w)) {
             this.player(w, delta, matrices, consumers, light);
+        } else if (w.kind() == WardEntity.GOLEM) {
+            this.golem(w, delta, matrices, consumers, light);
         } else if (like instanceof Cat cat) {
             this.cat(w, cat, delta, matrices, consumers, light);
         } else if (like instanceof VillagerEntity v) {
@@ -321,6 +329,48 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
         m.render(matrices, consumers.getBuffer(RenderLayer.getEntityTranslucent(shut ? com.windykindy49.dreamrift.client.wonder.Skins.asleep(skin) : skin)), light, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
         m.body.zScale = 1.0F;
         matrices.pop();
+    }
+
+    /** Somebody of iron: he has sat down where he stood, his hands on the ground beside his knees and his chin on his chest. What water has done to him one sees on him. */
+    private void golem(WardEntity w, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+        float t = w.age + delta, breath = w.breath(delta), turn = MathHelper.lerp(delta, w.turnBefore, w.turn), up = MathHelper.lerp(delta, w.upBefore, w.up), lifts = w.mood() == WardEntity.HALF ? 1.0F : 0.0F;
+        up = up * up * (3.0F - 2.0F * up);
+        float sits = 1.0F - up;
+        this.heaves += (lifts - this.heaves) * 0.06F;
+        matrices.push();
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F + turn * 12.0F * sits));
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(turn * 7.0F * sits + this.heaves * MathHelper.sin(t * 0.9F) * 1.2F));
+        matrices.scale(-1.0F, -1.0F, 1.0F);
+        matrices.translate(0.0F, -1.501F + sits * 0.625F - this.heaves * 0.10F, 0.0F);
+        ModelPart head = this.iron.getChild("head"), body = this.iron.getChild("body"), right = this.iron.getChild("right_arm"), left = this.iron.getChild("left_arm"), rl = this.iron.getChild("right_leg"), ll = this.iron.getChild("left_leg");
+        this.iron.traverse().forEach(ModelPart::resetTransform);
+        head.setAngles(sits * (0.42F + breath * 0.035F - this.heaves * 0.3F), turn * 0.3F * sits + up * MathHelper.sin(t * 0.12F) * 0.4F, sits * MathHelper.sin(t * 0.017F) * 0.05F);
+        head.pivotY += breath * 0.25F;
+        right.setAngles(sits * (-0.80F + breath * 0.012F), 0.0F, sits * 0.06F);
+        left.setAngles(sits * (-0.76F + breath * 0.012F), 0.0F, sits * -0.06F);
+        right.pivotY += breath * 0.22F;
+        left.pivotY += breath * 0.22F;
+        rl.setAngles(sits * -1.45F, sits * 0.10F, 0.0F);
+        ll.setAngles(sits * -1.45F, sits * -0.10F, 0.0F);
+        this.iron.render(matrices, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(IRON)), light, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
+        if (w.cover() > 0) {
+            this.iron.render(matrices, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(RUST[Math.min(2, w.cover() - 1)])), light, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
+        }
+        if (up < 0.12F && w.mood() != WardEntity.WAKES) {
+            this.iron.render(matrices, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(IRON_LIDS)), light, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
+        }
+        matrices.pop();
+        if (sits > 0.6F) {
+            // and in his lap lies the poppy he has not found anybody for today
+            matrices.push();
+            matrices.translate(-0.10F, 0.34F, 0.42F);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(35.0F));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(68.0F));
+            matrices.scale(0.6F, 0.6F, 0.6F);
+            matrices.translate(-0.5F, 0.0F, -0.5F);
+            MinecraftClient.getInstance().getBlockRenderManager().renderBlockAsEntity(net.minecraft.block.Blocks.POPPY.getDefaultState(), matrices, consumers, light, OverlayTexture.DEFAULT_UV);
+            matrices.pop();
+        }
     }
 
     private void cat(WardEntity w, Cat cat, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {

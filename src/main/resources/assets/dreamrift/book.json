@@ -11624,6 +11624,44 @@
       "items": []
     },
     {
+      "id": "quiet_golem",
+      "cat": "quiet",
+      "icon": "minecraft:iron_ingot",
+      "title": "sonnik.dreamrift.quiet_golem.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.quiet_golem.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.quiet_golem.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "quiet_plush",
+      "cat": "quiet",
+      "icon": "dreamrift:quiet_plush_giant",
+      "title": "sonnik.dreamrift.quiet_plush.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.quiet_plush.text"
+        },
+        {
+          "t": "mob",
+          "e": "dreamrift:quiet_plush_giant",
+          "s": 30,
+          "k": "book.dreamrift.quiet_plush.1"
+        }
+      ],
+      "items": [
+        "dreamrift:quiet_plush_giant"
+      ]
+    },
+    {
       "id": "wing_postcards",
       "cat": "hotel",
       "icon": "dreamrift:wing_postcard",

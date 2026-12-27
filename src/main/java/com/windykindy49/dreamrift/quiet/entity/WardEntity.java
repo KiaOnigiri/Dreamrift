@@ -149,6 +149,7 @@ public class WardEntity extends Entity {
             return this.getPos().add(0.0, switch (this.kind()) {
                 case CANDLE -> 0.5;
                 case EGG, GARDEN -> 0.4;
+                case GOLEM -> 1.75;
                 default -> 0.25;
             }, 0.0);
         }
@@ -163,6 +164,7 @@ public class WardEntity extends Entity {
             case CANDLE -> EntityDimensions.changing(0.5F, 0.85F);
             case EGG -> EntityDimensions.changing(0.75F, 0.9F);
             case GARDEN -> EntityDimensions.changing(0.1F, 0.1F);
+            case GOLEM -> EntityDimensions.changing(1.5F, 2.0F);
             default -> super.getDimensions(pose);
         };
     }
@@ -238,9 +240,10 @@ public class WardEntity extends Entity {
         return !this.isRemoved() && this.kind() != GARDEN;
     }
 
+    /** (Somebody of iron is in one's way, asleep or not.) */
     @Override
     public boolean isCollidable() {
-        return false;
+        return this.kind() == GOLEM;
     }
 
     @Override

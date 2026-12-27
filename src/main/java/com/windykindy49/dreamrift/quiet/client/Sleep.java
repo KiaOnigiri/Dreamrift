@@ -22,6 +22,7 @@ final class Sleep {
             case WardEntity.BABY -> 1.42F;
             case WardEntity.CAT -> 1.75F;
             case WardEntity.SMITH -> 0.84F;
+            case WardEntity.GOLEM -> 0.55F;
             default -> 1.0F;
         };
     }

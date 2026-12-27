@@ -29,6 +29,8 @@ import com.windykindy49.dreamrift.quiet.entity.SeatEntity;
 import com.windykindy49.dreamrift.quiet.entity.WardEntity;
 import com.windykindy49.dreamrift.quiet.entity.WatcherEntity;
 import com.windykindy49.dreamrift.quiet.entity.WatchmanEntity;
+import com.windykindy49.dreamrift.quiet.guards.PlushEntity;
+import com.windykindy49.dreamrift.quiet.guards.PlushItem;
 import com.windykindy49.dreamrift.quiet.guards.CatPostBlock;
 import com.windykindy49.dreamrift.quiet.guards.SingerBlock;
 import com.windykindy49.dreamrift.quiet.guards.ThrowerBlock;
@@ -134,6 +136,10 @@ public final class QuietThings {
 
     public static final EntityType<SeatEntity> SEAT = entity("quiet_seat",
         FabricEntityTypeBuilder.<SeatEntity>create(SpawnGroup.MISC, SeatEntity::new).dimensions(EntityDimensions.fixed(0.1F, 0.1F)).trackRangeBlocks(64).disableSaving().disableSummon());
+    /** The plush giant: who he is, and how he is carried under one's arm. */
+    public static final EntityType<PlushEntity> PLUSH = entity("quiet_plush_giant",
+        FabricEntityTypeBuilder.<PlushEntity>create(SpawnGroup.MISC, PlushEntity::new).dimensions(EntityDimensions.changing(1.45F, 2.3F)).trackRangeBlocks(80));
+    public static final Item PLUSH_ITEM = item("quiet_plush_giant", new PlushItem(new FabricItemSettings().maxCount(1).rarity(Rarity.UNCOMMON)));
     /** Whoever sleeps on the island. */
     public static final EntityType<WardEntity> WARD = entity("quiet_ward",
         FabricEntityTypeBuilder.<WardEntity>create(SpawnGroup.MISC, WardEntity::new).dimensions(EntityDimensions.changing(1.3F, 0.75F)).trackRangeBlocks(96).trackedUpdateRate(2).disableSaving().disableSummon());
@@ -186,7 +192,8 @@ public final class QuietThings {
     public static final DefaultParticleType LETTER = particle("quiet_letter"), MIST = particle("quiet_mist"), MOON = particle("quiet_moon"), FEATHER = particle("quiet_feather"), WET = particle("quiet_wet"),
         STREAK = particle("quiet_streak"), FLUFF = particle("quiet_fluff"), SCRAP = particle("quiet_scrap"), PLUME = particle("quiet_plume"), SPOT = particle("quiet_spot"), RIPPLE = particle("quiet_ripple");
 
-    public static final SoundEvent NODS_OFF = sound("quiet.nods_off"), STROKE = sound("quiet.stroke"), TICKS_BACK = sound("quiet.ticks_back"), GATE = sound("quiet.gate"), STIRS = sound("quiet.stirs"), MUMBLES = sound("quiet.mumbles"), TUCK = sound("quiet.tuck"),
+    public static final SoundEvent NODS_OFF = sound("quiet.nods_off"), STROKE = sound("quiet.stroke"), TICKS_BACK = sound("quiet.ticks_back"), IRON_NODS = sound("quiet.golem.nod"), IRON_GROANS = sound("quiet.golem.groan"), IRON_TURNS = sound("quiet.golem.turn"), RUSTS = sound("quiet.golem.rust"),
+        POLISHES = sound("quiet.golem.polish"), PLUSH_SIGHS = sound("entity.quiet_plush_giant.sigh"), PLUSH_SEAMS = sound("entity.quiet_plush_giant.seam"), PLUSH_HUGS = sound("entity.quiet_plush_giant.hug"), PLUSH_STEPS = sound("entity.quiet_plush_giant.step"), GATE = sound("quiet.gate"), STIRS = sound("quiet.stirs"), MUMBLES = sound("quiet.mumbles"), TUCK = sound("quiet.tuck"),
         ROCK = sound("quiet.rock"), WHIMPER = sound("quiet.whimper"), WAKES = sound("quiet.wakes"), MORNING = sound("quiet.morning"), BREATH = sound("quiet.breath"), BREATH_OUT = sound("quiet.breath_out"), SNORE = sound("quiet.snore"), WHISTLE = sound("quiet.whistle"), MELT = sound("quiet.melt"),
         SEEP = sound("quiet.seep"), LIT = sound("quiet.lit"), DIM = sound("quiet.dim"), LIGHT_TAKEN = sound("quiet.light"), PUFF = sound("item.quiet_pillow.puff"), SITS = sound("block.quiet_chair.sit");
     public static final SoundEvent WHISPER = sound("entity.quiet_sleepless.whisper"), WHINE = sound("entity.quiet_mosquito.whine"), BITE = sound("entity.quiet_mosquito.bite"), SQUASHED = sound("entity.quiet_mosquito.death"),
@@ -243,6 +250,7 @@ public final class QuietThings {
     static void init() {
         FabricDefaultAttributeRegistry.register(SLEEPLESS, WatcherEntity.attributes());
         FabricDefaultAttributeRegistry.register(MOSQUITO, MosquitoEntity.attributes());
+        FabricDefaultAttributeRegistry.register(PLUSH, PlushEntity.attributes());
         FabricDefaultAttributeRegistry.register(DROP, DropEntity.attributes());
         FabricDefaultAttributeRegistry.register(CREAK, CreakEntity.attributes());
         FabricDefaultAttributeRegistry.register(DRAUGHT, DraughtEntity.attributes());

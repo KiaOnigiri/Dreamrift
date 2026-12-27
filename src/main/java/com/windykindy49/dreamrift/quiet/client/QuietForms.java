@@ -360,4 +360,17 @@ final class QuietForms {
         p_body.addChild("leg_r", ModelPartBuilder.create().uv(0, 9).mirrored().cuboid(-0.5F, 0F, -0.5F, 1.0F, 3.0F, 1.0F).mirrored(false).uv(4, 9).mirrored().cuboid(-1.5F, 2.99F, -2F, 3.0F, 0.0F, 3.0F, TOP).cuboid(-1.5F, 3.01F, -2F, 3.0F, 0.0F, 3.0F, UNDER).mirrored(false), ModelTransform.of(-1.5F, 2F, 1F, 0F, 0F, 0F));
         return TexturedModelData.of(data, 64, 32);
     }
+
+    static TexturedModelData plush() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        ModelPartData p_hips = root.addChild("hips", ModelPartBuilder.create(), ModelTransform.of(0F, 14F, 0F, 0F, 0F, 0F));
+        ModelPartData p_body = p_hips.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-8.5F, -13F, -5.5F, 17.0F, 13.0F, 11.0F), ModelTransform.of(0F, 0F, 0F, 0F, 0F, 0F));
+        p_body.addChild("head", ModelPartBuilder.create().uv(56, 0).cuboid(-5.5F, -10F, -5F, 11.0F, 10.0F, 9.0F).uv(96, 0).cuboid(-1.5F, -5F, -8F, 3.0F, 5.0F, 3.0F), ModelTransform.of(0F, -13F, -1F, 0F, 0F, 0F));
+        p_body.addChild("arm_l", ModelPartBuilder.create().uv(96, 8).cuboid(-2.5F, -2F, -3F, 5.0F, 18.0F, 6.0F), ModelTransform.of(11F, -11F, 0F, 0F, 0F, 0F));
+        p_hips.addChild("leg_l", ModelPartBuilder.create().uv(56, 19).cuboid(-3.5F, 0F, -3.5F, 7.0F, 10.0F, 7.0F), ModelTransform.of(4.5F, 0F, 0F, 0F, 0F, 0F));
+        p_body.addChild("arm_r", ModelPartBuilder.create().uv(0, 24).cuboid(-2.5F, -2F, -3F, 5.0F, 18.0F, 6.0F), ModelTransform.of(-11F, -11F, 0F, 0F, 0F, 0F));
+        p_hips.addChild("leg_r", ModelPartBuilder.create().uv(22, 24).cuboid(-3.5F, 0F, -3.5F, 7.0F, 10.0F, 7.0F), ModelTransform.of(-4.5F, 0F, 0F, 0F, 0F, 0F));
+        return TexturedModelData.of(data, 128, 128);
+    }
 }

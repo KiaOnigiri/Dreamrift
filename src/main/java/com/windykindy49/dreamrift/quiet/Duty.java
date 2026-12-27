@@ -269,6 +269,17 @@ public final class Duty {
         return world.getDimension().bedWorks() && world.getDimension().hasSkyLight() && tod >= 12600L && tod < 23200L;
     }
 
+    /** Whether it is time to be in bed there. */
+    public static boolean dark(ServerWorld world) {
+        return night(world);
+    }
+
+    /** Whether whoever stands guard can be set down and taken up at that place of the quiet world just now. */
+    public static boolean sets(ServerWorld world, double x) {
+        Duty d = at(world, x);
+        return d != null && d.time() != Firm.NOTHING;
+    }
+
     /** Somebody sits on the chair of a watch. Asked every tick for as long as they do. */
     public static void seated(ServerPlayerEntity player, SeatEntity seat) {
         if (Quiet.ON == 0 || seat.spent || player.isSpectator() || !player.isAlive() || SleepManager.isAsleep(player) || !(player.getWorld() instanceof ServerWorld world) || QuietWorld.is(world)) {
@@ -308,6 +319,7 @@ public final class Duty {
                 Island island = new Island(world, ward.home, QuietWorld.place(), p -> Compat.guarded(world, p, player), p -> alone || machine(world, p) && !Compat.guarded(world, p, player));
                 duty = new Duty(ward, island, into);
                 ALL.put(ward.id, duty);
+                ward.begins(world);
             }
             if (duty.phase >= ENDS || duty.watchers.stream().filter(o -> o.state != Watcher.GONE).count() >= MOST) {
                 return;

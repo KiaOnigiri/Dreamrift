@@ -19,6 +19,7 @@
     {
       "id": "dreamrift:hollow_guard",
       "required": false
-    }
+    },
+    "dreamrift:quiet_plush_giant"
   ]
 }

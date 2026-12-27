@@ -80,6 +80,10 @@ public abstract class Ward {
         this.declines(from, who);
     }
 
+    /** Somebody has sat down by it who may: from now on it is as it has to be for a watch. */
+    void begins(ServerWorld from) {
+    }
+
     /** Whether it is still there in the waking world, and as it was. */
     abstract boolean still(ServerWorld from);
 
