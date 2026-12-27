@@ -5875,25 +5875,33 @@
   "entity.quiet_pillow_shot.burst": {
     "subtitle": "subtitles.dreamrift.entity.quiet_pillow_shot.burst",
     "sounds": [
-      "dreamrift:quiet_bursts1"
+      "dreamrift:quiet_bursts1",
+      "dreamrift:quiet_bursts2",
+      "dreamrift:quiet_bursts3"
     ]
   },
   "entity.quiet_pillow_shot.throw": {
     "subtitle": "subtitles.dreamrift.entity.quiet_pillow_shot.throw",
     "sounds": [
-      "dreamrift:quiet_throw1"
+      "dreamrift:quiet_throw1",
+      "dreamrift:quiet_throw2",
+      "dreamrift:quiet_throw3"
     ]
   },
   "entity.quiet_pillow_shot.catch": {
     "subtitle": "subtitles.dreamrift.entity.quiet_pillow_shot.catch",
     "sounds": [
-      "dreamrift:quiet_catch1"
+      "dreamrift:quiet_catch1",
+      "dreamrift:quiet_catch2"
     ]
   },
   "entity.quiet_cockerel.wings": {
     "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.wings",
     "sounds": [
-      "dreamrift:cock_wings1"
+      "dreamrift:cock_wings1",
+      "dreamrift:cock_wings2",
+      "dreamrift:cock_wings3",
+      "dreamrift:cock_wings4"
     ]
   },
   "entity.quiet_cockerel.breath": {
@@ -5911,43 +5919,56 @@
   "entity.quiet_cockerel.land": {
     "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.land",
     "sounds": [
-      "dreamrift:cock_land1"
+      "dreamrift:cock_land1",
+      "dreamrift:cock_land2"
     ]
   },
   "entity.quiet_cockerel.fall": {
     "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.fall",
     "sounds": [
-      "dreamrift:cock_fall1"
+      "dreamrift:cock_fall1",
+      "dreamrift:cock_fall2"
     ]
   },
   "entity.quiet_cockerel.ambient": {
     "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.ambient",
     "sounds": [
-      "dreamrift:cock_cluck1"
+      "dreamrift:cock_cluck1",
+      "dreamrift:cock_cluck2",
+      "dreamrift:cock_cluck3",
+      "dreamrift:cock_cluck4",
+      "dreamrift:cock_cluck5"
     ]
   },
   "entity.quiet_cockerel.step": {
     "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.step",
     "sounds": [
-      "dreamrift:cock_step1"
+      "dreamrift:cock_step1",
+      "dreamrift:cock_step2",
+      "dreamrift:cock_step3",
+      "dreamrift:cock_step4"
     ]
   },
   "entity.quiet_cockerel.aim": {
     "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.aim",
     "sounds": [
-      "dreamrift:cock_aim1"
+      "dreamrift:cock_aim1",
+      "dreamrift:cock_aim2"
     ]
   },
   "entity.quiet_cockerel.peck": {
     "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.peck",
     "sounds": [
-      "dreamrift:cock_peck1"
+      "dreamrift:cock_peck1",
+      "dreamrift:cock_peck2",
+      "dreamrift:cock_peck3"
     ]
   },
   "entity.quiet_cockerel.choke": {
     "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.choke",
     "sounds": [
-      "dreamrift:cock_choke1"
+      "dreamrift:cock_choke1",
+      "dreamrift:cock_choke2"
     ]
   },
   "entity.quiet_cockerel.drowse": {
@@ -5959,7 +5980,8 @@
   "entity.quiet_cockerel.spit": {
     "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.spit",
     "sounds": [
-      "dreamrift:cock_spit1"
+      "dreamrift:cock_spit1",
+      "dreamrift:cock_spit2"
     ]
   },
   "entity.quiet_cockerel.noose": {
@@ -5971,13 +5993,18 @@
   "entity.quiet_cockerel.ruffle": {
     "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.ruffle",
     "sounds": [
-      "dreamrift:cock_ruffle1"
+      "dreamrift:cock_ruffle1",
+      "dreamrift:cock_ruffle2",
+      "dreamrift:cock_ruffle3"
     ]
   },
   "entity.quiet_cockerel.hurt": {
     "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.hurt",
     "sounds": [
-      "dreamrift:cock_hurt1"
+      "dreamrift:cock_hurt1",
+      "dreamrift:cock_hurt2",
+      "dreamrift:cock_hurt3",
+      "dreamrift:cock_hurt4"
     ]
   },
   "entity.quiet_cockerel.death": {
@@ -6007,7 +6034,9 @@
   "block.cockerel_trophy.turn": {
     "subtitle": "subtitles.dreamrift.block.cockerel_trophy.turn",
     "sounds": [
-      "dreamrift:cock_turn1"
+      "dreamrift:cock_turn1",
+      "dreamrift:cock_turn2",
+      "dreamrift:cock_turn3"
     ]
   },
   "quiet.lullaby.box": {

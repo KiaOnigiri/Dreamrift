@@ -119,7 +119,7 @@ public class RushCatEntity extends CatEntity {
         Vec3d head = duty.head();
         if (this.squaredDistanceTo(head) > 5.0) {
             this.setInSittingPose(false);
-            if (this.age % 10 == 0 || this.getNavigation().isIdle()) {
+            if (this.getNavigation().isIdle()) {
                 Vec3d by = duty.besideBed(this, s -> true);
                 Vec3d to = by == null ? head : by;
                 this.getNavigation().startMovingTo(to.x, to.y, to.z, 1.1);

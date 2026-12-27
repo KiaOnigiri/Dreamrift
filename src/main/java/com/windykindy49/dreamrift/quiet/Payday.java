@@ -1,0 +1,128 @@
+package com.windykindy49.dreamrift.quiet;
+
+import com.windykindy49.dreamrift.core.Dreamer;
+import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.guard.Fitted;
+import com.windykindy49.dreamrift.quiet.entity.WatchmanEntity;
+import com.windykindy49.dreamrift.registry.ModItems;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
+import net.minecraft.village.TradeOffer;
+import net.minecraft.village.TradeOfferList;
+
+/** Nobody keeps a watch for nothing. For every hour one has watched through one is paid a silver one, and twice as much for a night in which they never once opened an eye; and in the morning there is somebody to spend them with. */
+public final class Payday {
+    /** What part of an hour one has to have been there for it to be paid. */
+    public static double PAID = 0.6;
+    /** Down to how light a sleep it is still a quiet night, of 1. */
+    public static double CALM = 0.30;
+
+    private static final Item[] CARPETS = {Items.WHITE_CARPET, Items.LIGHT_GRAY_CARPET, Items.BLUE_CARPET, Items.PURPLE_CARPET, Items.RED_CARPET, Items.GREEN_CARPET, Items.BROWN_CARPET, Items.YELLOW_CARPET};
+
+    private Payday() {
+    }
+
+    /** What he has on his cart for this one: more of it, the longer one has been at it. */
+    public static TradeOfferList offers(Dreamer d, Random random) {
+        TradeOfferList all = new TradeOfferList();
+        int watches = d.count(Quiet.WATCHES);
+        add(all, 1, new ItemStack(CARPETS[random.nextInt(CARPETS.length)], 12), 6);
+        add(all, 1, new ItemStack(ModItems.DREAM_THREAD, 2), 6);
+        add(all, 3, new ItemStack(QuietThings.NIGHT_LIGHT), 4);
+        add(all, 4, new ItemStack(ModItems.NIGHT_VIAL), 3);
+        add(all, 5, new ItemStack(QuietGear.FELT), 3);
+        if (Fitted.known(QuietGear.LENS)) {
+            add(all, 8, new ItemStack(QuietGear.LENS), 2);
+        }
+        add(all, 3, new ItemStack(QuietGear.FEED, 4), 4);
+        add(all, 9, new ItemStack(QuietGear.PLAN_THROWER), 1);
+        if (watches >= 2) {
+            add(all, 13, new ItemStack(QuietGear.PLAN_BOX), 1);
+        }
+        if (watches >= 3) {
+            add(all, 10, new ItemStack(QuietGear.CAP), 1);
+        }
+        if (watches >= 5) {
+            add(all, 12, new ItemStack(QuietGear.PLUGS), 1);
+        }
+        if (watches >= 7) {
+            add(all, 18, new ItemStack(QuietGear.MASK), 1);
+        }
+        return all;
+    }
+
+    private static void add(TradeOfferList all, int hours, ItemStack what, int times) {
+        all.add(new TradeOffer(new ItemStack(QuietGear.HOUR, hours), what, times, 0, 0.0F));
+    }
+
+    /** The first time ever he says what he is, and what it is one has in one's pocket. */
+    public static void greets(ServerPlayerEntity p, WatchmanEntity man) {
+        Dreamer d = DreamerState.of(p);
+        man.playSound(QuietThings.MAN_SAYS, 1.0F, 1.0F);
+        if (!Quiet.data(d).getBoolean("met")) {
+            Quiet.data(d).putBoolean("met", true);
+            DreamerState.of(p.getServer()).markDirty();
+            p.sendMessage(Text.translatable("chat.type.text", man.getDisplayName(), Text.translatable("quiet.dreamrift.watchman.first")), false);
+        }
+    }
+
+    /** It is morning, and somebody has stood a watch: he comes along with his cart. */
+    static void comes(ServerWorld world, BlockPos chair) {
+        if (!world.getEntitiesByClass(WatchmanEntity.class, new net.minecraft.util.math.Box(chair).expand(40.0), e -> e.isAlive()).isEmpty()) {
+            return;
+        }
+        WatchmanEntity man = QuietThings.WATCHMAN.create(world);
+        if (man == null) {
+            return;
+        }
+        Vec3d at = where(world, chair, man);
+        man.refreshPositionAndAngles(at.x, at.y, at.z, (float)(MathHelper.atan2(chair.getZ() + 0.5 - at.z, chair.getX() + 0.5 - at.x) * 57.2957795) - 90.0F, 0.0F);
+        man.bodyYaw = man.headYaw = man.getYaw();
+        man.initialize(world, world.getLocalDifficulty(chair), SpawnReason.EVENT, null, null);
+        man.comes(chair);
+        world.spawnEntity(man);
+    }
+
+    /** Some way off, where nobody looks just now, and from where he can walk here; if there is no such place, close by. */
+    private static Vec3d where(ServerWorld world, BlockPos chair, WatchmanEntity man) {
+        Vec3d near = null;
+        for (int n = 0; n < 90; n++) {
+            double far = n < 60 ? 9.0 + world.random.nextDouble() * 7.0 : 2.0 + world.random.nextDouble() * 2.5, a = world.random.nextDouble() * Math.PI * 2.0;
+            int x = MathHelper.floor(chair.getX() + 0.5 + Math.cos(a) * far), z = MathHelper.floor(chair.getZ() + 0.5 + Math.sin(a) * far);
+            for (int dy = 4; dy > -6; dy--) {
+                BlockPos p = new BlockPos(x, chair.getY() + dy, z);
+                if (!world.isChunkLoaded(p) || !world.getBlockState(p.down()).isSideSolidFullSquare(world, p.down(), net.minecraft.util.math.Direction.UP) || world.getBlockState(p.down()).isOf(Blocks.MAGMA_BLOCK)) {
+                    continue;
+                }
+                Vec3d at = Vec3d.ofBottomCenter(p);
+                if (!world.isSpaceEmpty(man, man.getType().createSimpleBoundingBox(at.x, at.y, at.z)) || !world.getFluidState(p).isEmpty()) {
+                    continue;
+                }
+                man.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
+                if (n >= 60) {
+                    near = at;
+                    break;
+                }
+                net.minecraft.entity.ai.pathing.Path way = man.getNavigation().findPathTo(chair, 2);
+                if (way != null && way.reachesTarget()) {
+                    return at;
+                }
+                break;
+            }
+            if (near != null) {
+                break;
+            }
+        }
+        return near == null ? Vec3d.ofBottomCenter(chair).add(0.0, 0.6, 0.0) : near;
+    }
+}

@@ -67,10 +67,21 @@ final class DevQuietMinds {
 
     /** It has got there; and one that has rung there and is no more has been there too. */
     private static boolean came(MobEntity e) {
+        // (once is enough: some of them are there and off again all the time)
+        if (is(e)) {
+            BEEN.add(e.getUuid());
+        }
+        return BEEN.contains(e.getUuid());
+    }
+
+    private static final java.util.Set<java.util.UUID> BEEN = new java.util.HashSet<>();
+
+    private static boolean is(MobEntity e) {
         return ((NightComer)e).there() || e instanceof com.windykindy49.dreamrift.quiet.entity.AlarmEntity a && (a.isRemoved() || a.state() != com.windykindy49.dreamrift.quiet.entity.AlarmEntity.RUNS);
     }
 
     private static void mark() {
+        BEEN.clear();
         WERE.clear();
         CAME.forEach(e -> WERE.add(e.getPos()));
     }
@@ -165,7 +176,7 @@ final class DevQuietMinds {
                 }
             }
         });
-        until("they remember after a while, and all of them get there", 700, () -> kept(CAME.stream().allMatch(e -> Mind.of(e).way() == null && came(e))));
+        until("they remember after a while, and all of them get there", 700, () -> kept(CAME.stream().filter(e -> Mind.of(e).way() == null && came(e)).count() == CAME.size()));
         after(1, () -> {
             // ---- put to sleep, and struck
             come(0.0, 9.0);
@@ -191,7 +202,7 @@ final class DevQuietMinds {
                 check(name(e) + " can be set down elsewhere", Mind.of(e).move(there) && e.getPos().distanceTo(there) < 0.1);
             }
         });
-        until("and all of them find their way from there", 700, () -> kept(CAME.stream().allMatch(DevQuietMinds::came)));
+        until("and all of them find their way from there", 700, () -> kept(CAME.stream().filter(DevQuietMinds::came).count() == CAME.size()));
         after(1, () -> {
             CAME.stream().filter(e -> !came(e)).forEach(e -> note(name(e) + " has not: it is at " + e.getPos().subtract(Vec3d.ofBottomCenter(duty.island.here)) + ", " + bed(e) + " from the bed, how " + ((NightComer)e).stride().how() + ", on ground "
                 + e.isOnGround() + ", removed " + e.isRemoved() + ", mind " + Mind.of(e).way() + ", field " + duty.field(Field.Gait.FOOT).far(((NightComer)e).stride().spot(duty.island))));

@@ -6,13 +6,13 @@ w(f'{D}/{M}/dimension/quiet.json', {'type': f'{M}:quiet', 'generator': {'type': 
 
 # ---------------------------------------------------------------- what stands guard: whoever makes one names it here; what is not there yet is passed over
 _may = lambda *names: [{'id': n if ':' in n else f'{M}:{n}', 'required': False} for n in names]
-tag('items', M, 'guards', _may('stone_owl', 'moonflower', 'spindle_sentry', 'hollow_knight'))
-tag('entity_types', M, 'guards', _may('stone_owl', 'moonflower', 'spindle_sentry', 'hollow_knight'))
+tag('items', M, 'guards', _may('stone_owl', 'moonflower', 'sentinel_spindle', 'hollow_guard'))
+tag('entity_types', M, 'guards', _may('stone_owl', 'moonflower', 'sentinel_spindle', 'hollow_guard'))
 tag('items', M, 'quiet_brings', [f'{M}:sonnik', f'{M}:dream_thread'])
 # what one throws about the neck of the First Cockerel, and what over his head
 tag('items', M, 'quiet_nooses', [f'{M}:dream_thread', 'minecraft:string', 'minecraft:lead'])
 tag('items', M, 'quiet_cloths', ['#minecraft:wool_carpets'])
-tag('blocks', M, 'quiet_works', [f'{M}:quiet_chair'] + _may('stone_owl', 'moonflower', 'spindle_sentry', 'hollow_knight'))
+tag('blocks', M, 'quiet_works', [f'{M}:quiet_chair'] + _may('stone_owl', 'moonflower', 'sentinel_spindle', 'hollow_guard'))
 _add_tag('blocks', 'minecraft', 'mineable/axe', [f'{M}:quiet_chair'])
 # what burns with a flame, and can be blown out; and what flies about and stirs the air so that a draught is scattered by it
 tag('blocks', M, 'quiet_flames', ['minecraft:torch', 'minecraft:wall_torch', 'minecraft:soul_torch', 'minecraft:soul_wall_torch', 'minecraft:lantern', 'minecraft:soul_lantern', 'minecraft:campfire', 'minecraft:soul_campfire',

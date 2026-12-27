@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.quiet;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.quiet.block.ChairBlock;
+import com.windykindy49.dreamrift.quiet.block.NightLightBlock;
 import com.windykindy49.dreamrift.quiet.block.RockingBedBlock;
 import com.windykindy49.dreamrift.quiet.block.SpentLightBlock;
 import com.windykindy49.dreamrift.quiet.block.VaneBlock;
@@ -19,6 +20,7 @@ import com.windykindy49.dreamrift.quiet.entity.PillowShotEntity;
 import com.windykindy49.dreamrift.quiet.entity.SeatEntity;
 import com.windykindy49.dreamrift.quiet.entity.WardEntity;
 import com.windykindy49.dreamrift.quiet.entity.WatcherEntity;
+import com.windykindy49.dreamrift.quiet.entity.WatchmanEntity;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
@@ -79,7 +81,12 @@ public final class QuietThings {
         new VaneBlock(FabricBlockSettings.create().mapColor(MapColor.GOLD).strength(1.2F).sounds(BlockSoundGroup.METAL).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
     public static final BlockEntityType<VaneBlock.Turns> VANE_TURNS = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("cockerel_trophy"), FabricBlockEntityTypeBuilder.create(VaneBlock.Turns::new, VANE).build());
 
+    /** A small lamp for the night: there is no flame in it, and it throws stars on the walls. */
+    public static final Block NIGHT_LIGHT = Registry.register(Registries.BLOCK, Dreamrift.id("quiet_night_light"),
+        new NightLightBlock(FabricBlockSettings.create().mapColor(MapColor.PALE_YELLOW).strength(0.3F).sounds(BlockSoundGroup.LANTERN).nonOpaque().luminance(s -> 9).pistonBehavior(PistonBehavior.DESTROY)));
+
     public static final Item CHAIR_ITEM = item("quiet_chair", new BlockItem(CHAIR, new FabricItemSettings()));
+    public static final Item NIGHT_LIGHT_ITEM = item("quiet_night_light", new BlockItem(NIGHT_LIGHT, new FabricItemSettings()));
     public static final Item TROPHY = item("cockerel_trophy", new BlockItem(VANE, new FabricItemSettings().rarity(Rarity.RARE)));
     /** The pillow off the chair, and what the moon leaves of those who are driven off: they are only of the island, and nobody ever has them elsewhere. */
     public static final Item PILLOW = Registry.register(Registries.ITEM, Dreamrift.id("quiet_pillow"), new PillowItem(new FabricItemSettings().maxCount(1)));
@@ -114,6 +121,8 @@ public final class QuietThings {
     /** He who ends the night. */
     public static final EntityType<CockerelEntity> COCKEREL = entity("quiet_cockerel",
         FabricEntityTypeBuilder.<CockerelEntity>create(SpawnGroup.MONSTER, CockerelEntity::new).dimensions(EntityDimensions.changing(2.0F, 4.3F)).trackRangeBlocks(128).trackedUpdateRate(1).disableSaving().fireImmune());
+    public static final EntityType<WatchmanEntity> WATCHMAN = entity("quiet_watchman",
+        FabricEntityTypeBuilder.<WatchmanEntity>create(SpawnGroup.CREATURE, WatchmanEntity::new).dimensions(EntityDimensions.changing(0.7F, 2.0F)).trackRangeBlocks(64).trackedUpdateRate(2));
     /** A pillow in the air. */
     public static final EntityType<PillowShotEntity> SHOT = entity("quiet_pillow_shot",
         FabricEntityTypeBuilder.<PillowShotEntity>create(SpawnGroup.MISC, PillowShotEntity::new).dimensions(EntityDimensions.fixed(0.55F, 0.4F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving().disableSummon());
@@ -136,7 +145,8 @@ public final class QuietThings {
         UNRAVELS = sound("entity.quiet_thought.unravel"), UNDONE = sound("entity.quiet_thought.undone"), BREAKS_UP = sound("entity.quiet_thought.break"), TICK = sound("entity.quiet_alarm.tick"),
         TOCK = sound("entity.quiet_alarm.tock"), RINGS = sound("entity.quiet_alarm.ring"), SPRING = sound("entity.quiet_alarm.spring"), CLATTER = sound("entity.quiet_alarm.clatter"),
         SMOTHERED = sound("entity.quiet_alarm.smother"), GALLOPS = sound("entity.quiet_cat.gallop");
-    public static final SoundEvent BURSTS = sound("entity.quiet_pillow_shot.burst"), THROWN = sound("entity.quiet_pillow_shot.throw"), CATCHES = sound("entity.quiet_pillow_shot.catch"),
+    public static final SoundEvent BURSTS = sound("entity.quiet_pillow_shot.burst"), RATTLING = sound("item.quiet_rattle.shake"), CLAPPER = sound("entity.quiet_watchman.clapper"), CART = sound("entity.quiet_watchman.cart"),
+        MAN_YES = sound("entity.quiet_watchman.yes"), MAN_NO = sound("entity.quiet_watchman.no"), MAN_SAYS = sound("entity.quiet_watchman.ambient"), COINS = sound("item.quiet_silver_hour.clink"), THROWN = sound("entity.quiet_pillow_shot.throw"), CATCHES = sound("entity.quiet_pillow_shot.catch"),
         COCK_WINGS = sound("entity.quiet_cockerel.wings"), COCK_BREATH = sound("entity.quiet_cockerel.breath"), COCK_CROWS = sound("entity.quiet_cockerel.crow"), COCK_LANDS = sound("entity.quiet_cockerel.land"),
         COCK_FALLS = sound("entity.quiet_cockerel.fall"), COCK_CLUCK = sound("entity.quiet_cockerel.ambient"), COCK_STEP = sound("entity.quiet_cockerel.step"), COCK_AIMS = sound("entity.quiet_cockerel.aim"),
         COCK_PECKS = sound("entity.quiet_cockerel.peck"), COCK_CHOKES = sound("entity.quiet_cockerel.choke"), COCK_DROWSES = sound("entity.quiet_cockerel.drowse"), COCK_SPITS = sound("entity.quiet_cockerel.spit"),
@@ -152,7 +162,7 @@ public final class QuietThings {
     private QuietThings() {
     }
 
-    private static Item item(String name, Item item) {
+    static Item item(String name, Item item) {
         ALL.add(item);
         return Registry.register(Registries.ITEM, Dreamrift.id(name), item);
     }
@@ -180,6 +190,8 @@ public final class QuietThings {
         FabricDefaultAttributeRegistry.register(ALARM, AlarmEntity.attributes());
         FabricDefaultAttributeRegistry.register(CAT, RushCatEntity.attributes());
         FabricDefaultAttributeRegistry.register(COCKEREL, CockerelEntity.attributes());
+        FabricDefaultAttributeRegistry.register(WATCHMAN, WatchmanEntity.attributes());
+        QuietGear.init();
     }
 
     /** A draught is gone: a few streaks of it, and what it carried comes down. */

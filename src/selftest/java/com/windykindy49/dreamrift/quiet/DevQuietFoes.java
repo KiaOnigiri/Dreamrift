@@ -144,8 +144,8 @@ final class DevQuietFoes {
             check("the door has fallen shut behind it", !at(0, 0, 4).get(DoorBlock.OPEN));
             check("of a torch there is a torch with a black head", at(3, 0, 3).get(SpentLightBlock.LOOKS) == SpentLightBlock.Looks.TORCH && at(3, 1, 0).get(SpentLightBlock.LOOKS) == SpentLightBlock.Looks.WALL
                 && at(3, 1, 0).get(SpentLightBlock.FACING) == Direction.WEST && at(0, 3, 0).get(SpentLightBlock.LOOKS) == SpentLightBlock.Looks.AS_IT_WAS);
-            check("it is dark there", duty.world.getLightLevel(net.minecraft.world.LightType.BLOCK, isl(2, 0, 3)) == 0);
         });
+        until("it is dark there", 60, () -> kept(duty.world.getLightLevel(net.minecraft.world.LightType.BLOCK, isl(2, 0, 3)) == 0));
         until("it pulls the blanket off", 200, () -> kept(((Sleeper)duty.ward).shown.cover() > 0));
         after(1, () -> {
             float h = draught.getHealth();

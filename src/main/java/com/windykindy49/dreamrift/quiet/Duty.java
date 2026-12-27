@@ -23,6 +23,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -81,8 +82,8 @@ public final class Duty {
         final BlockPos chair;
         final float yaw;
         int state = NODDING, nod, rest, tend, tends, hands, asked = -1000;
-        /** For how many ticks they have been there. */
-        int stood;
+        /** For how many ticks they have been there; for how many of this hour; and how many hours they have been paid for. */
+        int stood, now, paid;
 
         Watcher(UUID id, BlockPos chair, float yaw) {
             this.id = id;
@@ -508,6 +509,7 @@ public final class Duty {
                 continue;
             }
             w.stood++;
+            w.now++;
             if (p.getY() < this.island.here.getY() - Island.DOWN - 6) {
                 this.out(w, SleepManager.Wake.WOKEN, true);
                 continue;
@@ -532,6 +534,10 @@ public final class Duty {
             this.end(false);
             return;
         }
+        this.least = Math.min(this.least, this.ward.left());
+        if (this.ticks > DUSK && this.ticks < this.start(this.hours) + 1 && (this.ticks - DUSK) % (HOUR + LULL) == 0) {
+            this.pays();
+        }
         if (!probes) {
             this.clock();
         } else {
@@ -550,6 +556,21 @@ public final class Duty {
                 // (somebody has sent him away)
                 this.end(true);
             }
+        }
+    }
+
+    /** How light their sleep has been at its lightest. */
+    private float least = 1.0F;
+
+    /** An hour is over: whoever has watched through it is paid for it. */
+    private void pays() {
+        for (Watcher w : this.watchers) {
+            ServerPlayerEntity p = this.player(w);
+            if (p != null && w.state == Watcher.IN && w.now >= (HOUR + LULL) * Payday.PAID) {
+                w.paid++;
+                Quiet.owes(p, new ItemStack(QuietGear.HOUR));
+            }
+            w.now = 0;
         }
     }
 
@@ -990,12 +1011,18 @@ public final class Duty {
         }
         boolean ran = this.phase >= RUNS;
         this.phase = OVER;
+        BlockPos chair = null;
         for (Watcher w : new ArrayList<>(this.watchers)) {
             if (w.state == Watcher.IN) {
                 ServerPlayerEntity by = this.player(w);
                 // (whoever has only looked in towards the end has not stood it)
                 if (this.well && by != null && w.stood >= this.ticks * STOOD) {
                     Quiet.stood(by, this.ward);
+                    if (this.least >= Payday.CALM && w.paid > 0) {
+                        // not once have they opened an eye: that is paid double
+                        Quiet.owes(by, new ItemStack(QuietGear.HOUR, w.paid));
+                    }
+                    chair = w.chair;
                 }
                 this.out(w, this.well ? SleepManager.Wake.SELF : SleepManager.Wake.WOKEN, false);
             } else if (w.state != Watcher.GONE) {
@@ -1040,6 +1067,9 @@ public final class Duty {
         }
         this.island.lift(this.world);
         ALL.remove(this.ward.id);
+        if (chair != null && from != null) {
+            Payday.comes(from, chair);
+        }
     }
 
     /** The server goes down, or the chapter is switched off. */

@@ -107,7 +107,7 @@ public final class Restless {
                 // every evening it is settled anew, and for everybody by themselves
                 v.getCommandTags().removeIf(s -> s.startsWith("dreamrift.night."));
                 v.addCommandTag(asked);
-                boolean was = badly(v), is = falls(v, day);
+                boolean was = badly(v), is = falls(v, day) && !com.windykindy49.dreamrift.quiet.block.NightLightBlock.near(world, v.getBlockPos());
                 if (was != is) {
                     if (is) {
                         v.addCommandTag(BADLY);

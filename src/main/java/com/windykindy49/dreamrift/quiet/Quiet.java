@@ -290,6 +290,7 @@ public final class Quiet {
         if (ward.cradle()) {
             data(d).putInt(CRADLES, data(d).getInt(CRADLES) + 1);
         }
+        ward.gives(player, d);
         DreamerState.of(player.getServer()).markDirty();
     }
 

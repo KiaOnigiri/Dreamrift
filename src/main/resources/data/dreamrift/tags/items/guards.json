@@ -10,11 +10,11 @@
       "required": false
     },
     {
-      "id": "dreamrift:spindle_sentry",
+      "id": "dreamrift:sentinel_spindle",
       "required": false
     },
     {
-      "id": "dreamrift:hollow_knight",
+      "id": "dreamrift:hollow_guard",
       "required": false
     }
   ]

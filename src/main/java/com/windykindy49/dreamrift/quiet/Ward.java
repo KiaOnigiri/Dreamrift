@@ -58,6 +58,10 @@ public abstract class Ward {
     void leave(ServerWorld from, boolean well) {
     }
 
+    /** What it leaves whoever has watched over it to the end, besides what they are paid. */
+    void gives(ServerPlayerEntity to, com.windykindy49.dreamrift.core.Dreamer d) {
+    }
+
     /** What stands in its place on the island. Before that is cut. */
     void prepare(Island land, ServerWorld from) {
     }
