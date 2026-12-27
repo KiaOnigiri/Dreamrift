@@ -313,6 +313,8 @@ public final class WingTest2 {
                 return false;
             }
             jonas.p.networkHandler.requestTeleport(jonas.p.getX(), top.getY() + 0.1, jonas.p.getZ(), 0.0F, 0.0F);
+            // (it is by the packets of a game that the ground about a player follows them, and here is no game)
+            jonas.p.getServerWorld().getChunkManager().updatePosition(jonas.p);
             return true;
         });
         until("a door comes up out of it", 200, () -> {
