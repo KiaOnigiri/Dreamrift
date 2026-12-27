@@ -122,7 +122,8 @@ public class PillowShotEntity extends Entity {
         }
         EntityHitResult who = ProjectileUtil.getEntityCollision(world, this, from, to, this.getBoundingBox().stretch(v).expand(0.8), this::hits, 0.35F);
         if (who != null) {
-            this.setPosition(who.getPos());
+            // (where it touches them, and not where they stand)
+            this.setPosition(who.getEntity().getBoundingBox().expand(0.35).raycast(from, to).orElse(from));
             this.strikes(world, who.getEntity(), v);
             return;
         }

@@ -19,6 +19,25 @@ def pic(path):
     return keep
 
 
+def plainly(n=5, clear=(255,)):
+    """As the game would have it: no more than n colours in one picture, and only these degrees of clearness."""
+    def way(f):
+        def drawn():
+            got = f(); all_ = got if isinstance(got, list) else [got]; out = []
+            for img in all_:
+                a = img.getchannel('A'); q = img.convert('RGB'); keep = [c for c, v in zip(q.getdata(), a.getdata()) if v > 24]
+                if not keep: out.append(img); continue
+                strip = Image.new('RGB', (len(keep), 1)); strip.putdata(keep)
+                pal_ = strip.quantize(n, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+                two = q.quantize(palette=pal_, dither=Image.Dither.NONE).convert('RGBA')
+                two.putalpha(a.point(lambda v: 0 if v <= 24 else min(clear, key=lambda c: abs(c - v))))
+                two.putdata([c if c[3] else CLEAR for c in two.getdata()]); out.append(two)
+            return out if isinstance(got, list) else out[0]
+        drawn.__doc__ = f.__doc__
+        return drawn
+    return way
+
+
 def new(w, h=None):
     return Image.new('RGBA', (w, h or w), CLEAR)
 
@@ -389,79 +408,65 @@ def wet():
 
 
 # ------------------------------------------------------------------------------------------------ the clock in the sky
-MOON = tones('3e4a80', '6272a8', '8e9cca', 'b4c0e0', 'd2daee', 'e8ebf2', 'f8f5ee', 'fffdf2', n=12)
+MOON = [rgb(c) for c in ('5a6690', '7f8bb0', 'a5b0cc', 'c6cee2', 'e2e7f2')]
 DIAL = rgb('2b2a5c'); GOLD = M['gold']
+SEAS = """
+4444433444443344
+4443333344433334
+4433223334433333
+3332112333333223
+3322112333322112
+3322223333321112
+3333233344332223
+3333333444433333
+3443334444333333
+3443333443332333
+3333333333322233
+3322333333221123
+3211233322211123
+3221233322321233
+3322333333332333
+3333332333333322"""
 
 
 def disc(awake):
-    """The moon as a dial: seas and craters under a pale skin, a rim with twelve marks, and a face that sleeps."""
-    img = new(64)
-    craters = ((14, 40, 4.2), (47, 45, 5.0), (38, 13, 3.4), (20, 17, 3.0), (52, 25, 3.4), (27, 53, 3.0), (10, 28, 2.4), (43, 54, 2.2), (33, 21, 1.8))
-    for y in range(64):
-        for x in range(64):
-            dx, dy = x + 0.5 - 32, y + 0.5 - 32
-            r = math.hypot(dx, dy)
-            if r > 31.0:
-                continue
-            u, v = dx / 31.0, dy / 31.0
-            z = math.sqrt(max(0.0, 1.0 - u * u - v * v))
-            val = 0.50 + 0.30 * z - 0.13 * u - 0.17 * v
-            sea = _smooth(x, y, 91, 13) * 0.6 + _smooth(x, y, 92, 6) * 0.4
-            if sea > 0.56:
-                val -= 0.10 + (0.05 if sea > 0.64 else 0.0)
-            for cx, cy, cr in craters:
-                d = math.hypot(x + 0.5 - cx, y + 0.5 - cy) / cr
-                if d < 0.80:
-                    val -= 0.09 - ((x - cx) + (y - cy)) / cr * 0.05
-                elif d < 1.12:
-                    val += 0.07 * (1 if (x - cx) + (y - cy) > 0 else -0.6)
-            t = int(clamp(round(val * 11.5), 0, 11))
-            img.putpixel((x, y), MOON[t])
-            if r > 29.6:
-                g = 0.55 - u * 0.28 - v * 0.34                     # the rim is of old gold
-                img.putpixel((x, y), GOLD[int(clamp(round(g * 7 + 1), 1, 8))])
-            elif r > 28.6:
-                img.putpixel((x, y), MOON[max(0, t - 5)])
-    put = lambda x, y, c: img.putpixel((x, y), c)
-    # twelve marks; those of the quarters are double
-    for h in range(12):
-        a = h * math.pi / 6
-        long = h % 3 == 0
-        for k in range(8 if long else 5):
-            r = 27.4 - k * 0.5
-            x, y = 32 + math.sin(a) * r, 32 - math.cos(a) * r
-            for w in ((-0.5, 0.5) if long else (0.0,)):
-                put(int(math.floor(x + math.cos(a) * w - (0.0 if long else 0.0))), int(math.floor(y + math.sin(a) * w)), DIAL)
-    lash, shade, blush = rgb('3a3a6e'), MOON[4], rgb('e6bcc6')
-    if not awake:
-        for s in (0, 1):
-            m = lambda x: x if s == 0 else 63 - x
-            for x, y in ((17, 30), (18, 31), (19, 32), (20, 32), (21, 32), (22, 32), (23, 32), (24, 31), (25, 30)):
-                put(m(x), y, lash)
-            for x, y in ((18, 30), (19, 31), (20, 31), (21, 31), (22, 31), (23, 31), (24, 30)):
-                put(m(x), y, MOON[6])
-            for x, y in ((17, 33), (19, 34), (22, 34), (25, 32)):
-                put(m(x), y, lash)
-            for x, y in ((17, 38), (18, 38), (19, 38), (18, 39), (19, 39), (20, 39), (20, 38)):
-                put(m(x), y, blush)
-        for x, y in ((28, 43), (29, 44), (30, 44), (31, 44), (32, 44), (33, 44), (34, 44), (35, 43)):
-            put(x, y, lash)
+    """The moon as a dial. It is square, as it is in the sky of the game, with seas on it in large clumps; round it a rim of old gold and twelve marks, and in the middle a face that sleeps."""
+    img = new(48); px = img.load(); rows_ = SEAS.strip('\n').split('\n')
+    for y in range(2, 46):
+        for x in range(2, 46):
+            # (three texels to a clump, their borders ragged by one)
+            i, j = x + int(_hash(x, y // 2, 5) * 2) - 1, y + int(_hash(x // 2, y, 6) * 2) - 1
+            t = int(rows_[int(clamp(j // 3, 0, 15))][int(clamp(i // 3, 0, 15))])
+            px[x, y] = MOON[t]
+    for k in range(48):
+        for e in (0, 1):
+            px[k, e] = GOLD[7 - 2 * e]; px[e, k] = GOLD[6 - 2 * e]; px[k, 47 - e] = GOLD[2 + e]; px[47 - e, k] = GOLD[3 + e]
+    for x, y in ((0, 0), (47, 0), (0, 47), (47, 47)): px[x, y] = CLEAR
+    # twelve marks along its edge; those of the quarters are longer
+    def mark(x, y, w, h):
+        for j in range(h):
+            for i in range(w): px[x + i, y + j] = DIAL
+    for x in (11, 35): mark(x, 3, 2, 2); mark(x, 43, 2, 2); mark(3, x, 2, 2); mark(43, x, 2, 2)
+    mark(23, 3, 2, 5); mark(23, 40, 2, 5); mark(3, 23, 5, 2); mark(40, 23, 5, 2)
+    lash, blush, black = rgb('3a3a6e'), rgb('dba9b8'), rgb('07060f')
+    for s in (0, 1):
+        m = (lambda x: x) if s == 0 else (lambda x: 47 - x)
+        if not awake:
+            for x, y in ((12, 21), (13, 22), (14, 22), (15, 22), (16, 22), (17, 22), (18, 21), (13, 24), (17, 24)): px[m(x), y] = lash
+            for x in (11, 12, 13):
+                for y in (27, 28): px[m(x), y] = blush
+        else:
+            for y in range(17, 25):
+                for x in range(12, 18): px[m(x), y] = black
+            for x in range(12, 18): px[m(x), 14] = lash
+    if awake:
+        for x in (13, 31):
+            for y in (18, 19): px[x, y] = rgb('ffffff'); px[x + 1, y] = rgb('cfd8f2')
+        for y in range(30, 35):
+            for x in range(22, 26): px[x, y] = black
     else:
-        black = rgb('07060f')
-        for s in (0, 1):
-            m = lambda x: x if s == 0 else 63 - x
-            for y in range(24, 37):
-                for x in range(16, 27):
-                    if ((x + 0.5 - 21.5) / 5.4) ** 2 + ((y + 0.5 - 30.5) / 6.4) ** 2 <= 1.0:
-                        put(m(x), y, black)
-            for x, y in ((18, 20), (19, 19), (20, 19), (21, 19), (22, 19), (23, 19), (24, 20)):
-                put(m(x), y, lash)
-        for bx in (19, 40):
-            put(bx, 27, rgb('ffffff')); put(bx + 1, 27, rgb('ffffff')); put(bx, 28, rgb('cfd8f2'))
-        for y in range(42, 48):
-            for x in range(29, 35):
-                if ((x + 0.5 - 32) / 2.9) ** 2 + ((y + 0.5 - 45) / 3.0) ** 2 <= 1.0:
-                    put(x, y, black)
+        for x in range(21, 27): px[x, 32] = lash
+        px[20, 31] = lash; px[27, 31] = lash
     return img
 
 
@@ -477,38 +482,27 @@ def dial_awake():
 
 @pic('environment/quiet_hands')
 def hands():
-    """Both point straight up, each in its half: a short one like a leaf, a long one like a needle with a star near its end. They turn about the middle."""
-    img = new(128, 64)
-    ink, edge, lit = rgb('1c1a44'), rgb('4a4890'), rgb('8f92d6')
-    def bar(ox, y0, y1, wide):
-        for y in range(y0, y1 + 1):
-            w = wide(y)
-            for x in range(-w, w):
-                c = (edge if x == -1 else ink) if w == 1 else lit if x == -w else edge if x == w - 1 else ink
-                img.putpixel((ox + 32 + x, y), c)
-    bar(0, 14, 38, lambda y: 1 if y < 17 or y > 33 else 2 if y < 20 or y > 27 else 3)
-    for y in range(20, 25):
-        img.putpixel((31, y), CLEAR); img.putpixel((32, y), CLEAR)
-    bar(64, 6, 40, lambda y: 1 if y < 36 else 2)
-    for x, y in ((-2, 13), (1, 13), (-3, 14), (2, 14), (-2, 15), (1, 15)):
-        img.putpixel((96 + x, y), edge)
+    """Both point straight up, each in its half: a short one, broad, and a long one with a cross near its end. They turn about the middle."""
+    img = new(96, 48); px = img.load(); ink, lit = rgb('1c1a44'), rgb('4a4890')
+    for y in range(13, 28):
+        for x in range(22, 26): px[x, y] = CLEAR if y == 13 and x in (22, 25) else lit if x == 22 else ink
+    for y in range(5, 29):
+        for x in (71, 72): px[x, y] = lit if x == 71 else ink
+    for x, y in ((70, 10), (73, 10), (69, 10), (74, 10)): px[x, y] = ink
     # the pin they turn on
-    for dx in range(-3, 3):
-        for dy in range(-3, 3):
-            if math.hypot(dx + 0.5, dy + 0.5) < 2.9:
-                img.putpixel((96 + dx, 32 + dy), GOLD[int(clamp(round(5.5 - (dx + dy) * 0.9), 1, 8))])
+    for y in range(22, 26):
+        for x in range(70, 74): px[x, y] = GOLD[6 if x + y < 94 else 4]
     return img
 
 
 @pic('environment/quiet_ring')
 def ring():
-    img = new(128)
-    for y in range(128):
-        for x in range(128):
-            d = math.hypot(x - 63.5, y - 63.5)
-            v = math.exp(-((d - 58) / 1.6) ** 2) + 0.35 * math.exp(-((d - 53) / 5.0) ** 2) * (d < 58)
-            if v > 0.03:
-                img.putpixel((x, y), (255, 255, 255, int(255 * clamp(v))))
+    """What goes out from it with every stroke: as square as it is."""
+    img = new(48)
+    for y in range(48):
+        for x in range(48):
+            d = max(abs(x - 23.5), abs(y - 23.5)); a = {23: 200, 22: 255, 21: 110, 20: 60, 19: 30}.get(int(d), 0)
+            if a: img.putpixel((x, y), (255, 255, 255, a))
     return img
 
 
@@ -622,6 +616,7 @@ def cloud():
 
 # ------------------------------------------------------------------------------------------------ on somebody
 @pic('entity/quiet/stain')
+@plainly(4, (130, 200, 255))
 def stain():
     """What a wall looks like while one of them is in it: a hood, shoulders, hands pressed flat, and the dark runs down from them."""
     img = new(20, 33)
@@ -696,6 +691,7 @@ x.xxxxx.
 
 
 @pic('entity/quiet/shadow_flat')
+@plainly(3, (80, 160, 235))
 def shadow_flat():
     """Somebody's shadow, as a low lamp throws it on a floor: drawn out and thin, and before it goes a hand with fingers that are too long; the other drags behind. Four pictures, in which it creeps."""
     w, h = SHADE['w'], SHADE['h']
@@ -740,6 +736,7 @@ def shadow_flat():
 
 
 @pic('entity/quiet/breeze')
+@plainly(2, (60, 130, 200))
 def breeze():
     """One long streak of wind: thin at both ends, and worn through here and there."""
     img = new(32, 2)
@@ -753,6 +750,7 @@ def breeze():
 
 
 @pic('entity/quiet/thread')
+@plainly(4)
 def thread():
     """The end of a thought: ink, and paler the nearer it is to its end, so that one sees where to take hold of it."""
     img = new(16, 2)
@@ -765,6 +763,7 @@ def thread():
 
 
 @pic('particle/quiet_streak')
+@plainly(2, (90, 170, 235))
 def streaks():
     """A puff that can be seen: it shoots out, coils up at its end, and comes apart."""
     path = []
@@ -891,20 +890,12 @@ def noose():
 
 @pic('entity/quiet/sun')
 def sun():
-    """The sun, small as yet: a disc with teeth of light round it. (It is laid over what is behind it as light is: black is nothing.)"""
-    img = Image.new('RGBA', (32, 32), (0, 0, 0, 255))
-    hot = tones('3a1402', '9a4208', 'e88a1c', 'ffd35c', 'fff3b8', 'ffffff', n=12)
-    for y in range(32):
-        for x in range(32):
-            dx, dy = x - 15.5, y - 15.5
-            d = math.hypot(dx, dy); a = math.atan2(dy, dx)
-            teeth = 12.4 + 2.6 * max(0.0, math.cos(a * 8)) ** 2
-            if d < 9.5:
-                img.putpixel((x, y), hot[11 if d < 7.6 else 10])
-            elif d < 10.6:
-                img.putpixel((x, y), hot[7])
-            elif d < teeth:
-                img.putpixel((x, y), hot[int(clamp(8 - (d - 10.6) * 1.7, 2, 8))])
+    """What he had swallowed: square, as it is in the sky of the game. It is laid over what is there, and black is nothing."""
+    img = new(16); px = img.load()
+    for y in range(16):
+        for x in range(16):
+            d = max(abs(x - 7.5), abs(y - 7.5))
+            px[x, y] = rgb('000000') if d > 6 else rgb('f0a020') if d > 5 else rgb('ffd040') if d > 4 else rgb('fff08c') if d > 2 else rgb('fffce0')
     return img
 
 
@@ -1054,14 +1045,24 @@ PAPER = tones('7c6a4a', 'a8946c', 'cdbb92', 'e8dab6', 'f8f0d8', n=8)
 INK_ = rgb('221c2e')
 
 
-def outline(img, c=INK_):
-    """A dark rim about whatever is there, where nothing is."""
-    w, h = img.size; out = img.copy()
+def outline(img, c=None, deep=0.42):
+    """A rim about whatever is there, where nothing is: of each thing's own colour, only darker, as the things of the game have it (or all of one colour, c)."""
+    w, h = img.size; out = img.copy(); near = ((1, 0), (-1, 0), (0, 1), (0, -1))
     for y in range(h):
         for x in range(w):
-            if img.getpixel((x, y))[3] == 0 and any(0 <= x + i < w and 0 <= y + j < h and img.getpixel((x + i, y + j))[3] > 0 for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                out.putpixel((x, y), c)
+            if img.getpixel((x, y))[3] == 0:
+                by = [img.getpixel((x + i, y + j)) for i, j in near if 0 <= x + i < w and 0 <= y + j < h and img.getpixel((x + i, y + j))[3] > 0]
+                if by:
+                    # (three steps of dark are enough for one thing)
+                    q = max(by, key=lambda p: -sum(p[:3])); k = deep if sum(q[:3]) < 560 else deep * 0.88
+                    out.putpixel((x, y), c or tuple(int(round(v * k / 12.0)) * 12 for v in q[:3]) + (255,))
     return out
+
+
+def few(img, n=12):
+    """No more colours than n: what lies close together becomes one."""
+    a = img.getchannel('A'); q = img.convert('RGB').quantize(n, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGBA'); q.putalpha(a.point(lambda v: 255 if v > 127 else 0))
+    return q
 
 
 @pic('item/quiet_silver_hour')
@@ -1102,6 +1103,7 @@ def felt_soles():
 
 
 @pic('item/quiet_owl_lens')
+@plainly(12)
 def owl_lens():
     """A lens in a brass ring, ground for an eye that is larger than anybody's; there is an owl's pupil in it."""
     img = new(16)
@@ -1121,6 +1123,7 @@ def owl_lens():
 
 
 @pic('item/quiet_moon_feed')
+@plainly(12)
 def moon_feed():
     """A small sack, tied, and what comes out of it shines."""
     img = new(16)
@@ -1180,6 +1183,7 @@ def earplugs():
 
 
 @pic('item/quiet_rattle')
+@plainly(14)
 def rattle():
     """Wood turned by hand, painted, with teeth marks on the ring."""
     img = new(16)
@@ -1246,6 +1250,7 @@ def cushion():
 
 
 @pic('particle/quiet_ripple')
+@plainly(1, (110, 180, 255))
 def ripple():
     """A ring that runs out over a wall as over still water: thin, whole at first, and in pieces before it is gone."""
     out = []
@@ -1340,6 +1345,7 @@ def tab():
 
 
 @pic('item/quiet_folding_chair')
+@plainly(12)
 def folding_chair():
     """The same chair, laid flat: the back with its moon, the seat folded up against it, a strap to carry it by."""
     img = new(16)
@@ -1481,6 +1487,7 @@ def egg_frost_top():
 
 # ---- a flame, as it burns on the island: four beats of it, and below the same when it has all but gone out
 @pic('entity/quiet/flame')
+@plainly(9)
 def flame():
     fire = tones('7a2a10', 'c9561a', 'f59a2c', 'ffcf62', 'fff0b4', 'fffdf0', n=10)
     cold = tones('1c2a6e', '3352a8', '5f8fd8', 'a7cdf2', 'e6f5ff', n=10)

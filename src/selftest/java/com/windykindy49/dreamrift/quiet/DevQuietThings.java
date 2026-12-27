@@ -207,6 +207,9 @@ final class DevQuietThings {
             ow.spawnEntity(foe);
             door(true);
         });
+        for (int k = 0; k < 6; k++) {
+            after(40, () -> note("the nightmare is at " + (foe.isRemoved() ? "nowhere: " + foe.getRemovalReason() : foe.getPos().subtract(Vec3d.ofBottomCenter(b)) + ", it goes " + foe.getVelocity() + ", its mind is on " + com.windykindy49.dreamrift.guard.Mind.of(foe).way())));
+        }
         until("a nightmare does not stay in its light", 500, () -> !foe.isRemoved() && foe.squaredDistanceTo(Vec3d.ofCenter(b.add(0, 0, -2))) > 8.0 * 8.0);
         after(2, () -> {
             foe.discard();

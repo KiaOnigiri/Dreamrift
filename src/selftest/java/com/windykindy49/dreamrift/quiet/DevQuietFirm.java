@@ -47,7 +47,7 @@ import net.minecraft.world.GameMode;
  */
 final class DevQuietFirm {
     private static final String MEADOW = "a bed on a meadow";
-    static BlockPos b, chair, seen;
+    static BlockPos b, chair;
     static ServerPlayerEntity p;
     static VillagerEntity man;
     static Duty duty;
@@ -174,7 +174,11 @@ final class DevQuietFirm {
             ow.setBlockState(b.add(8, 0, 8), Blocks.FERN.getDefaultState());
             ow.setBlockState(b.add(9, 0, 8), Blocks.SAND.getDefaultState());
             ow.setBlockState(b.add(10, 0, 8), Blocks.TNT.getDefaultState());
-            ow.setBlockState(b.add(11, 0, 8), Blocks.WATER.getDefaultState());
+            // (water behind glass)
+            for (Direction d : Direction.Type.HORIZONTAL) {
+                ow.setBlockState(b.add(-8, 0, -8).offset(d), Blocks.GLASS.getDefaultState());
+            }
+            ow.setBlockState(b.add(-8, 0, -8), Blocks.WATER.getDefaultState());
             ow.setBlockState(b.add(-8, 0, 8), Blocks.PISTON.getDefaultState().with(net.minecraft.block.PistonBlock.FACING, Direction.UP));
             man = DevHouses.sleeper(ow, b.add(-1, 0, -2), false, VillagerProfession.FARMER);
             p = DevQuiet.guest(server, "Mason", b);
@@ -246,6 +250,8 @@ final class DevQuietFirm {
         });
         until("everybody sits, and the clock strikes", 60, () -> duty.ticks >= duty.bell());
         after(1, () -> {
+            // (whoever sleeps there sleeps on, whatever is tried)
+            Duty.probes = true;
             p.stopRiding();
             check("from now on nothing can be set, and nothing taken up", duty.time() == Firm.NOTHING);
             sets(new ItemStack(Items.RED_CARPET, 3), isl(6, -1, 6), Direction.UP);
@@ -279,13 +285,19 @@ final class DevQuietFirm {
             duty.world.setBlockState(isl(-8, 1, 8), Blocks.REDSTONE_BLOCK.getDefaultState());
             duty.world.updateNeighbor(isl(-8, 0, 8), Blocks.REDSTONE_BLOCK, isl(-8, 1, 8));
             at(isl(-8, 0, 8)).onSyncedBlockEvent(duty.world, isl(-8, 0, 8), 0, Direction.UP.getId());
-            duty.world.scheduleFluidTick(isl(11, 0, 8), net.minecraft.fluid.Fluids.WATER, 1);
-            seen = isl(0, 0, 0);
-            count = java.util.Arrays.hashCode(before);
+            Firm.own(() -> duty.world.setBlockState(isl(-7, 0, -8), Blocks.AIR.getDefaultState()));
+            duty.world.scheduleFluidTick(isl(-8, 0, -8), net.minecraft.fluid.Fluids.WATER, 1);
+            count = java.util.Arrays.hashCode(shape());
+            // (that was loud; whoever sleeps there sleeps on)
+            duty.ward.beset(-1000.0F);
         });
-        after(40, () -> check("no piston moves, no water runs, no sand comes down", java.util.Arrays.hashCode(shape()) == count));
+        until("a while", 45, () -> kept(++tick % 40 == 0));
+        after(1, () -> check("no piston moves, no water runs, no sand comes down", java.util.Arrays.hashCode(shape()) == count && at(isl(-7, 0, -8)).isAir()));
         // ---- the quiet between two hours
-        after(1, () -> duty.ticks = duty.start(0) + Duty.HOUR + 20);
+        after(1, () -> {
+            duty.ticks = duty.start(0) + Duty.HOUR + 20;
+            duty.ward.beset(-1000.0F);
+        });
         after(2, () -> {
             clear();
             check("in the quiet between two hours one has a hand free for the guards", duty.time() == Firm.GUARDS);
@@ -331,7 +343,7 @@ final class DevQuietFirm {
             float was = foe.getHealth();
             boolean any = false;
             for (var s : new net.minecraft.entity.damage.DamageSource[]{by.lava(), by.inFire(), by.onFire(), by.hotFloor(), by.cactus(), by.sweetBerryBush(), by.drown(), by.inWall(), by.fall(), by.freeze(), by.lightningBolt(), by.cramming(),
-                by.explosion(null, null), by.explosion(p, p), by.generic(), by.magic(), by.thorns(p), by.fallingBlock(p)}) {
+                by.explosion(null, null), by.explosion(p, p), by.generic(), by.magic(), by.thorns(p), by.fallingBlock(new TntEntity(duty.world, foe.getX(), foe.getY(), foe.getZ(), p))}) {
                 foe.timeUntilRegen = 0;
                 boolean felt = foe.damage(s, 5.0F);
                 if (felt && !s.isIn(DamageTypeTags.AVOIDS_GUARDIAN_THORNS) || felt && s.getAttacker() == null) {
