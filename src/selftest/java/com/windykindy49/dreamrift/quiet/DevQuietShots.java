@@ -91,7 +91,16 @@ public final class DevQuietShots {
         });
     }
 
+    private static void tell(String when) {
+        server("where they lie " + when, 1, p -> {
+            if (sleeper instanceof net.minecraft.entity.LivingEntity e) {
+                Dreamrift.LOG.info("WAKINGSHOT " + when + " the sleeper is at " + e.getPos() + ", asleep " + e.isSleeping() + " in " + e.getSleepingPosition().orElse(null) + ", " + e.getPose() + ", effects " + e.getActiveStatusEffects().keySet());
+            }
+        });
+    }
+
     private static void sit() {
+        tell("before one sits down");
         server("sits down", 6, p -> {
             p.getAbilities().flying = false;
             p.getAbilities().allowFlying = false;
@@ -150,6 +159,7 @@ public final class DevQuietShots {
             shot("q_nods", 34);
         }
         there();
+        tell("when one is there");
         if (way) {
             shot("q_there", 40);
         }

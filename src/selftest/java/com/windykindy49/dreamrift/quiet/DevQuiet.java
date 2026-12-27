@@ -29,7 +29,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.VillagerProfession;
 
-/** The checks of the quiet hour. q1: the way in, what is there, how it is heard, how one gets out. q2: the ways to the bed, in five houses. q3: a whole night, two at once, and every way it can break off. */
+/** The checks of the quiet hour. q1: the way in, what is there, how it is heard, how one gets out. q2: the ways to the bed, in five houses. q3: a whole night, two at once, and every way it can break off. q4: how whoever comes can be kept from it by whatever stands in their way. */
 public final class DevQuiet {
     static ServerWorld ow;
 
@@ -57,6 +57,10 @@ public final class DevQuiet {
         if (!skip.contains("q3")) {
             DevQuietNight.script(server);
             name("q3");
+        }
+        if (!skip.contains("q4")) {
+            DevQuietMinds.script(server);
+            name("q4");
         }
     }
 
