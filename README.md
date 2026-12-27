@@ -1,4 +1,4 @@
-# Dreamrift / Разлом снов
+# Dreamrift
 
 A Fabric mod for Minecraft 1.20.1 about night and dreams. Fall asleep by a dreamer's headboard and wake inside your own dream, put
 together from the places you live in and from what the day brought. Beyond the edge of the dream lies the plane of dreams, where
