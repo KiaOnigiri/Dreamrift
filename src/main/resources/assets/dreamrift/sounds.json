@@ -5449,49 +5449,71 @@
   "quiet.nods_off": {
     "subtitle": "subtitles.dreamrift.quiet.nods_off",
     "sounds": [
-      "dreamrift:quiet_nods_off1"
+      "dreamrift:quiet_nods_off1",
+      "dreamrift:quiet_nods_off2"
     ]
   },
   "quiet.stroke": {
     "subtitle": "subtitles.dreamrift.quiet.stroke",
     "sounds": [
-      "dreamrift:quiet_stroke1"
+      "dreamrift:quiet_stroke1",
+      "dreamrift:quiet_stroke2",
+      "dreamrift:quiet_stroke3"
     ]
   },
   "quiet.gate": {
     "subtitle": "subtitles.dreamrift.quiet.gate",
     "sounds": [
-      "dreamrift:quiet_gate1"
+      "dreamrift:quiet_gate1",
+      "dreamrift:quiet_gate2",
+      "dreamrift:quiet_gate3",
+      "dreamrift:quiet_gate4",
+      "dreamrift:quiet_gate5"
     ]
   },
   "quiet.stirs": {
     "subtitle": "subtitles.dreamrift.quiet.stirs",
     "sounds": [
-      "dreamrift:quiet_stirs1"
+      "dreamrift:quiet_stirs1",
+      "dreamrift:quiet_stirs2",
+      "dreamrift:quiet_stirs3",
+      "dreamrift:quiet_stirs4",
+      "dreamrift:quiet_stirs5"
     ]
   },
   "quiet.mumbles": {
     "subtitle": "subtitles.dreamrift.quiet.mumbles",
     "sounds": [
-      "dreamrift:quiet_mumbles1"
+      "dreamrift:quiet_mumbles1",
+      "dreamrift:quiet_mumbles2",
+      "dreamrift:quiet_mumbles3",
+      "dreamrift:quiet_mumbles4"
     ]
   },
   "quiet.tuck": {
     "subtitle": "subtitles.dreamrift.quiet.tuck",
     "sounds": [
-      "dreamrift:quiet_tuck1"
+      "dreamrift:quiet_tuck1",
+      "dreamrift:quiet_tuck2",
+      "dreamrift:quiet_tuck3"
     ]
   },
   "quiet.rock": {
     "subtitle": "subtitles.dreamrift.quiet.rock",
     "sounds": [
-      "dreamrift:quiet_rock1"
+      "dreamrift:quiet_rock1",
+      "dreamrift:quiet_rock2",
+      "dreamrift:quiet_rock3",
+      "dreamrift:quiet_rock4"
     ]
   },
   "quiet.whimper": {
     "subtitle": "subtitles.dreamrift.quiet.whimper",
     "sounds": [
-      "dreamrift:quiet_whimper1"
+      "dreamrift:quiet_whimper1",
+      "dreamrift:quiet_whimper2",
+      "dreamrift:quiet_whimper3",
+      "dreamrift:quiet_whimper4"
     ]
   },
   "quiet.wakes": {
@@ -5509,73 +5531,110 @@
   "quiet.breath": {
     "subtitle": "subtitles.dreamrift.quiet.breath",
     "sounds": [
-      "dreamrift:quiet_breath1"
+      "dreamrift:quiet_breath1",
+      "dreamrift:quiet_breath2",
+      "dreamrift:quiet_breath3",
+      "dreamrift:quiet_breath4",
+      "dreamrift:quiet_breath5"
     ]
   },
   "quiet.breath_out": {
     "subtitle": "subtitles.dreamrift.quiet.breath_out",
     "sounds": [
-      "dreamrift:quiet_breath_out1"
+      "dreamrift:quiet_breath_out1",
+      "dreamrift:quiet_breath_out2",
+      "dreamrift:quiet_breath_out3",
+      "dreamrift:quiet_breath_out4",
+      "dreamrift:quiet_breath_out5"
     ]
   },
   "quiet.whistle": {
     "subtitle": "subtitles.dreamrift.quiet.whistle",
     "sounds": [
-      "dreamrift:quiet_whistle1"
+      "dreamrift:quiet_whistle1",
+      "dreamrift:quiet_whistle2",
+      "dreamrift:quiet_whistle3"
     ]
   },
   "quiet.snore": {
     "subtitle": "subtitles.dreamrift.quiet.snore",
     "sounds": [
-      "dreamrift:quiet_snore1"
+      "dreamrift:quiet_snore1",
+      "dreamrift:quiet_snore2",
+      "dreamrift:quiet_snore3",
+      "dreamrift:quiet_snore4"
     ]
   },
   "quiet.melt": {
     "subtitle": "subtitles.dreamrift.quiet.melt",
     "sounds": [
-      "dreamrift:quiet_melt1"
+      "dreamrift:quiet_melt1",
+      "dreamrift:quiet_melt2",
+      "dreamrift:quiet_melt3",
+      "dreamrift:quiet_melt4"
     ]
   },
   "quiet.seep": {
     "subtitle": "subtitles.dreamrift.quiet.seep",
     "sounds": [
-      "dreamrift:quiet_seep1"
+      "dreamrift:quiet_seep1",
+      "dreamrift:quiet_seep2",
+      "dreamrift:quiet_seep3",
+      "dreamrift:quiet_seep4"
     ]
   },
   "quiet.lit": {
     "subtitle": "subtitles.dreamrift.quiet.lit",
     "sounds": [
-      "dreamrift:quiet_lit1"
+      "dreamrift:quiet_lit1",
+      "dreamrift:quiet_lit2"
     ]
   },
   "quiet.dim": {
     "subtitle": "subtitles.dreamrift.quiet.dim",
     "sounds": [
-      "dreamrift:quiet_dim1"
+      "dreamrift:quiet_dim1",
+      "dreamrift:quiet_dim2"
     ]
   },
   "quiet.light": {
     "subtitle": "subtitles.dreamrift.quiet.light",
     "sounds": [
-      "dreamrift:quiet_light1"
+      "dreamrift:quiet_light1",
+      "dreamrift:quiet_light2",
+      "dreamrift:quiet_light3",
+      "dreamrift:quiet_light4",
+      "dreamrift:quiet_light5"
     ]
   },
   "item.quiet_pillow.puff": {
     "subtitle": "subtitles.dreamrift.item.quiet_pillow.puff",
     "sounds": [
-      "dreamrift:quiet_puff1"
+      "dreamrift:quiet_puff1",
+      "dreamrift:quiet_puff2",
+      "dreamrift:quiet_puff3",
+      "dreamrift:quiet_puff4",
+      "dreamrift:quiet_puff5",
+      "dreamrift:quiet_puff6"
     ]
   },
   "block.quiet_chair.sit": {
     "subtitle": "subtitles.dreamrift.block.quiet_chair.sit",
     "sounds": [
-      "dreamrift:quiet_sit1"
+      "dreamrift:quiet_sit1",
+      "dreamrift:quiet_sit2",
+      "dreamrift:quiet_sit3"
     ]
   },
   "entity.quiet_sleepless.whisper": {
     "subtitle": "subtitles.dreamrift.entity.quiet_sleepless.whisper",
     "sounds": [
-      "dreamrift:quiet_whisper1"
+      "dreamrift:quiet_whisper1",
+      "dreamrift:quiet_whisper2",
+      "dreamrift:quiet_whisper3",
+      "dreamrift:quiet_whisper4",
+      "dreamrift:quiet_whisper5",
+      "dreamrift:quiet_whisper6"
     ]
   },
   "entity.quiet_mosquito.whine": {
@@ -5587,25 +5646,38 @@
   "entity.quiet_mosquito.bite": {
     "subtitle": "subtitles.dreamrift.entity.quiet_mosquito.bite",
     "sounds": [
-      "dreamrift:quiet_bite1"
+      "dreamrift:quiet_bite1",
+      "dreamrift:quiet_bite2",
+      "dreamrift:quiet_bite3"
     ]
   },
   "entity.quiet_mosquito.death": {
     "subtitle": "subtitles.dreamrift.entity.quiet_mosquito.death",
     "sounds": [
-      "dreamrift:quiet_squashed1"
+      "dreamrift:quiet_squashed1",
+      "dreamrift:quiet_squashed2",
+      "dreamrift:quiet_squashed3",
+      "dreamrift:quiet_squashed4"
     ]
   },
   "entity.quiet_drop.plip": {
     "subtitle": "subtitles.dreamrift.entity.quiet_drop.plip",
     "sounds": [
-      "dreamrift:quiet_plip1"
+      "dreamrift:quiet_plip1",
+      "dreamrift:quiet_plip2",
+      "dreamrift:quiet_plip3",
+      "dreamrift:quiet_plip4",
+      "dreamrift:quiet_plip5",
+      "dreamrift:quiet_plip6"
     ]
   },
   "entity.quiet_drop.death": {
     "subtitle": "subtitles.dreamrift.entity.quiet_drop.death",
     "sounds": [
-      "dreamrift:quiet_burst1"
+      "dreamrift:quiet_burst1",
+      "dreamrift:quiet_burst2",
+      "dreamrift:quiet_burst3",
+      "dreamrift:quiet_burst4"
     ]
   },
   "quiet.lullaby.box": {

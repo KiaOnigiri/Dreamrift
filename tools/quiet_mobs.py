@@ -323,7 +323,7 @@ def _(s, v):
         for y in range(fh):
             for x in range(fw):
                 far = x if f in ('top',) else fw - 1 - x if f == 'bottom' else 1
-                if f == 'top': c = own[4] if far < 2 else CREAM[5] if far == 2 and y % 2 else own[3] if far == 2 else own[2]
+                if f == 'top': c = own[4] if far < 2 else blend(own[5], CREAM[4], 0.55) if far == 2 and y % 2 else own[3] if far == 2 else own[2]
                 elif f == 'bottom': c = CREAM[3]
                 else: c = own[2]
                 s.px[fx + x, fy + y] = c

@@ -6,6 +6,7 @@ import com.windykindy49.dreamrift.quiet.QuietNet;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import com.windykindy49.dreamrift.quiet.QuietWorld;
 import com.windykindy49.dreamrift.quiet.entity.MosquitoEntity;
+import com.windykindy49.dreamrift.quiet.entity.SeatEntity;
 import com.windykindy49.dreamrift.quiet.entity.WardEntity;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,6 +21,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -74,7 +76,7 @@ public final class QuietClient {
         });
         ClientPlayNetworking.registerGlobalReceiver(QuietNet.OVER, (client, handler, buf, sender) -> client.execute(QuietClient::over));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
-            over();
+            gone();
             Lullaby.drop();
         }));
         ClientTickEvents.END_CLIENT_TICK.register(QuietClient::tick);
@@ -91,9 +93,8 @@ public final class QuietClient {
 
     private static void clock(float now, float by, int h, int end) {
         if (!told) {
+            gone();
             minutes = minutesBefore = now;
-            ended = 0;
-            endedFor = 0;
             depth = depthBefore = 0.74F;
             told = true;
         } else if (Math.abs(minutes - now) > 1.5F) {
@@ -115,12 +116,20 @@ public final class QuietClient {
         gatesFrom = into > 30.0F ? minutes - into + 60.0F : minutes - into;
     }
 
+    /** The watch is over for whoever plays here. (What is seen of it stays as it is till the island is out of sight.) */
     private static void over() {
+        told = false;
+        rate = 0.0F;
+        GATES.clear();
+    }
+
+    private static void gone() {
         told = false;
         ended = 0;
         endedFor = 0;
         rate = 0.0F;
         stroke = 1000;
+        start = startBefore = 0.0F;
         GATES.clear();
         dark = 0.0F;
         ward = null;
@@ -164,7 +173,14 @@ public final class QuietClient {
     private static void tick(MinecraftClient client) {
         if (!here(client) || client.player == null) {
             Lullaby.tick(client, false);
+            if (client.world != null && !told && ward != null) {
+                gone();
+            }
             return;
+        }
+        if (client.player.getVehicle() instanceof SeatEntity seat && seat.age < 4) {
+            // (nobody has sat down here: one has been set down, and need not be told how one gets up)
+            client.inGameHud.setOverlayMessage(Text.empty(), false);
         }
         if (client.isPaused()) {
             return;

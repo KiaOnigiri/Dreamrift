@@ -524,7 +524,7 @@ public final class Duty {
         this.alone = this.inside().isEmpty() && !probes ? this.alone + 1 : 0;
         if (this.alone > ALONE || this.watchers.isEmpty() && !probes && this.alone > 100 || this.ward.left() <= 0.0F) {
             this.end(false);
-        } else if (this.ticks >= this.start(this.hours)) {
+        } else if (this.ticks >= this.start(this.hours) && !probes) {
             this.end(true);
         }
     }

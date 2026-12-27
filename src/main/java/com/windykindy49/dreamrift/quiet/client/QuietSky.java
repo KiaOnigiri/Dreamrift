@@ -34,7 +34,7 @@ final class QuietSky {
     private static final Identifier HALO = Dreamrift.id("textures/environment/moon_halo.png"), GLINT = Dreamrift.id("textures/environment/star_glint.png"), MIST = Dreamrift.id("textures/environment/mist.png");
     private static final float R = 100.0F, DEG = 0.017453292F;
     /** How high the moon hangs, in degrees; it is the same as {@link com.windykindy49.dreamrift.quiet.QuietNet#SKY}. */
-    private static final float HIGH = 35.52F, SIZE = 19.0F;
+    private static final float HIGH = 35.52F, SIZE = 25.0F;
 
     /** From straight overhead to straight underfoot, in degrees. */
     private static final float[] RING_AT = {90.0F, 48.0F, 20.0F, 6.0F, -2.0F, -14.0F, -40.0F, -90.0F};
@@ -223,8 +223,8 @@ final class QuietSky {
         RenderSystem.blendFuncSeparate(770, 1, 1, 0);
         begin(HALO);
         float breath = 1.0F + MathHelper.sin(ticks * 0.02F) * 0.03F;
-        hang(m, 0.0F, HIGH, SIZE * 2.7F * breath, SIZE * 2.7F * breath, 0.0F, 0.62F, 0.72F, 1.0F, (0.34F + bright * 0.5F) * there, 0.0F, 0.0F, 1.0F, 1.0F);
-        hang(m, 0.0F, HIGH, SIZE * 1.6F, SIZE * 1.6F, 0.0F, 1.0F, 0.94F, 0.82F, (0.22F + bright * 0.5F) * there, 0.0F, 0.0F, 1.0F, 1.0F);
+        hang(m, 0.0F, HIGH, SIZE * 2.3F * breath, SIZE * 2.3F * breath, 0.0F, 0.62F, 0.72F, 1.0F, (0.34F + bright * 0.5F) * there, 0.0F, 0.0F, 1.0F, 1.0F);
+        hang(m, 0.0F, HIGH, SIZE * 1.45F, SIZE * 1.45F, 0.0F, 1.0F, 0.94F, 0.82F, (0.22F + bright * 0.5F) * there, 0.0F, 0.0F, 1.0F, 1.0F);
         end();
         if (struck < 1.0F) {
             // each stroke goes out from it in a ring
