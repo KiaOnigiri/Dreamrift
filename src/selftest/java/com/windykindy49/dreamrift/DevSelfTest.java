@@ -537,16 +537,16 @@ public final class DevSelfTest {
                 check("mixin audit", false);
             }
             check("dream dimension exists", DreamWorld.world(server) != null);
-            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 150);
-            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 94);
-            check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 36);
+            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 152);
+            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 95);
+            check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 37);
             // ---- the deeds: the tab of advancements, filled from what a dreamer knows and is
             {
                 net.minecraft.server.ServerAdvancementLoader deeds = server.getAdvancementLoader();
                 long count = deeds.getAdvancements().stream().filter(a -> a.getId().getNamespace().equals("dreamrift") && a.getId().getPath().startsWith("deeds/") && !chapter(a.getId().getPath().substring(6))).count();
                 boolean shown = deeds.getAdvancements().stream().filter(a -> a.getId().getNamespace().equals("dreamrift")).allMatch(a -> a.getDisplay() != null
                     && (a.getParent() != null || a.getId().getPath().endsWith("/root")));
-                check("the deeds are a tab of their own: a root and forty-five deeds under it, each with a face", count == 46 && shown);
+                check("the deeds are a tab of their own: a root and forty-seven deeds under it, each with a face", count == 48 && shown);
                 ServerPlayerEntity doer = fake(server, "Doer");
                 java.util.function.Predicate<String> done = id -> doer.getAdvancementTracker().getProgress(deeds.get(Dreamrift.id("deeds/" + id))).isDone();
                 boolean none = !done.test("lighthouse") && !done.test("rank_1") && !done.test("all_fears") && !done.test("whole_book");
@@ -1120,6 +1120,12 @@ public final class DevSelfTest {
         }
         if (!skip.contains("5z")) {
             DevSelfTest5z.script(server);
+        }
+        if (!skip.contains("g1")) {
+            com.windykindy49.dreamrift.guard.watch.WatchTest1.script(server);
+        }
+        if (!skip.contains("g2")) {
+            com.windykindy49.dreamrift.guard.watch.WatchTest2.script(server);
         }
         // (a long one, and by itself: only where it is asked for by name)
         if (System.getProperty("dreamrift.trial") != null) {

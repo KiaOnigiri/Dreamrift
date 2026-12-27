@@ -67,10 +67,16 @@ SPEC.update({
     'hotel_slippers': (P + 'hotel.client.HotelWorn$Slippers', '-', ['hotel_slippers'], []),
 })
 
+# the guards of one's own
+SPEC.update({
+    'stone_owl': (P + 'guard.watch.client.StoneOwlModel', '-', ['stone_owl', 'stone_owl_eyes'],        # yaw, pitch, roll, ears, wings, lid
+                  ['pose:0,0,0,0.5,0,0', 'pose:55,4,0,1,0,0', 'pose:-120,0,8,0.8,0,1', 'pose:180,0,0,0.5,0,0', 'pose:20,8,-20,0.6,0,0', 'pose:0,6,0,0.1,0,2', 'pose:0,-14,0,0.2,1,3', 'pose:0,0,0,0.3,0,3']),
+})
+
 def dump(name, out):
     model, entity, _, samples = SPEC[name]
     path = os.path.join(out, name + '.json')
-    args = [DUMP, model, 'texturedModelData', entity] + (samples if entity != '-' else [])
+    args = [DUMP, model, 'texturedModelData', entity] + (samples if entity != '-' or samples and samples[0].startswith('pose:') else [])
     r = subprocess.run(args, capture_output=True, text=True)
     err = [l for l in r.stderr.splitlines() if 'JAVA_TOOL_OPTIONS' not in l and '_JAVA_OPTIONS' not in l and '_JAVA_OPTIONS' not in l and l.strip()]
     if err:

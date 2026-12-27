@@ -1,0 +1,72 @@
+@@ section.guard.title
+The Watch
+
+@@ section.guard
+Those who are on their feet while you sleep. Each of them watches in its own way, and together they do it better.
+
+// ------------------------------------------------------------
+@@ guard_owl.title
+The stone owl
+
+@@ guard_owl.hint
+Get a stone owl
+
+@@ guard_owl
+> An owl hoots for guests, once for each.
+
+Set it on a floor, on a post, on a fence or on the ridge of a roof. At night it sees an enemy twenty-four blocks off, even an invisible one, and within seven blocks it hears them through a wall. Whoever it has noticed, you and your friends see through walls, and the rest of the watch sees to them first.
+
+@@ guard_owl.1
+It hoots once for every enemy that has come, but never more than five times. If you are asleep, you hear it in your dream. A comparator beside it tells how many it sees now.
+
+By day the owl dozes, and notices only those who have come within twelve blocks.
+
+Phantoms are afraid of it. They come no nearer to it than twenty-four blocks, and leave alone whoever is close by it.
+
+@@ guard_owl.2
+## Whom it counts
+Touch the owl, and its ears stand up: now it warns you of strangers too. Touch it again, and only monsters are left. Friends do not count: those are your team, whoever has agreed with you to [[together|share a dream]], and whoever has your [[key|key]].
+
+## In a dream
+If you dream of the place where it sits, it watches there too, and hoots for everyone you have not asked in. It cannot be taken out of a dream, and in a [[nightmare|nightmare]] it sleeps.
+
+// ------------------------------------------------------------
+@@ guard_hollow.title
+The hollow guard
+
+@@ guard_hollow.hint
+Get a watchman's candle
+
+@@ guard_hollow
+> Armour that nobody wears clinks at night: there is someone at the door.
+
+Put at least a helmet on an armour stand, and click it with a watchman's candle. A light catches in the helmet, the armour shakes off its sleep, steps down from the stand and takes up its post. There is nobody in it.
+
+@@ guard_hollow.1
+The candle burns till dawn, and never less than ten minutes. When it goes out, the armour is a stand again, in the same place and in the same pose.
+
+@@ guard_hollow.2
+## What it fights with
+With what you have given it. With a sword, an axe or a trident it goes to meet them; with a bow or a crossbow it shoots from afar, and needs no arrows. A shield in its left hand is up between one blow and the next. With empty hands it only shoves, but it shoves far.
+
+Its armour holds, enchantments work, and nothing wears out. Only Looting does not: for those a hollow guard has beaten there is no experience, and nothing rare.
+
+If it is beaten itself, every thing it has loses a quarter of its durability. But none is lost: they all wait on the stand where it stood.
+
+@@ guard_hollow.3
+## How to come to terms with it
+**Click it with a thing**, and it takes it in its hand or puts it on, and gives you back what it had there.
+
+**With an empty hand**, and its flame turns blue: now it goes for strangers too, if players may be fought on the server. Once more, and it is only monsters again.
+
+**Crouching, with an empty hand**, and it comes along with you. Once more, and it stays to guard the place where it is.
+
+**Crouching, with any thing**, and the candle goes out. If it has only just been lit, you get it back.
+
+@@ guard_hollow.4
+## Where it goes
+It goes eleven blocks from its post, and twenty for one that the [[guard_owl|owl]] has pointed out, and always comes back. With a lantern or a torch in its hand it gives light, and walks its round in a ring.
+
+If it was going along with you and you have lain down to sleep, it stands by your bed. It does not come into the dream, but when there is a fight in the waking world, you hear the clang of it.
+
+It leaves friends, animals and villagers alone. But if one is about whom you have to face yourself, the flame in its helmet shrinks, and it stands like a post till all is over.

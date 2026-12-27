@@ -61,6 +61,18 @@ moon_nail.still | While the moon is held, nothing stirs here | Пока луна
 guard.full_here | No more than %s guards can stand in one place | В одном месте не бывает больше стражей, чем %s
 guard.full | You can't have more than %s guards yet | Пока у вас не может быть больше стражей, чем %s
 moon_nail.owed | The last night has not been paid back yet | Прошлая ночь ещё не возвращена
+stone_owl.elsewhere | An owl can't be placed here | Здесь нельзя поставить сову
+stone_owl.not_yours | Owl of %s | Сова игрока %s
+stone_owl.monsters | Warns of monsters | Предупреждает о чудовищах
+stone_owl.strangers | Warns of monsters and other players | Предупреждает о чудовищах и чужих игроках
+watch_candle.elsewhere | It can't be lit here | Здесь её нельзя зажечь
+watch_candle.helmet | The stand needs a helmet | Стойке нужен шлем
+hollow_guard.not_yours | Guard of %s | Латник игрока %s
+hollow_guard.monsters | Attacks monsters | Нападает на чудовищ
+hollow_guard.strangers | Attacks monsters and other players | Нападает на чудовищ и чужих игроков
+hollow_guard.no_pvp | Players can't fight each other here | Игрокам здесь нельзя сражаться друг с другом
+hollow_guard.follows | Follows you | Идёт за вами
+hollow_guard.stays | Guards this place | Сторожит это место
 garden.elsewhere | A garden bed can't be placed here | Здесь нельзя поставить грядку
 garden.far | A garden bed can't be placed here | Здесь нельзя поставить грядку
 garden.many | Garden beds in one dream: %s at most | Грядок в одном сне: не больше %s

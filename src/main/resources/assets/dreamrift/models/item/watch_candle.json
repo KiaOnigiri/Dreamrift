@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "dreamrift:item/watch_candle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "dreamrift:burnt": 0.3
+      },
+      "model": "dreamrift:item/watch_candle_worn"
+    },
+    {
+      "predicate": {
+        "dreamrift:burnt": 0.64
+      },
+      "model": "dreamrift:item/watch_candle_stub"
+    }
+  ]
+}

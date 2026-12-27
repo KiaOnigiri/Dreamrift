@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "G G",
+    "DFD",
+    "DDD"
+  ],
+  "key": {
+    "G": {
+      "item": "dreamrift:moon_glass"
+    },
+    "D": {
+      "item": "dreamrift:dreamstone"
+    },
+    "F": {
+      "item": "minecraft:feather"
+    }
+  },
+  "result": {
+    "item": "dreamrift:stone_owl",
+    "count": 1
+  }
+}

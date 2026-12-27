@@ -60,6 +60,7 @@ public final class Outlines {
                                 ids.add(uninvited.getId());
                                 colors.add(TROUBLED);
                             }
+                            com.windykindy49.dreamrift.guard.watch.Owls.outlines(player, ids, colors);
                             if (!ids.isEmpty()) {
                                 Net.outline(player, ids, colors);
                             }
@@ -103,10 +104,11 @@ public final class Outlines {
                             }
                         }
                     }
-                } else if (!com.windykindy49.dreamrift.forge.ForgeEffects.sees(player)) {
+                } else if (!com.windykindy49.dreamrift.forge.ForgeEffects.sees(player) && !com.windykindy49.dreamrift.guard.watch.Owls.sees(player)) {
                     continue;
                 }
                 com.windykindy49.dreamrift.forge.ForgeEffects.outlines(player, ids, colors, CALM, TROUBLED);
+                com.windykindy49.dreamrift.guard.watch.Owls.outlines(player, ids, colors);
                 Net.outline(player, ids, colors);
             }
         });
