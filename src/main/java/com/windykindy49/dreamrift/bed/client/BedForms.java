@@ -301,11 +301,11 @@ final class BedForms {
         p_head.addChild("cheek_l", ModelPartBuilder.create().uv(96, 9).cuboid(-3F, -3F, -3.5F, 6.0F, 7.0F, 7.0F), ModelTransform.of(6.5F, 3F, -5F, 0F, 0F, 0F));
         p_head.addChild("ear_l", ModelPartBuilder.create().uv(90, 23).cuboid(-2.5F, -5F, -0.5F, 5.0F, 5.0F, 1.0F), ModelTransform.of(5.5F, -7F, -2F, -0.139626F, 0.20944F, 0.349066F));
         p_body.addChild("arm_l", ModelPartBuilder.create().uv(102, 23).cuboid(-2F, -2F, -2.5F, 4.0F, 9.0F, 5.0F), ModelTransform.of(6.5F, 7F, -9F, 0F, 0F, 0F));
-        p_body.addChild("leg_l", ModelPartBuilder.create().uv(68, 71).cuboid(-3F, -5F, -5F, 6.0F, 11.0F, 9.0F).uv(98, 71).cuboid(-2.5F, 5F, -7F, 5.0F, 3.0F, 9.0F), ModelTransform.of(8F, 6F, 7F, 0F, 0F, 0F));
+        p_body.addChild("leg_l", ModelPartBuilder.create().uv(68, 71).cuboid(-3F, -5F, -5F, 6.0F, 11.0F, 9.0F).uv(98, 71).cuboid(-2.5F, 5F, -7F, 5.0F, 3.0F, 9.0F), ModelTransform.of(8.5F, 6F, 7F, 0F, 0F, 0F));
         p_head.addChild("cheek_r", ModelPartBuilder.create().uv(96, 9).mirrored().cuboid(-3F, -3F, -3.5F, 6.0F, 7.0F, 7.0F).mirrored(false), ModelTransform.of(-6.5F, 3F, -5F, 0F, 0F, 0F));
         p_head.addChild("ear_r", ModelPartBuilder.create().uv(90, 23).mirrored().cuboid(-2.5F, -5F, -0.5F, 5.0F, 5.0F, 1.0F).mirrored(false), ModelTransform.of(-5.5F, -7F, -2F, -0.139626F, -0.20944F, -0.349066F));
         p_body.addChild("arm_r", ModelPartBuilder.create().uv(102, 23).mirrored().cuboid(-2F, -2F, -2.5F, 4.0F, 9.0F, 5.0F).mirrored(false), ModelTransform.of(-6.5F, 7F, -9F, 0F, 0F, 0F));
-        p_body.addChild("leg_r", ModelPartBuilder.create().uv(68, 71).mirrored().cuboid(-3F, -5F, -5F, 6.0F, 11.0F, 9.0F).mirrored(false).uv(98, 71).mirrored().cuboid(-2.5F, 5F, -7F, 5.0F, 3.0F, 9.0F).mirrored(false), ModelTransform.of(-8F, 6F, 7F, 0F, 0F, 0F));
+        p_body.addChild("leg_r", ModelPartBuilder.create().uv(68, 71).mirrored().cuboid(-3F, -5F, -5F, 6.0F, 11.0F, 9.0F).mirrored(false).uv(98, 71).mirrored().cuboid(-2.5F, 5F, -7F, 5.0F, 3.0F, 9.0F).mirrored(false), ModelTransform.of(-8.5F, 6F, 7F, 0F, 0F, 0F));
         return TexturedModelData.of(data, 128, 128);
     }
 

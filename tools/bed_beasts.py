@@ -136,7 +136,7 @@ for side, s in SIDES:
     m.box('ear_' + side, 'ear' + Q(s), (-2.5, -5, -0.5), (5, 5, 1), **K(s, 'ear'))
     m.part('arm_' + side, 'body', (6.5 * s, 7, -9))
     m.box('arm_' + side, 'arm' + Q(s), (-2, -2, -2.5), (4, 9, 5), **K(s, 'arm'))
-    m.part('leg_' + side, 'body', (8 * s, 6, 7))
+    m.part('leg_' + side, 'body', (8.5 * s, 6, 7))
     m.box('leg_' + side, 'thigh' + Q(s), (-3, -5, -5), (6, 11, 9), **K(s, 'thigh'))
     m.box('leg_' + side, 'sole' + Q(s), (-2.5, 5, -7), (5, 3, 9), **K(s, 'sole'))
 
@@ -159,8 +159,7 @@ def _(f, g, v):
             return GOLD_[1] if t.fy == low - 1 and _hash(c, 3, 75) > 0.4 else GOLD_[0 if t.fx in (t.fw // 2 - 1, t.fw // 2) and t.fy < 4 else 2] if stripe and t.face == 'back' and t.fy < 4 else gold(t)
         return p
     f.over(coat('barrel', 13, True), ['barrel']); f.over(coat('rump', 9), ['rump']); f.over(coat('skull', 8, True), ['skull'])
-    f.over(coat('thigh', 6), ['thigh']); f.over(coat('arm', 5), ['arm'])
-    for n in ('muzzle', 'cheek'):
+    for n in ('muzzle', 'cheek', 'thigh', 'arm'):
         f.over(pelt(n, MILK, 2, 0.08), [n])
     f.over(lambda t: MILK[1 if t.face != 'top' else 2], ['sole'])
     f.over(lambda t: ROSE[1 if t.face != 'bottom' else 0], ['tail'])
