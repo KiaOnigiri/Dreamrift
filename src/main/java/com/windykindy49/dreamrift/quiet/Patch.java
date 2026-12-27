@@ -224,7 +224,7 @@ public final class Patch extends Thing {
     }
 
     private void shows(Plant p) {
-        this.duty.world.setBlockState(p.here, p.left <= 0 ? Blocks.AIR.getDefaultState() : grown(p.ripe, p.left / (float)MOUTHFULS), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        Firm.own(() -> this.duty.world.setBlockState(p.here, p.left <= 0 ? Blocks.AIR.getDefaultState() : grown(p.ripe, p.left / (float)MOUTHFULS), Block.NOTIFY_LISTENERS | Block.FORCE_STATE));
     }
 
     private void mends(Plant p) {

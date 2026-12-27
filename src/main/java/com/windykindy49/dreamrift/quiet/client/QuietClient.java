@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.quiet.client;
 
 import com.windykindy49.dreamrift.client.sound.DreamAir;
 import com.windykindy49.dreamrift.client.sound.Place;
+import com.windykindy49.dreamrift.quiet.Firm;
 import com.windykindy49.dreamrift.quiet.QuietNet;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import com.windykindy49.dreamrift.quiet.QuietWorld;
@@ -35,7 +36,7 @@ import net.minecraft.util.math.random.Random;
  */
 public final class QuietClient {
     /** What the clock says, in minutes after ten, now and a tick ago; how much later it gets in a tick; how many hours the night has. */
-    static float minutes = -15.0F, minutesBefore = -15.0F, rate;
+    static float minutes = -60.0F, minutesBefore = -60.0F, rate;
     static int hours = 8;
     /** How it has ended: 0 not yet, 1 well, 2 they are awake; and how many ticks ago. */
     static int ended, endedFor;
@@ -68,7 +69,11 @@ public final class QuietClient {
             int h = buf.readVarInt(), end = buf.readByte();
             buf.readVarInt();
             buf.readBlockPos();
-            client.execute(() -> clock(now, by, h, end));
+            byte may = buf.readByte();
+            client.execute(() -> {
+                clock(now, by, h, end);
+                Firm.told = may;
+            });
         });
         ClientPlayNetworking.registerGlobalReceiver(QuietNet.STROKE, (client, handler, buf, sender) -> client.execute(() -> stroke = 0));
         ClientPlayNetworking.registerGlobalReceiver(QuietNet.GATES, (client, handler, buf, sender) -> {
@@ -90,10 +95,25 @@ public final class QuietClient {
         BlockRenderLayerMap.INSTANCE.putBlock(QuietThings.UNFADING, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(QuietThings.EGG, RenderLayer.getCutout());
         DreamAir.GUESTS.add(client -> here(client) ? NIGHT : null);
+        Firm.shows = QuietClient::firm;
         QuietSky.init();
         QuietParticle.init();
         QuietRenderers.init();
         Rings.init();
+    }
+
+    private static int struck;
+
+    /** Somebody has struck something there that does not give way: a ring runs over it, and it sounds as if it were wrapped in a blanket. */
+    private static void firm(BlockPos at) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.world == null || client.player == null || client.player.age - struck < 7 && client.player.age >= struck || !(client.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult hit)) {
+            return;
+        }
+        struck = client.player.age;
+        Vec3d p = hit.getPos();
+        client.world.addParticle(QuietThings.RIPPLE, p.x, p.y, p.z, hit.getSide().getId(), 1.0, 0.0);
+        client.world.playSound(p.x, p.y, p.z, QuietThings.FIRM, SoundCategory.BLOCKS, 0.35F, 0.9F + client.world.random.nextFloat() * 0.2F, false);
     }
 
     private static boolean plugged;
@@ -141,6 +161,7 @@ public final class QuietClient {
 
     private static void gone() {
         told = false;
+        Firm.told = Firm.NOTHING;
         ended = 0;
         endedFor = 0;
         rate = 0.0F;
@@ -188,7 +209,8 @@ public final class QuietClient {
 
     /** By which the light of the world goes: the game's own time for what the clock says. The night over, morning comes quickly; and when somebody lights a lamp it is light at once. */
     private static long time() {
-        float at = MathHelper.lerp(dawn, 16000.0F + minutes * 1000.0F / 60.0F, 24300.0F);
+        // (before ten the last of the day goes, and quicker than it does elsewhere)
+        float at = MathHelper.lerp(dawn, 16000.0F + minutes * (minutes < 0.0F ? 46.0F : 1000.0F / 60.0F), 24300.0F);
         if (ended == 1) {
             float u = MathHelper.clamp(endedFor / 92.0F, 0.0F, 1.0F);
             at = MathHelper.lerp(u * u * (3.0F - 2.0F * u), Math.max(at, 22200.0F), 24700.0F);

@@ -41,11 +41,11 @@ public class PillowItem extends Item {
     }
 
     /** It hits somebody out of the air: {@code hard} beside a full blow by hand, and it throws them the way it flew. */
-    public static void lands(ServerWorld world, ServerPlayerEntity by, Entity whom, Vec3d way, float hard) {
+    public static void lands(ServerWorld world, Entity pillow, ServerPlayerEntity by, Entity whom, Vec3d way, float hard) {
         Hearing.hush = true;
         try {
             whom.timeUntilRegen = 0;
-            if (!whom.isAttackable() || !whom.damage(by == null ? world.getDamageSources().generic() : by.getDamageSources().playerAttack(by), (float)HARM * hard)) {
+            if (!whom.isAttackable() || !whom.damage(by == null ? world.getDamageSources().thrown(pillow, null) : by.getDamageSources().playerAttack(by), (float)HARM * hard)) {
                 return;
             }
             if (whom instanceof LivingEntity living) {

@@ -124,6 +124,9 @@ public class CatPostBlock extends GuardBlock {
                 return;
             }
             w.readCustomDataFromNbt(looks(this.cat));
+            if (this.cat.contains("CustomName", NbtElement.STRING_TYPE)) {
+                w.setCustomName(net.minecraft.text.Text.Serializer.fromJson(this.cat.getString("CustomName")));
+            }
             w.refreshPositionAndAngles(at.x, at.y, at.z, yaw, 0.0F);
             w.post(this.pos);
             if (world.spawnEntity(w)) {

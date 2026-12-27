@@ -171,7 +171,7 @@ public class DraughtEntity extends NightEntity {
 
     @Override
     public boolean damage(DamageSource source, float amount) {
-        if (nothing(source)) {
+        if (nothing(source, amount)) {
             return false;
         }
         boolean pillow = source.getAttacker() instanceof PlayerEntity p && source.getSource() == p && p.getMainHandStack().isOf(QuietThings.PILLOW) || source.getSource() != null && source.getSource().getType().isIn(QuietThings.STIRS_AIR);

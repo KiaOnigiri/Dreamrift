@@ -45,6 +45,11 @@ public final class Guards {
     /** Somebody has a guard in their hand and sets it down on the island: it is let through if there is light enough for it, and paid for when it stands. */
     static ActionResult sets(PlayerEntity player, World world, Hand hand, BlockHitResult hit) {
         ItemStack held = player.getStackInHand(hand);
+        boolean stand = held.isOf(net.minecraft.item.Items.ARMOR_STAND);
+        if ((held.isIn(QuietThings.GUARDS) || stand) && Firm.time(world, player.getX()) == Firm.NOTHING) {
+            // (while they come nobody has a hand free for that)
+            return ActionResult.FAIL;
+        }
         if (!held.isIn(QuietThings.GUARDS) || player.getAbilities().creativeMode) {
             return ActionResult.PASS;
         }

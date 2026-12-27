@@ -4,15 +4,18 @@ import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.quiet.Duty;
 import com.windykindy49.dreamrift.quiet.NightComer;
 import com.windykindy49.dreamrift.quiet.Stride;
+import net.minecraft.block.BlockState;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -147,14 +150,82 @@ public abstract class NightEntity extends HostileEntity implements NightComer {
 
     // ------------------------------------------------------------------------------------------------ what a dream is not hurt by
 
-    protected static boolean nothing(DamageSource source) {
-        return source.isOf(DamageTypes.DROWN) || source.isOf(DamageTypes.IN_WALL) || source.isOf(DamageTypes.FALL) || source.isOf(DamageTypes.CRAMMING);
+    protected static boolean nothing(DamageSource source, float amount) {
+        return !NightComer.felt(source, amount);
     }
 
     @Override
     public boolean damage(DamageSource source, float amount) {
-        // in a wall it is held fast, and feels it the more
-        return !nothing(source) && super.damage(source, this.stride != null && this.stride.how() == Stride.SEEPS ? amount * 1.5F : amount);
+        return !nothing(source, amount) && super.damage(source, amount);
+    }
+
+    // ---- nothing but whoever watches, and whatever stands guard, harms one of these, or holds it
+
+    @Override
+    public boolean isPushable() {
+        return false;
+    }
+
+    @Override
+    protected void pushAway(Entity entity) {
+    }
+
+    @Override
+    public boolean collidesWith(Entity other) {
+        return false;
+    }
+
+    @Override
+    public boolean isPushedByFluids() {
+        return false;
+    }
+
+    @Override
+    public void slowMovement(BlockState state, Vec3d multiplier) {
+    }
+
+    @Override
+    protected float getVelocityMultiplier() {
+        return 1.0F;
+    }
+
+    @Override
+    public boolean bypassesLandingEffects() {
+        return true;
+    }
+
+    @Override
+    public void onBubbleColumnCollision(boolean drag) {
+    }
+
+    @Override
+    public void onBubbleColumnSurfaceCollision(boolean drag) {
+    }
+
+    @Override
+    public boolean startRiding(Entity entity, boolean force) {
+        return false;
+    }
+
+    @Override
+    public boolean canBeLeashedBy(PlayerEntity player) {
+        return false;
+    }
+
+    @Override
+    public boolean addStatusEffect(StatusEffectInstance effect, Entity source) {
+        return NightComer.takes(effect, source) && super.addStatusEffect(effect, source);
+    }
+
+    /** Whoever is in something solid is to be seen by everybody who watches, as an outline. */
+    @Override
+    public boolean isGlowing() {
+        return super.isGlowing() || this.getWorld().isClient() && this.how() == Stride.SEEPS;
+    }
+
+    @Override
+    public int getTeamColorValue() {
+        return this.how() == Stride.SEEPS ? NightComer.SHADE : super.getTeamColorValue();
     }
 
     @Override

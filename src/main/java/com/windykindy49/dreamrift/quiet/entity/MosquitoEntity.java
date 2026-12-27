@@ -6,15 +6,17 @@ import com.windykindy49.dreamrift.quiet.NightComer;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import com.windykindy49.dreamrift.quiet.Stride;
 import net.minecraft.block.BlockState;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -148,6 +150,11 @@ public class MosquitoEntity extends HostileEntity implements NightComer {
             : new Vec3d(MathHelper.cos(t) * 0.09, MathHelper.sin(t * 0.7F) * 0.03, MathHelper.sin(t) * 0.09));
     }
 
+    private boolean inside() {
+        net.minecraft.util.math.BlockPos at = net.minecraft.util.math.BlockPos.ofFloored(this.getX(), this.getBodyY(0.5), this.getZ());
+        return this.getWorld().getBlockState(at).isOpaqueFullCube(this.getWorld(), at);
+    }
+
     private void sits(boolean now) {
         if (this.dataTracker.get(SITS) != now) {
             this.dataTracker.set(SITS, now);
@@ -193,6 +200,75 @@ public class MosquitoEntity extends HostileEntity implements NightComer {
         return null;
     }
 
+    // ---- nothing but whoever watches, and whatever stands guard, harms one of these, or holds it
+
+    @Override
+    public boolean isPushable() {
+        return false;
+    }
+
+    @Override
+    protected void pushAway(Entity entity) {
+    }
+
+    @Override
+    public boolean collidesWith(Entity other) {
+        return false;
+    }
+
+    @Override
+    public boolean isPushedByFluids() {
+        return false;
+    }
+
+    @Override
+    public void slowMovement(BlockState state, Vec3d multiplier) {
+    }
+
+    @Override
+    protected float getVelocityMultiplier() {
+        return 1.0F;
+    }
+
+    @Override
+    public boolean bypassesLandingEffects() {
+        return true;
+    }
+
+    @Override
+    public void onBubbleColumnCollision(boolean drag) {
+    }
+
+    @Override
+    public void onBubbleColumnSurfaceCollision(boolean drag) {
+    }
+
+    @Override
+    public boolean startRiding(Entity entity, boolean force) {
+        return false;
+    }
+
+    @Override
+    public boolean canBeLeashedBy(PlayerEntity player) {
+        return false;
+    }
+
+    @Override
+    public boolean addStatusEffect(StatusEffectInstance effect, Entity source) {
+        return NightComer.takes(effect, source) && super.addStatusEffect(effect, source);
+    }
+
+    /** Whoever is in something solid is to be seen by everybody who watches, as an outline. */
+    @Override
+    public boolean isGlowing() {
+        return super.isGlowing() || this.getWorld().isClient() && this.inside();
+    }
+
+    @Override
+    public int getTeamColorValue() {
+        return this.inside() ? NightComer.SHADE : super.getTeamColorValue();
+    }
+
     @Override
     public int light() {
         return 1;
@@ -200,10 +276,7 @@ public class MosquitoEntity extends HostileEntity implements NightComer {
 
     @Override
     public boolean damage(DamageSource source, float amount) {
-        if (source.isOf(DamageTypes.DROWN) || source.isOf(DamageTypes.IN_WALL) || source.isOf(DamageTypes.FALL) || source.isOf(DamageTypes.CRAMMING)) {
-            return false;
-        }
-        boolean hurt = super.damage(source, amount);
+        boolean hurt = NightComer.felt(source, amount) && super.damage(source, amount);
         if (hurt) {
             this.dazed = 26;
         }
@@ -229,15 +302,6 @@ public class MosquitoEntity extends HostileEntity implements NightComer {
             this.move(net.minecraft.entity.MovementType.SELF, this.getVelocity());
         }
         super.updatePostDeath();
-    }
-
-    @Override
-    public boolean isPushable() {
-        return false;
-    }
-
-    @Override
-    protected void pushAway(net.minecraft.entity.Entity entity) {
     }
 
     @Override

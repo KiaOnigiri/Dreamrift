@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.quiet.block;
 
+import com.windykindy49.dreamrift.quiet.Firm;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockEntityProvider;
@@ -87,7 +88,7 @@ public class SpentLightBlock extends Block implements BlockEntityProvider {
         if (s.contains(Properties.LIT)) {
             world.setBlockState(at, s.with(Properties.LIT, false), Block.NOTIFY_ALL);
         } else {
-            world.setBlockState(at, of(s), Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
+            Firm.own(() -> world.setBlockState(at, of(s), Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS));
             if (world.getBlockEntity(at) instanceof Was w) {
                 w.was = s;
                 w.markDirty();
@@ -104,7 +105,7 @@ public class SpentLightBlock extends Block implements BlockEntityProvider {
         if (s.isIn(QuietThings.FLAMES) && s.contains(Properties.LIT) && !s.get(Properties.LIT) && (!s.contains(Properties.WATERLOGGED) || !s.get(Properties.WATERLOGGED))) {
             world.setBlockState(at, s.with(Properties.LIT, true), Block.NOTIFY_ALL);
         } else if (world.getBlockEntity(at) instanceof Was w && w.was != null) {
-            world.setBlockState(at, w.was, Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
+            Firm.own(() -> world.setBlockState(at, w.was, Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS));
         } else {
             return false;
         }

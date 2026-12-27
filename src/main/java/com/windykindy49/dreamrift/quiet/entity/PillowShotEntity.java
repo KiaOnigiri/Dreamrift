@@ -35,6 +35,8 @@ public class PillowShotEntity extends Entity {
     private CockerelEntity in;
     private boolean bursts;
     private int left = 46;
+    /** One out of a thrower, on an island: nothing stops it, and it bursts where it has been thrown to. */
+    private int flies = -1;
 
     public PillowShotEntity(EntityType<? extends PillowShotEntity> type, World world) {
         super(type, world);
@@ -64,6 +66,7 @@ public class PillowShotEntity extends Entity {
         Vec3d off = to.subtract(from);
         double flat = Math.sqrt(off.x * off.x + off.z * off.z), t = MathHelper.clamp(flat / 0.95, 7.0, 26.0);
         e.left = (int)t + 30;
+        e.flies = com.windykindy49.dreamrift.quiet.QuietWorld.is(world) ? (int)Math.ceil(t) : -1;
         e.refreshPositionAndAngles(from.x, from.y, from.z, (float)(MathHelper.atan2(off.z, off.x) * 57.2957795) - 90.0F, 0.0F);
         // (with so much weight as it has, this is how it has to be thrown to come down there)
         e.setVelocity(off.x / t, off.y / t + 0.5 * WEIGHT * t, off.z / t);
@@ -109,8 +112,12 @@ public class PillowShotEntity extends Entity {
             return;
         }
         Vec3d v = this.getVelocity(), from = this.getPos(), to = from.add(v);
+        boolean through = this.flies >= 0;
+        if (through) {
+            com.windykindy49.dreamrift.quiet.Ripple.along(world, this, from, to);
+        }
         HitResult hit = world.raycast(new RaycastContext(from, to, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, this));
-        if (hit.getType() != HitResult.Type.MISS) {
+        if (!through && hit.getType() != HitResult.Type.MISS) {
             to = hit.getPos();
         }
         EntityHitResult who = ProjectileUtil.getEntityCollision(world, this, from, to, this.getBoundingBox().stretch(v).expand(0.8), this::hits, 0.35F);
@@ -120,7 +127,7 @@ public class PillowShotEntity extends Entity {
             return;
         }
         this.setPosition(to);
-        if (hit.getType() != HitResult.Type.MISS) {
+        if (through ? --this.flies < 0 : hit.getType() != HitResult.Type.MISS) {
             this.lands(world, null);
             return;
         }
@@ -143,7 +150,7 @@ public class PillowShotEntity extends Entity {
             this.setVelocity(Vec3d.ZERO);
             return;
         }
-        PillowItem.lands(world, this.by, whom, way, 1.0F);
+        PillowItem.lands(world, this, this.by, whom, way, 1.0F);
         this.turns();
     }
 
@@ -160,7 +167,7 @@ public class PillowShotEntity extends Entity {
             Vec3d off = e.getPos().subtract(this.getPos());
             double near = 1.0 - Math.min(1.0, off.length() / (BURSTS + 0.8));
             if (near > 0.0 && com.windykindy49.dreamrift.guard.Foes.monster(e)) {
-                PillowItem.lands(world, null, e, off.lengthSquared() < 0.01 ? this.getVelocity() : off, (float)(0.45 + 0.55 * near) * (float)(BLOWS / PillowItem.HARM));
+                PillowItem.lands(world, this, null, e, off.lengthSquared() < 0.01 ? this.getVelocity() : off, (float)(0.45 + 0.55 * near) * (float)(BLOWS / PillowItem.HARM));
                 // (down in its wings: whatever flies comes down with it)
                 if (e instanceof MosquitoEntity m) {
                     m.addVelocity(0.0, -0.5, 0.0);

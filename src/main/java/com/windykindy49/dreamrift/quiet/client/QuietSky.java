@@ -39,8 +39,10 @@ final class QuietSky {
     /** From straight overhead to straight underfoot, in degrees. */
     private static final float[] RING_AT = {90.0F, 48.0F, 20.0F, 6.0F, -2.0F, -14.0F, -40.0F, -90.0F};
     /** What colours the sky has: at so many minutes after ten, from overhead to underfoot. */
-    private static final float[] WHEN = {-15.0F, 60.0F, 180.0F, 320.0F, 415.0F, 462.0F, 492.0F, 530.0F};
+    private static final float[] WHEN = {-70.0F, -34.0F, -4.0F, 60.0F, 180.0F, 320.0F, 415.0F, 462.0F, 492.0F, 530.0F};
     private static final int[][] SKY = {
+        {0x2A3A74, 0x4C5E9C, 0x8E80AC, 0xE2A484, 0xC08C8C, 0x5C5C8C, 0x2C325C, 0x161A34},
+        {0x182450, 0x2A3A72, 0x565A94, 0x96708E, 0x705F8A, 0x34396A, 0x191F44, 0x0C1026},
         {0x10183E, 0x1C2858, 0x35437A, 0x5A5F92, 0x444B80, 0x232C58, 0x111838, 0x080C1E},
         {0x0A1030, 0x141D48, 0x263260, 0x3C4778, 0x2D3866, 0x182146, 0x0C122C, 0x060918},
         {0x070A22, 0x0E1438, 0x1A2450, 0x2A3562, 0x1F2A54, 0x111838, 0x090D22, 0x050712},
@@ -112,7 +114,8 @@ final class QuietSky {
     /** The colour of one ring of the sky, over towards {@code az}: in the east it grows light first. */
     private static float[] at(int ring, float az, float late) {
         float east = 0.5F + 0.5F * MathHelper.cos((az - 90.0F) * DEG);
-        float m = late > 380.0F ? late - (1.0F - east) * 34.0F : late;
+        // (and in the evening it stays light longest in the west)
+        float m = late > 380.0F ? late - (1.0F - east) * 34.0F : late < 0.0F ? late + (east - 0.5F) * 30.0F * Math.min(1.0F, -late / 20.0F) : late;
         int k = 0;
         while (k < WHEN.length - 2 && m > WHEN[k + 1]) {
             k++;
@@ -122,7 +125,7 @@ final class QuietSky {
 
     /** How dark it is: 1 at night, 0 by day. */
     private static float night(float late) {
-        return 1.0F - MathHelper.clamp((late - 405.0F) / 66.0F, 0.0F, 1.0F);
+        return Math.min(MathHelper.clamp((late + 62.0F) / 54.0F, 0.0F, 1.0F), 1.0F - MathHelper.clamp((late - 405.0F) / 66.0F, 0.0F, 1.0F));
     }
 
     /** How far the lids are open, 0 to 1. */

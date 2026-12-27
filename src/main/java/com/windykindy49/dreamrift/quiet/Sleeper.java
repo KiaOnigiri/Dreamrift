@@ -132,6 +132,19 @@ public final class Sleeper extends Ward {
     }
 
     @Override
+    void enough(ServerWorld from, ServerPlayerEntity who) {
+        Entity e = from.getEntity(this.id);
+        if (e instanceof VillagerEntity v) {
+            from.playSound(null, v.getBlockPos(), v.isBaby() ? QuietThings.WHIMPER : QuietThings.MUMBLES, SoundCategory.NEUTRAL, 0.8F, 0.95F + from.random.nextFloat() * 0.1F);
+            if (!v.isBaby()) {
+                who.sendMessage(net.minecraft.text.Text.translatable("chat.type.text", v.getDisplayName(), net.minecraft.text.Text.translatable("quiet.dreamrift.enough.villager")), false);
+            }
+        } else {
+            this.declines(from, who);
+        }
+    }
+
+    @Override
     boolean still(ServerWorld from) {
         Entity e = from.getEntity(this.id);
         // (whose piece of the world is not there just now is asleep there)

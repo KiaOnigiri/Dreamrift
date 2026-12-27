@@ -108,6 +108,9 @@ public class WatchCatEntity extends CatEntity {
         if (off > 0.09) {
             this.setInSittingPose(false);
             this.setInSleepingPose(false);
+            if (this.slips(world, at)) {
+                return;
+            }
             if (off < 1.4) {
                 this.getNavigation().stop();
                 this.getMoveControl().moveTo(at.x, at.y, at.z, 0.7);
@@ -150,7 +153,7 @@ public class WatchCatEntity extends CatEntity {
         double least = SEES * SEES;
         for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new Box(this.post).expand(SEES, SEES * 0.6, SEES), e -> e.isAlive() && e.getType().isIn(PREY))) {
             double far = e.squaredDistanceTo(at);
-            if (far < least && this.canSee(e)) {
+            if (far < least && (QuietWorld.is(world) || this.canSee(e))) {
                 least = far;
                 best = e;
             }
@@ -171,6 +174,9 @@ public class WatchCatEntity extends CatEntity {
         this.setInSleepingPose(false);
         this.getLookControl().lookAt(e, 60.0F, 60.0F);
         double far = Math.sqrt(this.squaredDistanceTo(e.getX(), e.getBodyY(0.5), e.getZ()));
+        if (far >= 1.5 && this.slips(world, new Vec3d(e.getX(), e.getBodyY(0.3), e.getZ()))) {
+            return;
+        }
         if (far < 1.5) {
             e.damage(world.getDamageSources().mobAttack(this), (float)STRIKES);
             world.playSound(null, this.getX(), this.getY(), this.getZ(), QuietThings.THROUGH, SoundCategory.NEUTRAL, 0.4F, 1.5F);
@@ -186,6 +192,38 @@ public class WatchCatEntity extends CatEntity {
             this.setYaw((float)(MathHelper.atan2(to.z, to.x) * 57.2957795) - 90.0F);
         } else if (this.isOnGround()) {
             this.getNavigation().startMovingTo(e, 1.7);
+        }
+    }
+
+    /** In a dream there is no wall for a cat that has seen something behind it: it is through, and through again when it goes back to its cushion. */
+    private boolean slips(ServerWorld world, Vec3d to) {
+        Vec3d from = this.getPos().add(0.0, 0.3, 0.0);
+        Vec3d off = to.subtract(this.getPos());
+        double far = off.length();
+        if (!QuietWorld.is(world) || far < 0.35 || world.isSpaceEmpty(this) && !this.behind(world, from, to)) {
+            this.still();
+            return false;
+        }
+        if (!this.noClip) {
+            this.getNavigation().stop();
+            com.windykindy49.dreamrift.quiet.Ripple.along(world, this, from, to.add(0.0, 0.3, 0.0));
+        }
+        this.noClip = true;
+        this.setNoGravity(true);
+        this.setVelocity(off.multiply(Math.min(1.0, 0.42 / far)));
+        this.setYaw((float)(MathHelper.atan2(off.z, off.x) * 57.2957795) - 90.0F);
+        return true;
+    }
+
+    private boolean behind(ServerWorld world, Vec3d from, Vec3d to) {
+        return world.raycast(new net.minecraft.world.RaycastContext(from, to.add(0.0, 0.3, 0.0), net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, this))
+            .getType() != net.minecraft.util.hit.HitResult.Type.MISS;
+    }
+
+    private void still() {
+        if (this.noClip) {
+            this.noClip = false;
+            this.setNoGravity(false);
         }
     }
 

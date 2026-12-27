@@ -7,6 +7,7 @@ import net.minecraft.client.particle.ParticleTextureSheet;
 import net.minecraft.client.particle.SpriteBillboardParticle;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.DefaultParticleType;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 
 /** What hangs in the air of such a night: the letters over a sleeper, the dark that stands up from the ground, moonlight, feathers, drops. */
@@ -29,6 +30,7 @@ abstract class QuietParticle extends SpriteBillboardParticle {
         register(QuietThings.SCRAP, Scrap::new);
         register(QuietThings.PLUME, Feather::large);
         register(QuietThings.SPOT, Spot::new);
+        register(QuietThings.RIPPLE, Ring::new);
     }
 
     private interface Maker {
@@ -344,30 +346,13 @@ abstract class QuietParticle extends SpriteBillboardParticle {
         }
     }
 
-    /** A spot of light on a wall: a star, a moon, or a fish. It lies flat on whatever it falls on, and wanders. */
-    static final class Spot extends QuietParticle {
-        private final net.minecraft.util.math.Direction on;
-        private final float pace;
+    /** What lies flat on a wall, on a floor, or on a ceiling. */
+    private abstract static class Flat extends QuietParticle {
+        protected final Direction on;
 
-        Spot(ClientWorld world, double x, double y, double z, double side, double shade, double none, FabricSpriteProvider sprites) {
+        Flat(ClientWorld world, double x, double y, double z, double side) {
             super(world, x, y, z);
-            this.on = net.minecraft.util.math.Direction.byId((int)side);
-            this.maxAge = 70 + this.random.nextInt(50);
-            this.scale = 0.12F + this.random.nextFloat() * 0.06F;
-            this.pace = (this.random.nextFloat() - 0.5F) * 0.012F;
-            this.setSprite(sprites.getSprites().get(Math.floorMod((int)shade, sprites.getSprites().size())));
-            this.setColor(1.0F, 0.90F, 0.62F);
-            this.angle = this.prevAngle = (this.random.nextFloat() - 0.5F) * 0.7F;
-        }
-
-        @Override
-        void goes() {
-            net.minecraft.util.math.Direction way = this.on.getAxis().isVertical() ? net.minecraft.util.math.Direction.EAST : this.on.rotateYClockwise();
-            this.velocityX = way.getOffsetX() * this.pace;
-            this.velocityZ = way.getOffsetZ() * this.pace;
-            this.velocityY = this.on.getAxis().isVertical() ? 0.0 : Math.abs(this.pace) * 0.2;
-            this.angle += this.pace * 1.5F;
-            this.alpha = this.shown(0.25F, 0.35F) * 0.55F;
+            this.on = Direction.byId((int)side);
         }
 
         @Override
@@ -390,6 +375,64 @@ abstract class QuietParticle extends SpriteBillboardParticle {
                     v.vertex(p.x, p.y, p.z).texture(c[2], c[3]).color(this.red, this.green, this.blue, this.alpha).light(light).next();
                 }
             }
+        }
+    }
+
+    /** A spot of light on a wall: a star, a moon, or a fish. It lies flat on whatever it falls on, and wanders. */
+    static final class Spot extends Flat {
+        private final float pace;
+
+        Spot(ClientWorld world, double x, double y, double z, double side, double shade, double none, FabricSpriteProvider sprites) {
+            super(world, x, y, z, side);
+            this.maxAge = 70 + this.random.nextInt(50);
+            this.scale = 0.12F + this.random.nextFloat() * 0.06F;
+            this.pace = (this.random.nextFloat() - 0.5F) * 0.012F;
+            this.setSprite(sprites.getSprites().get(Math.floorMod((int)shade, sprites.getSprites().size())));
+            this.setColor(1.0F, 0.90F, 0.62F);
+            this.angle = this.prevAngle = (this.random.nextFloat() - 0.5F) * 0.7F;
+        }
+
+        @Override
+        void goes() {
+            Direction way = this.on.getAxis().isVertical() ? Direction.EAST : this.on.rotateYClockwise();
+            this.velocityX = way.getOffsetX() * this.pace;
+            this.velocityZ = way.getOffsetZ() * this.pace;
+            this.velocityY = this.on.getAxis().isVertical() ? 0.0 : Math.abs(this.pace) * 0.2;
+            this.angle += this.pace * 1.5F;
+            this.alpha = this.shown(0.25F, 0.35F) * 0.55F;
+        }
+    }
+
+    /** What is as firm as a dream does not break: where it is struck, or something goes through it, a ring runs out over it as on still water. Its pixels are those of the wall it is on. */
+    static final class Ring extends Flat {
+        private final FabricSpriteProvider sprites;
+        private final float strong;
+
+        Ring(ClientWorld world, double x, double y, double z, double side, double strong, double none, FabricSpriteProvider sprites) {
+            super(world, x, y, z, side);
+            this.sprites = sprites;
+            this.strong = strong <= 0.0 ? 1.0F : (float)strong;
+            this.maxAge = 13;
+            this.scale = 0.5F;
+            this.angle = this.prevAngle = 0.0F;
+            this.setPos(snap(x, 0) + this.on.getOffsetX() * 0.006, snap(y, 1) + this.on.getOffsetY() * 0.006, snap(z, 2) + this.on.getOffsetZ() * 0.006);
+            this.prevPosX = this.x;
+            this.prevPosY = this.y;
+            this.prevPosZ = this.z;
+            this.setSprite(sprites.getSprites().get(0));
+            this.setColor(0.80F, 0.84F, 1.0F);
+            this.alpha = 0.75F * this.strong;
+        }
+
+        private double snap(double v, int axis) {
+            return axis == this.on.getAxis().ordinal() ? v : Math.floor(v * 16.0 + 0.5) / 16.0;
+        }
+
+        @Override
+        void goes() {
+            float f = (float)this.age / this.maxAge;
+            this.setSprite(this.sprites.getSprites().get(Math.min(this.sprites.getSprites().size() - 1, (int)(f * this.sprites.getSprites().size()))));
+            this.alpha = (1.0F - f * f) * 0.75F * this.strong;
         }
     }
 }

@@ -127,7 +127,7 @@ public final class QuietThings {
     /** The chair of an old hand. */
     public static final Item FOLDING = item("quiet_folding_chair", new FoldingChairItem(new FabricItemSettings().maxCount(1).rarity(Rarity.RARE)));
     public static final Item EGG_ITEM = item("quiet_egg", new BlockItem(EGG, new FabricItemSettings().maxCount(1).rarity(Rarity.RARE))), UNFADING_ITEM = item("quiet_unfading_candle", new BlockItem(UNFADING, new FabricItemSettings().rarity(Rarity.UNCOMMON)));
-    public static final Item TROPHY = item("cockerel_trophy", new BlockItem(VANE, new FabricItemSettings().rarity(Rarity.RARE)));
+    public static final Item TROPHY = item("cockerel_trophy", new com.windykindy49.dreamrift.item.MidnightItems.Trophy(VANE, new FabricItemSettings().rarity(Rarity.RARE), "dreamrift:first_cockerel"));
     /** The pillow off the chair, and what the moon leaves of those who are driven off: they are only of the island, and nobody ever has them elsewhere. */
     public static final Item PILLOW = Registry.register(Registries.ITEM, Dreamrift.id("quiet_pillow"), new PillowItem(new FabricItemSettings().maxCount(1)));
     public static final Item MOONLIGHT = Registry.register(Registries.ITEM, Dreamrift.id("quiet_moonlight"), new Item(new FabricItemSettings().rarity(Rarity.UNCOMMON)));
@@ -142,29 +142,29 @@ public final class QuietThings {
 
     /** Those who come. */
     public static final EntityType<WatcherEntity> SLEEPLESS = entity("quiet_sleepless",
-        FabricEntityTypeBuilder.<WatcherEntity>create(SpawnGroup.MONSTER, WatcherEntity::new).dimensions(EntityDimensions.changing(0.6F, 1.95F)).trackRangeBlocks(80).trackedUpdateRate(2).disableSaving());
+        FabricEntityTypeBuilder.<WatcherEntity>create(SpawnGroup.MONSTER, WatcherEntity::new).dimensions(EntityDimensions.changing(0.6F, 1.95F)).trackRangeBlocks(80).trackedUpdateRate(2).disableSaving().fireImmune());
     public static final EntityType<MosquitoEntity> MOSQUITO = entity("quiet_mosquito",
-        FabricEntityTypeBuilder.<MosquitoEntity>create(SpawnGroup.MONSTER, MosquitoEntity::new).dimensions(EntityDimensions.changing(0.75F, 0.75F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving());
+        FabricEntityTypeBuilder.<MosquitoEntity>create(SpawnGroup.MONSTER, MosquitoEntity::new).dimensions(EntityDimensions.changing(0.75F, 0.75F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving().fireImmune());
     public static final EntityType<DropEntity> DROP = entity("quiet_drop",
-        FabricEntityTypeBuilder.<DropEntity>create(SpawnGroup.MONSTER, DropEntity::new).dimensions(EntityDimensions.changing(0.7F, 0.8F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving());
+        FabricEntityTypeBuilder.<DropEntity>create(SpawnGroup.MONSTER, DropEntity::new).dimensions(EntityDimensions.changing(0.7F, 0.8F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving().fireImmune());
 
     public static final EntityType<CreakEntity> CREAK = entity("quiet_creak",
-        FabricEntityTypeBuilder.<CreakEntity>create(SpawnGroup.MONSTER, CreakEntity::new).dimensions(EntityDimensions.changing(0.6F, 1.9F)).trackRangeBlocks(80).trackedUpdateRate(2).disableSaving());
+        FabricEntityTypeBuilder.<CreakEntity>create(SpawnGroup.MONSTER, CreakEntity::new).dimensions(EntityDimensions.changing(0.6F, 1.9F)).trackRangeBlocks(80).trackedUpdateRate(2).disableSaving().fireImmune());
     public static final EntityType<DraughtEntity> DRAUGHT = entity("quiet_draught",
-        FabricEntityTypeBuilder.<DraughtEntity>create(SpawnGroup.MONSTER, DraughtEntity::new).dimensions(EntityDimensions.changing(0.7F, 0.9F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving());
+        FabricEntityTypeBuilder.<DraughtEntity>create(SpawnGroup.MONSTER, DraughtEntity::new).dimensions(EntityDimensions.changing(0.7F, 0.9F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving().fireImmune());
     public static final EntityType<ShadowEntity> SHADOW = entity("quiet_shadow",
-        FabricEntityTypeBuilder.<ShadowEntity>create(SpawnGroup.MONSTER, ShadowEntity::new).dimensions(EntityDimensions.changing(0.9F, 0.5F)).trackRangeBlocks(80).trackedUpdateRate(2).disableSaving());
+        FabricEntityTypeBuilder.<ShadowEntity>create(SpawnGroup.MONSTER, ShadowEntity::new).dimensions(EntityDimensions.changing(0.9F, 0.5F)).trackRangeBlocks(80).trackedUpdateRate(2).disableSaving().fireImmune());
     public static final EntityType<ThoughtEntity> THOUGHT = entity("quiet_thought",
-        FabricEntityTypeBuilder.<ThoughtEntity>create(SpawnGroup.MONSTER, ThoughtEntity::new).dimensions(EntityDimensions.changing(0.5F, 0.5F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving());
+        FabricEntityTypeBuilder.<ThoughtEntity>create(SpawnGroup.MONSTER, ThoughtEntity::new).dimensions(EntityDimensions.changing(0.5F, 0.5F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving().fireImmune());
     public static final EntityType<AlarmEntity> ALARM = entity("quiet_alarm",
-        FabricEntityTypeBuilder.<AlarmEntity>create(SpawnGroup.MONSTER, AlarmEntity::new).dimensions(EntityDimensions.changing(0.6F, 0.85F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving());
+        FabricEntityTypeBuilder.<AlarmEntity>create(SpawnGroup.MONSTER, AlarmEntity::new).dimensions(EntityDimensions.changing(0.6F, 0.85F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving().fireImmune());
     /** Those who come for things: one who is cold himself, and two who are hungry. */
     public static final EntityType<ChillEntity> CHILL = entity("quiet_chill",
-        FabricEntityTypeBuilder.<ChillEntity>create(SpawnGroup.MONSTER, ChillEntity::new).dimensions(EntityDimensions.changing(0.65F, 1.95F)).trackRangeBlocks(80).trackedUpdateRate(2).disableSaving());
+        FabricEntityTypeBuilder.<ChillEntity>create(SpawnGroup.MONSTER, ChillEntity::new).dimensions(EntityDimensions.changing(0.65F, 1.95F)).trackRangeBlocks(80).trackedUpdateRate(2).disableSaving().fireImmune());
     public static final EntityType<MothEntity> MOTH = entity("quiet_moth",
-        FabricEntityTypeBuilder.<MothEntity>create(SpawnGroup.MONSTER, MothEntity::new).dimensions(EntityDimensions.changing(0.8F, 0.6F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving());
+        FabricEntityTypeBuilder.<MothEntity>create(SpawnGroup.MONSTER, MothEntity::new).dimensions(EntityDimensions.changing(0.8F, 0.6F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving().fireImmune());
     public static final EntityType<SnailEntity> SNAIL = entity("quiet_snail",
-        FabricEntityTypeBuilder.<SnailEntity>create(SpawnGroup.MONSTER, SnailEntity::new).dimensions(EntityDimensions.changing(0.95F, 1.05F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving());
+        FabricEntityTypeBuilder.<SnailEntity>create(SpawnGroup.MONSTER, SnailEntity::new).dimensions(EntityDimensions.changing(0.95F, 1.05F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving().fireImmune());
     /** And who comes out of an egg out of a dream. */
     public static final EntityType<DawnChickEntity> CHICK = entity("quiet_dawn_chick",
         FabricEntityTypeBuilder.<DawnChickEntity>create(SpawnGroup.CREATURE, DawnChickEntity::new).dimensions(EntityDimensions.changing(0.4F, 0.72F)).trackRangeBlocks(64).trackedUpdateRate(2));
@@ -184,7 +184,7 @@ public final class QuietThings {
 
     /** The letters over a sleeper; the dark that comes up where they come from, and the stain where one of them goes into a wall; moonlight; a feather. */
     public static final DefaultParticleType LETTER = particle("quiet_letter"), MIST = particle("quiet_mist"), MOON = particle("quiet_moon"), FEATHER = particle("quiet_feather"), WET = particle("quiet_wet"),
-        STREAK = particle("quiet_streak"), FLUFF = particle("quiet_fluff"), SCRAP = particle("quiet_scrap"), PLUME = particle("quiet_plume"), SPOT = particle("quiet_spot");
+        STREAK = particle("quiet_streak"), FLUFF = particle("quiet_fluff"), SCRAP = particle("quiet_scrap"), PLUME = particle("quiet_plume"), SPOT = particle("quiet_spot"), RIPPLE = particle("quiet_ripple");
 
     public static final SoundEvent NODS_OFF = sound("quiet.nods_off"), STROKE = sound("quiet.stroke"), GATE = sound("quiet.gate"), STIRS = sound("quiet.stirs"), MUMBLES = sound("quiet.mumbles"), TUCK = sound("quiet.tuck"),
         ROCK = sound("quiet.rock"), WHIMPER = sound("quiet.whimper"), WAKES = sound("quiet.wakes"), MORNING = sound("quiet.morning"), BREATH = sound("quiet.breath"), BREATH_OUT = sound("quiet.breath_out"), SNORE = sound("quiet.snore"), WHISTLE = sound("quiet.whistle"), MELT = sound("quiet.melt"),
@@ -199,7 +199,7 @@ public final class QuietThings {
         SMOTHERED = sound("entity.quiet_alarm.smother"), GALLOPS = sound("entity.quiet_cat.gallop");
     public static final SoundEvent BURSTS = sound("entity.quiet_pillow_shot.burst"), RATTLING = sound("item.quiet_rattle.shake"), TWANGS = sound("block.quiet_pillow_thrower.shoot"), SINGER_WINDS = sound("block.quiet_lullaby_box.wind"), SINGER_FULL = sound("block.quiet_lullaby_box.full"),
         SINGER_SINGS = sound("block.quiet_lullaby_box.sing"), SINGER_ENDS = sound("block.quiet_lullaby_box.end"), CLAPPER = sound("entity.quiet_watchman.clapper"), CART = sound("entity.quiet_watchman.cart"),
-        MAN_YES = sound("entity.quiet_watchman.yes"), MAN_NO = sound("entity.quiet_watchman.no"), MAN_SAYS = sound("entity.quiet_watchman.ambient"), COINS = sound("item.quiet_silver_hour.clink"), THROWN = sound("entity.quiet_pillow_shot.throw"), CATCHES = sound("entity.quiet_pillow_shot.catch"),
+        MAN_YES = sound("entity.quiet_watchman.yes"), MAN_NO = sound("entity.quiet_watchman.no"), MAN_SAYS = sound("entity.quiet_watchman.ambient"), COINS = sound("item.quiet_silver_hour.clink"), FIRM = sound("quiet.firm"), THROWN = sound("entity.quiet_pillow_shot.throw"), CATCHES = sound("entity.quiet_pillow_shot.catch"),
         COCK_WINGS = sound("entity.quiet_cockerel.wings"), COCK_BREATH = sound("entity.quiet_cockerel.breath"), COCK_CROWS = sound("entity.quiet_cockerel.crow"), COCK_LANDS = sound("entity.quiet_cockerel.land"),
         COCK_FALLS = sound("entity.quiet_cockerel.fall"), COCK_CLUCK = sound("entity.quiet_cockerel.ambient"), COCK_STEP = sound("entity.quiet_cockerel.step"), COCK_AIMS = sound("entity.quiet_cockerel.aim"),
         COCK_PECKS = sound("entity.quiet_cockerel.peck"), COCK_CHOKES = sound("entity.quiet_cockerel.choke"), COCK_DROWSES = sound("entity.quiet_cockerel.drowse"), COCK_SPITS = sound("entity.quiet_cockerel.spit"),

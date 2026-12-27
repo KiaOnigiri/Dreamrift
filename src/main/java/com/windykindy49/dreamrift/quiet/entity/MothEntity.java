@@ -150,7 +150,7 @@ public class MothEntity extends NightEntity {
         this.goesTo(duty, to, far);
     }
 
-    /** By the ways the air goes; the last bit of it straight. Where everything is shut it flutters at the wall for a while, and then it is through: they get into any cupboard. */
+    /** By the ways the air goes; the last bit of it straight. Where everything is shut it flutters at the wall for a moment, and then it is through: they get into any cupboard. */
     private void goesTo(Duty duty, Vec3d to, double far) {
         if (far > 3.0 && this.squeezes <= 0) {
             Vec3d next = this.stride.drifts(duty);
@@ -160,11 +160,11 @@ public class MothEntity extends NightEntity {
                 this.flies(off, far);
                 return;
             }
-            if (!this.stride.arrived(duty) && ++this.shut < 60) {
+            if (!this.stride.arrived(duty) && ++this.shut < 12) {
                 this.flies(new Vec3d((this.random.nextDouble() - 0.5) * 2.0, (this.random.nextDouble() - 0.4) * 2.0, (this.random.nextDouble() - 0.5) * 2.0), 1.0);
                 return;
             }
-            if (this.shut >= 60) {
+            if (this.shut >= 12) {
                 this.shut = 0;
                 this.squeezes = 70;
             }

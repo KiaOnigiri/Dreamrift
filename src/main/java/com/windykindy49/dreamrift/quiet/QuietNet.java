@@ -30,11 +30,12 @@ public final class QuietNet {
         PacketByteBuf buf = PacketByteBufs.create();
         float now = d.minutes();
         buf.writeFloat(now);
-        buf.writeFloat(d.phase != Duty.RUNS ? 0.0F : d.ticks < Duty.DUSK ? 15.0F / Duty.DUSK : 60.0F / (Duty.HOUR + Duty.LULL));
+        buf.writeFloat(d.phase != Duty.RUNS ? 0.0F : 60.0F / (Duty.HOUR + Duty.LULL));
         buf.writeVarInt(d.hours);
         buf.writeByte(d.phase <= Duty.RUNS ? 0 : d.well ? 1 : 2);
         buf.writeVarInt(d.beat - d.ticks);
         buf.writeBlockPos(d.island.here);
+        buf.writeByte(d.time());
         send(p, CLOCK, buf);
         // (the light of the world goes by the game's own time: till morning it is the light of a moon that stands high)
         p.networkHandler.sendPacket(new WorldTimeUpdateS2CPacket(p.getWorld().getTime(), QuietWorld.MIDNIGHT, false));

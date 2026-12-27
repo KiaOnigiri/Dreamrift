@@ -609,7 +609,10 @@ public final class Island {
                 n.putInt("TileZ", n.getInt("TileZ") + this.dz);
             }
             n.remove("UUID");
-            net.minecraft.entity.EntityType.getEntityFromNbt(n, into).ifPresent(into::spawnEntity);
+            net.minecraft.entity.EntityType.getEntityFromNbt(n, into).ifPresent(e -> {
+                e.setInvulnerable(true);
+                Firm.own(() -> into.spawnEntity(e));
+            });
         }
     }
 

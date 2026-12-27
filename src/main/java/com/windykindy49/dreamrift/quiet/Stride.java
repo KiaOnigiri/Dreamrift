@@ -15,15 +15,17 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.event.GameEvent;
 
 /**
- * How somebody who comes for the sleeper gets along: from spot to spot, always the way the field of the island says. They walk, open doors, climb, rise in the shadow of a floor, and where
- * there is no way they seep into the wall and come out of it on the other side. Whoever is in a wall is slow, and can be reached there.
+ * How somebody who comes for the sleeper gets along: from spot to spot, always the way the field of the island says. They walk, open doors, climb, rise in the shadow of a floor; and where something is in the way they go
+ * on in it as a shade, and come out of it on the other side. It is all the same to them: they are no slower in a wall, in water or on their way up than on a meadow. In a wall no hand reaches them, but whatever stands guard does.
  */
 public final class Stride {
     public static final byte WALKS = 0, CLIMBS = 1, SEEPS = 2, SWIMS = 3;
+    /** How much faster they go up than on: as the field has it. */
+    private static final double RISES = Field.STEP / (double)Field.UP;
     private final MobEntity who;
     private final Field.Gait gait;
     private byte how = WALKS;
-    private int to = -1, in, whole, still, lost, door;
+    private int to = -1, in, still, lost, door;
     private Vec3d was = Vec3d.ZERO, start;
     /** Everybody keeps a little to one side, so that they do not come in single file. */
     private final double ox, oz;
@@ -55,11 +57,6 @@ public final class Stride {
         return this.how;
     }
 
-    /** How far into the wall they are, or out of it again: 0 to 1; and which way they go through it. */
-    public float deep() {
-        return this.how != SEEPS ? 0.0F : MathHelper.clamp(this.in / (float)Math.max(1, this.whole), 0.0F, 1.0F);
-    }
-
     /** Where they are among the spots of the island. */
     int spot(Island land) {
         return land.index(MathHelper.floor(this.who.getX()), MathHelper.floor(this.who.getY() + 0.55), MathHelper.floor(this.who.getZ()));
@@ -79,6 +76,12 @@ public final class Stride {
                 this.who.fallDistance = 0.0F;
             }
         }
+    }
+
+    /** How far they get in a tick when they go as fast as they go. (As the game reckons it: their pace counts twice over, and what the ground takes of it is taken off.) */
+    private double speed(double pace) {
+        double s = this.who.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED) * pace;
+        return MathHelper.clamp(2.16 * s * s, 0.03, 0.4);
     }
 
     /** Out of whatever they are in, back to where they came from: they have been struck there. */
@@ -158,7 +161,14 @@ public final class Stride {
         }
         this.lost = 0;
         if (far == 0) {
-            this.rest();
+            if (field.held(at)) {
+                this.rest();
+            } else {
+                // (there is no floor beside this bed: they hang in the shadow of it)
+                this.how(CLIMBS);
+                this.who.setVelocity(Vec3d.ZERO);
+                this.who.fallDistance = 0.0F;
+            }
             return true;
         }
         int way = field.way(at), next = Field.go(at, way);
@@ -177,7 +187,7 @@ public final class Stride {
             this.still = stands && !this.holds() ? this.still + 1 : 0;
             this.was = here;
         }
-        if (field.solid(next) || this.still >= 5) {
+        if (field.solid(next) || this.still >= 2) {
             this.still = 0;
             this.into(land, field, next, here);
             return false;
@@ -185,7 +195,7 @@ public final class Stride {
         byte ground = field.ground(next);
         if ((ground & Field.DOOR) != 0) {
             this.open(world, land.at(next));
-            if (++this.door > 30) {
+            if (++this.door > 12) {
                 // (a door that does not open to them is a wall)
                 this.door = 0;
                     this.into(land, field, next, here);
@@ -194,21 +204,20 @@ public final class Stride {
         } else {
             this.door = 0;
         }
-        double speed = this.who.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED) * pace;
+        double speed = this.speed(pace);
         Vec3d mid = this.middle(land, next);
-        if ((field.ground(at) & Field.WET) != 0 && this.who.isTouchingWater()) {
+        if ((field.ground(at) & Field.WET) != 0 && (this.who.isTouchingWater() || this.who.isInLava())) {
             this.how(SWIMS);
             Vec3d to = mid.add(0.0, 0.15, 0.0).subtract(here);
-            this.who.setVelocity(this.who.getVelocity().multiply(0.6).add(to.normalize().multiply(speed * 0.24)));
+            this.who.setVelocity(this.who.getVelocity().lerp(to.normalize().multiply(speed), 0.35));
+            this.who.fallDistance = 0.0F;
             this.faces(to);
             return false;
         }
         if (way == Field.RISE) {
             this.how(CLIMBS);
-            boolean ladder = ((field.ground(at) | ground) & Field.CLIMB) != 0, wall = !ladder && this.byWall(field, at);
-            double up = (ladder ? 0.11 : wall ? 0.055 : 0.032) * pace;
             Vec3d own = this.middle(land, at);
-            this.who.setVelocity((own.x - here.x) * 0.25, up, (own.z - here.z) * 0.25);
+            this.who.setVelocity((own.x - here.x) * 0.25, speed * RISES, (own.z - here.z) * 0.25);
             this.who.fallDistance = 0.0F;
             return false;
         }
@@ -223,8 +232,8 @@ public final class Stride {
             // off the top of a wall, over a gap no wider than a step: there is dark enough in it to tread on
             this.how(CLIMBS);
             Vec3d to = mid.subtract(here);
-            double flat = Math.sqrt(to.x * to.x + to.z * to.z), step = Math.min(flat, speed * 0.55);
-            double up = MathHelper.clamp(mid.y + 0.02 - here.y, -0.08, 0.09);
+            double flat = Math.sqrt(to.x * to.x + to.z * to.z), step = Math.min(flat, speed);
+            double up = MathHelper.clamp(mid.y + 0.02 - here.y, -0.2, speed * RISES);
             this.who.setVelocity(flat < 1.0E-4 ? 0.0 : to.x / flat * (up > 0.04 ? step * 0.2 : step), up, flat < 1.0E-4 ? 0.0 : to.z / flat * (up > 0.04 ? step * 0.2 : step));
             this.faces(to);
             this.who.fallDistance = 0.0F;
@@ -337,15 +346,6 @@ public final class Stride {
         }
     }
 
-    private boolean byWall(Field field, int at) {
-        for (int q = 0; q < 4; q++) {
-            if ((field.ground(Field.go(at, q)) & Field.TOP) != 0 || (field.ground(Field.go(at, q) + Field.LAYER) & Field.TOP) != 0) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     /** What to walk towards: not the very next spot but as far on as one can go straight. */
     private Vec3d ahead(Island land, Field field, int at, int next, Vec3d here) {
         int far = next, last = next;
@@ -386,53 +386,52 @@ public final class Stride {
     // ------------------------------------------------------------------------------------------------ into a wall, and out of it
 
     private void into(Island land, Field field, int next, Vec3d here) {
-        this.to = next;
-        this.in = 0;
         this.start = here;
-        this.whole = this.takes(field, next);
         this.how(SEEPS);
         this.who.setVelocity(Vec3d.ZERO);
         this.who.getNavigation().stop();
         this.who.getMoveControl().moveTo(here.x, here.y, here.z, 0.0);
+        this.on(land, here, next);
     }
 
-    private int takes(Field field, int spot) {
-        if (!field.solid(spot)) {
-            return 14;
-        }
-        for (int q = 0; q < 4; q++) {
-            if (!field.solid(Field.go(spot, q))) {
-                return Field.SEEP;
-            }
-        }
-        return field.solid(spot + Field.LAYER) && field.solid(spot - Field.LAYER) ? Field.DEEP : Field.SEEP;
+    private double left;
+
+    /** From here to that spot. */
+    private void on(Island land, Vec3d from, int next) {
+        this.to = next;
+        this.in = 0;
+        this.start = from;
+        this.left = from.distanceTo(this.middle(land, next));
     }
 
+    /** In a wall: a shade that slides on, as fast as it would go outside of it. */
     private void seep(Island land, Field field, double pace) {
         if (this.holds() && this.who.age % 4 != 0) {
             return;
         }
         this.in++;
-        double t = Math.min(1.0, this.in * pace / this.whole);
-        Vec3d a = this.start, b = this.middle(land, this.to);
-        // (in at the wall, slower and slower; and all at once out of it)
-        this.who.setPosition(a.lerp(b, t));
+        double go = this.speed(pace);
+        for (int n = 0; go > 0.0 && n < 3; n++) {
+            Vec3d a = this.who.getPos(), b = this.middle(land, this.to);
+            double far = a.distanceTo(b);
+            this.faces(b.subtract(a));
+            if (far > go) {
+                this.who.setPosition(a.add(b.subtract(a).multiply(go / far)));
+                go = 0.0;
+            } else {
+                this.who.setPosition(b);
+                go -= far;
+                int way = field.way(this.to);
+                if (!field.solid(this.to) || way < 0) {
+                    this.how(WALKS);
+                    this.was = b;
+                    break;
+                }
+                this.on(land, b, Field.go(this.to, way));
+            }
+        }
         this.who.setVelocity(Vec3d.ZERO);
         this.who.fallDistance = 0.0F;
-        this.faces(b.subtract(a));
-        if (t < 1.0) {
-            return;
-        }
-        this.start = b;
-        int way = field.way(this.to);
-        if (!field.solid(this.to) || way < 0) {
-            this.how(WALKS);
-            this.was = b;
-            return;
-        }
-        this.to = Field.go(this.to, way);
-        this.in = 0;
-        this.whole = this.takes(field, this.to);
     }
 
     /** Whether the block they are in is seen from outside, so that a stain comes up on it. */

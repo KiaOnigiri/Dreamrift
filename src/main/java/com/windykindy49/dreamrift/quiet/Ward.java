@@ -52,6 +52,11 @@ public abstract class Ward {
     void declines(ServerWorld from, ServerPlayerEntity who) {
     }
 
+    /** Somebody sits by it once more in the same night: it has had its watch, and says that too. */
+    void enough(ServerWorld from, ServerPlayerEntity who) {
+        this.declines(from, who);
+    }
+
     /** Whether it is still there in the waking world, and as it was. */
     abstract boolean still(ServerWorld from);
 

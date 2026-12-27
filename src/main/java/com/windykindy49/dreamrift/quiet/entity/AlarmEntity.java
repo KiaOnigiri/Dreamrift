@@ -160,7 +160,7 @@ public class AlarmEntity extends NightEntity {
 
     @Override
     public boolean damage(DamageSource source, float amount) {
-        if (nothing(source)) {
+        if (nothing(source, amount)) {
             return false;
         }
         if (source.getAttacker() instanceof PlayerEntity p && p.getMainHandStack().isOf(QuietThings.PILLOW)) {

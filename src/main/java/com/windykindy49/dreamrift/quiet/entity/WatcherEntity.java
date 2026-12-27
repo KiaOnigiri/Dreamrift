@@ -7,6 +7,8 @@ import com.windykindy49.dreamrift.quiet.NightComer;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import com.windykindy49.dreamrift.quiet.Stride;
 import java.util.EnumSet;
+import net.minecraft.block.BlockState;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
@@ -16,11 +18,12 @@ import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -174,7 +177,7 @@ public class WatcherEntity extends SleeplessEntity implements NightComer {
         this.stride.moved();
     }
 
-    /** In a wall it bulges out of it on both sides: there one can get at it. */
+    /** In a wall that is no thicker than a plank it bulges out on both sides: there one can get at it. */
     @Override
     public EntityDimensions getDimensions(EntityPose pose) {
         return this.dataTracker.get(HOW) == Stride.SEEPS ? EntityDimensions.changing(1.24F, 1.95F) : super.getDimensions(pose);
@@ -188,6 +191,75 @@ public class WatcherEntity extends SleeplessEntity implements NightComer {
         }
     }
 
+    // ---- nothing but whoever watches, and whatever stands guard, harms one of these, or holds it
+
+    @Override
+    public boolean isPushable() {
+        return false;
+    }
+
+    @Override
+    protected void pushAway(Entity entity) {
+    }
+
+    @Override
+    public boolean collidesWith(Entity other) {
+        return false;
+    }
+
+    @Override
+    public boolean isPushedByFluids() {
+        return false;
+    }
+
+    @Override
+    public void slowMovement(BlockState state, Vec3d multiplier) {
+    }
+
+    @Override
+    protected float getVelocityMultiplier() {
+        return 1.0F;
+    }
+
+    @Override
+    public boolean bypassesLandingEffects() {
+        return true;
+    }
+
+    @Override
+    public void onBubbleColumnCollision(boolean drag) {
+    }
+
+    @Override
+    public void onBubbleColumnSurfaceCollision(boolean drag) {
+    }
+
+    @Override
+    public boolean startRiding(Entity entity, boolean force) {
+        return false;
+    }
+
+    @Override
+    public boolean canBeLeashedBy(PlayerEntity player) {
+        return false;
+    }
+
+    @Override
+    public boolean addStatusEffect(StatusEffectInstance effect, Entity source) {
+        return NightComer.takes(effect, source) && super.addStatusEffect(effect, source);
+    }
+
+    /** Whoever is in something solid is to be seen by everybody who watches, as an outline. */
+    @Override
+    public boolean isGlowing() {
+        return super.isGlowing() || this.getWorld().isClient() && this.dataTracker.get(HOW) == Stride.SEEPS;
+    }
+
+    @Override
+    public int getTeamColorValue() {
+        return this.dataTracker.get(HOW) == Stride.SEEPS ? NightComer.SHADE : super.getTeamColorValue();
+    }
+
     @Override
     public int light() {
         return 2;
@@ -195,11 +267,7 @@ public class WatcherEntity extends SleeplessEntity implements NightComer {
 
     @Override
     public boolean damage(DamageSource source, float amount) {
-        if (source.isOf(DamageTypes.DROWN) || source.isOf(DamageTypes.IN_WALL) || source.isOf(DamageTypes.FALL) || source.isOf(DamageTypes.CRAMMING)) {
-            return false;
-        }
-        // in a wall it is held fast, and feels it the more
-        boolean hurt = super.damage(source, this.stride.how() == Stride.SEEPS ? amount * 1.5F : amount);
+        boolean hurt = NightComer.felt(source, amount) && super.damage(source, amount);
         if (hurt) {
             this.angry = 0;
         }

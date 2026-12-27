@@ -114,6 +114,7 @@ public final class Quiet {
     public static void init() {
         Registry.register(Registries.CHUNK_GENERATOR, Dreamrift.id("quiet"), QuietGenerator.CODEC);
         QuietThings.init();
+        Firm.init();
         Restless.init();
         QuietLearn.init();
         ServerTickEvents.END_SERVER_TICK.register(Duty::tick);
@@ -200,7 +201,7 @@ public final class Quiet {
             if (QuietWorld.is(world) && throwsSnail(player)) {
                 return ActionResult.SUCCESS;
             }
-            if (player instanceof ServerPlayerEntity sp && Duty.busy(sp)) {
+            if (player instanceof ServerPlayerEntity sp && Duty.busy(sp) || QuietWorld.is(world) && Firm.hangs(entity)) {
                 return ActionResult.FAIL;
             }
             if (player.getStackInHand(hand).isOf(QuietThings.PILLOW) && !(entity instanceof WardEntity)) {
@@ -221,7 +222,18 @@ public final class Quiet {
             }
             return player instanceof ServerPlayerEntity sp ? Guards.mends(sp, guard, sp.getStackInHand(hand)) ? ActionResult.SUCCESS : ActionResult.CONSUME : ActionResult.SUCCESS;
         });
-        AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> !QuietWorld.is(world) ? ActionResult.PASS : throwsSnail(player) ? ActionResult.SUCCESS : player instanceof ServerPlayerEntity sp && Duty.busy(sp) ? ActionResult.FAIL : ActionResult.PASS);
+        // what one has set down there one takes up again: into one's pockets, and it does not lie about
+        net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, keeps) -> {
+            if (!QuietWorld.is(world) || !(player instanceof ServerPlayerEntity sp)) {
+                return true;
+            }
+            Firm.takes(sp, pos, state, keeps);
+            return false;
+        });
+        // (before anybody asks whether something there gives way: whoever has a snail in their arms throws it at whatever it is)
+        net.minecraft.util.Identifier first = Dreamrift.id("quiet_first");
+        AttackBlockCallback.EVENT.addPhaseOrdering(first, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+        AttackBlockCallback.EVENT.register(first, (player, world, hand, pos, direction) -> !QuietWorld.is(world) ? ActionResult.PASS : throwsSnail(player) ? ActionResult.SUCCESS : player instanceof ServerPlayerEntity sp && Duty.busy(sp) ? ActionResult.FAIL : ActionResult.PASS);
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(
             CommandManager.literal("dreamrift").requires(s -> s.hasPermissionLevel(2)).then(CommandManager.literal("quiet").executes(c -> {
                 c.getSource().sendFeedback(() -> Text.translatable(ON != 0 ? "command.dreamrift.quiet.on" : "command.dreamrift.quiet.off"), false);
@@ -322,8 +334,11 @@ public final class Quiet {
     }
 
     /** Something has been built or broken on an island. */
-    public static void changed(net.minecraft.server.world.ServerWorld world, BlockPos at, BlockState now) {
+    public static void changed(net.minecraft.server.world.ServerWorld world, BlockPos at, BlockState was, BlockState now) {
         Duty.changed(world, at, now);
+        if (now.isAir() && was.isIn(Firm.SETS)) {
+            Slumber.later(() -> Firm.gone(world, at.toImmutable(), was));
+        }
     }
 
     /** Somebody keeps a watch for the first time, or again. */
@@ -352,6 +367,7 @@ public final class Quiet {
         }
         player.closeHandledScreen();
         player.stopRiding();
+        Duty.pockets(player);
         Stash.give(player, own.getCompound("stash"));
         own.remove("stash");
         // what is due to them they have now; and what does not go into their pockets lies at their feet

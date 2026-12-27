@@ -18,9 +18,9 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.EmptyBlockView;
 
 /**
- * How far it is from every spot of an island to the one who sleeps, for somebody who comes on foot, and which way to turn at each. An open door is better than a shut one, and a shut
- * one better than a wall; but a wall stops nobody: the dark seeps through it, slowly, and somewhat faster where it is thick, because there it is at home. Whoever has nothing to climb by
- * rises in the shadow under the floor. So there is always a way, and those who build only choose which.
+ * How far it is from every spot of an island to the one who sleeps, for somebody who comes on foot, and which way to turn at each. Walls are nothing to them: the dark goes on in a wall as it does beside it, whatever the
+ * wall is made of and however thick it is, and up along something as fast as over the ground. Only to go into a wall costs a little more than to go by it: so they walk round a table, and come in by a door that stands open,
+ * if that is about as near. Nobody is the better for having built, and nobody the worse.
  *
  * It is reckoned outwards from the bed, on a helper's time, and anew whenever something has been built or broken; till the new one is ready everybody goes by the old.
  */
@@ -28,8 +28,10 @@ final class Field {
     /** One can be there; one can stand on top of it; it opens to a hand; it is wet; one can climb in it; it bears whoever is in it; and no step is heard on it. */
     static final byte PASS = 1, TOP = 2, DOOR = 4, WET = 8, CLIMB = 16, SELF = 32, SOFT = 64;
 
-    /** What it costs to go one block on, in ticks of an ordinary walk; to open a door; to climb a wall, a ladder, the shadow; to seep into a wall, and on within it; to swim; to stoop. */
-    static final int STEP = 8, ASLANT = 11, UP = 13, FALL = 3, OPEN = 18, WALL = 26, LADDER = 18, SHADOW = 44, SEEP = 34, DEEP = 12, SWIM = 15, STOOP = 14;
+    /** What it costs to go one block on, in ticks of an ordinary walk: on the level, across a corner, up along something, down; and what more to open a door, to go into something solid, to go on within it, through water, stooping. */
+    static final int STEP = 8, ASLANT = 11, UP = 6, FALL = 3, OPEN = 4, INTO = 7, WITHIN = 1, SWIM = 1, STOOP = 1;
+    /** What it costs the air to get through a door that is shut, and through a wall; and whoever is heard on boards, to set a foot on something soft. */
+    static final int DOOR_SHUT = 400, WALL_SHUT = 600, HUSHED = 240;
     static final short NO = Short.MAX_VALUE;
 
     /** Ways to turn: along the four sides, aslant, up a step, straight up, straight down. */
@@ -189,13 +191,13 @@ final class Field {
         short[] c = this.spareCost != null ? this.spareCost : new short[CELLS];
         byte[] w = this.spareWay != null ? this.spareWay : new byte[CELLS];
         Arrays.fill(c, NO);
-        // where something solid is over one not too far up, or beside one: only there does anybody go who has no floor
+        // where something solid is over one, or beside one: only there does anybody go who has no floor
         byte[] by = new byte[CELLS];
         for (int col = 0; col < LAYER; col++) {
             int since = 1000;
             for (int at = col + (Island.HIGH - 1) * LAYER; at >= 0; at -= LAYER) {
                 since = (g[at] & (PASS | DOOR)) == 0 ? 0 : since + 1;
-                if (since > 0 && since <= 24) {
+                if (since > 0 && since < 1000) {
                     by[at] = 1;
                 }
             }
@@ -234,19 +236,18 @@ final class Field {
             }
             int i = to % N, k = to / N % N, j = to / LAYER;
             boolean open = (g[to] & (PASS | DOOR)) != 0, pass = (g[to] & PASS) != 0, floor = this.standing(g, to);
-            // ---- what it costs to be there at all
-            int enter;
+            // ---- what it costs to be there at all; and what more if one comes in from outside
+            int enter, into = 0;
             if (open) {
-                enter = (g[to] & WET) != 0 ? SWIM : STEP;
-                enter += pass ? 0 : this.gait == Gait.AIR ? 400 : OPEN;
+                enter = STEP + ((g[to] & WET) != 0 ? SWIM : 0);
+                enter += pass ? 0 : this.gait == Gait.AIR ? DOOR_SHUT : OPEN;
                 enter += pass && j + 1 < Island.HIGH && (g[to + LAYER] & (PASS | DOOR)) == 0 ? STOOP : 0;
                 if (this.gait == Gait.BOARDS && ((g[to] & SOFT) != 0 || (g[to] & SELF) == 0 && j > 0 && (g[to - LAYER] & SOFT) != 0)) {
-                    enter += 240;
+                    enter += HUSHED;
                 }
             } else {
-                boolean thick = i > 0 && k > 0 && j > 0 && i < N - 1 && k < N - 1 && j < Island.HIGH - 1
-                    && ((g[to - 1] | g[to + 1] | g[to - N] | g[to + N] | g[to - LAYER] | g[to + LAYER]) & (PASS | DOOR)) == 0;
-                enter = this.gait == Gait.AIR ? 600 : thick ? DEEP : SEEP;
+                enter = this.gait == Gait.AIR ? WALL_SHUT : STEP + WITHIN;
+                into = INTO;
             }
             // ---- from beside it
             for (int q = 0; q < 4; q++) {
@@ -258,26 +259,27 @@ final class Field {
                 boolean in = (g[from] & (PASS | DOOR)) == 0;
                 // (over an edge one only falls; but whoever has climbed up beside a floor gets onto it)
                 if (in || this.standing(g, from) || floor && by[from] != 0) {
-                    full = relax(pail, full, c, w, from, q, d + enter);
+                    full = relax(pail, full, c, w, from, q, d + enter + (in ? 0 : into));
                 }
                 // up a step
                 if (pass && floor && j > 0 && (g[to - LAYER] & TOP) != 0) {
                     int low = from - LAYER;
                     if ((g[low] & PASS) != 0 && (g[from] & PASS) != 0 && this.standing(g, low)) {
-                        full = relax(pail, full, c, w, low, 8 + q, d + enter + UP - STEP);
+                        full = relax(pail, full, c, w, low, 8 + q, d + enter + 1);
                     }
                 }
             }
-            // ---- from across a corner
-            if (pass && floor) {
+            // ---- from across a corner; in a wall there are none
+            if (pass && floor || !open && this.gait != Gait.AIR) {
                 for (int q = 4; q < 8; q++) {
                     int a = i - DI[q], e = k - DK[q];
                     if (a < 0 || e < 0 || a >= N || e >= N) {
                         continue;
                     }
                     int from = to - DI[q] - DK[q] * N;
-                    if ((g[from] & PASS) != 0 && this.standing(g, from) && (g[to - DI[q]] & g[to - DK[q] * N] & PASS) != 0) {
-                        full = relax(pail, full, c, w, from, q, d + enter + ASLANT - STEP);
+                    boolean in = (g[from] & (PASS | DOOR)) == 0;
+                    if (open ? in && this.gait != Gait.AIR || (g[from] & PASS) != 0 && this.standing(g, from) && (g[to - DI[q]] & g[to - DK[q] * N] & PASS) != 0 : in || this.standing(g, from)) {
+                        full = relax(pail, full, c, w, from, q, d + enter + ASLANT - STEP + (in ? 0 : into));
                     }
                 }
             }
@@ -287,15 +289,17 @@ final class Field {
                 boolean in = (g[from] & (PASS | DOOR)) == 0;
                 if (in || by[from] != 0 || this.standing(g, from)) {
                     // (a trapdoor that is shut is a floor)
-                    full = relax(pail, full, c, w, from, SINK, d + (open ? (g[to] & WET) != 0 ? 8 : FALL : enter) + ((g[from] & (SELF | CLIMB)) == SELF ? SEEP : 0));
+                    int down = open ? FALL + ((g[to] & WET) != 0 ? 2 : 0) + (pass ? 0 : enter - STEP) : this.gait == Gait.AIR ? enter : UP + (in ? 0 : into);
+                    full = relax(pail, full, c, w, from, SINK, d + down + ((g[from] & (SELF | CLIMB)) == SELF ? INTO : 0));
                 }
             }
-            // ---- from under it, up
+            // ---- from under it, up: along something, or in the shadow of whatever is overhead
             if (j > 0) {
                 int from = to - LAYER;
                 boolean in = (g[from] & (PASS | DOOR)) == 0;
-                int up = !open || in ? enter + 6 : ((g[to] | g[from]) & CLIMB) != 0 ? LADDER : (g[from] & WET) != 0 ? SWIM - 2 : ((by[from] | by[to]) & 2) != 0 ? WALL : (by[from] & 1) != 0 ? SHADOW : -1;
-                if (up > 0) {
+                boolean along = !open || in || ((g[to] | g[from]) & CLIMB) != 0 || (g[from] & WET) != 0 || ((by[from] | by[to]) & 2) != 0;
+                if (along || (by[from] & 1) != 0) {
+                    int up = open || this.gait != Gait.AIR ? UP + (pass || !open ? 0 : enter - STEP) + (in ? 0 : into) + (along ? 0 : 1) : enter;
                     full = relax(pail, full, c, w, from, RISE, d + up);
                 }
             }
@@ -312,10 +316,13 @@ final class Field {
 
     /** How far out they come up, as a part of how far the land reaches; if there is not room enough for them there, farther in. */
     static final double[] OUT = {0.72, 0.58, 0.44, 0.30};
+    /** How much longer the way from there may be than the straight one, and by so many ticks besides; and how many places have to be found out of doors before nobody has to come up out of the rock itself. */
+    static final double ROUND = 1.34;
+    static final int BESIDES = 24, ENOUGH = 40;
     private volatile int[][] rims;
     private volatile int last = -1;
 
-    /** Where somebody can come up so far out, or farther: with a way from there to the bed that is neither short nor endless, something to stand on, and room for their head. */
+    /** Where somebody can come up so far out, or farther: from where the way to the bed is hardly longer than the straight one, with something to stand on, and room for their head. Where there is no such place (deep in a hill, in a mine), in the rock. */
     int[] rim(int out) {
         int[][] r = this.rims;
         return r == null ? new int[0] : r[out];
@@ -328,33 +335,42 @@ final class Field {
 
     private void gates(short[] c, byte[] g) {
         double reach = Math.min(Island.REACH, Island.WIDE - 1);
-        int[][] all = new int[OUT.length][];
-        int[] many = new int[OUT.length];
+        int[][] all = new int[OUT.length][256], rock = new int[OUT.length][256];
+        int[] many = new int[OUT.length], deep = new int[OUT.length];
         int best = -1;
         for (int col = 0; col < LAYER; col++) {
             int i = col % N - Island.WIDE, k = col / N - Island.WIDE;
-            double far = Math.sqrt(i * i + k * k) / reach;
+            double flat = Math.sqrt(i * i + k * k), far = flat / reach;
             for (int at = col + (Island.HIGH - 2) * LAYER; at >= LAYER; at -= LAYER) {
-                int d = c[at];
+                int d = c[at], j = at / LAYER - Island.DOWN;
                 if (d == NO || d >= 900) {
                     continue;
                 }
-                if ((g[at] & (PASS | DOOR)) != 0 && (best < 0 || d > c[best])) {
+                boolean open = (g[at] & (PASS | DOOR)) != 0;
+                if (open && (best < 0 || d > c[best])) {
                     best = at;
                 }
-                if (d < 90 || (g[at] & PASS) == 0 || (g[at + LAYER] & PASS) == 0 || !this.standing(g, at)) {
+                if (d < 90 || d > Math.sqrt(flat * flat + j * j) * STEP * ROUND + BESIDES) {
+                    continue;
+                }
+                boolean stands = (g[at] & PASS) != 0 && (g[at + LAYER] & PASS) != 0 && this.standing(g, at);
+                if (!stands && (open || Math.abs(j) > 5 || (g[at + LAYER] & (PASS | DOOR)) != 0 || (g[at] & TOP) == 0)) {
                     continue;
                 }
                 for (int r = 0; r < OUT.length; r++) {
-                    if (far >= OUT[r]) {
-                        all[r] = all[r] == null ? new int[256] : many[r] == all[r].length ? Arrays.copyOf(all[r], many[r] * 2) : all[r];
-                        all[r][many[r]++] = at;
+                    if (far >= OUT[r] && far <= 1.0) {
+                        int[][] into = stands ? all : rock;
+                        int[] n = stands ? many : deep;
+                        if (n[r] == into[r].length) {
+                            into[r] = Arrays.copyOf(into[r], n[r] * 2);
+                        }
+                        into[r][n[r]++] = at;
                     }
                 }
             }
         }
         for (int r = 0; r < OUT.length; r++) {
-            all[r] = all[r] == null ? new int[0] : Arrays.copyOf(all[r], many[r]);
+            all[r] = many[r] < ENOUGH && deep[r] > many[r] ? Arrays.copyOf(rock[r], deep[r]) : Arrays.copyOf(all[r], many[r]);
         }
         this.last = best;
         this.rims = all;

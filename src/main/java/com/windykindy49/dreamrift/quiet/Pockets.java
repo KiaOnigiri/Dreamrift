@@ -67,4 +67,17 @@ final class Pockets {
         inv.insertStack(new ItemStack(QuietThings.MOONLIGHT, Math.max(1, Math.min(64, Duty.LIGHT))));
         p.playerScreenHandler.syncState();
     }
+
+    /** Somebody has come again: with what they had when they were torn out of it, or got up, and nothing of it twice. */
+    static void back(ServerPlayerEntity p, net.minecraft.nbt.NbtList had) {
+        PlayerInventory inv = p.getInventory();
+        inv.clear();
+        inv.readNbt(had.copy());
+        if (inv.count(QuietThings.PILLOW) == 0) {
+            // (it has flown out of their hands, and nobody has caught it)
+            inv.insertStack(new ItemStack(QuietThings.PILLOW));
+        }
+        p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket(inv.selectedSlot));
+        p.playerScreenHandler.syncState();
+    }
 }

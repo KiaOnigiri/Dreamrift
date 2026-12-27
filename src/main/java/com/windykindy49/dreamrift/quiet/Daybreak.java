@@ -115,7 +115,8 @@ public final class Daybreak {
                     BlockState s = duty.world.getBlockState(p.set(bed.getX() + i, y, bed.getZ() + k));
                     if (!s.isAir() && s.getHardness(duty.world, p) >= 0.0F && s.getFluidState().isEmpty()) {
                         rock |= i * i + k * k < 3;
-                        duty.world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
+                        BlockPos goes = p.toImmutable();
+                        Firm.own(() -> duty.world.setBlockState(goes, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS));
                         if (duty.world.random.nextInt(3) == 0) {
                             duty.world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, s), p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 8, 0.4, 0.4, 0.4, 0.1);
                         }

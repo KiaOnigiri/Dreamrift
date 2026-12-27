@@ -692,7 +692,7 @@ public class CockerelEntity extends HostileEntity {
             return super.damage(source, amount);
         }
         // whatever stands guard is quiet before him, and whatever else would harm him does not: he is a matter for those who watch
-        if (this.getWorld().isClient() || !(source.getAttacker() instanceof ServerPlayerEntity p)) {
+        if (this.getWorld().isClient() || amount <= 0.0F || source.isIn(DamageTypeTags.IS_EXPLOSION) || !(source.getAttacker() instanceof ServerPlayerEntity p)) {
             return false;
         }
         this.fought.add(p.getUuid());

@@ -145,8 +145,9 @@ public class ThrowerBlock extends GuardBlock {
         }
 
         private boolean sees(ServerWorld world, Vec3d from, LivingEntity e) {
-            return !e.isInvisible() && world.raycast(new net.minecraft.world.RaycastContext(from, e.getEyePos(), net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, e))
-                .getType() == net.minecraft.util.hit.HitResult.Type.MISS;
+            // (on an island walls are nothing to it, as they are nothing to them)
+            return !e.isInvisible() && (com.windykindy49.dreamrift.quiet.QuietWorld.is(world) || world.raycast(new net.minecraft.world.RaycastContext(from, e.getEyePos(), net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, e))
+                .getType() == net.minecraft.util.hit.HitResult.Type.MISS);
         }
 
         /** Somebody has sat down in the spoon: up they go, the way they look, and come down as softly as down does. */
