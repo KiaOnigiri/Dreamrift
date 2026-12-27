@@ -118,6 +118,9 @@ public final class Beyond {
         boolean told, landed, placed;
         float shown = 1.0F, shownBefore = 1.0F;
         boolean fading;
+        /** Where one would be by now, had this side of the door not come to its end behind it, and where a tick ago; how far one goes in a tick, and which way one looked then. */
+        Vec3d walked, before, pace;
+        float paceYaw;
         // what the one who goes was doing
         Vec3d at, was, velocity;
         float yaw, pitch, bodyYaw, headYaw;
@@ -126,6 +129,44 @@ public final class Beyond {
             this.door = door;
             this.end = end;
             this.scene = scene;
+            ClientPlayerEntity p = MinecraftClient.getInstance().player;
+            this.walked = p.getPos();
+            this.before = new Vec3d(p.prevX, p.prevY, p.prevZ);
+            this.pace = new Vec3d(p.getX() - p.prevX, 0.0, p.getZ() - p.prevZ);
+            this.paceYaw = p.getYaw();
+        }
+
+        /** By how much farther through the door one would go in a tick at the pace one had, than one does against the wall. */
+        private Vec3d more(ClientPlayerEntity p, Vec3d step) {
+            Direction w = this.door.way(this.end);
+            Vec3d v = Beyond.turned(this.pace, p.getYaw() - this.paceYaw).subtract(step);
+            double by = Math.max(0.0, v.x * w.getOffsetX() + v.z * w.getOffsetZ());
+            return new Vec3d(w.getOffsetX() * by, 0.0, w.getOffsetZ() * by);
+        }
+
+        /**
+         * A tick more on the way, till the server has said its word: behind the threshold is a wall, or whatever stands behind a door in somebody's house, and one goes on all the same, by the ground
+         * of the other side.
+         */
+        void walk(ClientPlayerEntity p) {
+            this.before = this.walked;
+            Vec3d step = new Vec3d(p.getX() - p.prevX, 0.0, p.getZ() - p.prevZ);
+            if (p.horizontalCollision) {
+                step = step.add(this.more(p, step));
+                if (p.input.movementForward == 0.0F && p.input.movementSideways == 0.0F) {
+                    // (whoever lets go comes to a stand)
+                    this.pace = this.pace.multiply(0.546);
+                }
+            } else {
+                this.pace = step;
+                this.paceYaw = p.getYaw();
+            }
+            Vec3d to = over(this.door, this.end, new Vec3d(this.walked.x + step.x, p.getY(), this.walked.z + step.z)), stands = up(p, this.scene, to);
+            if (stands == null) {
+                this.pace = Vec3d.ZERO;
+                return;
+            }
+            this.walked = new Vec3d(this.walked.x + step.x, p.getY() + stands.y - to.y, this.walked.z + step.z);
         }
     }
 
@@ -222,9 +263,10 @@ public final class Beyond {
             return;
         }
         Passing g = passing;
-        g.at = p.getPos();
-        g.was = new Vec3d(p.prevX, p.prevY, p.prevZ);
-        g.velocity = p.getVelocity();
+        g.at = g.walked;
+        g.was = g.before;
+        // (whoever stands against a wall has no speed left, but one has been walking on)
+        g.velocity = p.horizontalCollision ? p.getVelocity().add(g.more(p, Vec3d.ZERO).multiply(0.546)) : p.getVelocity();
         g.yaw = p.getYaw();
         g.pitch = p.getPitch();
         g.bodyYaw = p.bodyYaw;
@@ -264,7 +306,7 @@ public final class Beyond {
         }
         g.placed = true;
         // (the server has set one down where it last knew one to be: that is a step behind)
-        stand(p, g, over(g.door, g.end, g.at).squaredDistanceTo(p.getPos()) < 2.25);
+        stand(p, g, over(g.door, g.end, g.at).squaredDistanceTo(p.getPos()) < 9.0);
     }
 
     private static void stand(ClientPlayerEntity p, Passing g, boolean at) {
@@ -364,9 +406,12 @@ public final class Beyond {
         }
         g.shownBefore = g.shown;
         g.ticks++;
+        if (!g.landed && g.door.end(client.world) == g.end) {
+            g.walk(client.player);
+        }
         if (!g.told) {
             // one has stepped over it, and the server has not said so yet: if it does not, or one steps back, it was nothing
-            if (g.door.end(client.world) != g.end || seen(g.door, g.end, client.player.getPos())[0] < 0.0 || g.ticks > 30) {
+            if (g.door.end(client.world) != g.end || seen(g.door, g.end, g.walked)[0] < 0.0 || g.ticks > 30) {
                 passing = null;
             }
             return;
@@ -686,6 +731,12 @@ public final class Beyond {
         float shown = MathHelper.lerp(ctx.tickDelta(), g.shownBefore, g.shown);
         if (shown <= 0.0F) {
             return;
+        }
+        ClientPlayerEntity p = MinecraftClient.getInstance().player;
+        if (!there && p != null) {
+            // (one's eye is where one has walked to)
+            float k = ctx.tickDelta();
+            eye = eye.add(g.before.lerp(g.walked, k).subtract(new Vec3d(p.prevX, p.prevY, p.prevZ).lerp(p.getPos(), k)));
         }
         paint(ctx, g.scene, there ? eye : over(g.door, g.end, eye), there ? 0.0F : g.door.turn(g.end), true);
         RenderSystem.disableDepthTest();
