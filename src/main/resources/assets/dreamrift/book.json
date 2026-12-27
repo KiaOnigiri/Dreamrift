@@ -718,6 +718,186 @@
       "items": []
     },
     {
+      "id": "night_vial",
+      "cat": "sleep",
+      "icon": "dreamrift:night_vial",
+      "title": "sonnik.dreamrift.night_vial.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.night_vial.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.night_vial.1"
+        }
+      ],
+      "items": [
+        "dreamrift:night_vial"
+      ],
+      "grows": [
+        "hotel_lobby"
+      ]
+    },
+    {
+      "id": "moon_nail",
+      "cat": "sleep",
+      "icon": "dreamrift:midnight_nail",
+      "title": "sonnik.dreamrift.moon_nail.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.moon_nail.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.moon_nail.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.moon_nail.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.moon_nail.3"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "tag": "dreamrift:trophies/bad"
+            },
+            null,
+            {
+              "item": "dreamrift:night_vial"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "dreamrift:mature_onirite"
+            },
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:bad_nail",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:night_vial"
+            },
+            {
+              "tag": "dreamrift:trophies/eater"
+            },
+            {
+              "item": "dreamrift:night_vial"
+            },
+            {
+              "item": "dreamrift:reinforced_onirite"
+            },
+            {
+              "item": "minecraft:iron_block"
+            },
+            {
+              "item": "dreamrift:reinforced_onirite"
+            },
+            null,
+            {
+              "item": "dreamrift:night_vial"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:eater_nail",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:night_vial"
+            },
+            {
+              "tag": "dreamrift:trophies/midnight"
+            },
+            {
+              "item": "dreamrift:night_vial"
+            },
+            null,
+            {
+              "item": "minecraft:iron_block"
+            },
+            null,
+            null,
+            {
+              "item": "dreamrift:reinforced_onirite"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:midnight_nail",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:night_vial"
+            },
+            {
+              "tag": "dreamrift:trophies/sleepless"
+            },
+            {
+              "item": "dreamrift:night_vial"
+            },
+            {
+              "item": "dreamrift:reinforced_onirite"
+            },
+            {
+              "item": "minecraft:diamond"
+            },
+            {
+              "item": "dreamrift:reinforced_onirite"
+            },
+            {
+              "item": "dreamrift:night_vial"
+            },
+            null,
+            {
+              "item": "dreamrift:night_vial"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:sleepless_nail",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:bad_nail",
+        "dreamrift:midnight_nail",
+        "dreamrift:eater_nail",
+        "dreamrift:sleepless_nail"
+      ]
+    },
+    {
       "id": "edge",
       "cat": "sleep",
       "icon": "dreamrift:dreamstone",

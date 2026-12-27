@@ -151,6 +151,58 @@ Sleep longer than a normal night lasts
 While everybody on the server sleeps, the dawn waits, and morning comes when the first one wakes. But a night that is held back notices who is holding it. Every bead in the ring around the moon is one of the [[sleepless|Sleepless]], already standing by your body.
 
 // ------------------------------------------------------------
+@@ night_vial.title
+A bottle of night
+
+@@ night_vial.hint
+Fill a bottle with a little night
+
+@@ night_vial
+> Night put away in a pocket: a long road ahead.
+
+Go out under a clear sky when the moon is high, put your head back and hold up a glass bottle. It draws in a minute of this very night. The moon moves on before your eyes, and morning comes sooner for everybody, so do not take much: one night gives three bottles.
+
+@@ night_vial.1
+?!hotel_lobby Awake, the cork will not budge. They say there is a place where the night is counted by the minute, and there they would be glad to see it opened.
+
+?hotel_lobby Awake, the cork will not budge. But [[hotel_lobby|in the hotel]], where the night is counted by the minute, open it, and the night is a minute longer. Three can be opened in one night.
+
+Night also goes into [[moon_nail|nails]].
+
+// ------------------------------------------------------------
+@@ moon_nail.title
+Nails for the moon
+
+@@ moon_nail.hint
+Get a nail for the moon
+
+@@ moon_nail
+> To nail the moon: to be in debt.
+
+A nail is made after the likeness of a trophy, and the trophy itself stays with you. Set it on the ground under the open sky when the moon is high, and strike it three times. At the third blow a thread runs up from its head, the moon hangs by it, and the night stands still. For everybody.
+
+@@ moon_nail.1
+**A bad dream's nail** holds for three minutes, and it is not hard to draw.
+
+**A midnight nail** holds for six.
+
+**An Eater's nail** holds for ten, and sits fast.
+
+**A sleepless nail** holds for fifteen, and needs nobody to watch by it: it has an eye of its own.
+
+@@ moon_nail.2
+## Who comes for it
+[[sleepless|The Sleepless]]. Two of them at first, and one more every minute. Until you strike them they will not so much as look at you: it is the nail they want. Whoever gets there draws it out of the ground. Whoever cannot come near pulls at the thread itself from afar, so a wall is no help. Strike the nail, and it goes back in.
+
+There has to be somebody about. If everybody leaves, the nail works itself loose. You may lie down to sleep, too, but no farther off than six blocks: then the thread is wound about your wrist. In your dream the moon hangs by a thread as well, and you hear the nail give. The Sleepless are in no hurry with one who sleeps, and half as many come.
+
+@@ moon_nail.3
+## What it costs
+If the nail is torn out, all that was held back goes by at once, and it is dawn.
+
+And what you have borrowed has to be paid back in any case. The nights that follow run twice as fast until it is all paid, to the minute, and till then no nail will hold the moon.
+
+// ------------------------------------------------------------
 @@ edge.title
 The edge of the dream
 

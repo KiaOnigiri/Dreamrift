@@ -22,6 +22,8 @@ for _c in [
     ('body', 'sleep', 'minecraft:armor_stand', []),
     ('time', 'sleep', 'minecraft:clock', []),
     ('long_night', 'sleep', 'tangled_thread', []),
+    ('night_vial', 'sleep', 'night_vial', ['night_vial']),
+    ('moon_nail', 'sleep', 'midnight_nail', ['bad_nail', 'midnight_nail', 'eater_nail', 'sleepless_nail']),
     ('edge', 'sleep', 'dreamstone', []),
     ('diary', 'sleep', 'minecraft:writable_book', []),
     ('diary_more', 'sleep', 'minecraft:book', []),

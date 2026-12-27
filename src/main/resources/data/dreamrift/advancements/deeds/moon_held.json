@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:eater_nail"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.moon_held.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.moon_held.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deeds/moon_nail"
+}

@@ -1,0 +1,27 @@
+{
+  "type": "dreamrift:keeps_trophy",
+  "category": "misc",
+  "pattern": [
+    "VTV",
+    "OBO",
+    " V "
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "O": {
+      "item": "dreamrift:reinforced_onirite"
+    },
+    "T": {
+      "tag": "dreamrift:trophies/eater"
+    },
+    "V": {
+      "item": "dreamrift:night_vial"
+    }
+  },
+  "result": {
+    "item": "dreamrift:eater_nail",
+    "count": 1
+  }
+}

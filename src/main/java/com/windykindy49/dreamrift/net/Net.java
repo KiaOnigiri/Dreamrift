@@ -277,12 +277,13 @@ public final class Net {
     public static final Identifier NAIL = Dreamrift.id("nail");
 
     /** Where the nail stands that the moon hangs by, or that the moon goes as it always has. */
-    public static void nail(ServerPlayerEntity player, net.minecraft.util.math.BlockPos pos) {
+    public static void nail(ServerPlayerEntity player, net.minecraft.util.math.BlockPos pos, int notches) {
         PacketByteBuf buf = PacketByteBufs.create();
         buf.writeBoolean(pos != null);
         if (pos != null) {
             buf.writeBlockPos(pos);
         }
+        buf.writeVarInt(notches);
         send(player, NAIL, buf);
     }
 

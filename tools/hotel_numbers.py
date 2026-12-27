@@ -1,7 +1,7 @@
 # The numbers of the hotel that a server may set for itself. Run from gen_numbers.py, whose tables this adds to.
 TABLE += [
-    ('hotel', 'hotel/Hotel.java', 'DEPOSIT COMPANY COMPANY_REACH DAY_STAY CLOCK_WARNS LATE_CHECKOUT DOOR_WAITS CART_BACK BELL_BACK LIAR_BACK OVERSLEPT_BACK OVERSLEPT NEW_CARD'),
-    ('hotel', 'hotel/HotelScreens.java', 'BELL_PRICE PLAN_PRICE SIGN_PRICE TEA_PRICE COCOA_PRICE SUPPER_PRICE LOST_PRICE LIFT_PRICE RECALL_PRICE LIFT_PLAN'),
+    ('hotel', 'hotel/Hotel.java', 'DEPOSIT COMPANY COMPANY_REACH DAY_STAY CLOCK_WARNS LATE_CHECKOUT LATER LATER_MOST POURS DOOR_WAITS CART_BACK BELL_BACK LIAR_BACK OVERSLEPT_BACK OVERSLEPT NEW_CARD'),
+    ('hotel', 'hotel/HotelScreens.java', 'BELL_PRICE PLAN_PRICE SIGN_PRICE TEA_PRICE COCOA_PRICE SUPPER_PRICE LATER_PRICE LOST_PRICE LIFT_PRICE RECALL_PRICE LIFT_PLAN'),
     ('hotel', 'hotel/Cloakroom.java', 'PLACES PLACES_PER_CARD SECOND_PARCEL THIRD_PARCEL'),
     ('hotel', 'hotel/Stash.java', 'FULL'),
     ('hotel', 'hotel/Tremble.java', 'TEA QUIET SAFE FIRE BLANKET'),
@@ -59,6 +59,10 @@ OWN.update({
     'HotelScreens.SIGN_PRICE': (None, 'What a sign for a door costs in the machine, in tips.'),
     'HotelScreens.TEA_PRICE': (None, 'What a cup of tea costs in the machine, in tips.'),
     'HotelScreens.COCOA_PRICE': (None, 'What a cup of cocoa costs in the machine, in tips.'),
+    'HotelScreens.LATER_PRICE': (None, 'What a later morning costs at the desk the first time in a night, in tips; the second time twice as much, and so on.'),
+    'Hotel.LATER': (None, 'By how much a later morning is later, in ticks.'),
+    'Hotel.LATER_MOST': (None, 'How many times a night a later morning can be bought.'),
+    'Hotel.POURS': (None, 'How many bottles of night one stay takes.'),
     'HotelScreens.SUPPER_PRICE': (None, 'What a supper brought to the room costs at the desk, in tips.'),
     'RoomService.OTHERS': ('hotel.three_knocks', 'Before how many ordered suppers of a hundred somebody else comes to the door, who knocks three times.'),
     'RoomService.WAITS': ('hotel.supper_waits', 'How long it is from one knocking to the next, in ticks. After four of them nobody waits any longer.'),
@@ -158,6 +162,7 @@ BOUNDS.update({
     'Hotel.DOOR_WAITS': (40, 6000), 'Hotel.CART_BACK': (0, 10), 'Hotel.BELL_BACK': (0, 10), 'Hotel.LIAR_BACK': (0, 10),
     'HotelScreens.BELL_PRICE': (0, 64), 'HotelScreens.PLAN_PRICE': (0, 64), 'HotelScreens.SIGN_PRICE': (0, 64), 'HotelScreens.TEA_PRICE': (0, 64), 'HotelScreens.COCOA_PRICE': (0, 64),
     'HotelScreens.SUPPER_PRICE': (0, 64), 'RoomService.OTHERS': (0, 100), 'RoomService.WAITS': (60, 1200), 'Quiet.COIN': (0, 100), 'Untrue.CAT': (0, 100),
+    'HotelScreens.LATER_PRICE': (0, 64), 'Hotel.LATER_MOST': (0, 10), 'Hotel.POURS': (0, 10), 'Hotel.LATER': (20, 24000),
     'HotelScreens.LOST_PRICE': (0, 64), 'HotelScreens.LIFT_PRICE': (0, 64), 'HotelScreens.RECALL_PRICE': (0, 64),
     'Cloakroom.PLACES': (9, 54), 'Cloakroom.PLACES_PER_CARD': (0, 45), 'Stash.FULL': (0, 100), 'Scares.CHANCE': (0, 100), 'Works.BLOCKS_PER_TICK': (100, 6000),
     'Tremble.TEA': (0, 100), 'Tremble.QUIET': (0, 1000), 'Tremble.SAFE': (0, 6000), 'Tremble.FIRE': (0, 6000), 'Tremble.BLANKET': (0, 6000),

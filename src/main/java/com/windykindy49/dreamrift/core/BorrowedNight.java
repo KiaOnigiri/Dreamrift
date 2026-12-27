@@ -1,9 +1,9 @@
 package com.windykindy49.dreamrift.core;
 
 import com.windykindy49.dreamrift.block.MoonNailBlock;
+import com.windykindy49.dreamrift.entity.SleepingBodyEntity;
 import com.windykindy49.dreamrift.entity.SleeplessEntity;
 import com.windykindy49.dreamrift.net.Net;
-import com.windykindy49.dreamrift.registry.ModBlocks;
 import com.windykindy49.dreamrift.registry.ModItems;
 import com.windykindy49.dreamrift.registry.ModParticles;
 import com.windykindy49.dreamrift.registry.ModSounds;
@@ -45,17 +45,26 @@ public final class BorrowedNight extends PersistentState {
     /** What a bottle of night holds, in ticks, and how many can be filled from one night. */
     public static int SCOOP = 1200;
     public static int SCOOPS_A_NIGHT = 3;
-    /** The longest a nail holds the moon, in ticks; 0 and it never does. */
-    public static int HOLDS = 12000;
+    /** The longest each of the four nails holds the moon, in ticks; 0 and it never does. */
+    public static int BAD_HOLDS = 3600;
+    public static int MIDNIGHT_HOLDS = 7200;
+    public static int EATER_HOLDS = 12000;
+    public static int SLEEPLESS_HOLDS = 18000;
+    /** One of the Sleepless who has a hand on it draws each of the four out by a notch, of three, in so many ticks. */
+    public static int BAD_NOTCH = 60;
+    public static int MIDNIGHT_NOTCH = 100;
+    public static int EATER_NOTCH = 160;
+    public static int SLEEPLESS_NOTCH = 200;
     /** The first of the Sleepless come so many ticks after the third blow, and more of them every so many ticks: two of them, then one more each time, and never more at once than this. */
     public static int FIRST_COME = 300;
     public static int COME_EVERY = 1200;
     public static int COME_MOST = 8;
-    /** One of the Sleepless who has a hand on the nail draws it out by a notch in so many ticks; one who pulls at the thread from afar, or nobody watching, in so many. */
-    public static int NOTCH_BY_HAND = 100;
-    public static int NOTCH_FROM_AFAR = 400;
+    /** One who pulls at the thread from afar takes so many times as long, and so does the nail to work itself loose when nobody watches by it. */
+    public static int FROM_AFAR = 4;
     /** Somebody who is awake has to be this near, in blocks. */
     public static double WATCH = 48.0;
+    /** Or somebody asleep as near as this. */
+    public static double WRIST = 6.0;
     /** How much of what has been held is owed: 1 for all of it. */
     public static double OWED = 1.0;
 
@@ -70,6 +79,7 @@ public final class BorrowedNight extends PersistentState {
     private int alone;
     private long scoopedOn = -1L, blow;
     private UUID driver;
+    private MoonNailBlock.Grade grade = MoonNailBlock.Grade.MIDNIGHT;
     /** For checks: the Sleepless come at once. */
     public static boolean hurry;
 
@@ -93,6 +103,7 @@ public final class BorrowedNight extends PersistentState {
         b.scooped = n.getInt("scooped");
         b.scoopedOn = n.contains("scoopedOn") ? n.getLong("scoopedOn") : -1L;
         b.driver = n.containsUuid("driver") ? n.getUuid("driver") : null;
+        b.grade = MoonNailBlock.Grade.values()[Math.max(0, Math.min(3, n.getInt("grade")))];
         return b;
     }
 
@@ -113,12 +124,13 @@ public final class BorrowedNight extends PersistentState {
         if (this.driver != null) {
             n.putUuid("driver", this.driver);
         }
+        n.putInt("grade", this.grade.ordinal());
         return n;
     }
 
     public static void init() {
         UseItemCallback.EVENT.register(BorrowedNight::bottle);
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Net.nail(handler.player, of(server).nail));
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Net.nail(handler.player, of(server).nail, of(server).notches));
     }
 
     // ------------------------------------------------------------------------------------------------ asked by others
@@ -229,11 +241,13 @@ public final class BorrowedNight extends PersistentState {
                 b.notches = in + 1;
                 b.markDirty();
                 ring(world, pos, state.with(MoonNailBlock.DRIVEN, in + 1), in + 1);
+                b.tell(world);
             }
             b.grip = 0.0F;
             return;
         }
-        String no = HOLDS <= 0 || hour(world) < 0L || !open(world, pos.up()) ? "no_moon" : b.nail != null ? "nailed" : b.debt > 0 ? "owed" : null;
+        MoonNailBlock.Grade grade = ((MoonNailBlock)state.getBlock()).grade;
+        String no = grade.holds() <= 0 || hour(world) < 0L || !open(world, pos.up()) ? "no_moon" : b.nail != null ? "nailed" : b.debt > 0 ? "owed" : null;
         if (no != null) {
             world.playSound(null, pos, ModSounds.NAIL_DULL, SoundCategory.BLOCKS, 0.8F, 0.95F + world.random.nextFloat() * 0.1F);
             player.sendMessage(Text.translatable("message.dreamrift.moon_nail." + no), true);
@@ -241,7 +255,7 @@ public final class BorrowedNight extends PersistentState {
         }
         ring(world, pos, state.with(MoonNailBlock.DRIVEN, in + 1), in + 1);
         if (in + 1 >= NOTCHES) {
-            b.begin(world, pos, player);
+            b.begin(world, pos, player, grade);
         }
     }
 
@@ -253,8 +267,9 @@ public final class BorrowedNight extends PersistentState {
         world.spawnParticles(ModParticles.EDGE_SHARD, pos.getX() + 0.5, pos.getY() + 1.05 - in * 0.25, pos.getZ() + 0.5, 8, 0.1, 0.05, 0.1, 0.06);
     }
 
-    private void begin(ServerWorld world, BlockPos pos, ServerPlayerEntity player) {
+    private void begin(ServerWorld world, BlockPos pos, ServerPlayerEntity player, MoonNailBlock.Grade grade) {
         this.nail = pos.toImmutable();
+        this.grade = grade;
         this.stopped = world.getTimeOfDay();
         this.held = 0;
         this.waves = 0;
@@ -272,7 +287,7 @@ public final class BorrowedNight extends PersistentState {
 
     private void tell(ServerWorld world) {
         for (ServerPlayerEntity p : world.getServer().getPlayerManager().getPlayerList()) {
-            Net.nail(p, this.nail);
+            Net.nail(p, this.nail, this.notches);
         }
     }
 
@@ -290,7 +305,7 @@ public final class BorrowedNight extends PersistentState {
             this.slide = (int)Math.max(0L, TimeRules.DAYBREAK - tod);
         }
         this.markDirty();
-        if (world.isChunkLoaded(pos) && world.getBlockState(pos).isOf(ModBlocks.MOON_NAIL)) {
+        if (world.isChunkLoaded(pos) && world.getBlockState(pos).getBlock() instanceof MoonNailBlock) {
             world.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
         }
         world.spawnParticles(ModParticles.EDGE_SHARD, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 40, 0.15, 0.4, 0.15, 0.12);
@@ -298,8 +313,9 @@ public final class BorrowedNight extends PersistentState {
         for (SleeplessEntity s : world.getEntitiesByClass(SleeplessEntity.class, new Box(pos).expand(64.0), e -> true)) {
             s.pullAt(null);
         }
-        if (!torn && this.driver != null && world.getServer().getPlayerManager().getPlayer(this.driver) instanceof ServerPlayerEntity p) {
-            Deeds.grant(p, "moon_nail");
+        ServerPlayerEntity who = torn || this.driver == null ? null : world.getServer().getPlayerManager().getPlayer(this.driver);
+        if (who != null) {
+            Deeds.grant(who, "moon_held");
         }
         this.driver = null;
         this.tell(world);
@@ -355,7 +371,7 @@ public final class BorrowedNight extends PersistentState {
         }
         this.held++;
         this.markDirty();
-        if (this.held >= HOLDS) {
+        if (this.held >= this.grade.holds()) {
             this.out(world, false);
             return false;
         }
@@ -377,25 +393,27 @@ public final class BorrowedNight extends PersistentState {
     private void guard(ServerWorld world) {
         Vec3d at = this.nail.toCenterPos();
         boolean here = world.isChunkLoaded(this.nail);
-        if (here && !world.getBlockState(this.nail).isOf(ModBlocks.MOON_NAIL)) {
+        if (here && !(world.getBlockState(this.nail).getBlock() instanceof MoonNailBlock)) {
             this.out(world, true);
             return;
         }
-        boolean watched = false;
+        // somebody who is up and about not far off; or somebody asleep right by it, with the thread wound about their wrist; and one of the four needs nobody
+        boolean up = false;
         for (ServerPlayerEntity p : world.getPlayers()) {
-            watched |= p.isAlive() && !p.isSpectator() && !SleepManager.isAsleep(p) && p.squaredDistanceTo(at) < WATCH * WATCH;
+            up |= p.isAlive() && !p.isSpectator() && !SleepManager.isAsleep(p) && p.squaredDistanceTo(at) < WATCH * WATCH;
         }
-        this.alone = watched ? 0 : this.alone + 5;
+        List<SleepingBodyEntity> bodies = here ? world.getEntitiesByClass(SleepingBodyEntity.class, new Box(this.nail).expand(WRIST), e -> !e.isRemoved()) : List.of();
+        this.alone = up || !bodies.isEmpty() || this.grade == MoonNailBlock.Grade.SLEEPLESS ? 0 : this.alone + 5;
         int due = this.held - FIRST_COME;
         if (here && world.getDifficulty() != Difficulty.PEACEFUL && (hurry || due >= 0 && due % COME_EVERY < 5)) {
             hurry = false;
-            this.come(world, at);
+            this.come(world, at, up);
         }
-        float pull = this.alone > 200 ? 5.0F / NOTCH_FROM_AFAR : 0.0F;
+        float one = 5.0F / Math.max(5, this.grade.notch()), pull = this.alone > 200 ? one / FROM_AFAR : 0.0F;
         if (here) {
             for (SleeplessEntity s : world.getEntitiesByClass(SleeplessEntity.class, new Box(this.nail).expand(32.0), e -> e.isAlive() && e.pulls())) {
                 int how = s.pulling(at);
-                pull += how == 2 ? 5.0F / NOTCH_BY_HAND : how == 1 ? 5.0F / NOTCH_FROM_AFAR : 0.0F;
+                pull += how == 2 ? one : how == 1 ? one / FROM_AFAR : 0.0F;
             }
             if (this.held % 90 == 0) {
                 world.playSound(null, this.nail, ModSounds.NAIL_HUM, SoundCategory.BLOCKS, 0.7F, 1.0F);
@@ -407,7 +425,15 @@ public final class BorrowedNight extends PersistentState {
         float before = this.grip;
         this.grip += pull;
         if ((int)(before * 4.0F) != (int)(this.grip * 4.0F)) {
-            world.playSound(null, this.nail, ModSounds.NAIL_CREAK, SoundCategory.BLOCKS, 1.2F, 0.9F + 0.08F * (NOTCHES - this.notches) + world.random.nextFloat() * 0.08F);
+            float pitch = 0.9F + 0.08F * (NOTCHES - this.notches) + world.random.nextFloat() * 0.08F;
+            world.playSound(null, this.nail, ModSounds.NAIL_CREAK, SoundCategory.BLOCKS, 1.2F, pitch);
+            // whoever sleeps with the thread about their wrist feels it in the dream
+            for (SleepingBodyEntity body : bodies) {
+                ServerPlayerEntity p = body.getOwner() == null ? null : world.getServer().getPlayerManager().getPlayer(body.getOwner());
+                if (p != null && p.getWorld() != world) {
+                    p.playSound(ModSounds.NAIL_CREAK, SoundCategory.AMBIENT, 0.8F, pitch * 0.8F);
+                }
+            }
         }
         if (this.grip < 1.0F) {
             return;
@@ -419,13 +445,14 @@ public final class BorrowedNight extends PersistentState {
         } else if (here) {
             BlockState s = world.getBlockState(this.nail);
             world.setBlockState(this.nail, s.with(MoonNailBlock.DRIVEN, this.notches), 3);
+            this.tell(world);
             world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, world.getBlockState(this.nail.down())), at.x, this.nail.getY() + 0.1, at.z, 12, 0.2, 0.05, 0.2, 0.06);
         }
     }
 
-    /** They come out of the dark, two of them and then one more every time. */
-    private void come(ServerWorld world, Vec3d at) {
-        int n = Math.min(COME_MOST, 2 + this.waves);
+    /** They come out of the dark, two of them and then one more every time; half as many while nobody is up to hold them off, for they are in no hurry then. */
+    private void come(ServerWorld world, Vec3d at, boolean up) {
+        int n = Math.min(COME_MOST, up ? 2 + this.waves : 1 + this.waves / 2);
         this.waves++;
         List<SleeplessEntity> come = new ArrayList<>();
         for (int i = 0; i < n; i++) {

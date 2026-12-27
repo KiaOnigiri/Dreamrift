@@ -103,7 +103,7 @@ def _recipe_page(name, en=None, ru=None):
     if j is None:
         sys.exit('book: no such recipe ' + name)
     page = {'k': _key() if en is True else _key(en, ru) if en else ''}
-    if j['type'] == 'minecraft:crafting_shaped':
+    if j['type'] in ('minecraft:crafting_shaped', f'{M}:keeps_trophy'):
         rows = j['pattern']
         wide = 2 if len(rows) <= 2 and all(len(r) <= 2 for r in rows) else 3
         grid = []
@@ -186,7 +186,7 @@ def book_finish():
         made = {name for name, j in _RECIPES.items() if isinstance(j.get('result'), dict) and j['result'].get('item') in c['items']}
         for name in sorted(made - c.get('_shown', set())):
             j = _RECIPES[name]
-            if j['type'] in ('minecraft:crafting_shaped', 'minecraft:crafting_shapeless', f'{M}:station'):
+            if j['type'] in ('minecraft:crafting_shaped', f'{M}:keeps_trophy', 'minecraft:crafting_shapeless', f'{M}:station'):
                 _cur[0] = c
                 c['pages'].append(_recipe_page(name))
         if not c['pages']:
