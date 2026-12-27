@@ -27,6 +27,24 @@ With this the chapter is whole.
   curtain, a candle for whoever comes late. No two houses on the Street have it alike. In oceans that were begun before it is there too, wherever nobody has built or broken anything.
 - 11 deeds, 4 chapters of the book, 120 sounds.
 
+## 1.3.1
+
+Nothing new, only what was wrong. Whoever plays an earlier version should take this one.
+
+- **Leaving the game in the middle of a dream could cost all that lay beside the bed.** It was put back a moment too late, after the game had written the player down, and whoever came in again stood in the dream awake, with
+  nothing to wake them. The world also took long to close. Now one wakes first and is written down after that, alone, as the guest of somebody else's game, and on a server.
+- Whom an earlier version has left awake in a dream, that one wakes beside their bed when they come in. What was lost in it does not come back.
+- **An ocean of the deep that was begun in 1.2 could make the server stand still for good** as somebody came to its pier, while it was given the layers it lacked underneath. They are made ready aside now and put there
+  bit by bit; what somebody has set down there in the meantime stays.
+- **Every way from one world into another made the game stand still for a moment, and a server with everybody on it.** What one had stood on was looked for in the new world, at the place where it had been in the old one, and
+  the ground there was made first, though nobody had ever been there.
+- Asleep, and awake again after that, one's experience was shown as nothing and one's effects not at all until the next change of them. They had been there all along.
+- On a server one could be set back by a step on the way from one world to another.
+- Whoever was shaken awake and lay down again at once saw the whole next night darker than it is.
+- In the Thirteenth Hour, where one's own bedroom is behind a number, the door out of it could hang on the other side of a wall. It stands a step or two from the bed.
+- A piece of the world with a shard of memory in it could now and then fail to be saved.
+- A child's drawing called up by command ended the game. Every creature, block and thing of the mod has since been called up, laid and used in every world there is, and nothing else does.
+
 ## 1.3.0
 
 The four side chapters go on, all at once, and the Eater of Dreams has a nest worth the name. Worlds, oceans, hotels and rooms begun in 1.2 go on as they are.

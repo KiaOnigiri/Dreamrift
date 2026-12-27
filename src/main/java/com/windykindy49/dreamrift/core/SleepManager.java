@@ -125,12 +125,21 @@ public final class SleepManager {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             // a dream cut short by a crash: the dreamer comes back to the body with everything that was on it. (At the end of this tick: the game is
             // still putting them into the world they were in, and one who is sent to another in the middle of that is in both)
-            if (isAsleep(handler.player)) {
+            if (isAsleep(handler.player) || stray(handler.player)) {
                 Slumber.later(() -> {
-                    if (isAsleep(handler.player) && !handler.player.isDisconnected()) {
+                    if (handler.player.isDisconnected()) {
+                        return;
+                    }
+                    if (stray(handler.player)) {
+                        back(handler.player);
+                    }
+                    if (isAsleep(handler.player)) {
                         wake(handler.player, Wake.LEFT, 0.0F, null);
                     }
+                    looked(handler.player);
                 });
+            } else {
+                looked(handler.player);
             }
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
@@ -209,6 +218,36 @@ public final class SleepManager {
     public static int rank(net.minecraft.entity.player.PlayerEntity player) {
         Dreamer d = player.getServer() == null ? null : DreamerState.peek(player.getServer(), player.getUuid());
         return d == null ? Dreamer.RANK_NONE : d.rank;
+    }
+
+    /**
+     * Before 1.3.1 a game that was left asleep could be written down with its player still in the dream, and with their sleep at an end: there nothing wakes them. What had lain beside their bed was lost in that;
+     * they themselves are not, and wake when they come in again.
+     */
+    private static boolean stray(ServerPlayerEntity player) {
+        Dreamer d = DreamerState.peek(player.getServer(), player.getUuid());
+        World in = player.getWorld();
+        return d != null && !d.whole && !d.asleep && d.sleepStart > 0L && player.interactionManager.isSurvivalLike() && (DreamWorld.isDreamWorld(in) || com.windykindy49.dreamrift.plane.Plane.is(in)
+            || com.windykindy49.dreamrift.deep.Deep.is(in) || com.windykindy49.dreamrift.hotel.Hotel.is(in) || com.windykindy49.dreamrift.bed.Rooms.is(in));
+    }
+
+    /** (once: whoever is awake in a dream after that has been sent there by somebody, with their own things on them) */
+    private static void looked(ServerPlayerEntity player) {
+        Dreamer d = DreamerState.peek(player.getServer(), player.getUuid());
+        if (d != null && !d.whole) {
+            DreamerState.of(player).whole = true;
+        }
+    }
+
+    /** Such a one sleeps again, for a moment. What they have on them are the pockets of the dream; only in the room under the bed it is what one has there, and that stays there. */
+    private static void back(ServerPlayerEntity player) {
+        Dreamer d = DreamerState.of(player);
+        com.windykindy49.dreamrift.Dreamrift.LOG.info("{} was left awake in a dream by an older version, and is woken now", player.getEntityName());
+        if (com.windykindy49.dreamrift.bed.Rooms.is(player.getWorld())) {
+            player.getInventory().clear();
+            player.getInventory().readNbt(d.dreamInventory);
+        }
+        d.asleep = true;
     }
 
     public static boolean isAsleep(ServerPlayerEntity player) {
@@ -401,6 +440,9 @@ public final class SleepManager {
 
     /** Takes a sleeper from one layer of sleep to another without that counting as leaving sleep. */
     public static void move(ServerPlayerEntity player, ServerWorld to, double x, double y, double z, float yaw, float pitch) {
+        boolean over = player.getWorld() != to;
+        // (what one has stood on stays behind: else it would be looked for in this world, at the place where it was in the other, and the whole server would wait till the ground there is made)
+        player.supportingBlockPos = java.util.Optional.empty();
         moving = true;
         try {
             player.teleport(to, x, y, z, yaw, pitch);
@@ -408,6 +450,14 @@ public final class SleepManager {
             player.networkHandler.syncWithPlayerPosition();
         } finally {
             moving = false;
+        }
+        if (over) {
+            // the game has made itself another body for this world, and only a portal tells it all of what one brings along: what one can do, what one is under and how much one knows
+            player.sendAbilitiesUpdate();
+            for (StatusEffectInstance e : player.getStatusEffects()) {
+                player.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket(player.getId(), e));
+            }
+            player.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.ExperienceBarUpdateS2CPacket(player.experienceProgress, player.totalExperience, player.experienceLevel));
         }
     }
 

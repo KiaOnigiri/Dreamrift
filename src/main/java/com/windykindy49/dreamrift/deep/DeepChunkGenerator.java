@@ -84,37 +84,10 @@ public class DeepChunkGenerator extends ChunkGenerator {
     /** How far down the first oceans went, and those after them: whatever lies under this height was not there when they were laid. */
     private static final int ONCE = 0, THEN = -270;
 
-    /** A stretch of an ocean that was laid when there were only three layers: the others are laid under it now, and what is over them stays as it was left. */
-    static void deepen(ServerWorld world, WorldChunk chunk) {
-        Ocean ocean = Deep.is(world) ? Ocean.at(chunk.getPos().getCenterX()) : null;
-        if (ocean == null) {
-            return;
-        }
-        int x0 = chunk.getPos().getStartX(), z0 = chunk.getPos().getStartZ();
-        boolean bed = missing(chunk, ocean, x0, z0, Sleeper.LAYER), floor = bed && missing(chunk, ocean, x0, z0, Stillness.LAYER);
-        int from = floor ? ONCE : THEN;
-        if (bed || Side.missing(chunk, ocean)) {
-            DeepBuild.Canvas all = over(chunk);
-            fill(new DeepBuild.Canvas() {
-                @Override
-                public void lay(int x, int y, int z, BlockState state) {
-                    if (y < from) {
-                        all.lay(x, y, z, state);
-                    }
-                }
-
-                @Override
-                public BlockEntity entity(int x, int y, int z) {
-                    return y < from ? all.entity(x, y, z) : null;
-                }
-
-                @Override
-                public BlockState look(int x, int y, int z) {
-                    return all.look(x, y, z);
-                }
-            }, ocean, x0, z0);
-            chunk.setNeedsSaving(true);
-        }
+    /** From where on down a stretch of an ocean lacks what lies there now, because it was laid when there were fewer layers; the least height there is if it lacks nothing. Only this chunk is asked. */
+    static int missing(WorldChunk chunk, Ocean ocean) {
+        boolean bed = lacks(chunk, ocean, Sleeper.LAYER);
+        return bed && lacks(chunk, ocean, Stillness.LAYER) ? ONCE : bed || Side.missing(chunk, ocean) ? THEN : Deep.LOW;
     }
 
     /** What has windows. */
@@ -142,6 +115,7 @@ public class DeepChunkGenerator extends ChunkGenerator {
             BlockState before = was.getOrDefault(e.getKey(), DeepBuild.WATER);
             if (before != e.getValue() && chunk.getBlockState(e.getKey()) == before) {
                 all.lay(e.getKey().getX(), e.getKey().getY(), e.getKey().getZ(), e.getValue());
+                world.getChunkManager().markForUpdate(e.getKey());
                 some = true;
             }
         }
@@ -184,7 +158,8 @@ public class DeepChunkGenerator extends ChunkGenerator {
     }
 
     /** Whether a layer that ought to be here has never been laid. */
-    private static boolean missing(WorldChunk chunk, Ocean ocean, int x0, int z0, int layer) {
+    private static boolean lacks(WorldChunk chunk, Ocean ocean, int layer) {
+        int x0 = chunk.getPos().getStartX(), z0 = chunk.getPos().getStartZ();
         boolean some = false;
         for (int i = 0; i < 4; i++) {
             int x = x0 + 3 + i % 2 * 9, z = z0 + 3 + i / 2 * 9;

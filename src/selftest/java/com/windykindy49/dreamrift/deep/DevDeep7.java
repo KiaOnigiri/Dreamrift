@@ -645,7 +645,13 @@ public final class DevDeep7 {
                     chunk.setBlockState(b.toImmutable(), Blocks.AIR.getDefaultState(), false);
                 }
             }
-            DeepChunkGenerator.deepen(deep, chunk);
+            // (somebody has been down there before, and has left something of their own in the ground, and something in the open)
+            BlockPos under = new BlockPos(x0 + 5, Stillness.FLOOR - 3, z0 + 5), open = new BlockPos(x0 + 6, Stillness.FLOOR + 30, z0 + 6);
+            chunk.setBlockState(under, Blocks.GOLD_BLOCK.getDefaultState(), false);
+            chunk.setBlockState(open, Blocks.GOLD_BLOCK.getDefaultState(), false);
+            Deepening.now(deep, chunk);
+            check("and what somebody had set down there before stays", () -> deep.getBlockState(under).isOf(Blocks.GOLD_BLOCK) && deep.getBlockState(open).isOf(Blocks.GOLD_BLOCK));
+            chunk.setBlockState(open, Blocks.AIR.getDefaultState(), false);
             int has = 0;
             for (BlockPos b : BlockPos.iterate(x0, Deep.LOW, z0, x0 + 15, -1, z0 + 15)) {
                 has += chunk.getBlockState(b).isAir() ? 0 : 1;
@@ -657,5 +663,23 @@ public final class DevDeep7 {
             note("said meanwhile: " + DevDeepDoor.told(p));
         });
         after(5, () -> DevWindows.afterwards(deep, ocean));
+        // ---- the same as it goes in the world: reckoned out aside, and put there at the end of a tick
+        after(5, () -> {
+            net.minecraft.world.chunk.WorldChunk chunk = deep.getChunk((ocean.x() + 40) >> 4, (ocean.z() + 40) >> 4);
+            int x0 = chunk.getPos().getStartX(), z0 = chunk.getPos().getStartZ();
+            for (BlockPos b : BlockPos.iterate(x0, Deep.LOW, z0, x0 + 15, -1, z0 + 15)) {
+                if (!chunk.getBlockState(b).isAir()) {
+                    chunk.setBlockState(b.toImmutable(), Blocks.AIR.getDefaultState(), false);
+                }
+            }
+            // whoever is on their way down there does not come to a place that is not there yet
+            put(p, 40.5, 30.0, 40.5);
+            Deepening.begin(deep, chunk.getPos(), ocean, 0);
+            // and one far away that nobody has open: by the time it is ready it is gone again
+            Deepening.begin(deep, new net.minecraft.util.math.ChunkPos((ocean.x() + 1100) >> 4, (ocean.z() + 1100) >> 4), ocean, 0);
+        });
+        after(1, () -> check("nobody sinks to a depth that is not laid yet: it is laid first", () -> !deep.getBlockState(new BlockPos(ocean.x() + 40, Stillness.FLOOR - 2, ocean.z() + 40)).isAir()));
+        until("nothing is left to be laid", 200, () -> Deepening.left() == 0);
+        after(1, () -> check("what went down again before it was ready is not fetched back for that", () -> deep.getChunkManager().getWorldChunk((ocean.x() + 1100) >> 4, (ocean.z() + 1100) >> 4) == null));
     }
 }

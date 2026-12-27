@@ -52,6 +52,8 @@ public final class DevDeep1 {
     }
 
     /** Puts a player asleep if they are not. */
+    private static ServerPlayerEntity stray;
+
     /** Somebody else, asleep, with diamonds beside the bed and emeralds in the dream. */
     private static ServerPlayerEntity sleeper(MinecraftServer server, String name) {
         ServerPlayerEntity q = DevDeepDoor.fake(server, name);
@@ -422,6 +424,25 @@ public final class DevDeep1 {
                 com.windykindy49.dreamrift.core.Leaving.left(q.networkHandler);
                 return asleep && awake && q.getInventory().getStack(3).isOf(Items.NETHER_STAR);
             });
+            // (and so an older version could leave a game behind: its player in the dream, with their sleep at an end and nothing beside the bed)
+            ServerPlayerEntity q = sleeper(server, "Stray");
+            Dreamer of = DreamerState.of(q);
+            of.dreamInventory = q.getInventory().writeNbt(new net.minecraft.nbt.NbtList());
+            of.realInventory = new net.minecraft.nbt.NbtList();
+            of.asleep = false;
+            of.whole = false;
+            server.getPlayerManager().remove(q);
+        });
+        after(5, () -> stray = DevDeepDoor.fake(server, "Stray"));
+        after(5, () -> {
+            check("whom an older version has left awake in a dream, that one wakes when they come in again, beside their bed and with nothing twice", () -> {
+                Dreamer of = DreamerState.of(stray);
+                String all = of.write().toString();
+                note("the stray one is in " + stray.getWorld().getRegistryKey().getValue() + " at " + stray.getPos() + ", their body lay at " + of.bodyX + " " + of.bodyY + " " + of.bodyZ + "; the dreamer has " + of.dreamInventory);
+                return of.whole && !SleepManager.isAsleep(stray) && stray.getWorld() == server.getOverworld() && stray.squaredDistanceTo(of.bodyX, of.bodyY, of.bodyZ) < 9.0 && stray.getInventory().isEmpty()
+                    && all.indexOf("minecraft:emerald") >= 0 && all.indexOf("minecraft:emerald") == all.lastIndexOf("minecraft:emerald");
+            });
+            stray.networkHandler.onDisconnected(net.minecraft.text.Text.literal("gone"));
         });
         after(900, () -> {
             check("as it was made it goes no deeper than a hundred and fifty", () -> Deep.depth(bell.getY()) == 150 && bell.limit() == 150);

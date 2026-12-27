@@ -173,10 +173,7 @@ public final class Ocean {
                 state = world.getPersistentStateManager().getOrCreate(State::read, State::new, "dreamrift_deep");
             }
         });
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
-            DeepChunkGenerator.deepen(world, chunk);
-            DeepChunkGenerator.dress(world, chunk);
-        });
+        Deepening.init();
     }
 
     private NbtCompound write() {

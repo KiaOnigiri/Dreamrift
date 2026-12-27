@@ -137,6 +137,7 @@ final class DevLeave {
                 if (ticks < BACK) {
                     return;
                 }
+                say("comes in: " + server(client, p -> p.getWorld().getRegistryKey().getValue() + " at " + p.getPos() + ", asleep " + SleepManager.isAsleep(p) + ", has " + p.getInventory().writeNbt(new NbtList()) + ", in the dream " + DreamerState.of(p).dreamInventory));
                 next(client);
                 return;
             }
@@ -162,8 +163,12 @@ final class DevLeave {
             say("leaves");
             long t = System.nanoTime();
             Screen menu = client.currentScreen;
+            Thread watch = new Thread(DevLeave::watch, "leaving");
+            watch.setDaemon(true);
+            watch.start();
             boolean pressed = menu instanceof GameMenuScreen && press(menu, "menu.returnToMenu");
             long ms = (System.nanoTime() - t) / 1000000L;
+            watch.interrupt();
             say("closed in " + ms + " ms");
             check("the button of the menu leads out of the game", () -> pressed && client.world == null && client.currentScreen instanceof TitleScreen);
             check("and within ten seconds", () -> ms < 10000L);
@@ -175,6 +180,23 @@ final class DevLeave {
             phase = 0;
             next(client);
         }
+    }
+
+    /** The game does not come back from its menu for so many seconds: what it waits for is written down, and that is the end of it. */
+    private static void watch() {
+        int most = Integer.getInteger("dreamrift.leave.patience", 150);
+        try {
+            Thread.sleep(most * 1000L);
+        } catch (InterruptedException e) {
+            return;
+        }
+        say("NOT CLOSED after " + most + " s");
+        Thread.getAllStackTraces().forEach((who, at) -> {
+            if (java.util.Arrays.stream(at).anyMatch(s -> s.getClassName().contains("windykindy49")) || who.getName().equals("Server thread")) {
+                say(who.getName() + ": " + java.util.Arrays.stream(at).limit(24).map(s -> s.getClassName().replaceAll(".*\\.", "") + "." + s.getMethodName() + ":" + s.getLineNumber()).toList());
+            }
+        });
+        Runtime.getRuntime().halt(3);
     }
 
     private static void next(MinecraftClient client) {
@@ -276,11 +298,11 @@ final class DevLeave {
         bed = Vec3d.ofBottomCenter(DevHome.HOME);
     }
 
-    /** The flask of the hotel's fee is the only thing a night may change: it is left out. */
+    /** The flask of the hotel's fee, and the card that comes back from under the pillow, are the only things a night may change: they are left out. */
     private static NbtList known(NbtList all) {
         NbtList some = new NbtList();
         for (NbtElement e : all) {
-            if (!((NbtCompound)e).getString("id").equals("dreamrift:dream_vial")) {
+            if (!List.of("dreamrift:dream_vial", "dreamrift:hotel_card").contains(((NbtCompound)e).getString("id"))) {
                 some.add(e);
             }
         }
@@ -337,6 +359,7 @@ final class DevLeave {
             check("beside the bed", () -> p.getPos().distanceTo(bed) < 3.5);
             check("on their feet, and not in a wall", () -> p.isOnGround() && p.getServerWorld().isSpaceEmpty(p));
             check("everything that lay beside the bed is in its place", () -> same(known(p.getInventory().writeNbt(new NbtList()))));
+            check("and there is one flask at most, and one card of the hotel", () -> p.getInventory().count(com.windykindy49.dreamrift.hotel.HotelItems.CARD) <= 1 && p.getInventory().count(com.windykindy49.dreamrift.registry.ModItems.DREAM_VIAL) <= 1);
             check("as well as they were", () -> p.getHealth() >= health - 0.01F);
             check("no body of theirs lies about", () -> SleepManager.body(p.getUuid()) == null && p.getServerWorld().getEntitiesByClass(SleepingBodyEntity.class, new Box(DevHome.HOME).expand(40.0), b -> true).isEmpty());
             check("nothing has been dropped", () -> p.getServerWorld().getEntitiesByClass(ItemEntity.class, new Box(DevHome.HOME).expand(40.0), b -> true).isEmpty());
