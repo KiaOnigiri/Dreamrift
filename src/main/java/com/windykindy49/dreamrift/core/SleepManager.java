@@ -441,6 +441,8 @@ public final class SleepManager {
     /** Takes a sleeper from one layer of sleep to another without that counting as leaving sleep. */
     public static void move(ServerPlayerEntity player, ServerWorld to, double x, double y, double z, float yaw, float pitch) {
         boolean over = player.getWorld() != to;
+        // (what one has stood on stays behind: else it would be looked for in this world, at the place where it was in the other, and the whole server would wait till the ground there is made)
+        player.supportingBlockPos = java.util.Optional.empty();
         moving = true;
         try {
             player.teleport(to, x, y, z, yaw, pitch);
