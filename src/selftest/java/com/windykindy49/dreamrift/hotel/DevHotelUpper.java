@@ -200,7 +200,8 @@ final class DevHotelUpper {
             stand(in(5.5, 1.0, 2.0), 0.0F, 2.0F);
         }, () -> room.age > 40);
         when("yu_two_times_then", 4, false, () -> stand(in(17.5, 1.0, 2.0), 0.0F, 2.0F), () -> true);
-        when("yu_two_times_eyes", 9, false, () -> {
+        // (what goes by before one's eyes is drawn over the view, with all that is written there)
+        when("yu_two_times_eyes", 9, true, () -> {
             stand(in(3.0, 1.0, 4.5), 90.0F, 0.0F);
             eye.use(room.pos(1, 2, 4));
         }, () -> true);
@@ -437,7 +438,7 @@ final class DevHotelUpper {
         act("stamps", ManagerEntity.STAMPS, 15, 5.4, 0.6, 1.7, 2.2);
         act("ring", ManagerEntity.STAMPS, 25, 9.0, 1.0, 4.4, 0.4);
         act("bills", ManagerEntity.BILLS, 22, 9.0, 1.0, 1.7, 2.2);
-        act("winds", ManagerEntity.WINDS, 22, 4.2, 0.5, 1.7, 2.3);
+        act("winds", ManagerEntity.WINDS, 22, 8.6, 1.6, 2.2, 3.0);
         when("yh_back", 5, true, () -> {
         }, () -> f().repeats() || !f().on());
         when("yh_back_echo", 14, true, () -> near(6.5, 1.5, 1.7, 1.8), () -> true);
