@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "part=mid": {
+      "model": "dreamrift:block/bed_cloud_mid"
+    },
+    "part=rim": {
+      "model": "dreamrift:block/bed_cloud_rim"
+    }
+  }
+}

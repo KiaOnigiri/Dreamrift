@@ -6,7 +6,6 @@
     "f": "dreamrift:block/bed_cotton",
     "q": "dreamrift:block/bed_quilt",
     "p": "dreamrift:block/bed_cloth_white",
-    "k": "dreamrift:block/bed_match",
     "particle": "dreamrift:block/bed_card"
   },
   "elements": [

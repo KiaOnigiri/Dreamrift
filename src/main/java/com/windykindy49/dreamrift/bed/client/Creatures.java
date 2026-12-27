@@ -101,6 +101,11 @@ final class Creatures {
             l.roll += (1.0F - up) * 0.9F + squash * 0.8F + (e.funny() ? 1.1F : 0.0F);
             r.roll -= (1.0F - up) * 0.9F + squash * 0.8F + twitch + (e.funny() ? 1.1F : 0.0F);
             body.yaw = (1.0F - up) * (e.getId() % 7);
+            // the fluff before its face parts as it opens its eyes
+            ModelPart veil = f.part("body/veil");
+            veil.visible = up < 0.6F;
+            veil.xScale = 1.0F + up * 0.5F;
+            veil.zScale = 1.0F - up * 0.6F;
             f.draw(m, to, SKIN, light, overlay);
             // by day it has no face: that comes to it with the dark
             if (up > 0.02F) {

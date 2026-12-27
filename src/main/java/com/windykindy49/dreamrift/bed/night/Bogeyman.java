@@ -51,6 +51,10 @@ public final class Bogeyman {
     public static float LIT = 5.0F, DRAWN = 13.0F, CLAPPED = 4.0F, STRUCK = 3.0F;
     /** For how long one has to make a face at him, in ticks; how long the dark of this night lasts at the most. */
     public static int LAUGHS = 46, LASTS = 9600;
+    /** Once he has been laughed small it is a game to be as large as he was. How many times over he tries a little harder; and how many buttons there are for it in the morning, one more each time he tried harder. */
+    public static int HARDER = 5, PRIZE = 8;
+    /** What one can answer when one is asked what is to become of him: he stays under the bed, he comes along, he is large again for tonight. */
+    public static final int STAYS = 0, COMES_ALONG = 1, PLAYS = 2;
     /** Where the switches are: x, y, z, which way they look, and of what kind. */
     private static final int[][] SWITCH = {{1, 2, 128}, {134, 39, 11}, {54, 0, 229}, {142, 39, 9}};
     private static final Direction[] LOOKS = {Direction.EAST, Direction.SOUTH, Direction.NORTH, Direction.SOUTH};
@@ -67,6 +71,10 @@ public final class Bogeyman {
     private int came;
     private boolean laid;
     private UUID asked;
+    /** Whether he plays at being large tonight, for how many times over he has got harder, and how afraid the child was before; and whether he has been laughed small in it. */
+    private boolean plays, won;
+    private int step;
+    private float before;
 
     Bogeyman(NightRun run) {
         this.run = run;
@@ -87,9 +95,35 @@ public final class Bogeyman {
         return is.equals("with") ? WITH : is.equals("guards") ? GUARDS : LOOSE;
     }
 
-    /** Whether this is the night in which he comes: nobody has laughed him small yet. */
+    /** Whether this is the night in which he comes: nobody has laughed him small yet, or somebody has asked him to be large once more. */
     public boolean his() {
+        return this.first() || this.plays && this.open();
+    }
+
+    /** Whether nobody has laughed him small yet: the seventh night is still to be watched through. */
+    public boolean first() {
         return this.open() && this.known() == LOOSE;
+    }
+
+    /** Whether he is large tonight only because he was asked to be. */
+    public boolean plays() {
+        return this.plays;
+    }
+
+    /** Whether he plays with this one: then he does not go along with them. */
+    public boolean playsWith(ServerPlayerEntity player) {
+        Map.Entry<UUID, Dreamer> host = this.plays ? Rooms.owner(this.run.server, this.run.plot) : null;
+        return host != null && host.getKey().equals(player.getUuid());
+    }
+
+    /** How many times over he has got harder since it is a game; 0 in the night in which he comes by himself. */
+    public int step() {
+        return this.plays ? this.step : 0;
+    }
+
+    /** How many buttons are due in the morning for tonight's game, or 0. */
+    public int prize() {
+        return this.won ? PRIZE + this.step : 0;
     }
 
     public BogeyEntity him() {
@@ -318,6 +352,10 @@ public final class Bogeyman {
                 world.setBlockState(at, to, Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
             }
         }
+        if (this.plays && this.run.phase() != NightRun.Phase.EVENING && !this.run.dark()) {
+            // (it has grown light, or the child has woken: that was it for tonight)
+            this.ends();
+        }
         if (!this.his() || !this.run.dark()) {
             return;
         }
@@ -365,7 +403,7 @@ public final class Bogeyman {
             this.run.world().spawnEntity(b);
             this.run.keep(b);
             this.him = b;
-            this.run.frighten(Math.max(0.0F, COMES - this.run.fear()));
+            this.run.frighten(Math.max(0.0F, Math.min(96.0F, COMES + 2.0F * this.step()) - this.run.fear()));
             this.run.sound(BedSounds.BOGEY_COMES, at.add(0.0, 40.0, 0.0), 10.0F, 1.0F);
             for (ServerPlayerEntity p : this.run.players()) {
                 BedLearn.learn(p, "bed_bogey");
@@ -391,10 +429,11 @@ public final class Bogeyman {
         }
         why.clear();
         int out = LAMPS - this.burning();
+        float hard = 1.0F + 0.08F * this.step();
         switch (this.him.stage()) {
-            case BogeyEntity.VAST -> why.put("bogey", VAST);
-            case BogeyEntity.LARGE -> why.put("bogey", this.him.does() == BogeyEntity.SHRINKS ? -0.6F : OUT * out);
-            case BogeyEntity.SMALL -> why.put("bogey", HIDES);
+            case BogeyEntity.VAST -> why.put("bogey", VAST * hard);
+            case BogeyEntity.LARGE -> why.put("bogey", this.him.does() == BogeyEntity.SHRINKS ? -0.6F : OUT * out * hard);
+            case BogeyEntity.SMALL -> why.put("bogey", HIDES * hard);
             default -> why.put("bogey", -1.0F);
         }
         why.put("lamps", -BURNS * this.burning());
@@ -448,29 +487,99 @@ public final class Bogeyman {
             BedLearn.grant(p, "bogey_laughed");
             BedLearn.learn(p, "bed_bogey_after");
         }
+        if (this.plays) {
+            // it was a game: he is again what he was before it, and there is nothing to be decided
+            Map.Entry<UUID, Dreamer> host = Rooms.owner(this.run.server, this.run.plot);
+            if (host != null) {
+                host.getValue().bump("bogey_games", 1);
+            }
+            this.won = true;
+            this.world().spawnParticles(net.minecraft.particle.ParticleTypes.HEART, b.getX(), b.getY() + 1.2, b.getZ(), 5, 0.4, 0.3, 0.4, 0.0);
+            this.ends();
+            this.run.dawns();
+            return;
+        }
         this.asks(by);
+    }
+
+    private ServerWorld world() {
+        return this.run.world();
+    }
+
+    /** Whether one can ask him to be large tonight: he is known, and it is not yet morning. */
+    public boolean ready() {
+        return this.open() && this.known() != LOOSE && !this.plays && (this.run.phase() == NightRun.Phase.EVENING || this.run.dark());
+    }
+
+    /** He has missed how large he was. Tonight he is that large once more: whoever else would have come makes way for him, and as soon as it is dark he claps his hands. If it is dark already, the dark begins anew. */
+    private void begins(ServerPlayerEntity by, Dreamer d) {
+        this.step = Math.max(0, Math.min(HARDER, d.count("bogey_games")));
+        this.before = this.run.fear();
+        this.plays = true;
+        this.won = false;
+        this.came = 0;
+        Vec3d at = this.him == null || this.him.isRemoved() ? by.getPos() : this.him.getPos();
+        if (this.him != null) {
+            this.him.discard();
+            this.him = null;
+        }
+        this.world().spawnParticles(net.minecraft.particle.ParticleTypes.SQUID_INK, at.x, at.y + 0.6, at.z, 24, 0.5, 0.5, 0.5, 0.05);
+        this.run.sound(BedSounds.BOGEY_LAUGHS, at, 1.6F, 0.9F);
+        this.run.foes.makesWay();
+        this.run.anew();
+    }
+
+    /** The game is over, however it went: he is as small as he was, and with whom, or where, he was. */
+    private void ends() {
+        this.plays = false;
+        BogeyEntity b = this.him;
+        boolean there = b != null && !b.isRemoved(), stays = this.known() == GUARDS;
+        if (there && stays && b.stage() == BogeyEntity.LUMP) {
+            return;
+        }
+        this.him = null;
+        if (there) {
+            this.world().spawnParticles(net.minecraft.particle.ParticleTypes.SQUID_INK, b.getX(), b.getY() + 1.0, b.getZ(), 30, 1.0, 1.0, 1.0, 0.05);
+            b.discard();
+        }
+        if (stays) {
+            this.lump(this.run.at(LIES[0], LIES[1], LIES[2]));
+        }
+    }
+
+    /** Nobody is here any more: if they left in the middle of the game, that is the end of it, and the child is no more afraid than it was before. */
+    void left() {
+        if (this.plays) {
+            this.plays = false;
+            this.run.frighten(Math.min(0.0F, this.before - this.run.fear()));
+        }
     }
 
     /** Whether he can be asked to come, or to stay: nobody is afraid of him any more. */
     private boolean tame() {
-        return this.open() && (this.known() == WITH || this.him != null && !this.him.isRemoved() && this.him.stage() == BogeyEntity.LUMP);
+        return this.open() && !this.plays && (this.known() == WITH || this.him != null && !this.him.isRemoved() && this.him.stage() == BogeyEntity.LUMP);
     }
 
-    /** Whoever's room it is, or, the first time, whoever is there while they are not, is asked what is to become of him. */
+    /** Whoever's room it is, or, the first time, whoever is there while they are not, is asked what is to become of him. Later nobody but they can ask him anything: a guest may stroke him. */
     public void asks(ServerPlayerEntity player) {
         if (!this.tame()) {
             return;
         }
         Map.Entry<UUID, Dreamer> host = Rooms.owner(this.run.server, this.run.plot);
-        ServerPlayerEntity whose = host == null ? player : this.run.server.getPlayerManager().getPlayer(host.getKey());
-        if (whose == null || !this.run.players().contains(whose)) {
+        ServerPlayerEntity whose = player;
+        if (host != null && !host.getKey().equals(player.getUuid())) {
             if (this.known() != LOOSE) {
+                if (this.him != null) {
+                    this.world().spawnParticles(net.minecraft.particle.ParticleTypes.HEART, this.him.getX(), this.him.getY() + 1.2, this.him.getZ(), 1, 0.2, 0.1, 0.2, 0.0);
+                    this.run.sound(BedSounds.BOGEY_LAUGHS, this.him.getPos(), 0.6F, 1.8F);
+                }
                 return;
             }
-            whose = player;
+            ServerPlayerEntity own = this.run.server.getPlayerManager().getPlayer(host.getKey());
+            whose = own != null && this.run.players().contains(own) ? own : player;
         }
         this.asked = whose.getUuid();
-        BedNet.choice(whose, this.known());
+        BedNet.choice(whose, this.known(), this.ready());
     }
 
     /** His dreamer has touched him who goes with them. In their own room they can think again. */
@@ -479,22 +588,33 @@ public final class Bogeyman {
         if (run == null || run.bogeyman.known() != WITH || !run.bogeyman.tame()) {
             return false;
         }
+        Map.Entry<UUID, Dreamer> host = Rooms.owner(run.server, run.plot);
+        if (host == null || !host.getKey().equals(player.getUuid())) {
+            return false;
+        }
         run.bogeyman.asks(player);
         return true;
     }
 
-    /** What has been chosen. The first time, the night is over with it. */
-    public void chosen(ServerPlayerEntity by, boolean with) {
+    /** What has been chosen: {@link #STAYS}, {@link #COMES_ALONG} or {@link #PLAYS}. The first time, the night is over with it. */
+    public void chosen(ServerPlayerEntity by, int what) {
         int was = this.known();
         if (!by.getUuid().equals(this.asked) || !this.tame()) {
             return;
         }
         this.asked = null;
+        Map.Entry<UUID, Dreamer> host = Rooms.owner(this.run.server, this.run.plot);
+        Dreamer d = host == null ? DreamerState.of(by) : host.getValue();
+        if (what == PLAYS) {
+            if (this.ready()) {
+                this.begins(by, d);
+            }
+            return;
+        }
+        boolean with = what == COMES_ALONG;
         if (was == (with ? WITH : GUARDS)) {
             return;
         }
-        Map.Entry<UUID, Dreamer> host = Rooms.owner(this.run.server, this.run.plot);
-        Dreamer d = host == null ? DreamerState.of(by) : host.getValue();
         ServerPlayerEntity whose = host == null ? by : this.run.server.getPlayerManager().getPlayer(host.getKey());
         this.run.record().putInt("bogey", with ? WITH : GUARDS);
         d.memory.putString("bogey", with ? "with" : "guards");

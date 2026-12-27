@@ -37,10 +37,14 @@ public class AlbumScreen extends Screen {
     private int lastX = -1, lastY = -1, stroke = -1;
     private long scratched;
 
-    public AlbumScreen(Hand hand, int has) {
+    /** Which stickers one has ever had: a bit for each. They have a page of their own after the last leaf. */
+    private final int stickers;
+
+    public AlbumScreen(Hand hand, int has, int stickers) {
         super(Text.translatable("item.dreamrift.bed_album"));
         this.hand = hand;
         this.has = has;
+        this.stickers = stickers;
         if ((has >> this.wax & 1) == 0) {
             for (int i = 1; i <= 8; i++) {
                 if ((has >> i & 1) != 0) {
@@ -77,14 +81,31 @@ public class AlbumScreen extends Screen {
     /** Shows another leaf; what was drawn on this one is kept first. */
     private void turn(int to) {
         this.keep(false);
-        this.page = Math.floorMod(to, AlbumItem.LEAVES);
-        this.leaf = this.album().isEmpty() ? Leaf.blank() : AlbumItem.leaf(this.album(), this.page).clone();
+        this.page = Math.floorMod(to, AlbumItem.LEAVES + 1);
+        this.leaf = this.album().isEmpty() || this.stuck() ? Leaf.blank() : AlbumItem.leaf(this.album(), this.page).clone();
         this.sent = this.leaf.clone();
         this.before.clear();
     }
 
+    /** The last page is not for drawing on: the stickers are there. */
+    private boolean stuck() {
+        return this.page >= AlbumItem.LEAVES;
+    }
+
+    /** Which of them is under the mouse, or -1. */
+    private int stickerAt(double mx, double my) {
+        int x = (int)Math.floor((mx - this.left() - PX - 1) / 21.0), y = (int)Math.floor((my - this.top() - PY) / 32.0);
+        // (a column for each of the rooms and one for the books and the friend; a row for each fear)
+        return !this.stuck() || x < 0 || y < 0 || x > 5 || y > 3 ? -1 : x * 4 + y;
+    }
+
+    /** For tests and pictures of the mod: opened at once at such a page. */
+    public void open(int page) {
+        this.turn(page);
+    }
+
     private void keep(boolean tear) {
-        if (this.leaf == null || !tear && Arrays.equals(this.leaf, this.sent)) {
+        if (this.leaf == null || this.stuck() || !tear && Arrays.equals(this.leaf, this.sent)) {
             return;
         }
         PacketByteBuf buf = PacketByteBufs.create();
@@ -232,7 +253,7 @@ public class AlbumScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int key) {
         int[] p = this.at(mx, my);
-        if (p[0] >= 0 && p[1] >= 0 && p[0] < Leaf.SIDE && p[1] < Leaf.SIDE && key <= 1) {
+        if (!this.stuck() && p[0] >= 0 && p[1] >= 0 && p[0] < Leaf.SIDE && p[1] < Leaf.SIDE && key <= 1) {
             this.remember();
             this.stroke = key;
             int with = key == 1 ? 0 : this.wax;
@@ -248,7 +269,7 @@ public class AlbumScreen extends Screen {
             return true;
         }
         int b = this.button(mx, my), w = this.waxAt(mx, my), a = this.arrow(mx, my);
-        if (b >= 0 && key == 0) {
+        if (b >= 0 && key == 0 && !this.stuck()) {
             this.does(b);
             this.click();
             return true;
@@ -328,6 +349,22 @@ public class AlbumScreen extends Screen {
                 }
             }
         }
+        if (this.stuck()) {
+            for (int n = 0; n < com.windykindy49.dreamrift.bed.other.Stickers.MANY; n++) {
+                int sx = left + PX + 3 + n / 4 * 21, sy = top + PY + 8 + n % 4 * 32;
+                boolean got = (this.stickers >> n & 1) != 0;
+                if (got) {
+                    c.drawTexture(Things5.sticker(n), sx, sy + (n * 5 % 3 - 1), 0, 0, 16, 16, 16, 16);
+                } else {
+                    // a place for one: four corners, as in every album
+                    for (int k = 0; k < 4; k++) {
+                        int cx = sx + (k & 1) * 13, cy = sy + (k >> 1) * 13;
+                        c.fill(cx, cy + ((k >> 1) == 0 ? 0 : 2), cx + 3, cy + ((k >> 1) == 0 ? 1 : 3), 0x70806850);
+                        c.fill(cx + ((k & 1) == 0 ? 0 : 2), cy, cx + ((k & 1) == 0 ? 1 : 3), cy + 3, 0x70806850);
+                    }
+                }
+            }
+        }
         // the waxes: the one in hand is drawn out of the tray
         RenderSystem.enableBlend();
         int over = this.waxAt(mx, my), b = this.button(mx, my), a = this.arrow(mx, my);
@@ -340,7 +377,7 @@ public class AlbumScreen extends Screen {
             boolean down = i < 3 ? this.wide == i && !this.fill : i == 3 && this.fill;
             int x = left + 206, y = top + 22 + i * 20;
             c.drawTexture(PICTURE, x, y, 4 + (down ? 2 : i == b ? 1 : 0) * 24, 204, 20, 20);
-            boolean may = i == 4 ? !this.before.isEmpty() : i < 5 || !Leaf.empty(this.leaf);
+            boolean may = !this.stuck() && (i == 4 ? !this.before.isEmpty() : i < 5 || !Leaf.empty(this.leaf));
             c.setShaderColor(1.0F, 1.0F, 1.0F, may ? 1.0F : 0.35F);
             RenderSystem.enableBlend();
             c.drawTexture(PICTURE, x + 4, y + 4 + (down ? 1 : 0), 4 + ICON[i] * 18, 184, 12, 13);
@@ -348,16 +385,21 @@ public class AlbumScreen extends Screen {
         }
         c.drawTexture(PICTURE, left + 85, top + 161 + (a == -1 ? 1 : 0), 4 + 6 * 18, 184, 12, 13);
         c.drawTexture(PICTURE, left + 147, top + 161 + (a == 1 ? 1 : 0), 4 + 7 * 18, 184, 12, 13);
-        String n = (this.page + 1) + " / " + AlbumItem.LEAVES;
+        String n = this.stuck() ? Integer.bitCount(this.stickers) + " / " + com.windykindy49.dreamrift.bed.other.Stickers.MANY : (this.page + 1) + " / " + AlbumItem.LEAVES;
         c.drawText(this.textRenderer, n, left + 122 - this.textRenderer.getWidth(n) / 2, top + 163, 0xFFF4ECD8, true);
         // where the wax would touch
         int[] p = this.at(mx, my);
-        if (p[0] >= 0 && p[1] >= 0 && p[0] < Leaf.SIDE && p[1] < Leaf.SIDE) {
+        if (!this.stuck() && p[0] >= 0 && p[1] >= 0 && p[0] < Leaf.SIDE && p[1] < Leaf.SIDE) {
             int x = left + PX + p[0] * DOT, y = top + PY + p[1] * DOT;
             c.drawBorder(x - 1, y - 1, DOT + 2, DOT + 2, 0x90302840);
         }
         super.render(c, mx, my, delta);
-        if (over > 0) {
+        int on = this.stickerAt(mx, my);
+        if (on >= 0) {
+            if ((this.stickers >> on & 1) != 0) {
+                c.drawTooltip(this.textRenderer, Text.translatable("bed.sticker." + com.windykindy49.dreamrift.bed.other.Stickers.id(on)), mx, my);
+            }
+        } else if (over > 0) {
             c.drawTooltip(this.textRenderer, new ItemStack(BedItems.CRAYONS[over - 1]).getName(), mx, my);
         } else if (b >= 0) {
             c.drawTooltip(this.textRenderer, Text.translatable("screen.dreamrift.bed_album." + DOES[b]), mx, my);

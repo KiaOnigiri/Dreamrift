@@ -219,8 +219,8 @@ public final class Finds {
                     continue;
                 }
             }
-            // (not deep under the bed: there one does not go yet)
-            if (Field.free(opened, x, z) && !(x < Room.BED_X1 - 7 && z > Room.BED_Z0 + 7) && x < Room.W - 3) {
+            // (not where the little house stands, and not deep under the bed: there one does not go yet)
+            if (Field.free(opened, x, z) && Math.max(Math.abs(x - Room.GLADE_X), Math.abs(z - Room.GLADE_Z)) > 6 && !(x < Room.BED_X1 - 7 && z > Room.BED_Z0 + 7) && x < Room.W - 3) {
                 return new int[]{x, z};
             }
         }

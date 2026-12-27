@@ -35,6 +35,14 @@ final class BedPlaces {
     /** With him who lives under the bed: the same tune three times, and it is less terrible each time, for so is he. */
     private static final Place[] BOGEY = {new Place("bed_bogey").air(BedSounds.AIR_FEAR, 0.70F).round(BedSounds.MUSIC_BOGEY, 0.80F).echo(NEAR), new Place("bed_bogey_large").round(BedSounds.MUSIC_BOGEY_LARGE, 0.75F).echo(LARGE),
         new Place("bed_bogey_small").round(BedSounds.MUSIC_BOGEY_SMALL, 0.75F).echo(LARGE)};
+    /** In the room of another child: a smaller room, and it answers sooner. In the dark there is what it is afraid of; and where that is silence, there is nothing. */
+    private static final Echo SMALL = new Echo(1.3F, 0.34F, 0.20F, 0.26F, 0.65F, 0.022F, 0.80F, 0.05F);
+    static final Place OTHER = new Place("bed_other").air(BedSounds.AIR_OTHER, 0.70F).far(BedSounds.EVENING_FAR, 260, 760).farAway(10.0, 15.0, false).music(200, 1200, BedSounds.MUSIC_OTHER).echo(SMALL),
+        OTHER_STORM = new Place("bed_other_storm").air(BedSounds.AIR_RAIN, 0.55F).music(300, 1600, BedSounds.MUSIC_OTHER).echo(SMALL);
+    private static final Place[] DREADS = {new Place("bed_height").air(BedSounds.AIR_HEIGHT, 0.95F).quiet().echo(new Echo(3.4F, 0.34F, 0.30F, 0.16F, 0.75F, 0.060F, 1.05F, 0.10F)), new Place("bed_water").air(BedSounds.AIR_WATER, 0.85F).quiet().echo(new Echo(2.0F, 0.42F, 0.30F, 0.30F, 0.55F, 0.028F, 0.90F, 0.10F)),
+        new Place("bed_storm").air(BedSounds.AIR_RAIN, 0.95F).quiet().echo(SMALL), new Place("bed_silence").air(BedSounds.AIR_NIGHT, 0.30F).quiet().echo(SMALL)};
+    /** In a book: paper all round, and somebody who plays while it is read. */
+    static final Place TALE = new Place("bed_tale").air(BedSounds.AIR_BLANKET, 0.35F).music(60, 900, BedSounds.MUSIC_BOOK).echo(new Echo(0.5F, 0.22F, 0.12F, 0.40F, 0.60F, 0.008F, 0.62F, 0.0F));
     /** The dark has come nearer; it goes back later than it came. */
     private static boolean afraid;
 
@@ -49,6 +57,13 @@ final class BedPlaces {
         if (client.player == null || !Night.in(client.world)) {
             afraid = false;
             return null;
+        }
+        if (Abroad.book()) {
+            return TALE;
+        }
+        if (!Night.own()) {
+            boolean rain = Abroad.storm();
+            return Night.phase() == NightRun.Phase.EVENING ? rain ? OTHER_STORM : OTHER : Night.phase() == NightRun.Phase.DARK ? DREADS[Abroad.dread().ordinal()] : LIGHT;
         }
         float fear = Night.fear(0.0F);
         afraid = fear > (afraid ? 0.45F : 0.58F);

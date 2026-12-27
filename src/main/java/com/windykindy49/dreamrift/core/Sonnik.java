@@ -50,7 +50,9 @@ public final class Sonnik {
         "bed_light", "bed_room", "bed_night", "bed_child", "bed_shoebox", "bed_badges", "bed_carpet", "bed_town", "bed_desk", "bed_finds", "bed_mending", "bed_flashlight", "bed_yoyo", "bed_slingshot",
         "bed_water_pistol", "bed_top", "bed_paper_plane", "bed_car", "bed_bear", "bed_squad", "bed_captain", "bed_fort", "bed_bricks", "bed_defence", "bed_crayons", "bed_album", "bed_friend",
         "bed_dust", "bed_sock_snake", "bed_broken", "bed_branch", "bed_travel_fort", "bed_door", "bed_doll_house", "bed_doll", "bed_seamstress", "bed_rapier", "bed_wardrobe", "bed_moth", "bed_hamster",
-        "bed_grapple", "bed_sitter", "bed_hand", "bed_vial", "bed_below", "bed_bogey", "bed_bogey_after", "bed_star_lamp");
+        "bed_grapple", "bed_sitter", "bed_hand", "bed_vial", "bed_below", "bed_bogey", "bed_bogey_after", "bed_star_lamp",
+        "bed_others", "bed_others_pirates", "bed_others_space", "bed_others_castle", "bed_others_dinos", "bed_others_dacha", "bed_dread_height", "bed_dread_water", "bed_dread_storm", "bed_dread_silence",
+        "bed_gift_pirates", "bed_gift_space", "bed_gift_castle", "bed_gift_dinos", "bed_gift_dacha", "bed_books", "bed_book_1", "bed_book_2", "bed_book_3", "bed_pages", "bed_stickers");
     /** The entries of the story of the First Dreamer: these are found where they lie and nowhere else, and a loose page never holds one. */
     public static final java.util.Set<String> STORY = java.util.Set.of("page_1", "page_2", "page_3", "page_4", "page_5", "page_6", "page_7", "page_8", "page_9",
         "page_10", "page_11", "page_12", "last_pier", "first_island");

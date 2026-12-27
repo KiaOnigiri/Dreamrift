@@ -55,7 +55,7 @@ final class DevBed11 {
     static void script() {
         into(6);
         after(100, () -> {
-            check("bed: in the sixth night the chair is bare, and what was on it sits on it", run().night() == 6 && run().opened() == (Opened.HOUSE | Opened.WARDROBE | Opened.WOOD | Opened.CHAIR));
+            check("bed: in the sixth night the chair is bare, and what was on it sits on it", run().night() == 6 && (run().opened() & Opened.WAYS) == (Opened.HOUSE | Opened.WARDROBE | Opened.WOOD | Opened.CHAIR));
             Sheet s = Opened.sheet(Opened.CHAIR);
             int wrong = 0;
             for (int y = s.y0; y <= s.y1; y++) {

@@ -57,6 +57,7 @@ public final class BedClient {
         hear();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             Night.tick(client);
+            Abroad.tick(client);
             Shadows.tick(client);
             Crawl.tick(client);
             RoomLook.pushOff(client);
@@ -94,12 +95,30 @@ public final class BedClient {
         EntityRendererRegistry.register(BedEntities.SITTER, Creatures4.Sitter::new);
         EntityRendererRegistry.register(BedEntities.HAND, Creatures4.Fist::new);
         EntityRendererRegistry.register(BedEntities.BOGEY, Creatures5.Bogey::new);
+        EntityRendererRegistry.register(BedEntities.WAY, Things5.Way::new);
+        EntityRendererRegistry.register(BedEntities.GADGET, Gadgets::new);
+        EntityRendererRegistry.register(BedEntities.HOST, Hosts::new);
+        EntityRendererRegistry.register(BedEntities.DREAD, Dreads::new);
+        EntityRendererRegistry.register(BedEntities.FLOAT, Gadgets.Floats::new);
+        EntityRendererRegistry.register(BedEntities.PAPER, PaperFolk::new);
+        EntityRendererRegistry.register(BedEntities.STICKER, Things5.Stuck::new);
+        EntityRendererRegistry.register(BedEntities.SHIP, Things5.Ship::new);
+        EntityRendererRegistry.register(BedEntities.PLOUGH, Things5.Plough::new);
         ArmorRenderer.register(new Creatures3.Slippers(), BedItems.SLIPPERS);
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
             if (renderer instanceof PlayerEntityRenderer p) {
                 helper.register(new Creatures3.Parachute(p, ctx));
             }
+            // (stickers on what is worn: on everybody who wears it as people do)
+            if (renderer.getModel() instanceof net.minecraft.client.render.entity.model.BipedEntityModel<?>) {
+                worn(renderer, helper);
+            }
         });
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void worn(net.minecraft.client.render.entity.LivingEntityRenderer renderer, LivingEntityFeatureRendererRegistrationCallback.RegistrationHelper helper) {
+        helper.register(new Things5.Worn(renderer));
     }
 
     /** How a thing in the hand or in a slot shows the state it is in. */
@@ -113,6 +132,10 @@ public final class BedClient {
         ModelPredicateProviderRegistry.register(BedItems.GRAPPLE, Dreamrift.id("out"), (stack, world, who, seed) -> who != null && (who.getMainHandStack() == stack || who.getOffHandStack() == stack) && Toys3.Grapple.out(who) ? 1.0F : 0.0F);
         ModelPredicateProviderRegistry.register(BedItems.PARACHUTE, Dreamrift.id("open"), (stack, world, who, seed) -> who != null && (who.getMainHandStack() == stack || who.getOffHandStack() == stack) && Toys3.Parachute.open(who) ? 1.0F : 0.0F);
         BuiltinItemRendererRegistry.INSTANCE.register(BedItems.DRAWING, Papers::item);
+        ModelPredicateProviderRegistry.register(BedItems.STICKER, Dreamrift.id("sticker"), (stack, world, who, seed) -> com.windykindy49.dreamrift.bed.other.Stickers.which(stack) / 100.0F);
+        ModelPredicateProviderRegistry.register(BedItems.SHIELD, new Identifier("blocking"), (stack, world, who, seed) -> who != null && who.isUsingItem() && who.getActiveItem() == stack ? 1.0F : 0.0F);
+        ModelPredicateProviderRegistry.register(BedItems.JAM, Dreamrift.id("eaten"), (stack, world, who, seed) -> stack.getDamage() / (float)Math.max(1, stack.getMaxDamage()));
+        net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, lines) -> com.windykindy49.dreamrift.bed.other.Stickers.words(stack, lines));
     }
 
     private static void hear() {
@@ -124,8 +147,15 @@ public final class BedClient {
             });
         });
         ClientPlayNetworking.registerGlobalReceiver(BedNet.CRAWL, (client, handler, buf, sender) -> {
-            int how = buf.readByte();
-            client.execute(() -> Crawl.hear(how));
+            int how = buf.readByte(), of = buf.readByte();
+            client.execute(() -> Crawl.hear(how, of));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(BedNet.EVENT, (client, handler, buf, sender) -> {
+            buf.retain();
+            client.execute(() -> {
+                Abroad.event(buf);
+                buf.release();
+            });
         });
         ClientPlayNetworking.registerGlobalReceiver(BedNet.OUT, (client, handler, buf, sender) -> client.execute(Crawl::forget));
         ClientPlayNetworking.registerGlobalReceiver(BedNet.CAR, (client, handler, buf, sender) -> client.execute(() -> Night.car = 0));
@@ -135,12 +165,13 @@ public final class BedClient {
         });
         ClientPlayNetworking.registerGlobalReceiver(BedNet.CHOICE, (client, handler, buf, sender) -> {
             int known = buf.readByte();
-            client.execute(() -> client.setScreen(new ChoiceScreen(known)));
+            boolean plays = buf.readBoolean();
+            client.execute(() -> client.setScreen(new ChoiceScreen(known, plays)));
         });
         ClientPlayNetworking.registerGlobalReceiver(DrawNet.OPEN, (client, handler, buf, sender) -> {
             Hand hand = buf.readBoolean() ? Hand.MAIN_HAND : Hand.OFF_HAND;
-            int has = buf.readVarInt();
-            client.execute(() -> client.setScreen(new AlbumScreen(hand, has)));
+            int has = buf.readVarInt(), stickers = buf.readVarInt();
+            client.execute(() -> client.setScreen(new AlbumScreen(hand, has, stickers)));
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(BedClient::forget));
     }

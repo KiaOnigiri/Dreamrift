@@ -47,6 +47,31 @@ public final class Night {
         }
         phase = now;
         known = true;
+        int was = Abroad.kind(), kind = buf.readByte();
+        Abroad.read(kind, buf);
+        if (kind != was) {
+            // (another place has another fear: it does not come over slowly from here to there)
+            fearShown = fearWas = fear;
+            ticks = at;
+            car = -1;
+        }
+    }
+
+    /** Whether one is in a room of one's own, or a friend's: and not in one of the other places. */
+    static boolean own() {
+        return Abroad.kind() == 0;
+    }
+
+    /** Where the light by the bed burns, in the measure of the room one is in. */
+    static double[] lamp() {
+        com.windykindy49.dreamrift.bed.room.Theme t = Abroad.theme();
+        return t != null ? com.windykindy49.dreamrift.bed.room.Nursery.lamp(t) : new double[]{com.windykindy49.dreamrift.bed.room.Room.NIGHT_LIGHT[0] + 3.0, com.windykindy49.dreamrift.bed.room.Room.NIGHT_LIGHT[1], com.windykindy49.dreamrift.bed.room.Room.NIGHT_LIGHT[2]};
+    }
+
+    /** What a patch of the quilt over the sleeper is made of. */
+    static String patch(int x, int z) {
+        com.windykindy49.dreamrift.bed.room.Theme t = Abroad.theme();
+        return t != null ? com.windykindy49.dreamrift.bed.room.Nursery.patch(t, x, z) : com.windykindy49.dreamrift.bed.room.Room.patch(x, z);
     }
 
     static void forget() {
@@ -55,6 +80,7 @@ public final class Night {
         ticks = 0;
         fear = fearShown = fearWas = 0.0F;
         car = -1;
+        Abroad.forget();
     }
 
     static void tick(MinecraftClient client) {
@@ -156,7 +182,7 @@ public final class Night {
 
     /** How far open the door is, 0 to 1: the same as the server reckons it (see {@link NightRun#openAt}), by the lengths the server has sent. */
     static float open(float delta) {
-        if (phase != NightRun.Phase.EVENING) {
+        if (phase != NightRun.Phase.EVENING || !own()) {
             return 0.0F;
         }
         double t = ticks + delta;
@@ -174,6 +200,13 @@ public final class Night {
         LIGHT.lamp = lamp(delta);
         LIGHT.fear = fear(delta);
         LIGHT.torch = torch(delta);
+        if (Abroad.book()) {
+            // on a page it is as bright as where somebody reads
+            LIGHT.evening = LIGHT.dark = LIGHT.dawn = LIGHT.fear = 0.0F;
+            LIGHT.lamp = 1.0F;
+        } else {
+            LIGHT.lamp = Math.max(LIGHT.lamp, Abroad.flash(delta) * 0.92F);
+        }
         return LIGHT;
     }
 

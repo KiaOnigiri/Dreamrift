@@ -17,6 +17,21 @@
     },
     "kind=bulb_off": {
       "model": "dreamrift:block/bed_glow_bulb_off"
+    },
+    "kind=ember": {
+      "model": "dreamrift:block/bed_glow_ember"
+    },
+    "kind=lava": {
+      "model": "dreamrift:block/bed_glow_lava"
+    },
+    "kind=amber": {
+      "model": "dreamrift:block/bed_glow_amber"
+    },
+    "kind=flame": {
+      "model": "dreamrift:block/bed_glow_flame"
+    },
+    "kind=crystal": {
+      "model": "dreamrift:block/bed_glow_crystal"
     }
   }
 }

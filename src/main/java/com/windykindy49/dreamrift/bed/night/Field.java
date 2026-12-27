@@ -58,7 +58,7 @@ public final class Field {
     }
 
     private byte[] ground() {
-        return ground(this.run.opened());
+        return ground(this.run.opened() & Opened.WAYS);
     }
 
     /** Whether one can walk through this material of the room. */

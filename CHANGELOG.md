@@ -5,6 +5,26 @@ What changed from version to version, the newest first. The in-game book says ho
 
 ## Next
 
+**Under the bed, behind the back of the wardrobe.** With seven nights behind one, the chapter goes on, and with this it is whole.
+
+- **The rooms of other children.** In the back of the wardrobe there are doors somebody has drawn in chalk. One leads to a child one does not know, and each night it is another room: five kinds of them, a pirates' room, one in space,
+  a castle, one with dinosaurs and one at grandmother's in the country, each with its own bed, light, toys and view from the window, and never furnished the same way twice.
+- **What that child is afraid of** its drawings by the window tell: height, water, a storm or silence. None of the four can be fought. A heron stands in the dark under a floor that falls away, a pike as long as the carpet swims in the
+  flood, somebody comes a step nearer with every thunder, and somebody without a mouth lies down on whatever sounds. Each has a rule, and a way to be got the better of.
+- **One of its toys is awake and has lost something.** Whoever brings it back is told what to do, and helped in the dark.
+- **Five presents**, one from each kind of room: a ship in a bottle that sails almost twice as fast as a boat and takes her cargo back into the bottle; stars that glow on a ceiling; a cardboard shield behind which one passes for a
+  wall; a clockwork triceratops that ploughs a field and brings in the harvest; a jar of raspberry jam.
+- **By the same doors to a friend** who is asleep as well, and home again.
+- **Three open books on the shelf** can be gone into: one that folds, one with flaps, one to colour in. Each has a rule it does not tell and an end of its own. They give pages, to be read aloud by a bed, and bookmarks, which keep one's place
+  in the room.
+- **Twenty-four stickers**, for blocks, chests and armour, and a page for them in the album.
+- **The bogeyman plays at being large again.** Whoever has laughed him small finds a third drawing when they ask him, in their own room: for that night he is as large as in the seventh. Each time he is laughed small he tries a
+  little harder, up to five times over; there are buttons for it in the morning, and nothing is lost if it goes wrong.
+- **Your own house on the carpet** is a likeness and nothing more: its bed does not go off at a touch, nothing in it opens but the doors, and nothing of it can be carried away. Whoever lies down where nothing stands about the bed
+  finds a house of cubes there, with a book for a roof.
+- The dust bunny looks like a lump of dust while it is one, and fur like a tuft of fur.
+- Ten more deeds, twenty-one more chapters in the dream book, with drawings.
+
 **A number of one's own, and the wing without end.** What there is for whoever has stopped the clock of the hotel.
 
 - **The key without a number.** The Porter asks you for one, from 1 to 9999, and nobody else on the server has it. Its plate takes root on any door of your house overnight; at night the key opens that door, and through it
