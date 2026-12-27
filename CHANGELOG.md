@@ -23,6 +23,8 @@ With this the chapter is whole.
 - **Two more gifts of the deep.** Of what one would have lost with one's life in a dream one thing stays, and one says which. The other is the tin's.
 - **To take home**: letters by the block and as snow that does not melt, a mailbox whose flag goes up, the letter that was yours, and Insomnia folded up, near whom no phantoms come.
 - When he sleeps soundly again, a warm wind goes through every world, and nobody owes a night's sleep. If his eye opens altogether, the next morning makes two false starts.
+- **The houses of the deep have windows one would like to look out of**: shutters, one of which always hangs by its last hinge, sills, small roofs over them, boxes in which coral grows for flowers, a
+  curtain, a candle for whoever comes late. No two houses on the Street have it alike. In oceans that were begun before it is there too, wherever nobody has built or broken anything.
 - 11 deeds, 4 chapters of the book, 120 sounds.
 
 ## 1.3.0
