@@ -58,7 +58,7 @@ night_vial.full | This night can't be made any longer | Эту ночь уже �
 moon_nail.no_moon | The moon can't be seen from here | Отсюда не видно луны
 moon_nail.nailed | The moon is held already | Луна уже прибита
 guard.full_here | No more than %s guards can stand in one place | В одном месте не бывает больше стражей, чем %s
-guard.full | You can't have more than %s guards | Больше стражей, чем %s, у вас быть не может
+guard.full | You can't have more than %s guards yet | Пока у вас не может быть больше стражей, чем %s
 moon_nail.owed | The last night has not been paid back yet | Прошлая ночь ещё не возвращена
 garden.elsewhere | A garden bed can't be placed here | Здесь нельзя поставить грядку
 garden.far | A garden bed can't be placed here | Здесь нельзя поставить грядку

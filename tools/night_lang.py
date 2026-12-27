@@ -20,5 +20,7 @@ for _k, _en, _ru in (
     ('dozes', 'Dozing.', 'Дремлет.'),
     ('comes', 'Will be home by morning.', 'К утру будет дома.'),
     ('call', '[[%s|Call it home]]', '[[%s|Позвать домой]]'),
-    ('stay', '[[%s|Let it stay]]', '[[%s|Пусть остаётся]]')):
+    ('stay', '[[%s|Let it stay]]', '[[%s|Пусть остаётся]]'),
+    ('wake', '[[%s|Let it never doze]]', '[[%s|Пусть не дремлет]]'),
+    ('sleepless', 'It never dozes.', 'Не дремлет никогда.')):
     t(f'sonnik.{M}.guard_muster.{_k}', _en, _ru)

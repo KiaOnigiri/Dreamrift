@@ -2,13 +2,19 @@ package com.windykindy49.dreamrift.guard;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.DreamWorld;
+import com.windykindy49.dreamrift.core.Dreamer;
+import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.Places;
 import com.windykindy49.dreamrift.core.PlayerDreams;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.entity.SleepingBodyEntity;
+import com.windykindy49.dreamrift.hotel.Master;
+import com.windykindy49.dreamrift.item.MidnightItems;
 import com.windykindy49.dreamrift.net.Net;
+import com.windykindy49.dreamrift.plane.Nest;
 import com.windykindy49.dreamrift.registry.ModParticles;
 import com.windykindy49.dreamrift.registry.ModSounds;
+import com.windykindy49.dreamrift.waking.WakingData;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -45,9 +51,66 @@ import net.minecraft.world.PersistentState;
  * has been left far away can be called from there: by the next morning it has come.
  */
 public final class Muster extends PersistentState {
-    /** How many may stand in one place, how many of one player's in all; how wide a place is, and how near somebody has to be for a guard to be awake. */
-    public static int MOST_HERE = 12, MOST_OF_ONE = 24;
+    /**
+     * How many may stand in one place, how many of one player's in all to begin with, how many more for each of the great ones they have got the better of, and never more than so many; how wide a
+     * place is, and how near somebody has to be for a guard to be awake.
+     */
+    public static int MOST_HERE = 12, AT_FIRST = 4, FOR_EACH = 2, MOST_OF_ONE = 24;
     public static double HERE = 48.0, NEAR = 64.0;
+    /** From how many watches on in the Quiet Hour there are two places more. */
+    private static final int[] SERVED = {10, 30, 100};
+
+    /** Whom a dreamer has got the better of. Each of them has made room for two guards more, and all the guards of that dreamer can do something from then on that they could not before. */
+    public enum Won {
+        /** They see farther. */
+        TERROR,
+        /** What has been done to one of them by night has mended by itself by morning. */
+        EATER,
+        /** They stay awake while their dreamer is half as far off again. */
+        MANAGER,
+        /** Taken up and set down again, one has all it had: its winding, its water, its stripes. */
+        BOGEY,
+        /** One that is called home is there at once. */
+        DOUBLE,
+        /** One of them, whichever one chooses, never dozes. */
+        INSOMNIA,
+        /** There is room for four more of them in one place. */
+        COCKEREL;
+
+        public boolean by(Dreamer d) {
+            return d != null && switch (this) {
+                case TERROR -> d.count(MidnightItems.WINS) > 0;
+                case EATER -> d.count(Nest.WINS) > 0;
+                case MANAGER -> Master.beaten(d);
+                case BOGEY -> !d.memory.getString("bogey").isEmpty();
+                case DOUBLE -> WakingData.passed(d);
+                case INSOMNIA -> d.count("wins.deep_insomnia") > 0;
+                case COCKEREL -> d.count("wins.first_cockerel") > 0;
+            };
+        }
+    }
+
+    /** Whether whoever has set a guard has got the better of this one: they need not be here for it. */
+    public static boolean won(MinecraftServer server, UUID owner, Won what) {
+        return owner != null && what.by(DreamerState.peek(server, owner));
+    }
+
+    /** How much farther than others the guards of this player see: a quarter, once the Night Terror has been beaten. */
+    public static double sight(MinecraftServer server, UUID owner) {
+        return won(server, owner, Won.TERROR) ? 1.25 : 1.0;
+    }
+
+    /** How many guards this player may have in all by now. */
+    public static int places(Dreamer d) {
+        int n = AT_FIRST;
+        for (Won w : Won.values()) {
+            n += w.by(d) ? FOR_EACH : 0;
+        }
+        for (int served : SERVED) {
+            n += d != null && d.count("quiet_watches") >= served ? FOR_EACH : 0;
+        }
+        return Math.min(MOST_OF_ONE, n);
+    }
     /** The blocks that stand guard. Whatever is on the roll as a block and is found to be none of these any more is struck off. */
     public static final TagKey<Block> GUARDS = TagKey.of(RegistryKeys.BLOCK, Dreamrift.id("guards"));
 
@@ -58,6 +121,8 @@ public final class Muster extends PersistentState {
         private final UUID owner;
         private final long till;
         private long called = -1L;
+        /** The one of its owner's that never dozes. */
+        private boolean sleepless;
 
         private Post(String world, BlockPos pos, UUID owner, String name, long till) {
             this.world = world;
@@ -83,6 +148,7 @@ public final class Muster extends PersistentState {
             NbtCompound c = (NbtCompound)e;
             Post p = new Post(c.getString("world"), BlockPos.fromLong(c.getLong("pos")), c.getUuid("owner"), c.getString("name"), c.getLong("till"));
             p.called = c.contains("called") ? c.getLong("called") : -1L;
+            p.sleepless = c.getBoolean("sleepless");
             m.posts.computeIfAbsent(p.world, k -> new HashMap<>()).put(p.pos.asLong(), p);
         }
         return m;
@@ -101,6 +167,9 @@ public final class Muster extends PersistentState {
                 c.putLong("till", p.till);
                 if (p.called >= 0L) {
                     c.putLong("called", p.called);
+                }
+                if (p.sleepless) {
+                    c.putBoolean("sleepless", true);
                 }
                 list.add(c);
             }
@@ -195,9 +264,11 @@ public final class Muster extends PersistentState {
             return true;
         }
         of(world.getServer()).look(world.getServer());
-        String no = here(world, pos) >= MOST_HERE ? "full_here" : of(world.getServer(), player.getUuid()) >= MOST_OF_ONE ? "full" : null;
+        Dreamer d = DreamerState.of(player);
+        int close = MOST_HERE + (Won.COCKEREL.by(d) ? 4 : 0), all = places(d);
+        String no = here(world, pos) >= close ? "full_here" : of(world.getServer(), player.getUuid()) >= all ? "full" : null;
         if (no != null) {
-            player.sendMessage(Text.translatable("message.dreamrift.guard." + no, no.equals("full") ? MOST_OF_ONE : MOST_HERE), true);
+            player.sendMessage(Text.translatable("message.dreamrift.guard." + no, no.equals("full") ? all : close), true);
         }
         return no == null;
     }
@@ -218,11 +289,16 @@ public final class Muster extends PersistentState {
         if (owner == null) {
             return true;
         }
+        Post one = of(world.getServer()).posts.getOrDefault(name(world), Map.of()).get(BlockPos.ofFloored(at).asLong());
+        if (one != null && one.sleepless) {
+            return true;
+        }
+        double far = NEAR * (won(world.getServer(), owner, Won.MANAGER) ? 1.5 : 1.0);
         for (ServerPlayerEntity p : world.getServer().getPlayerManager().getPlayerList()) {
-            boolean near = p.getServerWorld() == world && p.isAlive() && !p.isSpectator() && p.squaredDistanceTo(at) < NEAR * NEAR;
+            boolean near = p.getServerWorld() == world && p.isAlive() && !p.isSpectator() && p.squaredDistanceTo(at) < far * far;
             if (!near && SleepManager.isAsleep(p)) {
                 SleepingBodyEntity body = SleepManager.body(p.getUuid());
-                near = body != null && body.getWorld() == world && body.squaredDistanceTo(at) < NEAR * NEAR;
+                near = body != null && body.getWorld() == world && body.squaredDistanceTo(at) < far * far;
             }
             if (near && (p.getUuid().equals(owner) || friend(p, owner))) {
                 return true;
@@ -247,7 +323,8 @@ public final class Muster extends PersistentState {
         ServerWorld here = SleepManager.isAsleep(player) && SleepManager.body(player.getUuid()) != null ? (ServerWorld)SleepManager.body(player.getUuid()).getWorld() : player.getServerWorld();
         Vec3d at = SleepManager.isAsleep(player) && SleepManager.body(player.getUuid()) != null ? SleepManager.body(player.getUuid()).getPos() : player.getPos();
         mine.sort(Comparator.comparingDouble(p -> p.world.equals(name(here)) ? p.pos.getSquaredDistance(at) : Double.MAX_VALUE));
-        MutableText out = Text.translatable("sonnik.dreamrift.guard_muster.note", mine.size(), MOST_OF_ONE);
+        MutableText out = Text.translatable("sonnik.dreamrift.guard_muster.note", mine.size(), places(DreamerState.of(player)));
+        boolean picks = Won.INSOMNIA.by(DreamerState.of(player));
         for (Post p : mine) {
             double dx = p.pos.getX() + 0.5 - at.x, dz = p.pos.getZ() + 0.5 - at.z;
             int far = (int)Math.round(Math.sqrt(dx * dx + dz * dz) / 10.0) * 10;
@@ -266,6 +343,9 @@ public final class Muster extends PersistentState {
             if (p.till == 0L && !up) {
                 out.append(" ").append(Text.translatable("sonnik.dreamrift.guard_muster." + (p.called >= 0L ? "stay" : "call"), "!guard/" + p.world + "/" + p.pos.asLong()));
             }
+            if (picks && p.till == 0L) {
+                out.append(" ").append(p.sleepless ? Text.translatable("sonnik.dreamrift.guard_muster.sleepless") : Text.translatable("sonnik.dreamrift.guard_muster.wake", "!guard/wake/" + p.world + "/" + p.pos.asLong()));
+            }
         }
         return out;
     }
@@ -274,8 +354,10 @@ public final class Muster extends PersistentState {
         return of(server).posts.values().stream().anyMatch(there -> there.values().stream().anyMatch(p -> p.owner.equals(owner)));
     }
 
-    /** The reader of the book has called one of theirs home, or has thought better of it: "world/position". */
-    public static void ask(ServerPlayerEntity player, String which) {
+    /** The reader of the book has called one of theirs home, or has thought better of it: "world/position"; or has chosen the one that is never to doze: "wake/world/position". */
+    public static void ask(ServerPlayerEntity player, String said) {
+        boolean wake = said.startsWith("wake/");
+        String which = wake ? said.substring(5) : said;
         int cut = which.lastIndexOf('/');
         if (cut < 0) {
             return;
@@ -284,7 +366,15 @@ public final class Muster extends PersistentState {
         try {
             Post p = m.posts.getOrDefault(which.substring(0, cut), Map.of()).get(Long.parseLong(which.substring(cut + 1)));
             if (p != null && p.owner.equals(player.getUuid()) && p.till == 0L) {
-                p.called = p.called >= 0L ? -1L : day(player.getServer());
+                if (wake) {
+                    if (Won.INSOMNIA.by(DreamerState.of(player))) {
+                        m.posts.values().forEach(there -> there.values().stream().filter(q -> q.owner.equals(p.owner)).forEach(q -> q.sleepless = q == p));
+                    }
+                } else if (p.called < 0L && Won.DOUBLE.by(DreamerState.of(player)) && m.home(player.getServer(), p, player)) {
+                    m.posts.getOrDefault(p.world, new HashMap<>()).remove(p.pos.asLong());
+                } else {
+                    p.called = p.called >= 0L ? -1L : day(player.getServer());
+                }
                 m.markDirty();
                 Net.note(player, "guard_muster", roll(player));
             }
@@ -303,26 +393,33 @@ public final class Muster extends PersistentState {
         this.posts.values().forEach(there -> there.values().stream().filter(p -> p.called >= 0L && p.called < day).forEach(due::add));
         for (Post p : due) {
             ServerPlayerEntity owner = server.getPlayerManager().getPlayer(p.owner);
-            if (owner == null || !owner.isAlive() || owner.isSpectator() || SleepManager.isAsleep(owner) || owner.getServerWorld().getRegistryKey().getValue().getNamespace().equals(Dreamrift.ID)) {
+            if (owner == null || !this.home(server, p, owner)) {
                 continue;
-            }
-            ServerWorld world = server.getWorld(RegistryKey.of(RegistryKeys.WORLD, new Identifier(p.world)));
-            BlockState state = world == null ? Blocks.AIR.getDefaultState() : world.getChunk(p.pos).getBlockState(p.pos);
-            if (state.isIn(GUARDS)) {
-                List<ItemStack> as = Block.getDroppedStacks(state, world, p.pos, world.getBlockEntity(p.pos));
-                world.setBlockState(p.pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
-                ServerWorld home = owner.getServerWorld();
-                for (ItemStack stack : as) {
-                    ItemEntity lies = new ItemEntity(home, owner.getX(), owner.getY() + 0.3, owner.getZ(), stack, 0.0, 0.05, 0.0);
-                    lies.setOwner(owner.getUuid());
-                    lies.setNeverDespawn();
-                    home.spawnEntity(lies);
-                }
-                home.spawnParticles(ModParticles.DREAM_DUST, owner.getX(), owner.getY() + 0.4, owner.getZ(), 16, 0.3, 0.2, 0.3, 0.02);
-                home.playSound(null, owner.getBlockPos(), ModSounds.GUARD_HOME, SoundCategory.BLOCKS, 0.7F, 1.0F);
             }
             this.posts.getOrDefault(p.world, new HashMap<>()).remove(p.pos.asLong());
             this.markDirty();
         }
+    }
+
+    /** One of them comes: it is gone from where it stood, and lies at the feet of whoever has called it, if they are awake and in a world one can wake in. */
+    private boolean home(MinecraftServer server, Post p, ServerPlayerEntity owner) {
+        if (!owner.isAlive() || owner.isSpectator() || SleepManager.isAsleep(owner) || owner.getServerWorld().getRegistryKey().getValue().getNamespace().equals(Dreamrift.ID)) {
+            return false;
+        }
+        ServerWorld world = server.getWorld(RegistryKey.of(RegistryKeys.WORLD, new Identifier(p.world))), home = owner.getServerWorld();
+        BlockState state = world == null ? Blocks.AIR.getDefaultState() : world.getChunk(p.pos).getBlockState(p.pos);
+        if (state.isIn(GUARDS)) {
+            List<ItemStack> as = Block.getDroppedStacks(state, world, p.pos, world.getBlockEntity(p.pos), owner, ItemStack.EMPTY);
+            world.setBlockState(p.pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
+            for (ItemStack stack : as) {
+                ItemEntity lies = new ItemEntity(home, owner.getX(), owner.getY() + 0.3, owner.getZ(), stack, 0.0, 0.05, 0.0);
+                lies.setOwner(owner.getUuid());
+                lies.setNeverDespawn();
+                home.spawnEntity(lies);
+            }
+            home.spawnParticles(ModParticles.DREAM_DUST, owner.getX(), owner.getY() + 0.4, owner.getZ(), 16, 0.3, 0.2, 0.3, 0.02);
+            home.playSound(null, owner.getBlockPos(), ModSounds.GUARD_HOME, SoundCategory.BLOCKS, 0.7F, 1.0F);
+        }
+        return true;
     }
 }
