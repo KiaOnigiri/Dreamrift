@@ -72,6 +72,8 @@ public final class Sonnik {
         for (Item nail : List.of(ModItems.BAD_NAIL, ModItems.MIDNIGHT_NAIL, ModItems.EATER_NAIL, ModItems.SLEEPLESS_NAIL)) {
             BY_ITEM.put(nail, "moon_nail");
         }
+        BY_ITEM.put(com.windykindy49.dreamrift.guard.watch.Watch.STONE_OWL_ITEM, "guard_owl");
+        BY_ITEM.put(com.windykindy49.dreamrift.guard.watch.Watch.WATCH_CANDLE, "guard_hollow");
         BY_ITEM.put(ModItems.LETTER_BOTTLE, "bottles");
         BY_ITEM.put(ModItems.EATER_HEART, "eater_things");
         BY_ITEM.put(ModItems.DREAM_ANCHOR, "anchor");

@@ -1,9 +1,7 @@
 package com.windykindy49.dreamrift.guard.watch;
 
 import com.windykindy49.dreamrift.Dreamrift;
-import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.registry.ModSoundGroups;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
@@ -90,20 +88,6 @@ public final class Watch {
                 return ActionResult.SUCCESS;
             }
             return HollowGuardEntity.raise(p, stand, held) ? ActionResult.SUCCESS : ActionResult.FAIL;
-        });
-        // a chapter opens with the thing in one's pocket
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.getTicks() % 40 != 11) {
-                return;
-            }
-            for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-                if (p.getInventory().containsAny(java.util.Set.of(STONE_OWL_ITEM))) {
-                    Sonnik.learn(p, "guard_owl");
-                }
-                if (p.getInventory().containsAny(java.util.Set.of(WATCH_CANDLE))) {
-                    Sonnik.learn(p, "guard_hollow");
-                }
-            }
         });
     }
 }

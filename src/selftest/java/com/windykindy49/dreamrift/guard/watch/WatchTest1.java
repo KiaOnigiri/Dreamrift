@@ -219,6 +219,7 @@ public final class WatchTest1 {
         });
         after(110, () -> {
             listen(anna);
+            note("the chapter " + Sonnik.knows(DreamerState.of(anna), "guard_owl"));
             note("three zombies: noticed " + owl(ow, AT).noticed() + ", hoots heard " + times("block.stone_owl.hoot") + ", comparator " + ow.getBlockState(AT).getComparatorOutput(ow, AT));
             check("it notices all three", owl(ow, AT).noticed() == 3 && ow.getBlockState(AT).getComparatorOutput(ow, AT) == 3);
             check("and hoots three times", times("block.stone_owl.hoot") == 3);
@@ -390,7 +391,10 @@ public final class WatchTest1 {
             ServerWorld dw = DreamWorld.world(server);
             StoneOwlBlockEntity owl = owl(dw, dreamt);
             check("it serves whoever dreams it, and is awake", anna.getUuid().equals(owl.owner()) && !owl.sleeps());
-            dw.getEntitiesByClass(Entity.class, new Box(dreamt).expand(30.0), e -> e instanceof LivingEntity && !(e instanceof ServerPlayerEntity)).forEach(Entity::discard);
+            dw.getEntitiesByClass(Entity.class, new Box(dreamt).expand(60.0), e -> e instanceof LivingEntity && !(e instanceof ServerPlayerEntity)).forEach(Entity::discard);
+        });
+        after(100, () -> {
+            ServerWorld dw = DreamWorld.world(server);
             listen(anna);
             ShadeEntity shade = put(ModEntities.SHADE, dw, dreamt.getX() + 3.5, dreamt.getY(), dreamt.getZ() + 2.5, true);
             UninvitedEntity guest = put(ModEntities.UNINVITED, dw, dreamt.getX() - 2.5, dreamt.getY(), dreamt.getZ() + 2.5, true);

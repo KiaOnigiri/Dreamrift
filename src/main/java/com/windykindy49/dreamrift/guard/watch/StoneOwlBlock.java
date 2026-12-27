@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.guard.watch;
 
+import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.guard.Foes;
 import java.util.List;
 import net.minecraft.block.Block;
@@ -152,6 +153,9 @@ public class StoneOwlBlock extends BlockWithEntity implements Waterloggable {
         super.onPlaced(world, pos, state, placer, stack);
         if (placer instanceof PlayerEntity p && world.getBlockEntity(pos) instanceof StoneOwlBlockEntity owl) {
             owl.setOwner(p.getUuid());
+        }
+        if (placer instanceof ServerPlayerEntity p) {
+            Sonnik.learn(p, "guard_owl");
         }
     }
 

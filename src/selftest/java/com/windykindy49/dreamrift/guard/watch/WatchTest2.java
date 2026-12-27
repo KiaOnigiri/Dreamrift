@@ -276,7 +276,7 @@ public final class WatchTest2 {
         }
         until("the skeleton is beaten", 300, () -> !made.get(made.size() - 1).isAlive());
         after(1, () -> {
-            note("against an archer: blocking in " + blocked + " looks of 40, health " + g.getHealth());
+            note("against an archer: blocking in " + blocked + " looks of 40, health " + g.getHealth() + ", the archer at " + made.get(made.size() - 1).getPos().subtract(g.home()) + ", the guard at " + g.getPos().subtract(g.home()));
             check("against arrows it goes with its shield up", blocked >= 3 && !made.get(made.size() - 1).isAlive());
             clear();
             // ---- what is on a weapon works, but for luck
@@ -420,6 +420,7 @@ public final class WatchTest2 {
             check("the same stand: its pose, its name, its mark, its number", n.getCompound("Pose").equals(was.getCompound("Pose")) && "Sir".equals(st.getCustomName().getString()) && st.getCommandTags().contains("kept") && n.getUuid("UUID").equals(was.getUuid("UUID")));
             // ---- a copy of it, out of a jar or an old piece of the world
             twin.putUuid("UUID", UUID.randomUUID());
+            twin.putString("id", "dreamrift:hollow_guard");
             Entity copy = EntityType.getEntityFromNbt(twin, ow).orElse(null);
             ow.spawnEntity(copy);
         });
@@ -434,10 +435,31 @@ public final class WatchTest2 {
         after(60, () -> {
             NbtCompound n = g.writeNbt(new NbtCompound());
             n.putUuid("UUID", UUID.randomUUID());
+            n.putString("id", "dreamrift:hollow_guard");
             ow.spawnEntity(EntityType.getEntityFromNbt(n, ow).orElse(null));
         });
         after(25, () -> {
             check("nor can there be two of one candle at a time", guards().size() == 1 && guards().get(0) == g && all(Items.IRON_HELMET) == 1);
+            // ---- things taken and given while it fights
+            put(EntityType.ZOMBIE, ow, AT.getX() + 4.5, Y, AT.getZ() + 0.5, false).setInvulnerable(true);
+        });
+        after(25, () -> {
+            boolean fights = g.getTarget() != null;
+            hold(anna, new ItemStack(Items.STONE_SWORD));
+            touch(anna, g);
+            boolean first = anna.getMainHandStack().isOf(Items.IRON_SWORD);
+            touch(anna, g);
+            boolean second = anna.getMainHandStack().isOf(Items.STONE_SWORD);
+            touch(anna, g);
+            hold(anna, ItemStack.EMPTY);
+            check("what is changed in its hand in the middle of a fight changes hands, and no more", fights && first && second && all(Items.STONE_SWORD) == 1 && all(Items.IRON_SWORD) == 0);
+        });
+        after(12, () -> {
+            check("and stays so", all(Items.STONE_SWORD) == 1 && all(Items.IRON_SWORD) == 0 && g.getMainHandStack().isOf(Items.STONE_SWORD));
+            hold(anna, new ItemStack(Items.IRON_SWORD));
+            touch(anna, g);
+            hold(anna, ItemStack.EMPTY);
+            clear();
             // ---- beaten
             g.damage(ow.getDamageSources().generic(), 1000.0F);
         });

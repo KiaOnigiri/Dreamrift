@@ -216,8 +216,14 @@ public class HollowGuardEntity extends PathAwareEntity {
         return this.truth.getOrDefault(slot, ItemStack.EMPTY);
     }
 
+    /** For the pictures: the moment of what it does that it is held at; -1 and it goes on as it does. */
+    public static float held = -1.0F;
+
     /** How much it holds itself as the stand did, 0 to 1, for whoever draws it. */
     public float rest(float delta) {
+        if (held >= 0.0F && this.state() == RISES) {
+            return MathHelper.clamp(1.0F - (held - 16.0F) * 0.09F, 0.0F, 1.0F);
+        }
         return this.age == 0 ? this.still() : MathHelper.lerp(delta, this.wasRest, this.rest);
     }
 
@@ -246,7 +252,7 @@ public class HollowGuardEntity extends PathAwareEntity {
 
     /** Ticks since it began to do what it does, for whoever draws it. */
     public float shown(float delta) {
-        return this.shown + delta;
+        return held >= 0.0F ? held : this.shown + delta;
     }
 
     /** Whom it would raise its hand against, if they came near enough. */
@@ -1154,8 +1160,12 @@ public class HollowGuardEntity extends PathAwareEntity {
         this.struck = true;
         try {
             boolean hit = super.damage(source, amount);
-            if (hit && source.getAttacker() != null) {
+            if (hit && source.getAttacker() instanceof LivingEntity by) {
                 this.heard();
+                if (this.wants(by)) {
+                    // whoever has struck it from afar is not safe there: it goes as far for them as for one that has been pointed out
+                    Foes.mark(by, 200);
+                }
             }
             return hit;
         } finally {
@@ -1252,6 +1262,16 @@ public class HollowGuardEntity extends PathAwareEntity {
                 }
             }
         };
+    }
+
+    /** For the pictures: whether it minds strangers (1, 0), and what it does; -1 for as it is. */
+    void shown(int strangers, int state) {
+        if (strangers >= 0) {
+            this.flag(STRANGERS, strangers == 1);
+        }
+        if (state >= 0) {
+            this.state(state);
+        }
     }
 
     /** For a picture of it: in iron, with a sword and a shield. */
