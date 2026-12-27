@@ -566,7 +566,7 @@ That is the fourth gift ([[deep_gifts]]). And now and then you will find her asl
 **Приведи к нему сон.** Возьмись за конец цепи пустой рукой и плыви или подцепи его гарпуном. В четырёх блоках от якоря он привяжется сам.
 
 Это четвёртый дар ([[deep_gifts]]). А её с тех пор иногда застаёшь спящей над сетью.''')
-mob('deep_anchorman', '''**An anchorman** carries an anchor on his back and all that he has pinched out of people under his shell. There are two about you at the most.
+mob('deep_anchorman', '''**An anchorman** carries an anchor on his back and all that he has pinched out of people under his shell. There are two about you at the most, and five minutes after one has been beaten another comes.
 
 **He throws a hook on a chain**, up to 26 blocks. Caught, you are hauled down to him; his claw takes 5 health and 8% of memory.
 
@@ -575,7 +575,7 @@ mob('deep_anchorman', '''**An anchorman** carries an anchor on his back and all 
 **Then he lies for eight seconds** with his shell open. Shut, the shell lets through a quarter of a blow.
 
 He leaves anchor shackles, tethers, sometimes the anchor.''',
-    '''**Якорник** носит на спине якорь, а под панцирем всё, что выщипал из людей. Рядом с тобой их не больше двух.
+    '''**Якорник** носит на спине якорь, а под панцирем всё, что выщипал из людей. Рядом с тобой их не больше двух, а через пять минут после победы приползает новый.
 
 **Он бросает крюк на цепи**, до 26 блоков. Зацепит, и потянет вниз, к себе; клешня отнимает 5 здоровья и 8% памяти.
 
@@ -638,14 +638,14 @@ mob('deep_angler', '''**An angler** lies on the floor with its lower jaw in the 
 
 **Closer than three blocks the mouth shuts**: 7 health and 35% of memory.
 
-Go away again unbitten, and it gives up. A blow or an arrow knocks the light off its rod.''',
+Go away again unbitten, and it gives up. A blow or an arrow knocks the light off its rod. For one that has been killed another lies down somewhere else.''',
     '''**Удильщик** лежит на дне, нижней челюстью в иле, с открытой пастью. Перед пастью висит его огонёк, и вблизи это вещь из твоих же карманов.
 
 **Прочти, что там написано.** С семи блоков вещь под взглядом говорит, как называется. Удильщик не умеет писать: в его названиях всегда одна неверная буква. Для этого надо ещё помнить названия ([[deep_memory]]).
 
 **Ближе трёх блоков пасть закроется**: 7 здоровья и 35% памяти.
 
-Отойдёшь неукушенным, и он бросит это дело. Удар или стрела сбивает огонёк с удочки.''', 13)
+Отойдёшь неукушенным, и он бросит это дело. Удар или стрела сбивает огонёк с удочки. Вместо убитого в другом месте ляжет новый.''', 13)
 tx('''## Somebody goes by
 The motes all turn one way. The heart goes slower. A row of lights comes, as of a train at night. Then teeth, then an eye, as large as you, then a side, and a side, and a side. There are windows in it, and in them people are still up.
 
