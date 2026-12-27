@@ -266,6 +266,7 @@ public final class QuietThings {
         FabricDefaultAttributeRegistry.register(WATCHMAN, WatchmanEntity.attributes());
         FabricDefaultAttributeRegistry.register(WATCH_CAT, WatchCatEntity.attributes());
         QuietGear.init();
+        QuietMore.init();
     }
 
     /** A draught is gone: a few streaks of it, and what it carried comes down. */

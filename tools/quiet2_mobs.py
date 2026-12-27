@@ -1,4 +1,4 @@
-"""«The quiet hour», the second part: the plush giant, who stands guard. Told as the others are (bed_form.py); quiet_mobs.py writes the forms and the skins along with theirs."""
+"""«The quiet hour», the second part: the plush giant, who stands guard; a heart that sleeps. Told as the others are (bed_form.py); quiet_mobs.py writes the forms and the skins along with theirs."""
 from bed_form import SCALE, POSES
 from px import rgb
 from skin import Skin
@@ -77,3 +77,42 @@ def _(s, v):
 SCALE['plush'] = 8
 _seated = {'hips': {'move': (0, 8, 0)}, 'leg_l': {'rot': (-83, -8, 0)}, 'leg_r': {'rot': (-83, 8, 0)}, 'arm_l': {'rot': (-28, 0, -8)}, 'arm_r': {'rot': (-28, 0, 8)}, 'head': {'rot': (14, 0, 0)}}
 POSES['plush'] = [{}, _seated, {'arm_l': {'rot': (-82, 26, 0)}, 'arm_r': {'rot': (-82, -26, 0)}, 'head': {'rot': (16, 0, 0)}}]
+
+
+# ================================================================== a heart out of the sculk
+# of the tones the sculk has, and no others: two chambers, the point below, and two vessels that lead nowhere; the veins on it glow, and more so with every beat
+SCULK = pal('0d1217', '111b21', '052a32', '034150')
+VEIN = pal('05625d', '009295', '29dfeb')
+m = Mob('heart', 32, 32)
+m.part('heart', None, (0, 16, 0))
+m.box('heart', 'mid', (-4, -3, -3), (8, 6, 6))
+m.box('heart', 'tip', (-2, 3, -2), (4, 2, 4))
+m.box('heart', 'pipe_a', (-3, -6, -1), (2, 3, 2))
+m.box('heart', 'pipe_b', (1, -5, -1), (2, 2, 2))
+VEINS = {'front': ['...v....', 'v..vv...', '.v..v.v.', '..vvvv..', '...v..v.', '...v....'], 'back': ['....v...', '..v.v..v', '..vvv.v.', '....vv..', '...v....', '...v....'],
+    'left': ['.v....', '.vv.v.', '..vv..', '...v..', '..v...', '..v...'], 'right': ['....v.', '.v.vv.', '..vv..', '..v...', '...v..', '...v..'], 'top': ['........', '..v.....', '..v..v..', '...vvv..', '.....v..', '........']}
+
+
+@m.paint
+def _(s, v):
+    for k, (n, b) in enumerate((('mid', 1.7), ('tip', 1.1), ('pipe_a', 2.0), ('pipe_b', 1.9))):
+        clump(s, n, SCULK, b, amp=0.9, cell=2.6, seed=700 + k)
+    for f, rows_ in VEINS.items():
+        art(s, 'mid', f, [r.replace('v', 'w') for r in rows_], {'w': VEIN[0]}, at=(0, 0))
+    art(s, 'mid', 'front', ['v', 'c', 'v'], {'v': VEIN[1], 'c': VEIN[2]}, at=(3, 1)); art(s, 'mid', 'left', ['v', 'v'], {'v': VEIN[1]}, at=(2, 1)); art(s, 'mid', 'right', ['v', 'v'], {'v': VEIN[1]}, at=(3, 1)); art(s, 'mid', 'back', ['vv'], {'v': VEIN[1]}, at=(3, 2))
+    for f in ('front', 'back'): art(s, 'tip', f, ['.v..', '..v.'], {'v': VEIN[0]}, at=(0, 0))
+    # (where the vessels end one looks into them)
+    for n in ('pipe_a', 'pipe_b'): flat(s, n, rgb('0b212a'), ('top',))
+
+
+def heart_glow(sk):
+    """What of it glows, and nothing else."""
+    g = Skin(32, 32); g.boxes = dict(sk.boxes)
+    for f, rows_ in VEINS.items(): art(g, 'mid', f, rows_, {'v': VEIN[1]}, at=(0, 0))
+    art(g, 'mid', 'front', ['v', 'c', 'v'], {'v': VEIN[2], 'c': rgb('b7f7f5')}, at=(3, 1))
+    for f in ('front', 'back'): art(g, 'tip', f, ['.v..', '..v.'], {'v': VEIN[1]}, at=(0, 0))
+    return g
+
+
+m.glow = heart_glow
+SCALE['heart'] = 12

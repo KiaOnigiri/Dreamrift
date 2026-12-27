@@ -219,6 +219,8 @@ public final class QuietLearn {
             learn(p, "friend");
         } else if (duty.ward instanceof Sleeper s && s.kind == Sleeper.Kind.GOLEM) {
             learn(p, "golem");
+        } else if (duty.ward instanceof Below) {
+            learn(p, "warden", "heart");
         }
     }
 
@@ -251,6 +253,8 @@ public final class QuietLearn {
             } else if (s.kind == Sleeper.Kind.CAT) {
                 grant(p, "catnap");
             }
+        } else if (ward instanceof Below) {
+            grant(p, "warden");
         } else if (ward instanceof Flame) {
             grant(p, "candle");
         } else if (ward instanceof Egg) {

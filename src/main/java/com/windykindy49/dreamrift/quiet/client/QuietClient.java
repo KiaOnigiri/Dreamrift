@@ -126,6 +126,16 @@ public final class QuietClient {
         return plugged;
     }
 
+    /** How much of a sound is left to be heard near a heart that sleeps. The heart itself is heard as it is, and so is whatever is said into one's ear. */
+    public static float deadened(net.minecraft.client.sound.SoundInstance s) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.world == null || client.player == null || s.isRelative() || s.getId().getPath().startsWith("block.quiet_sleeping_heart")) {
+            return 1.0F;
+        }
+        return com.windykindy49.dreamrift.quiet.block.SleepingHeartBlock.near(client.world, new Vec3d(s.getX(), s.getY(), s.getZ())) || com.windykindy49.dreamrift.quiet.block.SleepingHeartBlock.near(client.world, client.player.getEyePos())
+            ? (float)com.windykindy49.dreamrift.quiet.block.SleepingHeartBlock.SOFTENS : 1.0F;
+    }
+
     static boolean here(MinecraftClient client) {
         return client.world != null && QuietWorld.is(client.world);
     }

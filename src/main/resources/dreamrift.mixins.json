@@ -56,6 +56,7 @@
     "waking.DreamtHonoursMixin",
     "waking.BeastMixin",
     "waking.BeastLeapMixin",
+    "quiet.DeafSculkMixin",
     "quiet.FirmBlowMixin",
     "quiet.FirmGroundMixin",
     "quiet.IslandChangesMixin",

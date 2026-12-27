@@ -81,6 +81,54 @@ def plush():
 ....ooo..ooo....""", dict(o=rgb('4d4237'), W=rgb('dfd9ca'), w=rgb('cec6b4'), s=rgb('a59b89'), B=rgb('5f4736'), k=rgb('0b0a12'), n=rgb('c79580'), N=rgb('dab09c'), t=rgb('4d4237'), r=rgb('ad473f'), R=rgb('c9685c')))
 
 
+# ------------------------------------------------------------------------------------------------ a heart that sleeps: in the tones of the sculk and of its bones, and no others
+
+BONES = dict(b=rgb('d1d6b6'), a=rgb('bbc39b'), e=rgb('a2af86'), d=rgb('819988'), g=rgb('40576c'))
+
+
+@pic('block/quiet_heart_ribs')
+def heart_ribs():
+    """The four ribs it lies between: each side of the post on the left, its bend beside it, and what one sees of the bend from above and from below."""
+    return rows("""
+aabaaabaaabbaaba
+abaabaababbabbab
+abaaabaabaabaabb
+aaeaaeaaaeaaaaea
+eaaeaaeaeabbabaa
+aeeaeeaaabaabbab
+eeaeeaeeaabaabba
+deeedeedbabbaaba
+edeeedeeabaababa
+ddeeddeeaaeaaeae
+gddegdededdeedde
+ggddggdddeddeded
+kgdgkgdg........
+kkgkkkgk........
+................
+................""", dict(BONES, k=rgb('111b21')))
+
+
+@pic('item/quiet_sleeping_heart')
+def heart():
+    return rows("""
+................
+.....kk...k.....
+..bb.ks..ks.bb..
+.bae.kskkks.eab.
+.ba.ksssvssSk.ab
+.be.kSsvVssSk.eb
+.ae.kvsvCvsvk.ea
+.ae.kSvvVvsSk.ea
+.ed.kSsvsvSSk.de
+.ed..kSsvsvk..de
+..ed.kSsvSSk.de.
+..edg.kSsSk.gde.
+...ddg.kvk.gdd..
+....ddg.k.gdd...
+......ddddd.....
+................""", dict(BONES, k=rgb('0d1217'), S=rgb('111b21'), s=rgb('052a32'), v=rgb('05625d'), V=rgb('009295'), C=rgb('29dfeb')))
+
+
 if __name__ == '__main__':
     names = [n for n in PICS if len(sys.argv) < 2 or any(a in n for a in sys.argv[1:])]
     for n in names: save(PICS[n](), n + '.png')

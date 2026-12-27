@@ -119,6 +119,7 @@ _NUMBERS = (
     ('guards/WatchCatEntity.java', 'SEES', 'watch_cat_sees', 'How far off a cat on duty sees its prey, in blocks.', (1, 32)),
     ('guards/WatchCatEntity.java', 'PURRS', 'watch_cat_purrs', 'How much of the depth of a sleep the purring of a cat on duty gives in a second.', (0, 20)),
 )
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'quiet2_numbers.py'), encoding='utf-8').read())
 for _f, _n, _key, _is, _held in _NUMBERS:
     TABLE.append(('quiet', _Q + _f, _n))
     _c = os.path.basename(_f)[:-5] + '.' + _n

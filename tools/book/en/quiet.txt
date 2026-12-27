@@ -815,3 +815,50 @@ He sits in the doorway and sighs. If a foe comes near he gets up, opens his arms
 By day press him with an empty hand, and he **carries you on his shoulders**. Press him at night, and you fall asleep **in his lap**, without any bed, if you have slept by a [[headboard|headboard]] before.
 
 To take him along, sneak and press. If he is torn, mend him with wool.
+
+// ------------------------------------------------------------
+@@ quiet_warden.title
+The Warden
+
+@@ quiet_warden.hint
+Stand ten watches, and set the chair by a shrieker in the deep dark
+
+@@ quiet_warden
+> A heart beats under the floor: take off your boots.
+
+**He hears everything.** Set the chair by a shrieker that has grown there by itself: the Warden sleeps under it. He lets nobody near who has not stood **ten watches**.
+
+@@ quiet_warden.1
+A step, a drop, the clank of armour, the click of a sensor: he hears it all **louder and from farther off** than anybody. Carpets help, [[quiet_gear|felt and earplugs]], and guards that are quiet.
+
+How well he sleeps you hear by his heart: the quicker it beats, the worse.
+
+Hold the right button to scratch him behind the feelers. He likes that.
+
+@@ quiet_warden.2
+**He has woken, and it is not over yet.** He goes down into the ground, and climbs out of it. The foes run, the clock stops, and for **half a minute** it is you who is looked for. Crouch, and make no noise. A [[quiet_gear|rattle]] draws him off into another corner.
+
+If anybody is left, he lies down again and the night goes on. The next time he looks for longer.
+
+No cockerel goes down as far as that. At six it is over by itself.
+
+For the night he leaves a [[quiet_heart|sleeping heart]], and that shrieker calls nobody any more.
+
+// ------------------------------------------------------------
+@@ quiet_heart.title
+Sleeping Heart
+
+@@ quiet_heart.hint
+Watch over the Warden until morning
+
+@@ quiet_heart
+> To carry somebody's heart is to speak in a whisper.
+
+The Warden leaves it when he has slept his fill. Set it down, and it grows quiet for **twelve blocks** around.
+
+@@ quiet_heart.1
+**The sculk is deaf there.** No sensor, no shrieker and no Warden hears a step there, nor a blast. And to yourself it all sounds as if from far away.
+
+Touch it, and it wakes: the noises are back. Touch it again, and it sleeps. Redstone wakes it as well.
+
+Where it stands near the bed you watch by, the sleeper hears **little more than half as much**.

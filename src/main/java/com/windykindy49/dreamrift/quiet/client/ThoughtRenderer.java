@@ -104,7 +104,9 @@ final class ThoughtRenderer extends EntityRenderer<ThoughtEntity> {
             return;
         }
         TextRenderer font = this.getTextRenderer();
-        Text word = QuietClient.ward() != null && QuietClient.ward().kind() == WardEntity.SELF && (h >> 13 & 3) != 0 ? own(h >> 15) : Text.translatable("quiet.dreamrift.thought." + h % WORDS);
+        int whose = QuietClient.ward() == null ? -1 : QuietClient.ward().kind();
+        // (he who hears everything thinks of nothing else)
+        Text word = whose == WardEntity.SELF && (h >> 13 & 3) != 0 ? own(h >> 15) : Text.translatable(whose == WardEntity.WARDEN ? "quiet.dreamrift.thought.warden." + h % 8 : "quiet.dreamrift.thought." + h % WORDS);
         float side = ((h >> 5 & 15) / 7.5F - 1.0F) * big * 0.5F, s = 0.0125F + 0.0065F * big;
         matrices.push();
         matrices.translate(0.0F, big * 0.75F + f * 0.55F, 0.0F);

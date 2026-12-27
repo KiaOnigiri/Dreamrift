@@ -25,8 +25,8 @@ import net.minecraft.world.World;
  * breathe, by the letters that rise over them, and by how they lie.
  */
 public class WardEntity extends Entity {
-    /** What they are at: asleep; asleep with one eye open; whimpering; snoring; about to wake; and rested. */
-    public static final int SLEEPS = 0, HALF = 1, WHIMPERS = 2, SNORES = 3, WAKES = 4, RESTED = 5;
+    /** What they are at: asleep; asleep with one eye open; whimpering; snoring; about to wake; rested; and not there at all just now. */
+    public static final int SLEEPS = 0, HALF = 1, WHIMPERS = 2, SNORES = 3, WAKES = 4, RESTED = 5, GONE = 6;
     /** Which of them it is: see the kinds of those who sleep. */
     public static final int BABY = 0, VILLAGER = 1, SMITH = 2, CAT = 3, CANDLE = 4, EGG = 5, GARDEN = 6, GOLEM = 7, WARDEN = 8, SELF = 9, FRIEND = 10, FORGE = 11, SACK = 12, COCOON = 13;
 
@@ -45,7 +45,9 @@ public class WardEntity extends Entity {
 
     // ---- on the side of whoever looks: how far each of these has got
     public float sleep = 0.7F, sleepBefore = 0.7F, bare, bareBefore, rocks, rocksBefore, turn, turnBefore, up, upBefore, breath, breathBefore;
-    private int stirred;
+    /** How far the ground has closed over whoever is not there; and, of him whose heart is heard, how far it is into a beat, from 1 down to 0. */
+    public float sunk, sunkBefore, beat, beatBefore;
+    private int stirred, nextBeat = 30;
     private float turnTo;
 
     public WardEntity(EntityType<? extends WardEntity> type, World world) {
@@ -150,8 +152,9 @@ public class WardEntity extends Entity {
                 case CANDLE -> 0.5;
                 case EGG, GARDEN -> 0.4;
                 case GOLEM -> 1.75;
+                case WARDEN -> 1.15;
                 default -> 0.25;
-            }, 0.0);
+            }, 0.0).add(Vec3d.of(this.facing().getVector()).multiply(this.kind() == WARDEN ? 0.75 : 0.0));
         }
         Direction d = this.facing();
         return this.getPos().add(d.getOffsetX() * 0.62, 0.32, d.getOffsetZ() * 0.62);
@@ -165,6 +168,7 @@ public class WardEntity extends Entity {
             case EGG -> EntityDimensions.changing(0.75F, 0.9F);
             case GARDEN -> EntityDimensions.changing(0.1F, 0.1F);
             case GOLEM -> EntityDimensions.changing(1.5F, 2.0F);
+            case WARDEN -> EntityDimensions.changing(1.7F, 1.15F);
             default -> super.getDimensions(pose);
         };
     }
@@ -202,8 +206,31 @@ public class WardEntity extends Entity {
         }
         this.turn += (this.turnTo - this.turn) * 0.11F;
         this.up += ((this.mood() == WAKES ? 1.0F : 0.0F) - this.up) * 0.10F;
+        this.sunkBefore = this.sunk;
+        this.sunk = MathHelper.stepTowards(this.sunk, this.mood() == GONE ? 1.0F : 0.0F, 0.031F);
+        if (this.kind() == WARDEN) {
+            this.beats();
+        }
         // deep: long and slow; hardly asleep: short and quick
         this.breath += MathHelper.lerp(this.sleep, 0.21F, 0.085F) * (this.mood() == WHIMPERS ? 1.7F : 1.0F);
+    }
+
+    /** The heart of him who hears everything: slow while he sleeps well, and the quicker the less he does. The ground he goes down into, and comes up from, is thrown up about him. */
+    private void beats() {
+        World world = this.getWorld();
+        this.beatBefore = this.beat;
+        this.beat = Math.max(0.0F, this.beat - 0.09F);
+        if (--this.nextBeat <= 0 && this.mood() != GONE && this.sunk < 0.2F) {
+            this.nextBeat = Math.round(MathHelper.lerp(MathHelper.clamp(this.sleep, 0.0F, 1.0F), 11.0F, 52.0F));
+            this.beat = 1.0F;
+            world.playSound(this.getX(), this.getY(), this.getZ(), net.minecraft.sound.SoundEvents.ENTITY_WARDEN_HEARTBEAT, net.minecraft.sound.SoundCategory.NEUTRAL, MathHelper.lerp(this.sleep, 2.4F, 0.9F), 0.95F + this.random.nextFloat() * 0.1F, false);
+        }
+        if (this.sunk != this.sunkBefore) {
+            net.minecraft.block.BlockState on = world.getBlockState(this.getBlockPos().down());
+            for (int n = 0; n < 7 && !on.isAir(); n++) {
+                world.addParticle(new net.minecraft.particle.BlockStateParticleEffect(net.minecraft.particle.ParticleTypes.BLOCK, on), this.getX() + (this.random.nextDouble() - 0.5) * 2.0, this.getY() + 0.05, this.getZ() + (this.random.nextDouble() - 0.5) * 2.0, 0.0, 0.1, 0.0);
+            }
+        }
     }
 
     /** How far in the breath is, -1 to 1. */
@@ -237,13 +264,13 @@ public class WardEntity extends Entity {
     /** (A bed of plants is not one thing that could be struck: one looks at each of them by itself.) */
     @Override
     public boolean canHit() {
-        return !this.isRemoved() && this.kind() != GARDEN;
+        return !this.isRemoved() && this.kind() != GARDEN && this.mood() != GONE;
     }
 
     /** (Somebody of iron is in one's way, asleep or not.) */
     @Override
     public boolean isCollidable() {
-        return this.kind() == GOLEM;
+        return this.kind() == GOLEM || this.kind() == WARDEN && this.mood() != GONE;
     }
 
     @Override

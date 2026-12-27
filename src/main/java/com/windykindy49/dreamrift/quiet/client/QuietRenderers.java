@@ -48,7 +48,7 @@ final class QuietRenderers {
     static final EntityModelLayer MOSQUITO = layer("quiet_mosquito"), DROP = layer("quiet_drop"), QUILT = layer("quiet_quilt"), CREAK = layer("quiet_creak"), SHADOW = layer("quiet_shadow"),
         DRAUGHT = layer("quiet_draught"), THOUGHT = layer("quiet_thought"), ALARM = layer("quiet_alarm"), COCKEREL = layer("quiet_cockerel"), WATCHMAN = layer("quiet_watchman"), THROWER = layer("quiet_thrower"), SINGER = layer("quiet_lullabox"),
         CHILL = layer("quiet_chill"), MOTH = layer("quiet_moth"), SNAIL = layer("quiet_snail"), CHICK = layer("quiet_chick"),
-        NIGHTCAP = layer("quiet_nightcap"), SLEEP_MASK = layer("quiet_sleep_mask"), PLUSH = layer("quiet_plush_giant");
+        NIGHTCAP = layer("quiet_nightcap"), SLEEP_MASK = layer("quiet_sleep_mask"), PLUSH = layer("quiet_plush_giant"), HEART = layer("quiet_sleeping_heart");
 
     /** The pillow as it is where nobody holds it: that this is the one makes it so (see {@link QuietClient}). */
     static final net.minecraft.item.ItemStack SOFT = new net.minecraft.item.ItemStack(QuietThings.PILLOW);
@@ -69,6 +69,7 @@ final class QuietRenderers {
         EntityModelLayerRegistry.registerModelLayer(MOSQUITO, QuietForms::mosquito);
         EntityModelLayerRegistry.registerModelLayer(DROP, QuietForms::drop);
         EntityModelLayerRegistry.registerModelLayer(PLUSH, QuietForms::plush);
+        EntityModelLayerRegistry.registerModelLayer(HEART, QuietForms::heart);
         EntityModelLayerRegistry.registerModelLayer(QUILT, QuietForms::quilt);
         EntityModelLayerRegistry.registerModelLayer(CREAK, QuietForms::creak);
         EntityModelLayerRegistry.registerModelLayer(SHADOW, QuietForms::shadow);
@@ -114,6 +115,7 @@ final class QuietRenderers {
         QuietWorn.register();
         BlockEntityRendererFactories.register(QuietThings.SPENT_WAS, SpentLightRenderer::new);
         BlockEntityRendererFactories.register(QuietThings.VANE_TURNS, VaneRenderer::new);
+        BlockEntityRendererFactories.register(com.windykindy49.dreamrift.quiet.QuietMore.HEART_IS, HeartRenderer::new);
         ModelLoadingPlugin.register(context -> {
             context.addModels(VaneRenderer.TURNS, ThingRenderer.SHINE);
             context.addModels(ThingRenderer.FROST);

@@ -881,5 +881,32 @@ final class NumbersTable {
         Numbers.expose("quiet.box_gives", com.windykindy49.dreamrift.quiet.guards.SingerBlock.class, "GIVES", "How much of the depth of a sleep a lullaby box gives in a second.", 0.0, 20.0);
         Numbers.expose("quiet.watch_cat_sees", com.windykindy49.dreamrift.quiet.guards.WatchCatEntity.class, "SEES", "How far off a cat on duty sees its prey, in blocks.", 1.0, 32.0);
         Numbers.expose("quiet.watch_cat_purrs", com.windykindy49.dreamrift.quiet.guards.WatchCatEntity.class, "PURRS", "How much of the depth of a sleep the purring of a cat on duty gives in a second.", 0.0, 20.0);
+        Numbers.expose("quiet.five_minutes_more", com.windykindy49.dreamrift.quiet.Duty.class, "FIVE", "Whether whoever has slept till morning may ask for five minutes more: 1, or 0 for never.", 0.0, 1.0);
+        Numbers.expose("quiet.five_minutes_asked", com.windykindy49.dreamrift.quiet.Duty.class, "ASKS", "For how long whoever asks for five minutes more waits for an answer, in ticks.", 60.0, 6000.0);
+        Numbers.expose("quiet.five_minutes_quiet", com.windykindy49.dreamrift.quiet.Duty.class, "QUIETER", "How long it is quiet before those five minutes begin, in ticks.", 100.0, 24000.0);
+        Numbers.expose("quiet.five_minutes_sharper", com.windykindy49.dreamrift.quiet.Duty.class, "SHARPER", "By how much sharper the ears of a sleeper are in those minutes, as a part of the whole.", 0.0, 10.0);
+        Numbers.expose("quiet.five_minutes_and_sharper", com.windykindy49.dreamrift.quiet.Duty.class, "AND_SHARPER", "And by how much more each time they ask again, as a part of the whole.", 0.0, 5.0);
+        Numbers.expose("quiet.friend_may_wake", com.windykindy49.dreamrift.quiet.Sleeper.class, "FRIENDLY", "After how many hours a friend may wake by themselves and has slept through the night all the same.", 1.0, 8.0);
+        Numbers.expose("quiet.golem_turns", com.windykindy49.dreamrift.quiet.Sleeper.class, "TURNS", "How long it is at the least between two times that an iron golem turns over in his sleep, in ticks.", 120.0, 24000.0);
+        Numbers.expose("quiet.golem_and_turns", com.windykindy49.dreamrift.quiet.Sleeper.class, "AND_TURNS", "And up to how much longer, in ticks.", 0.0, 24000.0);
+        Numbers.expose("quiet.golem_rusts", com.windykindy49.dreamrift.quiet.Sleeper.class, "RUSTS", "How much of the depth of his sleep a drop of water takes from an iron golem.", 0.0, 100.0);
+        Numbers.expose("quiet.golem_shakes", com.windykindy49.dreamrift.quiet.Sleeper.class, "FAR", "How far everything on the floor is thrown up when an iron golem turns over, in blocks.", 0.0, 32.0);
+        Numbers.expose("quiet.golem_topples", com.windykindy49.dreamrift.quiet.Sleeper.class, "TOPPLED", "How long guards lie there that he has knocked over, in ticks.");
+        Numbers.expose("quiet.plush_notices", com.windykindy49.dreamrift.quiet.guards.PlushEntity.class, "NOTICES", "How near somebody has to come for a plush giant to get up, in blocks.", 1.0, 24.0);
+        Numbers.expose("quiet.plush_reaches", com.windykindy49.dreamrift.quiet.guards.PlushEntity.class, "REACHES", "How near for him to lay his arms about them, in blocks.", 1.0, 8.0);
+        Numbers.expose("quiet.plush_goes", com.windykindy49.dreamrift.quiet.guards.PlushEntity.class, "GOES", "How far from his place he goes for that, in blocks.", 0.0, 16.0);
+        Numbers.expose("quiet.plush_at_once", com.windykindy49.dreamrift.quiet.guards.PlushEntity.class, "AT_ONCE", "How many a plush giant holds at once.", 1.0, 8.0);
+        Numbers.expose("quiet.plush_holds", com.windykindy49.dreamrift.quiet.guards.PlushEntity.class, "HOLDS", "For how long he holds them, in ticks.");
+        Numbers.expose("quiet.plush_rests", com.windykindy49.dreamrift.quiet.guards.PlushEntity.class, "RESTS", "How long his arms rest then, in ticks.", 0.0, 6000.0);
+        Numbers.expose("quiet.plush_hugs", com.windykindy49.dreamrift.quiet.guards.PlushEntity.class, "HUGS", "How hard he hugs, in halves of a heart a second.", 0.0, 40.0);
+        Numbers.expose("quiet.warden_hears", com.windykindy49.dreamrift.quiet.Below.class, "EAR", "How much more of the depth of his sleep every noise takes from the Warden than from a villager.", 0.0, 10.0);
+        Numbers.expose("quiet.warden_hears_farther", com.windykindy49.dreamrift.quiet.Below.class, "KEEN", "How much farther than others the Warden hears.", 0.25, 3.0);
+        Numbers.expose("quiet.warden_begins", com.windykindy49.dreamrift.quiet.Below.class, "BEGINS", "How deep the sleep of the Warden is when a watch begins, out of a hundred.", 5.0, 100.0);
+        Numbers.expose("quiet.warden_again", com.windykindy49.dreamrift.quiet.Below.class, "AGAIN", "How deep he sleeps when he has lain down again, out of a hundred.", 5.0, 100.0);
+        Numbers.expose("quiet.warden_seeks", com.windykindy49.dreamrift.quiet.Below.class, "SEEKS", "For how long the Warden looks for whoever has woken him, in ticks.", 100.0, 1000.0);
+        Numbers.expose("quiet.warden_seeks_more", com.windykindy49.dreamrift.quiet.Below.class, "AND_SEEKS", "And for how much longer every time he has been woken again, in ticks.", 0.0, 1000.0);
+        Numbers.expose("quiet.heart_deafens", com.windykindy49.dreamrift.quiet.block.SleepingHeartBlock.class, "DEAFENS", "How far about a sleeping heart nothing is heard, in blocks.", 1.0, 48.0);
+        Numbers.expose("quiet.heart_softens", com.windykindy49.dreamrift.quiet.block.SleepingHeartBlock.class, "SOFTENS", "How much of a sound is left near a sleeping heart to those who have ears.", 0.0, 1.0);
+        Numbers.expose("quiet.heart_on_watch", com.windykindy49.dreamrift.quiet.block.SleepingHeartBlock.class, "DREAMT", "How much of a noise whoever is watched over hears near a sleeping heart.", 0.0, 1.0);
     }
 }

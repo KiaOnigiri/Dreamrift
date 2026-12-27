@@ -8,6 +8,8 @@ QUIET2_DEEDS = [
             ('polished', 'golem', mc('sponge'), 'task', 'Spick and Span', 'До блеска', 'Rub the rust off a sleeping golem', 'Ототрите ржавчину со спящего голема'),
             ('hugged', 'golem', 'quiet_plush_giant', 'task', 'Free Hugs', 'Обнимашки', 'Have a plush giant hug a foe', 'Пусть плюшевый великан обнимет врага'),
             ('lap', 'hugged', mc('white_wool'), 'task', 'Sleepover', 'На коленях', 'Fall asleep in the lap of a plush giant', 'Усните на коленях у плюшевого великана'),
+            ('warden', 'golem', mc('sculk_shrieker'), 'challenge', 'Let Sleeping Wardens Lie', 'Не буди лихо', 'Watch over the Warden until morning', 'Досторожите до утра Вардена'),
+            ('hush', 'warden', mc('sculk_sensor'), 'challenge', 'Not a Sound', 'Ни звука', 'Outlast a Warden who has woken on your watch', 'Переждите Вардена, который проснулся на вашем дежурстве'),
             ('self', 'watch', mc('player_head'), 'goal', 'Know Thyself', 'Сам себе сторож', 'Watch over your own sleep till six in the morning', 'Досторожите собственный сон до шести утра'),
             ('self_twelve', 'self', mc('spyglass'), 'challenge', 'High Noon', 'Полдень', 'Watch over your own sleep for twelve hours', 'Сторожите собственный сон двенадцать часов'),
             ('self_round', 'self_twelve', mc('totem_of_undying'), 'challenge', 'Once Round the Clock', 'Полный круг', 'Watch over your own sleep for twenty-four hours', 'Сторожите собственный сон двадцать четыре часа'),

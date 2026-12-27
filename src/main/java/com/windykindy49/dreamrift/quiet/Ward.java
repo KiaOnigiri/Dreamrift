@@ -40,6 +40,11 @@ public abstract class Ward {
         if (first != null) {
             return first;
         }
+        // (and under a shrieker that calls him sleeps he who hears everything)
+        Below below = Below.by(world, chair, who);
+        if (below != null) {
+            return below;
+        }
         // (and where there is nobody and nothing else, oneself; or whoever watches over themselves there already)
         Ward own = Sleeper.own(world, chair, who);
         return own != null ? own : Duty.own(world, chair);
@@ -52,6 +57,25 @@ public abstract class Ward {
 
     /** It is not there any more in the waking world, and of itself: whether that is as good as a night that has been stood. */
     boolean slept() {
+        return false;
+    }
+
+    /** It has got up, and goes about looking for whoever has woken it: as long as it does the clock stands still, and nobody else comes. */
+    boolean up() {
+        return false;
+    }
+
+    /** Whether the First Cockerel comes for it when the night is over. */
+    boolean crows() {
+        return !this.cradle();
+    }
+
+    /** How much farther than others it hears; and whether the sculk tells it of whatever goes by. */
+    double keen() {
+        return 1.0;
+    }
+
+    boolean sculk() {
         return false;
     }
 

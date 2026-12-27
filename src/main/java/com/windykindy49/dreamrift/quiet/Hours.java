@@ -15,7 +15,7 @@ final class Hours {
 
     /** What kind of a night it is: by a cradle, by one who sleeps, and by each of the things that need a quiet one. */
     enum Night {
-        CRADLE, SLEEPER, CANDLE, EGG, GARDEN
+        CRADLE, SLEEPER, CANDLE, EGG, GARDEN, BELOW
     }
 
     /** So many of them together, the first so many ticks after the hour, then again every so many ticks, so many times in all; by one and the same gate, or each time by another. */
@@ -87,7 +87,20 @@ final class Hours {
         List.of(new Band(Who.CAT, 0, 0, 1, 1, true), new Band(Who.MOTH, 140, 190, 5, 1, true), new Band(Who.DROP, 320, 300, 2, 1, true)),
         List.of(new Band(Who.MOTH, 0, 120, 8, 1, true), new Band(Who.SNAIL, 100, 260, 4, 1, true)));
 
-    private static final List<List<List<Band>>> ALL = List.of(CRADLE, NIGHT, CANDLE, EGG, GARDEN);
+    /** By him who sleeps under the sculk: whoever makes a noise. They do him no harm themselves; they have only to be heard. */
+    private static final List<List<Band>> BELOW = List.of(
+        List.of(new Band(Who.CREAK, 0, 300, 3, 1, true), new Band(Who.SLEEPLESS, 420, 0, 1, 2, false)),
+        List.of(new Band(Who.DROP, 0, 210, 5, 1, true), new Band(Who.CREAK, 360, 380, 2, 1, true)),
+        List.of(new Band(Who.SLEEPLESS, 0, 260, 4, 2, false), new Band(Who.MOSQUITO, 180, 240, 4, 1, true)),
+        List.of(new Band(Who.CREAK, 0, 170, 6, 1, true), new Band(Who.DROP, 260, 300, 3, 1, true)),
+        List.of(new Band(Who.THOUGHT, 0, 210, 5, 1, true), new Band(Who.SHADOW, 220, 360, 2, 1, true)),
+        List.of(new Band(Who.DROP, 0, 120, 8, 1, true), new Band(Who.SLEEPLESS, 300, 400, 2, 2, false)),
+        // four: a cat gallops about on the floor under which he lies
+        List.of(new Band(Who.CAT, 0, 0, 1, 1, true), new Band(Who.CREAK, 140, 220, 4, 1, true), new Band(Who.THOUGHT, 300, 360, 2, 1, true)),
+        // five: and there is nothing louder than what comes now
+        List.of(new Band(Who.ALARM, 0, 95, 11, 1, true), new Band(Who.CREAK, 200, 300, 3, 1, true), new Band(Who.SLEEPLESS, 340, 420, 2, 2, false)));
+
+    private static final List<List<List<Band>>> ALL = List.of(CRADLE, NIGHT, CANDLE, EGG, GARDEN, BELOW);
 
     private Hours() {
     }

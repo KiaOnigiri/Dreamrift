@@ -11662,6 +11662,46 @@
       ]
     },
     {
+      "id": "quiet_warden",
+      "cat": "quiet",
+      "icon": "minecraft:sculk_shrieker",
+      "title": "sonnik.dreamrift.quiet_warden.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.quiet_warden.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.quiet_warden.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.quiet_warden.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "quiet_heart",
+      "cat": "quiet",
+      "icon": "dreamrift:quiet_sleeping_heart",
+      "title": "sonnik.dreamrift.quiet_heart.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.quiet_heart.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.quiet_heart.1"
+        }
+      ],
+      "items": [
+        "dreamrift:quiet_sleeping_heart"
+      ]
+    },
+    {
       "id": "wing_postcards",
       "cat": "hotel",
       "icon": "dreamrift:wing_postcard",

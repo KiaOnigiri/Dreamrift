@@ -111,7 +111,9 @@ public final class Foes {
 
     /** A monster that is up and about: not one that is asleep, nor one that has been tamed; and never a boss of this mod. */
     public static boolean monster(LivingEntity e) {
-        return e instanceof Monster && !boss(e) && e.isAlive() && !e.isSpectator() && !Slumber.sleeps(e) && !(e instanceof Tameable t && t.getOwnerUuid() != null);
+        return e instanceof Monster && !boss(e) && e.isAlive() && !e.isSpectator() && !Slumber.sleeps(e) && !(e instanceof Tameable t && t.getOwnerUuid() != null)
+            // (he whom one has woken on an island is no business of theirs: they stand as still as everybody else there)
+            && !(e instanceof net.minecraft.entity.mob.WardenEntity && com.windykindy49.dreamrift.quiet.QuietWorld.is(e.getWorld()));
     }
 
     /** Whoever has walked into a dream unasked. He harms nobody with his hands; it is what he takes away. */

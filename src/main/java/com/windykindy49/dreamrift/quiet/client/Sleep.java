@@ -23,6 +23,7 @@ final class Sleep {
             case WardEntity.CAT -> 1.75F;
             case WardEntity.SMITH -> 0.84F;
             case WardEntity.GOLEM -> 0.55F;
+            case WardEntity.WARDEN -> 0.5F;
             default -> 1.0F;
         };
     }
@@ -33,7 +34,7 @@ final class Sleep {
             ThingRenderer.tick(world, w, ended);
             return;
         }
-        if (w.mood() == WardEntity.WAKES || ended == 2) {
+        if (w.mood() == WardEntity.WAKES || w.mood() == WardEntity.GONE || ended == 2) {
             return;
         }
         Random r = world.random;
@@ -44,7 +45,11 @@ final class Sleep {
         boolean in = MathHelper.floor(was) != MathHelper.floor(now), out = MathHelper.floor(was + 0.5F) != MathHelper.floor(now + 0.5F);
         float loud = MathHelper.lerp(deep, 0.62F, 0.44F), quick = MathHelper.lerp(deep, 1.22F, 0.94F);
         boolean snores = w.mood() == WardEntity.SNORES;
-        if (in) {
+        if (w.kind() == WardEntity.WARDEN) {
+            if (in) {
+                QuietClient.sound(world, head, com.windykindy49.dreamrift.quiet.QuietMore.WARDEN_BREATH, SoundCategory.NEUTRAL, MathHelper.lerp(deep, 1.0F, 0.75F), quick * (0.96F + r.nextFloat() * 0.08F));
+            }
+        } else if (in) {
             QuietClient.sound(world, head, snores ? QuietThings.SNORE : QuietThings.BREATH, SoundCategory.NEUTRAL, snores ? 0.95F : loud, voice * quick);
         } else if (out) {
             QuietClient.sound(world, head, snores ? QuietThings.WHISTLE : QuietThings.BREATH_OUT, SoundCategory.NEUTRAL, snores ? 0.6F : loud, voice * quick);

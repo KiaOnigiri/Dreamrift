@@ -6634,6 +6634,55 @@
       "dreamrift:quiet_plush_steps4"
     ]
   },
+  "quiet.warden.breath": {
+    "subtitle": "subtitles.dreamrift.quiet.warden.breath",
+    "sounds": [
+      "dreamrift:quiet_warden_breath1",
+      "dreamrift:quiet_warden_breath2",
+      "dreamrift:quiet_warden_breath3"
+    ]
+  },
+  "quiet.warden.turn": {
+    "subtitle": "subtitles.dreamrift.quiet.warden.turn",
+    "sounds": [
+      "dreamrift:quiet_warden_turns1",
+      "dreamrift:quiet_warden_turns2",
+      "dreamrift:quiet_warden_turns3"
+    ]
+  },
+  "quiet.warden.purr": {
+    "subtitle": "subtitles.dreamrift.quiet.warden.purr",
+    "sounds": [
+      "dreamrift:quiet_warden_purrs1",
+      "dreamrift:quiet_warden_purrs2",
+      "dreamrift:quiet_warden_purrs3"
+    ]
+  },
+  "quiet.warden.sink": {
+    "subtitle": "subtitles.dreamrift.quiet.warden.sink",
+    "sounds": [
+      "dreamrift:quiet_warden_sinks"
+    ]
+  },
+  "block.quiet_sleeping_heart.beat": {
+    "subtitle": "subtitles.dreamrift.block.quiet_sleeping_heart.beat",
+    "sounds": [
+      "dreamrift:quiet_heart_beats1",
+      "dreamrift:quiet_heart_beats2"
+    ]
+  },
+  "block.quiet_sleeping_heart.sleep": {
+    "subtitle": "subtitles.dreamrift.block.quiet_sleeping_heart.sleep",
+    "sounds": [
+      "dreamrift:quiet_heart_sleeps"
+    ]
+  },
+  "block.quiet_sleeping_heart.wake": {
+    "subtitle": "subtitles.dreamrift.block.quiet_sleeping_heart.wake",
+    "sounds": [
+      "dreamrift:quiet_heart_wakes"
+    ]
+  },
   "entity.dream_moth.death": {
     "subtitle": "subtitles.dreamrift.entity.dream_moth.death",
     "sounds": [

@@ -2497,6 +2497,10 @@ quiet_gate4
 quiet_gate5
 quiet_grows
 quiet_hatches
+quiet_heart_beats1
+quiet_heart_beats2
+quiet_heart_sleeps
+quiet_heart_wakes
 quiet_heavy1
 quiet_heavy2
 quiet_heavy3
@@ -2718,6 +2722,16 @@ quiet_unravel3
 quiet_unravel4
 quiet_unravel5
 quiet_wakes
+quiet_warden_breath1
+quiet_warden_breath2
+quiet_warden_breath3
+quiet_warden_purrs1
+quiet_warden_purrs2
+quiet_warden_purrs3
+quiet_warden_sinks
+quiet_warden_turns1
+quiet_warden_turns2
+quiet_warden_turns3
 quiet_weighs1
 quiet_weighs2
 quiet_whimper1

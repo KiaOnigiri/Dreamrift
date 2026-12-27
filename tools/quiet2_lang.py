@@ -39,3 +39,16 @@ for _k, _en, _ru in (('quiet.ticks_back', 'A clock is put back', 'Перевод
         ('entity.quiet_plush_giant.sigh', 'Plush Giant sighs', 'Вздыхает плюшевый великан'), ('entity.quiet_plush_giant.seam', 'Seams creak', 'Скрипят швы'), ('entity.quiet_plush_giant.hug', 'Plush Giant hugs somebody', 'Обнимает плюшевый великан'),
         ('entity.quiet_plush_giant.step', 'Soft steps', 'Мягкие шаги')):
     t(f'subtitles.{M}.{_k}', _en, _ru)
+
+# ---------------------------------------------------------------- he under the sculk, and his heart
+t(f'quiet.{M}.not_yet.warden', '*somebody large turns over down there: you are nobody to him yet*', '*под скалком кто-то огромный ворочается: вы ему пока никто*')
+t(f'quiet.{M}.enough.warden', '*not a sound from down there: enough for tonight*', '*под скалком ни звука: на сегодня хватит*')
+t(f'quiet.{M}.five.warden', '*a sigh that makes the floor shake. Nobody has ever refused him anything*', '*вздох, от которого дрожит пол. Ему ещё никто не отказывал*')
+for _k, (_en, _ru) in enumerate((('a step', 'шаг'), ('who is there', 'кто там'), ('again', 'опять'), ('it dripped', 'капнуло'), ('there', 'вон там'), ('I heard that', 'я слышал'), ('hush', 'тише'), ('somebody breathes', 'кто-то дышит'))):
+    t(f'quiet.{M}.thought.warden.{_k}', _en, _ru)
+t(f'viewer.{M}.quiet_watch.warden', 'Left by the Warden you have watched over', 'Оставит Варден, чей сон вы берегли')
+t(f'block.{M}.quiet_sleeping_heart', 'Sleeping Heart', 'Спящее сердце')
+for _k, _en, _ru in (('quiet.warden.breath', 'Warden breathes in his sleep', 'Варден дышит во сне'), ('quiet.warden.turn', 'Warden stirs in his sleep', 'Варден ворочается во сне'), ('quiet.warden.purr', 'Warden rumbles contentedly', 'Варден довольно урчит'),
+        ('quiet.warden.sink', 'Warden wakes', 'Варден проснулся'), ('block.quiet_sleeping_heart.beat', 'A heart beats', 'Бьётся сердце'), ('block.quiet_sleeping_heart.sleep', 'Heart falls asleep', 'Сердце засыпает'),
+        ('block.quiet_sleeping_heart.wake', 'Heart wakes', 'Сердце просыпается')):
+    t(f'subtitles.{M}.{_k}', _en, _ru)

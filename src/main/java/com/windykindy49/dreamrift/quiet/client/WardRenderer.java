@@ -49,6 +49,8 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
     private static final Identifier SKIN = new Identifier("textures/entity/villager/villager.png"), LIDS = QuietRenderers.skin("lids_villager"), CAT_LIDS = QuietRenderers.skin("lids_cat");
     private static final Identifier IRON = new Identifier("textures/entity/iron_golem/iron_golem.png"), IRON_LIDS = QuietRenderers.skin("lids_golem");
     private static final Identifier[] RUST = {QuietRenderers.skin("rust_1"), QuietRenderers.skin("rust_2"), QuietRenderers.skin("rust_3")};
+    private static final Identifier DEEP = new Identifier("textures/entity/warden/warden.png"), DEEP_LIGHTS = new Identifier("textures/entity/warden/warden_bioluminescent_layer.png"), DEEP_SPOTS = new Identifier("textures/entity/warden/warden_pulsating_spots_1.png"),
+        DEEP_HEART = new Identifier("textures/entity/warden/warden_heart.png");
     private static final Identifier[] QUILTS = new Identifier[16];
     private static final float DOT = 1.0F / 16.0F;
 
@@ -77,9 +79,11 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
     private final ModelPart[] seg = new ModelPart[5], hemL = new ModelPart[5], hemR = new ModelPart[5];
     private final VillagerResemblingModel<VillagerEntity> folk;
     private final PlayerEntityModel<AbstractClientPlayerEntity> wide, slim;
-    private final ModelPart iron;
+    private final ModelPart iron, deep;
     /** How far he has drawn himself up, before he turns over. */
     private float heaves;
+    /** How far his feelers are up, who hears everything. */
+    private float pricks;
     private final VillagerClothingFeatureRenderer<VillagerEntity, VillagerResemblingModel<VillagerEntity>> clothes;
     private final Map<WardEntity, LivingEntity> likes = new WeakHashMap<>();
 
@@ -98,6 +102,9 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
         this.wide = new PlayerEntityModel<>(context.getPart(EntityModelLayers.PLAYER), false);
         this.slim = new PlayerEntityModel<>(context.getPart(EntityModelLayers.PLAYER_SLIM), true);
         this.iron = context.getPart(EntityModelLayers.IRON_GOLEM);
+        this.deep = context.getPart(EntityModelLayers.WARDEN);
+        // (as far as there is anything of him to be seen)
+        this.deep.getChild("bone").getChild("right_leg").visible = this.deep.getChild("bone").getChild("left_leg").visible = false;
         this.head = this.folkRoot.getChild("head");
         this.body = this.folkRoot.getChild("body");
         this.arms = this.folkRoot.getChild("arms");
@@ -200,7 +207,7 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
             ThingRenderer.render(w, delta, matrices, consumers, light);
             return;
         }
-        LivingEntity like = plays(w) || w.kind() == WardEntity.GOLEM ? null : this.like(w);
+        LivingEntity like = plays(w) || w.kind() == WardEntity.GOLEM || w.kind() == WardEntity.WARDEN ? null : this.like(w);
         float t = w.age + delta, rocks = MathHelper.lerp(delta, w.rocksBefore, w.rocks), bare = MathHelper.lerp(delta, w.bareBefore, w.bare);
         matrices.push();
         // from here on +z is where the head is
@@ -216,6 +223,8 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
             this.player(w, delta, matrices, consumers, light);
         } else if (w.kind() == WardEntity.GOLEM) {
             this.golem(w, delta, matrices, consumers, light);
+        } else if (w.kind() == WardEntity.WARDEN) {
+            this.warden(w, delta, matrices, consumers, light);
         } else if (like instanceof Cat cat) {
             this.cat(w, cat, delta, matrices, consumers, light);
         } else if (like instanceof VillagerEntity v) {
@@ -371,6 +380,41 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
             MinecraftClient.getInstance().getBlockRenderManager().renderBlockAsEntity(net.minecraft.block.Blocks.POPPY.getDefaultState(), matrices, consumers, light, OverlayTexture.DEFAULT_UV);
             matrices.pop();
         }
+    }
+
+    /** He under the sculk, up to his chest in it: he has laid his head down on his arms, and whatever glows on him does so with his heart. His feelers never sleep altogether. */
+    private void warden(WardEntity w, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+        float sunk = MathHelper.lerp(delta, w.sunkBefore, w.sunk);
+        if (sunk > 0.99F) {
+            return;
+        }
+        sunk = sunk * sunk * (3.0F - 2.0F * sunk);
+        float t = w.age + delta, breath = w.breath(delta), turn = MathHelper.lerp(delta, w.turnBefore, w.turn), beat = MathHelper.lerp(delta, w.beatBefore, w.beat);
+        boolean listens = w.mood() == WardEntity.HALF;
+        this.pricks += ((listens ? 1.0F : 0.0F) - this.pricks) * 0.12F;
+        matrices.push();
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F + turn * 9.0F));
+        matrices.scale(-1.0F, -1.0F, 1.0F);
+        matrices.translate(0.0F, -1.501F + sunk * 1.45F, 0.0F);
+        ModelPart bone = this.deep.getChild("bone"), body = bone.getChild("body"), head = body.getChild("head"), right = body.getChild("right_arm"), left = body.getChild("left_arm");
+        this.deep.traverse().forEach(ModelPart::resetTransform);
+        bone.pivotY += 21.5F - breath * 0.55F;
+        body.setAngles(0.35F + breath * 0.018F, 0.0F, turn * 0.05F);
+        // (whoever is scratched there leans into the hand)
+        float likes = MathHelper.lerp(delta, w.rocksBefore, w.rocks);
+        head.setAngles(0.98F - breath * 0.03F - this.pricks * 0.12F, turn * 0.22F, turn * 0.14F + likes * (0.16F + 0.05F * MathHelper.sin(t * 0.5F)));
+        right.setAngles(-1.22F - breath * 0.015F, -0.70F, 0.0F);
+        left.setAngles(-1.22F - breath * 0.015F, 0.70F, 0.0F);
+        float feels = MathHelper.sin(t * 0.045F) * 0.05F + this.pricks * MathHelper.cos(t * 2.25F) * 0.30F;
+        head.getChild("right_tendril").pitch = -feels;
+        head.getChild("left_tendril").pitch = feels;
+        body.getChild("right_ribcage").yaw = -0.10F - breath * 0.07F;
+        body.getChild("left_ribcage").yaw = 0.10F + breath * 0.07F;
+        this.deep.render(matrices, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(DEEP)), light, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
+        this.deep.render(matrices, consumers.getBuffer(RenderLayer.getEntityTranslucentEmissive(DEEP_LIGHTS)), light, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 0.40F + 0.45F * beat + 0.15F * this.pricks);
+        this.deep.render(matrices, consumers.getBuffer(RenderLayer.getEntityTranslucentEmissive(DEEP_SPOTS)), light, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, beat * 0.8F);
+        this.deep.render(matrices, consumers.getBuffer(RenderLayer.getEntityTranslucentEmissive(DEEP_HEART)), light, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, beat);
+        matrices.pop();
     }
 
     private void cat(WardEntity w, Cat cat, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {

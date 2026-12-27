@@ -373,4 +373,11 @@ final class QuietForms {
         p_hips.addChild("leg_r", ModelPartBuilder.create().uv(22, 24).cuboid(-3.5F, 0F, -3.5F, 7.0F, 10.0F, 7.0F), ModelTransform.of(-4.5F, 0F, 0F, 0F, 0F, 0F));
         return TexturedModelData.of(data, 128, 128);
     }
+
+    static TexturedModelData heart() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        root.addChild("heart", ModelPartBuilder.create().uv(0, 0).cuboid(-4F, -3F, -3F, 8.0F, 6.0F, 6.0F).uv(0, 12).cuboid(-2F, 3F, -2F, 4.0F, 2.0F, 4.0F).uv(16, 12).cuboid(-3F, -6F, -1F, 2.0F, 3.0F, 2.0F).uv(24, 12).cuboid(1F, -5F, -1F, 2.0F, 2.0F, 2.0F), ModelTransform.of(0F, 16F, 0F, 0F, 0F, 0F));
+        return TexturedModelData.of(data, 32, 32);
+    }
 }
