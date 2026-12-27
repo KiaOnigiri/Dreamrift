@@ -50,7 +50,7 @@ public final class DevSelfTest5v {
     private static Difficulty difficultyBefore;
     /** The constants of the mod itself that are numbers; and of every chapter beside the way, which are kept under its own name and counted by themselves. */
     private static final int OWN = 194;
-    private static final Map<String, Integer> CHAPTERS = new TreeMap<>(Map.of("hotel", 78, "waking", 38, "deep", 118, "bed", 158));
+    private static final Map<String, Integer> CHAPTERS = new TreeMap<>(Map.of("hotel", 78, "waking", 38, "deep", 165, "bed", 158));
 
     private DevSelfTest5v() {
     }
