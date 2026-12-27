@@ -33,6 +33,9 @@ public final class MoonThread {
     /** Where the nail stands, or null while the moon goes as it always has; and how far it is in. */
     public static BlockPos nail;
     private static int notches;
+    /** How many of them sit on the moon, and pull from there. */
+    private static int beyond;
+    private static final net.minecraft.util.Identifier PULLERS = com.windykindy49.dreamrift.Dreamrift.id("textures/environment/moon_pullers.png");
     /** How hard the thread shakes, dying away; and since when it has been there, for it is drawn up from the ground. */
     private static float shake;
     private static long since, last;
@@ -44,16 +47,17 @@ public final class MoonThread {
     public static void init() {
         ClientPlayNetworking.registerGlobalReceiver(Net.NAIL, (client, handler, buf, sender) -> {
             BlockPos pos = buf.readBoolean() ? buf.readBlockPos() : null;
-            int n = buf.readVarInt();
+            int n = buf.readVarInt(), far = buf.readVarInt();
             client.execute(() -> {
                 if (pos != null && !pos.equals(nail)) {
                     since = net.minecraft.util.Util.getMeasuringTimeMs();
                     shake = 1.0F;
-                } else if (n != notches) {
+                } else if (n != notches || far > beyond) {
                     shake = 1.0F;
                 }
                 nail = pos;
                 notches = n;
+                beyond = pos == null ? 0 : far;
             });
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> nail = null));
@@ -116,8 +120,12 @@ public final class MoonThread {
                 strand(buffer, m, k -> hand.lerp(knot, k).add(0.0, -0.9 * k * (1.0 - k) - 0.05 * MathHelper.sin(time * 0.6F + s.getId()) * k, 0.0), 14, 1.0F, 0.55F, time, 1.0F);
             }
         }
-        float pulled = Math.min(1.0F, shaking + tugs * 0.12F);
+        float pulled = Math.min(1.0F, shaking + tugs * 0.12F + heave(time) * Math.min(0.8F, beyond * 0.2F));
         strand(buffer, m, k -> along(from, moon, k, far, -1.0, time, pulled), PIECES, grown, 0.95F, time, 1.0F);
+        if (beyond > 0 && grown >= 1.0F) {
+            Vec3d look = moon.normalize(), down = from.subtract(look.multiply(from.dotProduct(look)));
+            sitters(buffer, m, moon, down.length() < 1.0E-3 ? new Vec3d(0.0, 0.0, 1.0) : down.normalize(), far * 0.01, time);
+        }
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
         RenderSystem.disableBlend();
@@ -125,6 +133,45 @@ public final class MoonThread {
 
     private interface Way {
         Vec3d at(double k);
+    }
+
+    /** How hard those on the moon lean back just now, from 0 to 1: all of them together, twice in a long breath. */
+    private static float heave(float time) {
+        return beyond <= 0 ? 0.0F : Math.max(0.0F, MathHelper.sin(time * 0.11F));
+    }
+
+    /**
+     * Those who found nowhere to stand down here. They sit in a row on the face of the moon, one behind another, and lean on the thread; and those there is no room for up there
+     * hang on it below. {@code down} is which way the nail lies from the moon, as one sees it, and {@code unit} a hundredth of how far off the moon is: its face is ten of them across.
+     */
+    private static void sitters(BufferBuilder buffer, Matrix4f m, Vec3d moon, Vec3d down, double unit, float time) {
+        // the thread goes on over the face of the moon, dark against it
+        Vec3d end = moon.subtract(down.multiply(unit * 4.7));
+        strand(buffer, m, k -> moon.lerp(end, k), 6, 1.0F, 1.0F, time, 0.34F);
+        float heave = heave(time);
+        int frame = heave < 0.25F ? 0 : heave < 0.72F ? 1 : 2;
+        Vec3d head = moon.normalize().crossProduct(down).normalize();
+        RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
+        RenderSystem.setShaderTexture(0, PULLERS);
+        buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+        double size = 2.8 * unit;
+        for (int i = 0; i < Math.min(beyond, 10); i++) {
+            // four of them on the moon, from its lower edge up, and the next below them, one under another
+            double at = (i < 4 ? 3.9 - 2.5 * i : 3.9 + 2.5 * (i - 3)) - 0.45 * heave + 0.12 * MathHelper.sin(time * 0.05F + i * 1.9F);
+            // (their hands are half a texel over the middle of the picture, and it is the hands that lie on the thread)
+            Vec3d c = moon.add(down.multiply(at * unit)).subtract(head.multiply(size * 0.5 / 12.0)), x = down.multiply(size * 0.5), y = head.multiply(size * 0.5);
+            float u = (frame + i % 2) % 3 / 3.0F, light = i < 4 ? 1.0F : 1.6F;
+            corner(buffer, m, c.add(x).add(y), u, 0.0F, light);
+            corner(buffer, m, c.add(x).subtract(y), u, 1.0F, light);
+            corner(buffer, m, c.subtract(x).subtract(y), u + 1.0F / 3.0F, 1.0F, light);
+            corner(buffer, m, c.subtract(x).add(y), u + 1.0F / 3.0F, 0.0F, light);
+        }
+        BufferRenderer.drawWithGlobalProgram(buffer.end());
+    }
+
+    private static void corner(BufferBuilder buffer, Matrix4f m, Vec3d p, float u, float v, float light) {
+        float l = Math.min(1.0F, light);
+        buffer.vertex(m, (float)p.x, (float)p.y, (float)p.z).texture(u, v).color(l, l, l, 1.0F).next();
     }
 
     /** A spot of the thread: so much of the way, or, if it is asked in blocks, so many up from the nail. It hangs a little, and trembles most in the middle of what one can see of it. */
@@ -157,8 +204,11 @@ public final class MoonThread {
         BufferRenderer.drawWithGlobalProgram(buffer.end());
     }
 
-    /** In a dream the moon hangs by it too: drawn in the sky, from the moon straight down into the mist. {@code angle} is how far the moon has been turned, in degrees. */
-    public static void inDream(Matrix4f base, float angle, float r, float time) {
+    /**
+     * In a dream the moon hangs by it too: drawn in the sky, from the moon straight down into the mist. {@code angle} is how far the moon has been turned, in degrees, and
+     * {@code size} half of how large it is.
+     */
+    public static void inDream(Matrix4f base, float angle, float r, float size, float time) {
         if (nail == null) {
             return;
         }
@@ -184,6 +234,10 @@ public final class MoonThread {
             buffer.vertex(base, (float)(p.x - side.x * w), (float)(p.y - side.y * w), (float)(p.z - side.z * w)).color(0.88F * light, 0.94F * light, light, clear).next();
         }
         BufferRenderer.drawWithGlobalProgram(buffer.end());
+        if (beyond > 0) {
+            Vec3d look = moon.normalize(), down = foot.subtract(look.multiply(foot.dotProduct(look))).normalize();
+            sitters(buffer, base, moon, down, size * 0.2, time);
+        }
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 }
