@@ -31,6 +31,7 @@ public abstract class Thing extends Ward {
     Thing(ServerWorld from, BlockPos home) {
         super(UUID.nameUUIDFromBytes((from.getRegistryKey().getValue() + " " + home.asLong()).getBytes(StandardCharsets.UTF_8)), from, home);
         this.was = from.getBlockState(home);
+        this.name = this.was.getBlock().getName();
     }
 
     /** The nearest thing about a chair that one may sit by: an egg before a candle, and a candle before a bed of plants. */

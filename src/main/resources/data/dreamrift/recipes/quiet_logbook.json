@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "minecraft:feather"
+    },
+    {
+      "item": "dreamrift:quiet_silver_hour"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:quiet_logbook",
+    "count": 1
+  }
+}

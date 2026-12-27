@@ -66,6 +66,25 @@ public final class Payday {
         return new Good(hours, List.of(what), times, watches);
     }
 
+    /** What five minutes more are worth, for the so-many-eth time: an hour more of silver every time, and something besides now and then. */
+    static List<ItemStack> more(int time, Ward ward) {
+        List<ItemStack> all = new ArrayList<>();
+        all.add(new ItemStack(QuietGear.HOUR, Math.min(12, time + 1)));
+        switch (time) {
+            case 2 -> all.add(new ItemStack(ModItems.DREAM_THREAD, 3));
+            case 3 -> all.add(new ItemStack(ModItems.NIGHT_VIAL));
+            case 4 -> all.add(new ItemStack(QuietGear.FEED, 4));
+            case 5 -> all.add(new ItemStack(QuietThings.UNFADING_ITEM));
+            case 6 -> all.add(new ItemStack(QuietThings.EGG_ITEM));
+            default -> {
+                if (time > 6) {
+                    all.add(new ItemStack(time % 2 == 0 ? ModItems.NIGHT_VIAL : ModItems.DREAM_THREAD, time % 2 == 0 ? 2 : 6));
+                }
+            }
+        }
+        return all;
+    }
+
     /** What he has on his cart for this one: more of it, the longer one has been at it. */
     public static TradeOfferList offers(Dreamer d, Random random) {
         TradeOfferList all = new TradeOfferList();
@@ -87,6 +106,8 @@ public final class Payday {
             QuietLearn.learn(p, "watchman");
             DreamerState.of(p.getServer()).markDirty();
             p.sendMessage(Text.translatable("chat.type.text", man.getDisplayName(), Text.translatable("quiet.dreamrift.watchman.first")), false);
+            // (and he has a book for them, to write it down in)
+            p.getInventory().offerOrDrop(new ItemStack(QuietGear.LOGBOOK));
         }
     }
 

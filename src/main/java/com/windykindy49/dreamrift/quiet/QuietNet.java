@@ -30,7 +30,7 @@ public final class QuietNet {
         PacketByteBuf buf = PacketByteBufs.create();
         float now = d.minutes();
         buf.writeFloat(now);
-        buf.writeFloat(d.phase != Duty.RUNS ? 0.0F : 60.0F / (Duty.HOUR + Duty.LULL));
+        buf.writeFloat(d.pace());
         buf.writeVarInt(d.hours);
         buf.writeByte(d.phase <= Duty.RUNS ? 0 : d.well ? 1 : 2);
         buf.writeVarInt(d.beat - d.ticks);

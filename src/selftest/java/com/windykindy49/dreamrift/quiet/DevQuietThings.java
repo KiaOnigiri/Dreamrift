@@ -109,7 +109,7 @@ final class DevQuietThings {
 
     private static void close() {
         after(2, () -> {
-            duty.well = true;
+            duty.well = duty.won = true;
             thing().by = p.getUuid();
             duty.over();
             Duty.waits = Duty.probes = false;

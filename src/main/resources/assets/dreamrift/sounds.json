@@ -6555,6 +6555,12 @@
       }
     ]
   },
+  "quiet.ticks_back": {
+    "subtitle": "subtitles.dreamrift.quiet.ticks_back",
+    "sounds": [
+      "dreamrift:quiet_ticks_back"
+    ]
+  },
   "entity.dream_moth.death": {
     "subtitle": "subtitles.dreamrift.entity.dream_moth.death",
     "sounds": [

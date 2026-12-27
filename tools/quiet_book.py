@@ -35,3 +35,4 @@ _quiet('service', 'quiet_folding_chair', 'quiet_folding_chair'); tx()
 _quiet('thrower', 'quiet_pillow_thrower', 'quiet_pillow_thrower', 'quiet_plan_thrower'); tx(); craft('quiet_pillow_thrower', True)
 _quiet('box', 'quiet_lullaby_box', 'quiet_lullaby_box', 'quiet_plan_box'); tx(); craft('quiet_lullaby_box', True)
 _quiet('watch_cat', 'quiet_cat_cushion', 'quiet_cat_cushion'); tx()
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'quiet2_book.py'), encoding='utf-8').read())      # and of its second part

@@ -230,3 +230,4 @@ _Q = {'quiet.nods_off': 'quiet_nods_off1', 'quiet.stroke': 'quiet_stroke1', 'qui
     **{f'quiet.lullaby.{_v}': f'quiet_lull_{_v}' for _v in ('box', 'harp', 'bow', 'hum', 'bells', 'clock', 'drum')}}
 SOUNDS.update({k: ([v], False) for k, v in _Q.items()})
 SOUNDS['quiet.air'] = (['air_quiet'], True)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'quiet2_data.py'), encoding='utf-8').read())      # and of its second part

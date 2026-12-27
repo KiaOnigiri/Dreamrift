@@ -181,7 +181,7 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
 
     @Override
     public void render(WardEntity w, float yaw, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
-        if (w.kind() >= WardEntity.CANDLE) {
+        if (w.thing()) {
             ThingRenderer.render(w, delta, matrices, consumers, light);
             return;
         }

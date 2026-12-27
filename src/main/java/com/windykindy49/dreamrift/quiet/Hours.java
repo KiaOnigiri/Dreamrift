@@ -1,6 +1,10 @@
 package com.windykindy49.dreamrift.quiet;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import net.minecraft.util.math.random.Random;
 
 /** What each hour of the night brings: who comes, how soon after the clock has struck, how often, and how many at a time. */
 final class Hours {
@@ -95,6 +99,28 @@ final class Hours {
 
     static List<Band> of(Night night, int hour) {
         return ALL.get(night.ordinal()).get(hour);
+    }
+
+    /** How often each of them comes in five minutes more (one after so many ticks, the first time), how often in all, and how many together. */
+    private static final Map<Who, int[]> KEEN = new EnumMap<>(Map.of(Who.SLEEPLESS, new int[]{230, 5, 2}, Who.MOSQUITO, new int[]{160, 7, 1}, Who.DROP, new int[]{180, 6, 2}, Who.CREAK, new int[]{250, 5, 1}, Who.DRAUGHT, new int[]{240, 5, 1},
+        Who.SHADOW, new int[]{290, 4, 1}, Who.THOUGHT, new int[]{210, 5, 1}, Who.ALARM, new int[]{130, 8, 1}));
+
+    /** What comes in the five minutes somebody has asked for, for the so-many-eth time: some of all there are, more of them every time, sooner after one another, and from everywhere. */
+    static List<Band> more(int time, Random random) {
+        List<Who> all = new ArrayList<>(KEEN.keySet());
+        List<Band> out = new ArrayList<>();
+        int kinds = 2 + Math.min(4, time / 2);
+        for (int n = 0; n < kinds && !all.isEmpty(); n++) {
+            Who who = all.remove(random.nextInt(all.size()));
+            int[] how = KEEN.get(who);
+            int every = Math.max(70, Math.round(how[0] * (1.0F - 0.06F * Math.min(9, time - 1))));
+            out.add(new Band(who, n == 0 ? 0 : 40 + random.nextInt(140), every, Math.min(how[1] + time / 2, Math.max(1, (Duty.HOUR - 200) / every)), how[2] + time / 4, true));
+        }
+        if (time % 3 == 0) {
+            // (and the cat is awake again as well)
+            out.add(new Band(Who.CAT, 60, 0, 1, 1, true));
+        }
+        return out;
     }
 
     /** By how many gates they come at that hour. */

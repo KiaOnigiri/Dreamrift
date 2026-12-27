@@ -28,7 +28,7 @@ public class WardEntity extends Entity {
     /** What they are at: asleep; asleep with one eye open; whimpering; snoring; about to wake; and rested. */
     public static final int SLEEPS = 0, HALF = 1, WHIMPERS = 2, SNORES = 3, WAKES = 4, RESTED = 5;
     /** Which of them it is: see the kinds of those who sleep. */
-    public static final int BABY = 0, VILLAGER = 1, SMITH = 2, CAT = 3, CANDLE = 4, EGG = 5, GARDEN = 6;
+    public static final int BABY = 0, VILLAGER = 1, SMITH = 2, CAT = 3, CANDLE = 4, EGG = 5, GARDEN = 6, GOLEM = 7, WARDEN = 8, SELF = 9, FRIEND = 10, FORGE = 11, SACK = 12, COCOON = 13;
 
     private static final TrackedData<Byte> KIND = DataTracker.registerData(WardEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final TrackedData<NbtCompound> LOOKS = DataTracker.registerData(WardEntity.class, TrackedDataHandlerRegistry.NBT_COMPOUND);
@@ -77,6 +77,12 @@ public class WardEntity extends Entity {
 
     public int kind() {
         return this.dataTracker.get(KIND);
+    }
+
+    /** Whether it is a thing that is watched over, and nobody who breathes. */
+    public boolean thing() {
+        int k = this.kind();
+        return k >= CANDLE && k <= GARDEN || k >= FORGE;
     }
 
     public NbtCompound looks() {

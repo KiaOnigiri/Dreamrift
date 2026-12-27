@@ -11528,6 +11528,64 @@
       ]
     },
     {
+      "id": "quiet_five",
+      "cat": "quiet",
+      "icon": "minecraft:white_bed",
+      "title": "sonnik.dreamrift.quiet_five.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.quiet_five.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.quiet_five.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "quiet_logbook",
+      "cat": "quiet",
+      "icon": "dreamrift:quiet_logbook",
+      "title": "sonnik.dreamrift.quiet_logbook.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.quiet_logbook.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.quiet_logbook.1"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:book"
+            },
+            {
+              "item": "minecraft:feather"
+            },
+            {
+              "item": "dreamrift:quiet_silver_hour"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:quiet_logbook",
+            "count": 1
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:quiet_logbook"
+      ]
+    },
+    {
       "id": "wing_postcards",
       "cat": "hotel",
       "icon": "dreamrift:wing_postcard",

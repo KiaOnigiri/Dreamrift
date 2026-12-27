@@ -48,6 +48,7 @@ public final class QuietLearn {
             m.put(QuietThings.TROPHY, "quiet_cockerel");
             m.put(QuietThings.FOLDING, "quiet_service");
             m.put(QuietGear.HOUR, "quiet_pay");
+            m.put(QuietGear.LOGBOOK, "quiet_logbook");
             for (Item i : new Item[]{QuietGear.RATTLE, QuietGear.CAP, QuietGear.PLUGS, QuietGear.MASK}) {
                 m.put(i, "quiet_gear");
             }
@@ -103,6 +104,25 @@ public final class QuietLearn {
             player.getAdvancementTracker().grantCriterion(a, c);
         }
         return true;
+    }
+
+    /** Whoever sleeps wants five minutes more. The first time ever one is told how one says yes to that. */
+    static void five(ServerPlayerEntity player) {
+        learn(player, "five");
+        net.minecraft.nbt.NbtCompound own = Quiet.data(com.windykindy49.dreamrift.core.DreamerState.of(player));
+        if (!own.getBoolean("five")) {
+            own.putBoolean("five", true);
+            com.windykindy49.dreamrift.core.DreamerState.of(player.getServer()).markDirty();
+            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.quiet.five"), true);
+        }
+    }
+
+    /** They have had them, for the so-many-eth time, and have not woken. */
+    static void held(ServerPlayerEntity player, int time) {
+        grant(player, "five");
+        if (time >= 5) {
+            grant(player, "five_times_five");
+        }
     }
 
     /** For everybody who watches there at this moment. */

@@ -122,7 +122,7 @@ public final class Egg extends Thing {
 
     @Override
     void leave(ServerWorld from, boolean well) {
-        if (!well || !this.duty.well || !from.isChunkLoaded(this.home) || !is(from.getBlockState(this.home))) {
+        if (!well || !this.duty.won || !from.isChunkLoaded(this.home) || !is(from.getBlockState(this.home))) {
             return;
         }
         from.syncWorldEvent(2001, this.home, net.minecraft.block.Block.getRawIdFromState(from.getBlockState(this.home)));

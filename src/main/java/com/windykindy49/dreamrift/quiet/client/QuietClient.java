@@ -98,6 +98,7 @@ public final class QuietClient {
         BlockRenderLayerMap.INSTANCE.putBlock(QuietThings.EGG, RenderLayer.getCutout());
         DreamAir.GUESTS.add(client -> here(client) ? NIGHT : null);
         Firm.shows = QuietClient::firm;
+        LogbookScreen.listen();
         QuietSky.init();
         QuietParticle.init();
         QuietRenderers.init();

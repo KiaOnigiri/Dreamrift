@@ -27,7 +27,7 @@ final class Sleep {
     }
 
     static void tick(ClientWorld world, WardEntity w, int ended) {
-        if (w.kind() >= WardEntity.CANDLE) {
+        if (w.thing()) {
             // (a thing does not breathe; what there is to be told of it is told otherwise)
             ThingRenderer.tick(world, w, ended);
             return;

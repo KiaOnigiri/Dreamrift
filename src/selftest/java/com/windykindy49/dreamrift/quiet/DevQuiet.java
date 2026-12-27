@@ -29,7 +29,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.VillagerProfession;
 
-/** The checks of the quiet hour. q1: the way in, what is there, how it is heard, how one gets out. q2: the ways to the bed, in five houses. q3: a whole night, two at once, and every way it can break off. q4: how whoever comes can be kept from it by whatever stands in their way. q5: those who come after midnight. q6: he who ends the night. q7: things that need a quiet night. q8: what of it there is in the waking world. q9: that walls are nothing to those who come, and nothing on the island gives way; and that nobody has two nights in one, or anything twice. */
+/** The checks of the quiet hour. q1: the way in, what is there, how it is heard, how one gets out. q2: the ways to the bed, in five houses. q3: a whole night, two at once, and every way it can break off. q4: how whoever comes can be kept from it by whatever stands in their way. q5: those who come after midnight. q6: he who ends the night. q7: things that need a quiet night. q8: what of it there is in the waking world. q9: that walls are nothing to those who come, and nothing on the island gives way; and that nobody has two nights in one, or anything twice. q10: five minutes more. */
 public final class DevQuiet {
     static ServerWorld ow;
     private static final java.util.List<ServerPlayerEntity> GUESTS = new java.util.ArrayList<>();
@@ -47,7 +47,11 @@ public final class DevQuiet {
 
     public static void script(MinecraftServer server, Set<String> skip) {
         ow = server.getOverworld();
-        after(1, () -> Firm.open = true);
+        after(1, () -> {
+            Firm.open = true;
+            // (that is looked at by itself)
+            Duty.FIVE = 0;
+        });
         String bot = System.getProperty("dreamrift.quiet.bot");
         if (bot != null) {
             // (no check, but a look at how hard it is)
@@ -89,8 +93,13 @@ public final class DevQuiet {
             DevQuietFirm.script(server);
             name("q9");
         }
+        if (!skip.contains("q10")) {
+            DevQuietMore.script(server);
+            name("q10");
+        }
         after(1, () -> {
             Firm.open = false;
+            Duty.FIVE = 1;
             GUESTS.forEach(p -> {
                 if (!p.isDisconnected() && server.getPlayerManager().getPlayerList().contains(p)) {
                     server.getPlayerManager().remove(p);

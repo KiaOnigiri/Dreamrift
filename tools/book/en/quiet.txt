@@ -694,3 +694,41 @@ With one leap it catches whatever is small and flies or creeps. Creepers keep aw
 At four in the morning it forgets for a while that it is on duty.
 
 Take the cushion away, and it is simply your cat again.
+
+// ============================================================ the second part
+@@ quiet_five.title
+Five Minutes More
+
+@@ quiet_five.hint
+Get the better of the First Cockerel by somebody's bed
+
+@@ quiet_five
+> Five minutes more: you will sleep till noon.
+
+The cockerel is beaten, it grows light, and the sleeper mumbles into the pillow: just five minutes more. And the hand on the moon jumps back.
+
+@@ quiet_five.1
+**Sit down on your chair**, and the night goes on. Wait a little, and it is morning.
+
+The pay for the night and its present are yours already. But with every five minutes more a **bonus** grows: silver hours, and something besides.
+
+Only they sleep lightly now, and more lightly every time. If they wake before the time is up, the bonus is gone as if it had never been.
+
+Before each five minutes there is a little quiet in which to move your guards. And then they will ask again.
+
+// ------------------------------------------------------------
+@@ quiet_logbook.title
+The Book of Watches
+
+@@ quiet_logbook.hint
+Meet whoever comes to the chair in the morning
+
+@@ quiet_logbook
+> Your own name in somebody else's book: you are remembered.
+
+There is one for all: whoever's copy it is, every watch is written down in it. The first one is a present from [[quiet_watchman|the watchman]].
+
+@@ quiet_logbook.1
+**A moon** is an hour the sleeper has slept through. **An eye half open**: they all but woke. **Two wide open**: they woke.
+
+Under the red ribbon are the nights, under the blue one those who have watched the longest over themselves.

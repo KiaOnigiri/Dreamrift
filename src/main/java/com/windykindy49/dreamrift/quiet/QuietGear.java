@@ -52,6 +52,8 @@ public final class QuietGear {
     public static final Item PLUGS = QuietThings.item("quiet_earplugs", new Plugs(new FabricItemSettings().maxCount(1).rarity(Rarity.UNCOMMON)));
     public static final Item MASK = QuietThings.item("quiet_sleep_mask", new Worn(new FabricItemSettings().maxCount(1).rarity(Rarity.UNCOMMON)));
     public static final Item CAP = QuietThings.item("quiet_nightcap", new Worn(new FabricItemSettings().maxCount(1).rarity(Rarity.UNCOMMON)));
+    /** The book of watches: everybody writes into one and the same, whoever's copy it is. */
+    public static final Item LOGBOOK = QuietThings.item("quiet_logbook", new Reads(new FabricItemSettings().maxCount(1)));
     public static final Item RATTLE = QuietThings.item("quiet_rattle", new Rattle(new FabricItemSettings().maxCount(1).rarity(Rarity.UNCOMMON)));
 
     private QuietGear() {
@@ -152,6 +154,20 @@ public final class QuietGear {
         @Override
         public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
             return this.equipAndSwap(this, world, user, hand);
+        }
+    }
+
+    private static final class Reads extends Item {
+        Reads(Settings settings) {
+            super(settings);
+        }
+
+        @Override
+        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
+            if (user instanceof ServerPlayerEntity p) {
+                Logbook.shows(p);
+            }
+            return TypedActionResult.success(user.getStackInHand(hand), world.isClient());
         }
     }
 

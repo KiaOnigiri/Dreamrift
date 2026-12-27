@@ -23,6 +23,8 @@ public abstract class Ward {
     /** What of it is to be seen on the island. */
     WardEntity shown;
     Duty duty;
+    /** What it is called in the book of watches. */
+    net.minecraft.text.Text name = net.minecraft.text.Text.empty();
 
     Ward(UUID id, ServerWorld from, BlockPos home) {
         this.id = id;
@@ -35,6 +37,11 @@ public abstract class Ward {
         Sleeper sleeps = Sleeper.by(world, chair, who);
         Thing lies = Thing.by(world, chair, who);
         return sleeps == null || lies instanceof Egg && lies.home.getSquaredDistance(chair) < sleeps.home.getSquaredDistance(chair) ? lies : sleeps;
+    }
+
+    /** Which of all that are watched over it is: see {@link WardEntity}. */
+    int kind() {
+        return this.shown == null ? 0 : this.shown.kind();
     }
 
     /** From when on one may watch over such as this: see {@link Quiet#open}. */
@@ -127,6 +134,19 @@ public abstract class Ward {
 
     /** Somebody has struck it, of all things. */
     public void struck() {
+    }
+
+    /** Whether, when a whole night has been stood by it, it wants five minutes more. */
+    boolean dozes() {
+        return false;
+    }
+
+    /** It asks for them; {@code had} is how often it has had them already. */
+    void mumbles(int had) {
+    }
+
+    /** It has them, for the so-many-eth time. */
+    void dozesOff(int time) {
     }
 
     /** What is left of it to lose, from 1 to 0: at nought the watch is lost. */

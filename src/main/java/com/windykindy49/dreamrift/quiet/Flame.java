@@ -165,7 +165,7 @@ public final class Flame extends Thing {
         if (!is(now)) {
             return;
         }
-        if (well && this.duty.well) {
+        if (well && this.duty.won) {
             from.setBlockState(this.home, UnfadingCandleBlock.of(now));
             from.playSound(null, this.home, QuietThings.STEADIES, SoundCategory.BLOCKS, 1.0F, 1.0F);
             from.spawnParticles(QuietThings.MOON, this.home.getX() + 0.5, this.home.getY() + 0.6, this.home.getZ() + 0.5, 14, 0.2, 0.2, 0.2, 0.02);

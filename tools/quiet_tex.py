@@ -1381,6 +1381,112 @@ ropppppppppppdor
 ................""", dict(o=rgb('17122b'), d=rgb('2a2248'), p=rgb('3e3464'), P=rgb('5a4e88'), g=rgb('ecca78'), r=rgb('6b4f86')))
 
 
+# ------------------------------------------------------------------------------------------------ the book of watches
+
+@pic('item/quiet_logbook')
+def logbook():
+    """Night-blue linen with a moon let into it, gilt at the corners, and a red ribbon to find the page by."""
+    return rows("""
+................
+...ooooooooo....
+..ogBBBBBBBgo...
+..oBBbbbbbbbop..
+..oBbbbWWbbbopp.
+..oBbbWWbbbbopp.
+..oBbbWbbbbbopp.
+..oBbbWWbbWbopp.
+..oBbbbWWWbbopp.
+..oBbbbbbbbbopp.
+..odbbbbbbbbopp.
+..ogdddddddgopp.
+..oooooooooopp..
+...ppppprppp....
+........r.......
+........r.......""", dict(o=rgb('141832'), d=rgb('1f2850'), b=rgb('2c3768'), B=rgb('43528c'), g=rgb('d1a02f'), W=rgb('e6e4ee'), p=rgb('cfc09a'), r=rgb('a33a2b')))
+
+
+@pic('gui/quiet_logbook')
+def logbook_sheet():
+    """It lies open: two pages with four nights ruled off on each; and beside it, in the same picture, what is laid upon them: ribbons, arrows, moons and eyes."""
+    img = new(512, 256); W, H = 292, 184
+    def box(x0, y0, x1, y1, c):
+        c = rgb(c)
+        for y in range(y0, y1):
+            for x in range(x0, x1): img.putpixel((x, y), c)
+    def put(text, pal, x0, y0):
+        i = rows(text, {k: rgb(v) for k, v in pal.items()}); img.paste(i, (x0, y0), i)
+    # the cover, and what shows of it round the leaves
+    box(1, 0, W - 1, H, '10142c'); box(0, 1, W, H - 1, '10142c'); box(1, 1, W - 1, H - 1, '2c3768'); box(2, 1, W - 2, 2, '43528c'); box(1, 2, 2, H - 2, '43528c'); box(2, H - 2, W - 2, H - 1, '1f2850'); box(W - 2, 2, W - 1, H - 2, '1f2850')
+    for x, y, a, b in ((1, 1, 1, 1), (W - 2, 1, -1, 1), (1, H - 2, 1, -1), (W - 2, H - 2, -1, -1)):
+        for i in range(9):
+            for k in range(9 - i):
+                if i < 4 or k < 4: img.putpixel((x + a * i, y + b * k), rgb('eec755' if i + k < 3 else 'd1a02f' if i + k < 7 else 'a8761f'))
+    # the leaves under the open one, at either side and below
+    for n, c in enumerate(('a8987a', 'c4b48c', 'd9cba6')): box(5 + n, 5 + n, W - 5 - n, H - 5 - n, c)
+    box(8, 7, W - 8, H - 9, 'f1e8cf')
+    # it bends down to the middle
+    for n, c in ((12, 'ebe0c4'), (7, 'e0d3b0'), (3, 'cdbd95'), (1, 'a8987a')): box(W // 2 - n, 7, W // 2 + n, H - 9, c)
+    for x in range(8, W - 8):
+        for y in range(7, H - 9):
+            if abs(x - W // 2) > 12 and _smooth(x * 0.35, y * 0.35, 41, 6) > 0.74: img.putpixel((x, y), rgb('ebe0c4'))
+    for x0 in (15, 152):
+        for k in range(1, 4):
+            for x in range(x0, x0 + 125):
+                if x % 4 < 2: img.putpixel((x, 13 + 39 * k - 4), rgb('d3c49e'))
+    # two ribbons
+    for x0, (a, b, c) in ((296, ('80291f', 'a33a2b', 'bf5140')), (312, ('26405f', '3a5d8c', '5a80b4'))):
+        for y in range(24):
+            for x in range(12):
+                if y > 17 and abs(x - 5.5) < (y - 17) * 0.9: continue
+                img.putpixel((x0 + x, y), rgb(c if x < 2 else a if x > 9 else b))
+    # arrows: as one lies there, and as one looks when a finger is on it
+    ARROW = """
+......oo..........
+....oohho.........
+..oohhhhoooooooooo
+oohhhhhhhhhhhhhhho
+omhhhhhhhhhhhhhhmo
+oommmmmmmmmmmmmmmo
+..oommmmoooooooooo
+....oommo.........
+......oo.........."""
+    for on, pal in enumerate(({'o': '6d5a3c', 'h': 'cdbd95', 'm': 'b09f76'}, {'o': '26305c', 'h': '8fa4dc', 'm': '6478b4'})):
+        put(ARROW, pal, 296 + 20 * on, 40)
+        put('\n'.join(r[::-1] for r in ARROW.strip('\n').split('\n')), pal, 296 + 20 * on, 52)
+    # an hour that has been stood, and one that has not
+    put("""
+..ooo..
+.oWWwo.
+oWWwwso
+oWwwsso
+owwssso
+.osSso.
+..ooo..""", {'o': '5c6484', 'W': 'fbfaff', 'w': 'dfe2f0', 's': 'b4bad2', 'S': '9aa1bf'}, 296, 68)
+    put("""
+..ooo..
+.o...o.
+o.....o
+o.....o
+o.....o
+.o...o.
+..ooo..""", {'o': 'c4b48c'}, 304, 68)
+    # one eye, all but open; and both, wide open
+    put("""
+..ooooo..
+.owwkwwo.
+owwkkkwwo
+.owwkwwo.
+..ooooo..""", {'o': '6d5a3c', 'w': 'fbfaff', 'k': '0b0a12'}, 296, 78)
+    put("""
+.oooo.oooo.
+owwwwowwwwo
+owkkwowkkwo
+owkkwowkkwo
+owwwwowwwwo
+.oooo.oooo.""", {'o': '80291f', 'w': 'fbfaff', 'k': '0b0a12'}, 308, 78)
+    return img
+
+
 @pic('misc/quiet_tab')
 def tab():
     """What the deeds of the chapter hang on: night-blue linen, quilted in lozenges, with a star sewn on here and there."""

@@ -1,5 +1,6 @@
 # The deeds of the quiet hour: a tab of their own, which is not there till one has nodded off on a watchman's chair for the first time. The game grants them from quiet/QuietLearn.java; none is earned by a trigger of its own.
 # Run from gen_data.py after data9.py.
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'quiet2_deeds.py'), encoding='utf-8').read())      # those of its second part
 def quiet_deeds():
     never = {'done': {'trigger': 'minecraft:impossible'}}
     A_ = f'advancement.{M}.quiet.'
@@ -37,7 +38,7 @@ def quiet_deeds():
             ('chill', 'egg', mc('light_blue_carpet'), 'task', 'Are You Warm Enough', 'Тепло ли тебе', "Put a carpet about the Chill's shoulders", 'Накиньте ковёр на плечи Холоду'),
             ('ten', 'watch', mc('candle'), 'goal', 'Old Acquaintance', 'Старые знакомые', 'Stand ten watches', 'Выдержите десять дежурств'),
             ('thirty', 'ten', mc('soul_lantern'), 'goal', 'The Graveyard Shift', 'Ночная смена', 'Stand thirty watches', 'Выдержите тридцать дежурств'),
-            ('hundred', 'thirty', 'quiet_folding_chair', 'challenge', 'A Hundred Nights', 'Сто ночей', 'Stand a hundred watches', 'Выдержите сто дежурств')]:
+            ('hundred', 'thirty', 'quiet_folding_chair', 'challenge', 'A Hundred Nights', 'Сто ночей', 'Stand a hundred watches', 'Выдержите сто дежурств')] + QUIET2_DEEDS:
         t(A_ + did + '.title', en, ru)
         t(A_ + did + '.desc', den, dru)
         d = {'display': {'icon': {'item': icon if ':' in icon else f'{M}:{icon}'}, 'title': {'translate': A_ + did + '.title'}, 'description': {'translate': A_ + did + '.desc'}, 'frame': frame,

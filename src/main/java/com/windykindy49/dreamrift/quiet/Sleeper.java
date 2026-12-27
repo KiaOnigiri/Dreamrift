@@ -31,12 +31,14 @@ import net.minecraft.village.VillagerProfession;
 public final class Sleeper extends Ward {
     /** Who it is. How sharp their ears are, and how often of themselves they do what is theirs to do. */
     enum Kind {
-        BABY(0.6F), VILLAGER(1.0F), SMITH(1.0F), CAT(1.5F);
+        BABY(0.6F, WardEntity.BABY), VILLAGER(1.0F, WardEntity.VILLAGER), SMITH(1.0F, WardEntity.SMITH), CAT(1.5F, WardEntity.CAT);
 
         final float ear;
+        final int shown;
 
-        Kind(float ear) {
+        Kind(float ear, int shown) {
             this.ear = ear;
+            this.shown = shown;
         }
     }
 
@@ -60,6 +62,7 @@ public final class Sleeper extends Ward {
 
     private Sleeper(ServerWorld from, LivingEntity who, Kind kind, BlockPos at, Direction facing, int colour, double lie) {
         super(who.getUuid(), from, at);
+        this.name = who.getName().copy();
         this.kind = kind;
         this.facing = facing;
         this.colour = colour;
@@ -173,7 +176,7 @@ public final class Sleeper extends Ward {
         if (from.getEntity(this.id) instanceof MobEntity m) {
             m.removeStatusEffect(ModEffects.DEEP_SLEEP);
             m.removeStatusEffect(ModEffects.SLEEP);
-            if (well && this.duty.well) {
+            if (well && this.duty.won) {
                 Restless.rests(m);
             } else if (!well) {
                 Slumber.rouse(m);
@@ -251,7 +254,7 @@ public final class Sleeper extends Ward {
             at = at.add(this.facing.getOffsetX() * -0.5, 0.0, this.facing.getOffsetZ() * -0.5);
         }
         this.shown = new WardEntity(QuietThings.WARD, into);
-        this.shown.is(this.kind.ordinal(), this.looks, this.colour, this.facing);
+        this.shown.is(this.kind.shown, this.looks, this.colour, this.facing);
         this.shown.refreshPositionAndAngles(at.x, at.y, at.z, this.facing.asRotation(), 0.0F);
         this.shown.ward = this;
         into.spawnEntity(this.shown);
@@ -271,7 +274,7 @@ public final class Sleeper extends Ward {
         } else if (this.kind == Kind.CAT && this.nap < 0) {
             ear *= 1.7F;
         }
-        return ear;
+        return ear * this.duty.sharper();
     }
 
     /** A smith snores for ten seconds or so, and for seven or eight he does not. */
@@ -342,6 +345,31 @@ public final class Sleeper extends Ward {
         this.cover = MathHelper.clamp(this.cover + by, 0, this.colour < 0 ? 0 : 3);
     }
 
+    // ---- five minutes more
+
+    @Override
+    boolean dozes() {
+        return this.kind != Kind.BABY;
+    }
+
+    /** What they say into the pillow is heard by whoever watches there, and by nobody else. */
+    @Override
+    void mumbles(int had) {
+        this.duty.world.playSound(null, this.shown.getBlockPos(), this.kind == Kind.CAT ? net.minecraft.sound.SoundEvents.ENTITY_CAT_PURREOW : QuietThings.MUMBLES, SoundCategory.NEUTRAL, 0.9F, this.voice());
+        net.minecraft.text.Text words = net.minecraft.text.Text.translatable("quiet.dreamrift.five." + (this.kind == Kind.CAT ? "cat" : had == 0 ? "first" : "again." + Math.floorMod(had - 1, 4)));
+        this.duty.inside().forEach(p -> p.sendMessage(net.minecraft.text.Text.translatable("chat.type.text", this.name, words), false));
+    }
+
+    /** The blanket over their head, and off again; but it is not the sleep it was, and lighter every time. */
+    @Override
+    void dozesOff(int time) {
+        this.bare(-9);
+        this.depth = Math.min(this.depth, Math.max(46.0F, 76.0F - 4.0F * time));
+        this.calm = 0;
+        this.shown.stir();
+        this.duty.world.playSound(null, this.shown.getBlockPos(), QuietThings.TUCK, SoundCategory.NEUTRAL, 0.8F, 0.9F);
+    }
+
     @Override
     Vec3d chest() {
         Vec3d at = this.shown.getPos();
@@ -384,7 +412,7 @@ public final class Sleeper extends Ward {
         Random random = this.duty.world.random;
         this.calm++;
         if (this.calm > CALM && !this.duty.pressed()) {
-            this.lose(-MENDS / 20.0 * (this.cover == 0 ? 1.0 : 0.4));
+            this.lose(-MENDS / 20.0 * (this.cover == 0 ? 1.0 : 0.4) * (this.duty.more == 0 ? 1.0 : 0.6));
         }
         if (this.cover >= 2) {
             this.lose(COLD / 20.0 * (this.cover - 1));
