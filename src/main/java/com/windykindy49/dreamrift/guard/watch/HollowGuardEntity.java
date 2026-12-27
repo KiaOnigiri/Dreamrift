@@ -1,6 +1,8 @@
 package com.windykindy49.dreamrift.guard.watch;
 
+import com.windykindy49.dreamrift.core.Compat;
 import com.windykindy49.dreamrift.core.Deeds;
+import com.windykindy49.dreamrift.core.Rules;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.entity.SleepingBodyEntity;
@@ -50,6 +52,7 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -106,12 +109,15 @@ public class HollowGuardEntity extends PathAwareEntity {
     /** The stand as it was, all of it but for what was on it; and what is on it, in truth. */
     private NbtCompound stand = new NbtCompound();
     private final Map<EquipmentSlot, ItemStack> truth = new EnumMap<>(EquipmentSlot.class);
+    /** The mark of the candle it was raised with: there is one guard to a candle, and no copy of it (see {@link LaidDown}). */
+    private UUID candle = UUID.randomUUID();
+    private static final Map<UUID, HollowGuardEntity> BURNING = new HashMap<>();
     private Vec3d home = Vec3d.ZERO;
     private float homeYaw;
     private UUID owner;
     private long lit;
     private int full = BURNS;
-    private int since, strikesIn, coolsIn, guardIn, stuck, onRound, waits, glance, away;
+    private int since, strikesIn, coolsIn, guardIn, stuck, onRound, waits, glance, away, heardIn;
     private float glanceYaw;
     private boolean struck, over, loaded;
     private BlockPos light;
@@ -239,11 +245,12 @@ public class HollowGuardEntity extends PathAwareEntity {
 
     /** Whom it would raise its hand against, if they came near enough. */
     public boolean wants(LivingEntity e) {
-        return e != this && !(e instanceof HollowGuardEntity) && (Foes.monster(e) || this.minds() && this.fair() && Foes.stranger(e, this.owner));
+        return e != this && !(e instanceof HollowGuardEntity) && !Foes.boss(e) && (Foes.monster(e) || this.minds() && this.fair() && Foes.stranger(e, this.owner));
     }
 
+    /** Whether players are fought on this server at all. */
     private boolean fair() {
-        return this.getServer() != null && this.getServer().isPvpEnabled();
+        return this.getServer() != null && this.getServer().isPvpEnabled() && Rules.mode() != Rules.Mode.PEACEFUL;
     }
 
     // ------------------------------------------------------------------------------------------------ getting up
@@ -252,13 +259,13 @@ public class HollowGuardEntity extends PathAwareEntity {
     static boolean raise(ServerPlayerEntity p, ArmorStandEntity stand, ItemStack candle) {
         ServerWorld world = p.getServerWorld();
         NbtCompound was = stand.writeNbt(new NbtCompound());
-        String no = SleepManager.isAsleep(p) ? "asleep" : stand.getEquippedStack(EquipmentSlot.HEAD).isEmpty() ? "helmet" : null;
+        String no = SleepManager.isAsleep(p) || Owls.dreamt(world) ? "asleep" : stand.getEquippedStack(EquipmentSlot.HEAD).isEmpty() ? "helmet" : null;
         if (no != null) {
             p.sendMessage(Text.translatable("message.dreamrift.watch_candle." + no), true);
             return false;
         }
-        // (one that has been set up for good by whoever made the map is not to be taken from its place)
-        if (stand.isMarker() || stand.isRemoved() || stand.isInvulnerable() || was.getInt("DisabledSlots") != 0 || stand.hasVehicle() || stand.hasPassengers()) {
+        // (one that has been set up for good by whoever made the map is not to be taken from its place; nor one on land that is guarded from this player)
+        if (Compat.guarded(world, stand.getBlockPos(), p) || stand.isMarker() || stand.isRemoved() || stand.isInvulnerable() || was.getInt("DisabledSlots") != 0 || stand.hasVehicle() || stand.hasPassengers()) {
             return false;
         }
         HollowGuardEntity g = Watch.HOLLOW_GUARD.create(world);
@@ -324,11 +331,31 @@ public class HollowGuardEntity extends PathAwareEntity {
     /** Puts on it what it has. */
     private void dress() {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
-            ItemStack has = this.has(slot);
+            ItemStack has = luckless(this.has(slot));
             if (!same(has, this.getEquippedStack(slot))) {
-                super.equipStack(slot, has.copy());
+                super.equipStack(slot, has);
             }
         }
+    }
+
+    /** Whatever is taken from it or put on it by any other hand is taken and put in truth. */
+    @Override
+    public void equipStack(EquipmentSlot slot, ItemStack stack) {
+        this.truth.put(slot, stack.copy());
+        super.equipStack(slot, stack);
+    }
+
+    /** A copy of a thing without the luck that is on it: what falls to a guard is no more than would fall to a golem. (It goes on shimmering all the same.) */
+    private static ItemStack luckless(ItemStack stack) {
+        ItemStack s = stack.copy();
+        if (EnchantmentHelper.getLevel(Enchantments.LOOTING, s) > 0) {
+            for (NbtElement e : s.getEnchantments()) {
+                if (e instanceof NbtCompound n && EnchantmentHelper.getIdFromNbt(n) != null && EnchantmentHelper.getIdFromNbt(n).equals(EnchantmentHelper.getEnchantmentId(Enchantments.LOOTING))) {
+                    EnchantmentHelper.writeLevelToNbt(n, 0);
+                }
+            }
+        }
+        return s;
     }
 
     /** Whether what is seen is what it has; a crossbow may have been drawn meanwhile. */
@@ -466,6 +493,9 @@ public class HollowGuardEntity extends PathAwareEntity {
         this.setTarget(null);
         this.getNavigation().stop();
         this.flag(ARMS, this.arms());
+        if (this.state() != SINKS) {
+            this.playSound(Watch.GUARD_SINKS, 1.0F, 1.0F);
+        }
         this.state(SINKS);
     }
 
@@ -523,6 +553,9 @@ public class HollowGuardEntity extends PathAwareEntity {
         super.mobTick();
         ServerWorld world = (ServerWorld)this.getWorld();
         this.since++;
+        if ((!this.loaded || this.age % 20 == 7) && this.copy(world)) {
+            return;
+        }
         if (!this.loaded) {
             // (it has been away with its piece of the world: what is seen on it is not to be trusted)
             this.loaded = true;
@@ -532,6 +565,7 @@ public class HollowGuardEntity extends PathAwareEntity {
             this.dress();
         }
         this.beyond.values().removeIf(t -> t < this.age);
+        this.heardIn = Math.max(0, this.heardIn - 1);
         this.carryLight(world);
         if (this.state() == RISES) {
             this.hold(this.homeYaw);
@@ -574,6 +608,20 @@ public class HollowGuardEntity extends PathAwareEntity {
         } else {
             this.goHome(world);
         }
+    }
+
+    /** Whether there is, or has been, another with this candle: then there is nothing in this one, and it is gone with all that was seen on it. */
+    private boolean copy(ServerWorld world) {
+        HollowGuardEntity other = BURNING.get(this.candle);
+        if (LaidDown.of(world.getServer()).has(this.candle) || other != null && other != this && !other.isRemoved() && other.getServer() == world.getServer()) {
+            this.over = true;
+            this.dim(world);
+            this.vanish(world);
+            this.discard();
+            return true;
+        }
+        BURNING.put(this.candle, this);
+        return false;
     }
 
     /** Stands still and looks where it looked. */
@@ -687,6 +735,15 @@ public class HollowGuardEntity extends PathAwareEntity {
         this.shield(foe, far);
     }
 
+    /** Whoever sleeps while it fights for them hears something of it, as one hears the street through a pillow. */
+    private void heard() {
+        ServerPlayerEntity p = this.heardIn > 0 || this.owner == null || this.getServer() == null ? null : this.getServer().getPlayerManager().getPlayer(this.owner);
+        if (p != null && p.getWorld() != this.getWorld() && SleepManager.isAsleep(p)) {
+            this.heardIn = 26 + this.random.nextInt(18);
+            p.playSound(Watch.GUARD_FIGHTS_IN_DREAM, SoundCategory.NEUTRAL, 0.9F, 0.94F + this.random.nextFloat() * 0.12F);
+        }
+    }
+
     /** Between one blow and the next the shield is up. */
     private void shield(LivingEntity foe, double far) {
         if (!this.shielded()) {
@@ -706,6 +763,7 @@ public class HollowGuardEntity extends PathAwareEntity {
         this.clearActiveItem();
         this.guardIn = 2;
         this.swingHand(Hand.MAIN_HAND);
+        this.heard();
         ItemStack held = this.has(EquipmentSlot.MAINHAND);
         if (!this.armed()) {
             // with bare hands it does not strike: it shoves
@@ -811,6 +869,7 @@ public class HollowGuardEntity extends PathAwareEntity {
         Vec3d to = new Vec3d(x, y, z).rotateY((float)Math.toRadians(aside));
         a.setVelocity(to.x, to.y, to.z, speed, 1.2F);
         world.spawnEntity(a);
+        this.heard();
     }
 
     // ------------------------------------------------------------------------------------------------ when there is nobody to fight
@@ -953,6 +1012,8 @@ public class HollowGuardEntity extends PathAwareEntity {
             return;
         }
         this.over = true;
+        BURNING.remove(this.candle, this);
+        LaidDown.of(world.getServer()).add(this.candle);
         this.dim(world);
         Vec3d at = this.follows() ? this.safe(world) : this.home;
         if (!world.isChunkLoaded(BlockPos.ofFloored(at))) {
@@ -1005,8 +1066,8 @@ public class HollowGuardEntity extends PathAwareEntity {
         double top = at.y + 1.7 * this.getScaleFactor();
         world.spawnParticles(ParticleTypes.SMOKE, at.x, top, at.z, 7, 0.08, 0.05, 0.08, 0.012);
         world.playSound(null, at.x, top, at.z, Watch.CANDLE_OUT, SoundCategory.NEUTRAL, 0.9F, 1.0F);
-        world.playSound(null, at.x, at.y + 1.0, at.z, beaten ? Watch.GUARD_FALLS : Watch.GUARD_SINKS, SoundCategory.NEUTRAL, 1.0F, 1.0F);
         if (beaten) {
+            world.playSound(null, this.getX(), this.getBodyY(0.5), this.getZ(), Watch.GUARD_FALLS, SoundCategory.NEUTRAL, 1.2F, 1.0F);
             this.vanish(world);
         }
         this.discard();
@@ -1052,6 +1113,7 @@ public class HollowGuardEntity extends PathAwareEntity {
             this.rest(world, false);
             return;
         }
+        BURNING.remove(this.candle, this);
         super.remove(reason);
     }
 
@@ -1059,6 +1121,11 @@ public class HollowGuardEntity extends PathAwareEntity {
 
     @Override
     public boolean damage(DamageSource source, float amount) {
+        if (this.getWorld() instanceof ServerWorld world && source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            // out of the world, or by the word of an operator: nobody has beaten it, and it is a stand again where it had its post
+            this.rest(world, false);
+            return true;
+        }
         if (source.getAttacker() instanceof ServerPlayerEntity p && Foes.friend(p, this.owner)) {
             return false;
         }
@@ -1067,7 +1134,11 @@ public class HollowGuardEntity extends PathAwareEntity {
         }
         this.struck = true;
         try {
-            return super.damage(source, amount);
+            boolean hit = super.damage(source, amount);
+            if (hit && source.getAttacker() != null) {
+                this.heard();
+            }
+            return hit;
         } finally {
             this.struck = false;
         }
@@ -1187,6 +1258,7 @@ public class HollowGuardEntity extends PathAwareEntity {
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         nbt.put("Stand", this.stand);
+        nbt.putUuid("Candle", this.candle);
         NbtCompound has = new NbtCompound();
         this.truth.forEach((slot, stack) -> has.put(slot.getName(), stack.writeNbt(new NbtCompound())));
         nbt.put("Has", has);
@@ -1215,6 +1287,7 @@ public class HollowGuardEntity extends PathAwareEntity {
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         this.stand = nbt.getCompound("Stand");
+        this.candle = nbt.containsUuid("Candle") ? nbt.getUuid("Candle") : this.candle;
         NbtCompound has = nbt.getCompound("Has");
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             this.truth.put(slot, ItemStack.fromNbt(has.getCompound(slot.getName())));

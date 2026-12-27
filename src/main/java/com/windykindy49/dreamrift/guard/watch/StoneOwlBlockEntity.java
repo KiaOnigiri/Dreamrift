@@ -1,5 +1,7 @@
 package com.windykindy49.dreamrift.guard.watch;
 
+import com.windykindy49.dreamrift.core.Deeds;
+import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.guard.Foes;
 import java.util.ArrayList;
@@ -57,6 +59,8 @@ public class StoneOwlBlockEntity extends BlockEntity {
     private long hootAt;
     /** The one it keeps an eye on, for whoever looks at it; 0 for nobody. */
     private int foe;
+    /** It sleeps like the stone it is: so it is in a nightmare, and wherever it has only been dreamt along with something else. */
+    private boolean sleeps;
     // ---- how it is seen: the head turned about, bent and tilted; the lids; the ears, the wings, the light in its eyes
     private float yaw, wasYaw, pitch, wasPitch, roll, wasRoll, ears, wasEars, wings, wasWings, glow, wasGlow;
     private float fromYaw, fromPitch, fromRoll, toYaw, toPitch, toRoll;
@@ -69,6 +73,10 @@ public class StoneOwlBlockEntity extends BlockEntity {
 
     public UUID owner() {
         return this.owner;
+    }
+
+    public boolean sleeps() {
+        return this.sleeps;
     }
 
     public void setOwner(UUID owner) {
@@ -113,7 +121,13 @@ public class StoneOwlBlockEntity extends BlockEntity {
     static void watches(World w, BlockPos pos, BlockState state, StoneOwlBlockEntity owl) {
         ServerWorld world = (ServerWorld)w;
         long now = world.getTime() + (pos.asLong() * 31L & 63L);
-        boolean day = world.isDay();
+        boolean dream = Owls.dreamt(world), day = !dream && world.isDay();
+        if (dream && now % 10 == 0) {
+            owl.dreams(world, state);
+        }
+        if (owl.sleeps) {
+            return;
+        }
         if (now % (day ? 40 : 10) == 0) {
             owl.look(world, state, day);
         }
@@ -123,13 +137,31 @@ public class StoneOwlBlockEntity extends BlockEntity {
         owl.hoot(world);
     }
 
+    /** In the dream of whoever has one at home there is one too, and it serves whoever dreams it. It has no eyes for a nightmare; nor does it wake in a dream that is not one's own. */
+    private void dreams(ServerWorld world, BlockState state) {
+        ServerPlayerEntity host = Owls.dreamer(world, this.pos);
+        this.owner = host == null ? null : host.getUuid();
+        boolean sleeps = host == null || !DreamerState.of(host).nightmare.isEmpty();
+        if (sleeps != this.sleeps) {
+            this.sleeps = sleeps;
+            this.seen.clear();
+            this.fresh = this.hoots = this.foe = 0;
+            world.updateListeners(this.pos, state, state, Block.NOTIFY_LISTENERS);
+        }
+    }
+
+    /** Whom it minds. Whoever comes into a dream without being asked is minded in any case. */
+    private boolean minds(LivingEntity e, boolean dream, boolean strangers) {
+        return Foes.monster(e) || strangers && Foes.stranger(e, this.owner) || dream && Foes.uninvited(e);
+    }
+
     private void look(ServerWorld world, BlockState state, boolean day) {
         double r = day ? SEES_BY_DAY : SEES;
-        boolean strangers = this.owner != null && state.get(StoneOwlBlock.STRANGERS);
+        boolean dream = Owls.dreamt(world), strangers = this.owner != null && (dream || state.get(StoneOwlBlock.STRANGERS));
         Vec3d eyes = this.eyes();
         long now = world.getTime();
         this.seen.clear();
-        for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new Box(this.pos).expand(r), e -> Foes.monster(e) || strangers && Foes.stranger(e, this.owner))) {
+        for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new Box(this.pos).expand(r), e -> this.minds(e, dream, strangers))) {
             double d = e.getPos().add(0.0, e.getHeight() * 0.5, 0.0).squaredDistanceTo(eyes);
             // (it hears through a wall whoever is on its own floor; what goes on in the caves below is none of its business)
             boolean near = d < HEARS * HEARS && Math.abs(e.getY() - this.pos.getY()) < 4.0;
@@ -183,7 +215,10 @@ public class StoneOwlBlockEntity extends BlockEntity {
         world.playSound(null, this.pos, Watch.OWL_HOOTS, SoundCategory.BLOCKS, 2.0F, pitch);
         world.addSyncedBlockEvent(this.pos, this.getCachedState().getBlock(), HOOTED, 0);
         ServerPlayerEntity host = this.owner == null ? null : world.getServer().getPlayerManager().getPlayer(this.owner);
-        if (host != null && SleepManager.isAsleep(host)) {
+        if (host != null && (SleepManager.isAsleep(host) || host.getWorld() == world && host.squaredDistanceTo(this.eyes()) < 48.0 * 48.0)) {
+            Deeds.grant(host, "stone_owl");
+        }
+        if (host != null && host.getWorld() != world && SleepManager.isAsleep(host)) {
             host.playSound(Watch.OWL_HOOTS_IN_DREAM, SoundCategory.BLOCKS, 1.0F, pitch);
         }
     }
@@ -206,6 +241,7 @@ public class StoneOwlBlockEntity extends BlockEntity {
         }
         if (nbt.contains("Foe")) {
             this.foe = nbt.getInt("Foe");
+            this.sleeps = nbt.getBoolean("Sleeps");
         }
     }
 
@@ -213,6 +249,7 @@ public class StoneOwlBlockEntity extends BlockEntity {
     public NbtCompound toInitialChunkDataNbt() {
         NbtCompound n = new NbtCompound();
         n.putInt("Foe", this.foe);
+        n.putBoolean("Sleeps", this.sleeps);
         return n;
     }
 
@@ -252,6 +289,10 @@ public class StoneOwlBlockEntity extends BlockEntity {
         this.wasEars = this.ears;
         this.wasWings = this.wings;
         this.wasGlow = this.glow;
+        if (this.sleeps) {
+            this.slumber();
+            return;
+        }
         boolean day = sunny(world);
         Entity enemy = this.foe == 0 ? null : world.getEntityById(this.foe);
         if (enemy != null && (!enemy.isAlive() || enemy.squaredDistanceTo(this.eyes()) > 40.0 * 40.0)) {
@@ -266,6 +307,19 @@ public class StoneOwlBlockEntity extends BlockEntity {
         this.wings += ((this.hooting > 4 ? 1.0F : 0.0F) - this.wings) * 0.45F;
         this.touched = Math.max(0, this.touched - 1);
         this.hooting = Math.max(0, this.hooting - 1);
+    }
+
+    /** Its head has sunk on its breast. Nothing wakes it. */
+    private void slumber() {
+        this.watched = null;
+        this.jerks = 0;
+        this.yaw *= 0.86F;
+        this.pitch += (24.0F - this.pitch) * 0.12F;
+        this.roll += (5.0F - this.roll) * 0.12F;
+        this.ears += (0.0F - this.ears) * 0.12F;
+        this.glow += (0.0F - this.glow) * 0.12F;
+        this.wings += (0.0F - this.wings) * 0.3F;
+        this.lid = Math.min(3, this.lid + 1);
     }
 
     /** What it looks at: an enemy first of all, then whoever has touched it, then whatever lives nearest; and if there is nobody, into the night. */

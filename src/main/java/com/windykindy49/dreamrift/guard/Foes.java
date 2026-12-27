@@ -1,18 +1,25 @@
 package com.windykindy49.dreamrift.guard;
 
+import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.PlayerDreams;
 import com.windykindy49.dreamrift.core.Slumber;
 import com.windykindy49.dreamrift.entity.SleeplessEntity;
+import com.windykindy49.dreamrift.entity.UninvitedEntity;
+import com.windykindy49.dreamrift.entity.WanderingNightmareEntity;
 import java.util.Collections;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.Predicate;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Tameable;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.TagKey;
+import net.minecraft.scoreboard.AbstractTeam;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
@@ -22,6 +29,8 @@ import net.minecraft.util.math.Vec3d;
 public final class Foes {
     /** Who has been pointed out, and till what time of the world they are. */
     private static final Map<Entity, Long> MARKED = Collections.synchronizedMap(new WeakHashMap<>());
+
+    public static final TagKey<EntityType<?>> BOSSES = TagKey.of(RegistryKeys.ENTITY_TYPE, Dreamrift.id("bosses"));
 
     private Foes() {
     }
@@ -41,22 +50,38 @@ public final class Foes {
         return e instanceof Monster && e.isAlive() && !e.isSpectator() && !Slumber.sleeps(e) && !(e instanceof Tameable t && t.getOwnerUuid() != null);
     }
 
+    /** Whoever has walked into a dream unasked. He harms nobody with his hands; it is what he takes away. */
+    public static boolean uninvited(LivingEntity e) {
+        return e instanceof UninvitedEntity u && u.isAlive() && u.getMode() == UninvitedEntity.WALKER;
+    }
+
+    /** Those one has to meet oneself. No guard goes for them, and none can be set down near them. */
+    public static boolean boss(LivingEntity e) {
+        return e.getType().isIn(BOSSES) || e instanceof WanderingNightmareEntity n && n.isGreat();
+    }
+
     /** A player who is neither the one who has set the guard nor a friend of theirs. */
     public static boolean stranger(LivingEntity e, UUID owner) {
         if (!(e instanceof ServerPlayerEntity p) || !p.isAlive() || p.isSpectator() || p.getAbilities().creativeMode || p.getUuid().equals(owner)) {
             return false;
         }
-        ServerPlayerEntity host = owner == null ? null : p.getServer().getPlayerManager().getPlayer(owner);
-        return host == null || !p.isTeammate(host) && !PlayerDreams.friend(p, host);
+        return owner == null || !near(p, owner);
     }
 
     /** Whether this player is the one who has set the guard, or a friend of theirs: what the guard has noticed is shown to them. */
     public static boolean friend(ServerPlayerEntity p, UUID owner) {
-        if (owner == null || owner(p, owner)) {
-            return owner != null;
-        }
+        return owner != null && (owner(p, owner) || near(p, owner));
+    }
+
+    /** Of one team with them, asleep in one dream by agreement, or with their key in the pocket; while they are not in the game themselves, by the team and the key alone. */
+    private static boolean near(ServerPlayerEntity p, UUID owner) {
         ServerPlayerEntity host = p.getServer().getPlayerManager().getPlayer(owner);
-        return host != null && (p.isTeammate(host) || PlayerDreams.friend(p, host));
+        if (host != null) {
+            return p.isTeammate(host) || PlayerDreams.friend(p, host);
+        }
+        AbstractTeam team = p.getScoreboardTeam();
+        return PlayerDreams.hasKey(p, owner) || team != null && p.getServer().getUserCache() != null
+            && p.getServer().getUserCache().getByUuid(owner).map(g -> p.getServer().getScoreboard().getPlayerTeam(g.getName()) == team).orElse(false);
     }
 
     public static boolean owner(PlayerEntity p, UUID owner) {

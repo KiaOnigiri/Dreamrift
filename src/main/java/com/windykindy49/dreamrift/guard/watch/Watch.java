@@ -48,6 +48,8 @@ public final class Watch {
     public static final SoundEvent GUARD_HURT = sound("entity.hollow_guard.hurt");
     public static final SoundEvent GUARD_FALLS = sound("entity.hollow_guard.fall");
     public static final SoundEvent GUARD_PUSHES = sound("entity.hollow_guard.push");
+    /** Iron on something, a long way off and through a sleep. */
+    public static final SoundEvent GUARD_FIGHTS_IN_DREAM = sound("entity.hollow_guard.far");
     public static final SoundEvent CANDLE_LIT = sound("item.watch_candle.light");
     public static final SoundEvent CANDLE_OUT = sound("item.watch_candle.snuff");
 

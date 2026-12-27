@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.guard.watch;
 
 import com.windykindy49.dreamrift.guard.Foes;
+import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -18,7 +19,9 @@ import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
+import net.minecraft.loot.context.LootContextParameterSet;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
@@ -78,6 +81,10 @@ public class StoneOwlBlock extends BlockWithEntity implements Waterloggable {
 
     @Override
     public BlockState getPlacementState(ItemPlacementContext ctx) {
+        if (ctx.getPlayer() instanceof ServerPlayerEntity p && ctx.getWorld() instanceof ServerWorld world && !Owls.allowed(p, world, ctx.getBlockPos())) {
+            p.sendMessage(Text.translatable("message.dreamrift.stone_owl.elsewhere"), true);
+            return null;
+        }
         return this.getDefaultState().with(ROTATION, RotationPropertyHelper.fromYaw(ctx.getPlayerYaw() + 180.0F)).with(Properties.WATERLOGGED, ctx.getWorld().getFluidState(ctx.getBlockPos()).getFluid() == Fluids.WATER);
     }
 
@@ -148,13 +155,20 @@ public class StoneOwlBlock extends BlockWithEntity implements Waterloggable {
         }
     }
 
+    /** One that is only dreamt is not to be had: there is nothing to pick up where it stood. */
+    @SuppressWarnings("deprecation")
+    @Override
+    public List<ItemStack> getDroppedStacks(BlockState state, LootContextParameterSet.Builder builder) {
+        return Owls.dreamt(builder.getWorld()) ? List.of() : super.getDroppedStacks(state, builder);
+    }
+
     @Override
     public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (!(world.getBlockEntity(pos) instanceof StoneOwlBlockEntity owl)) {
             return ActionResult.PASS;
         }
         if (player instanceof ServerPlayerEntity p) {
-            if (owl.owner() == null) {
+            if (owl.owner() == null && !Owls.dreamt(world)) {
                 owl.setOwner(p.getUuid());
             }
             // it looks at whoever has laid a hand on it

@@ -1,5 +1,10 @@
 package com.windykindy49.dreamrift.guard.watch;
 
+import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.core.DreamWorld;
+import com.windykindy49.dreamrift.core.Dreamer;
+import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.mixin.guard.OwlPhantomAccessor;
 import java.util.Collections;
@@ -41,6 +46,36 @@ public final class Owls {
 
     private static Set<StoneOwlBlockEntity> in(World world) {
         return ALL.getOrDefault(world, Collections.emptySet());
+    }
+
+    /** Whether this is a world of the mod's own, one that is only dreamt. */
+    static boolean dreamt(World world) {
+        return world.getRegistryKey().getValue().getNamespace().equals(Dreamrift.ID);
+    }
+
+    /** Whose own dream this spot lies in, if it is being dreamt now; null anywhere else. */
+    static ServerPlayerEntity dreamer(ServerWorld world, BlockPos pos) {
+        if (!DreamWorld.isDreamWorld(world)) {
+            return null;
+        }
+        int plot = Math.round((pos.getX() - DreamWorld.origin(0).getX()) / (float)DreamWorld.PLOT);
+        for (ServerPlayerEntity p : world.getServer().getPlayerManager().getPlayerList()) {
+            if (SleepManager.isAsleep(p)) {
+                Dreamer d = DreamerState.of(p);
+                if (d.home() == plot && d.hostType.isEmpty() && d.place.isEmpty() && (d.away || d.guestOf == null && d.terror == null)) {
+                    return p;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Whether this player may set an owl down here: anywhere awake, and asleep in a dream of their own. Not where a boss is. */
+    static boolean allowed(ServerPlayerEntity p, ServerWorld world, BlockPos pos) {
+        if (dreamt(world) && (dreamer(world, pos) != p || !DreamerState.of(p).nightmare.isEmpty())) {
+            return false;
+        }
+        return world.getEntitiesByClass(LivingEntity.class, new Box(pos).expand(48.0), e -> e.isAlive() && Foes.boss(e)).isEmpty();
     }
 
     /** Whether an owl of theirs or of a friend has its eye on somebody, for this player to see through walls. */
