@@ -463,7 +463,7 @@ final class DevSelfTest6 {
             pale = !plane.getEntitiesByClass(RiftEntity.class, new Box(hall).expand(6.0), r -> r.getKind() == RiftEntity.WAY_OUT).isEmpty();
             int pests = plane.getEntitiesByClass(WanderingNightmareEntity.class, new Box(start, hall).expand(12.0), w -> w.isWeak()).size();
             Dreamrift.LOG.info("SELFTEST note: the way has " + run.columns().size() + " columns, " + way.size() + " spots walked, " + pests + " pests; the round floor " + run.floor().size());
-            Dreamrift.LOG.info("SELFTEST note: the nest was built in " + run.took() + " ms, of " + run.size() + " blocks, with " + run.swept() + " in the way of it");
+            Dreamrift.LOG.info("SELFTEST note: the nest was built in " + run.took() + " ms, of " + run.size() + " blocks, with " + run.swept() + " in the way of it: " + run.sweptOf());
             check("the nest hangs in empty air: nothing of the plane was in the way of it", run.swept() == 0);
             check("behind the maw: a start, four rooms out of other dreams with ways between them, a hall with a barrel and a pale rift; all of it can be walked, leaping the steps that are missing",
                 way.contains(hall) && way.contains(mid) && barrel && pale && pests == NestRun.ROOMS - 1 && run.columns().size() > 500 && run.phase() == NestRun.WAY);
