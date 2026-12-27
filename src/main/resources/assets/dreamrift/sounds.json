@@ -9056,5 +9056,120 @@
       "dreamrift:bed_fluff_step5",
       "dreamrift:bed_fluff_step6"
     ]
+  },
+  "block.moonflower.open": {
+    "subtitle": "subtitles.dreamrift.block.moonflower.open",
+    "sounds": [
+      "dreamrift:moonflower_open1",
+      "dreamrift:moonflower_open2"
+    ]
+  },
+  "block.moonflower.shut": {
+    "subtitle": "subtitles.dreamrift.block.moonflower.shut",
+    "sounds": [
+      "dreamrift:moonflower_shut1",
+      "dreamrift:moonflower_shut2"
+    ]
+  },
+  "block.moonflower.aim": {
+    "subtitle": "subtitles.dreamrift.block.moonflower.aim",
+    "sounds": [
+      "dreamrift:moonflower_aim1",
+      "dreamrift:moonflower_aim2",
+      "dreamrift:moonflower_aim3"
+    ]
+  },
+  "block.moonflower.shoot": {
+    "subtitle": "subtitles.dreamrift.block.moonflower.shoot",
+    "sounds": [
+      "dreamrift:moonflower_shoot1",
+      "dreamrift:moonflower_shoot2",
+      "dreamrift:moonflower_shoot3",
+      "dreamrift:moonflower_shoot4"
+    ]
+  },
+  "block.moonflower.cut": {
+    "subtitle": "subtitles.dreamrift.block.moonflower.cut",
+    "sounds": [
+      "dreamrift:moonflower_cut1",
+      "dreamrift:moonflower_cut2"
+    ]
+  },
+  "block.moonflower.drink": {
+    "subtitle": "subtitles.dreamrift.block.moonflower.drink",
+    "sounds": [
+      "dreamrift:moonflower_drink1",
+      "dreamrift:moonflower_drink2"
+    ]
+  },
+  "block.moonflower.grow": {
+    "subtitle": "subtitles.dreamrift.block.moonflower.grow",
+    "sounds": [
+      "dreamrift:moonflower_grow1",
+      "dreamrift:moonflower_grow2"
+    ]
+  },
+  "entity.moon_seed.hit": {
+    "subtitle": "subtitles.dreamrift.entity.moon_seed.hit",
+    "sounds": [
+      "dreamrift:moon_seed_hit1",
+      "dreamrift:moon_seed_hit2",
+      "dreamrift:moon_seed_hit3",
+      "dreamrift:moon_seed_hit4"
+    ]
+  },
+  "block.sentinel_spindle.wind": {
+    "subtitle": "subtitles.dreamrift.block.sentinel_spindle.wind",
+    "sounds": [
+      "dreamrift:spindle_wind1",
+      "dreamrift:spindle_wind2"
+    ]
+  },
+  "block.sentinel_spindle.throw": {
+    "subtitle": "subtitles.dreamrift.block.sentinel_spindle.throw",
+    "sounds": [
+      "dreamrift:spindle_throw1",
+      "dreamrift:spindle_throw2",
+      "dreamrift:spindle_throw3"
+    ]
+  },
+  "block.sentinel_spindle.catch": {
+    "subtitle": "subtitles.dreamrift.block.sentinel_spindle.catch",
+    "sounds": [
+      "dreamrift:spindle_catch1",
+      "dreamrift:spindle_catch2",
+      "dreamrift:spindle_catch3"
+    ]
+  },
+  "block.sentinel_spindle.taut": {
+    "subtitle": "subtitles.dreamrift.block.sentinel_spindle.taut",
+    "sounds": [
+      "dreamrift:spindle_taut1",
+      "dreamrift:spindle_taut2",
+      "dreamrift:spindle_taut3",
+      "dreamrift:spindle_taut4",
+      "dreamrift:spindle_taut5"
+    ]
+  },
+  "block.sentinel_spindle.reel": {
+    "subtitle": "subtitles.dreamrift.block.sentinel_spindle.reel",
+    "sounds": [
+      "dreamrift:spindle_reel1",
+      "dreamrift:spindle_reel2"
+    ]
+  },
+  "block.sentinel_spindle.load": {
+    "subtitle": "subtitles.dreamrift.block.sentinel_spindle.load",
+    "sounds": [
+      "dreamrift:spindle_load1",
+      "dreamrift:spindle_load2"
+    ]
+  },
+  "block.sentinel_spindle.set": {
+    "subtitle": "subtitles.dreamrift.block.sentinel_spindle.set",
+    "sounds": [
+      "dreamrift:spindle_set1",
+      "dreamrift:spindle_set2"
+    ]
   }
 }

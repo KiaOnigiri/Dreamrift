@@ -150,6 +150,19 @@ public class UninvitedEntity extends PathAwareEntity {
         }
     }
 
+    /** He has torn a thread that held him, and so much of his nerve has gone with it. When none is left he makes off. */
+    public void frayed(int nerve) {
+        if (this.getMode() != WALKER || this.getState() == FLEEING) {
+            return;
+        }
+        this.rung += nerve;
+        this.rungAt = this.age;
+        if (this.rung >= NERVE) {
+            this.flee();
+            Uninvited.rungOut(this, "uninvited_frayed");
+        }
+    }
+
     public int nerveLost() {
         return this.rung;
     }

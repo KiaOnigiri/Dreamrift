@@ -73,6 +73,8 @@ hollow_guard.strangers | Attacks monsters and other players | Нападает �
 hollow_guard.no_pvp | Players can't fight each other here | Игрокам здесь нельзя сражаться друг с другом
 hollow_guard.follows | Follows you | Идёт за вами
 hollow_guard.stays | Guards this place | Сторожит это место
+guard.not_here | It can't stand here | Здесь не поставить
+sentinel_spindle.not_yours | This is someone else's spindle | Это чужое веретено
 garden.elsewhere | A garden bed can't be placed here | Здесь нельзя поставить грядку
 garden.far | A garden bed can't be placed here | Здесь нельзя поставить грядку
 garden.many | Garden beds in one dream: %s at most | Грядок в одном сне: не больше %s

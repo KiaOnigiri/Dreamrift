@@ -670,10 +670,15 @@ public final class Uninvited {
 
     /** The rag guardian has rung at his heels till his nerve went. */
     public static void rungOut(UninvitedEntity walker) {
+        rungOut(walker, "uninvited_rung");
+    }
+
+    /** The same, and what has driven him out is written down by this name. */
+    public static void rungOut(UninvitedEntity walker, String by) {
         ServerPlayerEntity host = hostOf(walker);
         if (host != null) {
             Dreamer hd = DreamerState.of(host);
-            PlayerDreams.note(hd, "uninvited_rung");
+            PlayerDreams.note(hd, by);
             hd.bump("uninvited_rung", 1);
             settleNext(hd, new java.util.Random(walker.getRandom().nextLong()), 0);
         }

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "dreamrift:bulb_flowers"
+    },
+    {
+      "item": "dreamrift:dream_pollen"
+    },
+    {
+      "item": "dreamrift:dream_pollen"
+    },
+    {
+      "item": "dreamrift:dream_pollen"
+    },
+    {
+      "item": "dreamrift:moon_water"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:moon_bulb",
+    "count": 1
+  }
+}

@@ -537,8 +537,8 @@ public final class DevSelfTest {
                 check("mixin audit", false);
             }
             check("dream dimension exists", DreamWorld.world(server) != null);
-            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 152);
-            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 95);
+            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 158);
+            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 98);
             check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 37);
             // ---- the deeds: the tab of advancements, filled from what a dreamer knows and is
             {
@@ -1133,6 +1133,7 @@ public final class DevSelfTest {
         }
         DevWakingDoor.script(server, skip);
         DevDeepDoor.script(server, skip);
+        com.windykindy49.dreamrift.guard.night.DevNightGuards.script(server, skip);
         if (!skip.contains("6")) {
             DevSelfTest6.script(server);
         }
