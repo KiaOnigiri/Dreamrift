@@ -312,9 +312,9 @@ final class DevHotelUpper {
             HotelGuest.of(viewer).reach(100);
             HotelScreens.openLift(viewer, 90);
         });
-        for (int k = 0; k < 8; k++) {
+        for (int k = 0; k < 12; k++) {
             int page = k;
-            seen("su_rules_" + k, 12, () -> {
+            seen("su_rules_" + (k < 10 ? "0" : "") + k, 12, () -> {
                 if (page == 0) {
                     viewer.closeHandledScreen();
                     for (String l : Rulebook.LINES) {

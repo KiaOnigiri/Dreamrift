@@ -726,7 +726,8 @@ public final class HotelGui {
                     page = new ArrayList<>();
                     y = 10;
                 }
-                page.add(new Line(Text.literal(number(r)).formatted(Formatting.BOLD).asOrderedText(), 7, y, RED));
+                OrderedText number = Text.literal(number(r)).formatted(Formatting.BOLD).asOrderedText();
+                page.add(new Line(number, 20 - this.textRenderer.getWidth(number), y, RED));
                 for (OrderedText l : lines) {
                     page.add(new Line(l, 23, y, INK));
                     y += 9;
