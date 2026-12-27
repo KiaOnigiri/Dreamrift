@@ -4,7 +4,7 @@ page (two dots to a pixel of the screen's own grid) and written as TrueType file
     python3 tools/book_font.py <folder with LiberationSerif-{Regular,Bold,Italic}.ttf and kurale-{latin,cyrillic}.ttf>
 
 Writes src/main/resources/assets/dreamrift/font/book*.ttf and their .json. (freetype-py, fontTools.) Both faces are under the SIL Open Font License 1.1, and so is
-what is made of them here: see font/OFL.txt."""
+what is made of them here: see font/ofl.txt."""
 import json, os, sys
 import freetype
 from fontTools.fontBuilder import FontBuilder
@@ -72,7 +72,7 @@ def face(name, family, faces, px, up, down, letters=LETTERS, hint=True, wider=0,
     fb.font.recalcTimestamp = False
     os.makedirs(OUT, exist_ok=True)
     fb.save(os.path.join(OUT, name + '.ttf'))
-    # the height the game is told is that from the top of the line to its foot; the first line stands where the game's own letters stand (their foot seven below)
+    # (the game stands the foot of the letters three pixels less than 'up' under the top of the line, and 'up' is counted in dots)
     json.dump({'providers': [{'type': 'ttf', 'file': f'dreamrift:{name}.ttf', 'shift': [0.0, 0.0], 'size': (up + down) / 2.0, 'oversample': 2.0},
                              {'type': 'reference', 'id': 'minecraft:include/space'}, {'type': 'reference', 'id': 'minecraft:include/unifont'}]},
               open(os.path.join(OUT, name + '.json'), 'w'), indent=2)
@@ -80,8 +80,8 @@ def face(name, family, faces, px, up, down, letters=LETTERS, hint=True, wider=0,
 
 
 KURALE = ('kurale-cyrillic.ttf', 'kurale-latin.ttf')
-face('book', 'Dreamrift Book', ('LiberationSerif-Regular.ttf',), 14, 14, 4)
-face('book_bold', 'Dreamrift Book Bold', ('LiberationSerif-Bold.ttf',), 14, 14, 4)
-face('book_italic', 'Dreamrift Book Italic', ('LiberationSerif-Italic.ttf',), 14, 14, 4)
-face('book_title', 'Dreamrift Title', KURALE, 22, 18, 6, hint=False)
-face('book_initial', 'Dreamrift Initial', KURALE, 36, 28, 8, letters=CAPS, hint=False)
+face('book', 'Dreamrift Book', ('LiberationSerif-Regular.ttf',), 14, 19, 4)
+face('book_bold', 'Dreamrift Book Bold', ('LiberationSerif-Bold.ttf',), 14, 19, 4)
+face('book_italic', 'Dreamrift Book Italic', ('LiberationSerif-Italic.ttf',), 14, 19, 4)
+face('book_title', 'Dreamrift Title', KURALE, 22, 20, 6, hint=False)
+face('book_initial', 'Dreamrift Initial', KURALE, 36, 35, 8, letters=CAPS, hint=False)

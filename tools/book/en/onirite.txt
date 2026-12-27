@@ -2,7 +2,7 @@
 Onirite and the forge
 
 @@ section.onirite
-What is made of the one thing that is both in the waking world and on the plane: a twin chest, a setting, a globe, and a forge where things are given new properties.
+What is made of the thing that was not in your pocket last night.
 
 // ------------------------------------------------------------
 @@ twin_chest.title
@@ -75,7 +75,7 @@ Obtain an oniric forge, or use one
 Put in a thing, a crystal of [[onirite|onirite]] and a catalyst, lie down within eight blocks, and have a [[time|full sleep]]. In the morning the thing has a new property. If you are woken sooner, nothing happens at all: nothing gained and nothing spent.
 
 @@ forge.1
-A catalyst may be [[small_properties|something simple]], or [[essence_properties|taken from another's dream]], or [[big_properties|something rare]]. What comes of it depends on that and on the thing. A property needs [[sockets|a free socket]].
+A catalyst may be [[small_properties|something simple]], or [[essence_properties|taken from another's dream]], or [[big_properties|something rare]]. What comes of it depends on that and on the thing. Nobody knows all the pairings, so try. A property needs [[sockets|a free socket]].
 
 The last property the forge can also take off again. The crystal comes back raw.
 
@@ -92,7 +92,7 @@ Obtain a notch, or open a socket in a thing
 A property needs room, and a new thing has none. Sockets open in order, up to three: by a notch at the [[forge|forge]], or by deeds.
 
 @@ sockets.1
-The first opens when you have had three [[time|full sleeps]] with the thing. The second, when it has done a good deal of work, and each kind of thing has its own. The third, if it was on you when the [[terror|Night Terror]] fell, or the [[eater|Eater of Dreams]]. How far it is to the next one the thing itself says when you point at it.
+The first opens when you have had three [[time|full sleeps]] with the thing. The second, when it has done a good deal of work, and each kind of thing has its own. The third, if it was on you on the night of a great victory. Not just any: only one after which everything is different. How far it is to the next one the thing itself says when you point at it.
 
 @@ sockets.moon_notch
 Opens the second socket. Put together at a crafting table: moon glass, an essence of a dream and a vial with dreams in it.

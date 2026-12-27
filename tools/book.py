@@ -226,10 +226,10 @@ for key, en, ru in [
         ('sections', 'Sections', 'Разделы'), ('locked', 'A chapter not open yet', 'Глава ещё не открыта'), ('shapeless', 'in any order', 'в любом порядке'),
         ('seconds', '%s s', '%s с'), ('mark', 'Lay a ribbon in this chapter', 'Заложить эту главу лентой'), ('unmark', 'Take the ribbon out', 'Вынуть ленту'),
         ('marks_full', 'All eight ribbons are laid', 'Все восемь лент уже заложены'),
-        ('intro', 'This book fills itself in. A chapter opens when you meet what it is about: take the thing in your hand, do the deed, come to the place. Until then it stands in its section as **???**, and tells, if you point at it, what would open it.',
-         'Эта книга заполняется сама. Глава открывается, когда ты встречаешь то, о чём она: берёшь вещь в руки, делаешь дело, приходишь на место. До тех пор она стоит в своём разделе как **???** и, если навести на неё, подсказывает, что её откроет.'),
-        ('sky', 'Stars are earned by deeds, and each is spent once to light a star of one of three constellations. A constellation is lit in order, from its first star to its fifth, and each next star costs one more than the one before.\n\nStars to spend: **%s**.\n\nWhat stars are given for, and what each of them does, is in the chapter [[constellations]].',
-         'Звёзды зарабатывают делами, и каждую тратят один раз, чтобы зажечь звезду одного из трёх созвездий. Созвездие зажигают по порядку, от первой звезды к пятой, и каждая следующая стоит на одну дороже предыдущей.\n\nЗвёзд в запасе: **%s**.\n\nЗа что дают звёзды и что делает каждая из них, написано в главе [[constellations]].')]:
+        ('intro', 'A chapter opens when you meet what it is about: take a thing in your hand, do a deed, come to a place. Until then **? ? ?** stands in its stead, and the book will not say more than it has to.\n\nPoint at a closed chapter, and it will hint at what it is waiting for.',
+         'Глава открывается, когда встретишь то, о чём она: возьмёшь вещь в руки, сделаешь дело, придёшь на место. До тех пор на её месте стоит **? ? ?**, и лишнего книга не скажет.\n\nНаведи на закрытую главу, и она намекнёт, чего ждёт.'),
+        ('sky', 'Stars are given for deeds, and each is spent once. A constellation is lit in order, from its first star to its fifth, and each next star costs one more.\n\nStars to spend: **%s**.',
+         'Звёзды дают за дела, и каждую тратят один раз. Созвездие зажигают по порядку, от первой звезды к пятой, и каждая следующая дороже на одну.\n\nЗвёзд в запасе: **%s**.')]:
     t(f'screen.{M}.book.{key}', en, ru)
 
 # ---------------------------------------------------------------- the sections

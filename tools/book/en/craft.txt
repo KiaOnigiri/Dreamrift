@@ -2,7 +2,7 @@
 The craft
 
 @@ section.craft
-What is made of dreams in the waking world: thread, moon water, essences, potions, the mobile over the bed, and the needle.
+What is made of dreams in the waking world, while everybody sleeps.
 
 // ------------------------------------------------------------
 @@ thread.title
@@ -44,7 +44,7 @@ Obtain an interpreter's table, or fold scraps on one
 @@ interpreter
 > To interpret dreams on an empty stomach is to interpret them wrong.
 
-The table works while a dream book lies on it. Three [[fragments|scraps of dreams]] of one kind fold into a [[potions|page with a recipe]], or into a map to a place of dreams. And a scrap of nightmare gives away [[fears|its rule]] here.
+The table works while a dream book lies on it. Three [[fragments|scraps of dreams]] of one kind fold into a [[potions|page with a recipe]], or into a map to a place of dreams. And if you bring a scrap of whatever woke you in a cold sweat, the table will say [[fears|what it wanted]].
 
 // ------------------------------------------------------------
 @@ essence.title
@@ -59,7 +59,7 @@ Obtain an essence of a dream or a dream still
 At night the still takes eight dreams out of a [[vial|vial]] and thickens them around a [[fragments|scrap of a dream]]. An essence comes of it, one a night. It keeps whatever that creature was strong in.
 
 @@ essence.dream_essence
-Hung in a [[mobile|mobile]] over the bed, and laid in the [[essence_properties|oniric forge]].
+Hung in a [[mobile|mobile]] over the bed. It has another use as well, but for that you want a forge such as no village has.
 
 // ------------------------------------------------------------
 @@ mobile.title
@@ -86,7 +86,7 @@ Obtain a page with a recipe, or read one
 There are six: sleep, deep sleep, sleepwalking, lucidity, dreamsight and silence. All are brewed from an awkward potion, but the recipes have to be found, a page for each. And a brewing stand will only set to work if somebody who has read the page stands by it.
 
 @@ potions.potion_page
-Read it, and you will know one potion. Folded out of scraps on the [[interpreter|interpreter's table]]; the [[sandman|Sandman]] has some.
+Read it, and you will know one potion. Folded out of scraps on the [[interpreter|interpreter's table]].
 
 // ------------------------------------------------------------
 @@ needle.title
@@ -98,7 +98,7 @@ Obtain an unfinished needle or a dreamer's needle
 @@ needle
 > To find a needle: a quarrel. To make one yourself: a journey.
 
-It tears the edge of a dream. It is made from the sting of the Night Terror, and other people's dreams are threaded through its eye.
+It is made from a sting, and other people's dreams are threaded through its eye. The old interpreters wrote one word about it: "edge".
 
 @@ needle.1
 The [[terror|Night Terror]] leaves its sting every time it is beaten. Put the sting together with a gold ingot and [[sleepless|tangled thread]] at a crafting table, and you have an unfinished needle.
@@ -109,7 +109,9 @@ Ten kinds means ten creatures to be [[spindle|visited in their dreams]]. The fir
 
 @@ needle.2
 ## At the edge
-In your own dream go within nine blocks of the edge and hold the needle to it for thirty seconds. Tearing through takes eight dreams. The noise will gather everything that walks in that dream, so choose the spot with care. What comes after is told in the chapter [[plane]].
+In your own dream go within nine blocks of the edge and hold the needle to it for thirty seconds. Tearing through takes eight dreams. The noise will gather everything that walks in that dream, so choose the spot with care.
+
+What is out there you will see for yourself.
 
 In another's dream, in a nightmare, or far from the edge the needle is no use. But it is not used up: one will do for ever.
 

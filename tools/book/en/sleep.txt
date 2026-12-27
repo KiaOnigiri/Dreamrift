@@ -2,7 +2,7 @@
 Sleep and dreams
 
 @@ section.sleep
-What your dream is put together from, how to carry dreams out of it, what the body does meanwhile, and what the morning brings.
+Of dreams in which you are the host, and of what is left of them by morning.
 
 // ------------------------------------------------------------
 @@ first_dream.title
@@ -19,7 +19,7 @@ You close your eyes in one room and open them in another. The same pillow, the s
 @@ first_dream.1
 The room really is yours, just as it stood when you were falling asleep. Around it hang islands: the places where you spend most of your time. Bridges lead to them, and every one can be reached.
 
-[[dreams|Dreams]] float in the air. Here, too, comes [[diary|what happened by day]], and now and then an [[omen|omen]], a [[window|window]] with your own body behind it, or [[shards|shards of memory]]. And there are [[wonders|wonders]] that nobody can explain.
+[[dreams|Dreams]] float in the air. Here, too, comes [[diary|what happened by day]]. And not only that.
 
 ## How to wake
 Use the bed, or press the **wake key**, which is R unless you have changed it. That is waking of one's own will, and the morning brings a [[gifts|gift]] for it.
@@ -28,7 +28,7 @@ You can also simply step off the edge. But then all you gathered in the night is
 
 @@ first_dream.2
 ## Odds and ends in the air
-Around every dream, above the bridges and below them, something or other hangs: a lamp under a tuft of wool, a door to nowhere, a chair and a table, books with a candle, three steps of a staircase, a window without a wall. They are of no use whatever. Only one who [[lucid|flies]] will get to them; the rest just look.
+Around every dream, above the bridges and below them, something or other hangs: a lamp under a tuft of wool, a door to nowhere, a chair and a table, books with a candle, three steps of a staircase, a window without a wall. Where they come from nobody knows. You cannot walk to them, but there are those who in a dream [[lucid|do not walk]].
 
 // ------------------------------------------------------------
 @@ dreams.title
@@ -43,12 +43,14 @@ Obtain a dream
 They hang in the air of a dream as motes and lie in its ground as lodes. A mote you only have to walk into; a lode has to be broken, by hand if you like. By morning both are gone.
 
 @@ dreams.1
-A mote is one dream, a lode gives two or three. There are more of them in a [[twin_chest|bed of sleep wood]], and by a headboard that has [[seepage|soaked up dreams]].
+A mote is one dream, a lode gives two or three. There are more of them by a headboard [[seepage|long slept by]].
 
 Only a [[vial|vial]] carries them out. In the waking world [[moth|moth pollen]] is much the same thing, and takes their place in recipes.
 
 ## What they are for
-Awake, dreams are spun into [[thread|thread]] and go into the dream book, the night light and other things of the bedroom. In dreams and on the plane the [[workbench|dreamer's workbench]] wants them, they pay [[needle|for tearing the edge]], they buy things from the [[shop|Sandman]], and they feed [[companions|those you would like to tame]]. And whoever gathers thirty motes in one night wakes [[gifts|rested]].
+Dreams are spun into [[thread|thread]], and things for the bedroom are made of them. Whoever gathers thirty motes in one night wakes [[gifts|rested]].
+
+The rest you will learn when you are asked for some. On the other side nearly everything is paid for in dreams.
 
 @@ dreams.dream
 Lives till morning only in a [[vial|vial]].
@@ -61,21 +63,15 @@ What the ear tells
 > A ringing in the ears: the alarm clock.
 
 ## The heart
-A nightmare is heard before it is seen. From twenty-two blocks away you hear your own heart, and the nearer the thing is, the faster and louder it beats. It answers the shadows of the Night Terror in the same way, and the [[wanderers|wanderers]] of the plane. If it has gone quiet, you have got away. Only the [[fear_double|Double]] it does not know: the two of you share one heart.
+Sometimes in a dream you begin to hear your own heart. The faster and louder it beats, the nearer is the thing you do not see yet. If it has gone quiet, you have got away.
 
 ## The lullaby
-Sometimes a lullaby plays in your dream. While the tune is true, all is well. If it is out of tune, somebody is standing by your body, one of the [[sleepless|Sleepless]] or another player. Time to wake up.
+Sometimes a lullaby plays in your dream. While the tune is true, all is well. If it is out of tune, somebody is standing by your body. Time to wake up.
 
 ## What is not there
 Footsteps that stop when yours do. A door that is nowhere. A voice calling you. All this can be heard in a dream, and there is nothing in it. But the heart does not lie.
 
 @@ hearing.2
-## Islands have voices
-On the plane an island is heard before it is seen, some fourteen blocks from the shore. A grove rustles and twitters. Ruins and islands of riddles whisper, and pebbles trickle in them. A mirror lake rings like glass. In a reading room pages turn and a pen scratches. A lighthouse crackles with its fire, and under that runs one low, even note. The Sandman's stall trickles sand and clinks. The maze mutters behind walls of cloth.
-
-Two carry farther than the rest. The [[gathering|fair]] hums with its crowd and its music from thirty blocks away. From as far one can hear the [[nest|nest]]: bones knocking together, and somebody moaning, long and low. You can go round it.
-
-@@ hearing.3
 ## Louder and quieter
 How loud it all is, the game's own sliders set. **Ambient** has the voices of places, the heart and the far-off sounds; **Music** has the lullaby and whatever else plays here. With subtitles on, the sounds are written out too.
 
@@ -96,7 +92,7 @@ Obtain a vial of dreams
 It goes into the dream with you and comes back with you. What you have put in it will not melt by morning.
 
 @@ vial.1
-Take it in your hand in a dream and use it: it draws in the dreams from your pockets until it is full. It holds sixty-four, or ninety-six for one who has lit the second star of the [[constellations|Interpreter]].
+Take it in your hand in a dream and use it: it draws in the dreams from your pockets until it is full. It holds sixty-four. They say there are hands in which it is deeper.
 
 Awake, it gives them back, sixteen at a time, or all at once if you crouch. Dreams poured out by day no longer melt.
 
@@ -117,9 +113,9 @@ Be woken by a blow on your sleeping body
 While you are away, the body lies where you fell asleep, in plain sight, with everything of yours on it.
 
 @@ body.1
-Let anybody strike it, and you wake up, and the blow is yours. An [[alarm|alarm clock]] will wake it, and a [[bell|hand bell]], and one of the [[sleepless|Sleepless]], if it gets as far as the bed.
+Let anybody strike it, and you wake up, and the blow is yours. An [[alarm|alarm clock]] will wake it, and a [[bell|hand bell]]. And it happens that [[sleepless|one who cannot sleep]] comes to the bed.
 
-So sleep behind a closed door, and in the dream glance into the [[window|window]] now and then: you can see there who has come in. Those who walk in their sleep are [[bedside|tied down]].
+So sleep behind a closed door, and in the dream look for a [[window|window]]: you can see in it who has come in.
 
 Dying in a dream is nothing to fear. You wake with the health you lay down with, only without tonight's dreams, and for three minutes too shaken to fall asleep again.
 
@@ -138,7 +134,7 @@ A minute in a dream is a minute awake. Instead of clocks there is the moon: by w
 @@ time.1
 Sleep as long as you like, but at the twentieth minute a dream ends by itself. An [[hourglass|hourglass of sleep]] by the bed can end it sooner.
 
-A sleep of five minutes or more is called full, and only one is counted in a day. It is full sleeps that are good for something: a [[gifts|gift]] waits in the morning, [[onirite|onirite]] ripens in the pocket, [[seepage|the room changes]], a scattered [[companions|companion]] comes back. How many you have had is written on the first page.
+A sleep of five minutes or more is called full, and only one is counted in a day. It is full sleeps that are good for something: a [[gifts|gift]] waits in the morning, [[seepage|the room changes]], and some things in your pockets ripen in no other way. How many you have had is written on the first page.
 
 Sometimes there is a ring of beads around the moon. [[long_night|Count them]].
 
@@ -227,7 +223,7 @@ You have to wake by yourself: by the bed in the dream, by the key, [[hourglass|b
 
 If you have earned several, you find a note in the morning and pick one. The note can always be read again by touching the headboard with an empty hand. A gift taken after noon works for only a couple of minutes.
 
-There are no calm nights for one whose memory the [[uninvited|Uninvited]] has carried off.
+And if there are no calm nights any more, ask yourself whether [[uninvited|somebody has carried off]] a memory of yours.
 
 // ------------------------------------------------------------
 @@ seepage.title
@@ -249,7 +245,7 @@ After six, sleep-grass comes up within four blocks of the headboard, and small t
 After ten a window glimmers in the room, and there is more to gather in your dreams.
 
 @@ seepage.sleep_grass
-Comes up by headboards, grows under the sleep trees of the [[islands|plane]], is sold by the [[shop|Sandman]].
+Comes up by headboards. They say that somewhere there are whole meadows of it.
 
 // ------------------------------------------------------------
 @@ stains.title
@@ -278,13 +274,13 @@ Find a special place: a moon glade, a sleepy well, a circle of dreamers or a thi
 Here and there in the world dreams come right up to the surface. By day such places are easy to walk past.
 
 @@ places.1
-**A moon glade** is a ring of white flowers. [[moth|Moths]] stay here all night, a [[moon_water|basin]] fills faster, and whoever lies down with a [[pillow|pillow]] is given an [[omen|omen]].
+**A moon glade** is a ring of white flowers. [[moth|Moths]] stay here all night, and whoever lies down with a [[pillow|pillow]] is given an [[omen|omen]].
 
 **A sleepy well** stands under a pointed roof of old boards. At night its water is moon water. Throw some pollen in, and it will whisper where to look for a place of dreams.
 
 **A circle of dreamers** is a stone couch with four gates of standing stones around it. All who fall asleep inside see one dream.
 
-**A thin place** is a ring of pale stone, and over it a crystal hangs on nothing. At night the air trembles there, and the streams of the [[plane|plane]] show through.
+**A thin place** is a ring of pale stone, and over it a crystal hangs on nothing. At night the air trembles there, and something bright shows through, something like a river.
 
 // ------------------------------------------------------------
 @@ omen.title
@@ -326,7 +322,7 @@ A pet that sits or sleeps beside you follows you into the dream. A wolf fights s
 ## A horse
 A tamed horse comes too, if it stands within six blocks of the bed. Only one comes, and saddled, if nobody took the saddle off.
 
-It is good for riding out [[plane|onto the plane]]: tear the edge on horseback, or ride into your rift. The streams do not carry it. It goes where it is steered, upstream as easily as down, and the road to the upper reaches is all upstream. Come home on horseback as well.
+What a horse is for in a dream you will not see at once. There are places where everything runs against you, and a horse goes where it is steered.
 
 If it falls into the void, it is gone until the next night. Nothing happens to the one in the stable.
 
@@ -347,7 +343,7 @@ Crouch and touch another dreamer with an empty hand. If they answer in kind, you
 Dream storms
 
 @@ dream_storm.hint
-Fall asleep in a thunderstorm or be on the plane on a night of storm
+Fall asleep in a thunderstorm
 
 @@ dream_storm
 > Thunder outside the window: strange islands.

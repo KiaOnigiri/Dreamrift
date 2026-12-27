@@ -14,13 +14,13 @@ Find yourself in a nightmare, or obtain a scrap of nightmare
 @@ nightmare
 > A nightmare in a dream means a nightmare. On this the interpreters are agreed.
 
-A bad day makes a bad night, and a [[seed|seed of nightmare]] spoils it for certain. By force a nightmare can only be driven off, and the next night it is back. It leaves for good when you do what its rule asks. Nobody will tell you what that is. But the dream is showing you all the time.
+A bad day makes a bad night. By force a nightmare can only be driven off, and the next night it is back. It leaves for good when you do what its rule asks. Nobody will tell you what that is. But the dream is showing you all the time.
 
 @@ nightmare.1
 ## Who has them
 The first two full sleeps are quiet for everybody. After that about one dream in sixteen turns out a nightmare, and the day can make it more.
 
-Bad dreams come sooner if you were killed today, and sooner still if another player did it: then it will be the [[fear_double|Double]]. At risk, too, are those who came close to dying, or have gone three days without rest. A long fall calls up the [[fear_falling|Fall]], being lost in the dark the [[fear_darkness|Dark]].
+Bad dreams come sooner if you were killed today, and sooner still if another player did it. At risk, too, are those who came close to dying, or have gone three days without rest. A long fall is dreamt of as well, and so is being lost in the dark, each in its own way.
 
 A [[bedside|night light]] by the bed halves it all.
 
@@ -30,9 +30,9 @@ One driven off with a sword will be back tomorrow, and a [[stains|stain]] is lef
 
 Watch what the dream punishes you for, and where it goes easy on you. That is your answer. If you cannot see it for the life of you, lay a scrap of nightmare on the [[interpreter|interpreter's table]], and it will name the rule.
 
-Whoever guesses keeps the scrap, wakes [[gifts|fearless]] and finds the headboard clean, and for the first one solved in a night there is a [[constellations|star]] besides. Ripe [[onirite|onirite]] in your pocket comes out reinforced. And the first nightmare solved in your own dream makes you [[lucid|Lucid]].
+Whoever guesses keeps the scrap, wakes [[gifts|fearless]] and finds the headboard clean, and for the first one solved in a night there is a [[constellations|star]] besides. And if it was you who dreamt it, the first time you will wake [[lucid|not quite the one who fell asleep]].
 
-A rule you know takes less time; they are all [[fears|written down here]]. But whoever knows three begins to dream nightmares with two rules at once. Whoever knows six dreams of those more often than of the simple ones.
+A rule you know takes less time; they are all [[fears|written down here]]. Only do not be glad too soon: the more of them you know, the more cunning they are.
 
 @@ nightmare.nightmare_scrap
 Left by a nightmare you have got the better of; now and then a [[shade|shade]] drops one. On the interpreter's table it gives away the rule.
@@ -47,7 +47,7 @@ Obtain a seed of nightmare, or plant one
 @@ seed
 > What you sow before bed is what you will dream.
 
-Leave it in a dream, and the owner's next one will be a nightmare. What rule it will have the seed decides for itself; it listens only to a [[weaver|Weaver]]. A [[bedside|night light]] by the bed will not let it take.
+Leave it in a dream, and the owner's next one will be a nightmare. What rule it will have the seed decides for itself. They say there are people it listens to. A [[bedside|night light]] by the bed will not let it take.
 
 @@ seed.1
 ## In the dream of a captain
@@ -187,7 +187,9 @@ Solve a nightmare in your own dream
 @@ lucid
 > To notice that you are asleep: housekeeping.
 
-Whoever has solved a nightmare of their own is master in their dream. They [[building|build and break]], fly for a little while, see shades and guests through the walls, and know where the edge is. And they, and nobody else, are shown the way to the [[crypt|Black Crypt]].
+Whoever has solved a nightmare of their own is master in their dream. They [[building|build and break]], fly for ten seconds at a time, see shades and guests through the walls, and know where the edge is. With a [[spindle|spindle]] they can go in to a sleeping player, too.
+
+And in a dream they are shown what others are not. Wait for an [[crypt_omen|omen]].
 
 // ------------------------------------------------------------
 @@ shade.title

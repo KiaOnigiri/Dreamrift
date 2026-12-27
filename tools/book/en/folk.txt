@@ -2,9 +2,10 @@
 Who lives on the plane
 
 @@ section.folk
-Fireflies, passers-by, sky whales, wandering nightmares, the Sandman with his orders, and those that can be tamed.
+Those who live on the other side, and those who hunt there.
 
 // ------------------------------------------------------------
+
 @@ fireflies.title
 Dream fireflies
 
@@ -20,6 +21,7 @@ Small warm lights of the plane. They harm nobody, and there is nothing to be had
 They gather by [[rifts|rifts]]. One will fly ahead of you to the nearest sleeper and wait if you fall behind. And where they lie dark on a stream, a [[hunt|nightmare]] has passed.
 
 // ------------------------------------------------------------
+
 @@ passersby.title
 Passers-by
 
@@ -37,6 +39,7 @@ Come right up to one, and it melts away and leaves nothing.
 A tear in the stream does not stop a passer-by. It walks on over the void at the same pace, as if the stream were still there, with light puffing up like dust underfoot. Do not try to do likewise.
 
 // ------------------------------------------------------------
+
 @@ whale.title
 The sky whale
 
@@ -54,6 +57,7 @@ Its back is level with the stream. Step on and stand there: it will leave the ba
 Near a [[wanderers|nightmare]] the whale shows another face.
 
 // ------------------------------------------------------------
+
 @@ wanderers.title
 Wandering nightmares
 
@@ -72,11 +76,9 @@ In the lower reaches there are hardly any, in the middle you meet one at a time,
 
 @@ wanderers.2
 ## How to get away
-Run to a [[backwater|quiet backwater]]. Two blocks from it the beast lets you go, and it will not put its nose inside.
+Run to [[backwater|still water]]. Two blocks from it the beast lets you go, and it will not put its nose inside.
 
-A wide [[streams|tear]] will save you too. A narrow one it jumps, but before a wide one it stops on its own side. Only do not leave a [[spool|bridge]] behind you: it will cross that as well as you did.
-
-The fourth star of the [[constellations|Guardian]] makes you half as easy to notice.
+A wide [[streams|tear]] will save you too. A narrow one it jumps, but before a wide one it stops on its own side. Only do not leave a bridge behind you: it will cross that as well as you did.
 
 @@ wanderers.3
 One that is killed always drops four to eight dreams. If you killed it yourself, one time in three it leaves a trophy, and one time in five a scrap of nightmare. At the new moon every one of them carries a trophy.
@@ -85,6 +87,7 @@ One that is killed always drops four to eight dreams. If you killed it yourself,
 All that is left of the beast. Of use in the [[big_properties|oniric forge]].
 
 // ------------------------------------------------------------
+
 @@ hunt.title
 The hunt
 
@@ -97,9 +100,10 @@ Slay a wandering nightmare
 Where a [[wanderers|wandering nightmare]] has passed the [[fireflies|fireflies]] go out, and every few steps one lies dark on the stream. The trail lasts five minutes. Follow it, and you come upon the beast. You can also, of course, go the other way.
 
 @@ hunt.nightmare_sting
-This comes from larger game. The [[terror|Night Terror]] leaves it every time it is beaten; it makes a [[needle|dreamer's needle]].
+This comes from larger game. The [[terror|Night Terror]] leaves it every time it is beaten, and it is good for [[needle|one thing]].
 
 // ------------------------------------------------------------
+
 @@ invasion.title
 Invasion of nightmares
 
@@ -135,6 +139,7 @@ When it falls, everybody who struck it even once gets thirty-two dreams and two 
 The count begins again from nothing, and for three days nothing is added to it.
 
 // ------------------------------------------------------------
+
 @@ guide.title
 Lost dreams
 
@@ -147,6 +152,7 @@ Touch a lost dream
 Sometimes a dream strays from its sleeper. The shining shape of an animal stands somewhere on a stream and cannot find its way. Touch it, and it will follow you. Bring it to the [[rifts|rift]] of the one who dreams it, and it goes in, and leaves you a [[fragments|scrap]] of that dream just like that. Do not dawdle: when the sleeper wakes, the stray one melts.
 
 // ------------------------------------------------------------
+
 @@ shop.title
 The Sandman's stall
 
@@ -159,17 +165,12 @@ Speak to the Sandman at his stall, or look at his board
 On islands of the lower and middle reaches the [[sandman|Sandman]] keeps a stall under a striped awning and sells the things of the plane for dreams. What he lays out on the counter depends on how many of his [[orders|orders]] you have carried out.
 
 @@ shop.1
-To anybody he will sell the blocks of the plane.
-
-After three orders he brings out moon glass, shifting brick, pages, a candle, and [[trials|a flask with somebody's dream]].
-
-After nine, raw onirite, and the essence of a [[great|great dream]], a different one each night.
-
-After twenty, trophies of nightmare and ripe onirite.
+To anybody he will sell the blocks of the plane. The rest he keeps under the counter, and brings it out when he decides that you may see it: after three orders, after nine, after twenty. And every time there is something there that you had already asked about.
 
 Of the rare goods there is little for one night. When it is gone, come tomorrow.
 
 // ------------------------------------------------------------
+
 @@ orders.title
 The Sandman's orders
 
@@ -182,6 +183,7 @@ Look at the Sandman's board of orders
 By the [[shop|stall]] stands a board with three jobs for the night: bring a [[fragments|scrap]] of such and such a dream, take a [[guide|lost dream]] home, kill a [[hunt|wandering nightmare]]. When one is done, read the board again; that is where it is handed in. He pays in dreams and in a thing of the plane, and grows friendlier each time. For all three in one night he adds something of his own. Tomorrow the jobs will be others.
 
 // ------------------------------------------------------------
+
 @@ pair_orders.title
 The order for two
 
@@ -197,6 +199,7 @@ When somebody else is walking the plane, a fourth job appears on the [[orders|bo
 Burns only while your friend keeps the lighthouse it was taken from.
 
 // ------------------------------------------------------------
+
 @@ companions.title
 Dream companions
 
@@ -209,19 +212,19 @@ Hold out a dream to a wild creature of the plane, or obtain a collar
 Some of those who live on the plane would not mind coming with you. Hold out a dream to one, once a night, three nights running, and it will grow fond of you.
 
 @@ companions.1
-**The dream firefly** lives in the lower reaches, by the rifts. In dreams it leads to the nearest rift; awake, at night, it gives light and shows where somebody is asleep.
-
-@@ companions.2
-**The cloud sheep** grazes in groves on the islands and can smell lodes of dreams. Awake it can be shorn for cloud wool, and with it by your side noise will not wake you so easily.
-
-@@ companions.3
-**The whale calf** swims beside the whales on a night of [[migration|migration]]. Touch it, and it carries you over the void. And at night, awake, it will catch you once if you fall.
-
-@@ companions.4
-**The nightmareling** waits in your own dream after you have solved a nightmare. In dreams it whispers the rule; awake, weak enemies keep away from it.
-
-@@ companions.5
 ## The collar
 While there is no collar on it, the creature stays in dreams. Put one on, and it follows you into the waking world: beside you at night, and by day asleep as a spark at your shoulder. The collar is made of ripe [[onirite|onirite]] and dream thread. There is only ever one companion, and a new collar lets the old one go.
 
 It cannot fight. A blow scatters it, and it comes back when you have had a [[time|full sleep]].
+
+@@ companions.2
+**The dream firefly** lives in the lower reaches, by the rifts. In dreams it leads to the nearest rift; awake, at night, it gives light and shows where somebody is asleep.
+
+@@ companions.3
+**The cloud sheep** grazes in groves on the islands and can smell lodes of dreams. Awake it can be shorn for cloud wool, and with it by your side noise will not wake you so easily.
+
+@@ companions.4
+**The whale calf** swims beside the whales on a night of [[migration|migration]]. Touch it, and it carries you over the void. And at night, awake, it will catch you once if you fall.
+
+@@ companions.5
+**The nightmareling** waits in your own dream after you have solved a nightmare. In dreams it whispers the rule; awake, weak enemies keep away from it.

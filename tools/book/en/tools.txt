@@ -16,7 +16,7 @@ Obtain a travel pillow
 
 Whoever has dreamt at least once [[headboard|by a headboard]] can fall asleep with it on any firm ground, by night or by day. The body stays under the open sky. There will be no bed in the dream, so only the key will wake you.
 
-Inside an old building it shows you [[place_dreams|the dream of the building itself]].
+[[place_dreams|Within old walls]] the dream it brings is not your own.
 
 @@ pillow.travel_pillow
 Does not change your spawn point.
@@ -79,7 +79,7 @@ Obtain a bed leash, a night light or wind chimes
 @@ bedside
 > Order by the bed: order in the dream.
 
-With a **night light** nightmares come less often, and a [[seed|seed of nightmare]] slipped in by it does not take.
+With a **night light** bad dreams come less often, and what somebody has [[seed|slipped into]] your dream does not take by it.
 
 **Wind chimes** ring and give a redstone signal when anybody within sixteen blocks falls asleep or wakes.
 
@@ -116,7 +116,7 @@ Go close to a creature that has fallen asleep by itself
 @@ creature_sleep
 > A sleeping sheep: go on counting.
 
-Animals sleep at night, the undead by day, where it is darker. A sleeper does not see you and does not hunt. A blow will wake it, or the tramp of feet close by, so go on tiptoe [[spindle|after another's dream]].
+Animals sleep at night, the undead by day, where it is darker. A sleeper does not see you and does not hunt. A blow will wake it, or the tramp of feet close by. So if there is [[spindle|something you want from it]], go on tiptoe.
 
 // ------------------------------------------------------------
 @@ sleepless.title
@@ -131,4 +131,4 @@ Obtain a tangled thread
 From afar it is a traveller with a lantern. Close by you see that the lantern is its eyes. At night it walks dark forests and swamps, wakes every sleeper near it and goes to them. It will also come to one who [[long_night|does not let the night go]]. By day there is no place for it.
 
 @@ sleepless.tangled_thread
-All that is left of one who could not sleep. Falls from every Sleepless, and from every second sleeping keeper of an [[abode|Abode]].
+All that is left of one who could not sleep. Falls from every Sleepless. They say there is no lack of it in a certain old monastery either.

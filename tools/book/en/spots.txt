@@ -2,7 +2,7 @@
 Places of the plane
 
 @@ section.spots
-Islands where somebody lives or something was: backwaters, lighthouses, shoals, reading rooms, lakes, ruins, riddles, and the last one, beyond the Source.
+Islands where somebody lives. Or did.
 
 // ------------------------------------------------------------
 @@ backwater.title
@@ -28,7 +28,7 @@ Light a lighthouse
 
 A round pale tower under a roof of green copper stands on an island in the middle reaches, and more often than not it is dark. Put eight dreams in the hearth behind the door, and the lamp will burn for three days in sight of the whole plane.
 
-A lighthouse you have lit writes the places nearby on your [[compass|moon compass]], and the next lighthouse too. That is how they lead upstream, one after another. And in the morning you will wake [[gifts|inspired]].
+A lighthouse you have lit writes the places nearby on your [[compass|moon compass]], and the next lighthouse too. That is how they lead upstream, one after another. Where to, nobody says. And in the morning you will wake [[gifts|inspired]].
 
 // ------------------------------------------------------------
 @@ shoal.title
@@ -142,7 +142,7 @@ Touch the reading stand of the last pier
 Far up, past the [[source|veil]] that lets only a [[weaver|Weaver]] through, a pier of dreamstone stands by one of the streams, with a gate under green copper. Opposite, across the void, lies an island that no stream touches. Your [[compass|moon compass]] knows the way now.
 
 @@ last_pier.1
-Touch the reading stand. If you have read all [[story|twelve pages]], a bridge weaves itself to the island. In five minutes it melts, but touch the stand again, and it is woven again. And whoever has not finished the story cannot keep the island in sight, and is back on the pier.
+Touch the reading stand. If you have read all [[story|twelve pages]], a bridge weaves itself to the island. In five minutes it melts, but touch the stand again, and it is back. And whoever has not finished the story cannot keep the island in sight, and is on the pier once more.
 
 // ------------------------------------------------------------
 @@ first_island.title

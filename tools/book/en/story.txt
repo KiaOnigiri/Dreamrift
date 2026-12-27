@@ -12,9 +12,9 @@ The First Dreamer
 Find a page of the old story, or read one
 
 @@ story
-> To read an old book in a dream: you will learn how it ends.
+> An old book in a dream: an ending is near.
 
-Twelve pages about where the [[eater|Eater of Dreams]] came from. They lie in the [[forgotten_dreams|ruins]] of the plane, are whispered in [[reading_room|reading rooms]], are kept in the knots of [[alien_memory|another's memory]], and one is dreamt by an [[place_dreams|ancient city]]. What has been read is written in here and is not lost again.
+Twelve pages about a man who did not want to lose his dreams. Somebody has scattered them on the other side: some lie in ruins, others whisper by themselves, and for some you will have to lose your way. What you have read stays here.
 
 @@ story.story_page
 One of the twelve.

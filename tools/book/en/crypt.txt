@@ -2,7 +2,7 @@
 The Black Crypt
 
 @@ section.crypt
-The Sandman, three candles, a house where any fire you bring goes out, and the Night Terror beneath it.
+There is a house where any fire you bring goes out.
 
 // ------------------------------------------------------------
 @@ abode.title
@@ -30,7 +30,7 @@ Speak to the Sandman
 
 Now and then he comes into the waking world for one night. He takes [[moth|dream pollen]] and gives sleepy sand and pages for it, and in his sack lies a [[candles|night candle]], also for sale. Strike him, and he throws sand and is gone. At dawn he is gone in any case.
 
-On the plane he has [[shop|a stall of his own]].
+Where he lives on the other nights he will not say. But if you ever meet him at home, the prices there are different.
 
 // ------------------------------------------------------------
 @@ candles.title
@@ -45,7 +45,7 @@ Carry the night candle out of a villager's dream
 One lies in the chest of the [[abode|abode of sleepwalkers]]. Another the [[sandman|Sandman]] sells. The third burns in the dream of a [[villagers|villager]], and only one who is [[lucid|Lucid]] sees it there. No villager has two.
 
 @@ candles.night_candle
-Its flame reaches down. Three of these are lit at midnight on the [[altar|altar of the Black Crypt]]. Every second time the [[terror|Night Terror]] leaves one itself.
+Its flame reaches down. Three of these are wanted, and they are lit at midnight.
 
 // ------------------------------------------------------------
 @@ crypt_omen.title
@@ -86,9 +86,7 @@ He has the key, only he keeps it in his dream. [[lulling|Put him to sleep]], go 
 Behind the door stands the [[altar|black altar]]. Set the candles on it and light them at midnight.
 
 ## What for
-The [[terror|Night Terror]] leaves its sting whenever it is beaten. The sting makes a [[needle|dreamer's needle]], and without that there is no way out of your own dream onto the [[plane|plane]]. Of its other things more is said [[midnight|elsewhere]].
-
-The candles burn up, however the fight may end. Another meeting will take three more.
+They say the one who answers has a sting. And that something very sharp can be made of it.
 
 @@ crypt.crypt_key
 Lies in the guard's dream. Opens the sealed door.
@@ -103,7 +101,7 @@ Set a night candle on the black altar
 @@ altar
 > Three flames at midnight: do not look round.
 
-Set three [[candles|night candles]] on it, wait for midnight, and light them. The [[terror|Night Terror]] will answer. The candles burn up, however the fight may end.
+Set three [[candles|night candles]] on it, wait for midnight, and light them. [[terror|Somebody]] will answer. The candles burn up, however the meeting may end, and another will take three more.
 
 // ------------------------------------------------------------
 @@ terror.title

@@ -79,7 +79,9 @@ public final class BookText {
             }
             Kind kind = para.startsWith("> ") ? Kind.OMEN : para.startsWith("~ ") ? Kind.OTHER : para.startsWith("## ") ? Kind.HEADING : Kind.WORDS;
             para = para.substring(kind == Kind.WORDS ? 0 : kind == Kind.HEADING ? 3 : 2);
-            List<Word> words = words(para, kind == Kind.HEADING, titleOf);
+            // (the other one writes headings too: they are of his hand, and as thick as he can make them)
+            boolean thick = kind == Kind.HEADING || kind == Kind.OTHER && para.startsWith("## ");
+            List<Word> words = words(thick && kind == Kind.OTHER ? para.substring(3) : para, thick, titleOf);
             // the first paragraph after an omen begins with an initial, two lines deep
             String initial = null;
             int field = 0, first = lines.size();

@@ -2,7 +2,7 @@
 Other people's dreams
 
 @@ section.others
-Animals dream, and villagers, and old walls, and the great ones of the world. How to get into another's dream, and what lies there.
+You are not the only one who sleeps. Animals dream, and villagers, and old walls.
 
 // ------------------------------------------------------------
 @@ spindle.title
@@ -26,19 +26,14 @@ Walk up and touch them with the spindle. You will find yourself on the other sid
 To one who has never slept by a headboard, the dreams of others are closed. And to one still shaken after a bad waking as well: get your breath back first.
 
 @@ spindle.2
-## From the plane
-A [[walker|Walker]] has no need to look for sleepers down below. Over each of them a [[rifts|rift]] hangs on the plane, and one steps into it with the spindle in hand.
-
 ## Whom to call on
 A [[villagers|villager]] has a market in his dream, himself behind the counter, and a story three nights long.
 
 Dark sparks over a sleeper mean that they are having a bad dream. That can be [[healing|healed]].
 
-The guard of the [[crypt|crypt]] keeps a key in his dream.
+Somebody keeps in his dream what he would never give up awake.
 
-The Elder Guardian, the Warden and the dragon egg dream [[great|great dreams]].
-
-And in the dream of the [[uninvited|Uninvited]] lies everything he has carried off.
+And there are those who dream of something [[great|huge]].
 
 // ------------------------------------------------------------
 @@ mob_dreams.title
@@ -70,11 +65,9 @@ Obtain a scrap of a creature's dream
 A scrap shows whose dream it was. Each kind of creature has its own. It passes into the waking world and does not melt there.
 
 @@ fragments.1
-Ten scraps from ten different kinds go into a [[needle|dreamer's needle]]. That is what people visit other people's dreams for.
+Do not throw them away. Three of a kind the [[interpreter|interpreter's table]] folds into a potion recipe, or into a map to a place of dreams. A [[essence|still]] thickens an essence around a scrap.
 
-Three of a kind the [[interpreter|interpreter's table]] folds into a page with a potion recipe, or into a map to a place of dreams. A [[essence|still]] thickens an essence around a scrap. The [[orders|Sandman]] sometimes asks for one, and names it himself.
-
-And for every ten new kinds you have held, you are given a [[constellations|star]].
+And gather different ones: every ten new kinds earn you a [[constellations|star]]. And one day you will need ten at once, from ten different creatures, and then you will see what people visit other people's dreams for.
 
 // ------------------------------------------------------------
 @@ inner_dream.title
@@ -184,6 +177,6 @@ Touch your own figure in someone's dream
 @@ dream_of_you
 > To meet yourself in a dream: a new acquaintance.
 
-Whoever has had dealings with you remembers you. A villager you traded with. An animal you struck and did not kill. A player you fought, shared a dream with, or wrote to. In the dream of each stands your figure, in what you were wearing, with what you had in your hand.
+Whoever has had dealings with you remembers you. A villager you traded with. An animal you struck and did not kill. A player you fought, shared a dream with, or wrote to. In the dream of each stands your figure, in the same clothes, with the same thing in its hand.
 
-Villagers and animals remember for three days, players for a week. Touch your figure, and the first time in each such dream it gives you four dreams. And in your own dream you will meet, just so, those you remember yourself.
+Villagers and animals remember for three days, players for a week. Touch it, and the first time in each such dream it gives you four dreams. And in your own dream you will meet, just so, those you remember yourself.

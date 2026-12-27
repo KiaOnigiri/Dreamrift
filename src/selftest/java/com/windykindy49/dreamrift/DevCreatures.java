@@ -338,7 +338,9 @@ public final class DevCreatures {
     private static void book(String name, String chapter, int spread) {
         screen("k_" + name, () -> {
             com.windykindy49.dreamrift.core.Dreamer d = com.windykindy49.dreamrift.core.DreamerState.of(viewer);
-            for (String entry : com.windykindy49.dreamrift.core.Sonnik.ENTRIES) {
+            // (-Ddreamrift.gallery.known=moth,sand: a reader who has met nothing else yet)
+            String known = System.getProperty("dreamrift.gallery.known");
+            for (String entry : known == null ? com.windykindy49.dreamrift.core.Sonnik.ENTRIES : List.of(known.split(","))) {
                 d.known.add(entry.startsWith("page_") ? "story." + entry.substring(5) : "entry." + entry);
             }
             com.windykindy49.dreamrift.core.Sonnik.open(viewer);

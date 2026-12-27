@@ -2,7 +2,7 @@
 The Eater's nest
 
 @@ section.nest
-Who bites the rifts, what has to be brought to it, how to get through its nest, and what is left when it falls.
+Somebody bites the rifts. Better if it were not you next.
 
 // ------------------------------------------------------------
 @@ eater_trail.title
@@ -17,9 +17,9 @@ Examine a bitten rift in the middle reaches or further up
 In the middle reaches and above them, over the stream, here and there hangs what is left of a rift: dull red, with a piece bitten out. You cannot go into it. The darkness still running from it pulls to one side.
 
 @@ eater_trail.1
-Towards the [[nest|nest]]. Remember the direction and keep to it; you need not look for a second one. The nearer you are, the more of them: at first one to every four stretches of stream, and five hundred blocks from the nest one to every second.
+Towards the place it came from. Remember the direction and keep to it; you need not look for a second one. But the oftener you come across them, the [[nest|nearer]] you are.
 
-It is a long way. The nests lie three to four thousand blocks from the middle of the [[plane|plane]]. It is quicker to walk there awake and fall asleep nearby.
+Think well before you go. If you go all the same, walk there awake first, as far as you can, and fall asleep close by.
 
 // ------------------------------------------------------------
 @@ nest.title
@@ -40,24 +40,18 @@ It lets in whoever has filled the [[offerings|bowl]], and each has to fill it fo
 Behind it there is one nest for all of you. Whoever comes late finds themselves beside the one who is ahead, for the way behind has crumbled already. And once its [[eater|owner]] is awake, nobody else comes in until all is over.
 
 ## The way
-Four rooms lie ahead, each a piece of somebody's dream, and in each three holes have been bitten, but the strip through the middle is always whole. Between the rooms are scraps of other people's roads, two blocks wide: a path, some rails, a footbridge, somebody's corridor. In nearly every one a step is missing. Jump.
+Ahead are other people's dreams, sewn together in haste, and other people's roads between them. Here and there a step is missing. You may stand still; you may not go back: whatever is ten blocks behind the first of you crumbles into the void.
 
-Whatever is ten blocks behind the first of you crumbles into the void. You may stand still; you may not go back. And in every room but the first somebody has made a home.
-
-To fall from here is to [[edge|fall out of the dream]], unless you are wearing the [[eater_things|weaver's mantle]].
+To fall from here is to [[edge|fall out of the dream]].
 
 @@ nest.2
-## The cloakroom
-Before the arena there is one more room, somebody's cloakroom, and nothing crumbles in it. A barrel is built into the counter. Leave all the dreams you carry in it: the owner of the nest feeds on them and heals by them. If you win, you can come back for them.
+## Before the last door
+There will be a room where nothing crumbles. Somebody's cloakroom, with a barrel in the counter. Leave all the dreams you carry in it. Why, you will understand later, and preferably not at your own expense. If you win, you can come back for them.
 
 A pale rift in the doorway opposite leads back to the threshold. It is for those who have changed their minds, and the bowl gives them nothing back.
 
-After that there is a short passage and a round arena. Step onto it, and it wakes. Five seconds later the passage behind you is gone.
-
 @@ nest.3
-The arena lies in a basket of wattle, twenty-nine blocks from rim to rim. In the walls sticks what it has carried off out of people's dreams: a door, a bed, a house with a light in the window, a tree with a swing. Over it all lean nine teeth as tall as trees. You cannot sit it out on the rim; that gets bitten just like the floor. Only the teeth are left alone.
-
-When it has fallen, the nest can be taken apart and carried off: wattle, matted dream, teeth, and all that has stuck there. Five seconds after the last of you has left, it is gone too.
+When all is over, the nest can be taken apart and carried off: wattle, matted dream, teeth, and whatever has stuck in it. Be quick. Five seconds after the last of you has left, it is gone too.
 
 // ------------------------------------------------------------
 @@ offerings.title
@@ -93,7 +87,7 @@ Reach the arena at the end of a Nest
 It sleeps in the middle of the arena until somebody steps on it. Its hide is such that a quarter of a blow gets through. It bites the floor from under your feet, feeds on the dreams you have brought, and swallows whoever is nearest.
 
 @@ eater.1
-It has two hundred hearts, and seventy-five more for everybody who came with you. Its bite takes four and a half from one without armour. It walks slowly, but over the holes in the floor just as over the floor.
+It has two hundred hearts, and seventy-five more for everybody who came with you. Its bite takes four and a half from one without armour. It walks slowly, but over the holes in the floor just as over the floor. You cannot sit it out on the rim of the arena; it bites that too.
 
 After you have beaten it, it comes back tougher, angrier and quicker. After the second time, more so. Then it gets used to it.
 

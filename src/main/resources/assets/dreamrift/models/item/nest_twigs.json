@@ -1,22 +1,3 @@
 {
-  "parent": "dreamrift:block/nest_twigs",
-  "display": {
-    "gui": {
-      "rotation": [
-        30,
-        225,
-        0
-      ],
-      "translation": [
-        0.54,
-        0.74,
-        0
-      ],
-      "scale": [
-        0.885,
-        0.885,
-        0.885
-      ]
-    }
-  }
+  "parent": "dreamrift:block/nest_twigs"
 }

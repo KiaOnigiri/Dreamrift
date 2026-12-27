@@ -2,7 +2,7 @@
 The constellations
 
 @@ section.stars
-Stars earned by deeds, and what they are spent on.
+They are earned by deeds.
 
 // ------------------------------------------------------------
 @@ constellations.title
@@ -14,7 +14,7 @@ Earn your first star
 @@ constellations
 > To count the stars: no sleep till morning.
 
-Stars are given for deeds. For every ten new kinds of [[fragments|scraps]] and every five new [[place_dreams|dreams of places]]. For the first nightmare solved in a night. For three of the [[orders|Sandman's orders]] in one night. For the first [[lighthouse|lighthouse]] in each part of the plane, and for each part you have reached. For every great enemy.
+Stars are given for deeds. For what you have seen for the first time. For what you have managed in a single night. For every place you have reached. For those you have beaten, and those you never hoped to beat.
 
 How many you have is written on the marker that sticks out over the top of the book. Press it, and light them.
 

@@ -2,7 +2,7 @@
 Dreams of players
 
 @@ section.players
-How to come into another player's dream, what to take there or leave, how a host defends themselves, and how much of it the server allows.
+Of what others dream, and of who looks in on you.
 
 // ------------------------------------------------------------
 @@ player_dreams.title

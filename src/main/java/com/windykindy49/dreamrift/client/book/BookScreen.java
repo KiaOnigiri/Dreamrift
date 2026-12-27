@@ -18,12 +18,10 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.registry.Registries;
@@ -40,14 +38,22 @@ public class BookScreen extends Screen {
     private static final Identifier BOOK = Dreamrift.id("textures/gui/book.png");
     private static final Identifier STARS = Dreamrift.id("textures/gui/stars.png");
     private static final int W = 310, H = 200, LX = 18, RX = 164, PW = 128, TOP = 16, BODY = 165, HEAD = 22, BETWEEN = 9, ROW = 11, ROWS = 14;
+    /**
+     * A creature hangs in the middle of its place, over a line and not on it: how much air it has above and below, how high and how wide it may come
+     * out at most, how high at least when there is little room, and how far the words keep from the line.
+     */
+    private static final int AIR = 7, HIGH = 66, WIDE = 112, LOW = 36, UNDER = 7;
     private static final int INK = 0x3B2A4A, FAINT = 0x9A8AA8, GOLD = 0x8A5A12, LINK = 0x2D5C8F, LINK_HOT = 0xB0701A;
     private static final int HOME = 0, CATEGORY = 1, CHAPTER = 2, SEARCH = 3, SKY = 4;
 
     private record View(int kind, String id, int spread) {
     }
 
-    /** What stands on a side: a recipe, a thing or a creature (or none), the lines under it, how far down the side it begins, and whether it is the book's own note on its reader. */
-    private record Piece(BookData.Block widget, List<BookText.Line> lines, int y, boolean own) {
+    /**
+     * What stands on a side: a recipe, a thing or a creature (or none) and how much room it has, the lines under it, how far down the side it begins, and
+     * whether it is the book's own note on its reader.
+     */
+    private record Piece(BookData.Block widget, int tall, List<BookText.Line> lines, int y, boolean own) {
     }
 
     /** One side of the open book while a chapter is read; the first of a chapter bears its name. */
@@ -67,6 +73,7 @@ public class BookScreen extends Screen {
     private final Deque<View> history = new ArrayDeque<>();
     private List<Sheet> sheets = List.of();
     private final Map<BookData.Block, Entity> mobs = new HashMap<>();
+    private final Map<BookData.Block, Likeness[]> looks = new HashMap<>();
     private final List<Spot> spots = new ArrayList<>();
     private TextFieldWidget search;
     /** A star the page is held open at, as if pointed at: constellation * 5 + n, or -1. Only the one who stages pictures sets it. */
@@ -108,6 +115,12 @@ public class BookScreen extends Screen {
     public void tick() {
         if (this.search != null) {
             this.search.tick();
+        }
+        // whoever is drawn on a page breathes there
+        for (Entity e : this.mobs.values()) {
+            if (e != null) {
+                e.age++;
+            }
         }
     }
 
@@ -295,7 +308,7 @@ public class BookScreen extends Screen {
         this.view = category == null ? new View(HOME, "", 0) : new View(CATEGORY, category, 0);
     }
 
-    /** For the one who stages pictures: how the chapters lie on their sides, and which sides but the last of a chapter stand nearly empty. */
+    /** For the one who stages pictures: how the chapters lie on their sides, and which of them are nearly empty, how much of them is used being named. */
     public String survey() {
         int chapters = 0, sides = 0;
         StringBuilder bare = new StringBuilder();
@@ -303,16 +316,16 @@ public class BookScreen extends Screen {
             List<Sheet> all = this.sheets(c);
             chapters++;
             sides += all.size();
-            for (int i = 0; i < all.size() - 1; i++) {
+            for (int i = 0; i < all.size(); i++) {
                 int used = 0;
                 for (Piece p : all.get(i).pieces) {
-                    used = p.y + (p.widget == null ? 0 : tall(p.widget));
+                    used = p.y + p.tall;
                     for (BookText.Line line : p.lines) {
                         used += line.height();
                     }
                 }
-                if (used < 48 && i > 0) {
-                    bare.append(' ').append(c.id()).append('#').append(i + 1).append('(').append(used).append(')');
+                if (used < (i == 0 ? 95 : i == all.size() - 1 ? 40 : 70) && all.size() > 1) {
+                    bare.append(' ').append(c.id()).append('#').append(i + 1).append('/').append(all.size()).append('(').append(used).append(')');
                 }
             }
         }
@@ -365,15 +378,36 @@ public class BookScreen extends Screen {
 
     // ------------------------------------------------------------------------------------------------ setting a chapter on its pages
 
-    private static int tall(BookData.Block b) {
+    private int tall(BookData.Block b) {
         return switch (b.type()) {
             case "craft" -> b.wide() == 2 ? 48 : 66;
             case "station" -> 50;
             case "item" -> 37;
-            case "mob" -> 84;
+            case "mob" -> Math.round(this.size(b) * this.look(b).tall()) + AIR * 2 + UNDER;
             case "draw" -> b.high() + 5;
             default -> 0;
         };
+    }
+
+    /** How large a creature comes out on its page before its size is thought of: by light and in the dark, for one that has two looks; else but one. */
+    private Likeness[] looks(BookData.Block b) {
+        return this.looks.computeIfAbsent(b, k -> {
+            Entity e = this.mob(k);
+            // (one that is asleep lies in a bed that is no part of it, seen from above)
+            return e instanceof com.windykindy49.dreamrift.hotel.entity.SleeperEntity ? new Likeness[]{new Likeness(-1.3F, 1.3F, 0.0F, 2.1F, 0.0F, 0.0F)}
+                : e instanceof com.windykindy49.dreamrift.bed.entity.Foe foe ? Likeness.both(foe) : new Likeness[]{e == null ? new Likeness(-0.5F, 0.5F, 0.0F, 1.0F, 0.0F, 0.0F) : Likeness.of(e)};
+        });
+    }
+
+    private Likeness look(BookData.Block b) {
+        Likeness[] all = this.looks(b);
+        return all[all.length - 1];
+    }
+
+    /** How many dots a block of this creature is on its page, if there is room: what the page asks for, unless it would come out too high or too wide. */
+    private float size(BookData.Block b) {
+        Likeness look = this.look(b);
+        return Math.min(b.scale(), Math.min(HIGH / look.tall(), WIDE / look.wide()));
     }
 
     private List<Sheet> sheets(BookData.Chapter c) {
@@ -383,37 +417,47 @@ public class BookScreen extends Screen {
         // what the last night has added to a chapter stands at its head: that is what the ribbon calls one to; what the book has counted stands at its end
         Text note = this.notes.get(c.id());
         if (note != null && NEWS.contains(c.id())) {
-            flow.add(new Piece(null, BookText.lay(this.textRenderer, note.getString(), PW, this::titleOf), 0, true));
+            flow.add(new Piece(null, 0, BookText.lay(this.textRenderer, note.getString(), PW, this::titleOf), 0, true));
             note = null;
         }
         for (BookData.Block b : c.blocks()) {
             String raw = b.key().isEmpty() || !I18n.hasTranslation(b.key()) ? "" : com.windykindy49.dreamrift.deep.client.DeepLog.washed(I18n.translate(b.key()), b.key(), holes);
-            flow.add(new Piece(b.type().equals("text") ? null : b, BookText.lay(this.textRenderer, raw, PW, this::titleOf), 0, false));
+            flow.add(new Piece(b.type().equals("text") ? null : b, tall(b), BookText.lay(this.textRenderer, raw, PW, this::titleOf), 0, false));
         }
         if (holes > 0) {
-            flow.add(new Piece(null, BookText.lay(this.textRenderer, I18n.translate("screen.dreamrift.book.deep_holes"), PW, this::titleOf), 0, true));
+            flow.add(new Piece(null, 0, BookText.lay(this.textRenderer, I18n.translate("screen.dreamrift.book.deep_holes"), PW, this::titleOf), 0, true));
         }
         if (note != null) {
-            flow.add(new Piece(null, BookText.lay(this.textRenderer, note.getString(), PW, this::titleOf), 0, true));
+            flow.add(new Piece(null, 0, BookText.lay(this.textRenderer, note.getString(), PW, this::titleOf), 0, true));
         }
         List<Sheet> out = new ArrayList<>();
         List<Piece> side = new ArrayList<>();
+        long creatures = flow.stream().filter(part -> part.widget != null && part.widget.type().equals("mob")).count();
         int y = HEAD;
         for (Piece part : flow) {
             if (part.widget == null && part.lines.isEmpty()) {
                 continue;
             }
-            int whole = part.widget == null ? 0 : tall(part.widget);
-            if (part.widget != null) {
-                for (BookText.Line line : part.lines) {
-                    whole += line.height();
+            BookData.Block widget = part.widget;
+            int tall = part.tall, whole = tall, lead = side.isEmpty() ? 0 : widget == null ? BookText.GAP : BETWEEN;
+            for (BookText.Line line : part.lines) {
+                whole += line.height();
+            }
+            boolean creature = widget != null && widget.type().equals("mob"), runs = false;
+            if (widget != null && !side.isEmpty() && y + lead + whole > BODY) {
+                // the one creature of a chapter stands at the foot of the side its name is on, a little smaller if it must be, with what is
+                // said of it on the next
+                if (creature && creatures == 1 && part.lines.size() > 2 && y + lead + Math.min(tall, LOW + AIR * 2) <= BODY) {
+                    // (and nothing comes after it there: it has all the room that is left, to hang in the middle of it)
+                    tall = BODY - y - lead + UNDER - 3;
+                    runs = true;
+                } else {
+                    // a recipe, a thing or a creature is kept together with its words; one that has no room here goes to the next side, unless
+                    // this one would be left nearly empty by it: then its words run on over the turn
+                    runs = y < 60 && y + lead + tall + BookText.LINE * 4 <= BODY;
                 }
             }
-            int lead = side.isEmpty() ? 0 : part.widget == null ? BookText.GAP : BETWEEN;
-            // a recipe, a thing or a creature is kept together with its words; one that has no room here goes to the next side,
-            // unless this one would be left nearly empty by it: then its words run on over the turn
-            boolean runs = part.widget != null && y < 60 && y + lead + tall(part.widget) + BookText.LINE * 4 <= BODY;
-            if (part.widget != null && !side.isEmpty() && y + lead + whole > BODY && !runs || part.widget == null && !side.isEmpty() && y + lead + BookText.LINE > BODY) {
+            if (!side.isEmpty() && (widget != null ? y + lead + whole > BODY && !runs : y + lead + need(part.lines, 0, 0) > BODY)) {
                 out.add(new Sheet(side, out.isEmpty()));
                 side = new ArrayList<>();
                 y = 0;
@@ -421,22 +465,24 @@ public class BookScreen extends Screen {
             }
             y += lead;
             int from = y;
-            BookData.Block widget = part.widget;
-            y += widget == null ? 0 : tall(widget);
+            y += tall;
             List<BookText.Line> lines = new ArrayList<>();
+            // how many lines of the paragraph that is being set stand on this side already
+            int stand = 0;
             for (int i = 0; i < part.lines.size(); i++) {
                 BookText.Line line = part.lines.get(i);
-                // a heading is not left alone at the foot of a side, and one of two lines is not torn in half
-                int need = line.height();
-                if (line.heading() && (lines.isEmpty() || !lines.get(lines.size() - 1).heading())) {
-                    need = BookText.LINE * 2;
-                    for (int k = i; k < part.lines.size() && part.lines.get(k).heading(); k++) {
-                        need += part.lines.get(k).height();
+                if (y + need(part.lines, i, stand) > BODY) {
+                    // the last line of a paragraph does not go over alone: it takes the one before it along
+                    if (stand > 2 && line.height() == BookText.LINE && ends(part.lines, i)) {
+                        lines.remove(lines.size() - 1);
+                        i--;
+                        line = part.lines.get(i);
                     }
-                }
-                if (y + need > BODY) {
+                    while (!lines.isEmpty() && lines.get(lines.size() - 1).height() == BookText.GAP) {
+                        lines.remove(lines.size() - 1);
+                    }
                     if (widget != null || !lines.isEmpty()) {
-                        side.add(new Piece(widget, lines, from, part.own));
+                        side.add(new Piece(widget, widget == null ? 0 : tall, lines, from, part.own));
                     }
                     out.add(new Sheet(side, out.isEmpty()));
                     side = new ArrayList<>();
@@ -444,21 +490,50 @@ public class BookScreen extends Screen {
                     widget = null;
                     from = 0;
                     y = 0;
+                    stand = 0;
                     if (line.height() == BookText.GAP) {
                         continue;
                     }
                 }
                 lines.add(line);
                 y += line.height();
+                stand = line.kind() == BookText.Kind.WORDS && line.height() == BookText.LINE ? stand + 1 : 0;
             }
             if (widget != null || !lines.isEmpty()) {
-                side.add(new Piece(widget, lines, from, part.own));
+                side.add(new Piece(widget, widget == null ? 0 : tall, lines, from, part.own));
             }
         }
         if (!side.isEmpty() || out.isEmpty()) {
             out.add(new Sheet(side, out.isEmpty()));
         }
         return out;
+    }
+
+    /** Whether a paragraph ends with this line. */
+    private static boolean ends(List<BookText.Line> lines, int i) {
+        return i + 1 >= lines.size() || lines.get(i + 1).height() != BookText.LINE || lines.get(i + 1).kind() != BookText.Kind.WORDS;
+    }
+
+    /** How much room there must be on a side for this line to be set there: a heading is not left alone at its foot, nor the first line of a paragraph. */
+    private static int need(List<BookText.Line> lines, int i, int stand) {
+        if (lines.isEmpty()) {
+            return BookText.LINE;
+        }
+        int need = 0;
+        while (lines.get(i).heading() && i + 1 < lines.size()) {
+            need += lines.get(i++).height();
+            stand = 0;
+        }
+        need += lines.get(i).height();
+        if (stand == 0 && lines.get(i).kind() == BookText.Kind.WORDS && lines.get(i).height() == BookText.LINE) {
+            int n = 1;
+            while (n < 4 && !ends(lines, i + n - 1)) {
+                n++;
+            }
+            // two of them at least; and three are not torn at all
+            need += (n == 3 ? 2 : Math.min(n, 2) - 1) * BookText.LINE;
+        }
+        return need;
     }
 
     // ------------------------------------------------------------------------------------------------ drawing
@@ -510,7 +585,7 @@ public class BookScreen extends Screen {
             }
         }
         // the marker of the constellations stands over the top of the book
-        Text tab = Text.translatable("screen.dreamrift.constellations").append(" · " + ClientDream.stars);
+        Text tab = this.tab();
         int tabWide = this.textRenderer.getWidth(tab) + 22, tabX = x + W - 24 - tabWide;
         boolean overStars = this.overStars(mouseX, mouseY);
         boolean sky = this.view.kind == SKY;
@@ -549,7 +624,7 @@ public class BookScreen extends Screen {
                 }
                 // the ribbon: laid in this chapter or not
                 boolean marked = this.marks.contains(this.view.id);
-                this.sprite(context, x + W - 34, y + 3, marked ? 130 : 118, 208, 10, 14);
+                this.sprite(context, x + W - 34, y - 1, marked ? 130 : 118, 208, 10, 14);
             }
             default -> this.renderSky(context, mouseX, mouseY, x, y);
         }
@@ -581,7 +656,7 @@ public class BookScreen extends Screen {
             List<OrderedText> lines = new ArrayList<>(this.textRenderer.wrapLines(Text.translatable("screen.dreamrift.book.locked").styled(s -> s.withColor(0xE6C36A)), 190));
             lines.addAll(this.textRenderer.wrapLines(Text.literal(hint), 190));
             context.drawOrderedTooltip(this.textRenderer, lines, mouseX, mouseY);
-        } else if (this.view.kind == CHAPTER && mouseX >= x + W - 36 && mouseX < x + W - 22 && mouseY >= y + 2 && mouseY < y + 18) {
+        } else if (this.view.kind == CHAPTER && mouseX >= x + W - 36 && mouseX < x + W - 22 && mouseY >= y - 2 && mouseY < y + 14) {
             context.drawTooltip(this.textRenderer, Text.translatable(this.marks.contains(this.view.id) ? "screen.dreamrift.book.unmark"
                 : this.marks.size() >= com.windykindy49.dreamrift.core.Sonnik.MARKS ? "screen.dreamrift.book.marks_full" : "screen.dreamrift.book.mark"), mouseX, mouseY);
         }
@@ -653,11 +728,17 @@ public class BookScreen extends Screen {
             BookData.Category cat = all.get(i);
             int ry = py + i * pitch;
             int[] n = this.count(cat.id());
+            if (n[0] == 0) {
+                // a section of which nothing is open yet does not say what it is
+                this.sprite(context, px, ry - 1, 100, 208, 8, 10);
+                this.hand(context, "? ? ?", px + 11, ry, FAINT, false);
+                continue;
+            }
             boolean over = mouseX >= px && mouseX < px + PW && mouseY >= ry - 1 && mouseY < ry + pitch - 1;
             this.small(context, cat.icon(), px, ry - 1);
             String tally = n[0] + "/" + n[1];
             int tw = BookText.width(this.textRenderer, tally, false);
-            this.hand(context, this.fit(I18n.translate("book.dreamrift.cat." + cat.id()), PW - 14 - tw - (n[2] > 0 ? 8 : 2)), px + 11, ry, over ? GOLD : n[0] == 0 ? FAINT : INK, false);
+            this.hand(context, this.fit(I18n.translate("book.dreamrift.cat." + cat.id()), PW - 14 - tw - (n[2] > 0 ? 8 : 2)), px + 11, ry, over ? GOLD : INK, false);
             this.hand(context, tally, px + PW - tw, ry, n[0] == n[1] ? GOLD : FAINT, false);
             if (n[2] > 0) {
                 this.sprite(context, px + PW - tw - 7, ry + 2, 110, 208, 5, 5);
@@ -766,7 +847,9 @@ public class BookScreen extends Screen {
                 BookData.Chapter c = this.data.chapters.get(seg.link());
                 boolean open = c != null && this.has(c);
                 this.hand(context, seg.text(), sx, py, !open ? FAINT : over ? LINK_HOT : LINK, seg.bold());
-                context.fill(sx, py + 8, sx + sw, py + 9, (open ? over ? LINK_HOT : LINK : FAINT) | 0x70000000);
+                // (one line under all the words of a way, the spaces between them too)
+                int next = line.segs().indexOf(seg) + 1, to = next < line.segs().size() && seg.link().equals(line.segs().get(next).link()) ? px + line.segs().get(next).x() : sx + sw;
+                context.fill(sx, py + 8, to, py + 9, (open ? over ? LINK_HOT : LINK : FAINT) | 0x70000000);
                 if (open && mouseX >= 0) {
                     this.spots.add(new Spot(sx, py, sw, BookText.LINE, seg.link(), ItemStack.EMPTY));
                 }
@@ -832,6 +915,34 @@ public class BookScreen extends Screen {
         return tip;
     }
 
+    /**
+     * A creature, the middle of it at this place, turning after the pointer as the game's own pictures do, but about its middle, so that it stays where it
+     * hangs; and one that is long from nose to tail nods less, or its paws would be on the words. Also one that by the game's reckoning is not alive.
+     */
+    private void picture(DrawContext context, float x, float y, float scale, int mouseX, int mouseY, Entity e, Likeness edges) {
+        float delta = this.client.getTickDelta(), right = (float)(180.0 / Math.PI), most = (float)Math.asin(Math.min(0.5F, (AIR - 1.0F) / (edges.deep() * 0.5F * scale))) * right;
+        float turned = (float)Math.atan((x - mouseX) / 40.0F) * 20.0F, nod = net.minecraft.util.math.MathHelper.clamp((float)Math.atan((y - edges.tall() * 0.25F * scale - mouseY) / 40.0F) * 20.0F, -most, most);
+        org.joml.Quaternionf look = new org.joml.Quaternionf().rotateZ((float)Math.PI), tilt = new org.joml.Quaternionf().rotateX(nod / right);
+        look.mul(tilt);
+        Likeness.face(e, turned, nod);
+        org.joml.Vector3f middle = edges.middle(turned);
+        context.getMatrices().push();
+        context.getMatrices().translate(x, y, 50.0F);
+        context.getMatrices().multiplyPositionMatrix(new org.joml.Matrix4f().scaling(scale, scale, -scale));
+        context.getMatrices().multiply(look);
+        context.getMatrices().translate(-middle.x, -middle.y, -middle.z);
+        net.minecraft.client.render.DiffuseLighting.method_34742();
+        net.minecraft.client.render.entity.EntityRenderDispatcher all = this.client.getEntityRenderDispatcher();
+        tilt.conjugate();
+        all.setRotation(tilt);
+        all.setRenderShadows(false);
+        com.mojang.blaze3d.systems.RenderSystem.runAsFancy(() -> all.render(e, 0.0, 0.0, 0.0, e.getYaw(), delta, context.getMatrices(), context.getVertexConsumers(), 0xF000F0));
+        context.draw();
+        all.setRenderShadows(true);
+        context.getMatrices().pop();
+        net.minecraft.client.render.DiffuseLighting.enableGuiDepthLighting();
+    }
+
     private ItemStack renderPiece(DrawContext context, int mouseX, int mouseY, int px, int py, Piece piece, boolean after) {
         ItemStack tip = ItemStack.EMPTY;
         int ty = py + piece.y;
@@ -889,18 +1000,20 @@ public class BookScreen extends Screen {
                 }
                 case "mob" -> {
                     Entity e = this.mob(b);
-                    context.fill(px + 14, ty + 78, px + PW - 14, ty + 79, 0x40806A9A);
-                    if (e instanceof LivingEntity living) {
-                        int cx = px + PW / 2, cy = ty + 76;
-                        if (living instanceof com.windykindy49.dreamrift.bed.entity.Foe foe) {
-                            // on this page the pointer is a torch: whatever it falls on is the thing it is by light
-                            foe.pictured(mouseX >= px + 14 && mouseX < px + PW - 14 && mouseY >= ty && mouseY < ty + 79);
-                            cx += foe instanceof com.windykindy49.dreamrift.bed.entity.SockEntity ? (int)(foe.up * b.scale() * 0.95F) : 0;
-                            cy -= foe instanceof com.windykindy49.dreamrift.bed.entity.BrokenEntity ? (int)((1.0F - foe.up) * b.scale() * 0.7F) : 0;
-                        }
-                        InventoryScreen.drawEntity(context, cx, cy, (int)b.scale(), (float)(cx - mouseX), (float)(cy - b.scale() * 1.6F - mouseY), living);
-                    } else if (e instanceof com.windykindy49.dreamrift.hotel.entity.SleeperEntity sleeper) {
-                        com.windykindy49.dreamrift.hotel.client.HotelGui.asleep(context, px + PW / 2, ty + 44, b.scale(), sleeper);
+                    // it hangs in the middle of its place, over the line and not on it
+                    int room = piece.tall - UNDER, line = ty + room;
+                    Likeness look = this.look(b);
+                    float scale = Math.min(this.size(b), (room - AIR * 2) / look.tall());
+                    if (e instanceof com.windykindy49.dreamrift.bed.entity.Foe foe) {
+                        // on this page the pointer is a torch: whatever it falls on is the thing it is by light
+                        foe.pictured(mouseX >= px + 14 && mouseX < px + PW - 14 && mouseY >= ty && mouseY <= line);
+                        look = this.looks(b)[0].towards(look, foe.up);
+                    }
+                    context.fill(px + 14, line, px + PW - 14, line + 1, 0x40806A9A);
+                    if (e instanceof com.windykindy49.dreamrift.hotel.entity.SleeperEntity sleeper) {
+                        com.windykindy49.dreamrift.hotel.client.HotelGui.asleep(context, px + PW / 2, ty + room / 2, scale, sleeper);
+                    } else if (e != null) {
+                        this.picture(context, px + PW / 2.0F, ty + room / 2.0F, scale, mouseX, mouseY, e, look);
                     }
                 }
                 case "draw" -> {
@@ -912,7 +1025,7 @@ public class BookScreen extends Screen {
                 default -> {
                 }
             }
-            ty += tall(b);
+            ty += piece.tall;
         }
         for (BookText.Line line : piece.lines) {
             this.renderLine(context, mouseX, mouseY, px, ty, line, piece.own ? GOLD : INK);
@@ -923,9 +1036,14 @@ public class BookScreen extends Screen {
 
     // ------------------------------------------------------------------------------------------------ the constellations
 
+    /** What stands on the marker of the constellations. */
+    private Text tab() {
+        return Text.translatable("screen.dreamrift.constellations").append(" · " + ClientDream.stars).setStyle(BookText.TITLE);
+    }
+
     private boolean overStars(double mouseX, double mouseY) {
         int x = this.left(), y = this.top();
-        int tabWide = this.textRenderer.getWidth(Text.translatable("screen.dreamrift.constellations").append(" · " + ClientDream.stars)) + 22, tabX = x + W - 24 - tabWide;
+        int tabWide = this.textRenderer.getWidth(this.tab()) + 22, tabX = x + W - 24 - tabWide;
         return mouseX >= tabX && mouseX < tabX + tabWide && mouseY >= y - 13 && mouseY < y + 3;
     }
 
@@ -1037,7 +1155,7 @@ public class BookScreen extends Screen {
                 return true;
             }
         }
-        if (this.view.kind == CHAPTER && mouseX >= x + W - 36 && mouseX < x + W - 22 && mouseY >= y + 2 && mouseY < y + 18) {
+        if (this.view.kind == CHAPTER && mouseX >= x + W - 36 && mouseX < x + W - 22 && mouseY >= y - 2 && mouseY < y + 14) {
             String id = this.view.id;
             if (this.marks.remove(id) || this.marks.size() < com.windykindy49.dreamrift.core.Sonnik.MARKS && this.marks.add(id)) {
                 PacketByteBuf buf = PacketByteBufs.create();
