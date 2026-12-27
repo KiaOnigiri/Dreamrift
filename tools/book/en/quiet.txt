@@ -386,7 +386,7 @@ He pecks whoever stands near, stamps on whoever stands farther off, and beats hi
 **Guards are no help against him.** While he is there the dawn goes up, and they fall asleep. This is for you to do, and not for them.
 
 @@ quiet_cockerel.cockerel_trophy
-The weathervane of the First Cockerel. By day it shows the wind, by night it looks to whoever sleeps badly near by, and at six in the morning it crows with a voice of tin. A comparator hears that.
+The weathervane of the First Cockerel. By day it shows the wind. By night it looks to any foe that is stealing up, and if there is none, to whoever sleeps badly near by. At first light it crows with a voice of tin, and the undead and the Sleepless run from it. A comparator hears the crow.
 
 // ------------------------------------------------------------ whose sleep
 @@ quiet_sleepers.title
