@@ -406,6 +406,8 @@ public final class OwnTest2 {
         wait("and goes out onto the plane", 300, () -> Plane.is(vera.p.getWorld()));
         after(3, () -> Dreamrift.LOG.info("SELFTEST note: she is on the plane at " + vera.p.getPos() + ", her bed at " + HotelOpen.head(vera).toShortString()));
         wait("not far from the place where it stands there is her door", 1200, () -> suite.doors.stream().anyMatch(h -> h.pos.equals(DOOR) && h.plane != null));
+        // (where the clock is made to run fast one is there before the ground is awake, and what hangs there is not seen till then)
+        wait("and what hangs on it can be seen", 600, () -> suite.doors.stream().anyMatch(h -> h.pos.equals(DOOR) && h.plane != null && OwnPlateEntity.on(Plane.world(OwnTest1.server()), h.plane) != null));
         after(3, () -> {
             BlockPos at = suite.doors.stream().filter(h -> h.pos.equals(DOOR)).findFirst().orElseThrow().plane;
             ServerWorld plane = Plane.world(OwnTest1.server());
