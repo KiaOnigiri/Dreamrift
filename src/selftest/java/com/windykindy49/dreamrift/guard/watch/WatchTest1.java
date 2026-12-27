@@ -100,7 +100,14 @@ public final class WatchTest1 {
         p.interactionManager.interactBlock(p, p.getServerWorld(), p.getMainHandStack(), Hand.MAIN_HAND, new BlockHitResult(Vec3d.ofCenter(on).add(Vec3d.of(side.getVector()).multiply(0.5)), side, on, false));
     }
 
+    /** The flat world has villages, and now and then one of them lies by the yard: its golem beats whatever is set down here, and its people walk into the picture. They come awake some time after their ground does. */
+    private static void villagers(ServerWorld world, double x, double y, double z) {
+        world.getEntitiesByClass(MobEntity.class, new Box(x - 64.0, y - 32.0, z - 64.0, x + 64.0, y + 32.0, z + 64.0),
+            e -> (e instanceof net.minecraft.entity.passive.GolemEntity || e instanceof net.minecraft.entity.passive.MerchantEntity || e instanceof net.minecraft.entity.passive.CatEntity) && !made.contains(e)).forEach(Entity::discard);
+    }
+
     static <T extends MobEntity> T put(EntityType<T> type, ServerWorld world, double x, double y, double z, boolean still) {
+        villagers(world, x, y, z);
         T e = type.create(world);
         e.refreshPositionAndAngles(x, y, z, 0.0F, 0.0F);
         e.setAiDisabled(still);
@@ -251,7 +258,8 @@ public final class WatchTest1 {
         after(110, () -> {
             listen(anna);
             note("the chapter " + Sonnik.knows(DreamerState.of(anna), "guard_owl"));
-            note("three zombies: noticed " + owl(ow, AT).noticed() + ", hoots heard " + times("block.stone_owl.hoot") + ", comparator " + ow.getBlockState(AT).getComparatorOutput(ow, AT));
+            note("three zombies: noticed " + owl(ow, AT).noticed() + ", hoots heard " + times("block.stone_owl.hoot") + ", comparator " + ow.getBlockState(AT).getComparatorOutput(ow, AT)
+                + "; about: " + ow.getEntitiesByClass(MobEntity.class, new Box(AT).expand(48.0), e -> true).stream().map(e -> (made.contains(e) ? "" : "STRANGER ") + Registries.ENTITY_TYPE.getId(e.getType()).getPath() + " " + e.getBlockPos().subtract(AT).toShortString()).toList());
             check("it notices all three", owl(ow, AT).noticed() == 3 && ow.getBlockState(AT).getComparatorOutput(ow, AT) == 3);
             check("and hoots three times", times("block.stone_owl.hoot") == 3);
             check("they are pointed out to every guard", made.stream().allMatch(Foes::marked));
