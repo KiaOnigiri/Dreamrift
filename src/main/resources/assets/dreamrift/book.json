@@ -10647,7 +10647,10 @@
           "k": "book.dreamrift.waking_double.4"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "eater"
+      ]
     },
     {
       "id": "waking_guard",
