@@ -2,7 +2,7 @@
 The constellations
 
 @@ section.stars
-Stars earned by deeds and what they are spent on.
+Stars earned by deeds, and what they are spent on.
 
 // ------------------------------------------------------------
 @@ constellations.title
@@ -12,30 +12,46 @@ Constellations
 Earn your first star
 
 @@ constellations
-Deeds earn stars: every five new kinds of places dreamt through, every ten new kinds of scraps, three orders of the Sandman in one night, the first nightmare beaten in a night, the first lighthouse lit in each stretch of the plane, each stretch of the plane reached for the first time, each great foe beaten. A marker sticks out over the top of this book with the count of your stars: touch it, and the right-hand page shows three constellations of five stars each. They are lit in order, and the n-th costs n stars.
+> To count the stars: no sleep till morning.
+
+Stars are given for deeds. For every ten new kinds of [[fragments|scraps]] and every five new [[place_dreams|dreams of places]]. For the first nightmare solved in a night. For three of the [[orders|Sandman's orders]] in one night. For the first [[lighthouse|lighthouse]] in each part of the plane, and for each part you have reached. For every great enemy.
+
+How many you have is written on the marker that sticks out over the top of the book. Press it, and light them.
 
 @@ constellations.1
-## The cost
-The first star of a constellation costs one star, the second two, and so on to five: **fifteen** for a whole constellation, **forty-five** for all three. Stars are never taken back, and a lit star cannot be put out, so choose the order to suit how you play.
+There are three constellations of five stars each, and they are lit in order. The first costs one star you have earned, the second two, the fifth five, fifteen in all for a constellation. One that is lit cannot be put out, so take your time choosing.
 
 ## The Wanderer
-1. **Long flight.** In your own dream you fly twice as long.
-2. **Against the stream.** A stream does not carry you back when you walk against it.
-3. **Long thread.** The spool weaves a bridge twice as long, up to 32 blocks ([[spool]]).
-4. **Light step.** On the plane you jump higher and further.
-5. **Call of the whale.** Once a sleep: sneak and touch a stream with an empty hand, and a whale carries you across ([[whale]]).
+**A long flight.** In your own dream you fly twice as long.
+
+**Against the current.** The stream does not carry you off when you go against it.
+
+**A long thread.** A [[spool|bridge]] is woven twice as long, up to 32 blocks.
+
+**A light step.** On the plane you jump higher and farther.
+
+**The call of the whale.** Once a night crouch, touch a stream with an empty hand, and a [[whale|whale]] will carry you across.
 
 @@ constellations.2
 ## The Interpreter
-1. **Rich lodes.** Lodes of dreams give a fifth more.
-2. **Deep vial.** The vial in your hands holds 96 dreams instead of 64 ([[vial]]).
-3. **Two scraps.** The interpreter's table makes do with two scraps instead of three ([[interpreter]]).
-4. **A fisher's patience.** On a stream the bite comes twice as fast ([[fishing]]).
-5. **A look through stone.** Onirite near you shows through dreamstone ([[onirite]]).
+**Generous lodes.** Each has a fifth more dreams in it.
 
+**A deep vial.** It holds 96 dreams instead of 64.
+
+**Two scraps.** Two are enough for the [[interpreter|interpreter's table]] instead of three.
+
+**The patience of a fisherman.** On the streams there is a [[fishing|bite]] twice as soon.
+
+**Sight through stone.** [[onirite|Onirite]] nearby shows through dreamstone.
+
+@@ constellations.3
 ## The Guardian
-1. **Master of the dream.** In your own dream you strike harder.
-2. **Light sleep.** A stranger in your dream is seen through walls from the moment they come in ([[guests]], [[uninvited]]).
-3. **Half the loss.** Falling off the plane or dying there, you lose half the dreams of that sleep and not all.
-4. **Quiet tread.** A wandering nightmare notices you from half as far ([[wanderers]]).
-5. **Quick morning.** Being shattered after a bad waking passes twice as fast.
+**Master of the dream.** In your own dream you strike harder.
+
+**A light sleeper.** A [[guests|stranger]] shows through the walls as soon as he has come in.
+
+**Half the loss.** Falling from the plane, or dying there, you lose only half of the night's dreams.
+
+**A quiet step.** A [[wanderers|wandering nightmare]] notices you from half as far.
+
+**A quick morning.** Being shaken after a bad waking passes twice as fast.

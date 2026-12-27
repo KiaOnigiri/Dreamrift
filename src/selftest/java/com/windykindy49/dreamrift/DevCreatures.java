@@ -452,6 +452,13 @@ public final class DevCreatures {
             book("cat_" + c, "#" + c, 0);
         }
         book("sky", "*", 7);
+        // -Ddreamrift.gallery.book=moth,streams:1,... : these chapters of the dream book, each at the given turn of its pages
+        for (String c : System.getProperty("dreamrift.gallery.book", "").split(",")) {
+            if (!c.isBlank()) {
+                String[] at = c.split(":");
+                book("page_" + at[0] + (at.length > 1 ? "_" + at[1] : ""), at[0], at.length > 1 ? Integer.parseInt(at[1]) : 0);
+            }
+        }
         client("l_letter", () -> new com.windykindy49.dreamrift.client.LetterScreen(net.minecraft.util.Hand.MAIN_HAND, "Кто бы это ни нашёл: я был здесь, я спал, и это было красиво."));
         client("l_waypost", () -> new com.windykindy49.dreamrift.client.WaypostScreen(new BlockPos(0, Y, 0), "Тихая заводь"));
         things(w);

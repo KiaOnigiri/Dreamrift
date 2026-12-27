@@ -2,7 +2,7 @@
 Other people's dreams
 
 @@ section.others
-Creatures dream too, and so do villagers, places and the great ones of the world. How to get into those dreams, and what lies in them.
+Animals dream, and villagers, and old walls, and the great ones of the world. How to get into another's dream, and what lies there.
 
 // ------------------------------------------------------------
 @@ spindle.title
@@ -12,30 +12,33 @@ The spindle of dreams
 Obtain a spindle of dreams
 
 @@ spindle
-Touch a sleeping creature with it and you lie down beside it and step into its dream. Your body stays there on the ground. When the creature wakes, the dream goes out.
+> To prick yourself on a spindle: a long sleep.
+
+Touch a sleeper with it, and you lie down beside them and step into their dream. Your body stays on the ground. When the one whose dream it is wakes, everything goes out.
 
 @@ spindle.1
-## Step by step
-1. **Find a sleeper.** Animals sleep by night of themselves, the undead by day where it is dark ([[creature_sleep]]); villagers sleep in their beds. Anything else is put to sleep: sleepy sand does it at once, the flute, the music box, incense and tea more slowly ([[sand]], [[lulling]]).
-2. **Touch the sleeper with the spindle.** You lie down beside it and are in its dream. Your body stays on the ground where you stood, with everything you carried ([[body]]). Each going in wears the spindle a little.
-3. **Do what you came for** ([[mob_dreams]]).
-4. **Wake** with the wake key. If the creature wakes first, its dream holds for five seconds more and then goes out, and you wake where you lay.
+First you need a sleeper. [[creature_sleep|Animals]] fall asleep at night by themselves, the undead by day, villagers go to their beds. Whoever cannot sleep is [[lulling|put to sleep]].
 
-One who has never slept by a headboard cannot go into anyone's dream. A dreamer who has just had a bad waking is too shattered for it until that passes.
+Walk up and touch them with the spindle. You will find yourself on the other side, while your [[body|body]] stays lying there with everything on it. The spindle wears down a little each time.
+
+**The wake key** brings you back. If the owner wakes sooner, the dream stands five seconds more and goes out, and you come to where you lay down.
+
+To one who has never slept by a headboard, the dreams of others are closed. And to one still shaken after a bad waking as well: get your breath back first.
 
 @@ spindle.2
 ## From the plane
-A Walker needs no body beside the sleeper: on the plane a rift hangs over every creature asleep in the waking world near where you walk. Step into it with the spindle in your hand ([[rifts]]).
+A [[walker|Walker]] has no need to look for sleepers down below. Over each of them a [[rifts|rift]] hangs on the plane, and one steps into it with the spindle in hand.
 
-## Whose dreams are special
-**A villager's**: a market, the villager behind a stall, and a story in three dreams ([[token]], [[villagers]]).
-**A troubled sleeper's** (dark sparks over it): a nightmare to heal ([[healing]]).
-**The guard of the crypt**: the key lies in its dream ([[crypt]]).
-**The Elder Guardian, the Warden, the dragon egg**: the great dreams ([[great]]).
-**The Uninvited**: what he has carried off ([[uninvited]]).
+## Whom to call on
+A [[villagers|villager]] has a market in his dream, himself behind the counter, and a story three nights long.
 
-@@ spindle.dream_spindle
-Touch a sleeper with it to lie down beside them and enter their dream.
+Dark sparks over a sleeper mean that they are having a bad dream. That can be [[healing|healed]].
+
+The guard of the [[crypt|crypt]] keeps a key in his dream.
+
+The Elder Guardian, the Warden and the dragon egg dream [[great|great dreams]].
+
+And in the dream of the [[uninvited|Uninvited]] lies everything he has carried off.
 
 // ------------------------------------------------------------
 @@ mob_dreams.title
@@ -45,17 +48,14 @@ Dreams of creatures
 Go into the dream of a sleeping creature
 
 @@ mob_dreams
-A cow dreams of a meadow, a bat of a cave, a villager of the market. The hunted dream of what hunts them: such dreams are dark and shades walk in them, but there are more dreams to gather.
+> A cow in a dream: plenty. A bat: a draught.
+
+A cow dreams of a meadow, a bat of a cave, a villager of a market. Whatever is hunted dreams of the hunter. Such dreams are dark and [[shade|shades]] walk in them, but there is more to gather there.
 
 @@ mob_dreams.1
-## What is in a creature's dream
-One island, made the way that kind of creature dreams: a meadow for cattle, a cave for bats, a market for villagers, the Nether, the End, the sea. You step in at one end of it.
+The dream of a creature is small: one island, put together the way that creature sees the world. You come in at one end, and at the other lies a [[fragments|scrap of the dream]]. With a kind new to you it is always there, after that one time in four. The scrap comes out with you. Motes melt, unless you put them away in a [[vial|vial]].
 
-**Motes of dreams** hang over it; in the dark dreams of creatures that are hunted there are more of them, and **shades** walk there ([[shade]]).
-
-**The scrap of the dream** lies at the far end from where you came in: the first time you visit that kind of creature always, afterwards one time in four ([[fragments]]). It is the one thing here that comes out into the waking world with you; the motes melt unless they are in your vial ([[vial]]).
-
-Whoever you have had to do with remembers you: in the dream of a villager you traded with, or of a beast you struck and let live, your own figure stands ([[dream_of_you]]).
+If you have had dealings with the owner of the dream before, look for [[dream_of_you|yourself]] in it.
 
 // ------------------------------------------------------------
 @@ fragments.title
@@ -65,19 +65,16 @@ Scraps of dreams
 Obtain a scrap of a creature's dream
 
 @@ fragments
-In the dream of each kind of creature lies a scrap of that dream: always the first time, one time in four after. It comes through into the waking world. Many things are made from scraps of many kinds.
+> To find a scrap of another's dream: somebody else cannot sleep.
+
+A scrap shows whose dream it was. Each kind of creature has its own. It passes into the waking world and does not melt there.
 
 @@ fragments.1
-## What scraps are for
-**The needle** wants scraps of ten different kinds of creature ([[needle]]).
-**The interpreter's table** folds three scraps of one kind into a page with a potion recipe or a map to a place of dreams, and a scrap of nightmare into the name of its rule ([[interpreter]]).
-**The dream still** thickens dreams round a scrap into the essence of that creature's dream ([[essence]]).
-**The Sandman** asks for the scrap of a creature he names ([[orders]]).
+Ten scraps from ten different kinds go into a [[needle|dreamer's needle]]. That is what people visit other people's dreams for.
 
-Every ten new kinds of scrap you have held earn a star ([[constellations]]). A scrap is named after the kind of creature whose dream it came out of.
+Three of a kind the [[interpreter|interpreter's table]] folds into a page with a potion recipe, or into a map to a place of dreams. A [[essence|still]] thickens an essence around a scrap. The [[orders|Sandman]] sometimes asks for one, and names it himself.
 
-@@ fragments.dream_fragment
-Lies in the dream of every kind of creature. Comes through into the waking world.
+And for every ten new kinds you have held, you are given a [[constellations|star]].
 
 // ------------------------------------------------------------
 @@ inner_dream.title
@@ -87,32 +84,25 @@ A dream within a dream
 Find the second rift in the dream of a creature, and look into it or step through
 
 @@ inner_dream
-One plain dream of a creature in eight has a second rift, far from the way in, hanging the wrong way up. Step into it, and you are in a small dream where weight runs the other way: the ground is overhead, you fall up to it and walk under it, and a jump is a jump down. Twice the dreams of the dream below hang there, and at its far end the scrap of that creature's dream, always, and a loose page of the dream book. But its ground has two holes in it, and an edge: step off, and you fall on up and out of sleep, as off the edge of any dream. There is no flying there. A pale rift by the place you came in leads back.
+> To walk upside down: empty pockets.
+
+In one ordinary dream of a creature in eight, far from the way in, hangs a second rift, greenish and upside down. Behind it is another dream, a tiny one, and in it weight is turned over.
 
 @@ inner_dream.1
-## Where the second rift is
-Only in the plain dream of a creature, entered with the spindle ([[spindle]]) or from the plane: not in a nightmare, not in one of the great dreams, not in a dream that tells a story. One such dream in eight has it, and each time you enter the dream chance is tried anew.
+Look for it in ordinary dreams only. Nightmares, the [[great|great dreams]] and those that tell a story have none. The lot is cast anew each time you go in, so you may keep calling on one and the same cow until you are lucky.
 
-It hangs as far from where you come in as the dream has room, green where other rifts are gold, and the wrong way up. To use it is to be told what it is; to walk into it is to go through.
+It hangs as far off as the dream allows. Touch it, and you learn what it is. Step in, and you go through.
 
 @@ inner_dream.2
-## Weight turned over
-Inside, you fall **up**. You come in a little under the ground, rise to it, and from then on walk under it with your head against it, as you would walk on it. A jump takes you down from it and it draws you back. There is no flying, even for one who flies in dreams, and sneaking does not hold you back from an edge as it does elsewhere.
+## Ground overhead
+You come in a little below the ground and fall up onto it. After that you walk under it with the top of your head against it, and a jump takes you down. All that grows on it grows towards you: trees crown downward, roots, flowers, vines with glowing berries.
 
-The ground is the earth of the dream below, twenty-one blocks across. What grows on it grows down: trees with their crowns at the bottom, roots, blossoms, vines with berries that give light.
-
-**Two holes** go through it, each three blocks across, and it has an **edge**. Walk into a hole or off the edge and nothing is over you any more: you fall on up. Twenty-six blocks above the ground you are out of the dream and out of sleep, weary, and without the dreams of that sleep, as after any fall ([[edge]]).
+The whole of it is twenty-one blocks across, and there are two holes in it. Step into a hole or over the edge, and there is nothing above you any more: you fall up and up until you drop out of the dream altogether, as from [[edge|any edge]]. Not even one who can fly flies here, and crouching will not hold you back.
 
 @@ inner_dream.3
-## What is there
-**Dreams:** twice as many as hang in the dream below, hung under the ground at the height you walk at.
+There is twice as much to gather here as in the dream you came from. And at the far end there always hang a scrap of the owner's dream and a loose page of the dream book.
 
-**At the far end:** the scrap of this creature's dream ([[fragments]]), every time, and a loose page of the dream book ([[sonnik]]). They hang in the air and do not fall.
-
-## The way back
-A pale rift hangs by the place you came in. Through it you are in the dream below again, a step from the second rift, the right way up.
-
-If you find yourself far below the ground of the inner dream, weight rights itself and you come down slowly, without harm.
+The way back is a pale rift near where you came in. It sets you feet downward where you stepped from. And if you drift far below that ground, weight comes right by itself and lets you down softly.
 
 // ------------------------------------------------------------
 @@ token.title
@@ -122,10 +112,9 @@ A villager's token
 Speak to a villager in its own dream, or obtain a villager's token
 
 @@ token
-A villager stands in its own dream behind a stall. Spoken to, it gives a token, once a dream. Shown to a villager awake, the token brings prices down.
+> To haggle in a dream: a better price awake.
 
-@@ token.villager_token
-Taken from a villager's dream. Show it to a villager for better prices.
+A villager stands behind the counter in his own dream. Speak to him, and he will give you a token, one for each dream. Show the token to a villager awake, and prices come down.
 
 // ------------------------------------------------------------
 @@ villagers.title
@@ -135,18 +124,17 @@ The dreamers of a village
 Go into a villager's dream, or obtain a keepsake
 
 @@ villagers
-A villager has a story three dreams long, one dream a night. In the first it looks for something: find it and bring it. In the second it is afraid: beat its nightmare. In the third it finds what it wanted, and opens you a trade no one else has.
+> A market in a dream: an empty purse.
+
+Every villager has a story three nights long. On the first he has lost something: find it and bring it. On the second he is frightened: solve his [[nightmare|nightmare]]. On the third he finds what he wanted, and offers a trade that nobody else has.
 
 @@ villagers.1
-## A lasting dream that grows
-A villager's dream is the same islet every night: it is laid by who the villager is, not by chance.
+A villager's dream does not change from night to night: the same islet, the same counter, and at the end of the counter a thing of his trade, a lectern for a librarian, a map table for a cartographer. Whoever has no trade has a plain stall.
 
-**It grows with the villager's trade.** For every level above the first the islet is a block wider and has two more dreams on it: a master's is four blocks wider than a novice's and has eight more. **The bench of the profession** stands at the end of the counter of the stall: a lectern for a librarian, a cartography table for a cartographer.
-
-A villager with no trade has the plain stall.
+The islet grows with its owner's skill. With each level it is a block wider, and there are two more dreams on it.
 
 @@ villagers.villager_keepsake
-Someone in this dream is looking for it.
+Somebody in this dream is looking for it.
 
 // ------------------------------------------------------------
 @@ place_dreams.title
@@ -156,7 +144,11 @@ Dreams of places
 Complete the dream of a structure
 
 @@ place_dreams
-Lie down with a travel pillow inside a building, and you see its dream instead of yours: three scenes of its history, then its memory to take. Each building once. Villages, mines, wrecks, temples, strongholds, ancient cities, End cities; and the Nether, which always dreams a nightmare.
+> An old house in a dream: repairs.
+
+Lie down with a [[pillow|travel pillow]] inside an old building, and instead of your own dream you will see the building's. Three scenes of what went on here, and then what it still remembers. With each building this happens once.
+
+Villages dream, and mines, ships, temples, strongholds, ancient cities and the cities of the End. The Nether dreams too, but always the same: a [[nightmare|nightmare]].
 
 // ------------------------------------------------------------
 @@ great.title
@@ -166,7 +158,9 @@ Dreams of the great
 Go into the dream of an Elder Guardian, of the Warden or of the dragon egg
 
 @@ great
-The Elder Guardian, put to sleep, dreams of a drowned temple. The Warden dreams where it stands: come to it on a quiet step with the spindle. The dragon's egg dreams of flight: touch it with the spindle. Each dream holds an essence found nowhere else.
+> A dragon in a dream: flight. The Warden: silence.
+
+The Elder Guardian, once put to sleep, sees a drowned temple. The Warden sleeps standing, and has to be approached on a quiet step. The dragon egg dreams of flying. Touch any of them with a [[spindle|spindle]], and you are in. In each of these dreams lies an essence found nowhere else.
 
 // ------------------------------------------------------------
 @@ healing.title
@@ -176,7 +170,9 @@ Other people's nightmares
 Solve the nightmare of a villager or a pet inside its dream
 
 @@ healing
-Dark sparks over a sleeping villager or pet mean a bad dream. Enter it with the spindle and beat the nightmare by its rule: the hint is in the trade of the villager or the ways of the pet. A villager is grateful, a pet is stronger for a day.
+> To wake one who cries out in their sleep: a friend.
+
+Dark sparks over a sleeping villager or pet mean a bad dream. Go into it with a [[spindle|spindle]] and solve the [[nightmare|nightmare]]. The villager's trade or the ways of the animal will hint at the rule. A villager will [[gifts|thank]] you, and a pet will be stronger for a day.
 
 // ------------------------------------------------------------
 @@ dream_of_you.title
@@ -186,4 +182,8 @@ A dream about you
 Touch your own figure in someone's dream
 
 @@ dream_of_you
-Whoever has had to do with you remembers you. In the dream of a villager you traded with, of a beast you struck and let live, of a player you fought, shared a dream with or wrote to, your figure stands: in what you wore, and with what you held in your hand. A villager or a beast remembers for three days, a player for a week. Touch your figure: the first time in each such dream it gives you four dreams. In your own dream you see in the same way those you remember yourself.
+> To meet yourself in a dream: a new acquaintance.
+
+Whoever has had dealings with you remembers you. A villager you traded with. An animal you struck and did not kill. A player you fought, shared a dream with, or wrote to. In the dream of each stands your figure, in what you were wearing, with what you had in your hand.
+
+Villagers and animals remember for three days, players for a week. Touch your figure, and the first time in each such dream it gives you four dreams. And in your own dream you will meet, just so, those you remember yourself.

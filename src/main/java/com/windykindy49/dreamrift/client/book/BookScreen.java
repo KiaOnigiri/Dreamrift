@@ -589,7 +589,7 @@ public class BookScreen extends Screen {
 
     private void renderHome(DrawContext context, int mouseX, int mouseY, int x, int y) {
         int lx = x + LX, ly = y + TOP;
-        context.drawText(this.textRenderer, this.title, lx, ly, GOLD, false);
+        this.title(context, this.title, lx, ly, GOLD);
         context.fill(lx, ly + 11, lx + PW, ly + 12, 0x60806A9A);
         this.hand(context, I18n.translate("sonnik.dreamrift.rank." + this.rank), lx, ly + 16, INK, true);
         this.hand(context, I18n.translate("sonnik.dreamrift.stats", this.sleeps, this.dreams), lx, ly + 26, FAINT, false);
@@ -602,7 +602,7 @@ public class BookScreen extends Screen {
         List<BookData.Category> apart = this.data.categories.stream().filter(BookData.Category::apart).toList();
         if (!apart.isEmpty()) {
             // whoever has come upon a chapter beside the way knows by now how the book fills: such chapters stand here instead of being told that
-            context.drawText(this.textRenderer, Text.translatable("screen.dreamrift.book.apart"), lx, ty + 4, GOLD, false);
+            this.title(context, Text.translatable("screen.dreamrift.book.apart"), lx, ty + 4, GOLD);
             context.fill(lx, ty + 15, lx + PW, ty + 16, 0x60806A9A);
             this.sections(context, mouseX, mouseY, lx, ty + 20, apart, 11);
             return;
@@ -620,7 +620,7 @@ public class BookScreen extends Screen {
     private void renderLead(DrawContext context, int x, int y, int found) {
         int lx = x + LX, ly = y + TOP;
         if (this.view.kind == SEARCH) {
-            context.drawText(this.textRenderer, Text.translatable("screen.dreamrift.book.search"), lx, ly, GOLD, false);
+            this.title(context, Text.translatable("screen.dreamrift.book.search"), lx, ly, GOLD);
             context.fill(lx, ly + 11, lx + PW, ly + 12, 0x60806A9A);
             this.hand(context, I18n.translate("screen.dreamrift.book.found", found), lx, ly + 16, FAINT, false);
             return;
@@ -633,7 +633,7 @@ public class BookScreen extends Screen {
             return;
         }
         context.drawItem(cat.icon(), lx, ly - 3);
-        context.drawText(this.textRenderer, Text.translatable("book.dreamrift.cat." + cat.id()), lx + 20, ly + 1, GOLD, false);
+        this.title(context, Text.translatable("book.dreamrift.cat." + cat.id()), lx + 20, ly + 1, GOLD);
         context.fill(lx, ly + 15, lx + PW, ly + 16, 0x60806A9A);
         int[] n = this.count(cat.id());
         this.hand(context, I18n.translate("screen.dreamrift.book.progress", n[0], n[1]), lx, ly + 20, FAINT, false);
@@ -670,7 +670,7 @@ public class BookScreen extends Screen {
     private String renderList(DrawContext context, int mouseX, int mouseY, int px, int py, List<BookData.Chapter> list, int from, int rows) {
         String hint = null;
         if (list == null) {
-            context.drawText(this.textRenderer, Text.translatable("screen.dreamrift.book.sections"), px, py, GOLD, false);
+            this.title(context, Text.translatable("screen.dreamrift.book.sections"), px, py, GOLD);
             context.fill(px, py + 11, px + PW, py + 12, 0x60806A9A);
             // with more sections than sixteen the rows stand a little closer, so that the last is still on the page
             List<BookData.Category> all = this.data.categories.stream().filter(c -> !c.apart()).toList();
@@ -706,6 +706,27 @@ public class BookScreen extends Screen {
     /** How far the other hand leans, and which way: against the way one writes oneself. Its ink is that of the thread. */
     private static final org.joml.Matrix4f LEANS = new org.joml.Matrix4f().m10(0.2F);
     private static final int OTHER = 0x74293B;
+    /** The ink of an omen. */
+    private static final int OMEN = 0x6A4C86;
+
+    /** The first letter of a chapter: a field of night with a golden edge and a few stars, and the letter in it. */
+    private void initial(DrawContext context, String letter, int x, int y) {
+        int w = BookText.field(this.textRenderer, letter), h = BookText.FIELD - 1;
+        context.fill(x, y, x + w, y + h, 0xFFB8862C);
+        context.fillGradient(x + 1, y + 1, x + w - 1, y + h - 1, 0xFF2C2149, 0xFF4E3A78);
+        java.util.Random random = new java.util.Random(letter.codePointAt(0) * 7919L);
+        for (int k = 0; k < 5; k++) {
+            int sx = x + 2 + random.nextInt(w - 4), sy = y + 2 + random.nextInt(h - 4);
+            context.fill(sx, sy, sx + 1, sy + 1, k < 2 ? 0xFFC9B6E8 : 0xFF7F68AE);
+        }
+        Text text = Text.literal(letter).setStyle(BookText.INITIAL);
+        context.drawText(this.textRenderer, text, x + (w - this.textRenderer.getWidth(text) + 1) / 2, y, 0xF6EACB, false);
+    }
+
+    /** A title in the face of titles, or, where the page has no room for that, in the bold one. */
+    private void title(DrawContext context, Text text, int x, int y, int color) {
+        context.drawText(this.textRenderer, text.copy().setStyle(BookText.TITLE), x, y, color, false);
+    }
 
     private void renderLine(DrawContext context, int mouseX, int mouseY, int px, int py, BookText.Line line, int color) {
         if (line.other()) {
@@ -713,9 +734,29 @@ public class BookScreen extends Screen {
             context.getMatrices().translate(px, py + 7.0F, 0.0F);
             context.getMatrices().multiplyPositionMatrix(LEANS);
             context.getMatrices().translate(-px, -py - 7.0F, 0.0F);
-            this.renderLine(context, mouseX, mouseY, px, py, new BookText.Line(line.segs(), line.height(), line.heading()), OTHER);
+            this.renderLine(context, mouseX, mouseY, px, py, new BookText.Line(line.segs(), line.height(), BookText.Kind.WORDS), OTHER);
             context.getMatrices().pop();
             return;
+        }
+        if (line.kind() == BookText.Kind.OMEN) {
+            for (BookText.Seg seg : line.segs()) {
+                context.drawText(this.textRenderer, Text.literal(seg.text()).setStyle(BookText.LEAN), px + seg.x(), py, OMEN, false);
+            }
+            return;
+        }
+        if (line.kind() == BookText.Kind.FLOURISH) {
+            // a star between two threads that run out
+            int mx = px + PW / 2, my = py + 5;
+            for (int k = 0; k < 24; k++) {
+                int ink = (0xC0 - k * 7) << 24 | 0xB8862C;
+                context.fill(mx + 6 + k, my, mx + 7 + k, my + 1, ink);
+                context.fill(mx - 6 - k, my, mx - 5 - k, my + 1, ink);
+            }
+            this.sprite(context, mx - 2, my - 2, 110, 208, 5, 5);
+            return;
+        }
+        if (line.initial() != null) {
+            this.initial(context, line.initial(), px, py);
         }
         for (BookText.Seg seg : line.segs()) {
             int sx = px + seg.x();
@@ -773,8 +814,8 @@ public class BookScreen extends Screen {
             BookData.Chapter c = this.data.chapters.get(this.view.id);
             context.drawItem(c.icon(), px, py - 3);
             String title = I18n.translate(c.titleKey());
-            if (this.textRenderer.getWidth(title) <= PW - 20) {
-                context.drawText(this.textRenderer, title, px + 20, py + 1, GOLD, false);
+            if (this.textRenderer.getWidth(Text.literal(title).setStyle(BookText.TITLE)) <= PW - 19) {
+                this.title(context, Text.literal(title), px + 20, py + 1, GOLD);
             } else {
                 // a long title goes on two lines, in the hand of the page
                 List<BookText.Line> two = BookText.lay(this.textRenderer, "**" + title + "**", PW - 20, this::titleOf);
@@ -906,7 +947,7 @@ public class BookScreen extends Screen {
     private void renderSky(DrawContext context, int mouseX, int mouseY, int x, int y) {
         int rx = x + RX, lx = x + LX;
         // on the left, what the stars are and where they come from
-        context.drawText(this.textRenderer, Text.translatable("screen.dreamrift.constellations"), lx, y + TOP, GOLD, false);
+        this.title(context, Text.translatable("screen.dreamrift.constellations"), lx, y + TOP, GOLD);
         context.fill(lx, y + TOP + 11, lx + PW, y + TOP + 12, 0x60806A9A);
         int ty = y + TOP + 16;
         for (BookText.Line line : BookText.lay(this.textRenderer, I18n.translate("screen.dreamrift.book.sky", ClientDream.stars), PW, this::titleOf)) {

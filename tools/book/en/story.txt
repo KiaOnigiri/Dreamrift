@@ -2,7 +2,7 @@
 The First Dreamer
 
 @@ section.story
-Twelve pages of an old story, found one by one, and what is written on them.
+Twelve pages of an old story. They are found one by one.
 
 // ------------------------------------------------------------
 @@ story.title
@@ -12,10 +12,12 @@ The First Dreamer
 Find a page of the old story, or read one
 
 @@ story
-Twelve pages tell where the Eater of dreams came from. Four lie among the ruins of the plane: one in the first ruin you walk into, and one in every third after it. Four are in the reading rooms, one in each you have not listened to before. Four are kept in the knots of another’s memory. One lies in the dream of an ancient city. A page read stays read, and is written in here after the rest.
+> To read an old book in a dream: you will learn how it ends.
+
+Twelve pages about where the [[eater|Eater of Dreams]] came from. They lie in the [[forgotten_dreams|ruins]] of the plane, are whispered in [[reading_room|reading rooms]], are kept in the knots of [[alien_memory|another's memory]], and one is dreamt by an [[place_dreams|ancient city]]. What has been read is written in here and is not lost again.
 
 @@ story.story_page
-One of twelve. Read it.
+One of the twelve.
 
 // ------------------------------------------------------------
 @@ page_1.title

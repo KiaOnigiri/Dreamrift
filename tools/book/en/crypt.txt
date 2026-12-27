@@ -2,7 +2,7 @@
 The Black Crypt
 
 @@ section.crypt
-The Sandman, three night candles, the crypt where light does not hold, and the Night Terror that sleeps under it.
+The Sandman, three candles, a house where any fire you bring goes out, and the Night Terror beneath it.
 
 // ------------------------------------------------------------
 @@ abode.title
@@ -12,7 +12,11 @@ The abode of sleepwalkers
 Obtain a night candle
 
 @@ abode
-A deserted cloister: cells under steep roofs, a walk of arches round a yard, a bell over the chapel. Its keepers walk it asleep and harm no one who creeps; run, or walk right up to one, and it wakes. In the chapel chest: a night candle, tangled thread, a page with a potion.
+> A monk with his eyes shut: pass by quietly.
+
+An abandoned monastery: cells under steep roofs, an arcade around a yard, a bell over the chapel. Its keepers walk in their sleep and do not touch one who creeps. Run by, or come right up to one, and it wakes.
+
+In the chest of the chapel lie a [[candles|night candle]], tangled thread, and a page with a potion recipe.
 
 // ------------------------------------------------------------
 @@ sandman.title
@@ -22,7 +26,11 @@ The Sandman
 Speak to the Sandman
 
 @@ sandman
-Now and then he comes into the waking world for a night. He takes dream pollen for sleepy sand and for pages, and has one night candle to sell. Strike him, and he throws his sand and is gone. At dawn he is gone anyway.
+> To meet the Sandman: yawning till morning.
+
+Now and then he comes into the waking world for one night. He takes [[moth|dream pollen]] and gives sleepy sand and pages for it, and in his sack lies a [[candles|night candle]], also for sale. Strike him, and he throws sand and is gone. At dawn he is gone in any case.
+
+On the plane he has [[shop|a stall of his own]].
 
 // ------------------------------------------------------------
 @@ candles.title
@@ -32,12 +40,12 @@ Three night candles
 Carry the night candle out of a villager's dream
 
 @@ candles
-One lies in the chest of the abode of sleepwalkers. One the Sandman sells. One burns in the dream of a villager, and only the Lucid see it there; a villager has one such candle, no more.
+> A candle that burns downward: midnight.
+
+One lies in the chest of the [[abode|abode of sleepwalkers]]. Another the [[sandman|Sandman]] sells. The third burns in the dream of a [[villagers|villager]], and only one who is [[lucid|Lucid]] sees it there. No villager has two.
 
 @@ candles.night_candle
-Its flame leans downwards. Three of them are lit at midnight on the altar of the Black Crypt.
-
-**Where from.** The Sandman sells it. The Night Terror leaves one every second time.
+Its flame reaches down. Three of these are lit at midnight on the [[altar|altar of the Black Crypt]]. Every second time the [[terror|Night Terror]] leaves one itself.
 
 // ------------------------------------------------------------
 @@ crypt_omen.title
@@ -47,7 +55,9 @@ The omen of the crypt
 Receive an omen of the Black Crypt. Requires the Lucid rank
 
 @@ crypt_omen
-Only the Lucid are shown where the Black Crypt lies: an omen names the side and the distance from the bed. No map shows it. Omens come more often to one the crypt still calls, and always to one who lies down on a moon glade.
+> A black house is dreamt by those who are expected there.
+
+The [[crypt|Black Crypt]] is on no map. It is shown in a dream, and only to the [[lucid|Lucid]]: an omen names the side and the distance from the bed. Those the crypt still calls are sent it more often, and one who falls asleep in a [[places|moon glade]] always.
 
 // ------------------------------------------------------------
 @@ crypt.title
@@ -57,27 +67,31 @@ The Black Crypt
 Go down into the Black Crypt, or open its sealed door
 
 @@ crypt
-A black house over a stair. No light carried into it lasts: torches fall from the walls, and with every room the dark is thicker. At the bottom a guard stands before a sealed door. It cannot be killed. Put it to sleep and enter its dream with the spindle: the key lies there.
+> To go down a dark staircase: cold hands.
+
+A black house over a flight of stairs. Light you bring does not hold here: torches fall from the walls, and with every room the dark is thicker. At the bottom, before a sealed door, stands a guard. He cannot be killed.
 
 @@ crypt.1
-## The whole way, in order
-1. **Become Lucid** ([[lucid]]): only a Lucid dreamer is shown where the crypt lies, and only a Lucid dreamer sees the candle in a villager's dream.
-2. **Gather three night candles** ([[candles]]): one from the chest of the Abode of sleepwalkers ([[abode]]), one bought from the Sandman on a night he walks the waking world ([[sandman]]), one carried out of the dream of a villager ([[villagers]]).
-3. **Find the crypt.** An omen in your own dream names the side and the distance from your bed ([[crypt_omen]]); sleeping on a moon glade brings the omen every time ([[places]]).
-4. **Go down.** Light you bring does not hold: torches fall off the walls. At the bottom a guard stands before a sealed door and cannot be killed.
-5. **Take the key out of the guard's dream**: put the guard to sleep ([[sand]], [[lulling]]) and go into its dream with the spindle ([[spindle]]). The key lies there.
-6. **Open the seal**, set the three candles on the black altar and light them at midnight ([[altar]]). What comes is told in [[terror]].
+## The way there
+First become [[lucid|Lucid]]. Nobody else is shown the crypt, or sees the candle in a villager's dream.
+
+Then gather [[candles|three night candles]] and wait for an [[crypt_omen|omen]]. It will say on which side to look, and how far. If you tire of waiting, sleep in a [[places|moon glade]].
+
+You need not bring torches.
 
 @@ crypt.2
-## What it is all for
-The Night Terror leaves its **sting** every time it is beaten, and the sting is what the dreamer's needle is made of ([[needle]]). Without the needle there is no way out of your own dream onto the plane ([[plane]]).
+## The guard at the door
+He has the key, only he keeps it in his dream. [[lulling|Put him to sleep]], go in to him with a [[spindle|spindle]], and take it.
 
-The candles burn up when the Terror is called, however the fight ends. To fight it again, gather three more.
+Behind the door stands the [[altar|black altar]]. Set the candles on it and light them at midnight.
 
-Its other spoils, the cloak, the lantern and the dagger of midnight, are told of in [[midnight]].
+## What for
+The [[terror|Night Terror]] leaves its sting whenever it is beaten. The sting makes a [[needle|dreamer's needle]], and without that there is no way out of your own dream onto the [[plane|plane]]. Of its other things more is said [[midnight|elsewhere]].
+
+The candles burn up, however the fight may end. Another meeting will take three more.
 
 @@ crypt.crypt_key
-It lay in the dream of the guard. Opens the sealed door of the Black Crypt.
+Lies in the guard's dream. Opens the sealed door.
 
 // ------------------------------------------------------------
 @@ altar.title
@@ -87,7 +101,9 @@ The black altar
 Set a night candle on the black altar
 
 @@ altar
-Three night candles are set on it. Lit at midnight, they call the Night Terror. The candles burn away in the calling, whoever wins.
+> Three flames at midnight: do not look round.
+
+Set three [[candles|night candles]] on it, wait for midnight, and light them. The [[terror|Night Terror]] will answer. The candles burn up, however the fight may end.
 
 // ------------------------------------------------------------
 @@ terror.title
@@ -97,7 +113,13 @@ The Night Terror
 Summon the Night Terror
 
 @@ terror
-It puts out the braziers of its hall, and in the dark nothing wounds it: light them again with fire. Whoever stands in the dark it puts to sleep. The sleeper wakes in its nightmare, where its shadow stands: while the shadow is being wounded the body in the waking world can be hurt whatever the light, and when the shadow falls the body is struck down for a while. Alone you go from layer to layer; two can divide them. Everyone who fought takes their own spoils, and it is stronger for each of them.
+> Those who dreamt of it wrote no books.
+
+It puts out the braziers of its hall, and in the dark nothing wounds it. Keep lighting them. Whoever stands in the dark it puts to sleep, and the sleeper comes to in its own nightmare, beside its shadow.
+
+While the shadow is being wounded, the body in the waking world can be hurt in any light. When the shadow falls, the body is down for a while. One alone has to go back and forth; two divide the worlds between them, one fighting awake, the other asleep.
+
+With each new fighter it is stronger. But then, each takes home a share of their own.
 
 // ------------------------------------------------------------
 @@ midnight.title
@@ -107,27 +129,29 @@ Things of midnight
 Defeat the Night Terror
 
 @@ midnight
-The sting drops every time. The cloak, the lantern and the dagger each drop by their own throw; one you already have comes as a trophy of nightmare instead. Their level is the number of your victories, up to three, and all of them grow together.
+> Another's cloak fits: a walk by night.
+
+The sting is left every time. The cloak, the lantern and the dagger are a matter of luck, each by itself. What you have already does not come twice: a trophy of nightmare comes in its place.
+
+The level of these things is the number of your victories, up to three, and they all grow together.
 
 @@ midnight.midnight_cloak
-In the dark creatures notice you from half as far; from 2.4 times less far on its second level, three times on the third. You do not wake sleepers.
+In the dark, creatures notice you from half as far, on the second level 2.4 times less far, on the third three times. Under it you wake no sleeper.
 
-**Where from.** Falls from the Night Terror, 35 times in a hundred.
+Falls about one time in three.
 
 @@ midnight.nightmare_blade
-It was put into your hand. It will be gone with the nightmare.
+It was put into your hand. It will vanish together with the nightmare.
 
 @@ midnight.nightmare_dagger
-A blow on a sleeper brings a bad dream. In someone else's dream it strikes 4 harder, and 2 more with every level.
+A blow on a sleeper brings a bad dream. In another's dream it strikes 4 harder, and 2 more with each level.
 
-**Where from.** Falls from the Night Terror, 20 times in a hundred.
+Falls one time in five.
 
 @@ midnight.terror_trophy
-A statue for a shelf. Held up and used in the air, it goes into your own dream and stands there for good.
-
-**Where from.** Falls from the Night Terror, one time in ten.
+A head for the shelf, falls one time in ten. Use it while holding it, and it goes into your dream and stays there for good.
 
 @@ midnight.vigil_lantern
-While it burns in a hand, no one within 8 blocks can be put to sleep; with every level, 4 blocks further. Use it to light it or put it out.
+While it burns in the hand, nobody within 8 blocks can be put to sleep, and 4 blocks further with each level. Use it to light it or put it out.
 
-**Where from.** Falls from the Night Terror, 30 times in a hundred.
+Falls about one time in three.
