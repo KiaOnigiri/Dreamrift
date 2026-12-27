@@ -163,8 +163,12 @@ final class DevLeave {
             say("leaves");
             long t = System.nanoTime();
             Screen menu = client.currentScreen;
+            Thread watch = new Thread(DevLeave::watch, "leaving");
+            watch.setDaemon(true);
+            watch.start();
             boolean pressed = menu instanceof GameMenuScreen && press(menu, "menu.returnToMenu");
             long ms = (System.nanoTime() - t) / 1000000L;
+            watch.interrupt();
             say("closed in " + ms + " ms");
             check("the button of the menu leads out of the game", () -> pressed && client.world == null && client.currentScreen instanceof TitleScreen);
             check("and within ten seconds", () -> ms < 10000L);
@@ -176,6 +180,23 @@ final class DevLeave {
             phase = 0;
             next(client);
         }
+    }
+
+    /** The game does not come back from its menu for so many seconds: what it waits for is written down, and that is the end of it. */
+    private static void watch() {
+        int most = Integer.getInteger("dreamrift.leave.patience", 150);
+        try {
+            Thread.sleep(most * 1000L);
+        } catch (InterruptedException e) {
+            return;
+        }
+        say("NOT CLOSED after " + most + " s");
+        Thread.getAllStackTraces().forEach((who, at) -> {
+            if (java.util.Arrays.stream(at).anyMatch(s -> s.getClassName().contains("windykindy49")) || who.getName().equals("Server thread")) {
+                say(who.getName() + ": " + java.util.Arrays.stream(at).limit(24).map(s -> s.getClassName().replaceAll(".*\\.", "") + "." + s.getMethodName() + ":" + s.getLineNumber()).toList());
+            }
+        });
+        Runtime.getRuntime().halt(3);
     }
 
     private static void next(MinecraftClient client) {
