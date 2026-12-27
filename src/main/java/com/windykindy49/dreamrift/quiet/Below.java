@@ -363,7 +363,7 @@ public final class Below extends Ward {
                 this.he.initialize(world, world.getLocalDifficulty(this.shown.getBlockPos()), SpawnReason.TRIGGERED, null, null);
                 // (he cannot be got the better of here: only out of the way of)
                 this.he.setInvulnerable(true);
-                world.spawnEntity(this.he);
+                Firm.own(() -> world.spawnEntity(this.he));
             }
         }
         int gives = this.gives();
