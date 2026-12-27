@@ -113,7 +113,8 @@ public final class PlanePlaces {
 
     /** Whether carried fire still burns: its lighthouse is lit, and its keeper is by it. If not, why not. */
     public static String fireFails(ServerPlayerEntity holder, ItemStack fire) {
-        if (!fire.hasNbt() || !Plane.is(holder.getWorld())) {
+        // (a fire that nobody has carried from a hearth, out of the creative inventory, has no keeper)
+        if (!fire.hasNbt() || !fire.getNbt().containsUuid("Keeper") || !Plane.is(holder.getWorld())) {
             return "left";
         }
         BlockPos from = BlockPos.fromLong(fire.getNbt().getLong("From"));
@@ -144,7 +145,7 @@ public final class PlanePlaces {
         ItemStack fire = ItemStack.EMPTY;
         for (int i = 0; i < player.getInventory().size(); i++) {
             ItemStack stack = player.getInventory().getStack(i);
-            if (stack.isOf(ModItems.LIGHTHOUSE_FIRE) && stack.hasNbt() && stack.getNbt().getLong("From") != hearth.asLong()) {
+            if (stack.isOf(ModItems.LIGHTHOUSE_FIRE) && stack.hasNbt() && stack.getNbt().containsUuid("Keeper") && stack.getNbt().getLong("From") != hearth.asLong()) {
                 fire = stack;
             }
         }
