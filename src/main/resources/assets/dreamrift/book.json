@@ -15014,6 +15014,61 @@
       "items": [
         "dreamrift:sentinel_spindle"
       ]
+    },
+    {
+      "id": "guard_shadow",
+      "cat": "guard",
+      "icon": "dreamrift:shadow_pin",
+      "title": "sonnik.dreamrift.guard_shadow.title",
+      "pages": [
+        {
+          "t": "mob",
+          "e": "dreamrift:pinned_shadow",
+          "s": 34,
+          "k": "book.dreamrift.guard_shadow.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_shadow.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_shadow.3"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "tag": "dreamrift:trophies/double"
+            },
+            null,
+            {
+              "item": "dreamrift:nightmare_scrap"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "dreamrift:nightmare_scrap"
+            },
+            null,
+            {
+              "item": "minecraft:iron_nugget"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:shadow_pin",
+            "count": 2
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:shadow_pin"
+      ]
     }
   ]
 }

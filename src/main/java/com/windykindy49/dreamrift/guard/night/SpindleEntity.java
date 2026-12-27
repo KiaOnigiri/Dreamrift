@@ -7,6 +7,7 @@ import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.entity.UninvitedEntity;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.registry.ModItems;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -332,7 +333,7 @@ public class SpindleEntity extends BlockEntity {
 
     /** Whether there is nothing between it and somebody. (It looks from a hair over its own head, or it would see nothing but itself.) */
     private boolean sees(ServerWorld world, LivingEntity e) {
-        return MoonflowerEntity.clear(world, eye(this.pos).add(0.0, 0.08, 0.0), MoonflowerEntity.middle(e), e);
+        return Through.clear(world, eye(this.pos).add(0.0, 0.08, 0.0), MoonflowerEntity.middle(e), e);
     }
 
     /** Too great to be held: they are only made to miss a step. */
@@ -470,6 +471,7 @@ public class SpindleEntity extends BlockEntity {
                     this.flies = Math.max(2, (int)Math.ceil(eye(this.pos).distanceTo(MoonflowerEntity.middle(this.target)) / FLIES));
                     this.go(THROWS);
                     world.playSound(null, this.pos, NightGuards.SPINDLE_THROWS, SoundCategory.BLOCKS, 1.0F, 0.95F + world.random.nextFloat() * 0.1F);
+                    Through.ripples(world, eye(this.pos), MoonflowerEntity.middle(this.target));
                 }
             }
             case THROWS -> {
@@ -540,6 +542,7 @@ public class SpindleEntity extends BlockEntity {
         Vec3d mid = MoonflowerEntity.middle(e), behind = mid.add(out.multiply(1.2 + e.getWidth()));
         BlockHitResult wall = world.raycast(new RaycastContext(mid, behind, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, e));
         if (wall.getType() == HitResult.Type.BLOCK) {
+            // (whoever stands in a wall, where that is possible, has the needle in the wall)
             return wall.getPos();
         }
         BlockHitResult floor = world.raycast(new RaycastContext(behind, behind.add(0.0, -5.0, 0.0), RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, e));

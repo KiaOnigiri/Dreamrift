@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.guard.night;
 
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Through;
 import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -30,6 +31,7 @@ public class MoonSeedEntity extends ProjectileEntity {
     private static final int LIVES = 60;
     private static final TrackedData<Integer> AT = DataTracker.registerData(MoonSeedEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private UUID keeper;
+    private boolean inWall;
 
     public MoonSeedEntity(EntityType<? extends MoonSeedEntity> type, World world) {
         super(type, world);
@@ -75,8 +77,8 @@ public class MoonSeedEntity extends ProjectileEntity {
             }
         }
         if (!this.getWorld().isClient()) {
-            HitResult hit = ProjectileUtil.getCollision(this, this::canHit);
-            if (hit.getType() != HitResult.Type.MISS) {
+            HitResult hit = Through.walls(this.getWorld()) ? this.through() : ProjectileUtil.getCollision(this, this::canHit);
+            if (hit != null && hit.getType() != HitResult.Type.MISS) {
                 this.onCollision(hit);
                 if (this.isRemoved()) {
                     return;
@@ -94,6 +96,19 @@ public class MoonSeedEntity extends ProjectileEntity {
         }
         this.setPosition(this.getPos().add(v));
         this.turnTo(v);
+    }
+
+    /** Where walls are nothing to it: only whoever is in its way, and a ripple where it goes into something and where it comes out. */
+    private HitResult through() {
+        Vec3d from = this.getPos(), to = from.add(this.getVelocity());
+        if (this.getWorld() instanceof ServerWorld w) {
+            boolean now = Through.within(w, to);
+            if (now != this.inWall) {
+                Through.ripple(w, to);
+                this.inWall = now;
+            }
+        }
+        return ProjectileUtil.getEntityCollision(this.getWorld(), this, from, to, this.getBoundingBox().stretch(this.getVelocity()).expand(1.0), this::canHit);
     }
 
     /** Whoever it was meant for; and any monster that gets in its way. */

@@ -21,6 +21,18 @@ public abstract class StandsBlastMixin {
     private World world;
 
     @Shadow
+    @Final
+    private double x;
+
+    @Shadow
+    @Final
+    private double y;
+
+    @Shadow
+    @Final
+    private double z;
+
+    @Shadow
     public abstract List<BlockPos> getAffectedBlocks();
 
     @Shadow
@@ -30,6 +42,10 @@ public abstract class StandsBlastMixin {
     private void dreamrift$standIt(CallbackInfo ci) {
         if (this.world instanceof ServerWorld w && this.shouldDestroy() && !this.getAffectedBlocks().isEmpty()) {
             Grounds.blast(w, this.getAffectedBlocks());
+        }
+        // (and it is bright: no shadow that is pinned near it is left)
+        if (this.world instanceof ServerWorld w) {
+            com.windykindy49.dreamrift.guard.strange.Shadows.flash(w, new net.minecraft.util.math.Vec3d(this.x, this.y, this.z), 6.0);
         }
     }
 }

@@ -19,7 +19,7 @@ PASSES = ('gen_textures tex3 tex4 tex5 tex5b tex5c tex5d tex5e tex5f tex5g tex5h
           'waking_tex '                                    # the chapter «A false awakening»
           'deep_tex deep_mobs deep_gui '                   # deep sleep: its grounds, things small and solid, creatures, screens
           'bed_tex bed_tex2 bed_tex3 bed_doll bed_tex4 bed_tex5 bed_stick bed_mobs bed_page5 bed_draw2 bed_draw3 bed_leaves '
-          'guard_night_props guard_night_tex').split()  # under the bed: what the room is made of, things, bricks, creatures, drawings in wax
+          'guard_night_props guard_night_tex guard_strange_tex').split()  # under the bed: what the room is made of, things, bricks, creatures, drawings in wax
 
 if __name__ == '__main__':
     t = time.time()

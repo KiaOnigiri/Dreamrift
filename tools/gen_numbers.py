@@ -332,6 +332,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'waking_numbe
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep_numbers.py'), encoding='utf-8').read())      # the numbers of deep sleep
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_numbers.py'), encoding='utf-8').read())      # the numbers of the room under the bed
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guard_night_numbers.py'), encoding='utf-8').read())      # the numbers of the moonflower and the spindle
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guard_strange_numbers.py'), encoding='utf-8').read())      # and of the two stranger ones
 
 def clean(comment):
     text = re.sub(r'^\s*/\*\*?', '', comment.strip())

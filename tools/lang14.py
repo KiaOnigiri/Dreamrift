@@ -62,6 +62,10 @@ guard.full | You can't have more than %s guards yet | Пока у вас не м
 moon_nail.owed | The last night has not been paid back yet | Прошлая ночь ещё не возвращена
 guard.not_here | It can't stand here | Здесь не поставить
 sentinel_spindle.not_yours | This is someone else's spindle | Это чужое веретено
+shadow_pin.bright | It is too bright here | Здесь слишком светло
+shadow_pin.not_yet | Your shadow won't stay | Тень не держится
+shadow_pin.not_yours | This is someone else's shadow | Это чужая тень
+shadow_pin.without | You have no shadow right now | Сейчас у вас нет тени
 garden.elsewhere | A garden bed can't be placed here | Здесь нельзя поставить грядку
 garden.far | A garden bed can't be placed here | Здесь нельзя поставить грядку
 garden.many | Garden beds in one dream: %s at most | Грядок в одном сне: не больше %s

@@ -4,6 +4,7 @@ import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.Through;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -27,10 +28,8 @@ import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 
 /** What a moonflower knows and does: when to open and to shut, whom to shoot at, whether it has been watered, and how many of its petals are cut. It sits in the lower half. */
@@ -358,11 +357,7 @@ public class MoonflowerEntity extends BlockEntity {
     }
 
     private static boolean sees(ServerWorld world, Vec3d from, LivingEntity e) {
-        return clear(world, from, middle(e), e) || clear(world, from, e.getEyePos(), e);
-    }
-
-    static boolean clear(ServerWorld world, Vec3d from, Vec3d to, Entity e) {
-        return world.raycast(new RaycastContext(from, to, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, e)).getType() == HitResult.Type.MISS;
+        return Through.clear(world, from, middle(e), e) || Through.clear(world, from, e.getEyePos(), e);
     }
 
     private void shootOn(ServerWorld world, BlockPos pos, long now) {

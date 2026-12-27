@@ -9046,5 +9046,50 @@
       "dreamrift:spindle_set1",
       "dreamrift:spindle_set2"
     ]
+  },
+  "entity.pinned_shadow.pin": {
+    "subtitle": "subtitles.dreamrift.entity.pinned_shadow.pin",
+    "sounds": [
+      "dreamrift:shadow_pin1",
+      "dreamrift:shadow_pin2"
+    ]
+  },
+  "entity.pinned_shadow.strike": {
+    "subtitle": "subtitles.dreamrift.entity.pinned_shadow.strike",
+    "sounds": [
+      "dreamrift:shadow_strike1",
+      "dreamrift:shadow_strike2",
+      "dreamrift:shadow_strike3",
+      "dreamrift:shadow_strike4"
+    ]
+  },
+  "entity.pinned_shadow.shoot": {
+    "subtitle": "subtitles.dreamrift.entity.pinned_shadow.shoot",
+    "sounds": [
+      "dreamrift:shadow_shoot1",
+      "dreamrift:shadow_shoot2",
+      "dreamrift:shadow_shoot3"
+    ]
+  },
+  "entity.pinned_shadow.press": {
+    "subtitle": "subtitles.dreamrift.entity.pinned_shadow.press",
+    "sounds": [
+      "dreamrift:shadow_press1",
+      "dreamrift:shadow_press2"
+    ]
+  },
+  "entity.pinned_shadow.fade": {
+    "subtitle": "subtitles.dreamrift.entity.pinned_shadow.fade",
+    "sounds": [
+      "dreamrift:shadow_fade1",
+      "dreamrift:shadow_fade2"
+    ]
+  },
+  "entity.pinned_shadow.back": {
+    "subtitle": "subtitles.dreamrift.entity.pinned_shadow.back",
+    "sounds": [
+      "dreamrift:shadow_back1",
+      "dreamrift:shadow_back2"
+    ]
   }
 }

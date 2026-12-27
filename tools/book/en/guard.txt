@@ -85,3 +85,30 @@ It cannot hold the huge and the mighty. They stumble and walk on. And near someb
 @@ guard_spindle.4
 ## In a dream
 A spindle by your house stands in your dream as well, and there its thread never ends. The [[uninvited|Uninvited]] tears it in a second, but is not so calm after that. In a nightmare it sleeps.
+
+// ------------------------------------------------------------
+@@ guard_shadow.title
+One's Own Shadow
+
+@@ guard_shadow.hint
+Whoever has made peace with themselves can leave themselves at home
+
+@@ guard_shadow.1
+> A man without a shadow is at ease: it is busy.
+
+Put a pin through your shadow, and it stays on the floor. You go, and it does not. You turn, and it turns, half a second later. There is nothing under you until morning, and everybody can see that.
+
+@@ guard_shadow.2
+## What it is busy with
+While nobody is near, it lies there. A monster comes, and it gets up. You strike and it strikes, with the same weapon and half as hard. Where you are swinging does not matter: at another door, in a field, in a dream. You shoot and it shoots. Hurrying is no use, its arm tires as yours does.
+
+With an empty hand it does not strike but presses: a button, a lever, a door, a bell. Whatever you look at, it looks at.
+
+## What it is afraid of
+Light. A torch, a lantern, lightning or a blast beside it, and only the pin is left on the floor. A new shadow will have grown by morning.
+
+@@ guard_shadow.3
+## Getting it back
+In the morning it comes by itself and brings the pin. If you would rather not wait, pull the pin out before that.
+
+Near somebody you have to stand up to yourself it lies there and does not get up. And the pin is made after the cup from [[waking_table|that table]]. The cup stays yours.

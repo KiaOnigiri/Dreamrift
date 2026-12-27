@@ -105,6 +105,7 @@ public final class Dreamrift implements ModInitializer {
         net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.RECIPE_SERIALIZER, id("setting"), com.windykindy49.dreamrift.item.OniriteItems.Setting.SERIALIZER);
         com.windykindy49.dreamrift.deep.Deep.init();
         com.windykindy49.dreamrift.guard.night.NightGuards.init();
+        com.windykindy49.dreamrift.guard.strange.StrangeGuards.init();
         if (System.getProperty("dreamrift.selftest") != null) {
             try {
                 Class.forName("com.windykindy49.dreamrift.DevSelfTest").getMethod("init").invoke(null);
