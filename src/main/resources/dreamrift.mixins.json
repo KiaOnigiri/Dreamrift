@@ -58,6 +58,7 @@
     "bed.CourageMixin",
     "bed.LostMixin",
     "bed.DropMixin",
+    "night.StandsBlastMixin",
     "night.TiedMixin"
   ],
   "injectors": {

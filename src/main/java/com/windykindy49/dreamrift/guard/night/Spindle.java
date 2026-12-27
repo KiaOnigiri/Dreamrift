@@ -179,7 +179,7 @@ public class Spindle extends BlockWithEntity {
     /** One that is only dreamt of leaves nothing. */
     @Override
     public List<ItemStack> getDroppedStacks(BlockState state, LootContextParameterSet.Builder builder) {
-        return builder.getOptional(LootContextParameters.BLOCK_ENTITY) instanceof SpindleEntity e && e.dreamt() ? List.of() : super.getDroppedStacks(state, builder);
+        return !(builder.getOptional(LootContextParameters.BLOCK_ENTITY) instanceof SpindleEntity e) ? super.getDroppedStacks(state, builder) : e.dreamt() ? List.of() : e.takenUp(super.getDroppedStacks(state, builder));
     }
 
     /** One as it is taken away with thread on it: for the tab, and for checks. */

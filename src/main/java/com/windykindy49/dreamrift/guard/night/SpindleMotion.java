@@ -11,6 +11,8 @@ public final class SpindleMotion {
     /** How the whole of it is turned: north is 0, and on by the east. */
     public final float rest;
     public float whorl, wasWhorl, head, wasHead, needle = 90.0F, wasNeedle = 90.0F, tag, wasTag, quiver, wasQuiver, cop = -1.0F, wasCop;
+    /** How far it leans, from 0 to 1: something has gone off beside it. */
+    public float tilt = -1.0F, wasTilt;
     /** For how long the loop has been drawn tight, in ticks. */
     public float loop, wasLoop;
     private float spins, turns, swings, headTo;
@@ -52,6 +54,8 @@ public final class SpindleMotion {
         this.wasEnd = this.end;
         this.wasCop = this.cop;
         int state = e.state(), left = e.left();
+        this.wasTilt = this.tilt < 0.0F ? e.hurt() ? 1.0F : 0.0F : this.tilt;
+        this.tilt = this.wasTilt + ((e.hurt() ? 1.0F : 0.0F) - this.wasTilt) * 0.18F;
         this.cop = this.cop < 0.0F ? left : this.cop + (left - this.cop) * 0.12F;
         if (this.wasCop < 0.0F) {
             this.wasCop = this.cop;

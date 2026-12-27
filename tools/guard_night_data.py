@@ -41,9 +41,8 @@ w(f'{D}/{M}/loot_tables/blocks/moonflower.json', {'type': 'minecraft:block', 'po
     pool([item(f'{M}:moon_bulb')], conditions=_LASTS + [_is('moonflower', half='lower'), {'condition': 'minecraft:inverted', 'term': _is('moonflower', age='3')}]),
     pool([item(f'{M}:moon_tub')], conditions=_LASTS + [_is('moonflower', half='lower', tub='true')])]})
 block_self('moon_tub')
-# the thread stays on it, and so does what it has been told
-w(f'{D}/{M}/loot_tables/blocks/sentinel_spindle.json', {'type': 'minecraft:block', 'pools': [pool([item(f'{M}:sentinel_spindle', [{'function': 'minecraft:copy_nbt', 'source': 'block_entity',
-    'ops': [{'source': _k, 'target': 'BlockEntityTag.' + _k, 'op': 'replace'} for _k in ('Thread', 'Minds')]}])], conditions=_LASTS)]})
+# (whether anything of what is on it goes with it, the spindle itself says)
+block_self('sentinel_spindle')
 
 shapeless('moon_bulb', [f'#{M}:bulb_flowers', f'{M}:dream_pollen', f'{M}:dream_pollen', f'{M}:dream_pollen', f'{M}:moon_water'], 'moon_bulb')
 shapeless('moon_bulb_from_petals', [f'{M}:moon_petal'] * 4 + [f'{M}:dream_pollen'], 'moon_bulb')

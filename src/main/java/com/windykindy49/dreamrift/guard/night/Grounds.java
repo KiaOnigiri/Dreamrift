@@ -9,10 +9,15 @@ import com.windykindy49.dreamrift.core.Onirite;
 import com.windykindy49.dreamrift.core.Rules;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.mob.Monster;
@@ -30,7 +35,7 @@ import net.minecraft.world.World;
  * Where a guard may be set, and what becomes of one that is dreamt of. What stands by one's house stands there in one's dream too, and minds that; it is made of the dream then, and nothing can be had of it. While
  * the dream is a nightmare it sleeps, as everything does that would be of any help.
  */
-final class Grounds {
+public final class Grounds {
     /** How near to something great and evil no guard can be set, in blocks. */
     private static final double BOSS = 40.0;
     /** Whose each plot of the dreams is, once it has been looked up. */
@@ -82,6 +87,44 @@ final class Grounds {
     /** Whether there is nobody about whom it could guard. It dozes then. */
     static boolean alone(ServerWorld world, BlockPos pos, UUID owner) {
         return !Muster.attended(world, Vec3d.ofCenter(pos), owner);
+    }
+
+    /** Whose victories count for this one: those of whoever has set it, or, if it is only dreamt of, of whoever dreams. */
+    private static UUID whose(ServerWorld world, BlockPos pos, UUID owner) {
+        return owner == null && DreamWorld.isDreamWorld(world) ? dreamer(world, pos) : owner;
+    }
+
+    /** How much farther than others this one sees. */
+    static double sight(ServerWorld world, BlockPos pos, UUID owner) {
+        return Muster.sight(world.getServer(), whose(world, pos, owner));
+    }
+
+    /** Whether it keeps what it has when it is taken up. */
+    static boolean keeps(World world, UUID owner) {
+        return world instanceof ServerWorld w && Muster.won(w.getServer(), owner, Muster.Won.BOGEY);
+    }
+
+    /** Which day it is. A new one begins with the first light, as it does for the roll. */
+    static long day(ServerWorld world) {
+        return (world.getServer().getOverworld().getTimeOfDay() + 1000L) / 24000L;
+    }
+
+    /** Something has gone off, and all these blocks go with it. The guards of whoever has got the better of the Eater of Dreams do not, nor what they stand on; but they are good for nothing till the morning. */
+    public static void blast(ServerWorld world, List<BlockPos> goes) {
+        Set<BlockPos> stays = new HashSet<>();
+        for (BlockPos q : goes) {
+            // either it is hit itself, or the ground goes from under it
+            BlockPos low = standsAt(world, q) ? q : standsAt(world, q.up()) ? q.up() : standsAt(world, q.down()) && world.getBlockState(q).isOf(NightGuards.MOONFLOWER) ? q.down() : null;
+            if (low != null && !stays.contains(low) && (world.getBlockEntity(low) instanceof MoonflowerEntity f ? f.harmed() : world.getBlockEntity(low) instanceof SpindleEntity e && e.harmed())) {
+                stays.addAll(List.of(low.toImmutable(), low.up().toImmutable(), low.down().toImmutable()));
+            }
+        }
+        goes.removeAll(stays);
+    }
+
+    private static boolean standsAt(ServerWorld world, BlockPos pos) {
+        BlockState s = world.getBlockState(pos);
+        return s.isOf(NightGuards.SPINDLE) || s.isOf(NightGuards.MOONFLOWER) && s.get(Moonflower.HALF) == DoubleBlockHalf.LOWER;
     }
 
     /** Whether this is only dreamt: it stands in a dream, and nobody has set it there. */

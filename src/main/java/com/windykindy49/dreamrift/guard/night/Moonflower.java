@@ -144,7 +144,7 @@ public class Moonflower extends BlockWithEntity {
             world.setBlockState(pos.up(), state.with(HALF, DoubleBlockHalf.UPPER), Block.NOTIFY_ALL);
         }
         if (placer instanceof PlayerEntity p && world.getBlockEntity(pos) instanceof MoonflowerEntity e) {
-            e.belongs(p);
+            e.rooted(p);
         }
     }
 
@@ -161,8 +161,8 @@ public class Moonflower extends BlockWithEntity {
                 return Blocks.AIR.getDefaultState();
             }
             // it has been pulled out of its tub: the tub stays where it is
-            if (world instanceof ServerWorld w && !(w.getBlockEntity(pos) instanceof MoonflowerEntity e && e.dreamt())) {
-                dropStack(w, pos.up(), whole(state));
+            if (world instanceof ServerWorld w && w.getBlockEntity(pos) instanceof MoonflowerEntity e && !e.dreamt()) {
+                e.dug(List.of(whole(state))).forEach(s -> dropStack(w, pos.up(), s));
             }
             return NightGuards.MOON_TUB.getDefaultState();
         }
@@ -185,7 +185,7 @@ public class Moonflower extends BlockWithEntity {
     /** One that is only dreamt of leaves nothing. */
     @Override
     public List<ItemStack> getDroppedStacks(BlockState state, LootContextParameterSet.Builder builder) {
-        return builder.getOptional(LootContextParameters.BLOCK_ENTITY) instanceof MoonflowerEntity e && e.dreamt() ? List.of() : super.getDroppedStacks(state, builder);
+        return !(builder.getOptional(LootContextParameters.BLOCK_ENTITY) instanceof MoonflowerEntity e) ? super.getDroppedStacks(state, builder) : e.dreamt() ? List.of() : e.dug(super.getDroppedStacks(state, builder));
     }
 
     @Override

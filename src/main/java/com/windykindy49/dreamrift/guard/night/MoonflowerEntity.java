@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.guard.night;
 import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Muster;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -17,6 +18,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
@@ -55,10 +57,13 @@ public class MoonflowerEntity extends BlockEntity {
     private UUID owner;
     private boolean watered;
     private int cuts, bare;
+    /** The day on which something went off beside it: till the next one it stays shut. Or -1. */
+    private long hurt = -1L;
     // ---- of this moment, not kept
     private LivingEntity target;
     private int next = AIMS + 8, moves, about = 1;
     private boolean asleep, stood, alone;
+    private double farther = 1.0;
     /** Whom whoever looks at it sees it aim at. */
     private int seenTarget = -1;
     public FlowerMotion motion;
@@ -81,6 +86,7 @@ public class MoonflowerEntity extends BlockEntity {
         this.watered = nbt.getBoolean("Watered");
         this.cuts = nbt.getInt("Cuts");
         this.bare = nbt.getInt("Bare");
+        this.hurt = nbt.contains("Hurt") ? nbt.getLong("Hurt") : -1L;
         this.seenTarget = nbt.contains("Target") ? nbt.getInt("Target") : -1;
     }
 
@@ -90,15 +96,44 @@ public class MoonflowerEntity extends BlockEntity {
         if (this.owner != null) {
             nbt.putUuid("Owner", this.owner);
         }
+        if (this.cuts > 0) {
+            nbt.putInt("Cuts", this.cuts);
+        }
+        this.writeWhatStays(nbt);
+    }
+
+    /** What goes with it when it is dug up, if anything does. */
+    private NbtCompound writeWhatStays(NbtCompound nbt) {
         if (this.watered) {
             nbt.putBoolean("Watered", true);
         }
         if (this.bare > 0) {
             nbt.putInt("Bare", this.bare);
         }
-        if (this.cuts > 0) {
-            nbt.putInt("Cuts", this.cuts);
+        if (this.hurt >= 0L) {
+            nbt.putLong("Hurt", this.hurt);
         }
+        return nbt;
+    }
+
+    /** What has been dug up has its water with it, if it is the flower of one whose guards keep what they have. Else it is like any other. */
+    List<ItemStack> dug(List<ItemStack> all) {
+        if (Grounds.keeps(this.world, this.owner)) {
+            for (ItemStack s : all) {
+                if (s.isOf(NightGuards.MOONFLOWER_ITEM)) {
+                    BlockItem.setBlockEntityNbt(s, NightGuards.MOONFLOWER_ENTITY, this.writeWhatStays(new NbtCompound()));
+                }
+            }
+        }
+        return all;
+    }
+
+    /** It has been set here by hand. One that was grown already has to take root first: this night it has no petals to spare. */
+    void rooted(PlayerEntity p) {
+        if (this.getCachedState().get(Moonflower.AGE) == Moonflower.GROWN) {
+            this.cuts = Math.max(this.cuts, CUTS);
+        }
+        this.belongs(p);
     }
 
     @Override
@@ -189,6 +224,24 @@ public class MoonflowerEntity extends BlockEntity {
         return true;
     }
 
+    /** Something has gone off beside it. It stands that, if it is the flower of one whose guards mend by themselves: its petals are gone, and it is shut till the morning. */
+    boolean harmed() {
+        if (!(this.world instanceof ServerWorld w) || !Muster.won(w.getServer(), this.owner, Muster.Won.EATER)) {
+            return false;
+        }
+        BlockState up = w.getBlockState(this.pos.up());
+        if (this.getCachedState().get(Moonflower.AGE) == Moonflower.GROWN && up.getBlock() instanceof Moonflower) {
+            this.hurt = Grounds.day(w);
+            this.bare = 6;
+            this.target = null;
+            w.setBlockState(this.pos.up(), up.with(Moonflower.OPEN, 0), Block.NOTIFY_ALL);
+            w.spawnParticles(NightGuards.PETAL_FALLS, this.pos.getX() + 0.5, this.pos.getY() + 1.6, this.pos.getZ() + 0.5, 9, 0.35, 0.2, 0.35, 0.03);
+            this.markDirty();
+            this.tell();
+        }
+        return true;
+    }
+
     /** Takes a petal or two off one that is open. They grow again by the next night. */
     boolean cut(ServerWorld world) {
         BlockState up = world.getBlockState(this.pos.up());
@@ -221,6 +274,9 @@ public class MoonflowerEntity extends BlockEntity {
             this.alone = Grounds.alone(world, pos, this.owner);
             this.seeToSky(world, pos);
         }
+        if (now % 20L == 0L) {
+            this.farther = Grounds.sight(world, pos, this.owner);
+        }
         if (now % 200L == 0L) {
             this.stands();
         }
@@ -245,7 +301,13 @@ public class MoonflowerEntity extends BlockEntity {
         }
         float late = (pos.asLong() * 0x9E3779B9L >>> 40 & 255L) / 255.0F * 0.010F;
         this.asleep = Grounds.nightmare(world, pos);
-        boolean wants = NightSky.night(world, late) && world.isSkyVisible(high) && !this.asleep;
+        if (this.hurt >= 0L && Grounds.day(world) > this.hurt) {
+            this.hurt = -1L;
+            this.cuts = this.bare = 0;
+            this.markDirty();
+            this.tell();
+        }
+        boolean wants = NightSky.night(world, late) && world.isSkyVisible(high) && !this.asleep && this.hurt < 0L;
         int is = up.get(Moonflower.OPEN), to = !wants ? 0 : this.watered ? Moonflower.WIDE + 1 : Moonflower.WIDE;
         if (!this.stood && is != to && this.dreamt()) {
             // in a dream it is night from the first, and it has been open all along
@@ -291,7 +353,7 @@ public class MoonflowerEntity extends BlockEntity {
     /** An enemy near enough, or one that has been pointed out; and a stranger only when they have, where players may fight. */
     private boolean foe(LivingEntity e, Vec3d from) {
         boolean marked = Foes.marked(e);
-        double reach = marked ? Math.max(MARKED, REACH) : REACH;
+        double reach = (marked ? Math.max(MARKED, REACH) : REACH) * this.farther;
         return middle(e).squaredDistanceTo(from) <= reach * reach && (Foes.monster(e) || marked && Foes.stranger(e, this.owner) && Grounds.war((ServerWorld)this.world));
     }
 
@@ -309,7 +371,7 @@ public class MoonflowerEntity extends BlockEntity {
             this.target = null;
         }
         if (now % 10L == 0L || this.target == null && now % 5L == 0L) {
-            LivingEntity was = this.target, best = Foes.first(world, mid, Math.max(MARKED, REACH), e -> this.foe(e, mid) && sees(world, heart(pos, middle(e)), e));
+            LivingEntity was = this.target, best = Foes.first(world, mid, Math.max(MARKED, REACH) * this.farther, e -> this.foe(e, mid) && sees(world, heart(pos, middle(e)), e));
             // whom it has begun with it goes on with, unless somebody more pressing has come: two who jostle each other would have it turn from the one to the other for ever
             if (was == null || best == null || Foes.pressing(best) > Foes.pressing(was) || !sees(world, heart(pos, middle(was)), was)) {
                 this.target = best;

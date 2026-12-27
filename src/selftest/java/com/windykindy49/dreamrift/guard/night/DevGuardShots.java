@@ -200,6 +200,9 @@ public final class DevGuardShots {
                 }
             });
             case "gput" -> server(client, (s, p) -> p.getInventory().setStack(Integer.parseInt(a[1]), new ItemStack(Registries.ITEM.get(new Identifier(a[2].contains(":") ? a[2] : "dreamrift:" + a[2])), a.length > 3 ? Integer.parseInt(a[3]) : 1)));
+            // gwon <0|1>: whether everybody has been beaten; gblast dx dy dz <power>: something goes off there
+            case "gwon" -> server(client, (s, p) -> DevNightGuards.beaten(DreamerState.of(p), a[1].equals("1")));
+            case "gblast" -> server(client, (s, p) -> where(s, p).createExplosion(null, base.getX() + d(a[1]), base.getY() + d(a[2]), base.getZ() + d(a[3]), Float.parseFloat(a[4]), net.minecraft.world.World.ExplosionSourceType.TNT));
             case "gdrink" -> server(client, (s, p) -> new ItemStack(NightGuards.TEA).finishUsing(p.getWorld(), p));
             // gdream: where the bed of the dream is, everything is told from there from now on
             case "gdream" -> server(client, (s, p) -> {

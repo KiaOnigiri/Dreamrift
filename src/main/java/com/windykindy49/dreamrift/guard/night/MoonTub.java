@@ -6,6 +6,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.stat.Stats;
@@ -60,8 +61,9 @@ public class MoonTub extends Block {
         }
         if (!world.isClient()) {
             Moonflower.set(world, pos, planted.age(), true);
+            BlockItem.writeNbtToBlockEntity(world, player, pos, held);
             if (world.getBlockEntity(pos) instanceof MoonflowerEntity e) {
-                e.belongs(player);
+                e.rooted(player);
             }
             world.playSound(null, pos, NightGuards.MOONFLOWER.getDefaultState().getSoundGroup().getPlaceSound(), SoundCategory.BLOCKS, 0.9F, 0.9F);
             player.incrementStat(Stats.USED.getOrCreateStat(held.getItem()));

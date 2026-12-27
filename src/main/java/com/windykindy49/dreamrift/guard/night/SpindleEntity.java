@@ -6,6 +6,8 @@ import com.windykindy49.dreamrift.core.Slumber;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.entity.UninvitedEntity;
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.registry.ModItems;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -28,6 +30,8 @@ import net.minecraft.entity.mob.WardenEntity;
 import net.minecraft.entity.mob.WaterCreatureEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
@@ -86,6 +90,9 @@ public class SpindleEntity extends BlockEntity {
     // ---- of this moment
     private int state, since, flies, kind, jerked;
     private boolean leash, still;
+    /** The day on which something went off beside it: till the next one it leans, and does nothing. Or -1. */
+    private long hurt = -1L;
+    private double farther = 1.0;
     private double bound;
     private LivingEntity target;
     private Vec3d stake = Vec3d.ZERO;
@@ -112,6 +119,7 @@ public class SpindleEntity extends BlockEntity {
                 this.thread.add(new int[]{t[i] == MOON ? MOON : DREAM, t[i + 1]});
             }
         }
+        this.hurt = nbt.contains("Hurt") ? nbt.getLong("Hurt") : -1L;
         if (nbt.contains("State")) {
             int was = this.state;
             this.state = nbt.getInt("State");
@@ -138,13 +146,58 @@ public class SpindleEntity extends BlockEntity {
     }
 
     /** What goes with it when it is carried away. */
-    private void writeWhatStays(NbtCompound nbt) {
+    private NbtCompound writeWhatStays(NbtCompound nbt) {
+        if (this.hurt >= 0L) {
+            nbt.putLong("Hurt", this.hurt);
+        }
         if (this.mode != 0) {
             nbt.putInt("Minds", this.mode);
         }
         if (!this.thread.isEmpty()) {
             nbt.putIntArray("Thread", this.thread.stream().flatMapToInt(java.util.Arrays::stream).toArray());
         }
+        return nbt;
+    }
+
+    /** What has been taken up has its thread with it, if it is the spindle of one whose guards keep what they have. Else what is on it comes off: as many balls of dream thread as are whole, and the rest is a tangle. */
+    List<ItemStack> takenUp(List<ItemStack> all) {
+        if (Grounds.keeps(this.world, this.owner)) {
+            for (ItemStack s : all) {
+                if (s.isOf(NightGuards.SPINDLE_ITEM)) {
+                    BlockItem.setBlockEntityNbt(s, NightGuards.SPINDLE_ENTITY, this.writeWhatStays(new NbtCompound()));
+                }
+            }
+            return all;
+        }
+        int balls = this.thread.stream().filter(t -> t[0] == DREAM).mapToInt(t -> t[1]).sum() / Math.max(1, PER_THREAD);
+        if (balls <= 0 || all.isEmpty()) {
+            return all;
+        }
+        List<ItemStack> with = new ArrayList<>(all);
+        with.add(new ItemStack(ModItems.DREAM_THREAD, balls));
+        return with;
+    }
+
+    /** Something has gone off beside it. It stands that, if it is the spindle of one whose guards mend by themselves; but it is good for nothing till the morning. */
+    boolean harmed() {
+        if (!(this.world instanceof ServerWorld w) || !Muster.won(w.getServer(), this.owner, Muster.Won.EATER)) {
+            return false;
+        }
+        this.hurt = Grounds.day(w);
+        this.still = true;
+        this.loose();
+        this.go(RESTS);
+        this.markDirty();
+        return true;
+    }
+
+    public boolean hurt() {
+        return this.hurt >= 0L;
+    }
+
+    /** How far it throws just now. */
+    double reach() {
+        return REACH * this.farther;
     }
 
     @Override
@@ -268,7 +321,7 @@ public class SpindleEntity extends BlockEntity {
 
     /** What a comparator reads: how much thread there is, and more than that while somebody is held. */
     int signal() {
-        return this.state == HELD ? 15 : (int)Math.ceil(Math.min(1.0, this.left() / (double)Math.max(1, CAPACITY)) * 14.0);
+        return this.hurt() ? 0 : this.state == HELD ? 15 : (int)Math.ceil(Math.min(1.0, this.left() / (double)Math.max(1, CAPACITY)) * 14.0);
     }
 
     // ---- whom it throws at
@@ -327,7 +380,7 @@ public class SpindleEntity extends BlockEntity {
     /** A herd is left alone as long as it stays about the spindle: only whoever strays is worth the thread. */
     private boolean strays(LivingEntity e) {
         double far = this.off(e).length();
-        return far > REACH * 0.85 || far > REACH * 0.55 && this.leaves(e) > 0.02;
+        return far > this.reach() * 0.85 || far > this.reach() * 0.55 && this.leaves(e) > 0.02;
     }
 
     private boolean fits(ServerWorld world, LivingEntity e) {
@@ -368,11 +421,19 @@ public class SpindleEntity extends BlockEntity {
         boolean hushed = Foes.hushed(world, Vec3d.ofCenter(this.pos));
         long now = world.getTime() + Grounds.turn(this.pos);
         this.since++;
+        if (now % 20L == 0L) {
+            this.farther = Grounds.sight(world, this.pos, this.owner);
+            if (this.hurt() && Grounds.day(world) > this.hurt) {
+                this.hurt = -1L;
+                this.markDirty();
+                this.go(RESTS);
+            }
+        }
         if (now % 200L == 0L) {
             this.stands();
         }
         if (now % 4L == 0L || hushed && !this.still) {
-            boolean quiet = hushed || Grounds.alone(world, this.pos, this.owner) || world.isReceivingRedstonePower(this.pos) || Grounds.nightmare(world, this.pos);
+            boolean quiet = hushed || this.hurt() || Grounds.alone(world, this.pos, this.owner) || world.isReceivingRedstonePower(this.pos) || Grounds.nightmare(world, this.pos);
             if (quiet != this.still) {
                 this.still = quiet;
                 if (quiet && (this.state == WINDS || this.state == THROWS || this.state == HELD)) {
@@ -391,7 +452,7 @@ public class SpindleEntity extends BlockEntity {
                     this.tell();
                 }
                 if (!this.still && !this.thread.isEmpty() && now % 8L == 0L) {
-                    LivingEntity e = Foes.first(world, eye(this.pos), REACH, x -> this.fits(world, x));
+                    LivingEntity e = Foes.first(world, eye(this.pos), this.reach(), x -> this.fits(world, x));
                     if (e != null) {
                         this.target = e;
                         CAUGHT.put(e, this);
@@ -426,7 +487,7 @@ public class SpindleEntity extends BlockEntity {
     }
 
     private boolean inReach(double times) {
-        return this.target != null && this.target.isAlive() && this.target.getWorld() == this.world && !this.target.hasVehicle() && !Slumber.sleeps(this.target) && this.off(this.target).length() <= REACH * times + 1.5;
+        return this.target != null && this.target.isAlive() && this.target.getWorld() == this.world && !this.target.hasVehicle() && !Slumber.sleeps(this.target) && this.off(this.target).length() <= this.reach() * times + 1.5;
     }
 
     private void reel(ServerWorld world) {
@@ -454,7 +515,7 @@ public class SpindleEntity extends BlockEntity {
         }
         double far = off.length();
         this.leash = e instanceof AnimalEntity || e instanceof WaterCreatureEntity || Foes.pressing(e) < 2 && this.leaves(e) > 0.09;
-        this.bound = this.leash ? Math.max(KEEPS_OFF, far - 0.4) : Math.max(KEEPS_OFF, Math.min(REACH, far + TUG));
+        this.bound = this.leash ? Math.max(KEEPS_OFF, far - 0.4) : Math.max(KEEPS_OFF, Math.min(this.reach(), far + TUG));
         this.stake = this.leash ? MoonflowerEntity.middle(e) : this.ground(world, e, out);
         this.jerked = 0;
         if (e instanceof UninvitedEntity u) {
@@ -510,7 +571,7 @@ public class SpindleEntity extends BlockEntity {
             over = far - this.bound;
             out = out.multiply(-1.0);
         } else {
-            this.bound = Math.min(REACH, Math.max(this.bound, far));
+            this.bound = Math.min(this.reach(), Math.max(this.bound, far));
             over = this.bound - far;
             if (this.since % 4 == 0 && (e.getPos().distanceTo(this.stake) > 3.4 + e.getWidth() || this.off(e).length() > new Vec3d(this.stake.x - this.pos.getX() - 0.5, 0.0, this.stake.z - this.pos.getZ() - 0.5).length() + 0.4)) {
                 this.stake = this.ground(world, e, out);

@@ -170,8 +170,20 @@ final class SpindleRenderer implements BlockEntityRenderer<SpindleEntity> {
             float lean = 1.6F + MathHelper.sin(time * 2.9F) * quiver * 1.8F;
             matrices.multiply(RotationAxis.of(new org.joml.Vector3f((float)-eye.z, 0.0F, (float)eye.x).normalize()).rotationDegrees(-lean));
         }
-        this.body(matrices, to, light, overlay, e.thread(), e.mode(), shown, s.rest, whorl, head, needle, tag, !out);
+        float tilt = MathHelper.lerp(delta, s.wasTilt, Math.max(0.0F, s.tilt));
+        if (tilt > 0.01F) {
+            // it has been all but thrown over: it stands on two of its legs, and what was on it hangs down
+            double side = (e.getPos().hashCode() * 0x9E3779B1L >>> 9 & 7L) * Math.PI / 4.0;
+            matrices.translate(Math.cos(side) * -0.10 * tilt, -0.035 * tilt, Math.sin(side) * -0.10 * tilt);
+            matrices.multiply(RotationAxis.of(new org.joml.Vector3f((float)Math.sin(side), 0.0F, (float)-Math.cos(side))).rotationDegrees(17.0F * tilt));
+        }
+        this.body(matrices, to, light, overlay, e.thread(), e.mode(), shown * (1.0F - 0.45F * tilt), s.rest, whorl, head, needle, tag, !out);
         matrices.pop();
+        if (tilt > 0.5F && !e.thread().isEmpty()) {
+            this.tangle(matrices, to.getBuffer(RenderLayer.getEntityCutoutNoCull(THREAD)), e.getPos(), eye, e.thread().get(e.thread().size() - 1)[0], light);
+            matrices.pop();
+            return;
+        }
         boolean wound = !e.thread().isEmpty() || out;
         VertexConsumer buf = to.getBuffer(RenderLayer.getEntityCutoutNoCull(THREAD));
         int own = kind == SpindleEntity.MOON ? 0xF000F0 : Math.max(light & 0xFFFF, 0x70) | light & 0xFFFF0000;
@@ -185,6 +197,21 @@ final class SpindleRenderer implements BlockEntityRenderer<SpindleEntity> {
             this.thrown(e, s, delta, matrices, to, eye, state, kind, t, time, quiver, own);
         }
         matrices.pop();
+    }
+
+    /** The thread of one that has been all but thrown over: it has come off, and lies about it in loops. */
+    private void tangle(MatrixStack matrices, VertexConsumer buf, BlockPos pos, Vec3d eye, int kind, int light) {
+        net.minecraft.util.math.random.Random r = net.minecraft.util.math.random.Random.create(pos.asLong());
+        Vec3d was = new Vec3d(eye.x * 0.8, 0.86, eye.z * 0.8), now = new Vec3d(eye.x * 1.7, 0.035, eye.z * 1.7);
+        Rope.draw(matrices, buf, was, now, 0.16, 0.0, 0.0F, kind, Rope.THICK, light, light);
+        double a = Math.atan2(now.z, now.x), far = 0.62;
+        for (int i = 0; i < 26; i++) {
+            a += 0.34 + r.nextDouble() * 0.5;
+            far = MathHelper.clamp(far + (r.nextDouble() - 0.5) * 0.24, 0.34, 0.86);
+            was = now;
+            now = new Vec3d(Math.cos(a) * far, 0.03 + i % 3 * 0.012, Math.sin(a) * far);
+            Rope.draw(matrices, buf, was, now, 0.0, 0.0, 0.0F, kind, Rope.THICK, light, light);
+        }
     }
 
     /** What is out: the thread, the loop, the needle. Everything is told from the foot of the block. */

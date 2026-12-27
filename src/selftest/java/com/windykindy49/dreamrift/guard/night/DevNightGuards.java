@@ -572,6 +572,7 @@ public final class DevNightGuards {
             clear(40);
         });
         roll(false);
+        taught(false);
         dream(false);
     }
 
@@ -603,20 +604,23 @@ public final class DevNightGuards {
             check("one that has been set down is on the roll", () -> use(new ItemStack(item), at.down()).isAccepted() && Muster.of(server, p.getUuid()) == 1 && Muster.here(ow, at.add(5, 0, 0)) == 1);
             ow.breakBlock(at, false, p);
             check("and taken up again it is not", Muster.of(server, p.getUuid()) == 0);
-            for (int i = 0; i < Muster.MOST_HERE; i++) {
+            beaten(DreamerState.of(p), false);
+            int most = Muster.places(DreamerState.of(p));
+            check("a beginner has room for four of them", most == 4);
+            for (int i = 0; i < most; i++) {
                 if (spindle) {
-                    set(at.add(i - 6, 0, 5), -1);
+                    set(at.add(i - 2, 0, 5), -1);
                 } else {
-                    Moonflower.set(ow, at.add(i - 6, 0, 5), 0, false);
-                    flower(at.add(i - 6, 0, 5)).belongs(p);
+                    Moonflower.set(ow, at.add(i - 2, 0, 5), 0, false);
+                    flower(at.add(i - 2, 0, 5)).belongs(p);
                 }
             }
             DevDeepDoor.told(p);
             ItemStack more = new ItemStack(item, 3);
             boolean set = use(more, at.down()).isAccepted();
             List<String> said = DevDeepDoor.told(p);
-            note("the guards: the thirteenth of them is told " + said);
-            check("twelve stand in one place, and not one more; one is told of it once", !set && low(at, ow).isAir() && low(at.up(), ow).isAir() && more.getCount() == 3 && said.size() == 1);
+            note("the guards: whoever sets one too many is told " + said);
+            check("four, and not one more; one is told of it once", !set && low(at, ow).isAir() && low(at.up(), ow).isAir() && more.getCount() == 3 && said.size() == 1);
             if (!spindle) {
                 ow.setBlockState(at, NightGuards.MOON_TUB.getDefaultState());
                 check("nor in a tub", !use(new ItemStack(item, 3), at).isAccepted() && low(at, ow).isOf(NightGuards.MOON_TUB));
@@ -651,7 +655,7 @@ public final class DevNightGuards {
         });
         after(110, () -> {
             check("and then it lies by its owner, all of it", low(at, ow).isAir() && low(at.up(), ow).isAir() && Muster.of(server, p.getUuid()) == 0 && (spindle
-                ? dropped(NightGuards.SPINDLE_ITEM) == 1 && ow.getEntitiesByClass(ItemEntity.class, p.getBoundingBox().expand(4.0), e -> e.getStack().isOf(NightGuards.SPINDLE_ITEM) && e.getStack().hasNbt()).size() == 1
+                ? dropped(NightGuards.SPINDLE_ITEM) == 1 && dropped(ModItems.DREAM_THREAD) == 3 && ow.getEntitiesByClass(ItemEntity.class, p.getBoundingBox().expand(4.0), e -> true).size() == 2
                 : dropped(NightGuards.MOONFLOWER_ITEM) == 1 && dropped(NightGuards.TUB_ITEM) == 1 && ow.getEntitiesByClass(ItemEntity.class, p.getBoundingBox().expand(4.0), e -> true).size() == 2));
             drops();
             clear(40);
@@ -660,6 +664,135 @@ public final class DevNightGuards {
 
     private static void one(MobEntity e) {
         one = e;
+    }
+
+    // ------------------------------------------------------------------------------------------------ what the great ones have taught them
+    /** Sets down whom a dreamer has got the better of: everybody, or nobody. */
+    static void beaten(Dreamer d, boolean all) {
+        int n = all ? 1 : 0;
+        d.bump(com.windykindy49.dreamrift.item.MidnightItems.WINS, n - d.count(com.windykindy49.dreamrift.item.MidnightItems.WINS));
+        d.bump(com.windykindy49.dreamrift.plane.Nest.WINS, n - d.count(com.windykindy49.dreamrift.plane.Nest.WINS));
+        d.memory.putString("bogey", all ? "small" : "");
+    }
+
+    /** They see farther, mend by themselves by the morning, and keep what they have when they are taken up. */
+    private static void taught(boolean spindle) {
+        after(5, () -> {
+            clear(40);
+            drops();
+            hour(15000L);
+            p.getInventory().clear();
+            beaten(DreamerState.of(p), false);
+            check("nobody has been beaten yet, and there is room for four", Muster.places(DreamerState.of(p)) == Muster.AT_FIRST);
+            one(stands(spindle, at));
+            // a little farther off than one of them sees by itself
+            one.refreshPositionAndAngles(at.getX() + 0.5 + (spindle ? SpindleEntity.REACH : MoonflowerEntity.REACH) + 1.6, Y, at.getZ() + 0.5, 0.0F, 0.0F);
+        });
+        after(80, () -> {
+            check("one who is a little too far off is let be", one.getHealth() == one.getMaxHealth() && !one.hasStatusEffect(NightGuards.TIED));
+            beaten(DreamerState.of(p), true);
+        });
+        until("whoever has beaten the Terror has guards that see farther", 140, () -> one.getHealth() < one.getMaxHealth() || one.hasStatusEffect(NightGuards.TIED));
+        after(5, () -> {
+            clear(40);
+            drops();
+            // ---- taken up and set down again
+            if (spindle) {
+                set(at, SpindleEntity.MOON).turnBead(1);
+            } else {
+                bloom(at, false).water();
+            }
+            ow.breakBlock(at, true, p);
+            ItemStack up = lying(spindle ? NightGuards.SPINDLE_ITEM : NightGuards.MOONFLOWER_ITEM);
+            drops();
+            check("whoever has beaten the Bogey takes a guard up with all it has", up.hasNbt() && use(up, at.down()).isAccepted()
+                && (spindle ? spindle(at).left() == SpindleEntity.CAPACITY && spindle(at).mode() == SpindleEntity.BEASTS && spindle(at).thread().get(0)[0] == SpindleEntity.MOON : flower(at).watered()));
+            clear(26);
+            if (spindle) {
+                set(at, -1);
+            } else {
+                bloom(at, false);
+            }
+            ow.breakBlock(at, true, p);
+            check("and one that has nothing is like any other", !lying(spindle ? NightGuards.SPINDLE_ITEM : NightGuards.MOONFLOWER_ITEM).hasNbt());
+            drops();
+            if (!spindle) {
+                ow.setBlockState(at, NightGuards.MOON_TUB.getDefaultState());
+                ItemStack wet = new ItemStack(NightGuards.MOONFLOWER_ITEM);
+                net.minecraft.nbt.NbtCompound w = new net.minecraft.nbt.NbtCompound();
+                w.putBoolean("Watered", true);
+                net.minecraft.item.BlockItem.setBlockEntityNbt(wet, NightGuards.MOONFLOWER_ENTITY, w);
+                check("in a tub too it has the water it had", () -> use(wet, at).isAccepted() && flower(at).watered());
+                ow.breakBlock(at.up(), true, p);
+                check("and pulled out of it, as well", lying(NightGuards.MOONFLOWER_ITEM).hasNbt() && low(at, ow).isOf(NightGuards.MOON_TUB));
+                clear(26);
+                check("one that has just been moved has no petals to spare that night", () -> {
+                    use(new ItemStack(NightGuards.MOONFLOWER_ITEM), at.down());
+                    ow.setBlockState(at.up(), ow.getBlockState(at.up()).with(Moonflower.OPEN, Moonflower.WIDE));
+                    return !flower(at).cut(ow) && bloom(at.add(3, 0, 0), false).cut(ow);
+                });
+            }
+            clear(26);
+            drops();
+            // ---- something goes off beside it
+            if (spindle) {
+                set(at, SpindleEntity.DREAM);
+                set(at.add(6, 0, 0), SpindleEntity.DREAM);
+            } else {
+                bloom(at, false);
+                bloom(at.add(6, 0, 0), true);
+            }
+            ow.createExplosion(null, at.getX() + 2.0, Y + 0.5, at.getZ() + 0.5, 3.0F, World.ExplosionSourceType.MOB);
+            ow.createExplosion(null, at.getX() + 5.0, Y + 0.5, at.getZ() + 0.5, 3.0F, World.ExplosionSourceType.MOB);
+        });
+        after(20, () -> {
+            check("whoever has beaten the Eater has guards that stand it when something goes off", there(spindle, at) && there(spindle, at.add(6, 0, 0)) && !low(at.add(2, -1, 0), ow).isSolid());
+            check("but they are good for nothing then", spindle ? spindle(at).still() && spindle(at).hurt() && low(at, ow).getComparatorOutput(ow, at) == 0 : head(at).get(Moonflower.OPEN) == 0 && flower(at).bare() == 6);
+            one = stand(EntityType.HUSK, spindle ? -7.0 : -8.0, 0.0, false);
+        });
+        after(180, () -> {
+            check("as long as it is night", one.getHealth() == one.getMaxHealth() && !one.hasStatusEffect(NightGuards.TIED) && (spindle || head(at).get(Moonflower.OPEN) == 0));
+            hour(23200L);
+        });
+        after(40, () -> {
+            check("in the morning they are whole", spindle ? !spindle(at).hurt() && spindle(at).left() >= SpindleEntity.CAPACITY - 2 : flower(at).bare() == 0);
+            hour(15000L);
+        });
+        until("and by the next night they do what they did", 400, () -> one.getHealth() < one.getMaxHealth() || one.hasStatusEffect(NightGuards.TIED));
+        after(5, () -> {
+            clear(40);
+            drops();
+            beaten(DreamerState.of(p), false);
+            if (spindle) {
+                SpindleEntity e = set(at, -1);
+                e.wind(SpindleEntity.DREAM, SpindleEntity.PER_THREAD, 2);
+                e.wind(SpindleEntity.DREAM, 3, 1);
+                e.wind(SpindleEntity.MOON, SpindleEntity.PER_NOTCH, 2);
+                e.turnBead(1);
+                ow.breakBlock(at, true, p);
+                check("whoever has not beaten the Bogey takes it up as if it were new, and the balls that are whole come off it", !lying(NightGuards.SPINDLE_ITEM).isEmpty() && !lying(NightGuards.SPINDLE_ITEM).hasNbt() && dropped(ModItems.DREAM_THREAD) == 2);
+                set(at, SpindleEntity.DREAM);
+            } else {
+                bloom(at, false).water();
+                ow.breakBlock(at, true, p);
+                check("whoever has not beaten the Bogey digs it up as if it were new", !lying(NightGuards.MOONFLOWER_ITEM).isEmpty() && !lying(NightGuards.MOONFLOWER_ITEM).hasNbt());
+                bloom(at, false);
+            }
+            ow.createExplosion(null, at.getX() + 1.6, Y + 0.5, at.getZ() + 0.5, 3.0F, World.ExplosionSourceType.MOB);
+        });
+        after(5, () -> {
+            check("and whoever has not beaten the Eater loses it when something goes off", !there(spindle, at));
+            clear(40);
+            drops();
+        });
+    }
+
+    private static boolean there(boolean spindle, BlockPos where) {
+        return low(where, ow).isOf(spindle ? NightGuards.SPINDLE : NightGuards.MOONFLOWER) && (spindle || low(where.up(), ow).isOf(NightGuards.MOONFLOWER));
+    }
+
+    private static ItemStack lying(Item what) {
+        return ow.getEntitiesByClass(ItemEntity.class, new Box(at).expand(12.0), e -> e.getStack().isOf(what)).stream().map(e -> e.getStack().copy()).findFirst().orElse(ItemStack.EMPTY);
     }
 
     // ------------------------------------------------------------------------------------------------ in a dream
@@ -823,6 +956,7 @@ public final class DevNightGuards {
             check("a click turns the bead", spindle(at).mode() == SpindleEntity.BEASTS);
             p.getInventory().clear();
             drops();
+            beaten(DreamerState.of(p), true);
             ow.breakBlock(at, true, p);
             ItemStack s = ow.getEntitiesByClass(ItemEntity.class, new Box(at).expand(10.0), e -> e.getStack().isOf(NightGuards.SPINDLE_ITEM)).stream().map(ItemEntity::getStack).findFirst().orElse(ItemStack.EMPTY).copy();
             drops();
@@ -832,6 +966,7 @@ public final class DevNightGuards {
             ow.breakBlock(at, true, p);
             ItemStack bare = ow.getEntitiesByClass(ItemEntity.class, new Box(at).expand(10.0), e -> e.getStack().isOf(NightGuards.SPINDLE_ITEM)).stream().map(ItemEntity::getStack).findFirst().orElse(ItemStack.EMPTY);
             check("an empty one is like any other", !bare.isEmpty() && !bare.hasNbt());
+            beaten(DreamerState.of(p), false);
             // ---- somebody else's
             set(at, SpindleEntity.DREAM);
             spindle(at).belongs(p);
@@ -1011,6 +1146,7 @@ public final class DevNightGuards {
         until("when he has gone it goes on", 100, () -> spindle(at).state() == SpindleEntity.HELD);
         after(2, () -> clear(40));
         roll(true);
+        taught(true);
         dream(true);
     }
 
