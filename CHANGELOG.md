@@ -25,7 +25,7 @@ What changed from version to version, the newest first. The in-game book says ho
   one that throws pillows and one that sings. A cat of one's own can go on duty. After ten watches the Sleepless give one's bed a wide berth, after thirty one more guard serves beside one, and after a hundred the chair folds up.
 - 34 chapters in the dream book, 34 deeds in a tab of their own, more than 300 sounds, 116 numbers for a server to set; `/dreamrift quiet [on|off]`, and `quiet_hours` in `dreamrift.json`.
 
-## Next
+## 1.4.0
 
 **The Thirteenth Hour, to the top of the house.** Behind the landing after No. 60 the door opens now, and there are forty numbers more. The last of them is No. 100, and in No. 100 stands a clock.
 
@@ -138,8 +138,12 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
   sixty-four blocks. The book keeps a roll of them: who stands where, and who is to come home.
 - 87 sounds, 4 deeds, 5 chapters of the book, 34 numbers for a server to set.
 
-**Looks.** Whatever was drawn finer than the game draws its own has been made anew: the staff of the hotel and Mr Thirteen, the bogeyman and everybody else under the bed, what other children are afraid of, the great ones of the deep,
-one's double, the mouse and the Wing's things. Few boxes, few tones, pixels as large as those of the game's own creatures, and larger ones on giants. They move and behave as before.
+**Looks.** Whatever was drawn finer than the game draws its own has been made anew.
+
+- The staff of the hotel and Mr Thirteen, the bogeyman and everybody else under the bed, what other children are afraid of, the great ones of the deep, one's double, the mouse and the Wing's things: few boxes, few tones, pixels as large as
+  those of the game's own creatures, and larger ones on giants. They move and behave as before.
+- The furniture of the hotel and of the houses in the deep, and every block and thing that had more tones than a block of the game has, in four or five flat ones, laid in patches.
+- Wings, fringes and ribbons do not flicker any more: a dream moth's, a woven guardian's, those of the Sleepless.
 The blocks and the furniture of the hotel and of the deep, and what one carries from there, are laid in four or five tones to a stuff and in patches, as planks and wool are; an umbrella somebody let fall lies open.
 
 **The dream book is another book.**

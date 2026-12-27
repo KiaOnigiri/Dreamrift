@@ -1,6 +1,6 @@
 """«The quiet hour»: how skins are painted here. As those of the game itself are: four to six tones to a colour, laid in clumps with a ragged edge; nothing that shades from texel
 to texel, no texel by itself, no hair and no feather drawn one by one. What matters (eyes, a beak, a buckle) is set by hand, texel by texel, with art()."""
-import math
+import math, re
 from bed_form import Model
 from px import rgb
 from skin import Skin, _hash, _smooth
@@ -18,10 +18,17 @@ class Mob(Model):
         super().__init__(name, w, h)
         self.scale = scale
 
-    def box(self, part, name, at, size, ramp=None, grain=None, grow=0.0, **kw):
-        # (what is flat has two faces in one place, and neither is before the other: a hair apart, as the wings of the bee are, they do not flicker)
-        more = {} if grain is None else {'grain': grain}
-        return super().box(part, name, at, size, ramp, grow=grow or (0.001 if 0 in size else 0.0), **more, **kw)
+    def java(self):
+        """What is flat has two faces in one place, and neither is before the other: they flicker. So each is laid by itself, a hair apart, and nothing at their edges."""
+        def two(m):
+            at = [float(v.strip().rstrip('F')) for v in m[2].split(',')]
+            if len(at) != 6 or 0.0 not in at[3:]: return m[0]
+            k = at[3:].index(0.0); names = (('ONE', 'OTHER'), ('TOP', 'UNDER'), ('FORE', 'HIND'))[k]; out = m[1] or ''
+            for name, off in zip(names, (-0.01, 0.01)):
+                p = at[:3]; p[k] += off * (-1 if m[1] and k == 0 else 1)
+                out += '.cuboid(' + ', '.join(f'{v:.4g}F' for v in p) + ', ' + ', '.join(f'{v:.1f}F' for v in at[3:]) + f', {name})'
+            return out + (m[3] or '')
+        return re.sub(r'(\.mirrored\(\))?\.cuboid\(([^()]*)\)(\.mirrored\(false\))?', two, super().java())
 
     def skin(self, variant=0, ramps=None):
         s = Skin(self.w, self.h)

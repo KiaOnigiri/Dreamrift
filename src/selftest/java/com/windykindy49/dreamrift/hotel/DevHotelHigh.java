@@ -343,12 +343,36 @@ final class DevHotelHigh {
             room = HotelTests.put(eye, "many_doors");
             RoomDoor d = room.doors.stream().filter(x -> x.role == RoomDoor.Role.SHUT && x.hangs()).findFirst().orElse(room.exit);
             if (room.world().getBlockEntity(d.pos) instanceof com.windykindy49.dreamrift.hotel.block.HotelDoorBlock.Entity e) {
-                e.eye(400);
+                // (so long that it has been open for a while when the picture is taken)
+                e.eye(100);
             }
             Vec3d front = Vec3d.ofBottomCenter(d.pos.offset(d.facing.getOpposite(), 1)).add(0.0, 0.0, 0.3);
             Vec3d to = d.middle().subtract(front).multiply(1.0, 0.0, 1.0);
-            stand(front, (float)Math.toDegrees(Math.atan2(-to.x, to.z)), 2.0F);
-        }, () -> room.age > 30);
+            stand(front, (float)Math.toDegrees(Math.atan2(-to.x, to.z)), -14.0F);
+        }, () -> true);
+
+        // ---- somebody behind the washing: from the other side of the nearest sheet
+        when("y_shades", 1, false, () -> {
+            ghost();
+            room = HotelTests.put(eye, "linen_drying");
+        }, () -> {
+            com.windykindy49.dreamrift.hotel.entity.ShadeEntity e = find(HotelEntities.SHADE);
+            if (e == null) {
+                return false;
+            }
+            BlockPos at = e.getBlockPos();
+            for (Direction d : Direction.Type.HORIZONTAL) {
+                for (int i = 1; i <= 2; i++) {
+                    BlockState st = room.world().getBlockState(at.offset(d, i).up());
+                    if (st.isOf(com.windykindy49.dreamrift.hotel.HotelBlocks.SHEET) && room.space().contains(at.offset(d, i + 2).toCenterPos())) {
+                        look(room.world(), Vec3d.ofBottomCenter(at.offset(d, i + 2)).add(0.0, 1.6, 0.0), e.getPos().add(0.0, 1.2, 0.0));
+                        return e.shown > 0.98F && ++bent > 6;
+                    }
+                }
+            }
+            bent = 0;
+            return false;
+        });
 
         // ---- the screens there are up there
         seen("y_s_lift", 20, () -> {
