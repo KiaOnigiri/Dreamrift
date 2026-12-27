@@ -227,6 +227,9 @@ public final class DevNightGuards {
             }
             p.getInventory().clear();
             p.getInventory().selectedSlot = 0;
+            Dreamer d = DreamerState.of(p);
+            won = new int[]{d.count(com.windykindy49.dreamrift.item.MidnightItems.WINS), d.count(com.windykindy49.dreamrift.plane.Nest.WINS)};
+            bogey = d.memory.getString("bogey");
             ow.setWeather(1000000, 0, false, false);
             for (int cx = -1; cx <= 3; cx++) {
                 for (int cz = -1; cz <= 3; cz++) {
@@ -260,10 +263,18 @@ public final class DevNightGuards {
             for (int i = 0; i < pockets.size(); i++) {
                 p.getInventory().setStack(i, pockets.get(i));
             }
+            // whom they had got the better of before, they have again
+            Dreamer d = DreamerState.of(p);
+            d.bump(com.windykindy49.dreamrift.item.MidnightItems.WINS, won[0] - d.count(com.windykindy49.dreamrift.item.MidnightItems.WINS));
+            d.bump(com.windykindy49.dreamrift.plane.Nest.WINS, won[1] - d.count(com.windykindy49.dreamrift.plane.Nest.WINS));
+            d.memory.putString("bogey", bogey);
             p.teleport(ow, 0.5, Y, 0.5, 0.0F, 0.0F);
             hour(1000L);
         });
     }
+
+    private static int[] won;
+    private static String bogey = "";
 
     // ------------------------------------------------------------------------------------------------ the moonflower
     private static void flowers() {
