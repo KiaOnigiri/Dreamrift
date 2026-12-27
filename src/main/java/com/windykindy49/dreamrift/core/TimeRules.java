@@ -26,6 +26,8 @@ public final class TimeRules {
     public static final long NIGHTFALL = 12542L;
     /** The last hour before dawn; here a held night stops. */
     public static final long PREDAWN = 22500L;
+    /** And here it is day. */
+    public static final long DAYBREAK = 23460L;
     public static int SLEEPLESS_EVERY = 2400;
     public static int SLEEPLESS_MOST = 6;
     private static final Map<UUID, Integer> HELD = new HashMap<>();
@@ -63,11 +65,15 @@ public final class TimeRules {
 
     private static void tick(MinecraftServer server) {
         ServerWorld overworld = server.getOverworld();
+        boolean nailed = BorrowedNight.tick(server);
         long tod = overworld.getTimeOfDay() % 24000L;
         boolean all = everybodyDreams(server);
-        holding = all && tod >= PREDAWN && overworld.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE);
+        holding = !nailed && all && tod >= PREDAWN && overworld.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE);
         if (holding) {
             overworld.setTimeOfDay(overworld.getTimeOfDay() - tod + PREDAWN);
+            if (server.getTicks() % 20 == 0) {
+                BorrowedNight.sync(overworld, false);
+            }
         }
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             if (!SleepManager.isDreaming(player)) {
@@ -100,13 +106,21 @@ public final class TimeRules {
 
     /** The held night notices who holds it: one of the Sleepless walks out of the dark towards the body. */
     public static SleeplessEntity summon(SleepingBodyEntity body) {
-        ServerWorld world = (ServerWorld)body.getWorld();
+        SleeplessEntity s = summon((ServerWorld)body.getWorld(), body.getPos());
+        if (s != null) {
+            s.setQuarry(body.getBlockPos());
+        }
+        return s;
+    }
+
+    /** One of the Sleepless comes out of the dark some twenty blocks from here. */
+    static SleeplessEntity summon(ServerWorld world, net.minecraft.util.math.Vec3d to) {
         for (int tries = 0; tries < 12; tries++) {
             double a = world.random.nextDouble() * Math.PI * 2.0;
             double dist = 18.0 + world.random.nextDouble() * 8.0;
-            BlockPos column = BlockPos.ofFloored(body.getX() + Math.cos(a) * dist, body.getY(), body.getZ() + Math.sin(a) * dist);
+            BlockPos column = BlockPos.ofFloored(to.x + Math.cos(a) * dist, to.y, to.z + Math.sin(a) * dist);
             BlockPos at = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, column);
-            if (Math.abs(at.getY() - body.getBlockY()) > 12 || !world.getFluidState(at).isEmpty()) {
+            if (Math.abs(at.getY() - to.y) > 12.0 || !world.getFluidState(at).isEmpty()) {
                 continue;
             }
             SleeplessEntity sleepless = ModEntities.SLEEPLESS.create(world);
@@ -115,7 +129,6 @@ public final class TimeRules {
             }
             sleepless.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, world.random.nextFloat() * 360.0F, 0.0F);
             sleepless.initialize(world, world.getLocalDifficulty(at), SpawnReason.EVENT, null, null);
-            sleepless.setQuarry(body.getBlockPos());
             sleepless.setPersistent();
             world.spawnEntity(sleepless);
             return sleepless;
@@ -128,7 +141,7 @@ public final class TimeRules {
         HELD.remove(player.getUuid());
         ServerWorld overworld = server.getOverworld();
         long tod = overworld.getTimeOfDay() % 24000L;
-        if (reason.own && everybodyDreamt && tod >= NIGHTFALL && overworld.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)) {
+        if (reason.own && everybodyDreamt && tod >= NIGHTFALL && !BorrowedNight.nailed(server) && overworld.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)) {
             overworld.setTimeOfDay(overworld.getTimeOfDay() - tod + 24000L);
             if (overworld.getGameRules().getBoolean(GameRules.DO_WEATHER_CYCLE) && overworld.isRaining()) {
                 overworld.setWeather(0, 0, false, false);

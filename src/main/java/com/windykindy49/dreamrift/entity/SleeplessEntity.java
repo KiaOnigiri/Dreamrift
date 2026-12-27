@@ -38,7 +38,13 @@ import net.minecraft.world.World;
  */
 public class SleeplessEntity extends HostileEntity {
     public static double WAKE_RADIUS = 10.0;
+    /** What its hands are doing: nothing, pulling at a thread from where it stands, or drawing a nail. */
+    private static final net.minecraft.entity.data.TrackedData<Byte> HANDS = net.minecraft.entity.data.DataTracker.registerData(SleeplessEntity.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.BYTE);
     private BlockPos quarry;
+    /** The nail it has come to draw, how near it has been to it, and how long it has come no nearer. */
+    private BlockPos nail;
+    private double nearest = Double.MAX_VALUE;
+    private int still;
 
     public SleeplessEntity(EntityType<? extends SleeplessEntity> type, World world) {
         super(type, world);
@@ -59,15 +65,64 @@ public class SleeplessEntity extends HostileEntity {
     }
 
     @Override
+    protected void initDataTracker() {
+        super.initDataTracker();
+        this.dataTracker.startTracking(HANDS, (byte)0);
+    }
+
+    public int hands() {
+        return this.dataTracker.get(HANDS);
+    }
+
+    /** It comes for the nail that holds the moon, and for nobody, unless it is struck. */
+    public void pullAt(BlockPos nail) {
+        this.nail = nail;
+        this.nearest = Double.MAX_VALUE;
+        this.still = 0;
+        if (nail == null) {
+            this.dataTracker.set(HANDS, (byte)0);
+        }
+    }
+
+    public boolean pulls() {
+        return this.nail != null;
+    }
+
+    /** Five ticks of its coming: 0 while it is on its way or has somebody to see to, 2 when it has the nail in its hands; 1 when it gets no nearer, and pulls at the thread from where it stands. */
+    public int pulling(net.minecraft.util.math.Vec3d at) {
+        int how = 0;
+        if (this.getTarget() == null) {
+            double dx = this.getX() - at.x, dz = this.getZ() - at.z, far = Math.sqrt(dx * dx + dz * dz);
+            if (far < 2.3 && Math.abs(this.getY() - at.y) < 2.5) {
+                how = 2;
+            } else if (far < this.nearest - 0.5) {
+                this.nearest = far;
+                this.still = 0;
+            } else {
+                this.still += 5;
+                how = this.still > 160 ? 1 : 0;
+            }
+        }
+        this.dataTracker.set(HANDS, (byte)how);
+        return how;
+    }
+
+    @Override
     protected void initGoals() {
         this.goalSelector.add(0, new SwimGoal(this));
+        this.goalSelector.add(1, new PullGoal());
         this.goalSelector.add(1, new GoToBodyGoal());
         this.goalSelector.add(2, new MeleeAttackGoal(this, 1.0, false));
         this.goalSelector.add(5, new WanderAroundFarGoal(this, 0.8));
         this.goalSelector.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 12.0F));
         this.goalSelector.add(7, new LookAroundGoal(this));
         this.targetSelector.add(1, new RevengeGoal(this));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true) {
+            @Override
+            public boolean canStart() {
+                return !SleeplessEntity.this.pulls() && super.canStart();
+            }
+        });
     }
 
     @Override
@@ -91,6 +146,42 @@ public class SleeplessEntity extends HostileEntity {
         }
     }
 
+    /** Walks to the nail, and takes hold of it. */
+    private final class PullGoal extends Goal {
+        private int repath;
+
+        PullGoal() {
+            this.setControls(EnumSet.of(Control.MOVE, Control.LOOK));
+        }
+
+        @Override
+        public boolean canStart() {
+            return SleeplessEntity.this.nail != null && SleeplessEntity.this.getTarget() == null;
+        }
+
+        @Override
+        public void tick() {
+            SleeplessEntity self = SleeplessEntity.this;
+            if (self.nail == null) {
+                return;
+            }
+            double x = self.nail.getX() + 0.5, y = self.nail.getY(), z = self.nail.getZ() + 0.5;
+            // (whoever has it in their hands looks at it; whoever pulls at the thread looks where the thread goes)
+            self.getLookControl().lookAt(x, y + (self.hands() == 1 ? 12.0 : 0.6), z, 30.0F, 30.0F);
+            if (self.squaredDistanceTo(x, y, z) < 3.2) {
+                self.getNavigation().stop();
+            } else if (this.repath-- <= 0) {
+                this.repath = 20;
+                self.getNavigation().startMovingTo(x, y, z, 1.0);
+            }
+        }
+
+        @Override
+        public boolean shouldRunEveryTick() {
+            return true;
+        }
+    }
+
     /** Walks to the nearest sleeping body, or to the place it was sent to, and strikes the body: the blow is what wakes its owner. */
     private final class GoToBodyGoal extends Goal {
         private SleepingBodyEntity body;
@@ -102,7 +193,7 @@ public class SleeplessEntity extends HostileEntity {
 
         @Override
         public boolean canStart() {
-            if (SleeplessEntity.this.getTarget() != null) {
+            if (SleeplessEntity.this.getTarget() != null || SleeplessEntity.this.pulls()) {
                 return false;
             }
             List<SleepingBodyEntity> near = SleeplessEntity.this.getWorld().getEntitiesByClass(SleepingBodyEntity.class, SleeplessEntity.this.getBoundingBox().expand(24.0), e -> !e.isRemoved());
@@ -167,6 +258,9 @@ public class SleeplessEntity extends HostileEntity {
         if (this.quarry != null) {
             nbt.put("Quarry", NbtHelper.fromBlockPos(this.quarry));
         }
+        if (this.nail != null) {
+            nbt.put("Nail", NbtHelper.fromBlockPos(this.nail));
+        }
     }
 
     @Override
@@ -175,6 +269,7 @@ public class SleeplessEntity extends HostileEntity {
         if (nbt.contains("Quarry")) {
             this.quarry = NbtHelper.toBlockPos(nbt.getCompound("Quarry"));
         }
+        this.nail = nbt.contains("Nail") ? NbtHelper.toBlockPos(nbt.getCompound("Nail")) : null;
     }
 
     @Override

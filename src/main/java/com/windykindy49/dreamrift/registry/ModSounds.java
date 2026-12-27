@@ -6,6 +6,9 @@ import net.minecraft.registry.Registry;
 import net.minecraft.sound.SoundEvent;
 
 public final class ModSounds {
+    public static final SoundEvent NIGHT_SCOOP = add("item.night_vial.scoop"), NIGHT_POUR = add("item.night_vial.pour");
+    public static final SoundEvent NAIL_BLOW = add("block.moon_nail.blow"), NAIL_DULL = add("block.moon_nail.dull"), NAIL_HOLDS = add("block.moon_nail.holds"), NAIL_HUM = add("block.moon_nail.hum"),
+        NAIL_CREAK = add("block.moon_nail.creak"), NAIL_TORN = add("block.moon_nail.torn"), NAIL_WORN = add("block.moon_nail.worn");
     public static final SoundEvent MOTH_FLUTTER = add("entity.dream_moth.flutter");
     public static final SoundEvent MOTH_HURT = add("entity.dream_moth.hurt");
     public static final SoundEvent DROWSER_AMBIENT = add("entity.drowser.ambient");

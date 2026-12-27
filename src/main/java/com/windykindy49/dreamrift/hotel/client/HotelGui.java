@@ -250,6 +250,14 @@ public final class HotelGui {
                 Key k = new Key(DESK, 320, 0, 35, 20, this.x + 5 + i % 2 * 37, y + i / 2 * 21, 35, Text.literal(Integer.toString(o.price())), HotelSounds.TIPS, () -> this.press(id));
                 k.stack = o.stack();
                 k.setTooltip(Tooltip.of(o.stack().getName()));
+                if (o.stack().isOf(HotelScreens.LATER_SIGN)) {
+                    k.setTooltip(Tooltip.of(Text.translatable("screen.dreamrift.hotel_desk.later")));
+                    // (it is sold a few times a night)
+                    k.active = o.price() > 0;
+                    if (!k.active) {
+                        k.setMessage(Text.empty());
+                    }
+                }
                 if (o.stack().isOf(HotelItems.SUPPER)) {
                     this.supper = k;
                     this.handledScreenTick();

@@ -274,6 +274,18 @@ public final class Net {
         send(player, FAIR, buf);
     }
 
+    public static final Identifier NAIL = Dreamrift.id("nail");
+
+    /** Where the nail stands that the moon hangs by, or that the moon goes as it always has. */
+    public static void nail(ServerPlayerEntity player, net.minecraft.util.math.BlockPos pos) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeBoolean(pos != null);
+        if (pos != null) {
+            buf.writeBlockPos(pos);
+        }
+        send(player, NAIL, buf);
+    }
+
     public static final Identifier FOLD = Dreamrift.id("fold");
 
     /** The player has passed through a rift: the sight folds to a crack and opens again. */

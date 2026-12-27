@@ -138,6 +138,8 @@ public final class ModItems {
     public static final Item RAW_ONIRITE = add("raw_onirite", new Item(new FabricItemSettings()));
     public static final Item MATURE_ONIRITE = add("mature_onirite", new Item(new FabricItemSettings().rarity(net.minecraft.util.Rarity.UNCOMMON)));
     public static final Item REINFORCED_ONIRITE = add("reinforced_onirite", new Item(new FabricItemSettings().rarity(net.minecraft.util.Rarity.RARE)));
+    public static final Item NIGHT_VIAL = add("night_vial", new com.windykindy49.dreamrift.item.NightVialItem(new FabricItemSettings().maxCount(16).rarity(net.minecraft.util.Rarity.UNCOMMON)));
+    public static final Item MOON_NAIL = add("moon_nail", new BlockItem(ModBlocks.MOON_NAIL, new FabricItemSettings().maxCount(1).rarity(net.minecraft.util.Rarity.RARE)));
     public static final Item UNFINISHED_NEEDLE = add("unfinished_needle", new com.windykindy49.dreamrift.item.NeedleItems.Unfinished(new FabricItemSettings().maxCount(1)));
     public static final Item DREAMER_NEEDLE = add("dreamer_needle", new com.windykindy49.dreamrift.item.NeedleItems.Needle(new FabricItemSettings().maxCount(1).rarity(net.minecraft.util.Rarity.RARE)));
 

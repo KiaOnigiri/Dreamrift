@@ -30,6 +30,8 @@ public final class HotelScreens {
     public static int BELL_PRICE = 8, PLAN_PRICE = 10, SIGN_PRICE = 3, TEA_PRICE = 1, COCOA_PRICE = 2, SUPPER_PRICE = 3;
     /** What the lost and found asks for a thing, what the lift costs, and what it costs to have a companion called back. */
     public static int LOST_PRICE = 2, LIFT_PRICE = 1, RECALL_PRICE = 5;
+    /** What a later morning costs the first time; the second time twice as much, and so on. */
+    public static int LATER_PRICE = 5;
     /** From which landing on the drawing of a lift is among the goods. */
     public static int LIFT_PLAN = 30;
 
@@ -88,6 +90,9 @@ public final class HotelScreens {
     }
 
     // ------------------------------------------------------------------------------------------------ the reception desk
+
+    /** What stands on the button for a later morning. */
+    public static final net.minecraft.item.Item LATER_SIGN = net.minecraft.item.Items.CLOCK;
 
     /** Buttons of the desk: the bill, the lost and found, then what is sold, then who can be called back. */
     public static final int CHECK_OUT = 0, LOST = 1, SOLD = 10, CALL_BACK = 40;
@@ -268,6 +273,20 @@ public final class HotelScreens {
             }
             if (id >= SOLD && id < SOLD + this.offers.size()) {
                 Offer o = this.offers.get(id - SOLD);
+                if (o.stack.isOf(LATER_SIGN)) {
+                    int price = l == null ? 0 : l.stay.laterPrice();
+                    if (price <= 0) {
+                        return true;
+                    }
+                    if (pay(p, price)) {
+                        l.stay.later();
+                        p.playSound(HotelSounds.CLOCK_STRIKES, SoundCategory.AMBIENT, 0.4F, 1.35F);
+                        openDesk(p, this.landing);
+                    } else {
+                        poor(p, price);
+                    }
+                    return true;
+                }
                 if (o.stack.isOf(HotelItems.SUPPER)) {
                     // not over the desk: it is brought
                     RoomService.order(p, this.landing);
@@ -329,6 +348,9 @@ public final class HotelScreens {
         List<String> away = new ArrayList<>();
         List<UUID> ids = new ArrayList<>();
         Stay s = Stay.of(p.getUuid());
+        if (s != null && Hotel.LATER_MOST > 0) {
+            offers.add(new Offer(new ItemStack(LATER_SIGN), s.laterPrice()));
+        }
         if (s != null) {
             for (UUID id : s.evicted) {
                 ServerPlayerEntity o = p.getServer().getPlayerManager().getPlayer(id);

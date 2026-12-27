@@ -79,6 +79,8 @@ public final class Hotel {
     public static int DAY_STAY = 9600;
     /** How long before dawn the clock strikes, and how much longer than others a guest with a silver card may stay. */
     public static int CLOCK_WARNS = 1200, LATE_CHECKOUT = 1200;
+    /** A later morning, bought at the desk: by how many ticks, and how many times a night. And how many bottles of night a stay takes. */
+    public static int LATER = 2400, LATER_MOST = 3, POURS = 3;
     /** How long an opened door waits for those who are behind. */
     public static int DOOR_WAITS = 200;
     /** How many rooms a guest has been in lately are not shown to them again while there are others. */

@@ -27,6 +27,8 @@ public final class ModBlocks {
         .strength(2.0F).sounds(ModSoundGroups.DREAMWOOD).nonOpaque().luminance(s -> s.get(DreamerHeadboardBlock.LIT) ? 7 : 0)));
     public static final Block MOTH_LANTERN = add("moth_lantern", new MothLanternBlock(FabricBlockSettings.create().mapColor(MapColor.GOLD)
         .strength(1.5F).sounds(ModSoundGroups.BRASS).nonOpaque().luminance(s -> 12).pistonBehavior(PistonBehavior.DESTROY)));
+    public static final Block MOON_NAIL = add("moon_nail", new com.windykindy49.dreamrift.block.MoonNailBlock(FabricBlockSettings.create().mapColor(MapColor.LIGHT_BLUE_GRAY).strength(5.0F, 1200.0F)
+        .sounds(BlockSoundGroup.METAL).nonOpaque().pistonBehavior(net.minecraft.block.piston.PistonBehavior.BLOCK).luminance(state -> state.get(com.windykindy49.dreamrift.block.MoonNailBlock.HOLDS) ? 7 : 0)));
     public static final Block SLEEP_HOURGLASS = add("sleep_hourglass", new SleepHourglassBlock(FabricBlockSettings.create().mapColor(MapColor.PALE_YELLOW)
         .strength(0.8F).sounds(BlockSoundGroup.GLASS).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
     public static final Block ALARM_CLOCK = add("alarm_clock", new AlarmClockBlock(FabricBlockSettings.create().mapColor(MapColor.ORANGE)

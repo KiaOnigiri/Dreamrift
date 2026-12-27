@@ -47,8 +47,10 @@ public final class Stay {
     /** How many chains have been laid. */
     int laid;
     private boolean warned, met;
-    /** What has been slept away of the night, in ticks. */
+    /** What has been slept away of the night, in ticks; what has been added to it counts against that. */
     private int lost;
+    /** How many bottles of night have been let out here, and how many times the desk has been paid for a later morning. */
+    private int poured, later;
     /** For how long it has been waiting for its first guest. */
     int idle;
     /** Till when nothing in the hotel moves: somebody of the company has come to themselves in the middle of the dream. */
@@ -64,7 +66,7 @@ public final class Stay {
         this.began = over.getTime();
         long tod = over.getTimeOfDay() % 24000L;
         // it is over with the night it began in. Somebody else who wakes early may bring the morning before that: the thirteenth hour knows nothing of it
-        this.lasts = tod >= 12000L && tod < Hotel.DAWN - 200 ? Hotel.DAWN - tod : Hotel.DAY_STAY;
+        this.lasts = tod >= 12000L && tod < Hotel.DAWN - 200 ? com.windykindy49.dreamrift.core.BorrowedNight.lasts(world.getServer(), tod, Hotel.DAWN) : Hotel.DAY_STAY;
     }
 
     // ------------------------------------------------------------------------------------------------ all of them
@@ -306,6 +308,39 @@ public final class Stay {
         this.lost += ticks;
     }
 
+    private void gain(int ticks) {
+        this.lost -= ticks;
+        // (the clock will strike again when there is a minute left)
+        this.warned &= this.left() <= Hotel.CLOCK_WARNS;
+    }
+
+    /** A bottle of some other night is let out here. No night takes more than a few. */
+    public boolean pour(int ticks) {
+        if (this.poured >= Hotel.POURS) {
+            return false;
+        }
+        this.poured++;
+        this.gain(ticks);
+        return true;
+    }
+
+    /** What the desk asks for a later morning now, or 0 when it has none left to sell. */
+    public int laterPrice() {
+        return this.later >= Hotel.LATER_MOST ? 0 : HotelScreens.LATER_PRICE * (this.later + 1);
+    }
+
+    /** The company has paid: its morning comes later. */
+    void later() {
+        this.later++;
+        this.gain(Hotel.LATER);
+    }
+
+    /** Whether the night stands still for this company: the moon is held in the waking world, or the master of the house is being fought. */
+    private boolean stands() {
+        return com.windykindy49.dreamrift.core.BorrowedNight.nailed(this.world.getServer())
+            || this.anchors.get(100) instanceof Room r && r.kind instanceof com.windykindy49.dreamrift.hotel.room.Ballroom b && b.fight() != null && b.fight().on();
+    }
+
     // ------------------------------------------------------------------------------------------------ the tick
 
     private void tick() {
@@ -326,6 +361,9 @@ public final class Stay {
             return;
         }
         this.met = true;
+        if (this.stands()) {
+            this.lost--;
+        }
         if (this.ticks % 10 == 0) {
             if (this.left() <= 0) {
                 for (Lodger l : new ArrayList<>(this.lodgers.values())) {
