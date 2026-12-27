@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.guard.night;
 
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.registry.ModItems;
+import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -18,6 +19,8 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.loot.context.LootContextParameterSet;
+import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -25,6 +28,7 @@ import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.Properties;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
@@ -130,13 +134,20 @@ public class Spindle extends BlockWithEntity {
             return ActionResult.CONSUME;
         }
         ServerWorld w = (ServerWorld)world;
-        if (!e.minds(p)) {
-            // it is somebody else's: it does not so much as turn
-            w.playSound(null, pos, this.getSoundGroup(state).getHitSound(), SoundCategory.BLOCKS, 0.6F, 0.7F);
+        if (e.dreamt()) {
             return ActionResult.CONSUME;
         }
+        if (e.owner() == null) {
+            e.belongs(p);
+        }
         ItemStack held = p.getStackInHand(hand);
-        boolean dream = held.isOf(ModItems.DREAM_THREAD), moon = held.isOf(ModItems.MOON_SPOOL);
+        boolean dream = held.isOf(ModItems.DREAM_THREAD), moon = held.isOf(ModItems.MOON_SPOOL), own = Foes.owner(p, e.owner()) || p.getAbilities().creativeMode;
+        // a friend may wind thread on it; whom it minds is for its owner to say
+        if (!own && (!(dream || moon) || Foes.stranger(p, e.owner()))) {
+            w.playSound(null, pos, this.getSoundGroup(state).getHitSound(), SoundCategory.BLOCKS, 0.6F, 0.7F);
+            p.sendMessage(Text.translatable("message.dreamrift.sentinel_spindle.not_yours"), true);
+            return ActionResult.CONSUME;
+        }
         if (dream || moon) {
             int wound = dream ? e.wind(SpindleEntity.DREAM, SpindleEntity.PER_THREAD, 1) : e.wind(SpindleEntity.MOON, SpindleEntity.PER_NOTCH, held.getMaxDamage() - held.getDamage());
             if (wound > 0) {
@@ -156,9 +167,10 @@ public class Spindle extends BlockWithEntity {
         return ActionResult.CONSUME;
     }
 
-    /** Whether somebody may tell the guards of this owner what to do: the owner, their friends, and whoever may do anything. */
-    static boolean minds(ServerPlayerEntity p, java.util.UUID owner) {
-        return owner == null || Foes.owner(p, owner) || p.getAbilities().creativeMode || !Foes.stranger(p, owner);
+    /** One that is only dreamt of leaves nothing. */
+    @Override
+    public List<ItemStack> getDroppedStacks(BlockState state, LootContextParameterSet.Builder builder) {
+        return builder.getOptional(LootContextParameters.BLOCK_ENTITY) instanceof SpindleEntity e && e.dreamt() ? List.of() : super.getDroppedStacks(state, builder);
     }
 
     /** One as it is taken away with thread on it: for the tab, and for checks. */

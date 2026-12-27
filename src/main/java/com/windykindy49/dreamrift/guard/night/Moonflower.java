@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.guard.night;
 
 import com.windykindy49.dreamrift.registry.ModItems;
+import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -16,6 +17,8 @@ import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.loot.context.LootContextParameterSet;
+import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.stat.Stats;
@@ -157,7 +160,7 @@ public class Moonflower extends BlockWithEntity {
                 return Blocks.AIR.getDefaultState();
             }
             // it has been pulled out of its tub: the tub stays where it is
-            if (world instanceof ServerWorld w) {
+            if (world instanceof ServerWorld w && !(w.getBlockEntity(pos) instanceof MoonflowerEntity e && e.dreamt())) {
                 dropStack(w, pos.up(), whole(state));
             }
             return NightGuards.MOON_TUB.getDefaultState();
@@ -168,6 +171,12 @@ public class Moonflower extends BlockWithEntity {
     /** What one has of it when it is dug up: the whole flower, or, while it has not flowered, its bulb. */
     static ItemStack whole(BlockState state) {
         return new ItemStack(state.get(AGE) == GROWN ? NightGuards.MOONFLOWER_ITEM : NightGuards.BULB);
+    }
+
+    /** One that is only dreamt of leaves nothing. */
+    @Override
+    public List<ItemStack> getDroppedStacks(BlockState state, LootContextParameterSet.Builder builder) {
+        return builder.getOptional(LootContextParameters.BLOCK_ENTITY) instanceof MoonflowerEntity e && e.dreamt() ? List.of() : super.getDroppedStacks(state, builder);
     }
 
     @Override

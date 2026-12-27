@@ -1,10 +1,12 @@
 package com.windykindy49.dreamrift.guard.night;
 
 import net.minecraft.advancement.criterion.Criteria;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.AliasedBlockItem;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
@@ -12,6 +14,7 @@ import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.UseAction;
@@ -37,8 +40,25 @@ final class NightItems {
             return s.canPlaceAt(ctx.getWorld(), ctx.getBlockPos()) && Moonflower.room(ctx.getWorld(), ctx.getBlockPos(), this.age) && this.canPlace(ctx, s) ? s : null;
         }
 
+        @Override
+        public ActionResult place(ItemPlacementContext ctx) {
+            return Grounds.refused(ctx.getWorld(), ctx.getBlockPos(), ctx.getPlayer()) ? ActionResult.FAIL : super.place(ctx);
+        }
+
         int age() {
             return this.age;
+        }
+    }
+
+    /** The spindle, or the tub. */
+    static final class Standing extends BlockItem {
+        Standing(Block block, Settings settings) {
+            super(block, settings);
+        }
+
+        @Override
+        public ActionResult place(ItemPlacementContext ctx) {
+            return Grounds.refused(ctx.getWorld(), ctx.getBlockPos(), ctx.getPlayer()) ? ActionResult.FAIL : super.place(ctx);
         }
     }
 

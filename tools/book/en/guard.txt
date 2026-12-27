@@ -1,0 +1,85 @@
+@@ section.guard.title
+The Watch
+
+@@ section.guard
+While you sleep, somebody has to be awake. This is about those who can be asked to.
+
+// ------------------------------------------------------------
+@@ guard_moonflower.title
+Moonflower
+
+@@ guard_moonflower.hint
+Obtain a moonflower bulb
+
+@@ guard_moonflower
+> A flower that turned to look after you: a quiet night.
+
+By day it sleeps with its head hanging. At dusk the petals come apart one by one, and the flower turns to the moon. It follows the moon all night, from east to west, and shows you what time it is.
+
+@@ guard_moonflower.1
+## Growing one
+Set the bulb in the ground where the sky can be seen. It grows only at night, and does not mind the cold. Give it [[moon_water|moon water]], and it grows a little at once.
+
+Where there is no ground, a tub will do.
+
+A grown flower can be dug up whole, and will take root in a new place. Under a roof it does not open.
+
+@@ guard_moonflower.2
+## What it cannot stand
+Monsters. The moonflower turns to whoever has come within fourteen blocks, gathers light and shoots a seed. That is two hearts. Whoever is hit can be seen through walls for a second.
+
+Watered with moon water, it shoots twice as often until morning.
+
+There is one moon for all of them. More than six close together are no use: they get no more light for it.
+
+@@ guard_moonflower.3
+## What it gives
+[[moth|Dream moths]] come to it sooner than to any other flower, and a [[lantern|lantern]] hung nearby gathers pollen.
+
+Once a night shears will take a petal or two off it, and by the next night they have grown again. The petals make light blue dye, a new bulb and moon tea. Whoever drinks it sees almost as if by day under the open sky, until morning.
+
+@@ guard_moonflower.4
+## In a dream
+A moonflower that grows by your house is in your dream as well. There it is always open and shoots at shades. There is nothing to be had of it in a dream, and in a nightmare it does not wake.
+
+// ------------------------------------------------------------
+@@ guard_spindle.title
+Sentinel spindle
+
+@@ guard_spindle.hint
+Obtain a sentinel spindle
+
+@@ guard_spindle
+> A thread caught round your foot: you will be late everywhere.
+
+Legs of brass, a [[spindle|spindle]] on them, a needle in the eye. Whoever comes within twelve blocks has it thrown at them. The thread goes round them, and the needle sticks in the ground behind their back. For five seconds they can only walk away, half as fast as usual, and cannot jump.
+
+@@ guard_spindle.1
+## Thread
+Click the spindle with a ball of [[thread|dream thread]] or with a [[spool|spool of moon thread]]. How much is left can be seen by how thick it is wound. A ball lasts for eight throws, one notch of the spool for four. Moon thread holds for eight seconds. What was wound on last comes off first.
+
+The spindle holds one at a time, and then takes three seconds to gather its thread.
+
+@@ guard_spindle.2
+## Whom to catch
+Click again, and the bead under the spindle changes, and with it the picture on the tag.
+
+**Red**: monsters.
+
+**Green**: animals. The spindle leaves a herd alone until one of it strays, and brings the stray back.
+
+**Blue**: strange players, if they may fight here.
+
+**Violet**: everybody who has no owner.
+
+Someone else's spindle cannot be switched. A redstone signal keeps it still.
+
+@@ guard_spindle.3
+## Where to put it
+Right beside what you are guarding: a door, a bed, a [[moon_nail|nail]]. The thread keeps them away from the spindle itself. And whoever is running off, it does not let go any farther.
+
+It cannot hold the huge and the mighty. They stumble and walk on.
+
+@@ guard_spindle.4
+## In a dream
+A spindle by your house stands in your dream as well, and there its thread never ends. The [[uninvited|Uninvited]] tears it in a second, but is not so calm after that. In a nightmare it sleeps.

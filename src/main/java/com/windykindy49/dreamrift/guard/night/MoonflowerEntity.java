@@ -43,6 +43,9 @@ public class MoonflowerEntity extends BlockEntity {
     public static int GLOWS = 20;
     /** How many times in one night petals can be cut from it. */
     public static int CUTS = 1;
+    /** So many that stand open within so many blocks of each other have light enough for all; where there are more, each waits the longer between two seeds. */
+    public static int SHARE = 6;
+    public static double SHARE_NEAR = 10.0;
 
     private static final int AIMS = 12, STEP = OPENS() / Moonflower.WIDE;
     private static final int AIM = 1, SHOT = 2;
@@ -54,7 +57,8 @@ public class MoonflowerEntity extends BlockEntity {
     private int cuts, bare;
     // ---- of this moment, not kept
     private LivingEntity target;
-    private int next = AIMS + 8, looks, moves;
+    private int next = AIMS + 8, moves, about = 1;
+    private boolean asleep, stood;
     /** Whom whoever looks at it sees it aim at. */
     private int seenTarget = -1;
     public FlowerMotion motion;
@@ -119,6 +123,11 @@ public class MoonflowerEntity extends BlockEntity {
         }
     }
 
+    /** Whether it is only dreamt of. */
+    boolean dreamt() {
+        return this.world != null && Grounds.dreamt(this.world, this.owner);
+    }
+
     void belongs(PlayerEntity p) {
         this.owner = p.getUuid();
         this.markDirty();
@@ -178,7 +187,7 @@ public class MoonflowerEntity extends BlockEntity {
     /** Takes a petal or two off one that is open. They grow again by the next night. */
     boolean cut(ServerWorld world) {
         BlockState up = world.getBlockState(this.pos.up());
-        if (!Moonflower.blooms(up) || this.cuts >= CUTS) {
+        if (!Moonflower.blooms(up) || this.cuts >= CUTS || this.dreamt()) {
             return false;
         }
         int n = 1 + world.random.nextInt(2);
@@ -224,8 +233,16 @@ public class MoonflowerEntity extends BlockEntity {
             return;
         }
         float late = (pos.asLong() * 0x9E3779B9L >>> 40 & 255L) / 255.0F * 0.010F;
-        boolean wants = NightSky.night(world, late) && world.isSkyVisible(high);
+        this.asleep = Grounds.nightmare(world, pos);
+        boolean wants = NightSky.night(world, late) && world.isSkyVisible(high) && !this.asleep;
         int is = up.get(Moonflower.OPEN), to = !wants ? 0 : this.watered ? Moonflower.WIDE + 1 : Moonflower.WIDE;
+        if (!this.stood && is != to && this.dreamt()) {
+            // in a dream it is night from the first, and it has been open all along
+            world.setBlockState(high, up.with(Moonflower.OPEN, to), Block.NOTIFY_ALL);
+            is = to;
+        }
+        this.stood = true;
+        this.about = to == 0 ? 1 : Math.max(1, openNear(world, pos, SHARE_NEAR).size());
         if (is != to && ++this.moves * 10 >= STEP) {
             this.moves = 0;
             if (is == 0 || is == Moonflower.WIDE && to == 0) {
@@ -264,7 +281,7 @@ public class MoonflowerEntity extends BlockEntity {
     private boolean foe(LivingEntity e, Vec3d from) {
         boolean marked = Foes.marked(e);
         double reach = marked ? Math.max(MARKED, REACH) : REACH;
-        return middle(e).squaredDistanceTo(from) <= reach * reach && (Foes.monster(e) || marked && Foes.stranger(e, this.owner) && e.getServer().isPvpEnabled());
+        return middle(e).squaredDistanceTo(from) <= reach * reach && (Foes.monster(e) || marked && Foes.stranger(e, this.owner) && Grounds.war((ServerWorld)this.world));
     }
 
     private static boolean sees(ServerWorld world, Vec3d from, LivingEntity e) {
@@ -303,12 +320,18 @@ public class MoonflowerEntity extends BlockEntity {
         if (this.next > 0) {
             return;
         }
-        this.next = Math.max(2, this.watered ? EVERY / 2 : EVERY);
+        this.next = this.every();
         Vec3d at = middle(this.target), from = heart(pos, at);
         MoonSeedEntity seed = new MoonSeedEntity(world, from, at.subtract(from), this.target, this.pos, this.owner);
         world.spawnEntity(seed);
         world.addSyncedBlockEvent(pos, this.getCachedState().getBlock(), SHOT, 0);
         world.playSound(null, from.x, from.y, from.z, NightGuards.FLOWER_SHOOTS, SoundCategory.BLOCKS, 1.0F, 0.94F + world.random.nextFloat() * 0.12F);
+    }
+
+    /** Ticks between two of its seeds just now: half as many when it has been watered, and the more the more of them there are to share the light of one moon. */
+    int every() {
+        double share = Math.max(1.0, this.about / (double)Math.max(1, SHARE));
+        return Math.max(2, (int)Math.round((this.watered ? EVERY / 2.0 : EVERY) * share));
     }
 
     /** A seed of its own has struck a monster: that is worth writing down. */

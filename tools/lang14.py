@@ -58,6 +58,8 @@ night_vial.full | This night can't be made any longer | Эту ночь уже �
 moon_nail.no_moon | The moon can't be seen from here | Отсюда не видно луны
 moon_nail.nailed | The moon is held already | Луна уже прибита
 moon_nail.owed | The last night has not been paid back yet | Прошлая ночь ещё не возвращена
+guard.not_here | It can't stand here | Здесь не поставить
+sentinel_spindle.not_yours | This is someone else's spindle | Это чужое веретено
 garden.elsewhere | A garden bed can't be placed here | Здесь нельзя поставить грядку
 garden.far | A garden bed can't be placed here | Здесь нельзя поставить грядку
 garden.many | Garden beds in one dream: %s at most | Грядок в одном сне: не больше %s

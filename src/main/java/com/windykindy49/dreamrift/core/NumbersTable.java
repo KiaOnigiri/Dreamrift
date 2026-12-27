@@ -714,5 +714,25 @@ final class NumbersTable {
         Numbers.expose("bed.shield_noticed", com.windykindy49.dreamrift.bed.item.Toys5.class, "NOTICED", "From what part of the usual way creatures notice somebody who crouches behind the cardboard shield.", 0.0, 1.0);
         Numbers.expose("bed.ship_pace", com.windykindy49.dreamrift.bed.entity.ShipEntity.class, "QUICK", "How many times as fast as a boat the ship out of the bottle is.", 0.5, 4.0);
         Numbers.expose("bed.plough_wound", com.windykindy49.dreamrift.bed.entity.PloughEntity.class, "WINDS", "How long the clockwork triceratops goes when it is wound to the end, in ticks.", 40.0, 6000.0);
+        Numbers.expose("guard.moonflower_sees", com.windykindy49.dreamrift.guard.night.MoonflowerEntity.class, "REACH", "How far a moonflower sees a monster, in blocks.", 2.0, 40.0);
+        Numbers.expose("guard.moonflower_sees_marked", com.windykindy49.dreamrift.guard.night.MoonflowerEntity.class, "MARKED", "And one that has been pointed out to it by another guard, in blocks.", 2.0, 48.0);
+        Numbers.expose("guard.moonflower_hurts", com.windykindy49.dreamrift.guard.night.MoonflowerEntity.class, "HURTS", "How hard its seed hits: 2 is a heart.", 0.0, 100.0);
+        Numbers.expose("guard.moonflower_shoots_every", com.windykindy49.dreamrift.guard.night.MoonflowerEntity.class, "EVERY", "It shoots every so many ticks; one that has been given moon water, twice as often.", 4.0, 1200.0);
+        Numbers.expose("guard.moonflowers_at_full", com.windykindy49.dreamrift.guard.night.MoonflowerEntity.class, "SHARE", "So many moonflowers near each other shoot at their full pace; where there are n of them, each waits n / this times as long.", 1.0, 1000.0);
+        Numbers.expose("guard.moonflowers_near", com.windykindy49.dreamrift.guard.night.MoonflowerEntity.class, "SHARE_NEAR", "How near to each other they have to be to count, in blocks.", 1.0, 48.0);
+        Numbers.expose("guard.moonflower_glows", com.windykindy49.dreamrift.guard.night.MoonflowerEntity.class, "GLOWS", "For how long whoever it has hit is seen through walls, in ticks.", 0.0, 1200.0);
+        Numbers.expose("guard.moonflower_cuts", com.windykindy49.dreamrift.guard.night.MoonflowerEntity.class, "CUTS", "How many times in one night petals can be cut from one.", 0.0, 16.0);
+        Numbers.expose("guard.moonflower_grows_one_in", com.windykindy49.dreamrift.guard.night.Moonflower.class, "GROWS_ONE_IN", "A young one grows a stage once in so many looks of the night at it; one look comes about once a minute.", 1.0, 1000.0);
+        Numbers.expose("guard.spindle_reaches", com.windykindy49.dreamrift.guard.night.SpindleEntity.class, "REACH", "How far a sentinel spindle throws, in blocks.", 3.0, 32.0);
+        Numbers.expose("guard.spindle_holds", com.windykindy49.dreamrift.guard.night.SpindleEntity.class, "HOLDS", "For how long it holds one by a dream thread, in ticks.", 5.0, 6000.0);
+        Numbers.expose("guard.spindle_holds_by_moon", com.windykindy49.dreamrift.guard.night.SpindleEntity.class, "MOON_HOLDS", "And by a thread of the moon, in ticks.", 5.0, 6000.0);
+        Numbers.expose("guard.spindle_reels", com.windykindy49.dreamrift.guard.night.SpindleEntity.class, "REELS", "For how long it winds the thread in after that, in ticks.", 10.0, 6000.0);
+        Numbers.expose("guard.spindle_carries", com.windykindy49.dreamrift.guard.night.SpindleEntity.class, "CAPACITY", "Thread for how many throws can be wound on it.", 1.0, 1024.0);
+        Numbers.expose("guard.spindle_per_thread", com.windykindy49.dreamrift.guard.night.SpindleEntity.class, "PER_THREAD", "How many throws come of one ball of dream thread.", 1.0, 1024.0);
+        Numbers.expose("guard.spindle_per_notch", com.windykindy49.dreamrift.guard.night.SpindleEntity.class, "PER_NOTCH", "How many throws come of one notch of a spool of moon thread.", 1.0, 1024.0);
+        Numbers.expose("guard.spindle_keeps_off", com.windykindy49.dreamrift.guard.night.SpindleEntity.class, "KEEPS_OFF", "Whoever is held is let no nearer to it than this, in blocks.", 0.0, 12.0);
+        Numbers.expose("guard.spindle_lets_be", com.windykindy49.dreamrift.guard.night.SpindleEntity.class, "LETS_BE", "Whoever has been let go is not caught again by any of them for so many ticks.", 0.0, 1200.0);
+        Numbers.expose("guard.spindle_torn_in", com.windykindy49.dreamrift.guard.night.SpindleEntity.class, "TORN_IN", "The Uninvited tears its thread in so many ticks.", 1.0, 1200.0);
+        Numbers.expose("guard.spindle_frays", com.windykindy49.dreamrift.guard.night.SpindleEntity.class, "FRAYS", "And so much of his nerve goes with it, of a hundred.", 0.0, 100.0);
     }
 }

@@ -140,6 +140,12 @@ def spindle():
         if n == 'bead' and t.face not in ('top', 'bottom'): return rgb('ffffff') if t.fx == 0 and t.fy == 0 else None
     f.over(g)
     f.save(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets', 'dreamrift', 'textures', 'entity', 'guard', 'spindle.png'))
+    # what flies off it when it is broken: bits of brass
+    chips = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            chips.putpixel((x, y), step(m['brass'].ramp, 0.55 + 0.22 * (_hash(x // 4, y // 4, 3) - 0.5) + 0.20 * (_hash(x, y, 5) - 0.5)))
+    save(chips, 'block/sentinel_spindle.png')
     return f.img
 
 

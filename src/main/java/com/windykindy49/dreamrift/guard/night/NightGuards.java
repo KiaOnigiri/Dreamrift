@@ -23,7 +23,6 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.particle.DefaultParticleType;
@@ -77,8 +76,8 @@ public final class NightGuards {
     public static final Item MOONFLOWER_ITEM = item("moonflower", new NightItems.Planted(3, new FabricItemSettings().maxCount(16)));
     public static final Item PETAL = item("moon_petal", new Item(new FabricItemSettings()));
     public static final Item TEA = item("moon_tea", new NightItems.Tea(new FabricItemSettings().maxCount(16)));
-    public static final Item TUB_ITEM = item("moon_tub", new BlockItem(MOON_TUB, new FabricItemSettings()));
-    public static final Item SPINDLE_ITEM = item("sentinel_spindle", new BlockItem(SPINDLE, new FabricItemSettings().maxCount(16)));
+    public static final Item TUB_ITEM = item("moon_tub", new NightItems.Standing(MOON_TUB, new FabricItemSettings()));
+    public static final Item SPINDLE_ITEM = item("sentinel_spindle", new NightItems.Standing(SPINDLE, new FabricItemSettings().maxCount(16)));
 
     private static final RegistryKey<ItemGroup> TAB = RegistryKey.of(RegistryKeys.ITEM_GROUP, Dreamrift.id("main"));
 

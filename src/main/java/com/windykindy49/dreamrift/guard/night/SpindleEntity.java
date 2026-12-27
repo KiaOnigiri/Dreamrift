@@ -1,8 +1,10 @@
 package com.windykindy49.dreamrift.guard.night;
 
+import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.core.Slumber;
 import com.windykindy49.dreamrift.core.Sonnik;
+import com.windykindy49.dreamrift.entity.UninvitedEntity;
 import com.windykindy49.dreamrift.guard.Foes;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -30,6 +32,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -57,6 +60,10 @@ public class SpindleEntity extends BlockEntity {
     public static int CAPACITY = 32, PER_THREAD = 8, PER_NOTCH = 4;
     /** Nobody who is held is let nearer to it than this, in blocks. */
     public static double KEEPS_OFF = 3.5;
+    /** Whoever has been let go is not caught again for so many ticks, by any of them. */
+    public static int LETS_BE = 20;
+    /** The Uninvited tears the thread in so many ticks, and with it goes so much of his nerve (all of it is 100). */
+    public static int TORN_IN = 20, FRAYS = 35;
 
     public static final int DREAM = 0, MOON = 1;
     public static final int RESTS = 0, WINDS = 1, THROWS = 2, HELD = 3, REELING = 4;
@@ -69,6 +76,8 @@ public class SpindleEntity extends BlockEntity {
     private static final int TAUT = 1;
     /** Who is held just now, and by which: no two throw at one. */
     private static final Map<LivingEntity, SpindleEntity> CAUGHT = Collections.synchronizedMap(new WeakHashMap<>());
+    /** And who has just been let go, and till what time of the world they are left alone. */
+    private static final Map<LivingEntity, Long> LET_BE = Collections.synchronizedMap(new WeakHashMap<>());
 
     private UUID owner;
     private int mode;
@@ -182,8 +191,13 @@ public class SpindleEntity extends BlockEntity {
         this.markDirty();
     }
 
-    boolean minds(ServerPlayerEntity p) {
-        return Spindle.minds(p, this.owner);
+    UUID owner() {
+        return this.owner;
+    }
+
+    /** Whether it is only dreamt of. */
+    boolean dreamt() {
+        return this.world != null && Grounds.dreamt(this.world, this.owner);
     }
 
     public int mode() {
@@ -235,6 +249,9 @@ public class SpindleEntity extends BlockEntity {
         if (this.thread.isEmpty()) {
             return -1;
         }
+        if (this.dreamt()) {
+            return this.thread.get(this.thread.size() - 1)[0];
+        }
         int[] last = this.thread.get(this.thread.size() - 1);
         if (--last[1] <= 0) {
             this.thread.remove(this.thread.size() - 1);
@@ -268,12 +285,17 @@ public class SpindleEntity extends BlockEntity {
         if (!e.isAlive() || e.isSpectator() || e.hasVehicle() || e instanceof ArmorStandEntity || Slumber.sleeps(e) || owned(e)) {
             return false;
         }
-        boolean stranger = e instanceof PlayerEntity && Foes.stranger(e, this.owner) && e.getServer().isPvpEnabled();
+        if (e instanceof UninvitedEntity u) {
+            // he is minded in the dream he has come into, and by whatever is dreamt of there
+            return this.dreamt() && u.getMode() == UninvitedEntity.WALKER && u.getState() != UninvitedEntity.FLEEING;
+        }
+        boolean stranger = e instanceof PlayerEntity && this.world instanceof ServerWorld w && Grounds.war(w) && Foes.stranger(e, this.owner);
         return switch (this.mode) {
             case MONSTERS -> Foes.monster(e);
             case BEASTS -> (e instanceof AnimalEntity || e instanceof WaterCreatureEntity) && !Foes.monster(e);
             case STRANGERS -> stranger;
-            default -> stranger || e instanceof MobEntity;
+            // (those who belong to dreams are not nobody's: they are left alone)
+            default -> stranger || e instanceof MobEntity && (Foes.monster(e) || !Registries.ENTITY_TYPE.getId(e.getType()).getNamespace().equals(Dreamrift.ID));
         };
     }
 
@@ -299,7 +321,8 @@ public class SpindleEntity extends BlockEntity {
 
     private boolean fits(ServerWorld world, LivingEntity e) {
         SpindleEntity by = CAUGHT.get(e);
-        return (by == null || by == this || by.isRemoved()) && this.minds(e) && (!(e instanceof AnimalEntity || e instanceof WaterCreatureEntity) || this.strays(e))
+        Long until = LET_BE.get(e);
+        return (by == null || by == this || by.isRemoved()) && (until == null || until <= world.getTime()) && this.minds(e) && (!(e instanceof AnimalEntity || e instanceof WaterCreatureEntity) || this.strays(e))
             && MoonflowerEntity.clear(world, eye(this.pos), MoonflowerEntity.middle(e), e);
     }
 
@@ -321,8 +344,10 @@ public class SpindleEntity extends BlockEntity {
 
     private void loose() {
         if (this.target != null) {
-            CAUGHT.remove(this.target, this);
-            this.target.removeStatusEffect(NightGuards.TIED);
+            if (CAUGHT.remove(this.target, this)) {
+                LET_BE.put(this.target, this.target.getWorld().getTime() + LETS_BE);
+                this.target.removeStatusEffect(NightGuards.TIED);
+            }
             this.target = null;
         }
     }
@@ -331,7 +356,7 @@ public class SpindleEntity extends BlockEntity {
         long now = world.getTime() + (this.pos.asLong() * 31L & 63L);
         this.since++;
         if (now % 4L == 0L) {
-            boolean quiet = world.isReceivingRedstonePower(this.pos);
+            boolean quiet = world.isReceivingRedstonePower(this.pos) || Grounds.nightmare(world, this.pos);
             if (quiet != this.still) {
                 this.still = quiet;
                 if (quiet && (this.state == WINDS || this.state == HELD)) {
@@ -344,6 +369,11 @@ public class SpindleEntity extends BlockEntity {
         }
         switch (this.state) {
             case RESTS -> {
+                if (this.thread.isEmpty() && this.dreamt()) {
+                    // one that is dreamt of never runs out
+                    this.thread.add(new int[]{DREAM, CAPACITY});
+                    this.tell();
+                }
                 if (!this.still && !this.thread.isEmpty() && now % 8L == 0L) {
                     LivingEntity e = Foes.first(world, eye(this.pos), REACH, x -> this.fits(world, x));
                     if (e != null) {
@@ -411,6 +441,9 @@ public class SpindleEntity extends BlockEntity {
         this.stake = this.leash ? MoonflowerEntity.middle(e) : this.ground(world, e, out);
         this.jerked = 0;
         CAUGHT.put(e, this);
+        if (e instanceof UninvitedEntity u) {
+            u.hold(TORN_IN);
+        }
         this.go(HELD);
         this.tie(e);
         world.playSound(null, e.getBlockPos(), NightGuards.SPINDLE_CATCHES, SoundCategory.BLOCKS, 1.0F, 0.95F + world.random.nextFloat() * 0.1F);
@@ -438,6 +471,14 @@ public class SpindleEntity extends BlockEntity {
 
     private void hold(ServerWorld world) {
         LivingEntity e = this.target;
+        if (e instanceof UninvitedEntity u && this.since >= TORN_IN && u.isAlive()) {
+            // he has torn it; but he had not reckoned with it, and is less sure of himself now
+            world.playSound(null, u.getBlockPos(), NightGuards.SPINDLE_TAUT, SoundCategory.BLOCKS, 1.2F, 1.5F);
+            world.spawnParticles(com.windykindy49.dreamrift.registry.ModParticles.DREAM_DUST, u.getX(), u.getBodyY(0.55), u.getZ(), 14, 0.3, 0.2, 0.3, 0.04);
+            u.frayed(FRAYS);
+            this.reel(world);
+            return;
+        }
         if (!this.inReach(this.leash ? 1.2 : 1.8) || this.since >= (this.kind == MOON ? MOON_HOLDS : HOLDS)) {
             this.reel(world);
             return;

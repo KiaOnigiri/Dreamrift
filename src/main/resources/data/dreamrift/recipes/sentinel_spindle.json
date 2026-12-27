@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "CGC",
+    "C C"
+  ],
+  "key": {
+    "S": {
+      "item": "dreamrift:dream_spindle"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "item": "dreamrift:sentinel_spindle",
+    "count": 1
+  }
+}

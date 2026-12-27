@@ -21,6 +21,10 @@
       "icon": "dreamrift:spinning_wheel"
     },
     {
+      "id": "guard",
+      "icon": "dreamrift:moonflower"
+    },
+    {
       "id": "nightmares",
       "icon": "dreamrift:nightmare_scrap"
     },
@@ -14578,6 +14582,224 @@
       ],
       "items": [
         "dreamrift:bed_sticker"
+      ]
+    },
+    {
+      "id": "guard_moonflower",
+      "cat": "guard",
+      "icon": "dreamrift:moonflower",
+      "title": "sonnik.dreamrift.guard_moonflower.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.guard_moonflower.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_moonflower.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_moonflower.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_moonflower.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_moonflower.4"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "dreamrift:bulb_flowers"
+            },
+            {
+              "item": "dreamrift:dream_pollen"
+            },
+            {
+              "item": "dreamrift:dream_pollen"
+            },
+            {
+              "item": "dreamrift:dream_pollen"
+            },
+            {
+              "item": "dreamrift:moon_water"
+            },
+            null,
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:moon_bulb",
+            "count": 1
+          },
+          "shapeless": true
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:moon_petal"
+            },
+            {
+              "item": "dreamrift:moon_petal"
+            },
+            {
+              "item": "dreamrift:moon_petal"
+            },
+            {
+              "item": "dreamrift:moon_petal"
+            },
+            {
+              "item": "dreamrift:dream_pollen"
+            },
+            null,
+            null,
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:moon_bulb",
+            "count": 1
+          },
+          "shapeless": true
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 2,
+          "grid": [
+            {
+              "item": "minecraft:potion"
+            },
+            {
+              "item": "dreamrift:moon_petal"
+            },
+            {
+              "item": "dreamrift:moon_petal"
+            },
+            {
+              "item": "minecraft:sugar"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:moon_tea",
+            "count": 1
+          },
+          "shapeless": true
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "minecraft:dirt"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            {
+              "tag": "minecraft:planks"
+            },
+            null,
+            {
+              "tag": "minecraft:planks"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:moon_tub",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:moonflower",
+        "dreamrift:moon_bulb",
+        "dreamrift:moon_petal",
+        "dreamrift:moon_tea",
+        "dreamrift:moon_tub"
+      ]
+    },
+    {
+      "id": "guard_spindle",
+      "cat": "guard",
+      "icon": "dreamrift:sentinel_spindle",
+      "title": "sonnik.dreamrift.guard_spindle.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.guard_spindle.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_spindle.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_spindle.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_spindle.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_spindle.4"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "dreamrift:dream_spindle"
+            },
+            null,
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            {
+              "item": "minecraft:gold_ingot"
+            },
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            {
+              "item": "minecraft:copper_ingot"
+            },
+            null,
+            {
+              "item": "minecraft:copper_ingot"
+            }
+          ],
+          "out": {
+            "item": "dreamrift:sentinel_spindle",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:sentinel_spindle"
       ]
     }
   ]
