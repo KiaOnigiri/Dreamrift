@@ -54,9 +54,9 @@ public class SleeplessModel extends EntityModel<SleeplessEntity> {
         // the skirt of the robe, and the threads that drag behind it
         ModelPartData skirt = body.addChild("skirt", ModelPartBuilder.create().uv(90, 0).cuboid(-4.5F, -1.5F, -3.0F, 9.0F, 9.0F, 6.0F),
             ModelTransform.of(0.0F, -0.5F, 0.0F, -0.24F, 0.0F, 0.0F));
-        skirt.addChild("train0", ModelPartBuilder.create().uv(120, 11).cuboid(-1.5F, 0.0F, 0.0F, 3.0F, 11.0F, 0.0F), ModelTransform.of(-2.6F, 6.0F, 2.8F, 1.1F, 0.0F, 0.12F));
-        skirt.addChild("train1", ModelPartBuilder.create().uv(120, 11).cuboid(-1.5F, 0.0F, 0.0F, 3.0F, 11.0F, 0.0F), ModelTransform.of(0.4F, 5.6F, 2.9F, 1.2F, 0.0F, -0.04F));
-        skirt.addChild("train2", ModelPartBuilder.create().uv(120, 11).cuboid(-1.5F, 0.0F, 0.0F, 3.0F, 11.0F, 0.0F), ModelTransform.of(3.0F, 6.0F, 2.8F, 1.1F, 0.0F, -0.16F));
+        skirt.addChild("train0", ModelPartBuilder.create().uv(120, 11).cuboid(-1.5F, 0.0F, -0.01F, 3.0F, 11.0F, 0.0F, Figures.FORE).cuboid(-1.5F, 0.0F, 0.01F, 3.0F, 11.0F, 0.0F, Figures.HIND), ModelTransform.of(-2.6F, 6.0F, 2.8F, 1.1F, 0.0F, 0.12F));
+        skirt.addChild("train1", ModelPartBuilder.create().uv(120, 11).cuboid(-1.5F, 0.0F, -0.01F, 3.0F, 11.0F, 0.0F, Figures.FORE).cuboid(-1.5F, 0.0F, 0.01F, 3.0F, 11.0F, 0.0F, Figures.HIND), ModelTransform.of(0.4F, 5.6F, 2.9F, 1.2F, 0.0F, -0.04F));
+        skirt.addChild("train2", ModelPartBuilder.create().uv(120, 11).cuboid(-1.5F, 0.0F, -0.01F, 3.0F, 11.0F, 0.0F, Figures.FORE).cuboid(-1.5F, 0.0F, 0.01F, 3.0F, 11.0F, 0.0F, Figures.HIND), ModelTransform.of(3.0F, 6.0F, 2.8F, 1.1F, 0.0F, -0.16F));
         // the face lies deep in the hood: between them a hollow that is painted dark
         ModelPartData head = body.addChild("head", ModelPartBuilder.create().uv(21, 17).cuboid(-3.5F, -7.0F, -3.5F, 7.0F, 7.0F, 5.0F)
             .uv(26, 0).cuboid(-4.5F, -8.0F, -5.0F, 9.0F, 9.0F, 8.0F).uv(60, 0).cuboid(-4.0F, -7.5F, -4.6F, 8.0F, 8.0F, 7.0F, new Dilation(-0.1F))
@@ -69,7 +69,7 @@ public class SleeplessModel extends EntityModel<SleeplessEntity> {
             ModelTransform.of(0.0F, 6.4F, 0.0F, -0.35F, 0.0F, 0.0F));
         fore.addChild("hand", ModelPartBuilder.create().uv(83, 0).cuboid(-1.5F, 0.0F, -1.2F, 3.0F, 2.0F, 2.0F).uv(0, 0).cuboid(-1.5F, 1.6F, -1.5F, 1.0F, 4.0F, 1.0F)
             .uv(0, 0).cuboid(0.5F, 1.6F, -1.5F, 1.0F, 4.0F, 1.0F).uv(21, 0).cuboid(-0.5F, 1.6F, 0.0F, 1.0F, 4.0F, 1.0F), ModelTransform.of(0.0F, 8.4F, 0.0F, 0.15F, 0.0F, 0.0F));
-        rightArm.addChild("strands", ModelPartBuilder.create().uv(45, 17).cuboid(-2.0F, 0.0F, 0.0F, 4.0F, 9.0F, 0.0F), ModelTransform.pivot(0.0F, 6.8F, 1.6F));
+        rightArm.addChild("strands", ModelPartBuilder.create().uv(45, 17).cuboid(-2.0F, 0.0F, -0.01F, 4.0F, 9.0F, 0.0F, Figures.FORE).cuboid(-2.0F, 0.0F, 0.01F, 4.0F, 9.0F, 0.0F, Figures.HIND), ModelTransform.pivot(0.0F, 6.8F, 1.6F));
         ModelPartData leftArm = body.addChild("left_arm", ModelPartBuilder.create().uv(89, 15).mirrored().cuboid(-2.0F, -1.5F, -2.0F, 4.0F, 9.0F, 4.0F),
             ModelTransform.of(5.0F, -12.6F, -0.5F, -0.4F, 0.0F, -0.08F));
         ModelPartData leftArmFore = leftArm.addChild("fore", ModelPartBuilder.create().uv(120, 0).mirrored().cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 9.0F, 2.0F),
@@ -77,7 +77,7 @@ public class SleeplessModel extends EntityModel<SleeplessEntity> {
         leftArmFore.addChild("hand", ModelPartBuilder.create().uv(83, 0).mirrored().cuboid(-1.5F, 0.0F, -1.2F, 3.0F, 2.0F, 2.0F)
             .uv(0, 0).cuboid(-1.5F, 1.6F, -1.5F, 1.0F, 4.0F, 1.0F).uv(0, 0).cuboid(0.5F, 1.6F, -1.5F, 1.0F, 4.0F, 1.0F).uv(21, 0).cuboid(-0.5F, 1.6F, 0.0F, 1.0F, 4.0F, 1.0F),
             ModelTransform.of(0.0F, 8.4F, 0.0F, 0.15F, 0.0F, 0.0F));
-        leftArm.addChild("strands", ModelPartBuilder.create().uv(45, 17).mirrored().cuboid(-2.0F, 0.0F, 0.0F, 4.0F, 9.0F, 0.0F), ModelTransform.pivot(0.0F, 6.8F, 1.6F));
+        leftArm.addChild("strands", ModelPartBuilder.create().uv(45, 17).mirrored().cuboid(-2.0F, 0.0F, -0.01F, 4.0F, 9.0F, 0.0F, Figures.FORE).cuboid(-2.0F, 0.0F, 0.01F, 4.0F, 9.0F, 0.0F, Figures.HIND), ModelTransform.pivot(0.0F, 6.8F, 1.6F));
         top.addChild("right_leg", ModelPartBuilder.create().uv(105, 15).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 9.0F, 3.0F).uv(41, 26).cuboid(-1.5F, 9.0F, -2.8F, 3.0F, 2.0F, 4.0F),
             ModelTransform.pivot(-2.1F, 13.0F, 0.5F));
         top.addChild("left_leg", ModelPartBuilder.create().uv(105, 15).mirrored().cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 9.0F, 3.0F)
