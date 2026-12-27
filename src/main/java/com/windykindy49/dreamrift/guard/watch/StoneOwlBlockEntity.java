@@ -269,7 +269,8 @@ public class StoneOwlBlockEntity extends BlockEntity {
         stack.getOrCreateSubNbt(BlockItem.BLOCK_ENTITY_TAG_KEY).putBoolean("Strangers", true);
     }
 
-    static boolean kept(ItemStack stack) {
+    /** Whether one in a pocket has that in mind: its ears stand up. */
+    public static boolean kept(ItemStack stack) {
         NbtCompound n = BlockItem.getBlockEntityNbt(stack);
         return n != null && n.getBoolean("Strangers");
     }

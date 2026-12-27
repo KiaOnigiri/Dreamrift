@@ -23,6 +23,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 
 /** Not a check but a measure (-Ddreamrift.nail.siege=true): how long a nail holds the moon when suits of iron with swords watch by it, with an owl over them and without. */
 final class WatchSiege {
@@ -30,7 +31,7 @@ final class WatchSiege {
     /** How many guards; whether there is an owl; whether their master sleeps by the nail; whether it is the sleepless nail or the Eater's; whether they have shields. */
     private static final int[][] HOW = {{0, 0, 1, 0, 0}, {2, 0, 1, 0, 0}, {2, 1, 1, 0, 0}, {2, 1, 0, 0, 0}, {2, 1, 0, 0, 1}, {4, 1, 0, 0, 0}, {2, 1, 1, 1, 0}, {4, 1, 0, 1, 1}};
     private static ServerPlayerEntity p;
-    private static int beaten, before;
+    private static int beaten, before, ticks;
 
     private WatchSiege() {
     }
@@ -50,6 +51,17 @@ final class WatchSiege {
 
     private static int up() {
         return ow.getEntitiesByClass(HollowGuardEntity.class, new Box(AT).expand(60.0), e -> !e.isRemoved()).size();
+    }
+
+    /** Five seconds of it: how the nail is, who is about (how far from it, what their hands do, how much life they have, and ! if they are after somebody), and what the guards are at. */
+    private static void look(MinecraftServer server) {
+        BorrowedNight b = BorrowedNight.of(server);
+        Vec3d at = AT.toCenterPos();
+        String who = ow.getEntitiesByClass(SleeplessEntity.class, new Box(AT).expand(60.0), Entity::isAlive).stream()
+            .map(e -> (int)Math.sqrt(e.squaredDistanceTo(at)) + (e.hands() == 2 ? "N" : e.hands() == 1 ? "t" : "") + "/" + (int)e.getHealth() + (e.getTarget() != null ? "!" : "") + (e.pulls() ? "" : "?")).toList().toString();
+        String guards = ow.getEntitiesByClass(HollowGuardEntity.class, new Box(AT).expand(60.0), e -> !e.isRemoved()).stream()
+            .map(g -> (int)Math.sqrt(g.squaredDistanceTo(at)) + "/" + (int)g.getHealth() + (g.getTarget() == null ? "" : "->" + (int)g.distanceTo(g.getTarget()))).toList().toString();
+        Dreamrift.LOG.info("SELFTEST note: siege: " + b.held() / 20 + " s, wave " + b.waves() + ", in by " + b.notches() + ", on the moon " + b.beyond() + ", about " + who + ", guards " + guards);
     }
 
     static void script(MinecraftServer server) {
@@ -98,6 +110,9 @@ final class WatchSiege {
                 }
             });
             until("a siege is over", 20000, () -> {
+                if (++ticks % 100 == 0) {
+                    look(server);
+                }
                 int n = up();
                 if (n < before) {
                     beaten += before - n;

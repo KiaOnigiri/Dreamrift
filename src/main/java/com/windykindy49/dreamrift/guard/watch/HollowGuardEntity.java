@@ -92,6 +92,8 @@ public class HollowGuardEntity extends PathAwareEntity {
     public static final int RISES = 0, STANDS = 1, GOES = 2, SINKS = 3;
     /** How long it takes to get up, and to come to rest. */
     public static final int RISE = 44, SINK = 26;
+    /** From when till when monsters come out of the dark. */
+    private static final long DUSK = 12542L, DAWN = 23460L;
     private static final String ROLL = "entity.dreamrift.hollow_guard";
     /** The mark on a stand whose guard minded strangers, and after it whose guard it was. */
     private static final String MINDS = "dreamrift.minds.";
@@ -380,9 +382,18 @@ public class HollowGuardEntity extends PathAwareEntity {
 
     /** How long the candle has still to burn, in ticks: at the least its own time, and a whole one by night till the sun is up. It does not reckon with a night that stands still. */
     private int left(ServerWorld world) {
-        long own = Math.max(0L, this.lit + this.wax - world.getTime()), tod = world.getServer().getOverworld().getTimeOfDay() % 24000L;
-        boolean day = world.getServer().getOverworld().isDay();
-        return (int)(day || this.wax < BURNS ? own : Math.max(own, Math.max(1L, 24000L - tod)));
+        long own = Math.max(0L, this.lit + this.wax - world.getTime());
+        return (int)(!night(world) || this.wax < BURNS ? own : Math.max(own, DAWN - hour(world)));
+    }
+
+    private static long hour(ServerWorld world) {
+        return world.getServer().getOverworld().getTimeOfDay() % 24000L;
+    }
+
+    /** Whether it is night over the beds of the world. A thunderstorm in the afternoon is none, however dark it may be. */
+    private static boolean night(ServerWorld world) {
+        long hour = hour(world);
+        return hour >= DUSK && hour < DAWN;
     }
 
     /** What is seen of the candle is as long as what is left of it. */
@@ -673,7 +684,7 @@ public class HollowGuardEntity extends PathAwareEntity {
         }
         if (this.age % 20 == 0) {
             this.keen = Muster.sight(world.getServer(), this.owner);
-            boolean night = !world.getServer().getOverworld().isDay();
+            boolean night = night(world);
             if (this.night && !night && Muster.won(world.getServer(), this.owner, Muster.Won.EATER)) {
                 this.setHealth(this.getMaxHealth());
             }

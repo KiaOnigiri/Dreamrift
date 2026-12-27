@@ -129,6 +129,19 @@ public final class WatchTest2 {
         return ow.getEntitiesByClass(HollowGuardEntity.class, new Box(x - 1.0, Y - 1, z - 1.0, x + 1.0, Y + 3, z + 1.0), e -> !e.isRemoved()).stream().findFirst().orElse(null);
     }
 
+    /** Who does not let go of a piece of the world: the game's own list says so. */
+    private static String holds(BlockPos at) {
+        try {
+            java.nio.file.Path to = java.nio.file.Files.createTempDirectory("watch");
+            ow.dump(to);
+            String chunk = (at.getX() >> 4) + "," + (at.getZ() >> 4) + ",";
+            return java.nio.file.Files.readAllLines(to.resolve("chunks.csv")).stream().filter(l -> l.startsWith("x,") || l.startsWith(chunk)).toList() + ", forced " + ow.getForcedChunks().size()
+                + ", players " + server.getPlayerManager().getPlayerList().stream().map(p -> p.getEntityName() + " " + p.getBlockPos().toShortString() + " in " + p.getWorld().getRegistryKey().getValue().getPath() + " watching " + p.getWatchedSection()).toList();
+        } catch (java.io.IOException e) {
+            return e.toString();
+        }
+    }
+
     /** As if its candle had been burning for so much longer. */
     private static void burn(int ticks) {
         NbtCompound n = g.writeNbt(new NbtCompound());
@@ -563,6 +576,9 @@ public final class WatchTest2 {
         });
         after(20, () -> {
             note("put away: " + g.getRemovalReason());
+            if (g.getRemovalReason() == null) {
+                note("what holds it: " + holds(g.getBlockPos()));
+            }
             check("put away with its piece of the world, it does not leave a stand", g.getRemovalReason() != null && g.getRemovalReason().shouldSave());
             for (int x = -1; x <= 1; x++) {
                 for (int z = -1; z <= 1; z++) {

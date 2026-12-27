@@ -416,6 +416,9 @@ final class DevWatchShots {
                 viewer.getInventory().setStack(2 + k, stub);
             }
             viewer.getInventory().setStack(4, new ItemStack(com.windykindy49.dreamrift.registry.ModItems.NIGHT_VIAL));
+            ItemStack minds = new ItemStack(Watch.STONE_OWL_ITEM);
+            minds.getOrCreateSubNbt(net.minecraft.item.BlockItem.BLOCK_ENTITY_TAG_KEY).putBoolean("Strangers", true);
+            viewer.getInventory().setStack(5, minds);
             viewer.getInventory().selectedSlot = 0;
             viewer.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket(0));
             eye(0.5, 1.62, 6.5, 0.5, 1.4, 0.5);

@@ -59,7 +59,7 @@ public class StoneOwlRenderer implements BlockEntityRenderer<StoneOwlBlockEntity
         if (carried == null) {
             carried = new StoneOwlModel(MinecraftClient.getInstance().getEntityModelLoader().getModelPart(StoneOwlModel.LAYER));
         }
-        carried.pose(mode == ModelTransformationMode.GUI ? 14.0F : 0.0F, 0.0F, mode == ModelTransformationMode.GUI ? 6.0F : 0.0F, 0.45F, 0.0F, 0);
+        carried.pose(mode == ModelTransformationMode.GUI ? 14.0F : 0.0F, 0.0F, mode == ModelTransformationMode.GUI ? 6.0F : 0.0F, StoneOwlBlockEntity.kept(stack) ? 1.0F : 0.45F, 0.0F, 0);
         matrices.push();
         matrices.translate(0.5F, 0.0F, 0.5F);
         draw(carried, matrices, to, light, overlay, 0.6F);
