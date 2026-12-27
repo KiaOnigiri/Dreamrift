@@ -152,11 +152,11 @@ final class Windows {
         }
         switch (way) {
             case STONE -> {
-                // stone about it, let into the wall; a cornice over it, a ledge under it
-                for (int i = -1; i <= w.wide; i++) {
-                    for (int up = 0; up <= w.high; up++) {
+                // stone on either side of it, let into the wall; a cornice over it, a ledge under it
+                for (int i = -1; i <= w.wide; i += w.wide + 1) {
+                    for (int up = 0; up < w.high; up++) {
                         BlockState s = w.look(i, up, 0);
-                        if ((i < 0 || i == w.wide || up == w.high) && !w.pane(i, up) && !s.isAir() && !s.hasBlockEntity() && !(s.getBlock() instanceof net.minecraft.block.DoorBlock)) {
+                        if (!w.pane(i, up) && !s.isAir() && !s.hasBlockEntity() && !(s.getBlock() instanceof net.minecraft.block.DoorBlock)) {
                             w.put(i, up, 0, t.frame.getDefaultState());
                         }
                     }
@@ -257,14 +257,11 @@ final class Windows {
         }
     }
 
-    /** Snow of letters on whatever sticks out from the wall about a window. */
+    /** Snow of letters on the sill of a window, where nothing else stands on it. */
     static void snow(Opening w) {
-        for (int i = -1; i <= w.wide; i++) {
-            for (int up : new int[]{0, w.high + 1}) {
-                BlockState under = w.look(i, up - 1, 1);
-                if (w.look(i, up, 1).isAir() && (under.getBlock() instanceof net.minecraft.block.SlabBlock || under.getBlock() instanceof TrapdoorBlock && !under.get(TrapdoorBlock.OPEN))) {
-                    w.put(i, up, 1, DeepThings.DRIFT_LAYER.getDefaultState().with(Properties.LAYERS, 1));
-                }
+        for (int i = 0; i < w.wide; i++) {
+            if (!w.look(i, -1, 1).isAir()) {
+                w.hang(i, 0, DeepThings.DRIFT_LAYER.getDefaultState().with(Properties.LAYERS, 1));
             }
         }
     }
