@@ -119,8 +119,10 @@ public final class StrangeTest2 {
             check("it is on the roll, and its chapter is open", Muster.of(server, anna.getUuid()) == 1 && Sonnik.knows(DreamerState.of(anna), "guard_rug"));
             check("in a new place it has no appetite yet", mood() == Mood.FULL && rug().left() == HungryRugEntity.FULL);
             away(anna);
-            onto(EntityType.ZOMBIE);
         });
+        // (the ground there has to be awake first)
+        after(1, () -> com.windykindy49.dreamrift.DevBedDoor.hold(() -> ow.shouldTickBlockPos(AT)));
+        after(12, () -> onto(EntityType.ZOMBIE));
         after(15, () -> {
             check("so nobody is rolled up at once", mood() == Mood.FULL && !Sway.has(guest));
             check("and a comparator beside it says so", ow.getBlockState(AT).getComparatorOutput(ow, AT) == 14);
@@ -172,51 +174,57 @@ public final class StrangeTest2 {
         });
         // ---- people
         after(3, () -> {
-            bob.setHealth(20.0F);
-            treads(bob);
+            anna.setHealth(20.0F);
+            treads(anna);
         });
         after(3, () -> {
-            check("people are rolled up as well", mood() == Mood.HOLDS && on(bob));
-            check("and there is no way out of it but the one", !ow.isSpaceEmpty(bob, bob.getBoundingBox().offset(0.5, 0.0, 0.0)) && !ow.isSpaceEmpty(bob, bob.getBoundingBox().offset(0.0, 0.0, -0.5))
-                && !ow.isSpaceEmpty(bob, bob.getBoundingBox().offset(0.5, 1.2, 0.0)) && ow.isSpaceEmpty(bob, bob.getBoundingBox()));
-            hold(bob, ItemStack.EMPTY);
-            click(bob, AT, Direction.UP);
+            check("its own master is rolled up as well", mood() == Mood.HOLDS && on(anna));
+            check("and there is no way out of it but the one", !ow.isSpaceEmpty(anna, anna.getBoundingBox().offset(0.5, 0.0, 0.0)) && !ow.isSpaceEmpty(anna, anna.getBoundingBox().offset(0.0, 0.0, -0.5))
+                && !ow.isSpaceEmpty(anna, anna.getBoundingBox().offset(0.5, 1.2, 0.0)) && ow.isSpaceEmpty(anna, anna.getBoundingBox()));
+            click(anna, AT, Direction.UP);
             check("whoever is in it has no hand free for the fringe", mood() == Mood.HOLDS);
             since = ow.getTime();
         });
-        until("he is let go", 120, () -> mood() != Mood.HOLDS);
+        until("she is let go", 120, () -> mood() != Mood.HOLDS);
         after(1, () -> {
-            note("held for " + (ow.getTime() - since) + ", he has " + bob.getHealth());
-            check("but they are let go after three seconds, and it does them no harm", mood() == Mood.FULL && bob.getHealth() == 20.0F && Math.abs(ow.getTime() - since - HungryRugEntity.LETS) < 12);
-            away(bob);
+            note("held for " + (ow.getTime() - since) + ", she has " + anna.getHealth());
+            check("but let go after three seconds, and it does her no harm", mood() == Mood.FULL && anna.getHealth() == 20.0F && Math.abs(ow.getTime() - since - HungryRugEntity.LETS) < 12);
+            away(anna);
             hungry();
         });
         after(3, () -> {
-            bob.setSneaking(true);
-            treads(bob);
+            anna.setSneaking(true);
+            treads(anna);
         });
         after(8, () -> {
             check("whoever goes on tiptoe is not noticed", mood() == Mood.HUNGRY);
-            bob.setSneaking(false);
+            anna.setSneaking(false);
+            away(anna);
+            bob.setHealth(20.0F);
+            treads(bob);
+        });
+        after(8, () -> {
+            check("and people its master does not know are none of its business", mood() == Mood.HUNGRY);
             away(bob);
             // ---- whom it holds for longer
+            hold(bob, ItemStack.EMPTY);
             listen(bob);
             click(bob, AT, Direction.UP);
         });
         after(2, () -> {
             listen(bob);
-            check("nobody but its master tells it whom to mind", said.stream().anyMatch(m -> m.contains("hungry_rug.not_yours")) && !ow.getBlockState(AT).get(HungryRugBlock.STRANGERS));
+            check("nobody but its master tells it whom to mind", said.stream().anyMatch(m -> m.contains("Annushka")) && !ow.getBlockState(AT).get(HungryRugBlock.STRANGERS));
             listen(anna);
             click(anna, AT, Direction.UP);
         });
         after(2, () -> {
             listen(anna);
-            check("its master does", said.stream().anyMatch(m -> m.contains("hungry_rug.strangers")) && ow.getBlockState(AT).get(HungryRugBlock.STRANGERS));
+            check("its master does", said.stream().anyMatch(m -> m.contains("other players")) && ow.getBlockState(AT).get(HungryRugBlock.STRANGERS));
             treads(bob);
         });
         after(63 + 20, () -> {
             note("he has " + bob.getHealth());
-            check("then a stranger is held as monsters are", mood() == Mood.HOLDS && on(bob) && bob.getHealth() < 19.0F && bob.getHealth() > 10.0F);
+            check("then he is held as monsters are", mood() == Mood.HOLDS && on(bob) && bob.getHealth() < 19.0F && bob.getHealth() > 10.0F);
             click(anna, AT, Direction.UP);
             away(bob);
             bob.setHealth(20.0F);

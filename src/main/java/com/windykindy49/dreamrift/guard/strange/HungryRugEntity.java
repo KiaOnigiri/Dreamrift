@@ -1,7 +1,6 @@
 package com.windykindy49.dreamrift.guard.strange;
 
 import com.windykindy49.dreamrift.core.Deeds;
-import com.windykindy49.dreamrift.core.Rules;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.strange.HungryRugBlock.Mood;
@@ -14,7 +13,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -63,11 +61,6 @@ public class HungryRugEntity extends StrangeBlockEntity {
 
     private Vec3d middle() {
         return new Vec3d(this.pos.getX() + 0.5, this.pos.getY() + 0.0625, this.pos.getZ() + 0.5);
-    }
-
-    /** Whether players may be harmed here at all. */
-    static boolean fair(MinecraftServer server) {
-        return server.isPvpEnabled() && Rules.mode() != Rules.Mode.PEACEFUL;
     }
 
     @Override

@@ -537,8 +537,8 @@ public final class DevSelfTest {
                 check("mixin audit", false);
             }
             check("dream dimension exists", DreamWorld.world(server) != null);
-            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 159);
-            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 99);
+            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 161);
+            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 101);
             check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 38);
             // ---- the deeds: the tab of advancements, filled from what a dreamer knows and is
             {
@@ -546,7 +546,7 @@ public final class DevSelfTest {
                 long count = deeds.getAdvancements().stream().filter(a -> a.getId().getNamespace().equals("dreamrift") && a.getId().getPath().startsWith("deeds/") && !chapter(a.getId().getPath().substring(6))).count();
                 boolean shown = deeds.getAdvancements().stream().filter(a -> a.getId().getNamespace().equals("dreamrift")).allMatch(a -> a.getDisplay() != null
                     && (a.getParent() != null || a.getId().getPath().endsWith("/root")));
-                check("the deeds are a tab of their own: a root and fifty deeds under it, each with a face", count == 51 && shown);
+                check("the deeds are a tab of their own: a root and fifty-two deeds under it, each with a face", count == 53 && shown);
                 ServerPlayerEntity doer = fake(server, "Doer");
                 java.util.function.Predicate<String> done = id -> doer.getAdvancementTracker().getProgress(deeds.get(Dreamrift.id("deeds/" + id))).isDone();
                 boolean none = !done.test("lighthouse") && !done.test("rank_1") && !done.test("all_fears") && !done.test("whole_book");
@@ -1132,6 +1132,9 @@ public final class DevSelfTest {
         }
         if (!skip.contains("g6")) {
             com.windykindy49.dreamrift.guard.strange.StrangeTest2.script(server);
+        }
+        if (!skip.contains("g7")) {
+            com.windykindy49.dreamrift.guard.strange.StrangeTest3.script(server);
         }
         // (a long one, and by itself: only where it is asked for by name)
         if (System.getProperty("dreamrift.trial") != null) {

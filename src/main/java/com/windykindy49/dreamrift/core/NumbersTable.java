@@ -775,5 +775,12 @@ final class NumbersTable {
         Numbers.expose("guard.rug_squeeze", com.windykindy49.dreamrift.guard.strange.HungryRugEntity.class, "SQUEEZE", "What each squeeze costs a monster in it, in halves of a heart. There is one a second, and none of them kills.", 0.0, 20.0);
         Numbers.expose("guard.rug_night", com.windykindy49.dreamrift.guard.strange.RugFind.class, "NIGHT", "From which night under the bed on a hungry rug lies beyond the far fringe of the carpet.", 1.0, 100.0);
         Numbers.expose("guard.rug_again", com.windykindy49.dreamrift.guard.strange.RugFind.class, "AGAIN", "How many nights in the room after one has been taken away there is another.", 1.0, 1000.0);
+        Numbers.expose("guard.straw_reach", com.windykindy49.dreamrift.guard.strange.ScarecrowEntity.class, "REACH", "How far from its poles a scarecrow goes for an enemy, in blocks.", 0.0, 48.0);
+        Numbers.expose("guard.straw_might", com.windykindy49.dreamrift.guard.strange.ScarecrowEntity.class, "MIGHT", "Whoever has more life left than this is too much for it, in halves of a heart.", 0.0, 1024.0);
+        Numbers.expose("guard.straw_harm", com.windykindy49.dreamrift.guard.strange.ScarecrowEntity.class, "HARM", "What it costs a player its master does not know, if it has been told to mind them, in halves of a heart.", 0.0, 40.0);
+        Numbers.expose("guard.straw_every", com.windykindy49.dreamrift.guard.strange.ScarecrowEntity.class, "EVERY", "How long after one of them it goes for the next, in ticks.", 20.0, 24000.0);
+        Numbers.expose("guard.straw_field", com.windykindy49.dreamrift.guard.strange.ScarecrowEntity.class, "FIELD", "How far about it nobody tramples a field, no rabbit eats what grows there and no phantom comes down on anybody, in blocks.", 0.0, 32.0);
+        Numbers.expose("guard.straw_first", com.windykindy49.dreamrift.waking.Straw.class, "FIRST", "After how many false mornings that have been seen through a scarecrow stands in the field for the first time.", 0.0, 100.0);
+        Numbers.expose("guard.straw_again", com.windykindy49.dreamrift.waking.Straw.class, "AGAIN", "How many false mornings go by without it after somebody has taken one home.", 0.0, 1000.0);
     }
 }

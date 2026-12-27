@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.guard.strange.client;
 
+import com.windykindy49.dreamrift.guard.strange.ScarecrowEntity;
 import com.windykindy49.dreamrift.guard.strange.Strange;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
@@ -16,5 +17,8 @@ public final class StrangeClient {
         BlockEntityRendererFactories.register(Strange.NOWHERE_DOOR_ENTITY, NowhereDoorRenderer::new);
         BlockEntityRendererFactories.register(Strange.HUNGRY_RUG_ENTITY, HungryRugRenderer::new);
         BlockRenderLayerMap.INSTANCE.putBlock(Strange.HUNGRY_RUG, RenderLayer.getCutout());
+        EntityModelLayerRegistry.registerModelLayer(ScarecrowModel.LAYER, ScarecrowModel::texturedModelData);
+        BlockEntityRendererFactories.register(Strange.SCARECROW_ENTITY, ScarecrowRenderer::new);
+        ScarecrowEntity.before = ScarecrowRenderer::before;
     }
 }

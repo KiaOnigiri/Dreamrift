@@ -82,3 +82,25 @@ def _(n, i):
 def _(n, i):
     """Its fringe, one thread after another."""
     r = seed(n); t = np.cumsum(np.r_[0.0, r.uniform(0.035, 0.075, 5 + i)]); return inside(mix((lev(wool(n, 0.34 + 0.03 * i, 0.9), -30), 0), *[(lev(add(tear((n, k), 0.045, 0.4), cloth((n, k), 0.07, 0.4, 0.02)), -29 - k % 3), float(q)) for k, q in enumerate(t)]), 'close', 0.2)
+
+# ---- the scarecrow. It is never heard to walk: straw behind one's back, a pole that creaks, and a short breath when there is somebody less
+def stalks(name, d=0.5, many=9, dry=0.9):
+    """Straw, dry, and a stalk that breaks here and there."""
+    r = seed((name, 'stalks')); return mix((lev(leaves(name, d, dry), -26), 0), *[(lev(tick((name, k), 1500, 6500, 0.005), -31 - k % 4), float(r.uniform(0.03, d * 0.9))) for k in range(many)])
+
+@sound('strange_straw_rustle', 3, SMALL + 3, fade=0.6)
+def _(n, i):
+    """Quick, and over before one has turned round."""
+    d = (0.46, 0.52, 0.40)[i]; return inside(mix((stalks(n, d), 0), (lev(wool(n, d * 0.8, 0.8, 0.05), -31), 0.02), (stalks((n, 2), 0.2, 4), d + 0.06 + 0.02 * i, 0.45)), 'close', 0.18)
+
+@sound('strange_straw_creak', 3, SMALL + 1, fade=0.5)
+def _(n, i):
+    """The pole it hangs on."""
+    d = (0.62, 0.74, 0.54)[i]; f0, f1 = ((61, 84), (54, 70), (72, 95))[i]
+    return inside(mix((lev(creak(n, d, f0, f1, ((410, 9), (930, 9), (1900, 8)), 0.35), -25), 0), (stalks(n, 0.3, 4), 0.1 + d * 0.4, 0.5)), 'close', 0.2)
+
+@sound('strange_straw_take', 3, WORK + 2, fade=0.9)
+def _(n, i):
+    """The coat comes down over somebody; what there is of a voice goes inwards, and then there is only straw."""
+    f = (300, 272, 326)[i]; gasp = lp(breath((n, 'in'), 0.34, 'in', f * 1.6, 1.2, 0.0), 2600, 1)
+    return inside(mix((lev(whoosh(n, 0.3, 240, 760, 0.75, 1.0), -24), 0), (lev(gasp, -25), 0.05), (slap(n, (88, 80, 96)[i], 0.15), 0.27), (lev(knock((n, 'pole'), 210, 0.35, 0.09, 'wood', 0.8), -27), 0.28), (stalks(n, 0.55, 12), 0.30, 0.8), (stalks((n, 3), 0.3, 4), 0.95, 0.35)), 'room', 0.28)

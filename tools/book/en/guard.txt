@@ -223,7 +223,7 @@ Under the bed, beyond the far edge of the carpet, there lies another. Do not wip
 Somebody has cut it off the large carpet and forgotten to feed it. Lay it by your threshold. Whoever treads on it is rolled up to the shoulders: a monster is held for long, and squeezed, and anybody else is held for a moment and let go. It never kills. It is not that kind of hunger.
 
 @@ guard_rug.1
-It cannot tell friend from foe, and whoever goes on tiptoe it does not hear at all. If it has rolled up the wrong one, pull at its fringe with an empty hand, and it unrolls.
+It does not know its master by sight, and rolls you up as gladly as a guest; whoever goes on tiptoe it does not hear at all. If it has rolled up the wrong one, pull at its fringe with an empty hand, and it unrolls.
 
 After each of them it sighs, and lies there for half a minute with a lump in its middle, and has had enough. Then you may walk over it as you please. In a new place it takes half a minute to settle, too.
 
@@ -231,7 +231,36 @@ There are guests it cannot get its arms around, too tall or too wide. It lets th
 
 @@ guard_rug.2
 ## Whom to hold for longer
-Its master may pull at its fringe while it is empty, too. Then it holds other players as it holds monsters. Pull again, and it stops. A comparator beside it shows whether somebody is in it, and after that, whether it is still full.
+It lets other players pass until its master tells it not to. Pull at its fringe while it is empty, and it holds them as it holds monsters. Pull again, and it stops. A comparator beside it shows whether somebody is in it, and after that, whether it is still full.
 
 ## How to come by it
 While it is hungry it clings to the floor. Let it roll you up, and wait. Take it up while it is full, and put it into the shoe box: nothing gets out from under the bed any other way. A few nights later there is another.
+
+@@ guard_scarecrow.title
+The scarecrow
+
+@@ guard_scarecrow.hint
+Somebody stands in the field by the house, and nearer with every false morning
+
+@@ guard_scarecrow
+> It was farther off yesterday.
+
+As long as you look at it, it is a sack, an old coat and straw. Look away, and there is one monster less in the yard. The scarecrow stands where the monster stood, with a little straw about it. Nobody has ever seen it walk.
+
+@@ guard_scarecrow.1
+You must not get in its way by looking. While anybody has their eyes on it, or on the one it has chosen, nothing happens. Once everybody looks away it is there already, and the poles are bare. Leave it alone for a while, and it is back in its place, only with its head turned another way.
+
+It takes one, and then waits for long. It leaves alone whoever has too much life in them, until they are weaker, and whoever you have given a name. There is nothing to be had after it, no loot and no experience.
+
+@@ guard_scarecrow.2
+## In a garden
+Near it nobody tramples a bed, rabbits go round it, and phantoms do not come down on whoever is at work there.
+
+## Who else
+With an empty hand its master tells it to mind other players as well. It cannot take a player away, but a blow from behind is remembered. A comparator beside it shows whether it is in its place.
+
+@@ guard_scarecrow.3
+## How to bring it home
+It comes in false mornings: it stands in the field, far off the first time. Go up to it and lay a hand on it, but keep your eyes on it all the way. Look away when you are near, and there is nobody on the poles, and it watches you from somewhere else. Wait, and it comes back.
+
+And when you wake in earnest, it stands by your bed. Do not be afraid. It is yours now.

@@ -196,6 +196,137 @@ def hungry_rug_block():
     save(b.img, 'block/hungry_rug_side.png')
     b = Board(16, 16); weave(b); save(b.img, 'block/hungry_rug_back.png')
 
+# ------------------------------------------------------------------------------------------------ the scarecrow
+SACK = ramp('6b5433', '8a6d43', 'a58654', 'bb9b66', 'cfb380')
+HAY = ramp('7d5c12', 'a37e1c', 'c49f2c', 'dcbc4a', 'eed77c')
+COAT = ramp('1d2433', '293247', '36415a', '45516d', '566381')
+CLOTH = ramp('2c2017', '3d2d20', '4f3b29', '624a34')
+PATCH = ramp('6e3a20', '8f5129', 'ad6a35')
+ROPE = ramp('7a6538', 'a89058', 'cdb980')
+VOID = rgb('08070b')
+
+def cloth(b, c, seed, sunny=0):
+    """Worn stuff: one tone, folds two or three columns wide, a light edge above and a dark one below. sunny: 1 for the side the light falls on, -1 for the one it does not."""
+    n = 2 + sunny * (1 if len(c) > 4 else 0); b.fill(c[n]); r = random.Random(seed)
+    x = r.randint(0, 2)
+    while x < b.w:
+        y0 = r.randint(1, max(1, b.h // 3)); y1 = r.randint(b.h * 2 // 3, b.h - 1); b.box(x, y0, x, y1, c[n - 1])
+        if r.random() < 0.5: b.box(x + 1, y0 + 1, x + 1, y0 + max(1, (y1 - y0) // 2), c[min(n + 1, len(c) - 1)])
+        x += r.randint(3, 4)
+    b.box(0, 0, b.w - 1, 0, c[min(n + 1, len(c) - 1)])
+
+def straw(b, y0, seed):
+    """What sticks out of a sleeve: a few stalks, no two beside each other of one length or of one tone."""
+    for x in range(b.w):
+        long, t = ((3, 2), (1, 1), (2, 3), (3, 1), (2, 2))[(x + seed) % 5]
+        b.box(x, y0, x, b.h - 1, CLEAR); b.box(x, y0, x, y0 + long - 1, HAY[t]); b.dot(x, y0, HAY[max(0, t - 1)])
+
+def patched(b, x, y, w, h):
+    b.box(x, y, x + w - 1, y + h - 1, PATCH[1]); b.box(x, y, x + w - 1, y, PATCH[2]); b.box(x, y + h - 1, x + w - 1, y + h - 1, PATCH[0])
+
+def limb(s, u, v, c, seed, cuff, patch=None):
+    """An arm or a leg, 4 x 12 x 4, with straw in it."""
+    f = faces(s, u, v, 4, 12, 4)
+    for k, (n, sunny) in enumerate((('front', 0), ('left', -1), ('back', 0), ('right', 1 if len(c) > 4 else 0))):
+        b = f[n]; cloth(b.part(0, 0, 4, 9), c, seed + k * 7, sunny); b.box(0, 8, 3, 8, c[0] if sunny < 0 else c[1]); straw(b, 9, seed + k)
+        if cuff: b.box(0, 7, 3, 7, c[3])
+        if patch and n in patch: patched(b, *patch[n])
+    f['top'].fill(c[3]); f['bottom'].fill(CLEAR)
+
+@made
+def scarecrow():
+    s = Board(64, 64)
+    # ---- the head: a sack with a rope round it. Two holes to look out of, and somebody has sewn its mouth up
+    f = faces(s, 0, 0, 8, 8, 8)
+    for n, seed, tone in (('front', 3, 3), ('right', 5, 3), ('left', 9, 2), ('back', 13, 2)):
+        b = f[n]; b.fill(SACK[tone]); r = random.Random(seed)
+        for _ in range(7):
+            x, y = r.randint(0, 6), r.randint(1, 5); b.box(x, y, x + 1, y, SACK[tone - 1 if r.random() < 0.65 else min(4, tone + 1)])
+        b.box(0, 0, 7, 0, SACK[min(4, tone + 1)]); b.box(0, 6, 7, 6, SACK[tone - 1]); b.box(0, 7, 7, 7, ROPE[1]); [b.dot(x, 7, ROPE[0 if x % 3 == 0 else 2 if x % 3 == 1 else 1]) for x in range(8)]
+    b = f['front']
+    b.box(0, 1, 7, 5, SACK[3]); b.box(0, 4, 0, 5, SACK[2]); b.box(7, 1, 7, 5, SACK[2]); b.box(3, 1, 4, 1, SACK[4]); b.box(3, 3, 3, 3, SACK[2])
+    b.box(1, 2, 2, 3, VOID); b.box(5, 2, 6, 3, VOID)
+    b.box(2, 5, 5, 5, SACK[0]); b.dot(1, 4, SACK[0]); b.dot(6, 4, SACK[0]); b.dot(3, 6, SACK[0]); b.dot(5, 6, SACK[0])
+    for n in ('left', 'right'):                                                              # the seam
+        for y in range(1, 6): f[n].dot(4, y, SACK[0 if y % 2 else 1])
+    f['top'].fill(SACK[3]); f['bottom'].fill(SACK[0])
+    # ---- the hat: plaited straw with a ribbon about it
+    f = faces(s, 32, 0, 8, 4, 8)
+    for n, tone in (('front', 2), ('right', 3), ('left', 1), ('back', 2)):
+        b = f[n]; b.fill(HAY[tone]); [b.dot(x, y, HAY[tone + (1 if (x + y) % 4 == 0 else -1)]) for x in range(8) for y in range(3) if (x + y) % 2 == 0 and (x * 5 + y * 3 + len(n)) % 3 == 0]
+        b.box(0, 0, 7, 0, HAY[tone + 1]); b.box(0, 3, 7, 3, CLOTH[1]); b.dot(5, 3, CLOTH[3])
+    b = f['top']; b.fill(HAY[3]); b.box(1, 1, 6, 6, HAY[2]); b.box(2, 2, 5, 5, HAY[3]); b.box(3, 3, 4, 4, HAY[1]); b.box(0, 7, 7, 7, HAY[2]); b.box(7, 0, 7, 7, HAY[2]); f['bottom'].fill(HAY[0])
+    f = faces(s, 0, 32, 12, 1, 12)
+    for n, light, dark in (('top', 3, 2), ('bottom', 1, 0)):
+        b = f[n]; b.fill(HAY[dark]); b.box(1, 1, 10, 10, HAY[light]); b.box(2, 2, 9, 9, HAY[dark])
+        for x, y in ((3, 1), (4, 1), (8, 1), (1, 4), (1, 8), (10, 3), (10, 6), (10, 7), (5, 10), (6, 10)): b.dot(x, y, HAY[dark])
+        for x, y in ((2, 0), (3, 0), (9, 0), (0, 6), (11, 2), (11, 9), (7, 11), (8, 11)): b.dot(x, y, HAY[light])
+        # (its rim is frayed)
+        for x, y in ((0, 0), (11, 0), (0, 11), (11, 11), (6, 0), (0, 3), (11, 5), (3, 11), (10, 11)): b.dot(x, y, CLEAR)
+    for n in ('front', 'back', 'left', 'right'):
+        f[n].fill(HAY[1]); [f[n].dot(x, 0, HAY[2]) for x in (2, 3, 7, 8)]; f[n].dot(0, 0, CLEAR); f[n].dot(11, 0, CLEAR)
+    # ---- the coat, and what is under it: straw at the neck, a rope about the waist
+    f = faces(s, 16, 16, 8, 12, 4)
+    for n, seed, sunny in (('front', 21, 0), ('back', 23, 0), ('right', 25, 1), ('left', 27, -1)):
+        cloth(f[n], COAT, seed, sunny)
+    b = f['front']
+    b.box(3, 0, 4, 0, HAY[3]); b.dot(2, 0, HAY[2]); b.dot(3, 1, HAY[2]); b.dot(4, 1, HAY[1]); b.dot(5, 0, HAY[1])
+    b.box(1, 0, 1, 1, COAT[4]); b.dot(2, 1, COAT[4]); b.dot(2, 2, COAT[4]); b.box(6, 0, 6, 1, COAT[3]); b.dot(5, 1, COAT[3]); b.dot(5, 2, COAT[3]); b.dot(3, 2, COAT[0]); b.dot(4, 2, COAT[0])
+    b.box(4, 3, 4, 11, COAT[0]); [b.dot(3, y, BRASS[2]) for y in (4, 7)]; patched(b, 5, 5, 2, 3)
+    for n in ('front', 'back', 'right', 'left'):
+        w = f[n].w; f[n].box(0, 10, w - 1, 10, ROPE[1]); [f[n].dot(x, 10, ROPE[2 if x % 3 == 0 else 0 if x % 3 == 2 else 1]) for x in range(w)]
+    b.box(2, 10, 3, 11, ROPE[2]); b.dot(2, 11, ROPE[0])
+    f['top'].fill(COAT[3]); f['top'].box(2, 1, 5, 2, HAY[1]); f['bottom'].fill(COAT[0])
+    f = faces(s, 0, 45, 10, 5, 6)
+    for n, seed, sunny in (('front', 31, 0), ('back', 33, 0), ('right', 35, 1), ('left', 37, -1)):
+        b = f[n]; cloth(b, COAT, seed, sunny); r = random.Random(seed); b.box(0, 0, b.w - 1, 0, COAT[2 + sunny])
+        for x in range(b.w):
+            k = r.choice((0, 0, 0, 1, 1, 2)); [b.dot(x, 4 - y, CLEAR) for y in range(k)]; b.dot(x, 4 - k, COAT[1 + max(0, sunny)] if k < 2 else COAT[1])
+    f['front'].box(5, 0, 5, 4, COAT[0]); f['front'].dot(5, 4, CLEAR); f['top'].fill(COAT[1]); f['bottom'].fill(CLEAR)
+    # ---- arms and legs
+    limb(s, 40, 16, COAT, 41, True); limb(s, 32, 48, COAT, 51, True, {'front': (1, 3, 2, 3), 'left': (0, 3, 2, 3)})
+    limb(s, 0, 16, CLOTH, 61, False, {'front': (1, 4, 3, 3)}); limb(s, 48, 48, CLOTH, 71, False)
+    # (and in the middle of what sticks out of each of them, more of it)
+    f = faces(s, 32, 12, 2, 2, 2)
+    for n in f: f[n].fill(HAY[1])
+    for n in ('front', 'back', 'left', 'right', 'bottom'): f[n].dot(0, 1, HAY[2]); f[n].dot(1, 0, HAY[0])
+    # ---- what is left on the ground
+    b = s.part(48, 32, 16, 16); r = random.Random(11)
+    for k in range(16):
+        x, y = 1 + k % 4 * 3 + r.randint(0, 2), 1 + k // 4 * 3 + r.randint(0, 2); t = HAY[r.choice((1, 2, 2, 3))]; way = r.choice(((1, 0), (0, 1), (1, 1), (1, -1)))
+        for q in range(r.randint(2, 4) if abs(x - 7) + abs(y - 7) < 9 else 0):
+            if 1 <= x + way[0] * q <= 14 and 1 <= y + way[1] * q <= 14: b.dot(x + way[0] * q, y + way[1] * q, t)
+    save(s.img, 'entity/scarecrow.png')
+
+ICON = ('''
+................
+.....HHHHhh.....
+.....RRRRRr.....
+...HHHhHHhhhh...
+.....SSSSSs.....
+.....SESSEs.....
+.....SsMMss.....
+.ycCCCyYYcCCcy..
+yYcCCCCaCCCCcYy.
+.y.yaCcaPcay.y..
+....aCcaPca.....
+....oOoOOoo.....
+....aCcaCca.....
+....a.aW.ca.....
+......WWw.......
+......WWw.......
+''').strip('\n').split('\n')
+
+@made
+def scarecrow_item():
+    ink = {'H': HAY[3], 'h': HAY[2], 'R': CLOTH[2], 'r': CLOTH[1], 'S': SACK[3], 's': SACK[2], 'E': VOID, 'M': SACK[0], 'Y': HAY[3], 'y': HAY[2], 'C': COAT[3], 'c': COAT[2], 'a': COAT[1], 'P': PATCH[1],
+           'O': ROPE[2], 'o': ROPE[1], 'W': CASING[4], 'w': CASING[2]}
+    b = Board(16, 16)
+    for y, row in enumerate(ICON):
+        for x, c in enumerate(row):
+            if c != '.': b.dot(x, y, ink[c])
+    save(b.img, 'item/scarecrow.png')
+
 if __name__ == '__main__':
     for n in sys.argv[1:] or list(MADE):
         MADE[n]()

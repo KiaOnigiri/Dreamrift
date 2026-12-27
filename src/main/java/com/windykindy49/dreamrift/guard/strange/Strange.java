@@ -49,6 +49,17 @@ public final class Strange {
     public static final BlockEntityType<HungryRugEntity> HUNGRY_RUG_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("hungry_rug"),
         FabricBlockEntityTypeBuilder.create(HungryRugEntity::new, HUNGRY_RUG).build());
 
+    // ---- the scarecrow
+    public static final SoundEvent STRAW_RUSTLES = sound("block.scarecrow.rustle");
+    public static final SoundEvent STRAW_CREAKS = sound("block.scarecrow.creak");
+    public static final SoundEvent STRAW_TAKES = sound("block.scarecrow.take");
+    public static final RegistryKey<DamageType> STRAWED = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Dreamrift.id("scarecrow"));
+    public static final ScarecrowBlock SCARECROW = Registry.register(Registries.BLOCK, Dreamrift.id("scarecrow"), new ScarecrowBlock(FabricBlockSettings.create().mapColor(MapColor.SPRUCE_BROWN)
+        .strength(1.5F, 3.0F).sounds(BlockSoundGroup.WOOD).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
+    public static final Item SCARECROW_ITEM = Registry.register(Registries.ITEM, Dreamrift.id("scarecrow"), new BlockItem(SCARECROW, new FabricItemSettings().maxCount(16).rarity(Rarity.RARE)));
+    public static final BlockEntityType<ScarecrowEntity> SCARECROW_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("scarecrow"),
+        FabricBlockEntityTypeBuilder.create(ScarecrowEntity::new, SCARECROW).build());
+
     private static final RegistryKey<ItemGroup> TAB = RegistryKey.of(RegistryKeys.ITEM_GROUP, Dreamrift.id("main"));
 
     private Strange() {
@@ -63,6 +74,7 @@ public final class Strange {
         ItemGroupEvents.modifyEntriesEvent(TAB).register(entries -> {
             entries.add(NOWHERE_DOOR_ITEM);
             entries.add(HUNGRY_RUG_ITEM);
+            entries.add(SCARECROW_ITEM);
         });
     }
 }

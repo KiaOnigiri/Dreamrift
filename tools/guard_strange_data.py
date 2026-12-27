@@ -25,6 +25,25 @@ w(f'{D}/{M}/damage_type/hungry_rug.json', {'message_id': f'{M}.hungry_rug', 'exh
 for _t in ('bypasses_armor', 'no_impact', 'no_anger'):
     tag_add('damage_type', 'minecraft', _t, [f'{M}:hungry_rug'])
 
+# ---- the scarecrow: two poles, one across the other. Whoever hangs on them is drawn by a hand of their own (guard/strange/client/ScarecrowRenderer)
+def _pole(x0, y0, z0, x1, y1, z1, **no):
+    _uv = {'up': [x0, z0, x1, z1], 'down': [x0, 16 - z1, x1, 16 - z0], 'north': [16 - x1, 16 - y1, 16 - x0, 16 - y0], 'south': [x0, 16 - y1, x1, 16 - y0], 'west': [z0, 16 - y1, z1, 16 - y0], 'east': [16 - z1, 16 - y1, 16 - z0, 16 - y0]}
+    # (what reaches out of the block takes its piece of the board from the other end of it)
+    _in = lambda q: [v - (min(q[0], q[2]) // 16) * 16 if k % 2 == 0 else v for k, v in enumerate(q)] if min(q[0], q[2]) < 0 or max(q[0], q[2]) > 16 else q
+    return {'from': [x0, y0, z0], 'to': [x1, y1, z1], 'faces': {k: {'texture': '#t', 'uv': _in(v), **({'cullface': k} if no.get(k) == 'cull' else {})} for k, v in _uv.items() if no.get(k) != 'none'}}
+_wood = {'t': 'minecraft:block/spruce_planks', 'particle': 'minecraft:block/spruce_planks'}
+w(f'{A}/models/block/scarecrow_lower.json', {'parent': 'minecraft:block/block', 'textures': _wood, 'elements': [_pole(6, 0, 6, 10, 16, 10, up='none', down='cull')]})
+w(f'{A}/models/block/scarecrow_upper.json', {'parent': 'minecraft:block/block', 'textures': _wood, 'elements': [_pole(6, 0, 6, 10, 14, 10, down='none'), _pole(-4, 8, 7, 6, 10, 9, east='none'), _pole(10, 8, 7, 20, 10, 9, west='none')]})
+w(f'{A}/blockstates/scarecrow.json', {'variants': {f'facing={_f},half={_h}': {'model': f'{M}:block/scarecrow_{_h}', **({'y': _y} if _y else {})} for _f, _y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)) for _h in ('lower', 'upper')}})
+imodel('scarecrow')
+w(f'{D}/{M}/loot_tables/blocks/scarecrow.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': f'{M}:scarecrow',
+    'conditions': [{'condition': 'minecraft:block_state_property', 'block': f'{M}:scarecrow', 'properties': {'half': 'lower'}}]}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+tag_add('blocks', 'minecraft', 'mineable/axe', [f'{M}:scarecrow'])
+tag_add('blocks', M, 'guards', [f'{M}:scarecrow'])
+w(f'{D}/{M}/damage_type/scarecrow.json', {'message_id': f'{M}.scarecrow', 'exhaustion': 0.1, 'scaling': 'never'})
+for _e, _f in {'block.scarecrow.rustle': 'straw_rustle', 'block.scarecrow.creak': 'straw_creak', 'block.scarecrow.take': 'straw_take'}.items():
+    SOUNDS[_e] = (['strange_' + _f], False)
+
 for _e, _f in {'block.hungry_rug.roll': 'rug_roll', 'block.hungry_rug.smack': 'rug_smack', 'block.hungry_rug.squeeze': 'rug_squeeze', 'block.hungry_rug.let_go': 'rug_let_go', 'block.hungry_rug.sigh': 'rug_sigh',
                'block.hungry_rug.stir': 'rug_stir'}.items():
     SOUNDS[_e] = (['strange_' + _f], False)

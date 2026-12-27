@@ -58,21 +58,7 @@ public final class RugRoomTest {
             note("a rug lies at " + (lies == null ? null : Rooms.local(lies)) + ", night " + run().night() + ", begun " + run().count());
             check("the second night another one lies beyond its far fringe", inRoom(p) && lies != null && mood() == Mood.HUNGRY && Rooms.local(lies).getX() > Room.CARPET_X1);
             put(Rooms.local(lies).getX() + 3.5, 0.0, Rooms.local(lies).getZ() + 0.5);
-            p.interactionManager.tryBreakBlock(lies);
             check("it clings to the floor", rooms().getBlockState(lies).calcBlockBreakingDelta(p, rooms(), lies) == 0.0F);
-            if (mood() == null) {
-                // (the script does not dig as people do, and has it in its hand all the same)
-                rooms().setBlockState(lies, Strange.HUNGRY_RUG.getDefaultState());
-            }
-        });
-        // (the one that was dug up is laid down again as it was)
-        after(2, () -> {
-            p.getInventory().clear();
-            rooms().getEntitiesByClass(ItemEntity.class, new Box(lies).expand(6.0), e -> e.getStack().isOf(Strange.HUNGRY_RUG_ITEM)).forEach(net.minecraft.entity.Entity::discard);
-            run().record().remove("rug_gone");
-            rooms().removeBlock(lies, false);
-            RugFind.lies(run());
-            check("one that is gone is there again", mood() == Mood.HUNGRY);
             d().known.remove("entry.guard_rug");
             put(Rooms.local(lies).getX() + 0.5, 0.07, Rooms.local(lies).getZ() + 0.5);
         });

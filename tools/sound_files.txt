@@ -2557,6 +2557,15 @@ strange_rug_squeeze3
 strange_rug_stir1
 strange_rug_stir2
 strange_rug_stir3
+strange_straw_creak1
+strange_straw_creak2
+strange_straw_creak3
+strange_straw_rustle1
+strange_straw_rustle2
+strange_straw_rustle3
+strange_straw_take1
+strange_straw_take2
+strange_straw_take3
 stranger1
 stranger2
 terror_ambient1

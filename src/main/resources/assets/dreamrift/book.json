@@ -15212,6 +15212,33 @@
       "items": [
         "dreamrift:hungry_rug"
       ]
+    },
+    {
+      "id": "guard_scarecrow",
+      "cat": "guard",
+      "icon": "dreamrift:scarecrow",
+      "title": "sonnik.dreamrift.guard_scarecrow.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.guard_scarecrow.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_scarecrow.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_scarecrow.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_scarecrow.3"
+        }
+      ],
+      "items": [
+        "dreamrift:scarecrow"
+      ]
     }
   ]
 }

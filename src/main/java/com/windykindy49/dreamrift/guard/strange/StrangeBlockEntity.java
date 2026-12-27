@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.guard.strange;
 
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Rules;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.watch.Owls;
@@ -14,6 +15,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.HitResult;
@@ -91,6 +93,11 @@ abstract class StrangeBlockEntity extends BlockEntity {
             this.tell();
         }
         return !sleeps;
+    }
+
+    /** Whether players may be harmed here at all. */
+    static boolean fair(MinecraftServer server) {
+        return server.isPvpEnabled() && Rules.mode() != Rules.Mode.PEACEFUL;
     }
 
     /** Has everybody who sees it know how it is. */

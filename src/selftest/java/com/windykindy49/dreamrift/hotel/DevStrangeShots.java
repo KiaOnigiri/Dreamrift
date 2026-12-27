@@ -10,6 +10,7 @@ import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.guard.strange.Strange;
 import com.windykindy49.dreamrift.guard.strange.StrangeDoor;
 import com.windykindy49.dreamrift.guard.strange.StrangeRug;
+import com.windykindy49.dreamrift.guard.strange.StrangeStraw;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -29,7 +30,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 
-/** Pictures of the guards that are found: the door to nowhere (names begin with s5_) and the hungry rug (s6_), each of them beside things of the game itself. */
+/** Pictures of the guards that are found: the door to nowhere (names begin with s5_), the hungry rug (s6_) and the scarecrow (s7_), each of them beside things of the game itself. */
 final class DevStrangeShots {
     private static ServerWorld w;
     private static final BlockPos DOOR = new BlockPos(0, Y, 0), OTHER = new BlockPos(34, Y, 0);
@@ -155,6 +156,7 @@ final class DevStrangeShots {
             seen("s5_book_" + k, 40, () -> DevHotelShots.Seen.book("guard_door", spread));
         }
         rugs();
+        straws();
     }
 
     private static final BlockPos RUG = new BlockPos(0, Y, 0);
@@ -261,6 +263,86 @@ final class DevStrangeShots {
             int spread = k;
             seen("s6_book_" + k, 40, () -> DevHotelShots.Seen.book("guard_rug", spread));
         }
+    }
+
+    private static final BlockPos POLE = new BlockPos(0, Y, 0);
+
+    private static void straw(int pose, float head) {
+        StrangeStraw.stand(w, POLE, Direction.SOUTH, viewer.getUuid());
+        StrangeStraw.rests(w, POLE, pose, head);
+    }
+
+    private static void straws() {
+        // ---- the scarecrow in a field, beside what the game has of that kind
+        add("s7_row", 60, () -> {
+            stage(5000L);
+            straw(0, 0.0F);
+            set(-3, 0, 0, Blocks.CARVED_PUMPKIN.getDefaultState());
+            set(-5, 0, 0, Blocks.HAY_BLOCK.getDefaultState());
+            for (int y = 0; y < 2; y++) {
+                set(3, y, 0, Blocks.SPRUCE_FENCE.getDefaultState());
+            }
+            put(EntityType.VILLAGER, -1.7, 1.0, 0.0F);
+            put(EntityType.ZOMBIE, 2.4, 1.0, 0.0F);
+            put(EntityType.WITCH, 5.2, 0.5, 0.0F);
+            eye(0.8, 1.7, 6.4, 0.8, 1.2, 0.5);
+        });
+        add("s7_close", 14, () -> eye(1.4, 1.9, 2.6, 0.5, 1.4, 0.5));
+        add("s7_side", 14, () -> eye(3.2, 1.9, 0.9, 0.5, 1.3, 0.5));
+        add("s7_back", 14, () -> eye(-0.7, 1.9, -2.6, 0.5, 1.3, 0.5));
+        add("s7_field", 60, () -> {
+            stage(23500L);
+            field();
+            straw(1, 30.0F);
+            eye(3.4, 1.7, 6.5, 0.2, 1.1, 0.0);
+        });
+        add("s7_field_bare", 16, () -> {
+            StrangeStraw.goes(w, POLE, new Vec3d(3.5, Y, 3.0), 20.0F, 5, true);
+            eye(1.0, 1.7, 8.0, 1.6, 1.0, 1.0);
+        });
+        for (int k = 0; k < 4; k++) {
+            int pose = k;
+            add("s7_rest" + k, 10, () -> {
+                straw(pose, new float[]{0, -25, 0, 45}[pose]);
+                eye(1.6, 1.8, 3.6, 0.5, 1.3, 0.5);
+            });
+        }
+        add("s7_goes", 40, () -> {
+            stage(18000L);
+            for (int k = 0; k < 4; k++) {
+                BlockPos at = new BlockPos(-6 + 4 * k, Y, -4);
+                StrangeStraw.stand(w, at, Direction.SOUTH, viewer.getUuid());
+                StrangeStraw.goes(w, at, new Vec3d(-3.0 + 2.3 * k, Y, 0.5), 0.0F, 4 + k, k % 2 == 0);
+            }
+            w.setBlockState(new BlockPos(0, Y + 5, 3), Blocks.LIGHT.getDefaultState(), 2);
+            eye(0.6, 1.8, 6.0, 0.6, 1.0, 0.0);
+        });
+        add("s7_goes_near", 12, () -> eye(-1.4, 1.7, 3.4, -2.6, 1.2, 0.5));
+        // ---- in a pocket and in the book
+        seen("s7_hand", 40, () -> {
+            stage(5000L);
+            pocket(new ItemStack(Strange.SCARECROW_ITEM), Items.ARMOR_STAND, Items.CARVED_PUMPKIN, Items.WHEAT, Items.LEATHER_CHESTPLATE, Items.HAY_BLOCK);
+            eye(0.5, 1.62, 6.5, 0.5, 1.4, 0.5);
+        });
+        for (int k = 0; k < 3; k++) {
+            int spread = k;
+            seen("s7_book_" + k, 40, () -> DevHotelShots.Seen.book("guard_scarecrow", spread));
+        }
+    }
+
+    /** Wheat in rows, some of it ripe. */
+    private static void field() {
+        for (int x = -6; x <= 7; x++) {
+            for (int z = -6; z <= 4; z++) {
+                if (z == -1 || x == 1 && z > -1) {
+                    continue;
+                }
+                set(x, -1, z, Blocks.FARMLAND.getDefaultState().with(Properties.MOISTURE, 7));
+                set(x, 0, z, Blocks.WHEAT.getDefaultState().with(Properties.AGE_7, z < 1 ? 7 : 4 + (x * 7 + z) % 3 & 7));
+            }
+        }
+        set(0, -1, 0, Blocks.GRASS_BLOCK.getDefaultState());
+        set(0, 0, 0, Blocks.AIR.getDefaultState());
     }
 
     private static void pocket(ItemStack first, ItemConvertible... others) {
