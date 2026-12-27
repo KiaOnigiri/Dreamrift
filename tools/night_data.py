@@ -53,6 +53,9 @@ def _add_tag(kind, ns, name, values):
 _add_tag('blocks', 'minecraft', 'mineable/pickaxe', [f'{M}:{_g}_nail' for _g in _NAILS])
 _add_tag('items', M, 'crosses_layers', [f'{M}:night_vial'])
 
+# whom one has to stand up to in person: near one of them no guard stirs (guard/Foes.java). A wandering nightmare counts once it has grown great, a double while he is fought
+tag('entity_types', M, 'bosses', [f'{M}:{_b}' for _b in ('night_terror', 'dream_eater', 'hotel_manager', 'deep_insomnia', 'bed_bogey')])
+
 # what each is made after; the trophy stays with its owner (item/KeepsTrophyRecipe)
 _AFTER = {'bad': ['nightmare_trophy'], 'midnight': ['terror_trophy'], 'eater': ['eater_trophy', 'hotel_watch'], 'sleepless': ['deep_folded']}
 for _g in _NAILS:
