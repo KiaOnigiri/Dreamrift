@@ -1,107 +1,13 @@
 """The hotel: whoever serves there and whoever walks there, each told once: the parts, the boxes they are made of, on whole units and few of them, and what is painted on the boxes, in as few tones as the
-game's own creatures have. From that come both the geometry the game builds (hotel/client/HotelForms.java, written by this) and the skin it is drawn with, so the two cannot disagree.
+game's own creatures have. From that come both the geometry the game builds (hotel/client/HotelForms.java, written by this) and the skin it is drawn with, so the two cannot disagree. Here: whoever is met on the upper floors; hotel_forms2.py: the manager and the staff.
     python3 tools/hotel_forms.py                       all of it
     python3 tools/hotel_forms.py look out.png name ... how they look, without the game"""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from PIL import Image
-from bed_form import MODELS, SCALE, POSES, H, Model
-from skin import Skin, _hash
-from px import rgb
+from hotel_form import *
+from skin import _hash
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 JAVA = os.path.join(HERE, '..', 'src', 'main', 'java', 'com', 'windykindy49', 'dreamrift', 'hotel', 'client', 'HotelForms.java')
-SIDES = (('left', 1), ('right', -1))
-AROUND = {'right': 0, 'front': 100, 'left': 200, 'back': 300}
-T = lambda *a: [rgb(c) for c in a]
-
-
-def own(name):
-    return sum(ord(c) * (i + 3) for i, c in enumerate(name))
-
-
-def pair(s, n):
-    """The box of the other side: the same place on the skin, mirrored."""
-    return {} if s > 0 else {'like': n, 'mirror': True}
-
-
-def Q(s):
-    return '' if s > 0 else '_'
-
-
-# ------------------------------------------------------------------ how the game paints: one tone, and patches of the next
-def pick(tones, v):
-    return tones[max(0, min(len(tones) - 1, int(v)))]
-
-
-def patches(name, tones, base=2, wide=2, high=2, up=0.20, down=0.22, top=1, foot=0, edge=0):
-    """Something plain. up, down: how much of it lies a tone higher or lower, in patches; top: how much lighter its upper face is; edge, foot: what its first and its last row are lifted by."""
-    n = own(name)
-
-    def f(t):
-        if t.face == 'bottom':
-            return pick(tones, base - 2)
-        a = t.fx + AROUND.get(t.face, 400)
-        h = _hash(a // wide, (t.fy + int(3 * _hash(a // wide, 9, n))) // high, n)
-        v = base + (1 if h > 1 - up else -1 if h < down else 0)
-        if t.face == 'top':
-            return pick(tones, v + top)
-        return pick(tones, v + (edge if t.fy == 0 else foot if t.fy == t.fh - 1 else 0))
-    return f
-
-
-def folds(name, tones, base=2, dark=0.24, pale=0.16, long=8, top=1, edge=1, foot=-1, hem=0, skirts=0):
-    """Cloth that hangs: upright strokes a tone darker or lighter, that break off and begin again. hem: how many of its last rows are ragged; skirts: how many before the last are a tone darker."""
-    n = own(name)
-
-    def f(t):
-        if t.face == 'bottom':
-            return 'clear' if hem else pick(tones, base - 2)
-        a = t.fx + AROUND.get(t.face, 400)
-        if t.face == 'top':
-            h = _hash(t.fx // 2, t.fy // 2, n + 5)
-            return pick(tones, base + top - (1 if h < 0.25 else 0))
-        if hem and t.fy >= t.fh - int(hem * (0.4 * _hash(a // 2, 3, n) + 0.8 * _hash(a, 4, n))):
-            return 'clear'
-        h = _hash(a, 1, n)
-        v = base
-        if _hash(a, (t.fy + int(long * _hash(a, 2, n))) // long, n + 3) > 0.25:
-            v += 1 if h > 1 - pale else -1 if h < dark else 0
-        if t.fy >= t.fh - skirts:
-            v -= 1
-        return pick(tones, v + (edge if t.fy == 0 else foot if t.fy == t.fh - 1 and not hem else 0))
-    return f
-
-
-def card(rows, inks, face='front', x0=0, y0=0):
-    """Drawn texel by texel; a dot is left as it is, a dash is a hole."""
-    faces = (face,) if isinstance(face, str) else face
-
-    def f(t):
-        if t.face not in faces:
-            return None
-        x, y = t.fx - x0, t.fy - y0
-        if 0 <= y < len(rows) and 0 <= x < len(rows[y]):
-            c = rows[y][x]
-            return None if c == '.' else 'clear' if c == '-' else inks[c]
-    return f
-
-
-def only(faces, f):
-    faces = (faces,) if isinstance(faces, str) else faces
-    return lambda t: f(t) if t.face in faces else 'clear'
-
-
-def side(t):
-    return t.face not in ('top', 'bottom')
-
-
-# ------------------------------------------------------------------ what they have in common
-GLOVE = T('8a8794', 'b0aeb8', 'd4d3d8', 'eeeeee')
-GOLD = T('6b4312', '9c6a1c', 'c9922c', 'e8bd4a', 'fbe58c')
-RED = T('4a121c', '6e1c28', '962a35', 'b8434a')
-STEEL = T('23232e', '383844', '525160', '716f80', '9795a4')
-BLACK = T('08070d', '12111a', '1d1b28', '2b2938')
 
 
 # ================================================================== the Matron: nearly three blocks of wet linen on nothing in particular
@@ -174,6 +80,7 @@ def _(f, g, v):
     # the keys, on a ring
     keys = ('.gGGg.', 'gG--Gg', 'G----G', 'gG--Gg', '.gGGg.', '.G-.G.', '.g-.Gg', '.gG.g-', '.G-.Gg')
     f.over(lambda t: 'clear' if t.face not in ('front', 'back') or keys[t.fy][t.fx] in '.-' else GOLD[3 if keys[t.fy][t.fx] == 'G' else 1], ['keys'])
+    twin(f, ['keys'])
     # sheets, folded, with a ribbon about them
     f.over(lambda t: (CASE[4 if t.fx % 5 else 3] if t.face == 'top' else CASE[1 if t.fy % 2 else 3]) if t.face != 'bottom' else CASE[0], ['stack'])
     f.over(lambda t: RED[2 if t.fx == 3 else 3] if t.face != 'bottom' and t.fx in (3, 4) and t.face != 'left' and t.face != 'right' else None, ['stack'])
@@ -268,6 +175,7 @@ def _(f, g, v):
     f.over(lambda t: WOODEN[2 if t.fy < 13 else 1] if t.face == 'front' or t.face == 'bottom' else None, ['wing'])
     coil = ('sS......Ss', '.Ss....sS.', 'sS......Ss', '.Ss....sS.')
     f.over(lambda t: STEEL[4 if coil[t.fy][t.fx] == 'S' else 2] if t.face in ('front', 'back') and coil[t.fy][t.fx] != '.' else 'clear', ['springs'])
+    twin(f, ['springs'])
 
 
 # ================================================================== the Paperer: his skin is the paper of the wall he comes out of
@@ -356,14 +264,16 @@ def _(f, g, v):
         g.put('eyes', 'front', x, 0, rgb('e2cc96'))
     # rolls of it on his back, seen from their ends; strips that have come off
     f.over(lambda t: (BACK[1] if t.fx == 1 and t.fy == 1 else BACK[4]) if t.face == 'top' else plain(t, 3) if side(t) and t.fy == 0 else None, ['roll0', 'roll1', 'roll2'])
-    f.over(lambda t: 'clear' if t.fy >= t.fh - int(4 * _hash(t.fx, 3, own(t.part))) - 1 else plain(t, 3 if t.fx else 2) if t.face == 'back' else BACK[3] if t.fy >= t.fh - int(4 * _hash(t.fx, 3, own(t.part))) - 2 else printed(t, 0.05), ['rag0', 'rag1'])
+    f.over(lambda t: 'clear' if t.fy >= t.fh - int(4 * _hash(t.fx, 3, own(t.part))) - 1 else BACK[3] if t.fy >= t.fh - int(4 * _hash(t.fx, 3, own(t.part))) - 2 else printed(t, 0.05), ['rag0', 'rag1'])
 
     def torn(t):
         x, y = abs(t.fx - 7.5), abs(t.fy - 10.5)
         far = max(x / 8.0, y / 11.0, (x / 8.0 + y / 11.0) * 0.68) + 0.12 * _hash((t.fx if y > x else t.fy) // 2, 1 if t.fx > 7 else 2, 5)
         return 'clear' if far > 1.0 else BACK[3] if far > 0.90 else BACK[1] if far > 0.84 else VOID
     f.over(torn, ['hole'])
-    f.over(lambda t: 'clear' if abs(t.fx - 3.5) > 4.5 - t.fy * 0.6 - _hash(t.fy // 2, 3, 9) else BACK[3 if t.fy % 5 else 2] if t.face == 'back' else BACK[4] if abs(t.fx - 3.5) > 3.5 - t.fy * 0.6 - _hash(t.fy // 2, 3, 9) else printed(t), ['burst0'])
+    # (what hangs out of the wall is turned over: one sees the back of the paper)
+    f.over(lambda t: 'clear' if abs(t.fx - 3.5) > 4.5 - t.fy * 0.6 - _hash(t.fy // 2, 3, 9) else BACK[4] if abs(t.fx - 3.5) > 3.5 - t.fy * 0.6 - _hash(t.fy // 2, 3, 9) else BACK[2 if t.fy < 2 else 3], ['burst0'])
+    twin(f, ['rag0', 'rag1', 'hole', 'burst0'], where)
     f.beside = {'map': where}
 
 
@@ -448,8 +358,8 @@ def _(f, g, v):
     rose = T('b06a60', 'cc8878')
     f.over(patches('head', FLESH, 3, 3, 2, up=0.10, down=0.14), ['head'])
     f.over(patches('jaw', FLESH, 2, 3, 2), ['jaw'])
-    f.over(lambda t: BLACK[0] if t.face == 'top' else None, ['jaw'])
-    f.over(lambda t: BLACK[0] if t.face == 'bottom' else None, ['head'])
+    # (a mouth in front, and behind it cheeks)
+    f.over(lambda t: BLACK[0] if t.face == ('top' if t.part == 'jaw' else 'bottom') and t.lz < -1 and abs(t.lx) < 5 else FLESH[1] if t.face == ('top' if t.part == 'jaw' else 'bottom') else None, ['jaw', 'head'])
     # wrinkles on his forehead and rosy cheeks
     f.over(card(('................',) * 5 + ('..www..ww..www..', '................', '................', '................', '................', '.rr..........rr.', '.rrr........rrr.', '..r..........r..'), {'w': FLESH[1], 'r': rose[1]}), ['head'])
     f.over(patches('nose', FLESH, 3, 2, 2, up=0.0, down=0.15), ['nose'])
@@ -511,6 +421,7 @@ def _(f, g, v):
 
 
 # ------------------------------------------------------------------ writing it down
+import hotel_forms2
 POSES['paperer'] = [{'spine': {'move': (0, 4, 0), 'rot': (10, 0, 0)}, 'jaw': {'rot': (14, 0, 0)}, 'hole': H, 'left_arm': {'rot': (0, 0, -8)}, 'left_fore': {'rot': (-20, 0, 0)}, 'left_hand': {'move': (0, 0, -4)}, 'right_arm': {'rot': (0, 0, 8)}, 'right_fore': {'rot': (-20, 0, 0)}, 'right_hand': {'move': (0, 0, -4)}}]
 
 def write_java():

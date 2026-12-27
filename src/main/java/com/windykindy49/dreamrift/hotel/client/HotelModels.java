@@ -874,7 +874,7 @@ public final class HotelModels {
             // in the wall he is no higher than two rolls of paper; out of it he straightens, and bends over whoever is there
             this.spine.pivotY += MathHelper.lerp(k, 18.0F, 4.0F);
             // (whoever has lost somebody draws his face in after him)
-            this.spine.pivotZ += MathHelper.lerp(k, sulks ? 6.0F : 1.2F, 0.0F);
+            this.spine.pivotZ += MathHelper.lerp(k, sulks ? 6.0F : 0.0F, 0.0F);
             this.spine.pitch = k * (0.42F + grip * 0.10F) + breath * 0.02F * k;
             this.spine.roll = go * -0.05F * (1.0F - k) + MathHelper.sin(t * 0.13F) * 0.03F * k;
             this.chest.pitch = k * (0.16F + grip * 0.10F);
