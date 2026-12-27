@@ -55,9 +55,16 @@ FLOATING = ['armchair', 'bed', 'nightstand', 'table', 'suitcase_small', 'suitcas
 def new(w=16, h=16, c=CLEAR):
     return Image.new('RGBA', (w, h), c)
 
+# One step of light. What is built of boxes, and most of what is laid or hung, has no more tones than such steps: four or five to a stuff, in patches, as the game's own stuffs have (_few: whether that holds now)
+STEP = 1.25
+_few = [0]
+
+def whole(t):
+    return math.floor(t / STEP + 0.5) * STEP
+
 def tone(r, t):
     """The t-th tone of a ramp of eleven; between two of them where t falls between."""
-    t = max(0.0, min(len(r) - 1, t))
+    t = max(0.0, min(len(r) - 1, whole(t) if _few[0] else t))
     return r[int(t)] if t == int(t) else blend(r[int(t)], r[min(len(r) - 1, int(t) + 1)], t - int(t))
 
 def put(img, x, y, c):
@@ -84,22 +91,20 @@ def rows(img, x0, y0, art, pal):
     return img
 
 def grain_at(x, y, seed, along='x', ln=5, amount=1.0):
-    """The run of polished wood: long quiet strokes, each line its own."""
+    """The run of wood: strokes of one step, each line its own. How much is of no matter, only whether there is any."""
     a, b = (x, y) if along == 'x' else (y, x)
     off = int(_hash(b, 3, seed) * 11)
     n = ln + int(_hash(b, 4, seed) * 4)
     k = _hash(((a + off) % 16) // n, b, seed + 1)
-    return (-amount if k < 0.26 else amount * 0.8 if k > 0.82 else 0.0)
+    return 0.0 if not amount else -STEP if k < 0.24 else STEP if k > 0.88 else 0.0
 
 def wood_piece(img, x0, y0, w, h, r, base=5.0, along='x', seed=1, lit=(1.4, 0.8, -1.2, -0.8), amount=0.6):
     """A worked piece of wood: grain along it, its upper and left edge in the light, its lower and right in shadow. lit: up, left, down, right."""
+    def by(v):
+        return 0.0 if abs(v) < 0.45 else math.copysign(STEP * (2 if abs(v) > 2.0 else 1), v)
     def f(i, j):
-        t = base + grain_at(i + x0, j + y0, seed, along, amount=amount)
-        t += lit[0] if j == 0 else 0.0
-        t += lit[1] if i == 0 and j > 0 else 0.0
-        t += lit[2] if j == h - 1 and h > 1 else 0.0
-        t += lit[3] if i == w - 1 and w > 1 and j < h - 1 else 0.0
-        return t
+        edge = by(lit[0]) if j == 0 else by(lit[2]) if j == h - 1 and h > 1 else by(lit[1]) if i == 0 else by(lit[3]) if i == w - 1 and w > 1 else 0.0
+        return whole(base) + (edge or grain_at(i + x0, j + y0, seed, along, amount=amount))
     return field(img, x0, y0, w, h, r, f)
 
 def bead(img, x0, y0, n, r, across=True, tones_=(8, 5, 3)):
@@ -153,9 +158,11 @@ class Piece:
             x, y = s.known[key]
         else:
             x, y = s.place(W, H)
+            _few[0] += 1
             mat(s.img, x, y, W, H, side, seed)
             if over:
                 over(s.img, x, y, W, H)
+            _few[0] -= 1
             if key:
                 s.known[key] = (x, y)
         k = 16.0 / s.size
@@ -359,63 +366,50 @@ def m_wood(r, base=5.0, amount=0.6, along=None, name=None, cut=''):
     return Mat(f, ('wood', name or id(r), base, along, cut))
 
 
+def _edge(i, j, w, h):
+    """What the light does to the edge of a face: a step up on its upper and left one, a step down on the others."""
+    return (STEP if j == 0 and h > 1 else -STEP if j == h - 1 and h > 1 else STEP if i == 0 and w > 2 else -STEP if i == w - 1 and w > 2 else 0.0)
+
+
+def _patch(x, y, seed, dark, pale, wide=2, high=2):
+    """One step darker or lighter here and there, in patches."""
+    k = _hash((x + (y // high) % 2) // wide, y // high, seed)
+    return -STEP if k < dark else STEP if k > 1.0 - pale else 0.0
+
+
 def m_brass(base=6.0, r=None, name='brass'):
-    """Turned or cast: light runs down it a third of the way from its left."""
+    """Turned or cast: one tone, a lit edge and a dark one, and a pixel of light near its corner."""
     r = r or BRASS
     def f(img, x, y, w, h, side, seed):
         for j in range(h):
             for i in range(w):
-                u = (i + 0.5) / w
-                t = base + (1.6 - abs(u - 0.32) * 4.2 if w > 2 else (0.8 if i == 0 else -0.8) if w == 2 else 0.0)
-                v = (j + 0.5) / h
-                t += (1.0 - v * 2.0) * (0.9 if h > 2 else 0.5)
-                if side == 'up':
-                    t = base + 1.8 - ((i + 0.5) / w + (j + 0.5) / h - 1.0) * 1.6
-                elif side == 'down':
-                    t = base - 2.5
-                elif j == h - 1 and h > 2:
-                    t -= 1.0
-                put(img, x + i, y + j, tone(r, round(t * 2) / 2))
+                t = whole(base) + (STEP if side == 'up' else -2 * STEP if side == 'down' else 0.0)
+                if side != 'down':
+                    e = _edge(i, j, w, h)
+                    t += min(0.0, e) if side == 'up' else e or (STEP if (i, j) == (1, 1) and w > 3 and h > 3 else _patch(x + i, y + j, seed + 47, 0.10, 0.06))
+                put(img, x + i, y + j, tone(r, t))
     return Mat(f, (name, base))
 
 
 def m_cloth(r, base=5.0, swell=1.0, name=None):
-    """Upholstery: full in the middle, going away at its edges; a quiet weave."""
+    """Upholstery: one tone and patches of the next, lighter above and darker below."""
     def f(img, x, y, w, h, side, seed):
         for j in range(h):
             for i in range(w):
-                u, v = (i + 0.5) / w * 2 - 1, (j + 0.5) / h * 2 - 1
-                if side == 'up':
-                    t = base + 1.0 - (u * 0.35 + v * 0.35) * swell - (max(0.0, abs(u) - 0.72) + max(0.0, abs(v) - 0.72)) * 2.2 * swell
-                elif side == 'down':
-                    t = base - 2.4
-                else:
-                    t = base + 0.4 - v * 1.1 * swell - max(0.0, abs(u) - 0.7) * 2.6 * swell + (0.5 if j == 0 and h > 2 else 0.0) - (0.7 if j == h - 1 and h > 2 else 0.0)
-                k = _hash((x + i + (y + j) // 2) // 2, y + j, seed + 40)
-                t += -0.5 if k < 0.16 else 0.5 if k > 0.86 else 0.0
-                put(img, x + i, y + j, tone(r, round(t * 2) / 2))
+                t = whole(base) + (STEP if side == 'up' else -2 * STEP if side == 'down' else 0.0)
+                e = _edge(i, j, 1, h) if h > 2 and side not in ('up', 'down') else -STEP if side == 'up' and min(w, h) > 4 and (i in (0, w - 1) or j in (0, h - 1)) else 0.0
+                put(img, x + i, y + j, tone(r, t + (e or _patch(x + i, y + j, seed + 40, 0.16, 0.14))))
     return Mat(f, ('cloth', name or id(r), base, swell))
 
 
 def m_smooth(r, base=6.0, slope=1.0, edge=1.0, name=None):
-    """Anything smooth: enamel, marble, porcelain, painted iron."""
+    """Anything smooth: enamel, marble, porcelain, painted iron. One tone, its upper edge in the light and its lower one in shadow."""
     def f(img, x, y, w, h, side, seed):
         for j in range(h):
             for i in range(w):
-                u, v = (i + 0.5) / w, (j + 0.5) / h
-                if side == 'up':
-                    t = base + 1.2 - (u + v - 1.0) * 0.8 * slope
-                    if min(w, h) > 2 and (i == 0 or j == 0):
-                        t += 0.6 * edge
-                elif side == 'down':
-                    t = base - 2.2
-                else:
-                    t = base + (0.5 - v) * 2.0 * slope + (0.5 - u) * 1.0 * slope
-                    if h > 2:
-                        t += 1.0 * edge if j == 0 else -1.2 * edge if j == h - 1 else 0.0
-                    if w > 2:
-                        t += 0.5 * edge if i == 0 else -0.8 * edge if i == w - 1 else 0.0
-                put(img, x + i, y + j, tone(r, round(t * 2) / 2))
+                t = whole(base) + (STEP if side == 'up' else -2 * STEP if side == 'down' else 0.0)
+                e = _edge(i, j, w, h) if edge and side not in ('up', 'down') and h > 2 else 0.0
+                put(img, x + i, y + j, tone(r, t + (e or _patch(x + i, y + j, seed + 53, 0.07, 0.05, 3, 2))))
     return Mat(f, ('smooth', name or id(r), base, slope, edge))
 
 

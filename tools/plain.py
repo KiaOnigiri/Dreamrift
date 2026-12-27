@@ -8,7 +8,6 @@ from PIL import Image
 
 STEP, HUE, LONE = 0.05, 0.022, 1.6
 CALM = {f'entity/{n}.png' for n in '''
-    hotel_great_dial hotel_beyond hotel_service_passage hotel_ghost_dial
     bed/doll_0 bed/doll_1 bed/paper_folk bed/paper_flaps bed/paper_behind bed/paper_door
     stone_owl wonder_swing sky_whale sky_whale_withered wing_door wing_door_light lost_trader woven_guardian sandman nightmare sleepwalker sleepwalker_awake crypt_guard'''.split()}
 # those who are to have fewer still: as many tones as a villager has
