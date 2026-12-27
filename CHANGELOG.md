@@ -24,6 +24,16 @@ What changed from version to version, the newest first. The in-game book says ho
 
 ## Next
 
+**Two that stand guard by night.** For whoever has drawn the night out with a nail and has nobody to watch by it, and for every other night as well.
+
+- **The moonflower** grows out of a bulb and stands two blocks high. By day it hangs its head; at dusk it opens, one petal after another, and goes with the moon across the sky, so that one can tell the hour by it. It is a lamp,
+  moths come to it, and whatever monster comes within fourteen blocks is shot at with seeds of light. Watered with moon water it shoots twice as often till the morning. Shears take a petal or two off it in a night: for dye, for another
+  bulb, for a tea by whose light one sees under the open sky till dawn. Where there is no earth it grows in a tub.
+- **The sentinel spindle** stands on three legs of brass and throws its needle at whoever comes within twelve blocks. The thread goes round them, the needle into the ground behind their back, and for five seconds they come no nearer, are half
+  as fast and cannot jump; by moon thread it is eight. A click tells it whom to mind: monsters, beasts that stray from the herd, strangers where players may fight, or whoever has no owner. How much thread is left one sees by how thick it is.
+- Both of them stand in one's own dream of the house, too, and mind that. In a nightmare they are asleep, and near anybody one has to stand up to oneself they do nothing at all.
+- 2 deeds, 2 chapters, 20 numbers for a server to set, 40 sounds.
+
 **The Thirteenth Hour, to the top of the house.** Behind the landing after No. 60 the door opens now, and there are forty numbers more. The last of them is No. 100, and in No. 100 stands a clock.
 
 - **After lights out, No. 61 to 70.** The lamps come on where somebody goes by, and go on burning where they have been. The cart takes them along again.
@@ -117,6 +127,15 @@ With this the chapter is whole.
 
 **Trophies.** The manager of the hotel, the Bogey and one's own double leave something to remember them by, as Insomnia does: a pendulum that stands still when a monster is near, two crayons on cardboard that say "Boo!" once in two minutes,
 and a cup of tea that does not get cold. All of them, and the heads of the Night Terror and the Eater of Dreams, are given for certain for the first victory, and by luck after that. Each can be hung on a wall or given to one's own dream.
+
+**The watch: those who are on their feet while you sleep.**
+
+- **The stone owl** is hewn out of dreamstone and sits down on whatever there is to sit on: a floor, a post, a fence, the ridge of a roof. At night it turns its head after an enemy twenty-four blocks off, even an invisible one, as far
+  round as an owl can. It hoots as many times as have come, right in your dream if you are asleep, and you and your friends see them through walls. Phantoms keep away from it, a comparator tells how many it sees, and by day it dozes.
+- **The hollow guard** gets up from an armour stand when a watchman's candle is lit in its helmet, and there is nobody in it. It fights with what it has been given: a sword, an axe, a trident, a bow or a crossbow without arrows, a shield
+  between the blows, or its bare hands. It keeps the place it stood in, comes along with you if you ask it to, walks its round with a lantern, and in the morning it is the stand it was, in the pose it had, with every thing it wore.
+- If you dream of the place an owl sits in, it watches there as well. Neither of the two has any business with the great ones: where one of those is, they stand still.
+- 47 sounds, 2 deeds, 2 chapters of the book, 14 numbers for a server to set.
 
 **The dream book is another book.**
 

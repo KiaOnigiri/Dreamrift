@@ -17,7 +17,7 @@ Fall asleep in a bed that has a headboard at its head
 You close your eyes in one room and open them in another. The same pillow, the same walls, and only the view from the window is not quite right.
 
 @@ first_dream.1
-The room really is yours, just as it stood when you were falling asleep. Around it hang islands: the places where you spend most of your time. Bridges lead to them, and every one can be reached.
+The room really is yours, just as it stood when you were falling asleep. Around it hang islands: the places where you spend most of your time. Bridges lead to them.
 
 [[dreams|Dreams]] float in the air. Here, too, comes [[diary|what happened by day]]. And not only that.
 
@@ -28,7 +28,7 @@ You can also simply step off the edge. But then all you gathered in the night is
 
 @@ first_dream.2
 ## Odds and ends in the air
-Around every dream, above the bridges and below them, something or other hangs: a lamp under a tuft of wool, a door to nowhere, a chair and a table, books with a candle, three steps of a staircase, a window without a wall. Where they come from nobody knows. You cannot walk to them, but there are those who in a dream [[lucid|do not walk]].
+Around every dream, above the bridges and below them, something or other hangs: a lamp under a tuft of wool, three steps of a staircase, a window without a wall. You cannot walk to them, but there are those who in a dream [[lucid|do not walk]].
 
 // ------------------------------------------------------------
 @@ dreams.title
@@ -110,14 +110,14 @@ Be woken by a blow on your sleeping body
 @@ body
 > To see yourself from the side: somebody else sees you too.
 
-While you are away, the body lies where you fell asleep, in plain sight, with everything of yours on it.
+While you are away the body lies in plain sight, with everything of yours on it.
 
 @@ body.1
-Let anybody strike it, and you wake up, and the blow is yours. An [[alarm|alarm clock]] will wake it, and a [[bell|hand bell]]. And it happens that [[sleepless|one who cannot sleep]] comes to the bed.
+Let anybody strike it, and you wake, and the blow is yours. An [[alarm|alarm clock]] wakes you too, and a [[bell|hand bell]], and [[sleepless|one who cannot sleep]].
 
-So sleep behind a closed door, and in the dream look for a [[window|window]]: you can see in it who has come in.
+So sleep behind a closed door, and in the dream look for a [[window|window]]: it shows who has come in.
 
-Dying in a dream is nothing to fear. You wake with the health you lay down with, only without tonight's dreams, and for three minutes too shaken to fall asleep again.
+Dying in a dream is nothing to fear. You wake as whole as you lay down, only without tonight's dreams, and for three minutes you cannot fall asleep.
 
 // ------------------------------------------------------------
 @@ time.title
@@ -163,9 +163,9 @@ Fill a bottle with a little night
 Go out under a clear sky when the moon is high, put your head back and hold up a glass bottle. It draws in a minute of this very night. The moon moves on before your eyes, and morning comes sooner for everybody, so do not take much: one night gives three bottles.
 
 @@ night_vial.1
-?!hotel_lobby Awake, the cork will not budge. They say there is a place where the night is counted by the minute, and there they would be glad to see it opened.
+?!hotel_lobby Awake, the cork will not budge. They say there is a place where the night is counted by the minute. There they would be glad to see it opened.
 
-?hotel_lobby Awake, the cork will not budge. But [[hotel_lobby|in the hotel]], where the night is counted by the minute, open it, and the night is a minute longer. Three can be opened in one night.
+?hotel_lobby Awake, the cork will not budge. But [[hotel_lobby|in the hotel]] open it, and the night is a minute longer. Three can be opened in one night.
 
 Night also goes into [[moon_nail|nails]].
 
@@ -200,7 +200,9 @@ The more dreadful the one it was taken from, the longer the nail holds.
 
 @@ moon_nail.2
 ## Who comes for it
-[[sleepless|The Sleepless]]. Two of them at first, and one more every minute. Until you strike them they will not so much as look at you: it is the nail they want. Whoever gets there draws it out of the ground. Whoever cannot come near pulls at the thread itself from afar, so a wall is no help. Strike the nail, and it goes back in.
+[[sleepless|The Sleepless]]. Two of them at first, and one more every minute. Until you strike them they will not so much as look at you: it is the nail they want. They come straight on, through walls, moats and lava as if through mist. Whoever gets there draws it out of the ground. Strike the nail, and it goes back in.
+
+And while the moon is held, nothing stirs within sixteen blocks of the nail: nothing can be broken there, and nothing built. See to it beforehand.
 
 And if there is nowhere for them to stand, on a tower or on an islet in the middle of the water, they take the thread by its other end. Look up: you will see on the moon who it is. Those you can't drive off.
 

@@ -14,12 +14,12 @@ Examine a bitten rift in the middle reaches or further up
 @@ eater_trail
 > Bread with a bite out of it: somebody was here before you.
 
-In the middle reaches and above them, over the stream, here and there hangs what is left of a rift: dull red, with a piece bitten out. You cannot go into it. The darkness still running from it pulls to one side.
+In the middle reaches and above them, over the stream, here and there hangs what is left of a rift: dull red, with a piece bitten out. The darkness still running from it pulls to one side.
 
 @@ eater_trail.1
-Towards the place it came from. Remember the direction and keep to it; you need not look for a second one. But the oftener you come across them, the [[nest|nearer]] you are.
+Towards the place it came from. Remember the direction and keep to it. The oftener you come across them, the [[nest|nearer]] you are.
 
-Think well before you go. If you go all the same, walk there awake first, as far as you can, and fall asleep close by.
+If you go all the same, walk there awake first, as far as you can, and fall asleep close by.
 
 // ------------------------------------------------------------
 @@ nest.title

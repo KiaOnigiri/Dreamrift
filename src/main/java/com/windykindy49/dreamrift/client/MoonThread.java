@@ -65,6 +65,7 @@ public final class MoonThread {
             });
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> nail = null));
+        com.windykindy49.dreamrift.guard.Still.by((world, pos, what, set) -> world.isClient() && world.getRegistryKey() == World.OVERWORLD ? com.windykindy49.dreamrift.core.BorrowedNight.stands(nail, pos, what) : null);
         WorldRenderEvents.AFTER_TRANSLUCENT.register(MoonThread::draw);
     }
 

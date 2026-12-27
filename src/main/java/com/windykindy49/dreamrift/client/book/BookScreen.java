@@ -953,6 +953,9 @@ public class BookScreen extends Screen {
                 beast.enlarge(com.windykindy49.dreamrift.core.Invasion.HEALTH);
                 beast.setCustomName(null);
             }
+            if (e instanceof com.windykindy49.dreamrift.guard.watch.HollowGuardEntity guard) {
+                guard.pictured();
+            }
             if (e instanceof com.windykindy49.dreamrift.entity.UninvitedEntity uninvited && k.variant() >= 0) {
                 uninvited.setMode(k.variant());
             }

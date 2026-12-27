@@ -182,7 +182,7 @@ Reach the third false morning
 
 ~ At first I only watched. Then I tried to open the chest as you do. It opened. Since then I do everything myself.
 
-This is yesterday, and you are in it already. About the house goes **somebody who is you** and does what you did here last: walks your ways, opens the same chests, hops where you hopped. If you are hardly ever at home, he goes about it as its owner would.
+This is yesterday, and you are in it already. About the house goes **somebody who is you** and does what you did here last: walks your ways, opens the same chests, hops where you hopped.
 
 The doors to the outside **do not give**: yesterday it was he who opened them.
 
@@ -192,9 +192,9 @@ Wait till he goes out. The door stands open after him for **nine seconds**. Go o
 ~ ## Keep out of my sight
 ~ I see for **fourteen blocks**, only before me, and not through walls. Through glass I do.
 
-~ When a thread draws tight, I have almost noticed you and am turning my head. Get behind a corner. If I see you, our eyes close, you stand by the bed again, and it is early.
+~ When a thread draws tight, I have almost noticed you. Get behind a corner. If I see you, our eyes close, and you are by the bed again, and it is early.
 
-~ Crouching you are half as easy to see. Standing is better than walking. Running is worst: running I also hear, from six blocks off. Go in my footsteps if you like, only do not touch me.
+~ Crouching you are half as easy to see. Running is worst: running I also hear, from six blocks off. Go in my footsteps if you like, only do not touch me.
 
 @@ waking_yesterday.3
 ~ By the cat I stand longer than I should. If you have never stroked her, I do not know what she is for either.
@@ -259,22 +259,20 @@ Reach the sixth false morning
 
 ~ You often look at the cat. What it is like for her you do not know. I have found out.
 
-The bed is as large as a field, and you are down on the floor. You are **your own cat**. If you have no tamed cat, you are your dog; without a dog, your parrot; and in a house with no beasts in it, a mouse.
+The bed is as large as a field, and you are down on the floor. You are **your own cat**. Without a cat you are your dog, without a dog your parrot, and in a house with no beasts a mouse.
 
 About the house goes a man with your face, does what you do there, and hums. He has the **key** at his belt, and the door is locked.
 
 @@ waking_eyes.2
 The **attack** button strikes with the paw: close to him it snatches the key. The **use** button gives voice. He sees for nine blocks, and only before him. With his head in a chest, at the stove or over a book he sees nothing at all.
 
-Call him, and he comes, looks, strokes you if you have ever stroked anybody yourself, and turns his back.
-
-A flower pot pushed off a shelf brings him too, only not to you.
+Call him, and he comes, looks, strokes you if you have ever stroked anybody yourself, and turns his back. A flower pot pushed off a shelf brings him too, only not to you.
 
 @@ waking_eyes.3
 ~ ## When I notice
 ~ After **two seconds** I feel for the key at my belt. Then I go after you, quicker than a step and slower than a run. Where I do not fit in I stand and wait with my hand out. Off a shelf I take you down.
 
-Carry the key to the **door to the outside** and stay by it for a moment: it opens, and outside you are awake. If he catches you the key is his again, and you are on the bed.
+Carry the key to the **door to the outside** and stay by it for a moment. If he catches you the key is his again, and you are on the bed.
 
 // ------------------------------------------------------------
 @@ waking_table.title
@@ -360,11 +358,11 @@ Learn one of the five checks in a false morning
 @@ waking_lucid.1
 > To know that you are asleep: to be half awake.
 
-Press the **key of the lucid moment** (G by default) in any dream, and for **five seconds** everything in it stands still: whoever ran stands, an arrow hangs in the air, sand does not come down. Only dreamers move.
+Press the **key of the lucid moment** (G by default) in any dream, and for **five seconds** everything in it stands still: whoever ran stands, an arrow hangs in the air. Only dreamers move.
 
-You have as many moments a night as you have learned [[waking_checks|checks]], five at the most. The moment reaches forty-eight blocks about you.
+You have as many moments a night as you have learned [[waking_checks|checks]], five at the most.
 
-Those who are older than your dream take no notice of it: not the Night Terror, nor the Eater of Dreams, nor the sky whale.
+Those who are older than your dream take no notice of it: not the Night Terror, not the Eater of Dreams, not the sky whale.
 
 ~ When you do that I stand still too. I do not mind. It is the only time I do not have to be you.
 
@@ -505,8 +503,8 @@ Second Face
 See through the second false morning
 
 @@ waking_face.1
-A mask with your own face on it. It lay on your bed on the morning after [[waking_day_off|the Day Off]], and if you lose it, it lies there again after any morning you see through.
+A mask with your own face on it. It lay on your bed on the morning after [[waking_day_off|the Day Off]]. If you lose it, it will lie there again.
 
-**Throw** it, and where it comes down a copy of you stands for **ten seconds**. Mobs within eighteen blocks of it that hunt you go for it instead. It cannot be hurt. Then the mask is in your hand again, and in **half a minute** it can be thrown once more. Those who are called by their names, the Night Terror and the Eater of Dreams, it does not deceive.
+**Throw** it, and where it comes down a copy of you stands for **ten seconds**. Mobs within eighteen blocks of it that hunt you go for it instead. Then the mask is in your hand again, and in **half a minute** it can be thrown once more. The Night Terror and the Eater of Dreams it does not deceive.
 
 ~ It is too small for me. It will fit you.

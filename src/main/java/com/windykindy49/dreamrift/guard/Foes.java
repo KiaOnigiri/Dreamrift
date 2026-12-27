@@ -1,10 +1,12 @@
 package com.windykindy49.dreamrift.guard;
 
+import com.mojang.authlib.GameProfile;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.bed.Rooms;
 import com.windykindy49.dreamrift.core.PlayerDreams;
 import com.windykindy49.dreamrift.core.Slumber;
 import com.windykindy49.dreamrift.entity.SleeplessEntity;
+import com.windykindy49.dreamrift.entity.UninvitedEntity;
 import com.windykindy49.dreamrift.entity.WanderingNightmareEntity;
 import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.plane.Plane;
@@ -25,6 +27,8 @@ import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
+import net.minecraft.scoreboard.AbstractTeam;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -110,13 +114,39 @@ public final class Foes {
         return e instanceof Monster && !boss(e) && e.isAlive() && !e.isSpectator() && !Slumber.sleeps(e) && !(e instanceof Tameable t && t.getOwnerUuid() != null);
     }
 
+    /** Whoever has walked into a dream unasked. He harms nobody with his hands; it is what he takes away. */
+    public static boolean uninvited(LivingEntity e) {
+        return e instanceof UninvitedEntity u && u.isAlive() && u.getMode() == UninvitedEntity.WALKER;
+    }
+
     /** A player who is neither the one who has set the guard nor a friend of theirs. */
     public static boolean stranger(LivingEntity e, UUID owner) {
         if (!(e instanceof ServerPlayerEntity p) || !p.isAlive() || p.isSpectator() || p.getAbilities().creativeMode || p.getUuid().equals(owner)) {
             return false;
         }
-        ServerPlayerEntity host = owner == null ? null : p.getServer().getPlayerManager().getPlayer(owner);
-        return host == null || !p.isTeammate(host) && !PlayerDreams.friend(p, host);
+        return owner == null || !near(p, owner);
+    }
+
+    /** Whether this player is the one who has set the guard, or a friend of theirs: what the guard has noticed is shown to them. */
+    public static boolean friend(ServerPlayerEntity p, UUID owner) {
+        return owner != null && (owner(p, owner) || near(p, owner));
+    }
+
+    /** Of one team with them, asleep in one dream by agreement, or with their key in the pocket; while they are not in the game themselves, by the team and the key alone. */
+    private static boolean near(ServerPlayerEntity p, UUID owner) {
+        ServerPlayerEntity host = p.getServer().getPlayerManager().getPlayer(owner);
+        if (host != null) {
+            return p.isTeammate(host) || PlayerDreams.friend(p, host);
+        }
+        AbstractTeam team = p.getScoreboardTeam();
+        return PlayerDreams.hasKey(p, owner) || team != null && p.getServer().getUserCache() != null
+            && p.getServer().getUserCache().getByUuid(owner).map(g -> p.getServer().getScoreboard().getPlayerTeam(g.getName()) == team).orElse(false);
+    }
+
+    /** What the one who has set a guard is called, for whoever lays a hand on what is not theirs. */
+    public static String name(MinecraftServer server, UUID owner) {
+        ServerPlayerEntity host = owner == null ? null : server.getPlayerManager().getPlayer(owner);
+        return host != null ? host.getGameProfile().getName() : owner == null || server.getUserCache() == null ? "?" : server.getUserCache().getByUuid(owner).map(GameProfile::getName).orElse("?");
     }
 
     public static boolean owner(PlayerEntity p, UUID owner) {

@@ -220,6 +220,18 @@ public final class Muster extends PersistentState {
         }
     }
 
+    /** What is on the roll with this very place, by the name it has in the game; null if nothing is. Each has a place of its own there: one that walks about has to look for one that is free. */
+    public static String who(ServerWorld world, BlockPos pos) {
+        Post p = of(world.getServer()).posts.getOrDefault(name(world), Map.of()).get(pos.asLong());
+        return p == null ? null : p.name;
+    }
+
+    /** Whether the one that stands here is the one of its master's that never dozes, neither by day nor where there is nobody. */
+    public static boolean sleepless(ServerWorld world, BlockPos pos) {
+        Post p = of(world.getServer()).posts.getOrDefault(name(world), Map.of()).get(pos.asLong());
+        return p != null && p.sleepless;
+    }
+
     /** Strikes off whoever has gone without a word: the time of one is up, or where it stood something else is now. */
     private void look(MinecraftServer server) {
         long now = server.getOverworld().getTime();
@@ -262,6 +274,11 @@ public final class Muster extends PersistentState {
         ServerWorld world = player.getServerWorld();
         if (player.getAbilities().creativeMode) {
             return true;
+        }
+        String stands = Still.why(world, pos, world.getBlockState(pos), true);
+        if (stands != null) {
+            player.sendMessage(Text.translatable(stands), true);
+            return false;
         }
         of(world.getServer()).look(world.getServer());
         Dreamer d = DreamerState.of(player);

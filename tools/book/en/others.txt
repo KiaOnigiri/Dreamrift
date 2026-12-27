@@ -45,12 +45,12 @@ Go into the dream of a sleeping creature
 @@ mob_dreams
 > A cow in a dream: plenty. A bat: a draught.
 
-A cow dreams of a meadow, a bat of a cave, a villager of a market. Whatever is hunted dreams of the hunter. Such dreams are dark and [[shade|shades]] walk in them, but there is more to gather there.
+A cow dreams of a meadow, a bat of a cave, a villager of a market. Whatever is hunted dreams of the hunter. Such dreams are dark and [[shade|shades]] walk in them, but there is more to gather.
 
 @@ mob_dreams.1
-The dream of a creature is small: one island, put together the way that creature sees the world. You come in at one end, and at the other lies a [[fragments|scrap of the dream]]. With a kind new to you it is always there, after that one time in four. The scrap comes out with you. Motes melt, unless you put them away in a [[vial|vial]].
+The dream of a creature is small: one island, put together the way it sees the world. You come in at one end, and at the other lies a [[fragments|scrap of the dream]]. With a kind new to you it is always there, after that one time in four, and it comes out with you.
 
-If you have had dealings with the owner of the dream before, look for [[dream_of_you|yourself]] in it.
+If you have had dealings with the owner of the dream, look for [[dream_of_you|yourself]] in it.
 
 // ------------------------------------------------------------
 @@ fragments.title
@@ -67,7 +67,7 @@ A scrap shows whose dream it was. Each kind of creature has its own. It passes i
 @@ fragments.1
 Do not throw them away. Three of a kind the [[interpreter|interpreter's table]] folds into a potion recipe, or into a map to a place of dreams, and a [[essence|still]] thickens an essence around one.
 
-And gather different ones: every ten new kinds earn you a [[constellations|star]]. And one day you will need ten at once, and then you will see what people visit other people's dreams for.
+And gather different ones: every ten new kinds earn you a [[constellations|star]]. And one day you will need ten at once.
 
 // ------------------------------------------------------------
 @@ inner_dream.title
@@ -177,6 +177,6 @@ Touch your own figure in someone's dream
 @@ dream_of_you
 > To meet yourself in a dream: a new acquaintance.
 
-Whoever has had dealings with you remembers you. A villager you traded with. An animal you struck and did not kill. A player you fought, shared a dream with, or wrote to. In the dream of each stands your figure, in the same clothes, with the same thing in its hand.
+Whoever has had dealings with you remembers you. A villager you traded with. An animal you struck and did not kill. A player you fought, shared a dream with, or wrote to. In the dream of each stands your figure, in the same clothes.
 
-Villagers and animals remember for three days, players for a week. Touch it, and the first time in each such dream it gives you four dreams. And in your own dream you will meet, just so, those you remember yourself.
+Villagers and animals remember for three days, players for a week. Touch it, and the first time in each such dream it gives you four dreams. And in your own dream you will meet those you remember yourself.

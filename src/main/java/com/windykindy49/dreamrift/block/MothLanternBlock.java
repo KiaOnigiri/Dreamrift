@@ -37,7 +37,8 @@ public class MothLanternBlock extends LanternBlock {
 
     public static boolean flowersNear(World world, BlockPos pos) {
         for (BlockPos p : BlockPos.iterate(pos.add(-4, -3, -4), pos.add(4, 2, 4))) {
-            if (world.getBlockState(p).isIn(BlockTags.FLOWERS)) {
+            BlockState near = world.getBlockState(p);
+            if (near.isIn(BlockTags.FLOWERS) || com.windykindy49.dreamrift.guard.night.Moonflower.blooms(near)) {
                 return true;
             }
         }
