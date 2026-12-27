@@ -14914,6 +14914,29 @@
       "items": [
         "dreamrift:watch_candle"
       ]
+    },
+    {
+      "id": "guard_door",
+      "cat": "guard",
+      "icon": "dreamrift:nowhere_door",
+      "title": "sonnik.dreamrift.guard_door.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.guard_door.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_door.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_door.2"
+        }
+      ],
+      "items": [
+        "dreamrift:nowhere_door"
+      ]
     }
   ]
 }

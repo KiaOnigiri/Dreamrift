@@ -71,6 +71,7 @@ SPEC.update({
 SPEC.update({
     'stone_owl': (P + 'guard.watch.client.StoneOwlModel', '-', ['stone_owl', 'stone_owl_eyes'],        # yaw, pitch, roll, ears, wings, lid
                   ['pose:0,0,0,0.5,0,0', 'pose:55,4,0,1,0,0', 'pose:-120,0,8,0.8,0,1', 'pose:180,0,0,0.5,0,0', 'pose:20,8,-20,0.6,0,0', 'pose:0,6,0,0.1,0,2', 'pose:0,-14,0,0.2,1,3', 'pose:0,0,0,0.3,0,3']),
+    'nowhere_door': (P + 'guard.strange.client.NowhereDoorModel', '-', ['nowhere_door'], ['pose:0,0', 'pose:0.5,0', 'pose:1,0', 'pose:0,1.5']),      # open, shakes
 })
 
 def dump(name, out):

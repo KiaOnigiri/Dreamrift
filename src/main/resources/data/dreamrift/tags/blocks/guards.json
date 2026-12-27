@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "dreamrift:stone_owl"
+    "dreamrift:stone_owl",
+    "dreamrift:nowhere_door"
   ]
 }

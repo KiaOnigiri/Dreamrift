@@ -16,6 +16,7 @@ PASSES = ('gen_textures tex3 tex4 tex5 tex5b tex5c tex5d tex5e tex5f tex5g tex5h
           'wonder_tex '                                    # the wonders of a dream
           'hotel_tex hotel_items hotel_gui hotel_sky hotel_mobs '     # the chapter of the hotel
           'guard_watch_tex '                              # those who stand watch: the stone owl, the candle in an empty helmet
+          'guard_strange_tex '                            # and the guards that are found: a door without a wall
           'own_tex own_tex2 own_roofs own_cards '                    # a number of one's own, and the wing beyond the hundredth
           'waking_tex '                                    # the chapter «A false awakening»
           'deep_tex deep_mobs deep_gui '                   # deep sleep: its grounds, things small and solid, creatures, screens

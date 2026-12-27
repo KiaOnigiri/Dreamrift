@@ -744,5 +744,7 @@ final class NumbersTable {
         Numbers.expose("guard.round", com.windykindy49.dreamrift.guard.watch.HollowGuardEntity.class, "ROUND", "How wide its round is when it has a light in its hand, in blocks from its post.", 2.0, 24.0);
         Numbers.expose("guard.mends", com.windykindy49.dreamrift.guard.watch.HollowGuardEntity.class, "MENDS", "While there is nobody to fight, a hollow guard gets one point of its health back every so many ticks.", 1.0, 24000.0);
         Numbers.expose("guard.worn", com.windykindy49.dreamrift.guard.watch.HollowGuardEntity.class, "WORN", "How much of its durability a thing loses when the guard that wore it is beaten: 0.25 for a quarter, 0 for nothing.", 0.0, 1.0);
+        Numbers.expose("guard.door_reach", com.windykindy49.dreamrift.guard.strange.NowhereDoorEntity.class, "REACH", "How far a door to nowhere notices an enemy, in blocks.", 0.0, 48.0);
+        Numbers.expose("guard.door_locked", com.windykindy49.dreamrift.guard.strange.NowhereDoorEntity.class, "LOCKED", "How long both doors of a pair are locked after a guest, in ticks.", 0.0, 24000.0);
     }
 }
