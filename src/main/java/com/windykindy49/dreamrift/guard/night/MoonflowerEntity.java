@@ -309,8 +309,11 @@ public class MoonflowerEntity extends BlockEntity {
             this.target = null;
         }
         if (now % 10L == 0L || this.target == null && now % 5L == 0L) {
-            LivingEntity was = this.target;
-            this.target = Foes.first(world, mid, Math.max(MARKED, REACH), e -> this.foe(e, mid) && sees(world, heart(pos, middle(e)), e));
+            LivingEntity was = this.target, best = Foes.first(world, mid, Math.max(MARKED, REACH), e -> this.foe(e, mid) && sees(world, heart(pos, middle(e)), e));
+            // whom it has begun with it goes on with, unless somebody more pressing has come: two who jostle each other would have it turn from the one to the other for ever
+            if (was == null || best == null || Foes.pressing(best) > Foes.pressing(was) || !sees(world, heart(pos, middle(was)), was)) {
+                this.target = best;
+            }
             if (was != this.target) {
                 // one that has just been noticed has to be turned to first
                 this.next = Math.max(this.next, this.target == null ? 0 : AIMS + 4);

@@ -445,6 +445,23 @@ public final class DevNightGuards {
             check("and is not put off the nail by it", ((SleeplessEntity)two).pulls() && two.getTarget() == null);
             clear(26);
             bloom(at, false);
+            // two who jostle each other: now the one is the nearer, now the other
+            one = stand(EntityType.HUSK, 6.0, 0.5, false);
+            two = stand(EntityType.HUSK, 6.0, -0.5, false);
+            n = 0;
+        });
+        for (int i = 0; i < 12; i++) {
+            after(10, () -> {
+                n++;
+                one.refreshPositionAndAngles(at.getX() + 6.5 + (n % 2 == 0 ? 0.4 : 0.0), Y, at.getZ() + 1.0, 0.0F, 0.0F);
+                two.refreshPositionAndAngles(at.getX() + 6.5 + (n % 2 == 0 ? 0.0 : 0.4), Y, at.getZ(), 0.0F, 0.0F);
+            });
+        }
+        after(1, () -> {
+            note("the guards: of two who jostle each other the one has " + one.getHealth() + ", the other " + two.getHealth());
+            check("it finishes with the one before it turns to the other", Math.min(one.getHealth(), two.getHealth()) <= 8.0F);
+            clear(26);
+            bloom(at, false);
             one = stand(EntityType.SILVERFISH, 6.0, 0.0, false);
         });
         after(120, () -> {
@@ -998,17 +1015,15 @@ public final class DevNightGuards {
     }
 
     // ------------------------------------------------------------------------------------------------ a siege
-    /** How many flowers, how many spindles, and whether the flowers have been watered. */
-    private static final int[][] SIEGES = {{0, 0, 0}, {1, 0, 0}, {4, 0, 0}, {4, 1, 0}, {4, 1, 1}, {6, 0, 0}, {6, 1, 0}, {12, 0, 0}, {12, 1, 0}, {12, 1, 1}};
-    private static int[] notches;
-
-    /** Not a check but a measure: how long the nail that may stand for ten minutes stands with these about it and its owner awake beside it, who does nothing; how many waves had come by then, and how many of the Sleepless were dead. */
+    /**
+     * Not a check but a measure: how long the nail that may stand for ten minutes stands with these about it and its owner beside it, who does nothing; how many waves had come by then, and how many of the
+     * Sleepless were dead. Each is told as "flowers+spindles", with a w if the flowers have been watered, and an s if the owner is asleep.
+     */
     private static void siege() {
-        String only = System.getProperty("dreamrift.guard.sieges", "");
-        for (int[] g : SIEGES) {
-            if (!only.isEmpty() && !Set.of(only.split(" ")).contains(g[0] + "+" + g[1] + (g[2] > 0 ? "w" : ""))) {
-                continue;
-            }
+        for (String told : System.getProperty("dreamrift.guard.sieges", "1+0 4+0 4+1 4+1w 6+0 12+0 4+0s 4+1s").strip().split("\\s+")) {
+            String[] parts = told.replaceAll("[ws]", "").split("\\+");
+            int[] g = {Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), told.contains("w") ? 1 : 0};
+            boolean sleeps = told.contains("s");
             until("the debt before a siege is paid", 24000, () -> {
                 long h = ow.getTimeOfDay() % 24000L;
                 if (h > 21000L || h < 13000L) {
@@ -1032,10 +1047,17 @@ public final class DevNightGuards {
                 for (int i = 0; i < g[1]; i++) {
                     set(at.add(1, 0, 0), SpindleEntity.MOON);
                 }
-                killed = 0;
+                Nightmares.quiet = true;
+                waves = 0;
             });
             for (int i = 0; i < 3; i++) {
                 after(12, () -> BorrowedNight.strike(ow, at, ow.getBlockState(at), p));
+            }
+            if (sleeps) {
+                after(1, () -> {
+                    p.teleport(ow, at.getX() + 0.5, Y, at.getZ() + 1.8, 180.0F, 0.0F);
+                    note("the owner lies down by it: " + SleepManager.fallAsleep(p, false));
+                });
             }
             after(1, () -> note("the siege begins: nailed " + BorrowedNight.nailed(server)));
             until("the siege of " + g[0] + " flowers and " + g[1] + " spindles is over", 13000, () -> {
@@ -1047,6 +1069,7 @@ public final class DevNightGuards {
                 }
                 p.setHealth(20.0F);
                 waves = Math.max(waves, BorrowedNight.of(server).waves());
+                asleep = SleepManager.isAsleep(p);
                 return !BorrowedNight.nailed(server);
             });
             after(1, () -> {
@@ -1054,13 +1077,16 @@ public final class DevNightGuards {
                 long left = ow.getEntitiesByClass(SleeplessEntity.class, new Box(at).expand(96.0), LivingEntity::isAlive).size();
                 int come = 0;
                 for (int w = 0; w < waves; w++) {
-                    come += Math.min(BorrowedNight.COME_MOST, 2 + w);
+                    come += Math.min(BorrowedNight.COME_MOST, sleeps ? 1 + w / 2 : 2 + w);
                 }
-                note("SIEGE " + g[0] + " flowers" + (g[2] > 0 ? " (watered)" : "") + ", " + g[1] + " spindles: the nail stood " + owed / 20 + " s of " + BorrowedNight.EATER_HOLDS / 20 + ", waves " + waves + ", came " + come + ", of them alive at the end " + left);
-                waves = 0;
+                note("SIEGE " + told + ": " + g[0] + " flowers" + (g[2] > 0 ? " (watered)" : "") + ", " + g[1] + " spindles, the owner " + (sleeps ? asleep ? "asleep to the end" : "asleep, and woken" : "awake") + ": the nail stood " + owed / 20 + " s of " + BorrowedNight.EATER_HOLDS / 20 + ", waves " + waves + ", came " + come + ", of them alive at the end " + left);
+                if (SleepManager.isAsleep(p)) {
+                    SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
+                }
             });
         }
     }
 
-    private static int killed, waves;
+    private static int waves;
+    private static boolean asleep;
 }
