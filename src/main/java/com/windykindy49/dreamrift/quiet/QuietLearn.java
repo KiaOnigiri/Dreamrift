@@ -50,6 +50,8 @@ public final class QuietLearn {
             m.put(QuietGear.HOUR, "quiet_pay");
             m.put(QuietGear.LOGBOOK, "quiet_logbook");
             m.put(QuietThings.PLUSH_ITEM, "quiet_plush");
+            m.put(QuietMore.HEART_ITEM, "quiet_heart");
+            m.put(QuietMore.COCOON_ITEM, "quiet_cocoon");
             for (Item i : new Item[]{QuietGear.RATTLE, QuietGear.CAP, QuietGear.PLUGS, QuietGear.MASK}) {
                 m.put(i, "quiet_gear");
             }
@@ -73,6 +75,8 @@ public final class QuietLearn {
             m.put(QuietThings.CHILL, "quiet_chill");
             m.put(QuietThings.MOTH, "quiet_moth");
             m.put(QuietThings.SNAIL, "quiet_snail");
+            m.put(QuietMore.THIEF, "quiet_thief");
+            m.put(QuietMore.MAGPIE, "quiet_magpie");
             byFolk = m;
         }
         return byFolk;
@@ -221,6 +225,12 @@ public final class QuietLearn {
             learn(p, "golem");
         } else if (duty.ward instanceof Below) {
             learn(p, "warden", "heart");
+        } else if (duty.ward instanceof Heat) {
+            learn(p, "things", "forge");
+        } else if (duty.ward instanceof Sack) {
+            learn(p, "things", "sack");
+        } else if (duty.ward instanceof Silk) {
+            learn(p, "things", "cocoon");
         }
     }
 
@@ -255,6 +265,13 @@ public final class QuietLearn {
             }
         } else if (ward instanceof Below) {
             grant(p, "warden");
+        } else if (ward instanceof Heat) {
+            grant(p, "forge");
+        } else if (ward instanceof Sack) {
+            grant(p, "sack");
+        } else if (ward instanceof Silk) {
+            grant(p, "cocoon");
+            learn(p, "moon_moth");
         } else if (ward instanceof Flame) {
             grant(p, "candle");
         } else if (ward instanceof Egg) {

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "dreamrift:item/quiet_spoon_full"
+  }
+}

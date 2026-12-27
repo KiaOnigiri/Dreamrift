@@ -908,5 +908,33 @@ final class NumbersTable {
         Numbers.expose("quiet.heart_deafens", com.windykindy49.dreamrift.quiet.block.SleepingHeartBlock.class, "DEAFENS", "How far about a sleeping heart nothing is heard, in blocks.", 1.0, 48.0);
         Numbers.expose("quiet.heart_softens", com.windykindy49.dreamrift.quiet.block.SleepingHeartBlock.class, "SOFTENS", "How much of a sound is left near a sleeping heart to those who have ears.", 0.0, 1.0);
         Numbers.expose("quiet.heart_on_watch", com.windykindy49.dreamrift.quiet.block.SleepingHeartBlock.class, "DREAMT", "How much of a noise whoever is watched over hears near a sleeping heart.", 0.0, 1.0);
+        Numbers.expose("quiet.forge_cools", com.windykindy49.dreamrift.quiet.Heat.class, "COOLS", "How much of its heat a forge that is watched over loses in a second by itself.", 0.0, 20.0);
+        Numbers.expose("quiet.forge_blown", com.windykindy49.dreamrift.quiet.Heat.class, "BLOWN", "How much heat a second of the bellows gives it.", 0.0, 50.0);
+        Numbers.expose("quiet.forge_fanned", com.windykindy49.dreamrift.quiet.Heat.class, "FANNED", "How much heat a draught gives it.", 0.0, 100.0);
+        Numbers.expose("quiet.forge_ember", com.windykindy49.dreamrift.quiet.Heat.class, "LOAD", "How much heat goes with every ember a thief carries off.", 0.0, 100.0);
+        Numbers.expose("quiet.forge_drop", com.windykindy49.dreamrift.quiet.Heat.class, "WET", "How much heat a drop of water takes from it.", 0.0, 100.0);
+        Numbers.expose("quiet.sack_spoon", com.windykindy49.dreamrift.quiet.Sack.class, "LOAD", "How much sand goes with every spoon, out of a hundred.", 0.0, 100.0);
+        Numbers.expose("quiet.sack_blown", com.windykindy49.dreamrift.quiet.Sack.class, "BLOWN", "How much sand a draught blows out of the sack, or a cat digs out of it, out of a hundred.", 0.0, 100.0);
+        Numbers.expose("quiet.sack_drop", com.windykindy49.dreamrift.quiet.Sack.class, "WET", "How much a drop of water spoils of it, out of a hundred.", 0.0, 100.0);
+        Numbers.expose("quiet.sack_heaped", com.windykindy49.dreamrift.quiet.Sack.class, "HEAPED", "How much comes back in a second to whoever heaps it up, out of a hundred.", 0.0, 50.0);
+        Numbers.expose("quiet.sack_pays", com.windykindy49.dreamrift.quiet.Sack.class, "DREAMS", "How many dreams the Sandman pays at the least.", 0.0, 64.0);
+        Numbers.expose("quiet.sack_pays_more", com.windykindy49.dreamrift.quiet.Sack.class, "AND_DREAMS", "And how many more for a sack from which nothing is missing.", 0.0, 64.0);
+        Numbers.expose("quiet.sandman_favour", com.windykindy49.dreamrift.quiet.Sack.class, "FAVOUR", "For how long he asks less at his stall of whoever has watched over his sack, in ticks.");
+        Numbers.expose("quiet.sandman_cheaper", com.windykindy49.dreamrift.quiet.Sack.class, "CHEAPER", "How much less, as a part of the price.", 0.0, 0.95);
+        Numbers.expose("quiet.cocoon_lit", com.windykindy49.dreamrift.quiet.Silk.class, "LIT", "How much a second of light costs a cocoon.", 0.0, 50.0);
+        Numbers.expose("quiet.cocoon_light", com.windykindy49.dreamrift.quiet.Silk.class, "LIGHT", "From how much light on it is too bright for a cocoon.", 1.0, 16.0);
+        Numbers.expose("quiet.cocoon_spun", com.windykindy49.dreamrift.quiet.Silk.class, "SPUN", "How much a second of winding gives back to it.", 0.0, 50.0);
+        Numbers.expose("quiet.cocoon_swings", com.windykindy49.dreamrift.quiet.Silk.class, "SWINGS", "How much a gust costs it, or the paw of a cat.", 0.0, 100.0);
+        Numbers.expose("quiet.cocoon_drop", com.windykindy49.dreamrift.quiet.Silk.class, "WET", "How much a drop of water costs it.", 0.0, 100.0);
+        Numbers.expose("quiet.thief_scoops", com.windykindy49.dreamrift.quiet.entity.ThiefEntity.class, "SCOOPS", "How long a thief is at it till he has got something, in ticks.", 5.0, 6000.0);
+        Numbers.expose("quiet.thief_runs", com.windykindy49.dreamrift.quiet.entity.ThiefEntity.class, "RUNS", "How much faster he runs with it than he came.", 0.25, 3.0);
+        Numbers.expose("quiet.thief_drops", com.windykindy49.dreamrift.quiet.entity.ThiefEntity.class, "LIES", "For how long it lies there when he has let it fall, in ticks.", 20.0, 6000.0);
+        Numbers.expose("quiet.magpie_pecks", com.windykindy49.dreamrift.quiet.entity.MagpieEntity.class, "PECKS", "What every peck of a magpie costs a cocoon.", 0.0, 100.0);
+        Numbers.expose("quiet.magpie_every", com.windykindy49.dreamrift.quiet.entity.MagpieEntity.class, "EVERY", "How long it is from one peck to the next, in ticks.", 2.0, 600.0);
+        Numbers.expose("quiet.magpie_sees", com.windykindy49.dreamrift.quiet.entity.MagpieEntity.class, "SEES", "How far off a magpie sees what glitters, in blocks.", 0.0, 48.0);
+        Numbers.expose("quiet.magpie_scared", com.windykindy49.dreamrift.quiet.entity.MagpieEntity.class, "SCARED", "For how long it keeps away when it has been struck, in ticks.", 0.0, 6000.0);
+        Numbers.expose("quiet.moon_moth_flies", com.windykindy49.dreamrift.quiet.entity.MoonMothEntity.class, "FLIES", "How fast a moon moth flies with somebody on it, in blocks a tick.", 0.05, 3.0);
+        Numbers.expose("quiet.moon_moth_bears", com.windykindy49.dreamrift.quiet.entity.MoonMothEntity.class, "BEARS", "For how long its wings bear somebody, in ticks.", 20.0, 1000000.0);
+        Numbers.expose("quiet.moon_moth_rests", com.windykindy49.dreamrift.quiet.entity.MoonMothEntity.class, "RESTS", "How many times as fast it has rested.", 0.5, 100.0);
     }
 }

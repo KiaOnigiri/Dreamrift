@@ -160,7 +160,7 @@ public class ForgeBlock extends BlockWithEntity {
                 return a.isEmpty() && b.isEmpty() && Forge.canNotch(thing, crystal) ? NOTCH : NOTCH_ORDER;
             }
             if (crystal.isEmpty() && a.isEmpty() && b.isEmpty()) {
-                return Forge.props(thing).isEmpty() ? EMPTY : REMOVE;
+                return Forge.removable(thing) ? REMOVE : EMPTY;
             }
             Forge.Combo combo = Forge.match(thing, crystal, a, b);
             if (combo == null) {
@@ -233,6 +233,16 @@ public class ForgeBlock extends BlockWithEntity {
             this.rang(ModSounds.FORGE_DONE);
             DreamerState.of(sleeper).bump("properties_forged", 1);
             Sonnik.learn(sleeper, combo.big() ? "big_properties" : combo.essence().isEmpty() ? "small_properties" : "essence_properties");
+            return true;
+        }
+
+        /** Somebody has kept its fire up through a whole night for its owner: what was laid is in the thing, and a small property besides that nobody has laid there, once in every thing. Returns whether it is. */
+        public boolean watched(ServerPlayerEntity by) {
+            if (!this.complete(by)) {
+                return false;
+            }
+            Forge.gift(this.items.get(THING), by.getRandom());
+            this.markDirty();
             return true;
         }
 

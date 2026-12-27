@@ -120,6 +120,16 @@ public final class Quiet {
         }
     }
 
+    /** Whether the Sandman has not forgotten yet that they have watched over his sack. */
+    static boolean favoured(ServerPlayerEntity player) {
+        return peek(DreamerState.peek(player.getServer(), player.getUuid())).getLong("favour") > player.getServer().getOverworld().getTime();
+    }
+
+    /** What he asks of them at his stall then. */
+    public static void favours(ServerPlayerEntity player, net.minecraft.village.TradeOfferList goods) {
+        Sack.cheaper(player, goods);
+    }
+
     /** Whether they still are so. */
     static boolean fresh(ServerPlayerEntity player) {
         return peek(DreamerState.peek(player.getServer(), player.getUuid())).getLong("unwearied") > player.getServer().getOverworld().getTime();

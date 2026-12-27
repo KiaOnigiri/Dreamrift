@@ -98,3 +98,80 @@ def _(n, i):
 def _(n, i):
     """It starts up; and all at once one hears everything again."""
     return small(mix((lev(thud((n, 1), 56, 0.14, 0.8), -20), 0.0), (lev(thud((n, 2), 52, 0.14, 0.8), -21), 0.16), (lev(thud((n, 3), 60, 0.14, 0.8), -20), 0.38), (lev(thud((n, 4), 54, 0.14, 0.8), -21), 0.53), (lev(crackle(n, 0.5, 110, (2000, 7000)), -29), 0.10), (lev(whoosh((n, 'w'), 0.6, 240, 2100, 0.7, 0.8, 0.3), -28), 0.05)), 0.22)
+
+# ------------------------------------------------------------------------------------------------------------------ the thieves; the forge and the sack they come for
+
+def snigger(name, much, f, d=0.105, size=0.62, sink=0.0):
+    """Through the nose, and with a hand before the mouth: he cannot help it."""
+    r = seed((name, 'hee')); p = []; t = 0.0
+    for k in range(much):
+        g = f * (1 + 0.10 * math.sin(k * 1.9)) * (1 - sink * k); q = d * float(r.uniform(0.85, 1.1))
+        p.append((lev(throat(cords(line(q, (0, g * 1.10), (q, g * 0.92)), q, 0.03, 0.25, 0, 0.55, (name, k)), [(0, 'i'), (q, 'e')], size) * line(q, (0, 0), (0.012, 1), (q * 0.6, 0.7), (q, 0)), -22 - 0.9 * k), t)); p.append((lev(breath((name, k, 'b'), q, 'out', 1500, 0.8), -40), t + q * 0.4)); t += q * float(r.uniform(1.18, 1.35))
+    return mix(*p)
+@sound('quiet_thief_steps', 4, STEP, fade=0.2)
+def _(n, i): return small(mix((lev(puff(n, 0.10, 420 + 40 * i, 0.3, 0.006), -34), 0), (lev(cloth(n, 0.14, 0.8), -40), 0.02), (lev(tick(n, 500, 1800, 0.004), -42), 0.01)), 0.16)
+@sound('quiet_thief_laughs', 3, THING, fade=0.3)
+def _(n, i): return small(snigger(n, 4 + i, (330, 372, 296)[i]), 0.24)
+@sound('quiet_thief_squeaks', 3, SMALL + 1, fade=0.3)
+def _(n, i): d = 0.24 + 0.03 * i; f = 390 + 45 * i; return small(mix((lev(throat(cords(line(d, (0, f), (0.05, f * 1.7), (d, f * 0.9)), d, 0.06, 0.2, 0, 0.7, n), [(0, 'i'), (d, 'e')], 0.62) * line(d, (0, 0), (0.01, 1), (d * 0.6, 0.6), (d, 0)), -21), 0), (lev(cloth(n, 0.2, 0.8), -34), 0)), 0.2)
+@sound('quiet_thief_gone', 2, THING, fade=0.5)
+def _(n, i): d = 0.42; f = 420 - 40 * i; return small(mix((lev(throat(cords(line(d, (0, f * 1.4), (0.1, f), (d, f * 0.45)), d, 0.05, 0.3, 0, 0.6, n), [(0, 'i'), (d * 0.5, 'e'), (d, 'o')], 0.64) * line(d, (0, 0), (0.01, 1), (d * 0.5, 0.6), (d, 0)), -22), 0), (lev(puff(n, 0.5, 520, 0.6, 0.05), -28), 0.16), (lev(clink(n, 1700 + 300 * i, 0.2), -30), 0.30), (lev(clink((n, 2), 1450 + 260 * i, 0.16), -34), 0.41)), 0.24)
+@sound('quiet_ember_taken', 2, THING, fade=0.5)
+def _(n, i): return small(mix((lev(clink(n, 2100 + 200 * i, 0.16), -25), 0.0), (lev(tin(n, 1500, 0.08), -29), 0.03), (lev(crackle(n, 0.55, 70, (900, 4200)), -28), 0.08), (lev(noise(0.6, (n, 'h'), 2200, 9000, 0.5) * line(0.6, (0, 0), (0.05, 1), (0.6, 0)) ** 2, -36), 0.08)), 0.2)
+@sound('quiet_ember_back', 2, THING, fade=0.6)
+def _(n, i): return small(mix((lev(knock(n, 420 + 50 * i, 0.35, 0.05, 'wood', 0.6), -24), 0.0), (lev(crackle(n, 0.8, 90, (700, 3600)), -26), 0.05), (lev(whoosh(n, 0.6, 160, 420, 0.3, 0.9, 0.4), -25), 0.06), (lev(low(n, 0.4, 60), -28), 0.05)), 0.22)
+@sound('quiet_bellows', 3, THING, fade=0.5)
+def _(n, i):
+    """Leather and air: out with a sigh, and in again with a wheeze."""
+    return small(mix((lev(creak(n, 0.35, 60 + 6 * i, 88, ((420, 8), (980, 8)), 0.25), -32), 0.0), (lev(puff((n, 1), 0.62, 380, 0.7, 0.10), -23), 0.05), (lev(noise(0.55, (n, 'r'), 160, 900, 0.5) * swell(0.55, 0.16, 0.3), -29), 0.12), (lev(breath((n, 2), 0.42, 'in', 1500, 0.8), -36), 0.78), (lev(crackle(n, 0.7, 26, (900, 3600)), -37), 0.2)), 0.2)
+@sound('quiet_forge_flares', 2, THING + 1, fade=0.7)
+def _(n, i): return small(mix((lev(whoosh(n, 0.95, 150, 520 + 60 * i, 0.35, 1.0, 0.5), -20), 0), (lev(low(n, 0.6, 48), -25), 0.12), (lev(crackle(n, 0.9, 60, (700, 4200)), -29), 0.15)), 0.24)
+
+def pours(name, d, much=1.0, f=5200):
+    """Dry sand that runs: a hiss with a grain in it, thinning out."""
+    return mix((lev(noise(d, (name, 'hiss'), 1700, f * 1.6, 0.4) * line(d, (0, 0), (0.05, 1), (d * 0.5, 0.55), (d, 0)), -29 + 3 * (much - 1)), 0), (lev(grains(d, 190 * much, lambda q, t: tick((name, round(t, 3)), float(q.uniform(2200, f)), 9500, 0.002) * float(q.uniform(0.1, 1.0)), (name, 'g')) * line(d, (0, 0.3), (0.05, 1), (d, 0.05)), -31), 0))
+@sound('quiet_sand_scooped', 3, THING, fade=0.4)
+def _(n, i): return small(mix((lev(whoosh(n, 0.34, 900, 2600, 0.5, 0.8, 0.8), -31), 0.0), (pours(n, 0.62, 1.3), 0.04), (lev(cloth(n, 0.26, 0.9), -34), 0.0)), 0.18)
+@sound('quiet_sand_back', 3, THING, fade=0.5)
+def _(n, i): return small(mix((pours(n, 0.95 + 0.08 * i, 0.9, 4600), 0.0), (lev(stuffed(n, 72, 0.12), -31), 0.06)), 0.18)
+
+# ------------------------------------------------------------------------------------------------------------------ the magpie, the cocoon, and who comes out of it
+
+@sound('quiet_magpie_chatters', 4, THING, fade=0.3)
+def _(n, i):
+    """A box of matches that somebody shakes: chack-chack-chack-chack, and what it thinks of one."""
+    r = seed(n); p = []; t = 0.0
+    for k in range((6, 8, 5, 7)[i]):
+        d = 0.052; f = (1350 + 90 * i) * (1 + 0.06 * math.sin(k * 2.1)); v = throat(cords(line(d, (0, f), (d, f * 0.72)), d, 0.30, 0.5, 0, 0.9, (n, k)), [(0, 'a'), (d, 'e')], 0.42)
+        p.append((lev(add(v, burst((n, k, 'c'), (2300, 1.0, 0.016, 1.0), (4100, 1.0, 0.010, 0.6)) * 0.8) * 1.0, -21 - 0.4 * k), t)); t += float(r.uniform(0.082, 0.098)) * (1.35 if k == 2 else 1.0)
+    return small(mix(*p), 0.2)
+@sound('quiet_magpie_pecks', 4, SMALL, fade=0.2)
+def _(n, i): return small(mix((lev(knock(n, 640 + 70 * i, 0.6, 0.05, 'wood', 0.5), -25), 0), (lev(tick(n, 1500, 5200, 0.003), -29), 0), (lev(tear(n, 0.09, 0.2), -33), 0.012)), 0.14)
+@sound('quiet_magpie_hurt', 2, THING, fade=0.3)
+def _(n, i): d = 0.30; f = 1250 - 90 * i; return small(mix((lev(throat(cords(line(d, (0, f), (0.05, f * 1.35), (d, f * 0.6)), d, 0.35, 0.4, 0.2, 0.9, n), [(0, 'a'), (d, 'e')], 0.42) * line(d, (0, 0), (0.008, 1), (d * 0.6, 0.6), (d, 0)), -19), 0), (lev(whoosh(n, 0.2, 700, 1900, 0.5, 0.9, 0.5), -30), 0.08), (lev(whoosh((n, 2), 0.2, 700, 1900, 0.5, 0.9, 0.5), -31), 0.24)), 0.2)
+@sound('quiet_cocoon_stirs', 3, SMALL, fade=0.4)
+def _(n, i): return small(mix((lev(cloth(n, 0.5, 0.95), -31), 0.0), (lev(crackle(n, 0.45, 30, (1500, 5200)), -36), 0.05), (lev(cloth((n, 2), 0.35, 0.95), -34), 0.42)), 0.18)
+@sound('quiet_cocoon_tears', 3, THING, fade=0.3)
+def _(n, i): return small(mix((lev(tear(n, 0.30 + 0.05 * i, 0.15), -24), 0.0), (lev(tick(n, 1200, 5200, 0.004), -32), 0.0)), 0.18)
+@sound('quiet_cocoon_spun', 3, SMALL, fade=0.4)
+def _(n, i): d = 0.72; return small(mix((lev(whoosh(n, d, 1500, 2700 + 150 * i, 0.5, 0.5, 0.1), -32), 0), (lev(grains(d, 34, lambda q, t: tick((n, round(t, 3)), 2600, 8000, 0.002) * float(q.uniform(0.3, 1.0)), n), -35), 0), (lev(cloth(n, 0.6, 1.0), -37), 0.02)), 0.16)
+@sound('quiet_cocoon_opens', 1, CALL, fade=1.6)
+def _(n, i):
+    """It gives along one side, thread after thread; something damp unfolds, and is much larger than what it was in; and one single note stands over it."""
+    p = [(lev(tear((n, k), 0.36 + 0.10 * k, 0.12), -27 + 1.5 * k), (0.0, 0.52, 1.10)[k]) for k in range(3)]
+    q = [(lev(bell(hz(m_), 2.6, 'celesta', 2.2, 0.5, 0.002, 0.004, (n, m_)), -30 - k), 1.85 + 0.17 * k) for k, m_ in enumerate(('E5', 'B5', 'F#6'))]
+    return room(mix(*p, *q, (lev(cloth(n, 1.3, 1.0), -27), 1.35), (lev(whoosh((n, 'w'), 1.2, 130, 380, 0.5, 1.0, 0.4), -26), 1.7)), 0.28)
+@sound('quiet_moon_moth_wings', 4, THING, fade=0.4)
+def _(n, i):
+    """Large, soft and slow: a sheet that is shaken out in the next room."""
+    return small(mix((lev(whoosh(n, 0.55, 110 + 8 * i, 330, 0.4, 1.1, 0.2), -20), 0), (lev(cloth(n, 0.4, 0.8), -31), 0.08), (lev(low(n, 0.25, 58), -30), 0.16)), 0.2)
+@sound('quiet_moon_moth_rustles', 3, SMALL + 1, fade=0.5)
+def _(n, i): return small(mix(*[(lev(cloth((n, k), 0.16, 1.0), -31 - 1.2 * k), 0.13 * k + 0.02 * i) for k in range(3 + i)], (lev(hush_(pipe(line(0.5, (0, hz('B5')), (0.5, hz('F#5'))), 0.5, 0.4, 0.1, 0.25, 0.01, n), 3000), -37), 0.1)), 0.2)
+@sound('quiet_moon_moth_hurt', 2, THING, fade=0.4)
+def _(n, i): d = 0.42; f = hz('F#6') * (1 - 0.06 * i); return small(mix((lev(pipe(line(d, (0, f), (0.08, f * 1.12), (d, f * 0.7)), d, 0.4, 0.01, 0.2, 0.03, n), -25), 0), (lev(cloth(n, 0.4, 1.0), -27), 0), (lev(whoosh(n, 0.3, 160, 520, 0.4, 1.0, 0.3), -27), 0.05)), 0.22)
+@sound('quiet_moon_moth_sips', 2, SMALL + 1, fade=0.4)
+def _(n, i): return small(mix(*[(lev(bubbles((n, k), 0.10, 60, 900, 2200, lambda t: 1.0), -31), 0.14 * k) for k in range(3)], (lev(hush_(pipe(line(0.4, (0, hz('B5')), (0.4, hz('E6'))), 0.4, 0.4, 0.08, 0.2, 0.01, n), 3400), -34), 0.44)), 0.18)
+@sound('quiet_moon_moth_tires', 1, CALL, fade=0.8)
+def _(n, i):
+    """Its wings will not bear anybody much longer: three beats that hurry, and a note that sinks."""
+    p = [(lev(whoosh((n, k), 0.36, 140, 460, 0.4, 1.1, 0.3), -22), 0.27 * k) for k in range(3)]; d = 1.1; return small(mix(*p, (lev(hush_(pipe(line(d, (0, hz('B5')), (d, hz('E5'))), d, 0.35, 0.08, 0.5, 0.012, n), 3000), -26), 0.62)), 0.26)

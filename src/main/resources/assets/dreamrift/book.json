@@ -11702,6 +11702,163 @@
       ]
     },
     {
+      "id": "quiet_forge",
+      "cat": "quiet",
+      "icon": "dreamrift:oniric_forge",
+      "title": "sonnik.dreamrift.quiet_forge.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.quiet_forge.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.quiet_forge.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.quiet_forge.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "quiet_sack",
+      "cat": "quiet",
+      "icon": "dreamrift:dream",
+      "title": "sonnik.dreamrift.quiet_sack.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.quiet_sack.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.quiet_sack.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.quiet_sack.2"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "quiet_thief",
+      "cat": "quiet",
+      "icon": "dreamrift:quiet_ember",
+      "title": "sonnik.dreamrift.quiet_thief.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.quiet_thief.text"
+        },
+        {
+          "t": "mob",
+          "e": "dreamrift:quiet_thief",
+          "s": 42,
+          "k": "book.dreamrift.quiet_thief.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "quiet_cocoon",
+      "cat": "quiet",
+      "icon": "dreamrift:quiet_cocoon",
+      "title": "sonnik.dreamrift.quiet_cocoon.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.quiet_cocoon.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.quiet_cocoon.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.quiet_cocoon.2"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:moth_lantern"
+            },
+            {
+              "item": "minecraft:string"
+            },
+            {
+              "item": "minecraft:string"
+            },
+            {
+              "item": "minecraft:string"
+            },
+            {
+              "item": "minecraft:string"
+            },
+            {
+              "item": "dreamrift:dream_thread"
+            },
+            {
+              "item": "dreamrift:dream_thread"
+            },
+            null,
+            null
+          ],
+          "out": {
+            "item": "dreamrift:quiet_cocoon",
+            "count": 1
+          },
+          "shapeless": true
+        }
+      ],
+      "items": [
+        "dreamrift:quiet_cocoon"
+      ]
+    },
+    {
+      "id": "quiet_magpie",
+      "cat": "quiet",
+      "icon": "minecraft:feather",
+      "title": "sonnik.dreamrift.quiet_magpie.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.quiet_magpie.text"
+        },
+        {
+          "t": "mob",
+          "e": "dreamrift:quiet_magpie",
+          "s": 46,
+          "k": "book.dreamrift.quiet_magpie.1"
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "quiet_moon_moth",
+      "cat": "quiet",
+      "icon": "dreamrift:dream_pollen",
+      "title": "sonnik.dreamrift.quiet_moon_moth.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.quiet_moon_moth.text"
+        },
+        {
+          "t": "mob",
+          "e": "dreamrift:quiet_moon_moth",
+          "s": 24,
+          "k": "book.dreamrift.quiet_moon_moth.1"
+        }
+      ],
+      "items": []
+    },
+    {
       "id": "wing_postcards",
       "cat": "hotel",
       "icon": "dreamrift:wing_postcard",

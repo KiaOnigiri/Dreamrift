@@ -1,7 +1,6 @@
 package com.windykindy49.dreamrift.quiet;
 
 import com.windykindy49.dreamrift.quiet.block.UnfadingCandleBlock;
-import com.windykindy49.dreamrift.quiet.block.VigilBlock;
 import com.windykindy49.dreamrift.quiet.entity.WardEntity;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.CandleBlock;
@@ -55,22 +54,12 @@ public final class Flame extends Thing {
     @Override
     void enter(ServerWorld into) {
         this.shows(into, WardEntity.CANDLE);
-        this.light();
+        this.shines();
     }
 
     @Override
     Vec3d chest() {
         return this.shown.getPos().add(0.0, 0.34, 0.0);
-    }
-
-    /** As it burns, so light it is about it. */
-    private void light() {
-        BlockPos here = this.duty.island.here;
-        BlockState s = this.duty.world.getBlockState(here);
-        int now = this.has > 60.0F ? 3 : this.has > 34.0F ? 2 : this.has > 12.0F ? 1 : 0;
-        if (s.isOf(QuietThings.VIGIL) && s.get(VigilBlock.BRIGHT) != now) {
-            this.duty.world.setBlockState(here, s.with(VigilBlock.BRIGHT, now));
-        }
     }
 
     @Override
@@ -149,7 +138,7 @@ public final class Flame extends Thing {
             this.lose(SMOKES / 20.0 * (this.wick - 1));
         }
         if (this.duty.ticks % 10 == 0) {
-            this.light();
+            this.shines();
         }
         this.shown.depth(this.left());
         this.shown.cover(this.wick);

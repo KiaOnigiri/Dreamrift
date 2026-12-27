@@ -29,19 +29,23 @@ public abstract class Thing extends Ward {
     int calm;
 
     Thing(ServerWorld from, BlockPos home) {
-        super(UUID.nameUUIDFromBytes((from.getRegistryKey().getValue() + " " + home.asLong()).getBytes(StandardCharsets.UTF_8)), from, home);
+        this(UUID.nameUUIDFromBytes((from.getRegistryKey().getValue() + " " + home.asLong()).getBytes(StandardCharsets.UTF_8)), from, home);
+    }
+
+    Thing(UUID id, ServerWorld from, BlockPos home) {
+        super(id, from, home);
         this.was = from.getBlockState(home);
         this.name = this.was.getBlock().getName();
     }
 
-    /** The nearest thing about a chair that one may sit by: an egg before a candle, and a candle before a bed of plants. */
+    /** The nearest thing about a chair that one may sit by: an egg before a cocoon, a forge that waits before a candle, and a candle before a bed of plants; and if there is nothing of the kind, a sack that somebody sleeps on. */
     static Thing by(ServerWorld world, BlockPos chair, ServerPlayerEntity who) {
         BlockPos best = null;
         double least = Double.MAX_VALUE;
         int kind = -1;
         for (BlockPos p : BlockPos.iterate(chair.add(-BY, -1, -BY), chair.add(BY, 2, BY))) {
             BlockState s = world.getBlockState(p);
-            int is = s.isAir() ? -1 : Egg.is(s) ? 0 : Flame.is(s) ? 1 : Patch.is(s) ? 2 : -1;
+            int is = s.isAir() ? -1 : Egg.is(s) ? 0 : Silk.is(s) ? 1 : Heat.is(world, p, s, who) ? 2 : Flame.is(s) ? 3 : Patch.is(s) ? 4 : -1;
             double far = p.getSquaredDistance(chair) + is * 1000.0;
             if (is >= 0 && far < least && !Compat.guarded(world, p, who)) {
                 least = far;
@@ -51,9 +55,11 @@ public abstract class Thing extends Ward {
         }
         return switch (kind) {
             case 0 -> new Egg(world, best);
-            case 1 -> new Flame(world, best);
-            case 2 -> Patch.about(world, best, chair, who);
-            default -> null;
+            case 1 -> new Silk(world, best);
+            case 2 -> new Heat(world, best);
+            case 3 -> new Flame(world, best);
+            case 4 -> Patch.about(world, best, chair, who);
+            default -> Sack.by(world, chair, who);
         };
     }
 
@@ -103,13 +109,47 @@ public abstract class Thing extends Ward {
         return all.stream().mapToInt(Integer::intValue).toArray();
     }
 
-    /** It is set down, of this kind. */
-    void shows(ServerWorld into, int kind) {
+    /** What it looks like, for whoever draws it; and which way it faces. */
+    NbtCompound looks() {
         NbtCompound looks = new NbtCompound();
         looks.put("state", NbtHelper.fromBlockState(this.was));
+        return looks;
+    }
+
+    Direction side() {
+        return Direction.NORTH;
+    }
+
+    /** As much light as it gives, so light it is about it. */
+    void shines() {
+        BlockPos here = this.duty.island.here;
+        BlockState s = this.duty.world.getBlockState(here);
+        int now = this.has > 60.0F ? 3 : this.has > 34.0F ? 2 : this.has > 12.0F ? 1 : 0;
+        if (s.isOf(QuietThings.VIGIL) && s.get(com.windykindy49.dreamrift.quiet.block.VigilBlock.BRIGHT) != now) {
+            this.duty.world.setBlockState(here, s.with(com.windykindy49.dreamrift.quiet.block.VigilBlock.BRIGHT, now));
+        }
+    }
+
+    /** Something that has been carried off from it is brought back, if this one has any: one handful after another. True while they are at it. */
+    boolean returns(ServerPlayerEntity by, net.minecraft.item.Item what, int ticks, double much) {
+        int had = by.getInventory().count(what);
+        if (had == 0) {
+            return false;
+        }
+        if (ticks % 8 != 2) {
+            return ticks % 8 > 2;
+        }
+        by.getInventory().remove(s -> s.isOf(what), 1, by.playerScreenHandler.getCraftingInput());
+        this.lose(-much);
+        QuietLearn.grant(by, "returned");
+        return true;
+    }
+
+    /** It is set down, of this kind. */
+    void shows(ServerWorld into, int kind) {
         Vec3d at = Vec3d.ofBottomCenter(this.duty.island.here);
         this.shown = new WardEntity(QuietThings.WARD, into);
-        this.shown.is(kind, looks, -1, Direction.NORTH);
+        this.shown.is(kind, this.looks(), -1, this.side());
         this.shown.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
         this.shown.ward = this;
         into.spawnEntity(this.shown);

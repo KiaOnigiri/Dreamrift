@@ -102,6 +102,7 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
         this.wide = new PlayerEntityModel<>(context.getPart(EntityModelLayers.PLAYER), false);
         this.slim = new PlayerEntityModel<>(context.getPart(EntityModelLayers.PLAYER_SLIM), true);
         this.iron = context.getPart(EntityModelLayers.IRON_GOLEM);
+        ThingRenderer.sack(context.getPart(QuietRenderers.SACK));
         this.deep = context.getPart(EntityModelLayers.WARDEN);
         // (as far as there is anything of him to be seen)
         this.deep.getChild("bone").getChild("right_leg").visible = this.deep.getChild("bone").getChild("left_leg").visible = false;

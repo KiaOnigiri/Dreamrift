@@ -26,6 +26,8 @@ public final class Stride {
     private final Field.Gait gait;
     private byte how = WALKS;
     private int to = -1, still, lost, door;
+    /** Whether they are on their way back, to where they came up. */
+    private boolean back;
     private Vec3d was = Vec3d.ZERO, start;
     /** Everybody keeps a little to one side, so that they do not come in single file. */
     private final double ox, oz;
@@ -127,6 +129,14 @@ public final class Stride {
         }
     }
 
+    /** They turn round, and make for where they came from; or they come on again. */
+    public void back(boolean now) {
+        if (this.back != now) {
+            this.back = now;
+            this.leaves();
+        }
+    }
+
     /** They have been set down elsewhere. */
     public void moved() {
         this.how(WALKS);
@@ -138,7 +148,7 @@ public final class Stride {
     /** Once a tick; {@code pace} is how fast they go beside their own pace. True when they are by the sleeper. */
     public boolean tick(Duty duty, double pace) {
         Island land = duty.island;
-        Field field = duty.field(this.gait);
+        Field field = this.back ? duty.back() : duty.field(this.gait);
         if (!field.ready() || !(this.who.getWorld() instanceof ServerWorld world)) {
             return false;
         }

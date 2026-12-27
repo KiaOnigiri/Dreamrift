@@ -52,3 +52,23 @@ for _k, _en, _ru in (('quiet.warden.breath', 'Warden breathes in his sleep', 'В
         ('quiet.warden.sink', 'Warden wakes', 'Варден проснулся'), ('block.quiet_sleeping_heart.beat', 'A heart beats', 'Бьётся сердце'), ('block.quiet_sleeping_heart.sleep', 'Heart falls asleep', 'Сердце засыпает'),
         ('block.quiet_sleeping_heart.wake', 'Heart wakes', 'Сердце просыпается')):
     t(f'subtitles.{M}.{_k}', _en, _ru)
+
+# ---------------------------------------------------------------- the forge, the sack, the cocoon; who comes for them, and who comes of it
+for _n, _en, _ru in (('quiet_thief', 'Thief', 'Воришка'), ('quiet_magpie', 'Magpie', 'Сорока'), ('quiet_moon_moth', 'Moon Moth', 'Лунный мотыль')):
+    t(f'entity.{M}.{_n}', _en, _ru)
+t(f'block.{M}.quiet_cocoon', 'Cocoon', 'Кокон')
+for _n, _en, _ru in (('quiet_tongs', 'Tongs', 'Клещи'), ('quiet_tongs_full', 'Tongs with an Ember', 'Клещи с жаром'), ('quiet_spoon', 'Spoon', 'Ложка'), ('quiet_spoon_full', 'Spoonful of Sand', 'Ложка с песком'),
+        ('quiet_ember', 'Ember', 'Жар'), ('quiet_spoonful', 'Handful of Sand', 'Горсть песка')):
+    t(f'item.{M}.{_n}', _en, _ru)
+t(f'quiet.{M}.not_yet.sandman', 'Me, sleep? And who is to mind the sack? You… not yet, not yet', 'Мне — спать? А за мешком кто присмотрит? Рано ещё, рано')
+t(f'quiet.{M}.enough.sandman', 'No more for tonight. Two naps in one night would be the ruin of me', 'На сегодня хватит. Две дрёмы за ночь меня разорят')
+t(f'quiet.{M}.thanks.sandman', 'Forty years I have not slept like that… The dreams lie in the pockets you have when you dream, and for a week I ask less of you at my stall', 'Сорок лет так не спал… Грёзы лежат в сонных карманах, а у прилавка неделю уступлю')
+t(f'viewer.{M}.quiet_watch.sack', 'What the Sandman pays for a nap in peace', 'Чем Песочник платит за спокойную дрёму')
+for _k, _en, _ru in (('entity.quiet_thief.step', 'Somebody steals up on tiptoe', 'Кто-то крадётся на цыпочках'), ('entity.quiet_thief.laugh', 'Thief sniggers', 'Хихикает воришка'), ('entity.quiet_thief.hurt', 'Thief squeaks', 'Пищит воришка'),
+        ('entity.quiet_thief.death', 'Thief is gone', 'Воришка исчез'), ('quiet.forge.taken', 'An ember is stolen', 'Уносят жар'), ('quiet.forge.back', 'An ember is put back', 'Жар возвращён'), ('quiet.forge.bellows', 'Bellows sigh', 'Вздыхают меха'),
+        ('quiet.forge.flare', 'The forge flares up', 'Вспыхивает кузня'), ('quiet.sack.scoop', 'Sand is scooped out', 'Черпают песок'), ('quiet.sack.pour', 'Sand trickles', 'Сыплется песок'),
+        ('entity.quiet_magpie.ambient', 'Magpie chatters', 'Трещит сорока'), ('entity.quiet_magpie.peck', 'Magpie pecks', 'Долбит сорока'), ('entity.quiet_magpie.hurt', 'Magpie screeches', 'Вскрикивает сорока'),
+        ('block.quiet_cocoon.stir', 'Something stirs in a cocoon', 'В коконе кто-то ворочается'), ('block.quiet_cocoon.tear', 'Silk tears', 'Рвётся шёлк'), ('block.quiet_cocoon.spin', 'Silk is wound', 'Наматывают шёлк'),
+        ('block.quiet_cocoon.open', 'A cocoon opens', 'Раскрывается кокон'), ('entity.quiet_moon_moth.wings', 'Large wings beat', 'Взмах больших крыльев'), ('entity.quiet_moon_moth.ambient', 'Moon Moth rustles', 'Шуршит лунный мотыль'),
+        ('entity.quiet_moon_moth.hurt', 'Moon Moth is hurt', 'Лунному мотылю больно'), ('entity.quiet_moon_moth.sip', 'Moon Moth sips', 'Лунный мотыль пьёт'), ('entity.quiet_moon_moth.tire', 'Moon Moth tires', 'Лунный мотыль устал')):
+    t(f'subtitles.{M}.{_k}', _en, _ru)

@@ -174,6 +174,8 @@ final class LogbookScreen extends Screen {
             case WardEntity.SELF -> Items.PLAYER_HEAD;
             case WardEntity.FRIEND -> Items.WHITE_BED;
             case WardEntity.SACK -> ModItems.SLEEPY_SAND;
+            case WardEntity.FORGE -> com.windykindy49.dreamrift.registry.ModBlocks.ONIRIC_FORGE.asItem();
+            case WardEntity.COCOON -> com.windykindy49.dreamrift.quiet.QuietMore.COCOON_ITEM;
             default -> Items.RED_BED;
         });
     }

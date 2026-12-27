@@ -242,6 +242,21 @@ public final class Duty {
         return out;
     }
 
+    private Field back;
+
+    /** The ways out, to where they come up: for whoever has got hold of something and wants to be gone with it. */
+    Field back() {
+        if (this.back == null) {
+            this.back = new Field(this.ground, this.outs(), Field.Gait.FOOT);
+        }
+        return this.back;
+    }
+
+    private int[] outs() {
+        Field foot = this.field(Field.Gait.FOOT);
+        return this.gates.isEmpty() ? new int[]{Math.max(0, foot.last())} : this.gates.stream().mapToInt(Gate::spot).toArray();
+    }
+
     Field field(Field.Gait gait) {
         return this.fields.computeIfAbsent(gait, g -> new Field(this.ground, this.goals, g));
     }
@@ -622,6 +637,9 @@ public final class Duty {
         this.ticks++;
         this.world.resetIdleTimeout();
         this.fields.values().forEach(f -> f.tick(waits));
+        if (this.back != null) {
+            this.back.tick(waits);
+        }
         this.foes.values().removeIf(e -> e.isRemoved() || !e.isAlive());
         for (Watcher w : this.watchers) {
             ServerPlayerEntity p = w.state == Watcher.IN ? this.player(w) : null;
@@ -1123,6 +1141,9 @@ public final class Duty {
                 this.gates.add(new Gate(best, Vec3d.ofBottomCenter(this.island.at(best))));
             }
         }
+        if (this.back != null) {
+            this.back.aims(this.outs());
+        }
         for (ServerPlayerEntity p : this.inside()) {
             QuietNet.gates(p, this);
         }
@@ -1154,13 +1175,15 @@ public final class Duty {
             case CHILL -> QuietThings.CHILL;
             case MOTH -> QuietThings.MOTH;
             case SNAIL -> QuietThings.SNAIL;
+            case THIEF -> QuietMore.THIEF;
+            case MAGPIE -> QuietMore.MAGPIE;
         };
         MobEntity e = type.create(this.world);
         if (e == null) {
             return null;
         }
         Vec3d at = gate.at.add((this.world.random.nextDouble() - 0.5) * 0.6, 0.0, (this.world.random.nextDouble() - 0.5) * 0.6);
-        if (who == Hours.Who.MOSQUITO || who == Hours.Who.MOTH) {
+        if (who == Hours.Who.MOSQUITO || who == Hours.Who.MOTH || who == Hours.Who.MAGPIE) {
             at = at.add(0.0, 2.0 + this.world.random.nextDouble() * 3.0, 0.0);
         }
         Vec3d bed = this.ward.head();
@@ -1326,6 +1349,20 @@ public final class Duty {
         return this.phase == RUNS ? this.ward.piece(who) : null;
     }
 
+    /** A thief has reached into it: what he has got hold of; nothing if there is nothing to be had. */
+    public ItemStack scoops() {
+        return this.phase == RUNS ? this.ward.scooped() : ItemStack.EMPTY;
+    }
+
+    /** With what they come for it, and with what they go; and whether what they go off with is sand. */
+    public net.minecraft.item.Item tool(boolean full) {
+        return this.ward.tool(full);
+    }
+
+    public boolean sandy() {
+        return this.ward.kind() == WardEntity.SACK;
+    }
+
     /** It takes a mouthful; false if there is nothing to be had there any more. */
     public boolean bites(Vec3d at) {
         return this.phase == RUNS && this.ward.bitten(at);
@@ -1431,6 +1468,9 @@ public final class Duty {
                     d.aims();
                 } else {
                     d.fields.values().forEach(Field::stale);
+                }
+                if (d.back != null) {
+                    d.back.stale();
                 }
             }
         }

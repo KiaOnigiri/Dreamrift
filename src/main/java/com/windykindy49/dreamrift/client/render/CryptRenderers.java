@@ -105,6 +105,15 @@ public final class CryptRenderers {
         public Identifier getTexture(SandmanEntity entity) {
             return entity.tradesLost() ? LOST : TEXTURE;
         }
+
+        /** (Asleep he sits on the ground.) */
+        @Override
+        protected void setupTransforms(SandmanEntity entity, MatrixStack matrices, float animationProgress, float bodyYaw, float tickDelta) {
+            super.setupTransforms(entity, matrices, animationProgress, bodyYaw, tickDelta);
+            if (entity.naps()) {
+                matrices.translate(0.0F, -0.42F, 0.0F);
+            }
+        }
     }
 
     /** The guard: a tall figure in black plate, sword in hand. How it stands, kneels and sleeps is in {@link com.windykindy49.dreamrift.client.model.Figures.Guard}. */

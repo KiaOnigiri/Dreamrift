@@ -164,6 +164,16 @@ public abstract class Ward {
         return false;
     }
 
+    /** A thief has reached into it: so much is gone, and here is what he has of it. */
+    net.minecraft.item.ItemStack scooped() {
+        return net.minecraft.item.ItemStack.EMPTY;
+    }
+
+    /** What thieves come with for it, and what that looks like when they have got something. */
+    net.minecraft.item.Item tool(boolean full) {
+        return net.minecraft.item.Items.AIR;
+    }
+
     /** Something does it good, by so much. */
     void soothed(float much) {
     }

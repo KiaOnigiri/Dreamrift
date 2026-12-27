@@ -153,6 +153,9 @@ public class WardEntity extends Entity {
                 case EGG, GARDEN -> 0.4;
                 case GOLEM -> 1.75;
                 case WARDEN -> 1.15;
+                case FORGE -> 1.05;
+                case SACK -> 0.85;
+                case COCOON -> 0.8;
                 default -> 0.25;
             }, 0.0).add(Vec3d.of(this.facing().getVector()).multiply(this.kind() == WARDEN ? 0.75 : 0.0));
         }
@@ -169,6 +172,9 @@ public class WardEntity extends Entity {
             case GARDEN -> EntityDimensions.changing(0.1F, 0.1F);
             case GOLEM -> EntityDimensions.changing(1.5F, 2.0F);
             case WARDEN -> EntityDimensions.changing(1.7F, 1.15F);
+            case FORGE -> EntityDimensions.changing(1.05F, 1.2F);
+            case SACK -> EntityDimensions.changing(1.0F, 1.1F);
+            case COCOON -> EntityDimensions.changing(0.6F, 1.0F);
             default -> super.getDimensions(pose);
         };
     }

@@ -129,6 +129,137 @@ def heart():
 ................""", dict(BONES, k=rgb('0d1217'), S=rgb('111b21'), s=rgb('052a32'), v=rgb('05625d'), V=rgb('009295'), C=rgb('29dfeb')))
 
 
+# ------------------------------------------------------------------------------------------------ what the thieves have in their hands, and what they carry off
+
+IRON = dict(k=rgb('1c1b20'), i=rgb('3f3d45'), I=rgb('66636d'), H=rgb('8d8a94'))
+WOOD = dict(k=rgb('3a2614'), w=rgb('6b4a26'), W=rgb('93693a'), H=rgb('b98d55'), d=rgb('4d3319'))
+GLOW = dict(r=rgb('1b625f'), o=rgb('2fa596'), y=rgb('8fecd8'), Y=rgb('ffe79a'))                                      # (the fire of that forge is of the colour of onirite, and yellow at heart)
+SANDS = dict(s=rgb('a78a4c'), S=rgb('cbb06c'), t=rgb('e8d796'), T=rgb('fbf3c8'))
+_TONGS = """
+...........kk...
+..........kIHk..
+.........kIk.kk.
+.........kik.kIk
+.........kik.kIk
+..........kikIik
+.........kkIHik.
+........kIkHIk..
+.......kIkkkIk..
+......kIk..kIk..
+.....kIk..kIk...
+....kIk..kIk....
+...kIk..kIk.....
+..kik..kik......
+..kk...kk.......
+................"""
+_SPOON = """
+................
+..........kkkk..
+.........kHHWWk.
+........kHddddwk
+........kWddddwk
+........kWddddwk
+........kWwddwk.
+........kkwwwk..
+.......kHwkkk...
+......kHwk......
+.....kHwk.......
+....kHwk........
+...kHwk.........
+..kHwk..........
+..kkk...........
+................"""
+
+
+def _full(art_, at, what, key):
+    """The same with something in it."""
+    r = [list(l) for l in art_.strip('\n').split('\n')]
+    for y, line in enumerate(what):
+        for x, c in enumerate(line):
+            if c != '.': r[at[1] + y][at[0] + x] = c
+    return rows('\n' + '\n'.join(''.join(l) for l in r), key)
+
+
+@pic('item/quiet_tongs')
+def tongs(): return rows(_TONGS, IRON)
+
+
+@pic('item/quiet_tongs_full')
+def tongs_full(): return _full(_TONGS, (9, 0), ['..royr..', '.royYor.', '..oYyo..', '..ryor..', '...rr...'], {**IRON, **GLOW})
+
+
+@pic('item/quiet_spoon')
+def spoon(): return rows(_SPOON, WOOD)
+
+
+@pic('item/quiet_spoon_full')
+def spoon_full(): return _full(_SPOON, (8, 0), ['...tT...', '..tTSt..', '.tSSttS.', '.SttSSs.', '.sSStSs.', '..sSSs..'], {**WOOD, **SANDS})
+
+
+@pic('item/quiet_ember')
+def ember():
+    """A coal out of the forge, alight to the heart."""
+    return rows("""
+................
+................
+......kkkk......
+....kkiiiikk....
+...kiiyoiiiik...
+...kiyYyoiiiik..
+..kiioyYoriiik..
+..kiirooyorIIk..
+..kiiirioyYoik..
+..kIoriiroyyok..
+..kIYoriiroork..
+...kyyoriirrik..
+...kkooriiiikk..
+.....kkrrikk....
+.......kkk......
+................""", {**IRON, **GLOW})
+
+
+@pic('item/quiet_spoonful')
+def spoonful():
+    """A handful of what makes everybody sleep."""
+    return rows("""
+................
+................
+................
+................
+.......tT.......
+......tTSt......
+.....tSTttS.....
+.....SttSTs.....
+....tSTSttSs....
+...tTSttSSTts...
+...SttSTSttSs...
+..tSSTttSSttSs..
+..sStsSSttSsSs..
+...ssSssSSsss...
+.....ssssss.....
+................""", SANDS)
+
+
+# ------------------------------------------------------------------------------------------------ a cocoon: thread wound slantwise, and what of it is torn
+
+def _silk(holes=()):
+    tones = pal('a39c86', 'c2bca6', 'dcd7c4', 'efecdf'); im = new(16, 16)
+    for y in range(16):
+        for x in range(16): im.putpixel((x, y), tones[(1, 2, 3, 2)[(y + x // 3) % 4]])
+    key = {'o': rgb('8a8470'), 'k': rgb('2a2430'), 'g': rgb('6fae86'), 'G': rgb('afe0b6')}
+    for (x0, y0), rows_ in holes:
+        for y, r in enumerate(rows_):
+            for x, c in enumerate(r):
+                if c != '.': im.putpixel((x0 + x, y0 + y), key[c])
+    return im
+
+
+_HOLES = [((8, 7), ['oo.', 'kgo', 'okk', '.oo']), ((4, 9), ['.oo.', 'okko', 'kGgk', 'okko', '.oo.']), ((9, 4), ['ooo.', 'kkko', 'kGGk', 'gGgk', 'okko', '.oo.'])]
+pic('block/quiet_cocoon')(lambda: _silk())
+for _n in (1, 2, 3):
+    pic(f'block/quiet_cocoon_torn_{_n}')(lambda n=_n: _silk(_HOLES[:n]))
+
+
 if __name__ == '__main__':
     names = [n for n in PICS if len(sys.argv) < 2 or any(a in n for a in sys.argv[1:])]
     for n in names: save(PICS[n](), n + '.png')
