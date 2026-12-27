@@ -904,6 +904,16 @@ public final class DevNightGuards {
         after(1, () -> {
             note("the guards: two spindles and one husk: held by one " + m * 4 + " ticks of 240, by both " + n * 4);
             check("one is held by one thread only", n == 0 && m > 20);
+            check("and nobody throws in vain", SpindleEntity.CAPACITY * 2 - spindle(at).left() - spindle(at.add(0, 0, 3)).left() <= 3);
+            // ---- two of them and two of him
+            clear(26);
+            set(at, SpindleEntity.MOON);
+            set(at.add(0, 0, 3), SpindleEntity.DREAM);
+            one = stand(EntityType.HUSK, 7.0, 1.0, false);
+            two = stand(EntityType.HUSK, 7.0, 2.0, false);
+        });
+        after(40, () -> {
+            check("where there are two each has one", spindle(at).state() == SpindleEntity.HELD && spindle(at.add(0, 0, 3)).state() == SpindleEntity.HELD && spindle(at).target() != spindle(at.add(0, 0, 3)).target());
             // ---- a herd
             clear(26);
             SpindleEntity e = set(at, SpindleEntity.MOON);

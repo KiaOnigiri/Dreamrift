@@ -74,7 +74,7 @@ public class SpindleEntity extends BlockEntity {
     /** By how much whoever is caught is drawn back at once, and by how much in a tick, in blocks. */
     private static final double TUG = 1.2, PULL = 0.24;
     private static final int TAUT = 1;
-    /** Who is held just now, and by which: no two throw at one. */
+    /** Who is held just now or about to be, and by which: no two throw at one. */
     private static final Map<LivingEntity, SpindleEntity> CAUGHT = Collections.synchronizedMap(new WeakHashMap<>());
     /** And who has just been let go, and till what time of the world they are left alone. */
     private static final Map<LivingEntity, Long> LET_BE = Collections.synchronizedMap(new WeakHashMap<>());
@@ -212,6 +212,7 @@ public class SpindleEntity extends BlockEntity {
     void turnBead(int by) {
         this.mode = Math.floorMod(this.mode + by, 4);
         if (this.state == WINDS) {
+            this.loose();
             this.go(RESTS);
         }
         this.markDirty();
@@ -354,7 +355,7 @@ public class SpindleEntity extends BlockEntity {
 
     private void loose() {
         if (this.target != null) {
-            if (CAUGHT.remove(this.target, this)) {
+            if (CAUGHT.remove(this.target, this) && this.state == HELD) {
                 LET_BE.put(this.target, this.target.getWorld().getTime() + LETS_BE);
                 this.target.removeStatusEffect(NightGuards.TIED);
             }
@@ -393,6 +394,7 @@ public class SpindleEntity extends BlockEntity {
                     LivingEntity e = Foes.first(world, eye(this.pos), REACH, x -> this.fits(world, x));
                     if (e != null) {
                         this.target = e;
+                        CAUGHT.put(e, this);
                         this.go(WINDS);
                         world.playSound(null, this.pos, NightGuards.SPINDLE_WINDS, SoundCategory.BLOCKS, 0.9F, 0.96F + world.random.nextFloat() * 0.08F);
                     }
@@ -455,7 +457,6 @@ public class SpindleEntity extends BlockEntity {
         this.bound = this.leash ? Math.max(KEEPS_OFF, far - 0.4) : Math.max(KEEPS_OFF, Math.min(REACH, far + TUG));
         this.stake = this.leash ? MoonflowerEntity.middle(e) : this.ground(world, e, out);
         this.jerked = 0;
-        CAUGHT.put(e, this);
         if (e instanceof UninvitedEntity u) {
             u.hold(TORN_IN);
         }
@@ -605,6 +606,7 @@ public class SpindleEntity extends BlockEntity {
 
     /** The one that holds somebody, if any does. */
     static SpindleEntity holder(LivingEntity e) {
-        return CAUGHT.get(e);
+        SpindleEntity by = CAUGHT.get(e);
+        return by == null || by.state != HELD ? null : by;
     }
 }
