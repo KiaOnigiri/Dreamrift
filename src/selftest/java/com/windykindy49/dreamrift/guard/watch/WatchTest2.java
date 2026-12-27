@@ -852,7 +852,7 @@ public final class WatchTest2 {
             WatchTest1.unground(AT, 40);
             DevSelfTest.day();
         });
-        if (Boolean.getBoolean("dreamrift.nail.siege")) {
+        if (System.getProperty("dreamrift.nail.siege") != null) {
             WatchSiege.script(server);
         }
     }

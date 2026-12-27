@@ -25,7 +25,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 
-/** Not a check but a measure (-Ddreamrift.nail.siege=true): how long a nail holds the moon when suits of iron with swords watch by it, with an owl over them and without. */
+/** Not a check but a measure (-Ddreamrift.nail.siege=true, or the numbers of those wanted: =16): how long a nail holds the moon when suits of iron with swords watch by it, with an owl over them and without. */
 final class WatchSiege {
     private static final BlockPos AT = new BlockPos(-200, Y, 200);
     /** How many guards; whether there is an owl; whether their master sleeps by the nail; whether it is the sleepless nail or the Eater's; whether they have shields. */
@@ -71,7 +71,12 @@ final class WatchSiege {
             // (whoever has such a nail has beaten somebody for it, and has places for as many)
             DreamerState.of(p).bump("wins.deep_insomnia", 1);
         });
-        for (int[] how : HOW) {
+        String which = System.getProperty("dreamrift.nail.siege", "");
+        for (int k = 0; k < HOW.length; k++) {
+            if (!which.equals("true") && !which.contains(String.valueOf(k))) {
+                continue;
+            }
+            int[] how = HOW[k];
             until("the debt before a siege is paid", 24000, () -> {
                 if (tod() > 21000L || tod() < 13000L) {
                     hour(14000L);
