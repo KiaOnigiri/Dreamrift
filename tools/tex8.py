@@ -31,19 +31,18 @@ def flanks(s, name, faces=('right', 'left')):
 
 # ------------------------------------------------------------------ the Sleepless
 SLEEPLESS = dict(robe=(0, 0, 8, 15, 5), finger=(0, 0, 1, 4, 1), finger_m=(21, 0, 1, 4, 1), hood=(26, 0, 9, 9, 8), tip_end=(52, 0, 2, 2, 5), hollow=(60, 0, 8, 8, 7),
-    palm=(83, 0, 3, 2, 2), skirt=(90, 0, 9, 9, 6), fore=(120, 0, 2, 9, 2), train=(120, 11, 3, 11, 0), cape=(53, 15, 11, 7, 7), sleeve=(89, 15, 4, 9, 4),
-    leg=(105, 15, 3, 9, 3), face=(21, 17, 7, 7, 5), strands=(45, 17, 4, 9, 0), tip=(0, 20, 4, 4, 5), foot=(41, 26, 3, 2, 4), crown=(99, 27, 7, 2, 6))
+    palm=(83, 0, 3, 2, 2), skirt=(90, 0, 9, 9, 6), fore=(120, 0, 2, 9, 2), cape=(53, 15, 11, 7, 7), sleeve=(89, 15, 4, 9, 4),
+    leg=(105, 15, 3, 9, 3), face=(21, 17, 7, 7, 5), tip=(0, 20, 4, 4, 5), foot=(41, 26, 3, 2, 4), crown=(99, 27, 7, 2, 6))
 
 THREADS = cols('1c2a5c', '35509e', '5f8ad4', '9cc0ee', 'dcecff')
 
-def tangle(s, name, rows, ramp=THREADS):
-    """A flat sheet of loose threads, the same from both sides: rows of letters a (dark) to e (light), '.' is nothing."""
-    w, h = s.boxes[name][2:4]
-    s.clear(name)
-    for y, row in enumerate(rows.split()):
-        for x, ch in enumerate(row):
-            if ch != '.' and y < h:
-                s.put(name, 'front', x, y, ramp['abcde'.index(ch)]); s.put(name, 'back', w - 1 - x, y, ramp['abcde'.index(ch)])
+def frayed(s, name, depth, seed, ramp=THREADS):
+    """The lower edge of a cloth, torn; and where it hangs lowest it is not cloth any more but the threads it was woven of."""
+    s.ragged(name, depth, seed=seed)
+    h = s.boxes[name][3]
+    for face, x, y, sx in s.each(name):
+        if y >= h - depth and int(_hash(sx, 7, seed) * (depth + 1)) == 0:
+            s.put(name, face, x, y, ramp[1 if y < h - 1 or face == 'back' else 2])
 
 @creature
 def sleepless():
@@ -110,11 +109,13 @@ def sleepless():
         elif y == 11:
             s.tone('robe', face, x, y, -0.15)
     s.box('skirt', *W['skirt'], robe, cloth(3.0, 0.10), seed=19, light=0.0)
-    s.ragged('skirt', 2, seed=21)
+    frayed(s, 'skirt', 2, seed=21)
     s.clear('skirt', 'bottom')
     # arms: wide sleeves, thin grey forearms with threads wound round them, long fingers
     s.box('sleeve', *W['sleeve'], robe, cloth(2.6, 0.09), seed=23, light=0.04)
-    s.ragged('sleeve', 1, seed=25)
+    for face, x, y, sx in s.each('sleeve'):
+        if y == 8:
+            s.put('sleeve', face, x, y, THREADS[2 if sx % 3 == 1 else 1]) if sx % 3 else s.tone('sleeve', face, x, y, -0.15)      # darned along the cuff
     for z in range(4):
         for x in range(4):
             s.put('sleeve', 'bottom', x, z, robe[0])
@@ -135,9 +136,6 @@ def sleepless():
             s.put('leg', face, x, y, s.shade(skin, 0.42 - (0.16 if (y + sx // 2) % 2 else 0.0) - (0.05 if face == 'back' else 0.0), x, y))   # rags wound to the knee
     s.box('foot', *W['foot'], skin, plain, seed=35, light=-0.14, contrast=0.8)
     s.tone('foot', 'front', 1, 1, -0.3)
-    for name, rows in (('strands', 'b.b. c.bb c.b. b.c. bb.c .b.b .c.b .c.. .d..'), ('train', 'b.b b.c c.b c.b bcb .c. bcb b.c c.b c.. d..')):
-        s.box(name, *W[name], THREADS, plain, seed=37)
-        tangle(s, name, rows)
     s.save('entity/sleepless.png'); eyes.save('entity/sleepless_eyes.png')
 
 # ------------------------------------------------------------------ brushes for those who go on two legs
@@ -1197,24 +1195,21 @@ hhhhhhhhhhhh
     s.box('neck', *W['neck'], hide, pelt, seed=9, light=0.01)
     s.box('loin', *W['loin'], hide, pelt, seed=11, light=-0.03)
     s.box('haunch', *W['haunch'], hide, pelt, seed=13, light=0.02)
-    # the head: a brow over burning eyes, that slant down to the snout; a smaller pair behind them at the temples
+    # the head: a low brow over two burning slits, one to a side and on the face alone
     s.box('skull', *W['skull'], hide, pelt, seed=15, light=0.05)
     s.stamp('skull', 'front', 0, 0, """
 lldddll
-.......
-d.....d
+..ddd..
+ddddddd
 ddddddd
 ddddddd
 ddddddd
 """, {'l': 0.10, 'd': -0.25})
-    for x, y, v in ((0, 1, 1.0), (1, 1, 0.82), (1, 2, 0.95), (2, 2, 0.7), (6, 1, 1.0), (5, 1, 0.82), (5, 2, 0.95), (4, 2, 0.7)):
-        shine(s, glow, 'skull', 'front', x, y, s.shade(coals, v, x, y), day=0.45, night=0.85)
+    for x, v in ((0, 1.0), (1, 0.70)):
+        for at in (x, 6 - x):
+            shine(s, glow, 'skull', 'front', at, 1, s.shade(coals, v, at, 1), day=0.45, night=0.85)
     for face, col, fw in flanks(s, 'skull'):
-        shine(s, glow, 'skull', face, col(0), 1, s.shade(coals, 0.9, 0, 1), day=0.45, night=0.85)
-        s.tone('skull', face, col(0), 0, 0.12); s.tone('skull', face, col(1), 0, 0.12); s.tone('skull', face, col(1), 1, -0.25)
-        shine(s, glow, 'skull', face, col(3), 2, s.shade(coals, 0.72, 0, 1), day=0.45, night=0.8)
-        for d in ((2, 2), (4, 2), (3, 3), (3, 1)):
-            s.tone('skull', face, col(d[0]), d[1], -0.2)
+        s.tone('skull', face, col(0), 0, 0.12); s.tone('skull', face, col(1), 0, 0.12)
     s.box('snout', *W['snout'], hide, pelt, seed=17, light=0.02)
     for x in (1, 2):
         for z in range(6):
@@ -1306,6 +1301,7 @@ ddddddd
             s.put('claws', face, 1, z, (0, 0, 0, 0))
     for x, c in ((0, BONE[5]), (1, (0, 0, 0, 0)), (2, BONE[4])):
         s.put('claws', 'front', x, 0, c)
+    s.clear('claws', 'back')                                                             # (that face lies in the paw's own, and the two would flicker)
     for face, col, fw in flanks(s, 'claws'):
         s.put('claws', face, col(0), 0, BONE[4]); s.put('claws', face, col(1), 0, BONE[2])
     s.save('entity/wandering_nightmare.png'); glow.save('entity/wandering_nightmare_eyes.png')
