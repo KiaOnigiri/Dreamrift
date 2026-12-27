@@ -25,6 +25,7 @@ What changed from version to version, the newest first. The in-game book says ho
 - Marble, columns, crystal, balustrades, leather in five colours, quilted cloth in sixteen, brass, suitcases to stack, shelves, latches, a clock as tall as a man and a row of coats: all of it can be made at home.
   A cord to pull, too, and wire that goes from it along the walls and round the corners: however long it is, the lamp and the bells at its other end answer.
 - In the cosy rooms up there a card lies on the table, in the Porter's own hand.
+- "Do not disturb" on a door works the moment it is hung, and whoever was after you loses you within half a second.
 - 91 new sounds, among them six pieces of music and five airs; 31 deeds, 21 chapters, 31 numbers for a server to set.
 
 **Under the bed, behind the back of the wardrobe.** With seven nights behind one, the chapter goes on, and with this it is whole.
