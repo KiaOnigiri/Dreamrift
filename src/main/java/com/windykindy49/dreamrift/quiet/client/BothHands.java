@@ -41,7 +41,11 @@ public final class BothHands {
             int is = staged != 0 ? staged : switch (w.kind()) {
                 case WardEntity.CANDLE -> w.tend() == 1 ? 4 : 3;
                 case WardEntity.EGG -> 3;
-                case WardEntity.GARDEN -> 5;
+                case WardEntity.GARDEN, WardEntity.SACK -> 5;
+                case WardEntity.FORGE -> 6;
+                case WardEntity.COCOON -> 7;
+                case WardEntity.WARDEN -> 8;
+                case WardEntity.GOLEM -> w.tend() == 1 ? 8 : 2;
                 default -> w.tend();
             };
             pulls = is == how ? pulls + 1 : 0;
@@ -79,6 +83,20 @@ public final class BothHands {
             apart = 0.17F;
             high = -0.10F;
             far = 0.06F;
+        } else if (how == 6) {
+            // both on the bellows: down with them, and up again
+            apart = 0.16F;
+            high = -0.05F + 0.09F * MathHelper.sin(t * MathHelper.TAU / 26.0F);
+            far = 0.04F;
+        } else if (how == 7) {
+            // one hand about the other, as one winds wool
+            apart = 0.13F;
+            far = 0.05F;
+        } else if (how == 8) {
+            // short and quick, as one scratches a dog, or rubs at a spot
+            side = MathHelper.sin(t * 0.9F) * 0.035F;
+            high = -0.02F + MathHelper.sin(t * 1.8F) * 0.012F;
+            far = 0.06F;
         } else if (how == 2) {
             // in time with the bed
             side = MathHelper.sin(t * 0.185F) * 0.11F;
@@ -91,8 +109,8 @@ public final class BothHands {
         }
         for (int s = -1; s <= 1; s += 2) {
             matrices.push();
-            float own = how == 5 ? MathHelper.sin(t * 0.36F + (s > 0 ? 0.0F : 3.14F)) * 0.05F : 0.0F;
-            matrices.translate(s * apart + side, -0.06F - (1.0F - shown) * 1.0F + high + own, -0.78F + far + own * 0.6F);
+            float phase = t * 0.36F + (s > 0 ? 0.0F : MathHelper.PI), own = how == 5 || how == 7 ? MathHelper.sin(phase) * 0.05F : 0.0F;
+            matrices.translate(s * apart + side, -0.06F - (1.0F - shown) * 1.0F + high + own, -0.78F + far + (how == 7 ? MathHelper.cos(phase) * 0.06F : own * 0.6F));
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(s * turned));
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-24.0F + side * 20.0F));
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F));

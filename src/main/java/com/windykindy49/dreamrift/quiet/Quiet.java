@@ -82,7 +82,7 @@ public final class Quiet {
 
     /**
      * Whom one may watch over. A child in its cradle from the first (0); once a child has slept through a whole night by one, grown people, cats, and things that need a quiet night (1); once
-     * the Night Terror is beaten, the golem, a friend, the forge, the sack of the Sandman (2); once the Eater of Dreams is, oneself, the lighthouse and the cocoon (3); and an old hand, the Warden (4).
+     * the Night Terror is beaten, the golem, a friend, the forge, the sack of the Sandman (2); once the Eater of Dreams is, oneself and the cocoon (3); and an old hand, the Warden (4).
      */
     static boolean open(MinecraftServer server, UUID who, int stage) {
         if (stage <= 0) {

@@ -64,7 +64,9 @@ public final class Sleeper extends Ward {
     private final int colour;
     private final double lie;
     float depth = (float)BEGINS;
-    private int calm, cover, cry = -1, nap, snore, tuck, rust, turns = 300;
+    private int calm, cover, cry = -1, nap, snore, tuck, rust;
+    /** How long it is till he turns over next, if he is of iron, in ticks. */
+    int turns = 300;
     private boolean rocking;
     /** Whoever has sat there to the end first of all. */
     private java.util.UUID by;
