@@ -159,7 +159,12 @@ final class DevQuietCock {
             return keep(cock.since > 12 && clear(p.getEyePos(), cock.beak()) && cock.beak().subtract(cock.getPos()).multiply(1.0, 0.0, 1.0).normalize().dotProduct(p.getPos().subtract(cock.getPos()).multiply(1.0, 0.0, 1.0).normalize()) > 0.97);
         });
         after(1, () -> PillowShotEntity.thrown(p, new ItemStack(QuietThings.PILLOW)));
-        until("a pillow in his beak, and there is no crow", 40, () -> keep(cock.state() == CockerelEntity.CHOKES && cock.stuffed()));
+        until("a pillow in his beak, and there is no crow", 40, () -> {
+            for (PillowShotEntity e : duty.world.getEntitiesByClass(PillowShotEntity.class, new net.minecraft.util.math.Box(cock.getPos(), cock.getPos()).expand(20.0), e -> true)) {
+                note("the pillow is at " + e.getPos().subtract(cock.getPos()) + (e.home() ? ", on its way back" : "") + "; he is " + cock.state() + " since " + cock.since + ", his beak " + cock.beak().subtract(cock.getPos()));
+            }
+            return keep(cock.state() == CockerelEntity.CHOKES && cock.stuffed());
+        });
         until("he falls off the roof", 60, () -> keep(cock.state() == CockerelEntity.LIES));
         after(4, () -> {
             health = cock.getHealth();

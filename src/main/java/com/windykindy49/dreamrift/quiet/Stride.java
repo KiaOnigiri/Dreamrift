@@ -25,7 +25,7 @@ public final class Stride {
     private final MobEntity who;
     private final Field.Gait gait;
     private byte how = WALKS;
-    private int to = -1, in, still, lost, door;
+    private int to = -1, still, lost, door;
     private Vec3d was = Vec3d.ZERO, start;
     /** Everybody keeps a little to one side, so that they do not come in single file. */
     private final double ox, oz;
@@ -189,7 +189,7 @@ public final class Stride {
         }
         if (field.solid(next) || this.still >= 2) {
             this.still = 0;
-            this.into(land, field, next, here);
+            this.into(next, here);
             return false;
         }
         byte ground = field.ground(next);
@@ -198,7 +198,7 @@ public final class Stride {
             if (++this.door > 12) {
                 // (a door that does not open to them is a wall)
                 this.door = 0;
-                    this.into(land, field, next, here);
+                this.into(next, here);
                 return false;
             }
         } else {
@@ -209,7 +209,8 @@ public final class Stride {
         if ((field.ground(at) & Field.WET) != 0 && (this.who.isTouchingWater() || this.who.isInLava())) {
             this.how(SWIMS);
             Vec3d to = mid.add(0.0, 0.15, 0.0).subtract(here);
-            this.who.setVelocity(this.who.getVelocity().lerp(to.normalize().multiply(speed), 0.35));
+            // (what the water takes of it is given back: they are no slower in it)
+            this.who.setVelocity(this.who.getVelocity().multiply(this.who.isTouchingWater() ? 1.25 : 2.0).lerp(to.normalize().multiply(speed), 0.5));
             this.who.fallDistance = 0.0F;
             this.faces(to);
             return false;
@@ -385,23 +386,19 @@ public final class Stride {
 
     // ------------------------------------------------------------------------------------------------ into a wall, and out of it
 
-    private void into(Island land, Field field, int next, Vec3d here) {
+    private void into(int next, Vec3d here) {
         this.start = here;
         this.how(SEEPS);
         this.who.setVelocity(Vec3d.ZERO);
         this.who.getNavigation().stop();
         this.who.getMoveControl().moveTo(here.x, here.y, here.z, 0.0);
-        this.on(land, here, next);
+        this.on(here, next);
     }
 
-    private double left;
-
     /** From here to that spot. */
-    private void on(Island land, Vec3d from, int next) {
+    private void on(Vec3d from, int next) {
         this.to = next;
-        this.in = 0;
         this.start = from;
-        this.left = from.distanceTo(this.middle(land, next));
     }
 
     /** In a wall: a shade that slides on, as fast as it would go outside of it. */
@@ -409,7 +406,6 @@ public final class Stride {
         if (this.holds() && this.who.age % 4 != 0) {
             return;
         }
-        this.in++;
         double go = this.speed(pace);
         for (int n = 0; go > 0.0 && n < 3; n++) {
             Vec3d a = this.who.getPos(), b = this.middle(land, this.to);
@@ -427,7 +423,7 @@ public final class Stride {
                     this.was = b;
                     break;
                 }
-                this.on(land, b, Field.go(this.to, way));
+                this.on(b, Field.go(this.to, way));
             }
         }
         this.who.setVelocity(Vec3d.ZERO);

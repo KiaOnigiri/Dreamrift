@@ -335,6 +335,8 @@ final class DevQuietFirm {
             Firm.open = true;
             duty.ticks = duty.start(1) + 60;
             clear();
+            // (nobody else is to have a hand in it)
+            duty.world.setBlockState(isl(6, 0, 0), Blocks.AIR.getDefaultState());
             foe = duty.send(Hours.Who.SLEEPLESS, new Duty.Gate(0, Vec3d.ofBottomCenter(isl(10, 0, -6))), 0);
             foe.setAiDisabled(true);
         });
@@ -451,6 +453,7 @@ final class DevQuietFirm {
             clear();
             // (what of the guards they have on them goes; one stands on the island)
             p.getInventory().remove(s -> s.isOf(QuietThings.THROWER_ITEM) || s.isOf(QuietThings.SINGER_ITEM), 99, p.playerScreenHandler.getCraftingInput());
+            p.getInventory().insertStack(new ItemStack(QuietThings.MOONLIGHT, 16));
             sets(new ItemStack(QuietThings.SINGER_ITEM), isl(6, -1, 2), Direction.UP);
         });
         after(3, () -> {

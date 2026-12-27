@@ -1487,28 +1487,16 @@ def egg_frost_top():
 
 # ---- a flame, as it burns on the island: four beats of it, and below the same when it has all but gone out
 @pic('entity/quiet/flame')
-@plainly(9)
 def flame():
-    fire = tones('7a2a10', 'c9561a', 'f59a2c', 'ffcf62', 'fff0b4', 'fffdf0', n=10)
-    cold = tones('1c2a6e', '3352a8', '5f8fd8', 'a7cdf2', 'e6f5ff', n=10)
+    """Of a candle as large as a bed: four pictures of one that burns, and four of one that nothing blows out."""
+    ways = (("...rr...", "...rr...", "...oo...", "..royr..", "..oyyo..", "..oyyo..", ".royyor.", ".oywwyo.", ".oywwyo.", ".oywwyo.", ".oywwyo.", ".royyor.", "..oyyo..", "...kk...", "...kk...", "...kk..."),
+            ("........", ".....r..", "....rr..", "...roo..", "..royo..", "..oyyor.", ".royyyo.", ".oywwyo.", ".oywwyo.", ".oywwyo.", ".oywwyo.", ".royyor.", "..oyyo..", "...kk...", "...kk...", "...kk..."))
     img = new(32, 32)
-    for row, pal in ((0, fire), (1, cold)):
+    for row, key in ((0, dict(r='c9561a', o='f59a2c', y='ffcf62', w='fff3c4', k='3b2a22')), (1, dict(r='3352a8', o='5f8fd8', y='a7cdf2', w='eef8ff', k='2a2c44'))):
         for k in range(4):
-            for y in range(16):
-                v = 15 - y                                                  # from the wick up
-                tall = 15.0 if k in (0, 2) else 14.0
-                if v > tall: continue
-                u = v / tall
-                wide = 3.3 * (math.sin(min(1.0, u * 2.1 + 0.16) * math.pi / 2) if u < 0.4 else (1.0 - ((u - 0.4) / 0.6) ** 1.35))
-                sway = (0.0, 0.55, 0.0, -0.55)[k] * u * u * 2.0
-                for x in range(8):
-                    d = abs(x - 3.5 - sway) / max(0.5, wide)
-                    if d > 1.0: continue
-                    t = 9.4 - d * d * 5.4 - u * 3.6
-                    if u < 0.16: t = 1.2 + (1 - d) * 2.0                   # blue at the wick, or dark
-                    c = pal[int(clamp(round(t), 0, 9))]
-                    if u < 0.16 and row == 0: c = blend(rgb('38579f'), c, 0.35)
-                    img.putpixel((k * 8 + x, row * 16 + y), c)
+            for y, line in enumerate(ways[k % 2]):
+                for x, c in enumerate(line[::-1] if k == 3 else line):
+                    if c != '.': img.putpixel((k * 8 + x, row * 16 + y), rgb(key[c]))
     return img
 
 
