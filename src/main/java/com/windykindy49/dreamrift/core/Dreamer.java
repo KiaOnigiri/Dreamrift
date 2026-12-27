@@ -27,6 +27,8 @@ public final class Dreamer {
     public float bodyYaw;
     public boolean viaBed;
     public long sleepStart;
+    /** Before 1.3.1 one could be left awake in a dream; whoever was written down by that is looked at once, when they come in again, and never after. */
+    public boolean whole = true;
     /** Ticks this sleep may last before the hourglass wakes the sleeper; 0 = no hourglass. */
     public int wakeAfter;
     public NbtList realInventory = new NbtList();
@@ -199,6 +201,7 @@ public final class Dreamer {
         n.putFloat("bodyYaw", this.bodyYaw);
         n.putBoolean("viaBed", this.viaBed);
         n.putLong("sleepStart", this.sleepStart);
+        n.putBoolean("whole", this.whole);
         n.putInt("wakeAfter", this.wakeAfter);
         n.put("realInventory", this.realInventory);
         n.putFloat("realHealth", this.realHealth);
@@ -264,6 +267,7 @@ public final class Dreamer {
         d.bodyYaw = n.getFloat("bodyYaw");
         d.viaBed = n.getBoolean("viaBed");
         d.sleepStart = n.getLong("sleepStart");
+        d.whole = n.getBoolean("whole");
         d.wakeAfter = n.getInt("wakeAfter");
         d.realInventory = n.getList("realInventory", NbtElement.COMPOUND_TYPE);
         d.realHealth = n.getFloat("realHealth");
