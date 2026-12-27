@@ -1,0 +1,1570 @@
+@@ section.bed.title
+Under the bed
+
+@@ section.bed
+If you crawl under your bed in a dream, you come out on the other side no taller than a toy, in the room where you were small. The drawings on these pages are not yours. Or they are, only you no longer remember.
+
+Nothing begins there by itself: each time you go in, you crawl in.
+
+// ------------------------------------------------------------
+@@ bed_light.title
+Light under the bed
+
+@@ bed_light.hint
+Crawl under the bed in your dream
+
+@@ bed_light.1
+> There is light under my bed. And music. I looked, and there was a whole room.
+
+When [[fears|the first nightmare]] has been solved, light comes from under the bed of your own dream, and a music box plays. In a nightmare there is no light.
+
+@@ bed_light.2
+## How to get in
+Stand close to the bed, look at it and **crouch**. Half a second later the edge of the blanket comes down over your eyes, and then it goes up on the other side, and the bed is as high as a house.
+
+What you gathered in the dream waits by the bed. In the room you have other pockets, and whatever lay in them when you left you find there when you come back.
+
+If somebody shares the dream with you, they can crawl in after you. There is room for four.
+
+An operator can turn the whole chapter off: **/dreamrift bed off**.
+
+@@ bed_light.3
+## How to get out
+By the wall, under the lamp that looks like a moon, there is a crack in the skirting board. Go into it, and you are by the bed of your dream again. In the same sleep you can come back: the night waits where you left it.
+
+Morning wakes you by itself. And if the child has woken and cries, everybody is carried out of the room, and out of the dream too.
+
+One sleep has room for one night. When it is over there is no light under the bed until you fall asleep again.
+
+// ------------------------------------------------------------
+@@ bed_room.title
+The room
+
+@@ bed_room.hint
+Crawl under the bed in your dream
+
+@@ bed_room.1
+> This is my room. That dot is you.
+
+One block here is two centimetres. The room is two hundred blocks by two hundred and fifty, and the one who sleeps in the great bed has your face. It is you, only long ago.
+
+@@ bed_room.2
+The room is one, and always yours. Whatever you built, set up and left lying stays until the next night. Only what you have put there yourselves can be broken.
+
+## By the wall where you came out
+There is the crack that leads back, [[bed_shoebox|a shoe box]], [[bed_child|a music box]] and [[bed_mending|a pincushion]] on which toys are mended. Over them is a night light in the shape of a moon. In the dark it is the one light that nobody has to light.
+
+By the night light hangs a drawing, a new one every evening: what the child is afraid of tonight.
+
+@@ bed_room.3
+## Where to go
+In the middle of the room lies [[bed_carpet|a carpet]], and it is a whole forest. From the door runs a strip of light, and in it [[bed_captain|somebody has made camp]]. Beyond is [[bed_town|a toy town]] with a railway, and by the window [[bed_desk|a desk]].
+
+One gets up on the bed by the stitches of the blanket: one corner of it has slipped to the very floor. One gets up on the bookshelf by the red ribbon that hangs out of a book.
+
+In the corner stands [[bed_doll_house|a doll's house]], by the wall [[bed_wardrobe|a wardrobe]], and both are shut. And right under the bed it is dark, and however far in you go you come out where you went in. Everything has its night.
+
+@@ bed_room.4
+## What is yours here
+On the shelf stand figures of your pets, up to five: of those who were not far from the bed when you fell asleep.
+
+On the carpet, in the round clearing in the middle, stands a model of the room or house you sleep in. It cannot be taken apart, and nothing in it opens but the doors. And if you sleep under the open sky, a little house of bricks stands there.
+
+In the window is the moon of the waking world, in the very phase it is in today. When it is full, more light comes through the window in the dark.
+
+// ------------------------------------------------------------
+@@ bed_night.title
+How the night goes
+
+@@ bed_night.hint
+Crawl under the bed in your dream
+
+@@ bed_night.1
+> First the light from the corridor, then it is gone. Then you have to hold out.
+
+The evening lasts four minutes. The door to the corridor stands ajar, a strip of light lies across the whole room, and by light everything is merely a thing. Search, mend, build.
+
+@@ bed_night.2
+The strip grows narrower, and half a minute before the end the door creaks. The clock on the square of the toy town shows how the night goes: at eight the evening begins, at ten the light goes out, at seven it is morning.
+
+If there is nothing more to do, lie down in [[bed_fort|the matchbox bed]]. When everybody in the room has lain down, the evening passes at once. In the last twenty seconds it is too late for that.
+
+## The light is out
+For five minutes nothing burns but the night light and what you have lit. Whatever lay about in corners in the evening gets up, one after another, the later the larger, and goes to the bed. It is for you to see that [[bed_child|the child]] sleeps till morning.
+
+Sometimes a car goes by in the street. While its headlights move over the ceiling, for three and a half seconds, all that has got up is a thing again.
+
+@@ bed_night.3
+## Morning
+The window turns grey, and everything frightening lies about as things. Ten seconds later you wake. The night counts for everybody who was in the room at that moment. And one that you could not hold out will come again.
+
+## Which night it is
+Each brings something new, some of it good.
+
+**The first.** A flashlight and a blanket lie on the carpet. The child is afraid of [[bed_dust|dust bunnies]], and somewhere a single [[bed_sock_snake|sock snake]] crawls about.
+
+?bed_town **The second.** [[bed_town|The toy town]] has woken: the captain gives orders, the train runs, and in the dark [[bed_broken|broken soldiers]] wander about.
+
+?bed_desk **The third.** On [[bed_desk|the desk]] lie crayons and an album. [[bed_branch|A shadow]] creeps over the wall above the pillow.
+
+?bed_doll_house **The fourth.** [[bed_doll_house|The doll's house]] is open, and [[bed_doll|its mistress]] is looking for something in it.
+
+?bed_wardrobe **The fifth.** [[bed_wardrobe|The wardrobe]] is open, and in it are [[bed_moth|moths]] and somebody [[bed_hamster|who scratches]].
+
+?bed_sitter **The sixth.** [[bed_sitter|The clothes on the chair]] get up, and [[bed_hand|a hand]] reaches out from under the bed.
+
+?bed_below **The seventh.** Out comes [[bed_bogey|the one who lives under the bed]].
+
+?bed_bogey_after After that every night has a little of everything, but he himself does not come any more.
+
+If there are several of you there are more monsters: two fifths more with each person.
+
+// ------------------------------------------------------------
+@@ bed_child.title
+The child's fear
+
+@@ bed_child.hint
+Wind up the music box in the room under the bed or wait there until it gets dark
+
+@@ bed_child.1
+> When I am asleep, nothing is allowed to be loud.
+
+The child's fear goes from nothing to a hundred, and nobody will tell you the number. The room shows it: the dark is deeper and bluer, shadows stretch, the breathing overhead comes faster, the music box plays softer, and at last out of tune.
+
+@@ bed_child.2
+And whatever has got up grows larger, by half or so.
+
+At a hundred the child wakes and cries, the ceiling lamp goes on, and everybody is carried out of the dream. The night does not count, and what was found in it [[bed_shoebox|stays lying]] where you stood.
+
+Fear grows only in the dark.
+
+## What frightens
+The dark itself, a little, and four times as much if there is no light by the bed. A monster within fifteen blocks of the bed: a small one less, the shadow on the wall most of all. And noise right by the bed: a shot, a whistle, the whirr of a spring, stamping.
+
+## What calms
+Best of all the music box, wound up. Half as well [[bed_bear|the plush bear]] beside the bed. Less again a smile [[bed_crayons|drawn]] where it can be seen from the bed, but as many as three smiles count. And light itself, a little.
+
+@@ bed_child.3
+## The music box
+It stands by the crack. Use it to wind it: every turn is three seconds of music, and it takes twenty-four of them, a little over a minute. While you are winding, it is silent.
+
+## A light by the bed
+Anything that shines will do: [[bed_defence|the string of lamps]], the yellow crayon, a lamp of your own. It must stand by the legs of the bed, along its side, or up by the pillow. The night light is too far away.
+
+And by the light of a lamp any monster is a thing again.
+
+// ------------------------------------------------------------
+@@ bed_shoebox.title
+The shoe box
+
+@@ bed_shoebox.hint
+Crawl under the bed in your dream
+
+@@ bed_shoebox.1
+> Whatever I put in here comes back in the morning.
+
+In the box by the crack there are three hollows. Put a thing or a whole stack of one kind into a hollow, and in the morning it lies under your bed in the waking world, wrapped up in a parcel.
+
+@@ bed_shoebox.2
+In one sleep three things go, at once or one by one. Take a thing out again, and it does not count. Only the one it was packed for can open a parcel. If there is no bed, it lies beside you.
+
+In the same parcel comes [[bed_badges|the present]] for a night held out.
+
+## If things go wrong
+If you have fallen, or the child has woken, all that was found that night stays there, tied up in a bundle, where you fell or stood. Come back another night and pick it up: nobody but you can untie it.
+
+What lay in the pockets of the room before stays with you, and what lies in the box already goes home all the same.
+
+A fall, like any death in a dream, costs you that dream, but nothing of what you have in the waking world.
+
+// ------------------------------------------------------------
+@@ bed_badges.title
+Badges of courage
+
+@@ bed_badges.hint
+Keep the child asleep until morning
+
+@@ bed_badges.1
+> This is for not being afraid. Or for being afraid and staying.
+
+For every night held out till morning the child gives you a badge, and a present comes with it. The badge is a keepsake. But the courage stays with you for good and helps in all your other dreams, whether you wear it or not.
+
+@@ bed_badges.2
+**One night.** [[shade|Shades]] in your own dream strike a tenth weaker. In the parcel is [[bed_travel_fort|a travelling fort]].
+
+?bed_squad **Two nights.** In a nightmare a small tin soldier stands beside you. He shoots at Shades, and the first blow of the nightmare itself he takes instead of you, and falls. In the next dream he is at his post again. In the parcel are [[bed_squad|three soldiers]] and three handfuls of [[bed_bricks|bricks]].
+
+?bed_door **Three nights.** Once in a sleep you can [[bed_door|draw a door]] and leave by it. In the parcel are a black [[bed_crayons|crayon]] and [[bed_album|an album]].
+
+?bed_rapier **Four nights.** A nightmare does not notice you for the first ten seconds, and those that wander beyond the edge of dreams notice you from six tenths of the usual distance. In the parcel are [[bed_rapier|a rapier]] and two cups of [[bed_doll_house|cocoa]].
+
+?bed_grapple **Five nights.** The dark that falls over your eyes in the crypt and near great nightmares lasts half as long and comes half as often. In the parcel is [[bed_grapple|a spool with a pin]].
+
+?bed_vial **Six nights.** In a dream you cannot be frightened: fear does not make your feet heavy or your hands shake. In the parcel is [[bed_vial|a little vial]].
+
+?bed_star_lamp **Seven nights.** The bogeyman is [[bed_bogey_after|yours]] now. In the parcel is [[bed_star_lamp|a night light]], and for every night after that a handful of bricks and something small.
+
+?!bed_star_lamp What he will give for the next one he does not say. It is a present, after all.
+
+// ------------------------------------------------------------
+@@ bed_carpet.title
+The carpet
+
+@@ bed_carpet.hint
+Crawl under the bed in your dream
+
+@@ bed_carpet.1
+> It is a forest, only soft.
+
+In the middle of the room lies a carpet, a hundred blocks long and eighty wide, and its pile is higher than your head.
+
+@@ bed_carpet.2
+You can push through it anywhere, but slowly. From the middle trodden paths lead to all four sides, one goes round in a ring, and between them there are clearings.
+
+From below you see nothing but stems. The pattern, a moon among stars, can be seen from the bed, from the desk, or from [[bed_paper_plane|a paper plane]].
+
+Here lies most of what anybody has [[bed_finds|ever lost]] in this room. Look along the paths and in the clearings: what nobody has found yet glints now and then.
+
+// ------------------------------------------------------------
+@@ bed_town.title
+The toy town and the train
+
+@@ bed_town.hint
+Start the second night in the room under the bed
+
+@@ bed_town.1
+> The train goes all round and never gets anywhere. That is what I like.
+
+South of the carpet stands a town of bricks: houses, a square with an alarm clock, and street lamps that burn all night. Under a street lamp any monster turns into a thing, so the streets are quieter than all around.
+
+@@ bed_town.2
+Near the camp in the strip of light stands a bucket of [[bed_bricks|bricks]]: use it and take a handful, twelve times a night. And from the second night on there are cogwheels, springs, dominoes and bricks lying about the room as well.
+
+## The train
+The railway runs round the whole room: past the shelf, under the desk, along the wall with the door, round the town and past the bed. It has four stops: by the shelf, by the desk, in the town and by the bed.
+
+The engine needs a key, and [[bed_captain|the captain]] has it. Use the key on the engine, and it runs for two minutes and forty seconds, then wind it again. Where it stops, there it stands until the next night.
+
+Get into any of the three carriages, two to each. Use the engine while it runs, and it whistles, and by the bed that [[bed_child|frightens the child]]. Whatever crawls onto the rails in the dark it throws aside, and that hurts.
+
+// ------------------------------------------------------------
+@@ bed_desk.title
+The desk
+
+@@ bed_desk.hint
+Start the third night in the room under the bed
+
+@@ bed_desk.1
+> I draw here. Do not touch the lamp.
+
+By the window stands a desk, thirty-seven blocks above the floor. From its edge a tailor's tape hangs down to the very bottom: climb by that.
+
+@@ bed_desk.2
+Up there are pencils like tree trunks and exercise books like squares. Eight [[bed_crayons|crayons]] lie there and [[bed_album|an album]], each in its own place until you take it. There is some paper and a clip here and there.
+
+From the edge of the desk [[bed_paper_plane|a paper plane]] will fly as far as the bed.
+
+// ------------------------------------------------------------
+@@ bed_finds.title
+What lies about
+
+@@ bed_finds.hint
+Pick up any small item in the room under the bed
+
+@@ bed_finds.1
+> This is not rubbish. I shall need it.
+
+Every evening small things are scattered over the floor anew: some thirty on the first night, some fifty on the third. Use a thing or strike it to pick it up.
+
+@@ bed_finds.2
+What nobody has taken by the next night is gone. And what you have put down yourself stays: use the thing on the floor.
+
+Thread, buttons, beads, rubber bands, cotton wool, coins, paper, clothes-pegs, matchboxes, spools and marbles are always there. Springs, cogwheels, dominoes and bricks come from the second night on, paper and clips on the desk from the third.
+
+## What it is all for
+With thread, buttons, springs, cogwheels and rubber bands [[bed_mending|toys are mended]]. Beads and marbles are shot [[bed_slingshot|from a slingshot]]. Cotton wool is for [[bed_bear|the bear]]. Of matchboxes, spools, clips and coins [[bed_fort|furniture]] is made. Two slips of paper fold into [[bed_paper_plane|a plane]], four into [[bed_defence|a barricade]]. And [[bed_captain|the captain]] takes things for his orders.
+
+A dust bunny that has fallen apart leaves cotton wool, and sometimes thread or a bead.
+
+// ------------------------------------------------------------
+@@ bed_mending.title
+Mending toys
+
+@@ bed_mending.hint
+Obtain a broken toy or mend one
+
+@@ bed_mending.1
+> It is not broken for good. It only wants a button.
+
+By the crack stands a red velvet pincushion. Put a broken toy on it, and above it you see what it lacks, and how much of it.
+
+@@ bed_mending.2
+Use a part on it, and it is sewn on. With an empty hand you give everything needed out of your pockets at once. If you have nothing that is needed, an empty hand takes the toy back, together with all its parts.
+
+## What each one needs
+**Yo-yo:** three threads.
+
+**Slingshot:** a rubber band and two threads.
+
+**Water pistol:** a rubber band and a button.
+
+**Top:** a spring and two beads.
+
+**Car:** two springs and two cogwheels.
+
+**Plush bear:** three wads of cotton wool, two threads and a button.
+
+**Tin soldier:** a spring.
+
+@@ bed_mending.3
+## Where they lie
+The pistol and the yo-yo on the carpet from the first night. The slingshot and the top in the town from the second, the car between the town and the carpet. The bear by the toy chest from the third, in the corner behind the town.
+
+Each lies in its place until you take it. After that one or another may turn up again, anywhere.
+
+// ------------------------------------------------------------
+@@ bed_flashlight.title
+The flashlight
+
+@@ bed_flashlight.hint
+Obtain a flashlight
+
+@@ bed_flashlight.1
+> If you shine at it, it is only a jacket.
+
+The flashlight lies on the carpet from the first night, by the edge nearest the crack. Use it to turn it on or off. It shines for sixteen blocks.
+
+@@ bed_flashlight.2
+Whatever has got up in the dark is a thing again while the beam is on it, and for a second after: it freezes, shrinks by a quarter and does not bite. And [[bed_squad|soldiers]] shoot at whatever you shine at.
+
+The charge lasts for two minutes. It fills up by itself in about half a minute wherever there is light: anywhere in the room in the evening, under a lamp in the dark. For that the flashlight must be off. When it is running out it flickers, and if you put it away it goes dark.
+
+Awake it shines just as far. It does not turn ordinary creatures into things, only dazzles them: in the beam they walk slower. It charges by daylight and by lamps.
+
+// ------------------------------------------------------------
+@@ bed_yoyo.title
+The yo-yo
+
+@@ bed_yoyo.hint
+Obtain a yo-yo
+
+@@ bed_yoyo.1
+> There and back. And there again.
+
+It flies six blocks and comes back, and hits everybody on its way both times, for three hearts. From a wall it turns back sooner.
+
+@@ bed_yoyo.2
+You can throw it about once a second. It lasts for three hundred and eighty throws, and an enchanting table gives it Unbreaking.
+
+[[bed_mending|A broken one]] lies on the carpet from the first night. Awake it works just the same.
+
+// ------------------------------------------------------------
+@@ bed_slingshot.title
+The slingshot
+
+@@ bed_slingshot.hint
+Obtain a slingshot
+
+@@ bed_slingshot.1
+> Not at windows.
+
+Hold to draw, let go to shoot. Drawn to the full, which takes a little less than a second, it strikes hardest.
+
+@@ bed_slingshot.2
+A bead takes up to two hearts. A marble takes nearly twice that and bounces, up to three times: off walls, off the floor, and off whomever it has not brought down. Those that missed can mostly be found on the floor.
+
+It lasts for three hundred and twenty shots.
+
+[[bed_mending|A torn one]] lies in the toy town from the second night. Awake it works just the same.
+
+// ------------------------------------------------------------
+@@ bed_water_pistol.title
+The water pistol
+
+@@ bed_water_pistol.hint
+Obtain a water pistol
+
+@@ bed_water_pistol.1
+> Dust does not like to wash.
+
+Hold, and it shoots a thin stream. It holds sixty squirts, about nine seconds' worth.
+
+@@ bed_water_pistol.2
+To fill it, use it on water or on a full cauldron. A saucer of water stands on the floor not far from the box, and a glass on the cabinet by the bed.
+
+Water washes off dust, crayon drawings and cobwebs. [[bed_dust|A dust bunny]] is done for after two hits. It also puts out fires and whoever is burning, and hurts those whom water harms.
+
+It washes away [[bed_friend|a drawn friend]] as well, so be careful.
+
+[[bed_mending|A leaky one]] lies on the carpet from the first night.
+
+// ------------------------------------------------------------
+@@ bed_top.title
+The spinning top
+
+@@ bed_top.hint
+Obtain a spinning top
+
+@@ bed_top.1
+> It is singing. Do not disturb it.
+
+Use it to send it off your hand. Where it comes down it stays: for twelve seconds it hums, spins on the spot and pushes away whoever comes within a block and a half.
+
+@@ bed_top.2
+A foe loses two hearts by that, others are only pushed. Then it slows down and falls; walk up, and it is yours again. Set it in a passage, or between them and you.
+
+It lasts for a hundred and sixty spins.
+
+[[bed_mending|A broken one]] lies in the toy town from the second night. Awake it works just the same.
+
+// ------------------------------------------------------------
+@@ bed_paper_plane.title
+The paper plane
+
+@@ bed_paper_plane.hint
+Obtain a paper plane
+
+@@ bed_paper_plane.1
+> I flew from the desk to the bed. Honestly.
+
+Use it, and you are flying. Nose down it gathers speed, nose up it spends it. It does not climb by itself, but from the desk, the bed or the shelf it will cross the whole room.
+
+@@ bed_paper_plane.2
+Land softly, and it is back in your hand.
+
+One lies on the carpet from the first night, others are folded out of paper. Awake it flies just the same.
+
+// ------------------------------------------------------------
+@@ bed_car.title
+The clockwork car
+
+@@ bed_car.hint
+Obtain a clockwork car
+
+@@ bed_car.1
+> Two fit in. The second one screams.
+
+Put it down and get in, two of you if you like. The first one steers. It goes twice as fast as you can run.
+
+@@ bed_car.2
+It is wound with the key: one turn is a fifth of the spring, and a full spring lasts for a minute and twenty seconds. Without a key crouch and use it with an empty hand, a little at a time, up to a quarter.
+
+Whatever it runs into flies off, and the faster, the more it hurts. By the bed its whirring [[bed_child|frightens the child]].
+
+To take it, simply strike it. And if it is wound more than a quarter, you can crouch and use it.
+
+[[bed_mending|A broken one]] lies between the carpet and the town from the second night. Awake it drives just the same.
+
+// ------------------------------------------------------------
+@@ bed_bear.title
+The plush bear
+
+@@ bed_bear.hint
+Obtain a plush bear
+
+@@ bed_bear.1
+> He is not afraid of anybody. He is stuffed.
+
+Sit him down, and he will guard the spot. He cannot walk. Whoever comes within three blocks he hits with a paw, for two hearts, and throws back.
+
+@@ bed_bear.2
+Foes go for him sooner than for you, and he has forty-five hearts. By the bed he [[bed_child|calms the child]].
+
+A wad of cotton wool used on him gives back eight hearts. Crouch and use him to take him along: his wounds stay with him. If he has been torn, a torn bear lies on the floor, and can be mended again.
+
+[[bed_mending|The torn one]] lies by the toy chest from the third night. Awake he guards just the same, against monsters, but not against those who leave people alone.
+
+// ------------------------------------------------------------
+@@ bed_squad.title
+The tin squad
+
+@@ bed_squad.hint
+Obtain a tin soldier
+
+@@ bed_squad.1
+> Left, left. The last one is always late.
+
+Set a soldier down, and he is under your command. In the room he is a head taller than you, and you can have six.
+
+@@ bed_squad.2
+Use him, and he holds the spot, or follows you again. Shine the flashlight at somebody, and the whole squad shoots at them. Otherwise each chooses for himself, whoever is coming at you first. Crouch and use him, and he goes back into your pocket.
+
+They shoot for fourteen blocks, once in two seconds, for a heart and a half. Each has fifteen hearts of his own. Right by the bed the shots [[bed_child|frighten the child]]: set them a little way off.
+
+One who has fallen lies broken, and [[bed_mending|a spring]] puts him on his feet.
+
+@@ bed_squad.3
+## Awake
+Outside the room they are half a block tall, you can have three, they have five hearts each, and they shoot less far. They will not win for you, but they distract: at every third shot a monster turns to the soldier and leaves you.
+
+At those who leave people alone, such as endermen, they do not shoot until those have been angered.
+
+They come from [[bed_broken|broken ones]] whose spring has been taken out, from [[bed_captain|the captain]], and in the present for the second night.
+
+// ------------------------------------------------------------
+@@ bed_captain.title
+The tin captain
+
+@@ bed_captain.hint
+Talk to the tin captain
+
+@@ bed_captain.1
+> He has one leg because there was not enough tin.
+
+From the second night on he stands in his camp, in the strip of light between the carpet and the town. First he gives you the key to [[bed_town|the engine]]. And after that he has one order every night.
+
+@@ bed_captain.2
+Sometimes there is something to bring: four buttons, three cogwheels, three springs, three coins or five wads of cotton wool. Speak to him when they are in your pockets.
+
+Sometimes something to do: take the springs out of two broken soldiers, smash six dust bunnies, or see to it that the child is not much afraid. The last he counts by himself in the morning, if in the whole night fear did not rise above forty-five.
+
+?bed_doll_house Now and then he needs three china cups as well now.
+
+?bed_wardrobe And three tufts of fur. Or to have three moths got rid of, no matter how.
+
+?bed_sitter And to have three things put into the laundry basket.
+
+For an order he gives a soldier (two for the first), six marbles and a handful of bricks; for a quiet night the same, but without the bricks.
+
+// ------------------------------------------------------------
+@@ bed_fort.title
+The blanket fort
+
+@@ bed_fort.hint
+Obtain a patchwork blanket or a clothes-peg
+
+@@ bed_fort.1
+> Whoever is inside does not count.
+
+Set up clothes-pegs for posts, each three blocks high. There may be up to six blocks between neighbours, and one blanket is enough for eight posts.
+
+@@ bed_fort.2
+Then use the blanket on any of them. It lies down over all of them at once, sags between them and hangs to the floor, and on the side where you stand an entrance is left.
+
+A blanket and four pegs lie by the crack from the first night, and pegs turn up on the floor too. Pegs can also be made of planks and an iron nugget, and a blanket of cotton wool and thread found in the room, or of wool and string.
+
+Crouch and use the fort to take the blanket off. If you take a peg away it comes down by itself.
+
+@@ bed_fort.3
+## What it is for
+Whoever sits inside **with a light** is not seen by anybody who has got up in the dark: a lamp, a yellow crayon, anything will do. Without a light it is only a blanket.
+
+If they were after you when you dived in, they come and tug at the edge. Under one of them the blanket holds for forty seconds to two minutes, under several much less, and then it falls. When nobody tugs, it slowly recovers.
+
+They are going to the bed and not to you, and the fort will not protect the child. It is a place to get your breath back.
+
+@@ bed_fort.4
+## Furniture
+**A matchbox bed**, to [[bed_night|skip the rest of the evening]].
+
+**A spool table.** Use a thing on it, and it lies there to be seen; use it again to take it.
+
+**A pencil case**, a chest with twenty-seven places.
+
+They are put together in your hands or at a workbench. In the room all of it comes off at one touch, and all of it can be sent home [[bed_shoebox|in the box]].
+
+// ------------------------------------------------------------
+@@ bed_bricks.title
+Bricks
+
+@@ bed_bricks.hint
+Obtain toy bricks
+
+@@ bed_bricks.1
+> No fair stepping on them barefoot.
+
+Sixteen colours, six forms: brick, plate, slope, half, pillar and clear brick. They go on with a click and come off with a click, at one touch and with any hand. They do not burn, and the studs on top hide where something stands on them.
+
+A slope is walked up like a stair, only without steps. A pillar stands or lies, whichever side you set it to. A half can hang from above.
+
+A handful, twelve to twenty of one kind, is taken out of the bucket [[bed_town|by the camp]], given by the captain, and found on the floor.
+
+@@ bed_bricks.2
+Awake they are made of clay and any dye. The other forms are cut from bricks on a stonecutter: three plates, two halves, a slope or a pillar out of one. Eight bricks around a dye change their colour.
+
+@@ bed_bricks.3
+Clear bricks are made of glass and any dye.
+
+// ------------------------------------------------------------
+@@ bed_defence.title
+Guarding the bed
+
+@@ bed_defence.hint
+Obtain a domino or stay in the room under the bed until it gets dark
+
+@@ bed_defence.1
+> One push, and all of them go. BAM.
+
+They all go to the bed by the shortest way, and gather at its legs and along its side. Bar the way, and they go round, if that is not much longer.
+
+@@ bed_defence.2
+And if there is no way round at all, they stand about for some ten seconds and take a piece off what you built, and then another. A wall holds them up, but does not stop them. What was taken off lies there.
+
+**A barricade of books.** Simply a wall that is quickly put up and quickly taken down.
+
+**Scattered bricks.** Whoever walks over them gets stuck, and loses a heart twice a second. You too, unless you crouch.
+
+**A string of lamps.** By its light everything turns into things, and a light by the bed [[bed_child|calms the child]]. It hangs on a wall.
+
+**Dominoes.** Set up a row, one after another. Push the first by hand, or let a monster run into it: they fall in turn, and each strikes whomever it falls on for two and a half hearts. The row may turn. Use a fallen one to set it up again.
+
+@@ bed_defence.3
+## How it goes
+First a lamp by the bed: that alone tips the quiet part of the night to your side. Then [[bed_bear|the bear]] near the pillow, [[bed_squad|the soldiers]] some twelve blocks before the bed with orders to hold the spot, and between them and the bed scattered bricks. Wind the music box every time the breathing overhead grows quick, and save the flashlight for those who have broken through.
+
+// ------------------------------------------------------------
+@@ bed_crayons.title
+Crayons
+
+@@ bed_crayons.hint
+Obtain any crayon
+
+@@ bed_crayons.1
+> If I draw it, it is there.
+
+Move a crayon along a wall or the floor no more than six blocks away. In the room what is drawn stays till morning. Water washes it off.
+
+@@ bed_crayons.2
+**Yellow** is light, as bright as a lamp, and it burns [[bed_branch|the shadow on the wall]].
+
+**Brown** on a wall is a ladder. And if you look ahead over an edge, it lays a bridge in the air, board after board, as you walk.
+
+**Blue** is ice: on it you slide twice as fast as you run.
+
+**Green** is springy grass: it throws you up eight blocks, and falling on it does not hurt. Crouch simply to walk across.
+
+**Red** is a line that none of those who have got up in the dark will step over. It holds for half a minute.
+
+**Pink** is a smile, one at a touch. It [[bed_child|calms the child]], and a monster within six blocks of it turns small and funny and frightens four times less.
+
+**White** rubs out what is drawn, yours or another's.
+
+**Black** is a hole. Draw it on a wall or on the floor and go through, up to five blocks of anything but a chest. It holds for twenty seconds, then all is as it was; whoever was too slow is carried out where the hole began.
+
+@@ bed_crayons.3
+All eight lie [[bed_desk|on the desk]] from the third night. They cannot be made, but new ones turn up later.
+
+One crayon does not last long: yellow for 48 blocks, brown for 160, blue for 140, green for 40, red for 120, white for 220. Pink is good for 24 smiles, black for ten holes.
+
+@@ bed_crayons.4
+## Awake
+The same, only weaker. What is drawn holds for three minutes, the red line for ten seconds. The black hole holds for ten as well and goes through three blocks, but not through chests, nor through other people's guarded land.
+
+// ------------------------------------------------------------
+@@ bed_album.title
+The album
+
+@@ bed_album.hint
+Obtain an album
+
+@@ bed_album.1
+> There are blank leaves here still. You draw.
+
+Use the album to open it. It has eight leaves, thirty-two dots by thirty-two. On the left are the crayons: you can draw only with those you have in your pockets, and in the album they do not wear out. On the right are three widths of line, filling, undo, clear all, tear out the leaf. The right mouse button rubs out, the wheel and the arrows turn the leaves.
+
+@@ bed_album.2
+A leaf that has been torn out has your name on it, and in the album a new one grows in its place.
+
+Use the leaf on a wall, and it hangs there like a painting, two blocks by two, on strips of tape. Strike it to take it down. And use it on the floor, and whoever is drawn on it [[bed_friend|gets up]].
+
+Awake it is all the same. An album lies on the desk from the third night, and another comes in the present for it.
+
+// ------------------------------------------------------------
+@@ bed_friend.title
+The drawn friend
+
+@@ bed_friend.hint
+Place a drawing on the floor
+
+@@ bed_friend.1
+> I drew him, and he said hello.
+
+The leaf folds along the outline, and what is drawn on it jumps off the paper and goes with you: flat, of paper, exactly as you drew it.
+
+@@ bed_friend.2
+Blank paper that is closed in by lines belongs to it as well; all that is outside is cut away.
+
+Its temper goes by the colour there is most of.
+
+**Red** fights whoever comes at you, for two and a half hearts.
+
+**Yellow** shines like a lamp.
+
+**Blue** runs after things, up to twenty-six blocks, and brings them.
+
+**Pink** comforts: it heals everybody within eight blocks by half a heart every three seconds, and by the bed it calms the child.
+
+**Any other** simply plays, and foes run after it.
+
+A black outline counts for half, white for a third.
+
+@@ bed_friend.3
+You can have only one friend. It has thirteen hearts and weighs nothing: a blow sends it far, but it does not break.
+
+Water washes it away, and awake the rain does too. The wet leaf stays. In the room it will get up again the next night, awake the next day.
+
+Crouch and use it to fold it up again. And if you touch it with an empty hand, it hops for joy.
+
+// ------------------------------------------------------------
+@@ bed_dust.title
+Dust bunnies
+
+@@ bed_dust.hint
+Meet a dust bunny in the dark or shine a flashlight at it
+
+@@ bed_dust.1
+> They live under the wardrobe. They have no mother, so they roll together.
+
+By light it is a lump of dust, and it does not stir. Only the two dimples on it are always turned to whoever has looked away for a moment.
+
+@@ bed_dust.2
+In the dark it has ears and eyes, and hops to the bed in a little flock. It has four hearts and bites for one. When two meet they stick together into one: twice the life, a harder bite, a larger shadow by the bed. As many as six can stick together.
+
+Smash them one at a time, before they have met. At every hard blow a small one falls off a large one and lies stunned for a second: finish it off then. And best of all is [[bed_water_pistol|water]].
+
+What is left of them is cotton wool.
+
+// ------------------------------------------------------------
+@@ bed_sock_snake.title
+The sock snake
+
+@@ bed_sock_snake.hint
+Obtain a lost sock or meet a sock snake
+
+@@ bed_sock_snake.1
+> It is not angry. It is looking for the other one.
+
+By light it is a pair of socks on the floor. In the dark it is a snake of all the socks that have ever been lost.
+
+@@ bed_sock_snake.2
+It crawls in curves, is fast when it hunts, has twenty-two hearts and bites for two. With the first bite it pulls off your shoes, with the next it slows you down. The shoes come back when it is over.
+
+Every evening **the other sock** of tonight's snake lies somewhere on the floor. There are six patterns: hold a sock with the same one to its nose. It falls asleep, a pair for good, and leaves thread and cotton wool. A sock that is not its own only makes it sad.
+
+You can beat it too, and then there is thread.
+
+// ------------------------------------------------------------
+@@ bed_broken.title
+Broken soldiers
+
+@@ bed_broken.hint
+Meet a broken soldier in the dark or shine a flashlight at it
+
+@@ bed_broken.1
+> His key was lost. Now he walks where he likes.
+
+By light a toy soldier lies face down, without a key. In the dark he marches in jerks, bayonet first.
+
+@@ bed_broken.2
+There are three of them, from the second night on. He wears armour, has twenty-three hearts and stabs for three, but only straight ahead, and he turns slowly.
+
+Come from behind and touch his back: the spring comes out, and he falls to pieces. You have a spring and a broken soldier, and with that same spring he is [[bed_mending|mended]], and he is [[bed_squad|yours]]. While he is a thing, in the evening or in the beam of the flashlight, the spring can be taken out from any side.
+
+If you simply beat him, nothing is left but cogwheels.
+
+// ------------------------------------------------------------
+@@ bed_branch.title
+The shadow of the branches
+
+@@ bed_branch.hint
+Get caught by the shadow of the branches or shine a flashlight at it
+
+@@ bed_branch.1
+> It is only a tree. It is only a tree. It is only a tree.
+
+By light it is a pattern that a tree casts on the wall. In the dark it has fingers. It creeps over the walls to the pillow and bends over it, and nothing frightens the child more.
+
+@@ bed_branch.2
+It cannot be struck. But it seizes your shadow. You can see where that falls: away from the lamp. If there is a wall on that side within nine blocks, the shadow stands up on it, and there it can be caught. Whoever is held can neither walk nor jump, and loses a heart a second.
+
+Do not keep a light behind you when you stand by a wall, and if it has caught you, put it out. A friend's flashlight shining on your back casts a shadow as well.
+
+Light burns it away: five and a half seconds in the beam of a flashlight, or near [[bed_crayons|a yellow sun]] drawn within four blocks. And until the end of the night it is gone.
+
+It comes from the third night on.
+
+// ------------------------------------------------------------
+@@ bed_travel_fort.title
+The travelling fort
+
+@@ bed_travel_fort.hint
+Receive the gift for the first night
+
+@@ bed_travel_fort.1
+A blanket, four sticks and a mat that unfold right out of your hands. It needs level ground, five blocks by five, almost empty, and three high.
+
+Creatures do not notice whoever is inside: those that were after you lose sight of you. It needs no light for that.
+
+You can sleep in it at any time: use the mat. It does not set your spawn point and has no headboard, but whoever dreams already falls asleep in it as [[pillow|on a travelling pillow]].
+
+Crouch and use it to fold it up again. It is the present for the first night held out, and another can be put together from a blanket and four clothes-pegs.
+
+// ------------------------------------------------------------
+@@ bed_door.title
+A door out of a dream
+
+@@ bed_door.hint
+Complete three nights in the room under the bed
+
+@@ bed_door.1
+> If you do not like it here, draw a door.
+
+After three nights held out, every time you fall asleep a stub of black crayon lies in your pocket. It is enough for one door, and is gone when you wake.
+
+@@ bed_door.2
+Use it on a wall two blocks high, and there is a door. It stands for a minute; anybody who dreams this dream can go through.
+
+In your own dream and in another's it leads to your bed in the waking world: you wake of your own will, with all you have gathered.
+
+?plane From the plane it leads home, into your own dream.
+
+In [[nightmare|a nightmare]] it leaves that on the other side. It is not solved and gives nothing, but it leaves no [[stains|stain]] either, and will not come back the next night.
+
+// ------------------------------------------------------------
+@@ bed_doll_house.title
+The doll's house
+
+@@ bed_doll_house.hint
+Start the fourth night in the room under the bed
+
+@@ bed_doll_house.1
+> Inside everything is like at ours, only the soup is painted.
+
+In the corner by the desk stands a doll's house, and its front is thrown open. Three floors and an attic, and all of it your size: chairs to sit on, a bed, a piano, a kitchen with a painted stove.
+
+@@ bed_doll_house.2
+In the evening there is light in every room, and any monster is merely a thing there. In the dark the lamps go out one by one: [[bed_doll|the mistress of the house]] has no use for them.
+
+If you help her, all the windows will be lit for good, and the house will be the safest place in the room after the blanket fort.
+
+## What lies here
+China cups on tables and shelves. Needles and scraps of cloth where the sewing machine stands. Buttons, thread and beads in every room. Every night they lie there anew.
+
+A cup of cocoa comes in the present for the fourth night. It is three hearts at once and a little food, and it takes off slowness, weakness and cold. The cup you keep.
+
+// ------------------------------------------------------------
+@@ bed_doll.title
+The doll without an eye
+
+@@ bed_doll.hint
+Meet the doll in the dark or shine a flashlight at her
+
+@@ bed_doll.1
+> She had two eyes. I did not lose it. It got lost.
+
+In the evening a china doll sits in the armchair by the paper fireplace. In the dark she gets up and goes from room to room with her arms held out. She does not see, she only hears and touches.
+
+@@ bed_doll.2
+Running, jumps and blows she hears from sixteen blocks, steps from five. Whoever creeps or stands still she will not find, unless she bumps into them.
+
+Whomever she has caught she feels all over, beginning with the face. It hurts, but a second later she lets go: not the one. After that she has no use for you for a few seconds.
+
+She walks about the house for some two minutes and then goes to the bed. Somebody lies there who has two eyes.
+
+@@ bed_doll.3
+## What she wants
+Her eye, a black button. It hangs by a thread on the sleeve of a coat, high above the floor, by the wardrobe. The sleeve sticks out of the shut door.
+
+Knock it down [[bed_slingshot|with a slingshot]], or climb up and touch it. Then use the button on the doll. She [[bed_seamstress|will frighten nobody]] any more.
+
+If you would rather not go near her, a flashlight, a lamp or a smile on the floor holds her like all the others.
+
+// ------------------------------------------------------------
+@@ bed_seamstress.title
+The seamstress
+
+@@ bed_seamstress.hint
+Give the doll without an eye her button
+
+@@ bed_seamstress.1
+> Now she can see me, and says I have grown.
+
+With her new eye she sits at the sewing machine day and night, and there is light in all her windows.
+
+@@ bed_seamstress.2
+Use a worn toy on her, and for three buttons it is as good as new, however threadbare it was. A broken one is still mended [[bed_mending|on the pincushion]].
+
+And with an empty hand, or with a whole thing in it, you see what she has. She takes buttons, and pays in them for china cups and empty spools. Every night she has everything again.
+
+@@ bed_seamstress.3
+## What she sews
+[[bed_fort|A patchwork blanket]] for six buttons and four scraps.
+
+?!bed_wardrobe And a few things more, but for those she needs fur and silk. Where they are to be had she knows, only the wardrobe is shut.
+
+?bed_wardrobe **Slippers** for five buttons and three tufts of fur. In them the doll does not hear you, and the child does not wake from your running. One point of armour. They work awake too.
+
+?bed_wardrobe **A handkerchief parachute** for five buttons and four pieces of silk. Hold it in either hand, and you come down like a feather; crouch to fall faster. It works awake too.
+
+?bed_wardrobe Now she has lavender and candles as well.
+
+// ------------------------------------------------------------
+@@ bed_rapier.title
+The needle rapier
+
+@@ bed_rapier.hint
+Receive the gift for the fourth night
+
+@@ bed_rapier.1
+A needle, with a button for a guard. It strikes for three hearts.
+
+Use it, and there is a lunge: five hearts to whoever is before you, up to four blocks away. It throws you forward along with it. Then a little over a second of rest.
+
+It works under the bed and awake alike. For three buttons the seamstress gives it back its edge.
+
+It is the present for the fourth night, and another can be made [[bed_mending|on the pincushion]]: put a needle on it and give two threads and a button.
+
+// ------------------------------------------------------------
+@@ bed_wardrobe.title
+The wardrobe
+
+@@ bed_wardrobe.hint
+Start the fifth night in the room under the bed
+
+@@ bed_wardrobe.1
+> If you go behind the coats, there are more coats. I have not got to the end.
+
+From the fifth night on its doors stand wide open. Coats hang inside like trees, and the farther you go, the more there are: from outside the wardrobe is not thirty blocks deep, and inside it is more than ninety. Snow of mothballs lies on the ground.
+
+@@ bed_wardrobe.2
+?!bed_others At the end there is a back wall, and there is something behind it. But that is for later.
+
+?bed_others At the end there is a back wall, and in it [[bed_others|little doors]] drawn in chalk.
+
+In the evening it is dim there, but quiet: moths sit on the sleeves, small, with folded wings. That is the time to search. In the dark they [[bed_moth|wake up]], and somebody [[bed_hamster|scratches]].
+
+@@ bed_wardrobe.3
+## What lies there
+Tufts of fur and pieces of silk: [[bed_seamstress|the seamstress]] sews slippers and a parachute out of them. Bent pins. Seeds that somebody has laid by. A sachet of lavender, which moths cannot bear, and a candle end, without which they cannot live.
+
+Every night all of it lies there anew, on the ground and in the pockets of the coats.
+
+// ------------------------------------------------------------
+@@ bed_moth.title
+Moths
+
+@@ bed_moth.hint
+Meet a moth in the dark or shine a flashlight at it
+
+@@ bed_moth.1
+> It ate my jumper. The one with the deer. I am not even cross.
+
+By light it is a small brown moth on a sleeve. In the dark it is the size of a wolf, and hungry.
+
+@@ bed_moth.2
+It bites, and with every bite your clothes wear badly. [[bed_fort|A blanket on pegs]] it eats into holes.
+
+**Lavender.** While you have a sachet on you, a moth will not fly nearer than five blocks, and it keeps eight away from one on the floor. Little by little the scent goes off.
+
+**A candle.** A moth sees its flame from eighteen blocks and flies to nothing else. Whatever flies into the flame burns up, and the candle is a quarter shorter.
+
+**A flashlight.** In the beam it falls like a leaf.
+
+// ------------------------------------------------------------
+@@ bed_hamster.title
+The hamster
+
+@@ bed_hamster.hint
+Feed the one who scratches in the wardrobe
+
+@@ bed_hamster.1
+> He ran away in spring. We looked everywhere. He was in the wardrobe!
+
+No monster, but a hamster the size of a bear, and afraid of everything himself. While nobody knows who it is, the child is more frightened each time.
+
+@@ bed_hamster.2
+He sits in one of the burrows deep in the wardrobe. Come up **crouching**: from whoever walks upright he runs away. Hold out a seed. After three he is yours for good.
+
+## What he is good for
+Use him with an empty hand and hold on: he is faster than you, jumps higher, and does not get hurt.
+
+And he has cheeks. Crouch and use him: eighteen things fit in there, and the next night they are there still.
+
+He waits where he was left. Monsters do not touch him.
+
+// ------------------------------------------------------------
+@@ bed_grapple.title
+The spool with a pin
+
+@@ bed_grapple.hint
+Receive the gift for the fifth night
+
+@@ bed_grapple.1
+> I am a mountaineer. The mountain is the curtain.
+
+Throw it, and the pin flies up to twenty-four blocks, catches in whatever it has hit, and the thread pulls you there. At an edge you end up on top, and under a ceiling you hang.
+
+@@ bed_grapple.2
+Crouch to let go. Use it again, and the pin comes back. Small things and creatures it pulls to you, and in something large and shaggy it holds as in a wall. It works awake too.
+
+It is the present for the fifth night, and another can be made [[bed_mending|on the pincushion]]: put a bent pin on it and give a spool and four threads.
+
+// ------------------------------------------------------------
+@@ bed_sitter.title
+The one on the chair
+
+@@ bed_sitter.hint
+Start the sixth night in the room under the bed and pull something off the chair
+
+@@ bed_sitter.1
+> Mum says it is clothes. Clothes do not look at you.
+
+From the sixth night on clothes lie on the chair by the desk: a hat, a scarf, a dressing gown, a jumper, a shirt, a belt, trousers. You can climb up by the braces that hang down from the seat.
+
+@@ bed_sitter.2
+In the dark all of it gets up, as tall as twenty blocks, and goes to the bed. Whoever is near it picks up, looks at and flings away. A sword will not stop it. In a beam of light it falls down in a heap where it stood.
+
+@@ bed_sitter.3
+## Take him apart
+While he is only clothes, **hold use** on a thing for about a second, and you have it, along with what was in its pockets. Take it to the laundry basket under the desk and use it there: what is in the basket stays in it. Everything else crawls back to him when the light goes out.
+
+What he lacks, he lacks. Without the hat he does not see. Without the jumper he has no arms to grab with. Without the trousers he crawls, and slower. Without the dressing gown he is easier to hurt. And when all seven are gone, there is nobody. Every night they lie on the chair again.
+
+A heap on the floor can be pulled apart too, but then the thing comes to pieces at the seams: two scraps, and for tonight it is gone.
+
+// ------------------------------------------------------------
+@@ bed_hand.title
+The hand
+
+@@ bed_hand.hint
+Get caught by the hand under the edge of the bed or shine a flashlight at it
+
+@@ bed_hand.1
+> That is why you must not let your foot hang out.
+
+From the sixth night on a woollen glove lies on the floor by the bed. In the dark there is a hand in it.
+
+@@ bed_hand.2
+It walks on its fingers along the edge of the bed and reaches for everybody who has come within ten blocks of the edge. Whomever it catches it drags into the dark under the bed, and then lets go.
+
+Do not go near the edge, or come down from above, by the blanket. Shine on its fingers, and it hides under the bed for five seconds.
+
+?!bed_bogey It cannot be killed, and nobody knows whose it is.
+
+?bed_bogey It cannot be killed. But whose it is, you [[bed_bogey|know now]].
+
+// ------------------------------------------------------------
+@@ bed_vial.title
+The vial «Small»
+
+@@ bed_vial.hint
+Receive the gift for the sixth night
+
+@@ bed_vial.1
+> It tastes of cough medicine. And then the cat is large.
+
+Six sips, a minute each, and you are half a block tall.
+
+@@ bed_vial.2
+You get through a gap of half a block. Creatures notice you from a third of the usual distance. But you strike half as hard.
+
+If there is no room for your old self where you stand, you will not grow until you have got out. Milk ends it at once.
+
+It works awake, in dreams, and under the bed. It is the present for the sixth night.
+
+// ------------------------------------------------------------
+@@ bed_below.title
+Under the bed itself
+
+@@ bed_below.hint
+Start the seventh night in the room under the bed
+
+@@ bed_below.1
+> Everything that was ever lost is there. Even you.
+
+Before, wherever you went in under the bed, you came out in the same place. Now it has an inside: forty-eight blocks by a hundred, a comb like a fence, a spring like a tower, dust like snow, and at the far end [[bed_bogey|somebody's den]].
+
+@@ bed_below.2
+## What you have lost awake
+Here lies everything of yours that has burnt up or fallen into the void in the waking world: what you threw there yourself, and what fell when you died. One thing a night, first the one you miss most. Pick it up, and in the morning it is in the parcel under your bed.
+
+Twenty-seven such things are remembered. The one you miss least is forgotten first.
+
+// ------------------------------------------------------------
+@@ bed_bogey.title
+The bogeyman
+
+@@ bed_bogey.hint
+Wait for the dark of the seventh night
+
+@@ bed_bogey.1
+> He is as big as I am scared. So I try not to be.
+
+On the seventh night, when the door has shut, nothing happens at first. Then all the light goes out, and by the bed stands the one who has been under it all this time.
+
+@@ bed_bogey.2
+It is no use hitting him: that only frightens the child more, and he only gets bigger. Light and laughter make him smaller. This night the dark lasts longer than usual, up to eight minutes, and is over as soon as you have dealt with him.
+
+## Higher than the bed
+All that can be seen of him is eyes and teeth. At every step the room shakes, and books fall from above.
+
+Light **four lights**, and with each he is smaller at once. From a light a cord runs to its switch, and while the light is out a spark glows in the switch. Look for **the moon** over the crack you came out of: its switch is below it, on the skirting board. **The lamp on the desk**: the button is on its foot. **The string of lights** over the bed: a green box on the floor, by the leg of the cabinet. And **the real moon** behind the curtain: a red tassel on a rope, on the desk by the window.
+
+@@ bed_bogey.3
+## As high as the wardrobe
+Now he goes from light to light and puts them out with a clap of his hands. Light them again, or shine in his eyes: he covers them with his hands and cannot clap.
+
+Climb him. Go up to him, look at him and walk on: his fur is as good as a ladder. [[bed_grapple|A pin on a thread]] holds in it too. And then draw something on his face with any crayon: a moustache, spectacles, flowers. He laughs, and so does the child. When he shakes himself, hold on: crouch.
+
+@@ bed_bogey.4
+## As high as you
+He runs off under the bed, offended, with horns of pencils and a crayon moustache. Follow him. Soon he will be tired and sit down with his back to you.
+
+Do not hit him now, that would spoil it all. **Make a face at him:** come within five blocks, take a flashlight that is on, and crouch so that it lights your face from below. He will look. Two seconds later he cannot help himself.
+
+// ------------------------------------------------------------
+@@ bed_bogey_after.title
+What is left of him
+
+@@ bed_bogey_after.hint
+Make the bogeyman laugh
+
+@@ bed_bogey_after.1
+> He was afraid too. He was alone there, and it is dark.
+
+Something black and soft, and afraid of the dark itself. You will be asked what to do with it.
+
+@@ bed_bogey_after.2
+## Take him along
+He becomes your [[companions|companion]], only he needs no collar: he goes with you in dreams, and at night in the waking world. By day he sleeps as a spark at your shoulder.
+
+Once a night, when more than two foes are after you, or you have less than half your health and even one foe, he grows to his old size. All within twenty-four blocks, bosses apart, forget you and run, for ten seconds.
+
+If you had a companion already, he takes its place, and the collar comes back to you.
+
+@@ bed_bogey_after.3
+## Leave him under the bed
+He will keep watch over your sleep. [[nightmare|Nightmares]] come to you half as often, from now on and always.
+
+## If you change your mind
+In your own room under the bed he can be asked again, on any night: use him where he lies, or when he goes with you. If you put a collar on another companion, he goes back under the bed by himself and keeps watch from there.
+
+@@ bed_bogey_after.4
+> We played at being scary. I won.
+
+He misses what he used to be. When you ask him in your own room, in the evening or in the dark already, there is **a third drawing** too: for this night he is as big as the child's fear again, and it is a game.
+
+@@ bed_bogey_after.5
+As soon as it is dark he claps his hands, and all goes as [[bed_bogey|on the seventh night]]: four lights, a drawing on his face, and the face you make. Nobody else comes that night.
+
+Every time you make him laugh he tries a little harder, up to five times over: he claps oftener, shakes himself oftener, holds out longer.
+
+In the morning there are buttons in the parcel, eight, and one more for each time he tried harder, and a crayon. If the child began to cry, or you left in the middle of the game, nothing is lost: he is what he was, and can be called again. If there are several of you, whoever the room belongs to decides.
+
+// ------------------------------------------------------------
+@@ bed_star_lamp.title
+The night light with stars
+
+@@ bed_star_lamp.hint
+Receive the gift for the seventh night
+
+@@ bed_star_lamp.1
+> If you wake up, there is a sky. Nobody comes when there is a sky.
+
+Put it anywhere. Stars drift over the walls and the ceiling, whatever those are made of. Use it to turn it on or off.
+
+@@ bed_star_lamp.2
+While it is lit, no monsters come out of the dark within twenty-four blocks of it. Those who are there already it does not drive away, and spawners and raids take no notice of it.
+
+To take it, simply touch it. It is the present for the seventh night.
+
+// ------------------------------------------------------------
+@@ bed_others.title
+Behind the back of the wardrobe
+
+@@ bed_others.hint
+Go through the back of the wardrobe after the seventh night
+
+@@ bed_others.1
+> Behind the coats there is a door, and behind the door somebody cries.
+
+When all seven nights are behind you, little doors drawn in chalk appear in the back wall of [[bed_wardrobe|the wardrobe]]. Go into any of them, and you are among somebody else's coats.
+
+@@ bed_others.2
+**The middle one** leads to a child you do not know. Their drawing hangs on it. Every night there is another room behind it: another toy lives there, the furniture stands differently, and the child is afraid of something else.
+
+**The others** are there while a friend is asleep too: one to the room of each, and in their wardrobe one like it leads home.
+
+Your own night stands still meanwhile, if nobody has stayed in it.
+
+@@ bed_others.3
+## One short night
+The evening here is two minutes long. Two drawings hang by the window: on one what this child is afraid of, on the other what helps. One of the toys is awake, and has lost something. The thing lies in this very room: find it and give it back. Then the toy will tell you what to do, and in the dark it will help by itself, once in thirty-five seconds.
+
+The dark lasts no more than four minutes. Then comes what the child is afraid of: [[bed_dread_height|height]], [[bed_dread_water|water]], [[bed_dread_storm|a storm]] or [[bed_dread_silence|silence]]. They cannot be fought, but each can be got the better of, and then it is morning at once. Or you can simply hold out.
+
+If the child has begun to cry you are among your own coats again, and that room is no more.
+
+@@ bed_others.4
+## What it brings
+[[bed_stickers|A sticker]] for every quiet night, all of them different. While there are any you have not had, the little door leads to one of those.
+
+And a present. The first time it is what such a room is known for, afterwards something small.
+
+In the morning both lie in the parcel under your bed. In one sleep the door opens once.
+
+The dark behind the coats you came out of leads back at any moment. What you were lent there stays there.
+
+// ------------------------------------------------------------
+@@ bed_others_pirates.title
+The pirates' room
+
+@@ bed_others_pirates.hint
+Enter the pirates' room behind the wardrobe
+
+@@ bed_others_pirates.1
+> A captain lives here. The parrot says so.
+
+The bed here is a ship with a mast, the night light a ship's lantern, and there is a chart on the wall. Outside the window is the sea.
+
+@@ bed_others_pirates.2
+**A parrot** is awake. He has lost his gold earring.
+
+The loudest thing here is a ship's bell, a squeezebox sings, and a little ship floats.
+
+The room is known for [[bed_gift_pirates|a ship in a bottle]].
+
+// ------------------------------------------------------------
+@@ bed_others_space.title
+The room in space
+
+@@ bed_others_space.hint
+Enter the room in space behind the wardrobe
+
+@@ bed_others_space.1
+> The robot counts to three, and then he starts again.
+
+The bed here is a rocket, the night light a lamp in which something slowly rises and sinks, and planets hang from the ceiling. There is a great deal of sky in the window.
+
+@@ bed_others_space.2
+**A tin robot** is awake. He has lost the red bulb off his head.
+
+The loudest thing here is a xylophone, a small robot sings, or rather beeps, and a flying saucer floats.
+
+The room is known for [[bed_gift_space|glowing stars]].
+
+// ------------------------------------------------------------
+@@ bed_others_castle.title
+The castle room
+
+@@ bed_others_castle.hint
+Enter the castle room behind the wardrobe
+
+@@ bed_others_castle.1
+> This is the king's room. The king has gone to bed.
+
+The bed has towers at its corners, the night light here is a candle of glass, and there are banners on the wall. Outside the window are other towers.
+
+@@ bed_others_castle.2
+**A knight** is awake. He has lost the red plume off his helmet.
+
+The loudest thing here is a gong, a round music box with a dancer sings, and a swan floats.
+
+The room is known for [[bed_gift_castle|a cardboard shield]].
+
+// ------------------------------------------------------------
+@@ bed_others_dinos.title
+The dinosaur room
+
+@@ bed_others_dinos.hint
+Enter the dinosaur room behind the wardrobe
+
+@@ bed_others_dinos.1
+> He has two horns. That is a mistake.
+
+The bed here stands under a roof of leaves, the night light is a volcano, and somebody huge has walked across the wall. Outside the window is a forest of ferns.
+
+@@ bed_others_dinos.2
+**A triceratops** is awake. He has lost his third horn.
+
+The loudest thing here is a drum, a head sings, or rather roars, and a rubber diplodocus floats.
+
+The room is known for [[bed_gift_dinos|a clockwork triceratops]].
+
+// ------------------------------------------------------------
+@@ bed_others_dacha.title
+The room at grandmother's
+
+@@ bed_others_dacha.hint
+Enter the room at grandmother's behind the wardrobe
+
+@@ bed_others_dacha.1
+> It smells of jam here. Even the pillow does.
+
+The bed here is of iron, with knobs, a fire burns in the stove, and there are cornflowers on the wallpaper. Outside the window is a garden with sunflowers.
+
+@@ bed_others_dacha.2
+**A cat** is awake. She has lost her felt mouse.
+
+The loudest things here are the lids of two pots, a cuckoo clock sings, and a washtub floats.
+
+The room is known for [[bed_gift_dacha|raspberry jam]].
+
+// ------------------------------------------------------------
+@@ bed_dread_height.title
+Afraid of height
+
+@@ bed_dread_height.hint
+Help a child who is afraid of height
+
+@@ bed_dread_height.1
+> I did not look down. Only once.
+
+The floor falls away tile after tile, and there is nothing under it but the dark. Narrow ways are left: to the bed, to the toy that lives here, and to every pillow.
+
+@@ bed_dread_height.2
+Down there in the dark stands a heron. She puts her head up through a hole and looks about. From under whoever looks down for half a second, to where there is no floor, she pulls the tile away. While she is up, look straight ahead.
+
+If you fall, you will fall for long and drop out from under the ceiling. It does not hurt, but the child will be a good deal more afraid.
+
+## What helps
+Throw **seven pillows** down the holes. Eleven lie about, on the floor and on the furniture, and you can carry three at a time. Each of them calms the child, and with the seventh it is soft down there, and that is not a height any more.
+
+// ------------------------------------------------------------
+@@ bed_dread_water.title
+Afraid of water
+
+@@ bed_dread_water.hint
+Help a child who is afraid of water
+
+@@ bed_dread_water.1
+> It is as long as the carpet. We measured the carpet.
+
+In the evening a tap drips by the window. In the dark it runs, and the water rises: a block every twenty seconds.
+
+@@ bed_dread_water.2
+A pike lives in it. It finds whoever swims for longer than three seconds: its bite takes a heart and a half and throws you out of the water. What floats it does not touch: climb on and paddle. Furniture will do as well. From above it can be seen: a long shadow moves over the water, and its back sticks out.
+
+## What helps
+**Three plugs** in the floor, each on a chain. While a plug is dry it cannot be pulled out. When there is water over it, dive to the chain and tug five times. With each plug the water sinks a block and then rises more slowly, and with the third all of it runs out.
+
+// ------------------------------------------------------------
+@@ bed_dread_storm.title
+Afraid of a storm
+
+@@ bed_dread_storm.hint
+Help a child who is afraid of storms
+
+@@ bed_dread_storm.1
+> He is loud. But I am louder.
+
+A flash outside the window, then a few seconds of nothing, then the thunder. The Thunderer comes with it, and he is seen only in the flash. After every thunder he stands a step nearer to the bed, and right beside it he frightens the child almost three times as much.
+
+@@ bed_dread_storm.2
+## What helps
+**A thunder of your own.** Three loud things stand in the room. Strike one after the flash and before the thunder: then it was you that thundered, and he steps back. Seven times, and there is nothing more for him to do here.
+
+The same thing twice in a row he does not believe: go from one to another. A noise at the wrong time only frightens the child.
+
+The nearer he stands, the shorter the wait between flash and thunder: at first almost four seconds, then less than two.
+
+// ------------------------------------------------------------
+@@ bed_dread_silence.title
+Afraid of silence
+
+@@ bed_dread_silence.hint
+Help a child who is afraid of silence
+
+@@ bed_dread_silence.1
+> She likes the box. Everybody likes the box.
+
+Hush is white and soft, she has no mouth, and near her nothing can be heard at all, not even yourself. She goes to whatever sounds, lies down on it, and soon it is still.
+
+@@ bed_dread_silence.2
+While nothing sounds within thirty-two blocks of the bed, the child is more and more afraid. And if there is no sound anywhere, she lies down on the bed itself.
+
+Four things that sing stand about the room. Use one to wind it: it sings for twenty-six seconds, or till Hush comes.
+
+## What helps
+**The music box**, a long way from the bed. She loves it more than anything. Wind it, wait till Hush has climbed inside, and shut the lid: you have eight seconds for that. She falls asleep, and there is only the ordinary quiet of the night.
+
+// ------------------------------------------------------------
+@@ bed_gift_pirates.title
+A ship in a bottle
+
+@@ bed_gift_pirates.hint
+Keep a child asleep in the pirates' room until morning
+
+@@ bed_gift_pirates.1
+Use it on water, and out comes a ship: for two, almost twice as fast as a boat, with a hold of twenty-seven places.
+
+Crouch and use the ship with an empty hand while nobody is aboard, and it goes back into the bottle with everything in its hold. The same happens if it is broken.
+
+The name given to the bottle on an anvil becomes the name of the ship.
+
+It is the present for the first quiet night [[bed_others_pirates|in the pirates' room]].
+
+// ------------------------------------------------------------
+@@ bed_gift_space.title
+Glowing stars
+
+@@ bed_gift_space.hint
+Keep a child asleep in the room in space until morning
+
+@@ bed_gift_space.1
+They stick to any side of a solid block: to a ceiling, a wall, a floor. They shine at seven and never go out. Touch one to take it off.
+
+Thirty-two are given for the first quiet night [[bed_others_space|in the room in space]], sixteen for each one after.
+
+// ------------------------------------------------------------
+@@ bed_gift_castle.title
+The cardboard shield
+
+@@ bed_gift_castle.hint
+Keep a child asleep in the castle room until morning
+
+@@ bed_gift_castle.1
+It takes blows as a wooden one does, only it wears out a little sooner.
+
+Crouch behind it, and you are a wall: bricks and a small window are painted on it. Creatures notice you from an eighth of the usual distance.
+
+It is mended with paper on an anvil. It works awake and in dreams.
+
+It is the present for the first quiet night [[bed_others_castle|in the castle room]].
+
+// ------------------------------------------------------------
+@@ bed_gift_dinos.title
+The clockwork triceratops
+
+@@ bed_gift_dinos.hint
+Keep a child asleep in the dinosaur room until morning
+
+@@ bed_gift_dinos.1
+Put it down and use it to wind it: it walks straight ahead, the way you are looking. Wound three times it goes forty-six blocks.
+
+Behind it is ploughed land, three blocks wide. Grass and flowers it plucks and leaves for you. A ripe crop it cuts, and sows anew at once.
+
+Monsters in its way it strikes for two and a half hearts and throws back, everybody else it merely moves aside. To take it, touch it, or crouch and use it.
+
+It is the present for the first quiet night [[bed_others_dinos|in the dinosaur room]].
+
+// ------------------------------------------------------------
+@@ bed_gift_dacha.title
+Raspberry jam
+
+@@ bed_gift_dacha.hint
+Keep a child asleep in the room at grandmother's until morning
+
+@@ bed_gift_dacha.1
+There are eight spoonfuls in a jar. Each fills you like bread, heals two hearts in five seconds, warms you if you are frozen, and takes off some one evil thing: poison, weakness, slowness, whatever there is.
+
+The jar you keep.
+
+It is the present for quiet nights [[bed_others_dacha|at grandmother's]], a jar for each.
+
+// ------------------------------------------------------------
+@@ bed_books.title
+Three open books
+
+@@ bed_books.hint
+Enter an open book on the shelf
+
+@@ bed_books.1
+> I read with my feet.
+
+On the bookshelf three books lie open, and from each hangs a ribbon to climb by. The first opens on the fourth night, the second on the sixth, the third after the seventh.
+
+@@ bed_books.2
+Touch a page, and you are inside. Everything there is of paper, and each book has a rule it does not tell: [[bed_book_1|the first]], [[bed_book_2|the second]] and [[bed_book_3|the third]].
+
+Nothing hurts in a book. At the worst you are a few pages back.
+
+The page you came in by leads back. Whoever is with you can come along, but only one book can be read at a time. The night stands still meanwhile, if nobody has stayed in the room.
+
+// ------------------------------------------------------------
+@@ bed_book_1.title
+The book that folds
+
+@@ bed_book_1.hint
+Enter the first open book on the shelf
+
+@@ bed_book_1.1
+> From the side I am only a line. He cannot eat a line.
+
+Hills, trees and houses rise from the page as you come near, and all of them are flat. So are you here: from the side you are simply not there.
+
+@@ bed_book_1.2
+The wolf rides to and fro in slits that run beside the road. He seizes whoever stands with their face or their back to him, and carries them to the beginning of the spread. Turn your side to him when he is near: look across the slit and not along it, and he rides by. At the sixth time the book shuts.
+
+Paper tabs are there to be pulled. One unfolds a bridge over a gap. There is a way through the waves, and it moves.
+
+The last tab is by the last picture. Pull it, and the book is read.
+
+// ------------------------------------------------------------
+@@ bed_book_2.title
+The book with flaps
+
+@@ bed_book_2.hint
+Enter the second open book on the shelf
+
+@@ bed_book_2.1
+> Knock, knock. Who is there?
+
+A house as high as the page, with twenty-four flaps in it. Five are hiding here, and the door opens when you have found them all.
+
+@@ bed_book_2.2
+Stand by a flap and listen. If somebody **knocks**, open. If somebody **scratches**, leave it alone: there is a paw, it throws you off the ledge, and one of those you have found runs away and hides again, somewhere else by now. Where it is quiet there is nobody.
+
+On the ground floor there are both, to learn by.
+
+And when you have found the five, all of them will be waiting for you at the door.
+
+// ------------------------------------------------------------
+@@ bed_book_3.title
+The book to colour in
+
+@@ bed_book_3.hint
+Enter the third open book on the shelf
+
+@@ bed_book_3.1
+> I have not coloured the wolf. And I am not going to.
+
+A white world of outlines. What is only an outline is not there yet: you walk through walls, and fall through bridges.
+
+@@ bed_book_3.2
+On the first page lies a crayon with all the colours in it. Use it on an outline, from as far as seven blocks, and the thing is coloured in and becomes real: a bridge holds, a ladder leads up, a lamp shines. Clouds are springy: jump on one, and it throws you to the next.
+
+The wolf will be real too if he is coloured in. Nobody is making you.
+
+A little later an eraser wakes. It goes to whatever was coloured first and rubs it out, and then to the next. It is slow, but do not dawdle, and do not stand in its way.
+
+At the very end there is a sun. Colour it in.
+
+// ------------------------------------------------------------
+@@ bed_pages.title
+Pages and bookmarks
+
+@@ bed_pages.hint
+Read one of the three books to the end
+
+@@ bed_pages.1
+**A book page.** Hold use for a couple of seconds no more than sixteen blocks from the bed where a child sleeps, your own or another's, and you read it aloud. [[bed_child|The child]] is calmer at once, by fourteen in a hundred. After that the page is worn to shreds.
+
+Every book read to the end gives three pages, once in a sleep.
+
+@@ bed_pages.2
+**A bookmark.** Lay it on the floor anywhere in your own room under the bed. From then on that is where you come in, and not by the wall: on the desk, on the bed, by the wardrobe.
+
+There is only one such place. Pick the bookmark up, and you come in as before.
+
+Each of the three books gives one, the first time you read it to the end.
+
+// ------------------------------------------------------------
+@@ bed_stickers.title
+Stickers
+
+@@ bed_stickers.hint
+Earn a sticker
+
+@@ bed_stickers.1
+> This one is the best one. And this one.
+
+There are twenty-four. Twenty for [[bed_others|the rooms behind the wardrobe]]: five kinds of room, four fears, and one for every case. Three for [[bed_books|books]] read to the end. One for a night seen through till morning in a friend's room.
+
+@@ bed_stickers.2
+Which of them you have had is to be seen [[bed_album|in the album]], on the last page.
+
+## Where to stick them
+On anything you look at: a block, a chest, a machine, from any side. Where something opens or switches at a touch, crouch. A chest with a sticker opens as before, and to take the sticker off, crouch and touch it.
+
+And on armour. In your inventory take the sticker with the cursor and click the piece with the right button. Three fit on one piece, and everybody can see them. To take them off, take the armour and click any sticker with it with the right button.

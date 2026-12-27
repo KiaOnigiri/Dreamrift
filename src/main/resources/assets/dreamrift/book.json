@@ -11763,13 +11763,18 @@
         {
           "t": "text",
           "k": "book.dreamrift.bed_night.3"
-        },
-        {
-          "t": "text",
-          "k": "book.dreamrift.bed_night.4"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "bed_below",
+        "bed_bogey_after",
+        "bed_desk",
+        "bed_doll_house",
+        "bed_sitter",
+        "bed_town",
+        "bed_wardrobe"
+      ]
     },
     {
       "id": "bed_child",
@@ -11790,10 +11795,6 @@
         {
           "t": "text",
           "k": "book.dreamrift.bed_child.3"
-        },
-        {
-          "t": "text",
-          "k": "book.dreamrift.bed_child.4"
         }
       ],
       "items": []
@@ -11813,10 +11814,6 @@
         {
           "t": "text",
           "k": "book.dreamrift.bed_shoebox.2"
-        },
-        {
-          "t": "text",
-          "k": "book.dreamrift.bed_shoebox.3"
         }
       ],
       "items": []
@@ -11836,14 +11833,6 @@
         {
           "t": "text",
           "k": "book.dreamrift.bed_badges.2"
-        },
-        {
-          "t": "text",
-          "k": "book.dreamrift.bed_badges.3"
-        },
-        {
-          "t": "text",
-          "k": "book.dreamrift.bed_badges.4"
         }
       ],
       "items": [
@@ -11854,6 +11843,14 @@
         "dreamrift:bed_badge_5",
         "dreamrift:bed_badge_6",
         "dreamrift:bed_badge_7"
+      ],
+      "grows": [
+        "bed_door",
+        "bed_grapple",
+        "bed_rapier",
+        "bed_squad",
+        "bed_star_lamp",
+        "bed_vial"
       ]
     },
     {
@@ -11890,10 +11887,6 @@
         {
           "t": "text",
           "k": "book.dreamrift.bed_town.2"
-        },
-        {
-          "t": "text",
-          "k": "book.dreamrift.bed_town.3"
         }
       ],
       "items": [
@@ -12001,10 +11994,6 @@
         {
           "t": "text",
           "k": "book.dreamrift.bed_flashlight.2"
-        },
-        {
-          "t": "text",
-          "k": "book.dreamrift.bed_flashlight.3"
         }
       ],
       "items": [
@@ -12242,7 +12231,12 @@
           "k": "book.dreamrift.bed_captain.2"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "bed_doll_house",
+        "bed_sitter",
+        "bed_wardrobe"
+      ]
     },
     {
       "id": "bed_fort",
@@ -12996,6 +12990,9 @@
       ],
       "items": [
         "dreamrift:bed_door_wax"
+      ],
+      "grows": [
+        "plane"
       ]
     },
     {
@@ -13013,10 +13010,6 @@
         {
           "t": "text",
           "k": "book.dreamrift.bed_doll_house.2"
-        },
-        {
-          "t": "text",
-          "k": "book.dreamrift.bed_doll_house.3"
         }
       ],
       "items": [
@@ -13077,6 +13070,9 @@
         "dreamrift:bed_scrap",
         "dreamrift:bed_slippers",
         "dreamrift:bed_parachute"
+      ],
+      "grows": [
+        "bed_wardrobe"
       ]
     },
     {
@@ -13124,6 +13120,9 @@
         "dreamrift:bed_hook",
         "dreamrift:bed_lavender",
         "dreamrift:bed_candle"
+      ],
+      "grows": [
+        "bed_others"
       ]
     },
     {
@@ -13163,10 +13162,6 @@
         {
           "t": "text",
           "k": "book.dreamrift.bed_hamster.2"
-        },
-        {
-          "t": "text",
-          "k": "book.dreamrift.bed_hamster.3"
         }
       ],
       "items": [
@@ -13188,13 +13183,6 @@
         {
           "t": "text",
           "k": "book.dreamrift.bed_grapple.2"
-        },
-        {
-          "t": "item",
-          "items": [
-            "dreamrift:bed_grapple"
-          ],
-          "k": "book.dreamrift.bed_grapple.3"
         }
       ],
       "items": [
@@ -13249,7 +13237,10 @@
           "k": "book.dreamrift.bed_hand.2"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "bed_bogey"
+      ]
     },
     {
       "id": "bed_vial",
@@ -13266,13 +13257,6 @@
         {
           "t": "text",
           "k": "book.dreamrift.bed_vial.2"
-        },
-        {
-          "t": "item",
-          "items": [
-            "dreamrift:bed_vial"
-          ],
-          "k": "book.dreamrift.bed_vial.3"
         }
       ],
       "items": [
@@ -13373,13 +13357,6 @@
         {
           "t": "text",
           "k": "book.dreamrift.bed_star_lamp.2"
-        },
-        {
-          "t": "item",
-          "items": [
-            "dreamrift:bed_star_lamp"
-          ],
-          "k": "book.dreamrift.bed_star_lamp.3"
         }
       ],
       "items": [
