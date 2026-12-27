@@ -494,7 +494,8 @@ public final class Vigil {
         int needs = this.state == Rig.DREAMS ? Math.max(1, SHUTS / 2) : SHUTS;
         for (int i = 0; i < on.length; i++) {
             this.lit[i] = on[i] ? this.lit[i] + 1 : Math.max(0, this.lit[i] - (this.t % 3 == 0 ? 1 : 0));
-            if (this.lit[i] >= needs) {
+            // (five of them are one eye to whoever looks: they shut one after another, and its lid comes down)
+            if (this.lit[i] >= needs + i % Rig.EACH * needs * 3 / 10) {
                 this.shut(deep, i, was[0][i]);
             }
         }

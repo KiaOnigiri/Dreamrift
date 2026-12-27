@@ -45,12 +45,12 @@ public class DreamMothModel extends EntityModel<DreamMothEntity> {
         ModelPartData head = body.addChild("head", ModelPartBuilder.create().uv(46, 12).cuboid(-2.0F, -1.5F, -2.0F, 4.0F, 3.0F, 3.0F), ModelTransform.pivot(0.0F, 0.6F, -4.8F));
         head.addChild("eye_right", ModelPartBuilder.create().uv(120, 4).cuboid(-1.0F, -1.0F, -1.0F, 2.0F, 2.0F, 2.0F), ModelTransform.pivot(-1.6F, -0.4F, -1.4F));
         head.addChild("eye_left", ModelPartBuilder.create().uv(120, 4).mirrored().cuboid(-1.0F, -1.0F, -1.0F, 2.0F, 2.0F, 2.0F), ModelTransform.pivot(1.6F, -0.4F, -1.4F));
-        head.addChild("feeler_right", ModelPartBuilder.create().uv(60, 12).cuboid(-7.0F, -5.0F, 0.0F, 7.0F, 5.0F, 0.0F), ModelTransform.of(-0.6F, -1.2F, -1.2F, 0.45F, 0.3F, 0.0F));
-        head.addChild("feeler_left", ModelPartBuilder.create().uv(60, 12).mirrored().cuboid(0.0F, -5.0F, 0.0F, 7.0F, 5.0F, 0.0F), ModelTransform.of(0.6F, -1.2F, -1.2F, 0.45F, -0.3F, 0.0F));
-        body.addChild("upper_right", ModelPartBuilder.create().uv(0, 0).cuboid(-15.0F, 0.0F, -8.0F, 15.0F, 0.0F, 12.0F), ModelTransform.pivot(-1.6F, -2.2F, -1.0F));
-        body.addChild("upper_left", ModelPartBuilder.create().uv(0, 0).mirrored().cuboid(0.0F, 0.0F, -8.0F, 15.0F, 0.0F, 12.0F), ModelTransform.pivot(1.6F, -2.2F, -1.0F));
-        body.addChild("lower_right", ModelPartBuilder.create().uv(54, 0).cuboid(-11.0F, 0.0F, -1.0F, 11.0F, 0.0F, 12.0F), ModelTransform.pivot(-1.4F, -1.9F, 0.6F));
-        body.addChild("lower_left", ModelPartBuilder.create().uv(54, 0).mirrored().cuboid(0.0F, 0.0F, -1.0F, 11.0F, 0.0F, 12.0F), ModelTransform.pivot(1.4F, -1.9F, 0.6F));
+        head.addChild("feeler_right", ModelPartBuilder.create().uv(60, 12).cuboid(-7.0F, -5.0F, -0.02F, 7.0F, 5.0F, 0.0F, Figures.FORE).cuboid(-7.0F, -5.0F, 0.02F, 7.0F, 5.0F, 0.0F, Figures.HIND), ModelTransform.of(-0.6F, -1.2F, -1.2F, 0.45F, 0.3F, 0.0F));
+        head.addChild("feeler_left", ModelPartBuilder.create().uv(60, 12).mirrored().cuboid(0.0F, -5.0F, -0.02F, 7.0F, 5.0F, 0.0F, Figures.FORE).cuboid(0.0F, -5.0F, 0.02F, 7.0F, 5.0F, 0.0F, Figures.HIND), ModelTransform.of(0.6F, -1.2F, -1.2F, 0.45F, -0.3F, 0.0F));
+        body.addChild("upper_right", ModelPartBuilder.create().uv(0, 0).cuboid(-15.0F, -0.02F, -8.0F, 15.0F, 0.0F, 12.0F, Figures.TOP).cuboid(-15.0F, 0.02F, -8.0F, 15.0F, 0.0F, 12.0F, Figures.UNDER), ModelTransform.pivot(-1.6F, -2.2F, -1.0F));
+        body.addChild("upper_left", ModelPartBuilder.create().uv(0, 0).mirrored().cuboid(0.0F, -0.02F, -8.0F, 15.0F, 0.0F, 12.0F, Figures.TOP).cuboid(0.0F, 0.02F, -8.0F, 15.0F, 0.0F, 12.0F, Figures.UNDER), ModelTransform.pivot(1.6F, -2.2F, -1.0F));
+        body.addChild("lower_right", ModelPartBuilder.create().uv(54, 0).cuboid(-11.0F, -0.02F, -1.0F, 11.0F, 0.0F, 12.0F, Figures.TOP).cuboid(-11.0F, 0.02F, -1.0F, 11.0F, 0.0F, 12.0F, Figures.UNDER), ModelTransform.pivot(-1.4F, -1.9F, 0.6F));
+        body.addChild("lower_left", ModelPartBuilder.create().uv(54, 0).mirrored().cuboid(0.0F, -0.02F, -1.0F, 11.0F, 0.0F, 12.0F, Figures.TOP).cuboid(0.0F, 0.02F, -1.0F, 11.0F, 0.0F, 12.0F, Figures.UNDER), ModelTransform.pivot(1.4F, -1.9F, 0.6F));
         return TexturedModelData.of(data, 128, 32);
     }
 

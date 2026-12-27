@@ -64,7 +64,13 @@ _cube('piping'); _states('piping', {'': [{'model': _T + 'piping'}, {'model': _T 
 _model('bears', {'textures': {'particle': _T + 'skin_0_5'}}); _states('bears', {'': {'model': _T + 'bears'}})
 # the bells are drawn as they swing; what stands there of itself is only what they hang in
 _states('lullaby_bell', {f'sign={i}': {'model': _T + 'lullaby_yoke'} for i in range(7)}); _as_block('lullaby_bell', 'lullaby_whole', gui=([20, 30, 0], [0, -0.6, 0], 0.62))
-_states('folded', {f'facing={d}': _y('folded', d) for d in ROT}); _as_block('folded', gui=([0, 180, 0], [0, 0, 0], 0.92))
+# she who hangs on the wall: trophies.py
+from trophies import kept as _kept
+_p, _item, _ = _kept('deep_folded')
+_pictures = {'t': _T + 'folded', 'particle': _T + 'folded'}
+_model('folded', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'textures': _pictures, 'elements': _p})
+_it('folded', {'parent': 'minecraft:block/block', 'textures': _pictures, 'elements': _item[0], 'display': _item[1]})
+_states('folded', {f'facing={d}': _y('folded', d) for d in ROT})
 _flat_item('tin'); _flat_item('addressed')
 
 # ---------------------------------------------------------------- sounds: the makers are in sound/deep3.py

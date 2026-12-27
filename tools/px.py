@@ -60,8 +60,9 @@ def save(img, path):
 
 def calmed(img, path):
     """A picture as it is to lie at a place: some skins are to have as few tones as the game's own (tools/plain.py)."""
-    from plain import CALM, calm
-    return calm(img) if os.path.relpath(path, OUT).replace(os.sep, '/') in CALM else img
+    from plain import CALM, PLAINER, calm
+    name = os.path.relpath(path, OUT).replace(os.sep, '/')
+    return calm(img, 1.5) if name in PLAINER else calm(img) if name in CALM else img
 
 def mix(a, b, t):
     return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(4))

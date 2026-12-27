@@ -77,7 +77,7 @@ With this the chapter is whole.
   letters lie in the snow; whoever is given their own gets their colours back. The last of the letters is for you.
 - **The Sleeper, 850 to 900.** Under the plain is another sea, gold and warm, and in it nothing is forgotten. A face as large as a town lies there under a quilt that is the land round your own bed,
   seen from high up. He breathes, and one feels it on the plain above. Nobody fights him.
-- **Insomnia** sits on his lid and pulls it up: a moth as large as a house, with a hundred eyes on her wings. Light shuts them, one by one; a photograph she cannot help looking at; a blow drives her
+- **Insomnia** sits on his lid and pulls it up: a moth as large as a house, with eyes all over her wings. Light shuts them, one by one; a photograph she cannot help looking at; a blow drives her
   off the lid; and seven bells on his face play a lullaby whose order nobody has written down. It goes on in three places: on the lid, on the lashes when he has turned his head and the whole face
   stands on its side like a wall, and inside the half-open eye, in whose window one sees everybody who is asleep on the server just then. At the end a light only makes it worse. One can do it alone.
   She has music of her own, three pieces and an end.
@@ -111,14 +111,14 @@ With this the chapter is whole.
 
 - **A bottle of night.** Hold an empty bottle up to a clear sky at night, and a minute of it is in the bottle. Three to a night. Where nights are counted by the minute it can be let out again.
 - **Nails for the moon.** Each is made after the likeness of a trophy, and the trophy stays in the grid. Set one on the ground under the moon and strike it three times: a thread runs up from its head, the moon hangs by it, and the night
-  stands still, for everybody, from three minutes to fifteen. The Sleepless come to draw it, two of them and then one more every minute, straight on through whatever has been built, and whoever finds nowhere to stand pulls at the thread
+  stands still, for everybody, from three minutes to fifteen. The Sleepless come to draw it, two of them at first and more with every minute, straight on through whatever has been built, and whoever finds nowhere to stand pulls at the thread
   from the moon. Only a hand or a guard reaches them, no lava and no trap; and within sixteen blocks of a nail that holds nothing can be broken or built. What was held has to be paid back, minute for minute, by the nights that follow.
 - **Seven of them**, by what each is made after. By the giant drawing pin whoever comes is no larger than a toy. The nail with two heads is in two places. The thirteenth goes back into the ground once by itself. The sleepless one needs
   nobody to watch by it.
 - **A later check-out** is for sale at the desk of the hotel, and while its master is fought the night stands still.
 
-**Trophies.** The manager of the hotel, the Bogey and one's own double leave something to remember them by, as Insomnia does: a pendulum that stands still when a monster is near, two crayons on cardboard that say "Boo!" once in two minutes,
-and a cup of tea that does not get cold. All of them, and the heads of the Night Terror and the Eater of Dreams, are given for certain for the first victory, and by luck after that. Each can be hung on a wall or given to one's own dream.
+**Trophies.** The manager of the hotel, the Bogey and one's own double leave something to remember them by, as Insomnia does: a pendulum that stands still when a monster is near, two pencils in a tuft of hair that say "Boo!" once in two minutes,
+and a cup of tea that does not get cold. All of them, and the heads of the Night Terror and the Eater of Dreams, are given for certain for the first victory, and by luck after that. Each can be hung on a wall or given to one's own dream, and each has its place on the page of trophies in the book.
 
 **The watch: those who are on their feet while you sleep.**
 
@@ -136,6 +136,9 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
 - **There is room for four.** With each of the great ones one has beaten there is room for two more, and all one's guards learn something from it. Twelve get along in one place. A guard dozes when neither its owner nor a friend is within
   sixty-four blocks. The book keeps a roll of them: who stands where, and who is to come home.
 - 87 sounds, 4 deeds, 5 chapters of the book, 34 numbers for a server to set.
+
+**Looks.** Whatever was drawn finer than the game draws its own has been made anew: the staff of the hotel and Mr Thirteen, the bogeyman and everybody else under the bed, what other children are afraid of, the great ones of the deep,
+one's double, the mouse and the Wing's things. Few boxes, few tones, pixels as large as those of the game's own creatures, and larger ones on giants. They move and behave as before.
 
 **The dream book is another book.**
 

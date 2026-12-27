@@ -1,123 +1,148 @@
-"""The eye of the one who sleeps, from outside and from within; and who sits behind the windows of the train. python3 tools/deep3_eyes.py"""
+"""The eye of the one who sleeps, from outside and from within; and who sits behind the windows of the train. python3 tools/deep3_eyes.py
+An eye as large as a pond has large texels: four to a block, in five or six flat tones; its rays and its vessels are few, and as broad as a texel."""
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import numpy as np
 from PIL import Image
-from deep2_giants import ramp, dice
-from form import noise3
+from px import rgb, save
+from deep_plain import T, line
+from deep_plain import _hash
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'assets', 'dreamrift', 'textures', 'entity', 'deep')
-WHITE = ramp('6e4a40', 'a57e6e', 'cdaea0', 'e9d7c9', 'f7eee2', 'fffaf0', n=16)
-BLOOD = ramp('7a2a26', 'a8453c', 'cc7362', 'e2a08c', n=10)
-GOLD = ramp('2a1206', '55280c', '8a4a14', 'bd7a24', 'e2ac48', 'f8dc8c', 'fffad6', n=26)
-DARK = ramp('050203', '0d0605', '190c08', '2a150c', '41200f', '5e3015', '7f451e', 'a4602c', n=26)
-GLASS = ramp('8a5a30', 'c89a62', 'f0d4a0', 'fff6dc', n=10)
-
-
-def noise(x, y, cell, seed):
-    p = np.stack([x.ravel(), y.ravel(), np.zeros(x.size)], 1).astype(float)
-    return noise3(p, cell, seed).reshape(x.shape)
+WHITE = T('c79f92', 'dcbfb0', 'eedccd', 'f8efe2', 'fffaf0')
+BLOOD = T('9c3f38', 'c4695c', 'dc9484')
+GOLD = T('2a1206', '5a2e0e', '925018', 'c98a2c', 'eebd54', 'fde79a')
+DARK = T('24110a', '34190e', '452313', '5a3019')
+VESSEL = T('7a4022', 'a4602c', 'c98a4a')
+GLASS = T('8a5a30', 'c89a62', 'f0d4a0', 'fff6dc')
+BLACK, LIT, WHO_ = rgb('080405'), rgb('fffae2'), rgb('46281c')
 
 
-def lay(v, r):
-    return r[np.clip(np.rint(np.clip(v, 0, 1) * (len(r) - 1)), 0, len(r) - 1).astype(int)]
+def blots(x, y, w, cell, seed):
+    """Soft blots that go round without a seam in w texels, 0 to 1."""
+    n = w // cell; a, b = x / cell, y / cell; i, j = int(a), int(b); f, g = a - i, b - j; f, g = f * f * (3 - 2 * f), g * g * (3 - 2 * g)
+    h = lambda p, q: _hash(p % n, q, seed)
+    return (h(i, j) * (1 - f) + h(i + 1, j) * f) * (1 - g) + (h(i, j + 1) * (1 - f) + h(i + 1, j + 1) * f) * g
 
 
-def save(name, rgb, a=None):
-    h, w = rgb.shape[:2]; o = np.dstack([rgb, np.full((h, w), 255) if a is None else a]).astype(np.uint8)
-    Image.fromarray(o, 'RGBA').save(os.path.join(OUT, name + '.png'), optimize=True)
+def vessels(w, h, seeds, seam=False, turns=1.1):
+    """Vessels that run in from an edge, a texel broad, in jerks, and part once or twice. seeds: (x, y, angle, how far, how often it parts). Gives {(x, y): how near its end, 0 to 1}."""
+    got = {}
 
-
-def chance(*k):
-    """A number from 0 to 1 for a few whole numbers, always the same."""
-    n = 2166136261
-    for q in k: n = ((n ^ (q & 0xffff)) * 16777619) & 0xffffffff
-    n ^= n >> 13; n = (n * 1274126177) & 0xffffffff
-    return ((n ^ n >> 16) & 0xffff) / 65535.0
-
-
-def veins(x, y, seeds, wide=0.7, parts=0.07, least=12):
-    """Threads that run in from the rim and part on the way. seeds: (x, y, angle, length)"""
-    H, W = x.shape; x0 = x[0, 0]; out = np.zeros(x.shape)
-    for i, (px, py, a, L) in enumerate(seeds):
-        stack = [(px, py, a, L, wide)]
-        while stack:
-            px, py, a, L, w = stack.pop()
-            for s in range(int(L)):
-                a += (chance(s, i, int(L)) - 0.5) * 0.42
-                px += math.cos(a); py += math.sin(a)
-                k0, k1, j0, j1 = int(max(0, px - x0 - 3)), int(min(W, px - x0 + 4)), int(max(0, py - 3)), int(min(H, py + 4))
-                if k0 < k1 and j0 < j1:
-                    d = np.hypot(x[j0:j1, k0:k1] - px, y[j0:j1, k0:k1] - py)
-                    out[j0:j1, k0:k1] = np.maximum(out[j0:j1, k0:k1], np.clip(w + 0.35 - d, 0, 1) * (1 - s / L * 0.6))
-                if s > 5 and L > least and chance(s, i, 7) < parts: stack.append((px, py, a + (0.6 if s % 2 else -0.6), L * 0.45, w * 0.8))
-    return out
+    def run(x, y, a, long, parts, i):
+        n = 0
+        while n < long:
+            step = 3 + int(_hash(n, i, 3) * 3); a += (_hash(n, i, 5) - 0.5) * turns
+            nx, ny = x + math.cos(a) * step, y + math.sin(a) * step
+            for q in line(x, y, nx, ny):
+                q = (q[0] % w, q[1]) if seam else q
+                if 0 <= q[0] < w and 0 <= q[1] < h:
+                    got[q] = min(got.get(q, 1.0), n / long)
+            x, y, n = nx, ny, n + step
+            if parts and n > long * 0.35 and _hash(n, i, 7) > 0.55:
+                parts -= 1; run(x, y, a + (0.9 if _hash(n, i, 9) > 0.5 else -0.9), long * 0.4, 0, i + 31)
+    for i, (x, y, a, long, parts) in enumerate(seeds):
+        run(x, y, a, long, parts, i)
+    return got
 
 
 def sleeper_eye():
-    W, H = 320, 192; y, x = np.mgrid[0:H, 0:W].astype(float); dx, dy = (x - W / 2) / (W / 2), (y - H / 2) / (H / 2)
-    r = np.hypot(dx * 0.96, dy * 0.90)
-    v = 0.98 - 0.55 * np.clip(r - 0.25, 0, 1) ** 1.7 - 0.10 * np.clip(-dy, 0, 1) + (noise(x, y, 26, 3) - 0.5) * 0.06
-    rgb = lay(v, WHITE)
+    w, h = 160, 96; im = Image.new('RGBA', (w, h))
+    for y in range(h):
+        for x in range(w):
+            dx, dy = (x + 0.5 - w / 2) / (w / 2), (y + 0.5 - h / 2) / (h / 2)
+            r = math.hypot(dx * 0.96, dy * 0.90) - 0.10 * dy + 0.05 * (_hash(x // 5, y // 4, 3) - 0.5)
+            im.putpixel((x, y), WHITE[4 if r < 0.46 else 3 if r < 0.68 else 2 if r < 0.86 else 1 if r < 1.02 else 0])
     seeds = []
-    for k in range(26):
-        a = k * 2 * math.pi / 26 + 0.1 * math.sin(k * 5); seeds.append((W / 2 + math.cos(a) * W * 0.50, H / 2 + math.sin(a) * H * 0.50, a + math.pi + 0.3 * math.sin(k * 3), 34 + 26 * abs(math.sin(k * 7))))
-    t = veins(x, y, seeds, 0.75)
-    m = t > 0.42; rgb[m] = lay(0.35 + 0.65 * np.clip(1 - t, 0, 1), BLOOD)[m]
+    for k in range(15):
+        a = k * 2 * math.pi / 15 + 0.12 * math.sin(k * 5)
+        seeds.append((w / 2 + math.cos(a) * w * 0.50, h / 2 + math.sin(a) * h * 0.50, a + math.pi + 0.3 * math.sin(k * 3), 17 + 14 * abs(math.sin(k * 7)), k % 3))
+    for q, far in vessels(w, h, seeds).items():
+        im.putpixel(q, BLOOD[0 if far < 0.35 else 1 if far < 0.75 else 2])
     # in the corner by the nose it is red
-    cx = W - x; c = np.abs(y - H / 2) / (4 + 13 * np.clip(1 - np.abs(cx - 4) / 26, 0, 1) ** 0.6); m = (c < 1) & (cx < 30); rgb[m] = lay(0.86 - 0.28 * c + 0.12 * (y < H / 2) - 0.10 * (cx / 30), BLOOD)[m]
-    save('sleeper_eye', rgb)
+    for y in range(h):
+        for x in range(w - 15, w):
+            c = abs(y + 0.5 - h / 2) / (2 + 7 * max(0.0, 1 - abs(w - x - 2) / 13.0) ** 0.6)
+            if c < 1:
+                im.putpixel((x, y), BLOOD[2 if c < 0.45 and y < h / 2 else 1])
+    save(im, 'entity/deep/sleeper_eye.png')
 
 
-def iris(x, y, R, fibres, seed=1, pupil=0.36):
-    r = np.hypot(x, y) / R; a = np.arctan2(y, x)
-    k = np.floor((a / (2 * math.pi) + 0.5) * fibres); one = dice(k, seed=seed); two = dice(np.floor((a / (2 * math.pi) + 0.5) * fibres * 2.3), np.floor(r * 7), seed=seed + 2)
-    v = 0.52 + 0.26 * np.cos((r - 0.62) * 6.5) + (one - 0.5) * 0.24 + (two - 0.5) * 0.16 - 0.55 * np.clip((r - 0.84) / 0.16, 0, 1) - 0.40 * np.clip((pupil + 0.10 - r) / 0.10, 0, 1) + 0.10 * (y > 0) * np.clip(1 - abs(r - 0.7) * 3, 0, 1)
-    # a wreath about the pupil, in waves
-    wreath = np.abs(r - (pupil + 0.17 + 0.025 * np.sin(a * 19))) < 0.018; v = np.where(wreath, v + 0.22, v)
-    return r, v
+def iris(n, rays, pupil, dark=0, seed=1):
+    """A ring of gold: dark at its rim and about the pupil, rays of three tones between, each as long as it likes, and about the pupil a wreath in steps."""
+    im = Image.new('RGBA', (n, n)); half = n / 2.0
+    for y in range(n):
+        for x in range(n):
+            dx, dy = x + 0.5 - half, y + 0.5 - half; r = math.hypot(dx, dy) / (half - 0.4); a = (math.atan2(dy, dx) / (2 * math.pi) + 0.5) * rays; k = int(a) % rays
+            if r > 1.0:
+                continue
+            q, from_, to = _hash(k, 1, seed), 0.52 + 0.16 * _hash(k, 2, seed), 0.74 + 0.18 * _hash(k, 3, seed)
+            v = 3 + (1 if q > 0.62 and from_ < r < to else -1 if q < 0.34 and from_ - 0.06 < r else 0)
+            v = 0 if r > 0.93 else 1 if r > 0.86 + 0.03 * (k % 2) else 1 if r < pupil + 0.05 else 2 if r < pupil + 0.11 else v
+            wreath = pupil + 0.17 + (0.035 if k % 3 == 0 else 0.0)
+            if abs(r - wreath) < 0.032:
+                v = 5
+            im.putpixel((x, y), GOLD[max(0, v - dark)])
+    return im
 
 
 def sleeper_iris():
-    N = 136; y, x = np.mgrid[0:N, 0:N].astype(float); x = x - N / 2 + 0.5; y = y - N / 2 + 0.5
-    r, v = iris(x, y, N / 2 - 1.0, 120)
-    rgb = lay(v, GOLD); rgb[r < 0.36] = (8, 4, 5)
+    n = 68; im = iris(n, 40, 0.36)
+    for y in range(n):
+        for x in range(n):
+            if math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) < 0.36 * n / 2:
+                im.putpixel((x, y), BLACK)
     # what he sees is small and bright in it: a window, and somebody who stands before it
-    win = (np.abs(x + 17) < 8.5) & (np.abs(y + 19) < 10.5); bar = win & ((np.abs(x + 17) < 0.9) | (np.abs(y + 19) < 0.9)); rgb[win & ~bar] = (255, 250, 226)
-    who = (np.hypot(x + 13, y + 15) < 2.2) | ((np.abs(x + 13) < 2.8) & (y > -13) & (y < -8.5)); rgb[win & who] = (70, 40, 28)
-    rgb[(np.hypot(x - 15, y - 17) < 4.2)] = (240, 206, 130)
-    save('sleeper_iris', rgb, np.where(r <= 1.0, 255, 0))
+    for y, row in enumerate('wwww-wwww wwww-wwww wwww-wwww wwww-wwww --------- wwww-wkkw wwww-wkkw wwww-kkkk wwww-kkkk'.split()):
+        for x, c in enumerate(row):
+            im.putpixel((21 + x, 20 + y), {'w': LIT, '-': BLACK, 'k': WHO_}[c])
+    for x, y in ((41, 41), (42, 41), (40, 42), (41, 42), (42, 42), (43, 42), (40, 43), (41, 43), (42, 43), (43, 43), (41, 44), (42, 44)):
+        im.putpixel((x, y), GOLD[4])
+    save(im, 'entity/deep/sleeper_iris.png')
 
 
 def within_wall():
-    W, H = 256, 256; y, x = np.mgrid[0:H, 0:W].astype(float)
-    # it goes round without a seam: what is on it is reckoned on a ring
-    a = x / W * 2 * math.pi; p = np.stack([np.cos(a).ravel() * W / 6.28, np.sin(a).ravel() * W / 6.28, y.ravel()], 1)
-    n = noise3(p, 34.0, 3).reshape(x.shape) * 0.6 + noise3(p, 12.0, 5).reshape(x.shape) * 0.4
-    v = 0.50 + (n - 0.5) * 0.36 - 0.12 * y / H
-    rgb = lay(v, DARK); seeds = []
-    for k in range(7): seeds.append((k * W / 7.0 + 9 * math.sin(k * 4), -2, math.pi / 2 + 0.35 * math.sin(k * 2.3), 150 + 60 * abs(math.sin(k))))
-    t = np.zeros(x.shape)
-    for off in (-W, 0, W): t = np.maximum(t, veins(x + off, y, seeds, 1.3, 0.030, 30))
-    m = t > 0.30; rgb[m] = lay(0.62 + 0.38 * t, DARK)[m]
-    save('within_wall', rgb)
+    w = h = 128; im = Image.new('RGBA', (w, h))
+    for y in range(h):
+        for x in range(w):
+            q = blots(x, y, w, 16, 3) * 0.55 + blots(x // 2 * 2, y // 2 * 2, w, 8, 5) * 0.45
+            im.putpixel((x, y), DARK[3 if q > 0.64 else 2 if q > 0.45 else 1 if q > 0.30 else 0])
+    # it goes round without a seam
+    broad = vessels(w, h, [(k * w / 5.0 + 5 * math.sin(k * 4), 0, math.pi / 2 + 0.3 * math.sin(k * 2.3), 96 + 40 * abs(math.sin(k)), 2) for k in range(5)], True, 0.8)
+    for (x, y), far in broad.items():
+        for dx, c in ((0, VESSEL[1 if far < 0.6 else 0]), (1, VESSEL[0])):
+            if dx == 0 or far < 0.6 and ((x + 1) % w, y) not in broad:
+                im.putpixel(((x + dx) % w, y), c)
+    for (x, y), far in broad.items():
+        if far < 0.3 and _hash(x // 2, y // 3, 11) > 0.6:
+            im.putpixel((x, y), VESSEL[2])
+    save(im, 'entity/deep/within_wall.png')
 
 
 def within_iris():
-    N = 256; y, x = np.mgrid[0:N, 0:N].astype(float); x = x - N / 2 + 0.5; y = y - N / 2 + 0.5
-    r, v = iris(x, y, N / 2 - 0.5, 210, seed=4, pupil=0.40)
-    # seen from behind it is darker, with the light in its fibres
-    rgb = lay(v * 0.72 - 0.02, GOLD); save('within_iris', rgb, np.where((r <= 1.03) & (r > 0.37), 255, 0))
+    # seen from behind it is darker, with the light in its rays
+    im = iris(80, 44, 0.40, dark=1, seed=4)
+    for y in range(80):
+        for x in range(80):
+            if math.hypot(x - 39.5, y - 39.5) < 0.37 * 40:
+                im.putpixel((x, y), (0, 0, 0, 0))
+    save(im, 'entity/deep/within_iris.png')
 
 
 def within_glass():
-    N = 64; o = np.zeros((N, 2 * N, 4), np.uint8); y, x = np.mgrid[0:N, 0:N].astype(float); x = x - N / 2 + 0.5; y = y - N / 2 + 0.5; r = np.hypot(x, y) / (N / 2 - 0.5)
-    back = lay(0.62 - 0.45 * r ** 1.6 + (dice(np.floor(x / 3), np.floor(y / 3), seed=3) - 0.5) * 0.05, DARK); o[:, :N, :3] = back; o[:, :N, 3] = np.where(r <= 0.97, 255, 0)
-    rim = lay(0.35 + 0.6 * np.clip(-(x + y) / 40 + 0.3, 0, 1), GLASS); a = np.where(r > 1.0, 0, np.where(r > 0.90, 235, np.where(r > 0.82, 90, 0)))
-    shine = (np.abs(r - 0.70) < 0.075) & (np.arctan2(y, x) > -2.6) & (np.arctan2(y, x) < -1.75); a = np.where(shine, 200, a)
-    low = (np.abs(r - 0.72) < 0.035) & (np.arctan2(y, x) > 0.5) & (np.arctan2(y, x) < 1.1); a = np.where(low, 120, a)
-    o[:, N:, :3] = np.where((shine | low)[..., None], np.array([255, 246, 220]), rim); o[:, N:, 3] = a
-    Image.fromarray(o, 'RGBA').save(os.path.join(OUT, 'within_glass.png'), optimize=True)
+    n = 32; im = Image.new('RGBA', (2 * n, n))
+    for y in range(n):
+        for x in range(n):
+            dx, dy = x - n / 2 + 0.5, y - n / 2 + 0.5; r = math.hypot(dx, dy) / (n / 2 - 0.2)
+            if r <= 0.96:
+                im.putpixel((x, y), DARK[3 if r < 0.40 else 2 if r < 0.72 else 1])
+            if 0.84 < r <= 1.0:
+                im.putpixel((n + x, y), GLASS[2 if dx + dy < -6 else 1 if dx + dy < 8 else 0])
+            elif 0.74 < r <= 0.84:
+                im.putpixel((n + x, y), GLASS[1][:3] + (90,))
+    for x, y in ((6, 8), (7, 7), (8, 6), (9, 5), (10, 5), (7, 8), (8, 7), (9, 6), (6, 9), (5, 10)):
+        im.putpixel((n + x, y), GLASS[3][:3] + (205,))
+    for x, y in ((23, 25), (24, 24), (25, 23)):
+        im.putpixel((n + x, y), GLASS[3][:3] + (140,))
+    save(im, 'entity/deep/within_glass.png')
 
 
 WHO = ['''
@@ -214,7 +239,7 @@ def train_who():
         for y, row in enumerate(rows.strip('\n').split('\n')):
             for x, c in enumerate(row):
                 if c != '.': img.putpixel((k * 13 + x, y), (74, 34, 26, 255) if c == 'o' else (48, 22, 22, 255))
-    img.save(os.path.join(OUT, 'train_who.png'), optimize=True)
+    save(img, 'entity/deep/train_who.png')
 
 
 ALL = {f.__name__: f for f in (sleeper_eye, sleeper_iris, within_wall, within_iris, within_glass, train_who)}

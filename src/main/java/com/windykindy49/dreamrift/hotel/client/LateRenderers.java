@@ -449,7 +449,7 @@ public final class LateRenderers {
                 model.getPart().rotate(m);
                 model.body().rotate(m);
                 model.hood().rotate(m);
-                m.translate(0.0F, -6.9F / 16.0F, -8.47F / 16.0F);
+                m.translate(0.0F, -6.5F / 16.0F, -9.05F / 16.0F);
                 m.scale(1.0F, -1.0F, 1.0F);
                 int left = e.count() < 0 ? 13 : e.count();
                 float shake = e.count() >= 0 && e.count() < 4 ? MathHelper.sin(age * 2.7F) * 0.006F : 0.0F;
