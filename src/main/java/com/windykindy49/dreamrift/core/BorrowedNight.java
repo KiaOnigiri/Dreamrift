@@ -358,7 +358,7 @@ public final class BorrowedNight extends PersistentState {
             return false;
         }
         long now = world.getTimeOfDay();
-        if (Math.abs(now - this.stopped) > 100L && now % 24000L != 0L) {
+        if (Math.abs(now - this.stopped) > 100L && now % 24000L > 2L) {
             // somebody who has the right to has set the clock: their word goes before the nail
             this.stopped = now;
             this.out(world, false);
