@@ -88,6 +88,8 @@ final class DevQuietHome {
             DevHouses.hold(ow, b, true);
             DevHouses.land(ow, b, 33);
             p = DevQuiet.guest(server, "Neighbour", b);
+            // (those who come here for the sake of the guards are not to have the better of them)
+            p.getAbilities().invulnerable = true;
         });
         restless();
         guards();
@@ -188,8 +190,8 @@ final class DevQuietHome {
             cock.discard();
         });
         until("and after that it goes on", 260, () -> foe.getHealth() < was || !foe.isAlive());
+        after(1, () -> foe.discard());
         after(70, () -> {
-            foe.discard();
             p.teleport(ow, b.getX() + 0.5, b.getY() + 1.0, b.getZ() + 0.5, 0.0F, 0.0F);
             was = (float)p.getY();
             check("somebody who climbs on to it is thrown up", use(b, ItemStack.EMPTY).isAccepted() && p.getVelocity().y > 1.0);
@@ -327,6 +329,7 @@ final class DevQuietHome {
             p.getInventory().setStack(4, new ItemStack(QuietThings.THROWER_ITEM));
             check("nothing is said of what one has never had", !Sonnik.knows(DreamerState.of(p), "quiet_box"));
         });
+        after(1, () -> note("they are " + (p.isAlive() ? "alive" : "dead") + ", there " + server.getPlayerManager().getPlayerList().contains(p) + ", asleep " + com.windykindy49.dreamrift.core.SleepManager.isAsleep(p)));
         until("what one has in one's pocket opens its page", 80, () -> Sonnik.knows(DreamerState.of(p), "quiet_gear") && Sonnik.knows(DreamerState.of(p), "quiet_thrower"));
         after(1, () -> {
             net.minecraft.advancement.Advancement a = server.getAdvancementLoader().get(com.windykindy49.dreamrift.Dreamrift.id("quiet/thrower")), root = server.getAdvancementLoader().get(com.windykindy49.dreamrift.Dreamrift.id("quiet/root"));

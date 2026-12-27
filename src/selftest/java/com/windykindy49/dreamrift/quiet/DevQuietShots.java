@@ -123,7 +123,7 @@ public final class DevQuietShots {
     /** The clock is put forward; {@code far} is minutes after ten. */
     static void late(float minutes) {
         server("it is " + minutes + " after ten", 12, p -> {
-            duty.ticks = Duty.DUSK + Math.round(minutes / 60.0F * (Duty.HOUR + Duty.LULL));
+            duty.ticks = duty.ten + Math.round(minutes / 60.0F * (Duty.HOUR + Duty.LULL));
             QuietNet.clock(p, duty);
         });
     }
@@ -336,7 +336,7 @@ public final class DevQuietShots {
                 who[0].bodyYaw = who[0].headYaw = 180.0F;
             });
             look(0.5, 1.5, -2.6, 0.0, 1.0, 0.0, 12, "q_creak_face");
-            server("a creak falls apart", 1, p -> who[0].damage(p.getDamageSources().generic(), 100.0F));
+            server("a creak falls apart", 1, p -> who[0].damage(p.getDamageSources().genericKill(), 100.0F));
             shot("q_creak_apart_a", 4);
             shot("q_creak_apart_b", 5);
             // ---- a shadow, over a step and up a wall
@@ -428,7 +428,7 @@ public final class DevQuietShots {
             look(0.7, 1.4, -3.9, 0.0, 0.2, -2.0, 3, "q_alarm_over");
             server("it rings", 6, p -> {
                 com.windykindy49.dreamrift.guard.Mind.of(who[0]).release();
-                who[0].damage(p.getDamageSources().generic(), 100.0F);
+                who[0].damage(p.getDamageSources().genericKill(), 100.0F);
             });
             shot("q_alarm_ring_a", 3);
             shot("q_alarm_ring_b", 4);

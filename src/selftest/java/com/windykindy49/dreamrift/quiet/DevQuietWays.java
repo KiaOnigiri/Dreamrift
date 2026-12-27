@@ -81,7 +81,10 @@ final class DevQuietWays {
         });
     }
 
-    private static void house(String what, BlockPos at, boolean door, java.util.function.Consumer<BlockPos> build, int kind) {
+    /** Of each place: how long they took on the whole, and for each block of the straight way. */
+    static final java.util.Map<String, double[]> TOOK = new java.util.LinkedHashMap<>();
+
+    static void house(String what, BlockPos at, boolean door, java.util.function.Consumer<BlockPos> build, int kind) {
         after(1, () -> {
             DevHouses.hold(ow, at, true);
             build.accept(at);
@@ -97,7 +100,7 @@ final class DevQuietWays {
         until(what + ": the island is laid", 600, () -> duty.phase == Duty.READY);
         after(1, () -> {
             duty.phase = Duty.RUNS;
-            duty.ticks = Duty.DUSK + 10;
+            duty.ticks = duty.ten + 10;
             Field f = duty.field(Field.Gait.FOOT);
             int[] tops = new int[2];
             int most = 0, all = 0, open = 0;
@@ -147,7 +150,7 @@ final class DevQuietWays {
                 Duty.Gate g = gates.get(n % gates.size());
                 MobEntity e = duty.send(n % 3 == 2 ? Hours.Who.DROP : Hours.Who.SLEEPLESS, g, n);
                 if (e != null) {
-                    SET_OUT.put(e.getUuid(), new int[]{f.far(g.spot()), duty.ticks, -1, n % 3 == 2 ? 1 : 0});
+                    SET_OUT.put(e.getUuid(), new int[]{f.far(g.spot()), duty.ticks, -1, n % 3 == 2 ? 1 : 0, (int)Math.round(g.at().distanceTo(Vec3d.ofBottomCenter(duty.island.here)) * 10.0)});
                 }
             }
             cross = 0;
@@ -178,9 +181,22 @@ final class DevQuietWays {
             boolean fine = true;
             for (int[] s : SET_OUT.values()) {
                 b.append(s[3] == 1 ? " drop " : " ").append(s[0]).append("->").append(s[2]);
-                fine &= s[2] > 0 && (s[3] == 1 || s[2] < s[0] * 2.4 + 140);
+                // (they are a little slower than an ordinary walk, and go as fast in a wall as anywhere)
+                fine &= s[2] > 0 && (s[3] == 1 ? s[2] < s[0] * 1.9 + 120 : s[2] < s[0] * 1.62 + 70);
             }
             note(what + ": reckoned and taken, in ticks:" + b);
+            double mean = 0.0, far = 0.0;
+            int on = 0;
+            for (int[] s : SET_OUT.values()) {
+                if (s[3] == 0) {
+                    mean += s[2];
+                    far += s[4] * 0.1;
+                    on++;
+                }
+            }
+            // (how many ticks one of the Sleepless has taken for each block that lies between the gate and the bed as a bird flies)
+            TOOK.put(what, new double[]{mean / Math.max(1, on), mean / Math.max(1.0, far)});
+            note(what + String.format(java.util.Locale.ROOT, ": %.0f ticks on the whole, %.1f for a block of the straight way", TOOK.get(what)[0], TOOK.get(what)[1]));
             for (MobEntity e : duty.foes.values()) {
                 if (!((NightComer)e).there()) {
                     note(what + ": on the way still " + e.getType() + " at " + e.getPos().subtract(Vec3d.of(duty.island.here)) + ", how " + (((NightComer)e).stride() == null ? -1 : ((NightComer)e).stride().how()));

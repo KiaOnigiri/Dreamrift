@@ -1245,6 +1245,23 @@ def cushion():
     return img
 
 
+@pic('particle/quiet_ripple')
+def ripple():
+    """A ring that runs out over a wall as over still water: thin, whole at first, and in pieces before it is gone."""
+    out = []
+    for k, r in enumerate((1.6, 3.1, 4.6, 6.0, 7.2)):
+        img = new(16); px = img.load()
+        for y in range(16):
+            for x in range(16):
+                dx, dy = x - 7.5, y - 7.5; far = math.hypot(dx, dy); a = math.atan2(dy, dx)
+                if abs(far - r) < 0.62 and (k < 2 or math.sin(a * (3 + k) + k * 1.3) > -1.15 + 0.42 * (k - 1)):
+                    px[x, y] = (255, 255, 255, (255, 255, 235, 205, 170)[k])
+                elif k in (2, 3) and abs(far - (r - 2.4)) < 0.5 and math.sin(a * 4 + k) > 0.1:
+                    px[x, y] = (255, 255, 255, 90)
+        out.append(img)
+    return out
+
+
 @pic('particle/quiet_spot')
 def spots():
     p = {'x': rgb('ffffff')}

@@ -29,9 +29,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.VillagerProfession;
 
-/** The checks of the quiet hour. q1: the way in, what is there, how it is heard, how one gets out. q2: the ways to the bed, in five houses. q3: a whole night, two at once, and every way it can break off. q4: how whoever comes can be kept from it by whatever stands in their way. q5: those who come after midnight. q6: he who ends the night. q7: things that need a quiet night. q8: what of it there is in the waking world. */
+/** The checks of the quiet hour. q1: the way in, what is there, how it is heard, how one gets out. q2: the ways to the bed, in five houses. q3: a whole night, two at once, and every way it can break off. q4: how whoever comes can be kept from it by whatever stands in their way. q5: those who come after midnight. q6: he who ends the night. q7: things that need a quiet night. q8: what of it there is in the waking world. q9: that walls are nothing to those who come, and nothing on the island gives way; and that nobody has two nights in one, or anything twice. */
 public final class DevQuiet {
     static ServerWorld ow;
+    private static final java.util.List<ServerPlayerEntity> GUESTS = new java.util.ArrayList<>();
 
     private DevQuiet() {
     }
@@ -46,6 +47,7 @@ public final class DevQuiet {
 
     public static void script(MinecraftServer server, Set<String> skip) {
         ow = server.getOverworld();
+        after(1, () -> Firm.open = true);
         if (!skip.contains("q1")) {
             DevQuietIn.script(server);
             name("q1");
@@ -78,11 +80,24 @@ public final class DevQuiet {
             DevQuietHome.script(server);
             name("q8");
         }
+        if (!skip.contains("q9")) {
+            DevQuietFirm.script(server);
+            name("q9");
+        }
+        after(1, () -> {
+            Firm.open = false;
+            GUESTS.forEach(p -> {
+                if (!p.isDisconnected() && server.getPlayerManager().getPlayerList().contains(p)) {
+                    server.getPlayerManager().remove(p);
+                }
+            });
+        });
     }
 
     /** Somebody who has slept by a headboard once. */
     static ServerPlayerEntity guest(MinecraftServer server, String name, BlockPos at) {
         ServerPlayerEntity p = DevWakingDoor.fake(server, name);
+        GUESTS.add(p);
         Dreamer d = DreamerState.of(p);
         d.awakened = true;
         d.rank = Dreamer.RANK_SLEEPER;
@@ -95,6 +110,8 @@ public final class DevQuiet {
     }
 
     static void sit(ServerPlayerEntity p, BlockPos chair) {
+        // (here one and the same sleeper has many nights in one)
+        Tonight.forgets(ow);
         SeatEntity.sit(p, chair, ow.getBlockState(chair).get(com.windykindy49.dreamrift.quiet.block.ChairBlock.FACING).asRotation());
     }
 

@@ -99,6 +99,10 @@ def _(n, i):
 def _(n, i):
     """Into the wall, as damp goes into it: grit, a wet push, and stone that lets it."""
     return inside(mix((lev(hush_(squelch(n, 0.7, 150 + 14 * i), 900), -26), 0), (lev(sand(n, 1.2, 0.4, 0.35), -32), 0.1), (lev(creak(n, 0.9, 22, 34, ((120, 7), (310, 7), (700, 6)), 0.4), -29), 0.2), (lev(low(n, 0.7, 46), -28), 0.05)), 'crypt', 0.12)
+@sound('quiet_firm', 4, SMALL - 1, fade=0.3)
+def _(n, i):
+    """A knock at a wall that is only dreamt: it gives a little, as a mattress does, and a ring runs out over it."""
+    return small(mix((lev(puff(n, 0.22, 128 + 12 * i, 0.25, 0.01), -26), 0), (lev(knock(n, 150 + 14 * i, 0.25, 0.08, 'wood', 0.9), -33), 0.004), (lev(drop((n, 'r'), 330 + 30 * i, 0.16, 0.35), -36), 0.03)), 0.2)
 @sound('quiet_lit', 2, THING - 1, fade=0.8)
 def _(n, i):
     """Light takes hold of something and it stands up."""

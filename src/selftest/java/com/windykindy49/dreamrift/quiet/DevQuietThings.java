@@ -103,7 +103,7 @@ final class DevQuietThings {
         until(what + ": the island is laid", 600, () -> duty.phase == Duty.READY);
         after(1, () -> {
             duty.phase = Duty.RUNS;
-            duty.ticks = Duty.DUSK + 10;
+            duty.ticks = duty.ten + 10;
         });
     }
 
@@ -269,7 +269,8 @@ final class DevQuietThings {
         until("and he goes, and leaves more light than another", ChillEntity.CONTENT + 60, () -> kept(!duty.foes.containsValue(foe) && light() >= count + 5));
         close();
         until("in the morning somebody comes out of it", 40, () -> {
-            List<DawnChickEntity> all = ow.getEntitiesByClass(DawnChickEntity.class, new Box(b).expand(8.0), e -> true);
+            // (it goes to whoever has sat by it, wherever they are)
+            List<DawnChickEntity> all = ow.getEntitiesByClass(DawnChickEntity.class, new Box(b).expand(30.0), e -> true);
             chick = all.isEmpty() ? null : all.get(0);
             return chick != null;
         });
@@ -377,7 +378,7 @@ final class DevQuietThings {
             check("one can take it up, house and all", foe.interact(p, Hand.MAIN_HAND).isAccepted() && SnailEntity.in(p) == foe);
         });
         after(3, () -> {
-            check("and carry it about", foe.squaredDistanceTo(p) < 5.0 && !foe.damage(duty.world.getDamageSources().generic(), 3.0F));
+            check("and carry it about", foe.squaredDistanceTo(p) < 5.0 && !foe.damage(p.getDamageSources().playerAttack(p), 3.0F));
             count = light();
             Vec3d rim = Vec3d.ofBottomCenter(isl(27, 0, 0));
             p.teleport(duty.world, rim.x, rim.y, rim.z, -90.0F, 0.0F);

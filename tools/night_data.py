@@ -88,7 +88,8 @@ tag('entity_types', M, 'bosses', [f'{M}:{_b}' for _b in ('night_terror', 'dream_
 _AFTER = {'bad': 'nightmare_trophy', 'midnight': 'terror_trophy', 'pin': 'bogey_trophy', 'eater': 'eater_trophy', 'double': 'double_trophy', 'thirteenth': 'manager_trophy', 'sleepless': 'deep_folded'}
 for _g in _NAILS:
     tag('items', M, f'trophies/{_g}', [f'{M}:{_AFTER[_g]}'])
-tag('items', M, 'trophies', [f'#{M}:trophies/{_g}' for _g in _NAILS])
+tag('items', M, 'trophies/cockerel', [f'{M}:cockerel_trophy'])
+tag('items', M, 'trophies', [f'#{M}:trophies/{_g}' for _g in (*_NAILS, 'cockerel')])
 def _after(grade, pattern, key):
     shaped(f'{grade}_nail', pattern, dict(key, T=f'#{M}:trophies/{grade}', V=f'{M}:night_vial'), f'{grade}_nail')
     p = f'{D}/{M}/recipes/{grade}_nail.json'

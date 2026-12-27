@@ -127,7 +127,7 @@ final class DevQuietFoes {
         until("the room is laid", 600, () -> duty.phase == Duty.READY);
         after(1, () -> {
             duty.phase = Duty.RUNS;
-            duty.ticks = Duty.DUSK + 10;
+            duty.ticks = duty.ten + 10;
             check("the lamps of the house burn there", at(3, 0, 3).isOf(Blocks.TORCH) && at(0, 3, 0).isOf(Blocks.LANTERN) && at(-3, 0, 0).get(Properties.LIT) && at(3, 0, -3).isOf(Blocks.JACK_O_LANTERN));
         });
         // ---- the draught

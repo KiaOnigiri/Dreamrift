@@ -5700,6 +5700,15 @@
       "dreamrift:quiet_seep4"
     ]
   },
+  "quiet.firm": {
+    "subtitle": "subtitles.dreamrift.quiet.firm",
+    "sounds": [
+      "dreamrift:quiet_firm1",
+      "dreamrift:quiet_firm2",
+      "dreamrift:quiet_firm3",
+      "dreamrift:quiet_firm4"
+    ]
+  },
   "quiet.lit": {
     "subtitle": "subtitles.dreamrift.quiet.lit",
     "sounds": [

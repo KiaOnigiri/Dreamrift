@@ -65,13 +65,14 @@ t(f'viewer.{M}.quiet_watch.smith', 'Left by a smith you have watched over', 'О�
 t(f'viewer.{M}.quiet_watch.cat', 'Left by a cat you have watched over', 'Оставит кот, чей сон вы берегли')
 t(f'viewer.{M}.quiet_watch.cockerel', 'Now and then left behind by the First Cockerel', 'Иногда остаётся после Первого петуха')
 # what one who sleeps says in his sleep to somebody who has never sat by a cradle
+t(f'quiet.{M}.enough.villager', 'Mm… enough for tonight… tomorrow…', 'Мм… на сегодня хватит… завтра…')
 t(f'quiet.{M}.not_yet.villager', 'Mm… not by me… sit with a little one first…', 'Мм… не у меня… сначала малыша досиди…')
 
 for _k, _en, _ru in (
         ('quiet.nods_off', 'Somebody nods off', 'Кто-то клюёт носом'), ('quiet.stroke', 'The clock strikes', 'Бьют часы'), ('quiet.gate', 'The dark comes up', 'Поднимается темнота'),
         ('quiet.stirs', 'Sleeper stirs', 'Спящий ворочается'), ('quiet.mumbles', 'Sleeper mumbles', 'Спящий бормочет'), ('quiet.tuck', 'A blanket is drawn up', 'Поправляют одеяло'),
         ('quiet.rock', 'A bed is rocked', 'Качают кровать'), ('quiet.whimper', 'Child whimpers', 'Ребёнок хнычет'), ('quiet.wakes', 'Sleeper wakes', 'Спящий просыпается'), ('quiet.morning', 'It grows light', 'Светает'),
-        ('quiet.breath', 'Sleeper breathes', 'Спящий дышит'), ('quiet.breath_out', 'Sleeper breathes', 'Спящий дышит'), ('quiet.whistle', 'Sleeper snores', 'Спящий храпит'), ('quiet.snore', 'Sleeper snores', 'Спящий храпит'), ('quiet.melt', 'Something dark melts away', 'Тает темнота'), ('quiet.seep', 'Something goes into a wall', 'Что-то уходит в стену'),
+        ('quiet.breath', 'Sleeper breathes', 'Спящий дышит'), ('quiet.breath_out', 'Sleeper breathes', 'Спящий дышит'), ('quiet.whistle', 'Sleeper snores', 'Спящий храпит'), ('quiet.snore', 'Sleeper snores', 'Спящий храпит'), ('quiet.melt', 'Something dark melts away', 'Тает темнота'), ('quiet.seep', 'Something goes into a wall', 'Что-то уходит в стену'), ('quiet.firm', 'Nothing gives way', 'Ничто не поддаётся'),
         ('quiet.lit', 'Moonlight takes hold', 'Лунный свет разгорается'), ('quiet.dim', 'Too little light', 'Света не хватает'), ('quiet.light', 'Moonlight is gathered', 'Собран лунный свет'),
         ('item.quiet_pillow.puff', 'Pillow strikes', 'Удар подушкой'), ('block.quiet_chair.sit', 'Chair creaks', 'Скрипит стул'), ('entity.quiet_sleepless.whisper', 'Sleepless whispers', 'Шепчет Бессонный'),
         ('entity.quiet_mosquito.whine', 'Mosquito rings', 'Звенит комар'), ('entity.quiet_mosquito.bite', 'Mosquito stings', 'Комар кусает'), ('entity.quiet_mosquito.death', 'Mosquito is slapped', 'Комар прихлопнут'),

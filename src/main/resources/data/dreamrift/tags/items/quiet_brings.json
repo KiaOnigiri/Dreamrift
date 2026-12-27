@@ -1,6 +1,26 @@
 {
   "replace": false,
   "values": [
+    {
+      "id": "dreamrift:watch_candle",
+      "required": false
+    },
+    {
+      "id": "dreamrift:moon_bulb",
+      "required": false
+    },
+    {
+      "id": "dreamrift:moon_tub",
+      "required": false
+    },
+    {
+      "id": "dreamrift:moon_petal",
+      "required": false
+    },
+    {
+      "id": "dreamrift:moon_tea",
+      "required": false
+    },
     "dreamrift:sonnik",
     "dreamrift:dream_thread",
     "dreamrift:quiet_rattle",

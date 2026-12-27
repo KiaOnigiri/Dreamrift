@@ -110,7 +110,7 @@ final class DevQuietMinds {
         until("the island is laid", 600, () -> duty.phase == Duty.READY);
         after(1, () -> {
             duty.phase = Duty.RUNS;
-            duty.ticks = Duty.DUSK + 10;
+            duty.ticks = duty.ten + 10;
             come(0.0, 17.0);
             for (MobEntity e : CAME) {
                 check(name(e) + " has come for whoever sleeps", e instanceof Comer c && c.wants() != null && c.wants().equals(duty.head()) && Mind.of(e) == c.mind() && Mind.of(e).way() == null && !c.there());
@@ -191,7 +191,7 @@ final class DevQuietMinds {
                 if (Mind.of(e).way() == Mind.Way.ASLEEP) {
                     Vec3d was = WERE.get(i);
                     check(name(e) + " sleeps where it is", Math.hypot(e.getX() - was.x, e.getZ() - was.z) < 1.6 && !((NightComer)e).there());
-                    e.damage(duty.world.getDamageSources().generic(), 0.5F);
+                    e.damage(duty.world.getDamageSources().genericKill(), 0.5F);
                     check(name(e) + " wakes of a blow", Mind.of(e).way() != Mind.Way.ASLEEP);
                 }
             }

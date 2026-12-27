@@ -56,10 +56,10 @@ final class DevQuietNight {
         after(1, () -> {
             hour = Duty.HOUR;
             lull = Duty.LULL;
-            dusk = Duty.DUSK;
+            dusk = Duty.EVENING;
             Duty.HOUR = 260;
             Duty.LULL = 320;
-            Duty.DUSK = 330;
+            Duty.EVENING = 100;
             Duty.spent = Duty.longest = Duty.counted = 0L;
             Duty.STEPS.clear();
             DevSelfTest.night();
@@ -247,7 +247,7 @@ final class DevQuietNight {
         after(1, () -> {
             Duty.HOUR = hour;
             Duty.LULL = lull;
-            Duty.DUSK = dusk;
+            Duty.EVENING = dusk;
             man.discard();
             cat.discard();
             DevHouses.hold(ow, a, false);
@@ -264,7 +264,7 @@ final class DevQuietNight {
             if (SEEN.add(e.getUuid())) {
                 CAME.computeIfAbsent(hour, h -> new TreeMap<>()).merge(e.getType().getUntranslatedName(), 1, Integer::sum);
             }
-            if (e instanceof NightComer c && c.there() && !e.damage(first.world.getDamageSources().generic(), 1000.0F)) {
+            if (e instanceof NightComer c && c.there() && !e.damage(first.world.getDamageSources().genericKill(), 1000.0F)) {
                 // (a shadow, or whatever else is not harmed by a blow)
                 first.gone(e);
                 e.discard();

@@ -2477,6 +2477,10 @@ quiet_egg_taps1
 quiet_egg_taps2
 quiet_egg_taps3
 quiet_egg_taps4
+quiet_firm1
+quiet_firm2
+quiet_firm3
+quiet_firm4
 quiet_flutters1
 quiet_flutters2
 quiet_flutters3
