@@ -145,6 +145,10 @@ public final class Nest {
 
     /** Whether a block of the plane belongs to a threshold, or to a nest that stands over one just now. */
     public static boolean kept(BlockPos pos) {
+        double far = Math.hypot(pos.getX(), pos.getZ());
+        if (far < NEAR - 600 || far > NEAR + SPAN + 600) {
+            return false;
+        }
         Spot spot = nearest(pos.getX(), pos.getZ());
         if (spot == null) {
             return false;
@@ -196,10 +200,6 @@ public final class Nest {
                 continue;
             }
             int cx = MathHelper.floor(c[0]), cz = MathHelper.floor(c[1]);
-            // a nest lies against a stream that can be walked to: not against one that lies adrift
-            if (PlaneField.adrift(cx, cz) || PlaneField.tearNear(cx, cz, PlaneField.FLAT_FROM_TEAR) != null) {
-                continue;
-            }
             for (Direction out : Direction.Type.HORIZONTAL) {
                 int steps = 0;
                 while (steps < 8 && PlaneField.stream(cx + out.getOffsetX() * steps, cz + out.getOffsetZ() * steps)) {
@@ -214,6 +214,10 @@ public final class Nest {
                 BlockPos middle = bank.offset(out, RADIUS - 1);
                 Spot spot = new Spot(k, middle, bank, out);
                 if (free(spot)) {
+                    // a nest lies against a stream that can be walked to: not against one that is torn near by or lies adrift. (To find that out takes the longest, and so it is asked last)
+                    if (PlaneField.tearNear(cx, cz, PlaneField.FLAT_FROM_TEAR) != null || PlaneField.adrift(cx, cz)) {
+                        break;
+                    }
                     return spot;
                 }
             }
@@ -248,7 +252,71 @@ public final class Nest {
             return false;
         }
         int reach = RADIUS + 34;
-        return PlaneField.islands(m.getX() - reach, m.getZ() - reach, m.getX() + reach, m.getZ() + reach).isEmpty() && PlaneField.backwaterNear(m.getX(), m.getZ(), reach) == null;
+        return PlaneField.islands(m.getX() - reach, m.getZ() - reach, m.getX() + reach, m.getZ() + reach).isEmpty() && PlaneField.backwaterNear(m.getX(), m.getZ(), reach) == null && airy(spot);
+    }
+
+    /** The highest thing that stands on an island of this kind, over its ground: what somebody has built, a tree, or hardly anything. */
+    private static int tallest(PlaneField.Island i) {
+        return switch (i.kind()) {
+            case PlaneField.LIGHTHOUSE, PlaneField.READING, PlaneField.ODDITY, PlaneField.RIDDLE, PlaneField.MAZE -> 26;
+            case PlaneField.GROVE -> 20;
+            default -> 12;
+        };
+    }
+
+    /** Whether nothing of the plane reaches up into the air the nest itself is to hang in, far out over whatever lies there. */
+    private static boolean airy(Spot spot) {
+        if (!PlaneField.relief) {
+            return true;
+        }
+        int[] box = NestRun.air(spot);
+        for (PlaneField.Island i : PlaneField.islands(box[0], box[2], box[3], box[5])) {
+            if (PlaneField.level(i) + tallest(i) >= box[1]) {
+                return false;
+            }
+        }
+        for (int x = box[0]; x <= box[3]; x += 8) {
+            for (int z = box[2]; z <= box[5]; z += 8) {
+                if (PlaneField.lie(x + 0.5, z + 0.5) + 6 >= box[1]) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static volatile long AHEAD_FOR = Long.MIN_VALUE + 11L;
+
+    /** Finds out where the nests are before anybody has to wait for it: on a thread of its own, once for a world. It takes a good while, for so much of the plane has to be thought of. */
+    public static void ahead() {
+        long salt = PlaneField.salt;
+        if (AHEAD_FOR == salt) {
+            return;
+        }
+        AHEAD_FOR = salt;
+        Thread t = new Thread(() -> {
+            for (int k = 0; k < SITES && PlaneField.salt == salt; k++) {
+                spot(k);
+            }
+        }, "Dreamrift nests");
+        t.setDaemon(true);
+        t.setPriority(Thread.MIN_PRIORITY);
+        t.start();
+    }
+
+    /** The nest nearest to a spot, if that is known already; null while it is still being found out. For whoever can't wait: the picture, the ear, the tick of the server. */
+    public static Spot known(double x, double z) {
+        ahead();
+        if (SPOTS_FOR != PlaneField.salt) {
+            return null;
+        }
+        int k = MathHelper.floor(Math.atan2(z, x) / (Math.PI * 2.0 / SITES));
+        for (int n = -1; n <= 1; n++) {
+            if (SPOTS[Math.floorMod(k + n, SITES)] == null) {
+                return null;
+            }
+        }
+        return nearest(x, z);
     }
 
     /** The nest nearest to a spot. */
@@ -444,7 +512,8 @@ public final class Nest {
             }
         }
         for (ServerPlayerEntity p : walkers) {
-            if (PlaneField.zone(p.getX(), p.getZ()) < 1) {
+            // (the first who gets so far has to wait for the trail for a moment, and nobody has to wait for them)
+            if (PlaneField.zone(p.getX(), p.getZ()) < 1 || known(p.getX(), p.getZ()) == null) {
                 continue;
             }
             int pcx = Math.floorDiv(p.getBlockX(), TRAIL_CELL), pcz = Math.floorDiv(p.getBlockZ(), TRAIL_CELL);

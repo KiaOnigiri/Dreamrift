@@ -86,6 +86,19 @@ With this the chapter is whole.
 - **Rooms by data pack.** A room can be built in the game and saved with a structure block; the log says in plain words what is wrong with one, and a command has the next door lead into yours. See the README and `examples/hotel_rooms`.
 - 24 deeds, 19 chapters, 23 numbers for a server to set, and a switch for the whole of it (`own_rooms`).
 
+**Night that can be borrowed.** A night is as long as it is, unless somebody pays for it.
+
+- **A bottle of night.** Hold an empty bottle up to a clear sky at night, and a minute of it is in the bottle. Three to a night. Where nights are counted by the minute it can be let out again.
+- **Nails for the moon.** Each is made after the likeness of a trophy, and the trophy stays in the grid. Set one on the ground under the moon and strike it three times: a thread runs up from its head, the moon hangs by it, and the night
+  stands still, for everybody, from three minutes to fifteen. The Sleepless come to draw it, two of them and then one more every minute; whoever can't come near pulls at the thread, and whoever finds nowhere to stand pulls at it from the
+  moon. What was held has to be paid back, minute for minute, by the nights that follow.
+- **Seven of them**, by what each is made after. By the giant drawing pin whoever comes is no larger than a toy. The nail with two heads is in two places. The thirteenth goes back into the ground once by itself. The sleepless one needs
+  nobody to watch by it.
+- **A later check-out** is for sale at the desk of the hotel, and while its master is fought the night stands still.
+
+**Trophies.** The manager of the hotel, the Bogey and one's own double leave something to remember them by, as Insomnia does: a pendulum that stands still when a monster is near, two crayons on cardboard that say "Boo!" once in two minutes,
+and a cup of tea that does not get cold. All of them, and the heads of the Night Terror and the Eater of Dreams, are given for certain for the first victory, and by luck after that. Each can be hung on a wall or given to one's own dream.
+
 **The watch: those who are on their feet while you sleep.**
 
 - **The stone owl** is hewn out of dreamstone and sits down on whatever there is to sit on: a floor, a post, a fence, the ridge of a roof. At night it turns its head after an enemy twenty-four blocks off, even an invisible one, as far
@@ -94,6 +107,21 @@ With this the chapter is whole.
   between the blows, or its bare hands. It keeps the place it stood in, comes along with you if you ask it to, walks its round with a lantern, and in the morning it is the stand it was, in the pose it had, with every thing it wore.
 - If you dream of the place an owl sits in, it watches there as well. Neither of the two has any business with the great ones: where one of those is, they stand still.
 - 47 sounds, 2 deeds, 2 chapters of the book, 14 numbers for a server to set.
+
+**The dream book is another book.**
+
+- Written anew from the first page to the last, in both languages, and shorter. It says less than it knows: what lies ahead of its reader is hinted at or left out, and is written in when they get there. A ribbon marks where.
+- It has faces of its own, one for words, one for headings and one for the large first letter, and creatures hang in the middle of their page.
+- A section about a chapter beside the way is not there at all till one has come upon that chapter.
+- Next to nothing is said in chat or over the hotbar any more: whoever wants to know looks into the book.
+
+**The plane and the dream.**
+
+- No island of the plane lies over another, or over a quiet backwater, and no islet of a dream, no wonder and no path over any other piece of it.
+- The nest hangs where nothing of the plane reaches up into its air, and nobody has to wait while a place for it is looked for.
+- An ender chest stays shut in a dream.
+- Falling asleep and waking go from world to world as every other step does: one's level, what one is under and what one can do are right from the first moment, and the server waits for nothing.
+- What dreams, places, days and forge pairings are made of is written down in `docs/DATA.md`.
 
 ## 1.3.1
 

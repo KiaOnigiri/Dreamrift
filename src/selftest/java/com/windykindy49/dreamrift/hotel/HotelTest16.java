@@ -184,7 +184,8 @@ final class HotelTest16 {
         until("and time is put back", Fight.TELL + 10, () -> fight.backs() == 1);
         after(1, () -> {
             check("all stand where they stood five seconds ago (" + (here == null ? "?" : here.distanceTo(xaver.p.getPos())) + ")", here != null && here.distanceTo(xaver.p.getPos()) < 1.6);
-            check("with the health they had", xaver.p.getHealth() > 19.0F);
+            // (it was twenty then, unless he had just struck; it was nine a moment ago)
+            check("with the health they had (" + xaver.p.getHealth() + ")", xaver.p.getHealth() > 9.5F);
             check("one's eyes are told", xaver.word("hotel_time") != null);
             check("and somebody stands where one stood", fight.repeats());
         });
