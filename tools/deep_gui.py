@@ -708,9 +708,11 @@ def motes():
     save(dot(2, lambda x, y: (240, 246, 232, 210)), 'particle/deep_mote_2.png')
     for i, r in enumerate((2.6, 3.4, 4.0, 4.0)):
         n = tile_noise(8, 8, 4, 4, 5 + i)
-        save(dot(8, lambda x, y: (232, 240, 240, 190 * max(0, 1 - math.hypot(x, y) / r) * (0.6 + 0.8 * n[int(y + 3.5), int(x + 3.5)]) if math.hypot(x, y) < r else 0)), f'particle/deep_steam_{i}.png')
+        # (three tones with hard edges, as the game's own smoke)
+        thick = lambda x, y: max(0, 1 - math.hypot(x, y) / r) * (0.6 + 0.8 * n[int(y + 3.5), int(x + 3.5)])
+        save(dot(8, lambda x, y: (232, 240, 240, 150 if thick(x, y) > 0.5 else 100 if thick(x, y) > 0.26 else 52 if thick(x, y) > 0.07 else 0)), f'particle/deep_steam_{i}.png')
     for i, (r, w) in enumerate(((2.2, 1.2), (3.6, 1.1), (5.2, 1.0), (6.8, 0.9))):
-        save(dot(16, lambda x, y: (190, 232, 255, 255 * max(0, 1 - abs(math.hypot(x, y) - r) / w))), f'particle/deep_song_{i}.png')
+        save(dot(16, lambda x, y: (190, 232, 255, 220 if abs(math.hypot(x, y) - r) < w * 0.5 else 90 if abs(math.hypot(x, y) - r) < w * 0.8 else 0)), f'particle/deep_song_{i}.png')
     save(dot(8, lambda x, y: (255, 226, 150, 255 if abs(x) + abs(y) < 1.6 else 150 if abs(x) + abs(y) < 2.6 else 60 if abs(x) < 1 or abs(y) < 1 else 0)), 'particle/deep_trail_0.png')
     save(dot(8, lambda x, y: (255, 240, 200, 255 if abs(x) + abs(y) < 1.6 else 110 if abs(x) < 1 or abs(y) < 1 else 0)), 'particle/deep_trail_1.png')
     # a pale moth, its wings open and shut

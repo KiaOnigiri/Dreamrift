@@ -973,6 +973,18 @@ public final class DevHotelShots {
                 look(w, k == 0 ? new Vec3d(8.0, Y + 1.6, -5.4) : new Vec3d(k == 1 ? -1.5 : 17.0, Y + 2.6, -2.6), new Vec3d(k == 0 ? 8.0 : k == 1 ? 5.0 : 11.0, Y + 1.5, 0.6));
             });
         }
+        // what is kept of the last ones, on a wall among things of the game
+        add("t_trophies", 30, () -> {
+            ServerWorld w = daylight();
+            Block[] hung = {com.windykindy49.dreamrift.registry.ModBlocks.MANAGER_TROPHY, Blocks.WITHER_SKELETON_WALL_SKULL, com.windykindy49.dreamrift.registry.ModBlocks.BOGEY_TROPHY, Blocks.LANTERN, com.windykindy49.dreamrift.registry.ModBlocks.DOUBLE_TROPHY, Blocks.CHEST};
+            for (int i = 0; i < hung.length; i++) {
+                BlockState st = hung[i].getDefaultState();
+                set(w, i, Y, 1, Blocks.OAK_PLANKS.getDefaultState());
+                set(w, i, Y + 1, 1, Blocks.OAK_PLANKS.getDefaultState());
+                set(w, i, Y, 0, st.contains(net.minecraft.state.property.Properties.HORIZONTAL_FACING) ? st.with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, Direction.NORTH) : st);
+            }
+            look(w, new Vec3d(3.6, Y + 1.0, -3.0), new Vec3d(2.6, Y + 0.5, 0.6));
+        });
     }
 
     static ServerWorld daylight() {

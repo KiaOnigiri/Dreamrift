@@ -2,7 +2,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hotel_kit import *
-from hotel_kit import _hash
+from hotel_kit import _hash, _few
 
 # ================================================================================================ wallpaper
 # Each pattern is a map of tones against the ground of the paper: two motifs to a tile, the second dropped by half, so that no rows show.
@@ -24,6 +24,13 @@ ac.c.ca.
 b..a..b.
 ...a....
 '''
+def fine(f, *a):
+    """What has five tones or so of its own keeps them as they are."""
+    was, _few[0] = _few[0], 0
+    img = f(*a)
+    _few[0] = was
+    return img
+
 def half_drop(art):
     """Eight columns drawn once and once more, dropped by eight."""
     a = art.strip('\n').split('\n')
@@ -212,9 +219,9 @@ def torn(img):
 def walls():
     for p, f in PATTERN.items():
         for c in DYES:
-            img = f(c)
+            img = fine(f, c)
             block(img, f'wallpaper_{p}_{c}')
-            block(torn(img), f'wallpaper_{p}_{c}_torn')
+            block(fine(torn, img), f'wallpaper_{p}_{c}_torn')
 
 # ================================================================================================ wood
 def recess(img, x, y, w, h, r, deep=2.0, light=7.0):
@@ -474,7 +481,7 @@ def woods():
     block(parquet(tones('1e0f08', '331a0e', '4a2816', '62381f', '7c4c2c', '966440', n=11), 9), 'parquet_dark')
     block(parquet_star(tones('26120a', '3c1e10', '55301a', '6e4226', '885636', 'a47050', n=11), tones('6a4622', '8a6032', 'a87c48', 'c49a62', 'dcb680', 'f0d2a4', n=11)), 'parquet_star')
     block(tiles(MARBLE, IRON), 'tiles'); block(tiles(MARBLE, DYE['green']), 'tiles_green')
-    block(ceiling(), 'ceiling'); block(plaster(), 'plaster'); block(column_side(), 'column'); block(column_end(), 'column_end'); block(velvet_wall(), 'velvet')
+    block(ceiling(), 'ceiling'); block(fine(plaster), 'plaster'); block(column_side(), 'column'); block(column_end(), 'column_end'); block(fine(velvet_wall), 'velvet')
 
 # ================================================================================================ carpets, panes, the tile of night
 RUN_FIELD = """
@@ -593,7 +600,7 @@ def pane_top():
     img = new()
     for y in range(16):
         for x in range(16):
-            put(img, x, y, tone(BRASS, 6.5 - abs(x - 7.5) * 0.2 - (0.6 if y % 5 == 4 else 0.0)))
+            put(img, x, y, tone(BRASS, (6.25 if 3 <= x < 11 else 5.0) - (STEP if y % 5 == 4 else 0.0)))
     return img
 
 def void_floor():
@@ -602,7 +609,7 @@ def void_floor():
     for y in range(16):
         for x in range(16):
             d = min(x, y, 15 - x, 15 - y)
-            t = 1.6 + nz(x, y, 61, 5, 5) * 1.6
+            t = 1.25 if _hash((x + y // 2 % 2) // 3, y // 2, 61) < 0.14 else 2.5
             c = tone(n, t)
             put(img, x, y, (c[0], c[1], c[2], 176 if d else 220))
             if d == 0:
@@ -657,7 +664,7 @@ def counter_corner(r, seed, outer):
 def carpets():
     for c in DYES:
         r = DYE[c]
-        block(runner_field(r), f'runner_{c}'); block(runner_edge(r), f'runner_{c}_edge'); block(runner_in(r), f'runner_{c}_in')
+        block(fine(runner_field, r), f'runner_{c}'); block(fine(runner_edge, r), f'runner_{c}_edge'); block(fine(runner_in, r), f'runner_{c}_in')
     block(rain_pane(), 'rain_pane'); [block(rain_pane_night(k), f'rain_pane_night_{k}') for k in range(4)]; block(pane_top(), 'rain_pane_top'); block(void_floor(), 'void_floor'); block(mantel(), 'mantel'); block(mantel_top(), 'mantel_top')
     for n, r in WOOD.items():
         sd = {'mahogany': 3, 'walnut': 14, 'cream': 25, 'navy': 36}[n]
@@ -675,5 +682,6 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_tex2.p
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_tex3.py'), encoding='utf-8') as _f:               # the floors from the sixty-first number on
     exec(compile(_f.read(), 'hotel_tex3.py', 'exec'))
 if __name__ == '__main__':
+    _few[0] = 1                                                      # in whole steps of light, but for what has only five tones of its own
     for k in sys.argv[1:] or PARTS:
         PARTS[k]()

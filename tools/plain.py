@@ -8,13 +8,14 @@ from PIL import Image
 
 STEP, HUE, LONE = 0.05, 0.022, 1.6
 CALM = {f'entity/{n}.png' for n in '''
-    hotel_great_dial hotel_beyond hotel_service_passage hotel_ghost_dial
     bed/doll_0 bed/doll_1 bed/paper_folk bed/paper_flaps bed/paper_behind bed/paper_door
     stone_owl wonder_swing sky_whale sky_whale_withered wing_door wing_door_light lost_trader woven_guardian sandman nightmare sleepwalker sleepwalker_awake crypt_guard'''.split()}
 # those who are to have fewer still: as many tones as a villager has
 PLAINER = {f'entity/deep/{n}.png' for n in '''
     ferrywoman diver diver_named goldfish lamp_jelly_0 lamp_jelly_1 lamp_jelly_2 tailor_fish bundle thought stranger harpoon hook swing train
-    statue_fisher statue_girl statue_lamplighter statue_postman statue_woman statue_kite'''.split()}
+    statue_fisher statue_girl statue_lamplighter statue_postman statue_woman statue_kite'''.split()} | {'models/armor/deep_suit.png'}
+# how wide a step is, for each
+WIDE = {**dict.fromkeys(CALM, 1.0), **dict.fromkeys(PLAINER, 1.5), 'gui/deep_pearl_table.png': 0.8}
 _M1 = np.array([[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566], [0.0883024619, 0.2817188376, 0.6299787005]])
 _M2 = np.array([[0.2104542553, 0.7936177850, -0.0040720468], [1.9779984951, -2.4285922050, 0.4505937099], [0.0259040371, 0.7827717662, -0.8086757660]])
 
