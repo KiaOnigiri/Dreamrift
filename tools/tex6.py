@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The textures of the sixth stage: the nest of the Eater of Dreams, the Eater itself, and the things it leaves."""
-import math, random, sys, os
+import math, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
 from px import save, mix, ramp, noise_grid, quantize, sheet, rgb, sprite, box_uv, PAL, OUT
@@ -180,27 +180,6 @@ MISC['item/eater_fang'] = sprite('''
 ................
 ''', 'eater_fang')
 
-# ---------------------------------------------------------------- what is left of a bitten rift
-def bitten():
-    """The crack of a rift with a mouthful gone out of one side, and the edge of the bite torn."""
-    base = Image.open(os.path.join(OUT, 'entity', 'rift.png')).convert('RGBA')
-    img = base.copy()
-    px = img.load()
-    rnd = random.Random(431)
-    for y in range(img.height):
-        for x in range(img.width):
-            d = math.hypot((x - 27.0) * 1.15, y - 26.0)
-            ragged = 11.0 + 1.6 * math.sin(y * 1.9) + rnd.random() * 0.8
-            if d < ragged:
-                px[x, y] = T
-            elif d < ragged + 1.6 and px[x, y][3] > 0:
-                px[x, y] = (255, 255, 255, min(255, px[x, y][3] + 60))
-            d2 = math.hypot((x - 4.0) * 1.3, y - 47.0)
-            if d2 < 5.5 + rnd.random():
-                px[x, y] = T
-    return img
-MISC['entity/rift_bitten'] = bitten()
-
 # ---------------------------------------------------------------- the Eater
 def eater():
     img, glow = Image.new('RGBA', (128, 128), T), Image.new('RGBA', (128, 128), T)
@@ -335,5 +314,5 @@ out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 's
 os.makedirs(out, exist_ok=True)
 sheet([MISC[k] for k in MISC if k.startswith('item/') or k.startswith('block/') and 'belly' not in k], cols=5, scale=10).save(os.path.join(out, 'sheet6.png'))
 sheet([MISC['entity/dream_eater'], MISC['entity/dream_eater_glow']], cols=2, scale=5).save(os.path.join(out, 'sheet6_eater.png'))
-sheet([MISC['block/belly_wall'], MISC['block/belly_seam'], MISC['entity/rift_bitten']], cols=3, scale=6).save(os.path.join(out, 'sheet6_more.png'))
+sheet([MISC['block/belly_wall'], MISC['block/belly_seam']], cols=2, scale=6).save(os.path.join(out, 'sheet6_more.png'))
 print('textures 6:', len(MISC))
