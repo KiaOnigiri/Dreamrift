@@ -54,7 +54,18 @@ block_self('quiet_chair')
 shaped('quiet_chair', ['P V', 'TWT', 'P P'], {'P': '#minecraft:planks', 'W': '#minecraft:wool', 'V': f'{M}:night_vial', 'T': f'{M}:dream_thread'}, 'quiet_chair')
 
 imodel('quiet_moonlight')
-imodel('quiet_pillow', parent='minecraft:item/handheld')
+# the pillow is a thing one can take hold of: linen over down, thinner towards its seam. It is held by a corner
+def _pillow():
+    p = lambda uv: {'uv': uv, 'texture': '#p'}
+    rim = p([14, 8, 16, 10])
+    return {'textures': {'p': f'{M}:item/quiet_pillow', 'particle': f'{M}:item/quiet_pillow'}, 'elements': [
+        {'from': [2, 1, 5.5], 'to': [14, 15, 10.5], 'faces': {'north': p([0, 0, 6, 7]), 'south': p([6, 0, 12, 7]), 'west': p([12, 0, 14.5, 7]), 'east': p([14.5, 0, 12, 7]), 'up': p([0, 8, 6, 10.5]), 'down': p([6, 8, 12, 10.5])}},
+        {'from': [1, 0, 7], 'to': [15, 16, 9], 'faces': {s: rim for s in ('north', 'south', 'west', 'east', 'up', 'down')}}],
+        'display': {'thirdperson_righthand': {'rotation': [0, -90, 55], 'translation': [0, 4.5, 0.5], 'scale': [0.9] * 3}, 'thirdperson_lefthand': {'rotation': [0, 90, -55], 'translation': [0, 4.5, 0.5], 'scale': [0.9] * 3},
+            'firstperson_righthand': {'rotation': [0, -90, 25], 'translation': [1.13, 3.4, 1.13], 'scale': [0.72] * 3}, 'firstperson_lefthand': {'rotation': [0, 90, -25], 'translation': [1.13, 3.4, 1.13], 'scale': [0.72] * 3},
+            'ground': {'translation': [0, 2, 0], 'scale': [0.5] * 3}, 'gui': {'rotation': [18, -32, -14], 'translation': [0, 0, 0], 'scale': [0.86] * 3}, 'head': {'rotation': [90, 0, 0], 'translation': [0, 7, 0], 'scale': [0.9] * 3},
+            'fixed': {'rotation': [0, 180, 0], 'scale': [0.8] * 3}}}
+w(f'{A}/models/item/quiet_pillow.json', _pillow())
 
 # ---------------------------------------------------------------- what is seen in the air
 for _n, _k in (('quiet_letter', 4), ('quiet_mist', 4), ('quiet_moon', 3), ('quiet_feather', 3), ('quiet_wet', 2)):

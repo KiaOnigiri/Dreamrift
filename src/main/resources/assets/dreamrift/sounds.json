@@ -5512,6 +5512,18 @@
       "dreamrift:quiet_breath1"
     ]
   },
+  "quiet.breath_out": {
+    "subtitle": "subtitles.dreamrift.quiet.breath_out",
+    "sounds": [
+      "dreamrift:quiet_breath_out1"
+    ]
+  },
+  "quiet.whistle": {
+    "subtitle": "subtitles.dreamrift.quiet.whistle",
+    "sounds": [
+      "dreamrift:quiet_whistle1"
+    ]
+  },
   "quiet.snore": {
     "subtitle": "subtitles.dreamrift.quiet.snore",
     "sounds": [

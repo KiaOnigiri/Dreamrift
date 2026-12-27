@@ -2324,6 +2324,7 @@ plane_far8
 plane_far9
 quiet_bite1
 quiet_breath1
+quiet_breath_out1
 quiet_burst1
 quiet_dim1
 quiet_gate1
@@ -2353,6 +2354,7 @@ quiet_wakes
 quiet_whimper1
 quiet_whine
 quiet_whisper1
+quiet_whistle1
 raft_creak1
 raft_creak2
 raft_creak3
