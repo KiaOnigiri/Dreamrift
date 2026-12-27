@@ -16,13 +16,13 @@ Be offered the key without a number
 
 When the clock of the hotel has stopped, the Porter takes a key without a number off its hook and asks you for one. Any number from 1 to 9999 will do if nobody else on the server has it. Only 13 will not, nor 113, nor any other that ends so: the hotel has no such rooms.
 
-If you leave the board without an answer, he asks again the next night. Until then the key waits at every desk of the hotel, under the sign of a key.
+If you leave the board without an answer, he asks again the next night.
 
 With the number you get the key and [[own_door|a plate for a door]]. Both are yours for good and come home with you, however the night ends.
 
 @@ own_key.2
 ## At the desk
-Under the same sign the Porter keeps the sheet of your number. He takes tips, and dreams out of the vials you carry.
+Under the sign of a key the Porter keeps the sheet of your number. He takes tips, and dreams out of the vials you carry.
 
 **A plate** for another door: 4 tips.
 **A second key** for a friend: 6 tips.

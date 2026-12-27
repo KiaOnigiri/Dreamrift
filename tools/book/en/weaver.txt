@@ -17,7 +17,7 @@ Defeat the Eater of Dreams
 The fourth step, and the last. It is taken in the [[nest|nest]], at the moment when the [[eater|Eater of Dreams]] falls apart, by everybody who had a hand in it: who struck it, fed it a seed, or has been inside it. It cannot be lost.
 
 @@ weaver.1
-The veil of the [[source|Source]], which turns everybody else back, will let you through.
+The veil of the [[source|Source]] will let you through now.
 
 The heart of the Eater goes into a [[loom|loom]] on which islands, snares and guardians are woven. Its other [[eater_things|things]] will grow with each victory, up to the third.
 
@@ -26,7 +26,7 @@ And the seed of nightmare will begin to listen to you.
 @@ weaver.2
 By itself a [[seed|seed]] takes any of the nine [[fears|rules]]. A Weaver chooses. Crouch and use it in the air: the seed turns to the first rule in your Book of fears, then to the next, and after the last it decides for itself again. A seed that has been taught glitters.
 
-You can only name a rule you have solved. And it holds while the seed is in your hand: planted by somebody else, it chooses as it pleases.
+Planted by somebody else, it chooses as it pleases.
 
 // ------------------------------------------------------------
 @@ anchor.title

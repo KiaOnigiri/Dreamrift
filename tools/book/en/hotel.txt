@@ -14,14 +14,12 @@ Find the door with the number 1 in your own dream
 @@ hotel_door
 > A door without walls: an invitation.
 
-It stands in your dream, not far from where you come to yourself. There is a 1 on it, light falls from under it, and now and then somebody knocks on it from the inside.
+It stands in your dream, not far from where you come to yourself. There is a 1 on it, light falls from under it, and now and then somebody knocks from the inside.
 
 @@ hotel_door.1
-It does nothing by itself. Walk past, and tomorrow it will be standing there again.
+It does nothing by itself. Walk past, and tomorrow it stands there again, until the Porter hands you [[hotel_card|a card]].
 
-Touch it, and a key turns on the other side. Behind it is [[hotel_lobby|the lobby of a hotel]]: there you spend the rest of the night, and your own dream is over. The first visit is free.
-
-The door comes back until the Porter hands you [[hotel_card|a card]].
+Touch it, and a key turns on the other side. Behind it is [[hotel_lobby|the lobby of a hotel]], where you spend the rest of the night. The first visit is free.
 
 // ------------------------------------------------------------
 @@ hotel_card.title
@@ -143,12 +141,12 @@ How a night ends decides what comes home with you.
 
 **You were put out.** You died in the dream, your body was struck or woken, or you woke in the middle of a room. All the finds of the night are lost, and the deposit with them.
 
-To wake in a room you have to ask for it twice within four seconds, so it will not happen by accident.
+To wake in a room, ask for it twice within four seconds.
 
-What you brought along is yours in any case, and so is what lies [[hotel_cloakroom|in the cloakroom]] or was sent to your bed. Tips and keys stay here, but the coins will wait for you at the desk.
+What you brought along is always yours, and so is what lies [[hotel_cloakroom|in the cloakroom]]. Tips and keys stay here, but the coins will wait for you at the desk.
 
 ## When one of you is put out
-The others can have them back at the desk for five tips. A telephone rings in their head: let them fall asleep by any headboard before dawn, and they come to the farthest landing.
+The others can have them back at the desk for five tips. A telephone rings in their head: asleep by any headboard before dawn, they come to the farthest landing.
 
 // ------------------------------------------------------------
 @@ hotel_cloakroom.title
@@ -440,9 +438,7 @@ Enter room 91 of the hotel
 Numbers 91 to 99. By now the hotel knows you well enough to build for you. With every number there is less wallpaper, and more of what your bedroom is made of. There are places, too, that only your dreams remember.
 
 @@ hotel_yours.1
-One thing from home stands where you would not have put it: in a wall, on a wardrobe, under the ceiling. The door on is locked until you have found it and touched it.
-
-It is only a copy. At home nothing changes.
+One thing from home, no more than a copy, stands where you would not have put it: in a wall, on a wardrobe, under the ceiling. The door on is locked until you have found it and touched it.
 
 // ------------------------------------------------------------
 @@ hotel_hall.title
@@ -615,14 +611,14 @@ Meet an Oversleeper
 A guest who has slept for so long that he and his armchair have grown together. Where the snoring comes from, there he sits, or hangs in a bed that floats. While he sleeps he harms nobody.
 
 @@ hotel_oversleeper.1
-Go by crouching, or [[hotel_robe|in the hotel slippers]], and with nothing in your hands that shines. Steps, running, a jump, a blow, a bell, a lamp lit near him: he hears and sees it from twelve blocks, and the nearer the better. First he mutters and tosses. Stand still then, and he settles.
+Go by crouching, or [[hotel_robe|in the hotel slippers]], and with nothing in your hands that shines. Steps, a jump, a blow, a bell, a lamp lit near him: he hears and sees it from twelve blocks. First he mutters and tosses. Stand still then, and he settles.
 
 @@ hotel_oversleeper.2
-Once awake he gets up together with the armchair and goes to the light: to what you have in your hand, or to the nearest lamp. If there is no light, he comes to you. At every touch you walk slower, and your eyes close for a moment. The third touch puts you to sleep: you come to yourself three numbers back, and the night is a minute shorter.
+Once awake he gets up together with the armchair and goes to the light, in your hand or in the nearest lamp. If there is no light, he comes to you. With every touch you walk slower. The third puts you to sleep: you come to yourself three numbers back, and the night is a minute shorter.
 
 He falls asleep again by a burning lamp, if nobody makes a noise for three seconds.
 
-Or you can fight him. There is hardly anybody else to fight in the hotel, and he has eighteen hearts and is slow. Something is left of him, tips among it.
+Or you can fight him. He has eighteen hearts and is slow, and something is left of him.
 
 // ------------------------------------------------------------
 @@ hotel_neighbour.title
@@ -892,9 +888,9 @@ Find room 13
 After No. 12 comes No. 14, and the whole staff knows that there is no thirteenth in the hotel.
 
 @@ hotel_room_thirteen.1
-But if in the corridor after the twelfth you stand for thirteen seconds without taking a step, a clock begins to tick in the wall, the lamps burn low, and a door comes through the wallpaper.
+But if in the corridor after the twelfth you stand for thirteen seconds without taking a step, the lamps burn low, and a door comes through the wallpaper.
 
-Inside, on three little tables, lie [[hotel_curios|three forgotten things]]. You may take one. The others are gone when you look again, but the room can be found on other nights too.
+Inside, on three little tables, lie [[hotel_curios|three forgotten things]]. You may take one. But the room can be found on other nights too.
 
 // ------------------------------------------------------------
 @@ hotel_room_breathing.title
@@ -989,14 +985,12 @@ Grow a door and hang it in the doorway
 @@ hotel_room_door_tree
 > To pick a door from a branch: all in good time.
 
-There is a doorway, there is a number over it, and there is no door. Doors grow on the tree, and the numbers on them are too small as yet.
+There is a doorway, a number over it, and no door. Doors grow on the tree, and the numbers on them are too small as yet.
 
 @@ hotel_room_door_tree.1
-Water them. The can lies by the water. With each watering the number grows, on every door by its own measure: from one to four.
+Water them. The can lies by the water. With each watering the number grows, on every door by its own measure: from one to four. Water each once, and count.
 
-You want the one that will come to exactly the number over the doorway. When it is ripe it falls. Pick it up and use it on the doorway. One that has gone past the number crumbles and grows anew.
-
-Water each of them once, and count.
+You want the one that will come to exactly the number over the doorway. Ripe, it falls: pick it up and use it on the doorway. One that has gone past crumbles and grows anew.
 
 // ------------------------------------------------------------
 @@ hotel_room_giant.title
@@ -1045,11 +1039,11 @@ Cross the hall that has light for one lamp only
 Only the lamp by the door is burning, and where it is dark there is no floor either.
 
 @@ hotel_room_one_lamp.1
-Light the next one by hand. Boards come out of the dark around it, and the last one goes out, and its boards will not hold a second longer.
+Light the next one by hand. Boards come out of the dark around it, and the last one goes out, and its boards with it.
 
 Some of the lamps lead nowhere. Before you light one, find the next with your eyes.
 
-Falling is only frightening: you are by the first lamp again. And if there are several of you, as many lamps burn, so go one after another.
+Falling is only frightening: you are by the first lamp again. And if there are several of you, as many lamps burn.
 
 // ------------------------------------------------------------
 @@ hotel_room_lights_out.title
@@ -1138,7 +1132,7 @@ The way is shut: boards are nailed across, plaster lies on the floor, and where 
 @@ hotel_room_two_times.1
 Touch a clock, and it is yesterday. The room is the same, but the boards are not nailed up yet, and something else is in the way instead. Touch it again, and it is today once more.
 
-You stay where you are, only the day changes. Go round an obstacle in the day in which it is not there.
+Go round an obstacle in the day in which it is not there.
 
 // ------------------------------------------------------------
 @@ hotel_room_cords.title
@@ -1277,12 +1271,12 @@ Obtain a hotel robe or hotel slippers
 @@ hotel_robe
 > To receive guests in a robe: you are at home.
 
-They lie in wardrobes and suitcases. They protect from nothing, and yet one is calmer in them.
+They lie in wardrobes and suitcases, and one is calmer in them.
 
 @@ hotel_robe.1
 **In the robe** you do not grow hungry, in any dream, and you are a quarter braver [[hotel_tremble|in the hotel]].
 
-**In the slippers** your steps are not heard: they give off no vibrations, wake no sleepers, and creatures notice you from a fifth less far.
+**In the slippers** your steps are not heard: they wake no sleepers, and creatures notice you from a fifth less far.
 
 Both can be enchanted, and they are mended with wool.
 
