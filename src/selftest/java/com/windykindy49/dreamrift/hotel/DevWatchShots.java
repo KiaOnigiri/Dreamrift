@@ -431,6 +431,37 @@ final class DevWatchShots {
             viewer.getInventory().selectedSlot = 3;
             viewer.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket(3));
         });
+        // ---- done with a real hand: what the game of whoever clicks believes, and what is so
+        seen("g_click_0", 40, () -> {
+            stage(18000L);
+            viewer.changeGameMode(GameMode.SURVIVAL);
+            viewer.getInventory().clear();
+            viewer.getInventory().setStack(0, new ItemStack(Watch.WATCH_CANDLE, 3));
+            viewer.getInventory().setStack(2, new ItemStack(Watch.STONE_OWL_ITEM, 8));
+            slot(0);
+            stand(0.5, 0.5, 0.0F, iron(Items.IRON_SWORD, N));
+            eye(0.5, 1.62, 3.0, 0.5, 1.2, 0.5);
+            Hands.tells("before", null);
+        });
+        seen("g_click_1", 14, Hands::use);
+        seen("g_click_2", 50, () -> Hands.tells("a candle held to the stand", null));
+        seen("g_click_3", 30, () -> {
+            slot(1);
+            Hands.use();
+        });
+        seen("g_click_4", 6, () -> Hands.tells("an empty hand", null));
+        int[] at = {-3, -1, 3, 4, 5};
+        for (int i = 0; i < at.length; i++) {
+            BlockPos on = new BlockPos(at[i], Y - 1, 1);
+            seen("g_click_" + (5 + 2 * i), 14, () -> {
+                slot(2);
+                eye(on.getX() + 0.5, 1.62, 3.4, on.getX() + 0.5, 0.0, 1.5);
+            });
+            seen("g_click_" + (6 + 2 * i), 14, () -> {
+                Hands.use();
+                Hands.later("an owl set down", on.up());
+            });
+        }
         for (String c : new String[]{"guard_owl", "guard_hollow"}) {
             for (int k = 0; k < 3; k++) {
                 int spread = k;
@@ -438,6 +469,44 @@ final class DevWatchShots {
             }
         }
         seen("g_book_shut", 10, DevHotelShots.Seen::shut);
+    }
+
+    private static void slot(int slot) {
+        viewer.getInventory().selectedSlot = slot;
+        viewer.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket(slot));
+    }
+
+    /** The hands of the real game. */
+    private static final class Hands {
+        /** The key for using things, pressed once. */
+        private static void use() {
+            DevHotelShots.Seen.onClient(() -> net.minecraft.client.option.KeyBinding.onKeyPressed(net.minecraft.client.MinecraftClient.getInstance().options.useKey.getDefaultKey()));
+        }
+
+        /** What is in the hand and what stands there, as the server has it and as the player sees it. */
+        private static void tells(String after, BlockPos at) {
+            String so = viewer.getMainHandStack() + ", " + w.getEntitiesByClass(HollowGuardEntity.class, new Box(-12, Y - 3, -12, 12, Y + 6, 12), e -> !e.isRemoved()).stream().map(g -> "a guard, minds " + g.minds()).toList()
+                + w.getEntitiesByClass(ArmorStandEntity.class, new Box(-12, Y - 3, -12, 12, Y + 6, 12), e -> !e.isRemoved()).size() + " stands" + (at == null ? "" : ", " + w.getBlockState(at).getBlock().getTranslationKey());
+            DevHotelShots.Seen.onClient(() -> {
+                net.minecraft.client.MinecraftClient c = net.minecraft.client.MinecraftClient.getInstance();
+                String seems = c.player.getMainHandStack() + ", " + c.world.getEntitiesByClass(HollowGuardEntity.class, new Box(-12, Y - 3, -12, 12, Y + 6, 12), e -> !e.isRemoved()).stream().map(g -> "a guard, minds " + g.minds()).toList()
+                    + c.world.getEntitiesByClass(ArmorStandEntity.class, new Box(-12, Y - 3, -12, 12, Y + 6, 12), e -> !e.isRemoved()).size() + " stands" + (at == null ? "" : ", " + c.world.getBlockState(at).getBlock().getTranslationKey());
+                Dreamrift.LOG.info("GALLERY click: " + after + ": " + so + (so.equals(seems) ? ", and so it seems" : "; BUT IT SEEMS " + seems));
+            });
+        }
+
+        private static void later(String after, BlockPos at) {
+            net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(new net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.EndTick() {
+                private int in = 10;
+
+                @Override
+                public void onEndTick(net.minecraft.server.MinecraftServer server) {
+                    if (--this.in == 0) {
+                        tells(after, at);
+                    }
+                }
+            });
+        }
     }
 
     private static HollowGuardEntity worker;
