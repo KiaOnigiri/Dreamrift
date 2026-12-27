@@ -35,6 +35,8 @@ import org.joml.Matrix4f;
 final class LidRenderer extends EntityRenderer<LidEntity> {
     private static final Identifier BALL = DeepClient.picture("entity/deep/sleeper_eye"), IRIS = DeepClient.picture("entity/deep/sleeper_iris");
     private static final int W = Lids.ACROSS, L = Lids.ALONG;
+    /** By so much a column is wider than a block. Else the light behind it is seen between two of them, and its sides lie in one plane with those of the lashes that grow out of it. */
+    private static final float OVER = 0.006F;
     /** For the left eye and the right: how high the lid stands over its own middle in every column, whether there is any, and of what it is. */
     private static final float[][][] HIGH = new float[2][][];
     private static final BlockState[][][] SKIN = new BlockState[2][][];
@@ -196,14 +198,17 @@ final class LidRenderer extends EntityRenderer<LidEntity> {
                 }
                 pen.of = MinecraftClient.getInstance().getBlockRenderManager().getModel(s).getParticleSprite();
                 pen.light = light(lights, i, k);
-                float h = lies(eye, i, k, open, look, edge), x0 = i - 0.5F, x1 = i + 0.5F, v1 = z1 - z0, c = pen.lit(0.0F, 1.0F, 0.0F);
+                boolean lipped = z1 < k + 0.5F;
+                float h = lies(eye, i, k, open, look, edge), x0 = i - 0.5F - OVER, x1 = i + 0.5F + OVER, v1 = z1 - z0, c = pen.lit(0.0F, 1.0F, 0.0F);
+                z0 -= OVER;
+                z1 += lipped ? 0.0F : OVER;
                 pen.at(x0, h, z0, 0.0F, 0.0F, c);
                 pen.at(x0, h, z1, 0.0F, v1, c);
                 pen.at(x1, h, z1, 1.0F, v1, c);
                 pen.at(x1, h, z0, 1.0F, 0.0F, c);
                 for (int side = 0; side < 4; side++) {
                     int di = side == 0 ? -1 : side == 1 ? 1 : 0, dk = side == 2 ? -1 : side == 3 ? 1 : 0;
-                    boolean lip = side == 3 && z1 < k + 0.5F, there = !lip && SKIN[eye][i + di + W + 1][k + dk + L + 1] != null;
+                    boolean lip = side == 3 && lipped, there = !lip && SKIN[eye][i + di + W + 1][k + dk + L + 1] != null;
                     float by = side < 2 ? (float)Lids.edge(i + di, open) + 0.45F : edge, low = lip || side == 3 && k + 0.5F >= edge - 0.001F && open > 0.0F ? h - 1.5F : there && k + dk - 0.5F < by ? lies(eye, i + di, k + dk, open, look, by) : h - 1.5F;
                     if (low >= h - 0.004F) {
                         continue;
