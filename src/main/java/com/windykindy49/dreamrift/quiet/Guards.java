@@ -81,6 +81,12 @@ public final class Guards {
         return e instanceof LivingEntity && Registries.ITEM.getOrEmpty(Registries.ENTITY_TYPE.getId(e.getType())).map(i -> new ItemStack(i).isIn(QuietThings.GUARDS)).orElse(false) || e.getType().isIn(QuietThings.GUARD_FOLK);
     }
 
+    /** Whoever is of this chapter and has something to do by night: they do not nod off as other beasts do. */
+    public static boolean wakeful(Entity e) {
+        return e instanceof com.windykindy49.dreamrift.quiet.guards.WatchCatEntity || e instanceof com.windykindy49.dreamrift.quiet.entity.RushCatEntity || e instanceof com.windykindy49.dreamrift.quiet.entity.DawnChickEntity
+            || e instanceof com.windykindy49.dreamrift.quiet.entity.WatchmanEntity;
+    }
+
     /** A drop of moonlight is held out to one of them. */
     static boolean mends(ServerPlayerEntity by, LivingEntity guard, ItemStack light) {
         if (guard.getHealth() >= guard.getMaxHealth()) {

@@ -145,7 +145,7 @@ public class ShadowEntity extends NightEntity {
 
     @Override
     public boolean damage(DamageSource source, float amount) {
-        if (nothing(source)) {
+        if (nothing(source, amount)) {
             return false;
         }
         if (this.fades || source.isOf(DamageTypes.GENERIC_KILL) || source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY)) {

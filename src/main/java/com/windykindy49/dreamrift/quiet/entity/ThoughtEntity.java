@@ -163,7 +163,7 @@ public class ThoughtEntity extends NightEntity {
 
     @Override
     public boolean damage(DamageSource source, float amount) {
-        if (nothing(source) || !this.isAlive()) {
+        if (nothing(source, amount) || !this.isAlive()) {
             return false;
         }
         if (this.getWorld() instanceof ServerWorld world && this.size() > CRUMB && amount > 0.5F && this.timeUntilRegen <= 10) {

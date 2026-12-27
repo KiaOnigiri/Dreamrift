@@ -218,7 +218,7 @@ public class SnailEntity extends NightEntity {
 
     @Override
     public boolean damage(DamageSource source, float amount) {
-        if (nothing(source) || this.state() == HELD) {
+        if (nothing(source, amount) || this.state() == HELD) {
             return false;
         }
         boolean kills = source.isOf(DamageTypes.GENERIC_KILL) || source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY);
