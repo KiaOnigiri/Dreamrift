@@ -155,13 +155,14 @@ def _(n, i):
 # ------------------------------------------------------------------------------------------------------------------ the lullaby
 
 BARS = 72                                                                              # twice through the tune: first the box has it, and then whoever hums
-LULL = dict(q=2, keep=True, rate=32000, low=30.0)
+LULL = dict(q=2, keep=True, rate=32000, low=1.5)
 def _page():
     """One and the same page for all six, so that they fall together to the hair: only one of them writes on it each time."""
     return Page('quiet_lull', 76, 0.022, 0.009, loop=BARS).ease(13, 25, 37, 49, 61, 73)
 def _whole(x):
     """All of them are cut at the same place, a little before the first beat, and to the same length; what goes round for ever must not be a hair too long."""
-    x = np.atleast_2d(x).mean(axis=0) if np.ndim(x) == 2 else x; n = len(x); m = n - n % 441; x = np.interp(np.arange(m) * (n / m), np.arange(n + 1), np.append(x, x[0])); return np.roll(x, -int(SR * 0.42))
+    x = np.atleast_2d(x).mean(axis=0) if np.ndim(x) == 2 else x; n = len(x); m = n - n % 441; x = np.interp(np.arange(m) * (n / m), np.arange(n + 1), np.append(x, x[0]))
+    f = np.maximum(np.fft.rfftfreq(m, 1 / SR), 1e-3); x = np.fft.irfft(np.fft.rfft(x) / np.sqrt(1 + (32.0 / f) ** 4), m); return np.roll(x, -int(SR * 0.42))          # (what no ear hears is taken out in a round, so that the seam is not to be heard either)
 def _score(name, who, text, at=1.0, space='dream', wet=0.32, dark=0.6, **how):
     p = _page(); p.play(name, who, text, at, **how); return _whole(p.done({name: (-22, space, wet)}, BARS + 1, 6.0, 0.0, dark))
 

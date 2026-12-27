@@ -16,11 +16,13 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -158,6 +160,13 @@ public final class Quiet {
                 return world.isClient() ? ActionResult.PASS : ActionResult.SUCCESS;
             }
             return ActionResult.PASS;
+        });
+        // a drop of moonlight held out to a guard that lives: it is mended by it
+        UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (!QuietWorld.is(world) || player.isSpectator() || !player.getStackInHand(hand).isOf(QuietThings.MOONLIGHT) || !(entity instanceof LivingEntity guard) || !Guards.is(guard)) {
+                return ActionResult.PASS;
+            }
+            return player instanceof ServerPlayerEntity sp ? Guards.mends(sp, guard, sp.getStackInHand(hand)) ? ActionResult.SUCCESS : ActionResult.CONSUME : ActionResult.SUCCESS;
         });
         AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> QuietWorld.is(world) && player instanceof ServerPlayerEntity sp && Duty.busy(sp) ? ActionResult.FAIL : ActionResult.PASS);
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(
