@@ -35,6 +35,8 @@ public final class MoonThread {
     private static int notches;
     /** How many of them sit on the moon, and pull from there. */
     private static int beyond;
+    /** Another nail with a thread of its own, or null: from here nobody can tell which of the two it is that holds. */
+    private static BlockPos other;
     private static final net.minecraft.util.Identifier PULLERS = com.windykindy49.dreamrift.Dreamrift.id("textures/environment/moon_pullers.png");
     /** How hard the thread shakes, dying away; and since when it has been there, for it is drawn up from the ground. */
     private static float shake;
@@ -48,6 +50,7 @@ public final class MoonThread {
         ClientPlayNetworking.registerGlobalReceiver(Net.NAIL, (client, handler, buf, sender) -> {
             BlockPos pos = buf.readBoolean() ? buf.readBlockPos() : null;
             int n = buf.readVarInt(), far = buf.readVarInt();
+            BlockPos second = buf.readBoolean() ? buf.readBlockPos() : null;
             client.execute(() -> {
                 if (pos != null && !pos.equals(nail)) {
                     since = net.minecraft.util.Util.getMeasuringTimeMs();
@@ -58,6 +61,7 @@ public final class MoonThread {
                 nail = pos;
                 notches = n;
                 beyond = pos == null ? 0 : far;
+                other = pos == null ? null : second;
             });
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> nail = null));
@@ -86,13 +90,10 @@ public final class MoonThread {
         }
         Vec3d cam = context.camera().getPos();
         float delta = context.tickDelta();
-        BlockState state = world.isChunkLoaded(nail) ? world.getBlockState(nail) : null;
-        boolean there = state != null && state.getBlock() instanceof MoonNailBlock;
-        if (state != null && !there && Math.abs(nail.getX() - cam.x) < 64.0 && Math.abs(nail.getZ() - cam.z) < 64.0) {
+        Vec3d from = head(world, nail, cam), second = other == null ? null : head(world, other, cam);
+        if (from == null) {
             return;
         }
-        double head = there ? MoonNailBlock.head(state) : 0.4;
-        Vec3d from = new Vec3d(nail.getX() + 0.5 - cam.x, nail.getY() + head - cam.y, nail.getZ() + 0.5 - cam.z);
         // the moon stands over against the sun, as far off as one can still draw
         float turn = world.getSkyAngle(delta) * MathHelper.TAU;
         double far = Math.min(700.0, context.gameRenderer().getFarPlaneDistance() * 0.9);
@@ -115,13 +116,18 @@ public final class MoonThread {
         for (SleeplessEntity s : world.getEntitiesByClass(SleeplessEntity.class, new Box(nail).expand(40.0), e -> e.hands() > 0)) {
             tugs++;
             if (s.hands() == 1) {
-                Vec3d p = s.getLerpedPos(delta).subtract(cam), hand = p.add(new Vec3d(0.0, 1.95, 0.45).rotateY((float)Math.toRadians(-s.bodyYaw)));
-                Vec3d knot = along(from, moon, 0.0, far, 9.0 + (s.getId() & 3) * 1.5, time, shaking);
+                Vec3d p = s.getLerpedPos(delta).subtract(cam), hand = p.add(new Vec3d(0.0, 1.95, 0.45).multiply(s.drawn(delta)).rotateY((float)Math.toRadians(-s.bodyYaw)));
+                // (each pulls at the thread it is nearer to)
+                Vec3d foot = second != null && p.squaredDistanceTo(second) < p.squaredDistanceTo(from) ? second : from;
+                Vec3d knot = along(foot, moon, 0.0, far, 9.0 + (s.getId() & 3) * 1.5, time, shaking);
                 strand(buffer, m, k -> hand.lerp(knot, k).add(0.0, -0.9 * k * (1.0 - k) - 0.05 * MathHelper.sin(time * 0.6F + s.getId()) * k, 0.0), 14, 1.0F, 0.55F, time, 1.0F);
             }
         }
         float pulled = Math.min(1.0F, shaking + tugs * 0.12F + heave(time) * Math.min(0.8F, beyond * 0.2F));
         strand(buffer, m, k -> along(from, moon, k, far, -1.0, time, pulled), PIECES, grown, 0.95F, time, 1.0F);
+        if (second != null) {
+            strand(buffer, m, k -> along(second, moon, k, far, -1.0, time + 37.0F, pulled), PIECES, grown, 0.95F, time, 1.0F);
+        }
         if (beyond > 0 && grown >= 1.0F) {
             Vec3d look = moon.normalize(), down = from.subtract(look.multiply(from.dotProduct(look)));
             sitters(buffer, m, moon, down.length() < 1.0E-3 ? new Vec3d(0.0, 0.0, 1.0) : down.normalize(), far * 0.01, time);
@@ -129,6 +135,16 @@ public final class MoonThread {
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
         RenderSystem.disableBlend();
+    }
+
+    /** Where the thread is tied, as one sees it; null if there is no nail where one ought to be. */
+    private static Vec3d head(ClientWorld world, BlockPos at, Vec3d cam) {
+        BlockState state = world.isChunkLoaded(at) ? world.getBlockState(at) : null;
+        boolean there = state != null && state.getBlock() instanceof MoonNailBlock;
+        if (state != null && !there && Math.abs(at.getX() - cam.x) < 64.0 && Math.abs(at.getZ() - cam.z) < 64.0) {
+            return null;
+        }
+        return new Vec3d(at.getX() + 0.5 - cam.x, at.getY() + (there ? MoonNailBlock.head(state) : 0.4) - cam.y, at.getZ() + 0.5 - cam.z);
     }
 
     private interface Way {

@@ -288,6 +288,9 @@ public final class Ballroom extends Anchors.Landing {
             if (first || !has(p)) {
                 this.keep(p, new ItemStack(HotelItems.WATCH));
             }
+            if (com.windykindy49.dreamrift.block.Keepsakes.due(com.windykindy49.dreamrift.core.DreamerState.of(p), "manager", p.getRandom())) {
+                this.keep(p, new ItemStack(com.windykindy49.dreamrift.registry.ModItems.MANAGER_TROPHY));
+            }
             this.keep(p, com.windykindy49.dreamrift.hotel.waking.Lodging.key(this.room.random));
             this.room.give(p, this.found(new ItemStack(HotelItems.TIP, 13)));
             this.keep(p, new ItemStack(com.windykindy49.dreamrift.registry.ModItems.DREAM, 13));

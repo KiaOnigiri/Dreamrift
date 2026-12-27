@@ -1076,6 +1076,7 @@ public final class Vigil {
             Diver.log(p, "deep_insomnia");
             Diver.log(p, "deep_sleeper");
             DeepDeeds.give(p, "insomnia");
+            com.windykindy49.dreamrift.core.DreamerState.of(p).bump("wins.deep_insomnia", 1);
             p.addExperience(new_ ? 400 : 120);
             if (new_) {
                 p.getInventory().offerOrDrop(new ItemStack(DeepThings.FOLDED_ITEM));

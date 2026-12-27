@@ -1,4 +1,4 @@
-"""What borrowed night is kept in and held by: a bottle with some of it inside, and the four nails the moon can hang from, whole and driven into the ground.
+"""What borrowed night is kept in and held by: a bottle with some of it inside, and the nails the moon can hang from, whole and driven into the ground.
 python3 tools/night_tex.py   (item/night_vial, item/<grade>_nail, block/nail_<grade>, block/nail_sleepless_eye, block/nail_thread, block/nail_cracks; the models are in night_data.py)"""
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -14,7 +14,13 @@ METAL = {
     'midnight': T('08070e', '12111c', '1f1e2d', '303044', '464760', '62647f', '8c8fa8', 'c4c8d8'),                 # black steel
     'eater': T('4a3a22', '6e5a37', '97814f', 'baa66f', 'd5c593', 'e9deb6', 'f7f1d8', 'fffdf2'),                    # a tooth
     'sleepless': T('2b3044', '444b64', '636c88', '8590ad', 'a7b2cd', 'c6d0e6', 'e0e8f6', 'fafcff'),                # the dust of a moth's wing, pressed
+    'double': T('141c2c', '2c3c54', '52698a', '84a0bc', 'b4cadc', 'dbe8f2', 'f6fbff', 'ffffff'),                   # steel as bright as a mirror
+    'thirteenth': T('3a1e08', '603a0e', '8a5c18', 'b48228', 'd6a83e', 'ecca66', 'fbe79c', 'fffadc'),               # the brass of the hotel
 }
+NEEDLE = T('262a36', '474d5e', '6f7789', '9aa2b2', 'c2c9d5', 'e2e7ee', 'f8fafd', 'ffffff')
+PLASTIC = T('3e0410', '6c0a1a', '9c1424', 'c92430', 'e6464a', 'f57874', 'ffb6ae', 'fff0ec')                       # red, and as shiny as a boiled sweet
+ENAMEL = T('8f8a94', 'bdb9c0', 'dcd9dc', 'f3f1ef', 'ffffff')
+INK = T('1c1420', '5a1420', 'a01c26')
 THREAD = T('7f9ed6', 'b4cdf3', 'e4f0ff', 'ffffff')
 MOON = T('b98f3e', 'e8c56c', 'fbe9ad', 'fffbe6')
 WAX = T('8a7349', 'c4ab73', 'ead9a8', 'fff6d9')
@@ -109,6 +115,27 @@ def nail_item(grade):
                 img.putpixel((x, y), WAX[c])
         for (x, y), c in (((12, 2), 3), ((13, 1), 2)):
             img.putpixel((x, y), GOLD[c])
+    if grade == 'double':
+        # the other head: a little lower down, and just as good
+        for y in range(16):
+            for x in range(16):
+                u, v = ((x + 0.5 - 1.2) + (14.8 - y - 0.5)) * r2, ((x + 0.5 - 1.2) - (14.8 - y - 0.5)) * r2
+                if neck - 4.9 <= u < neck - 2.5 and abs(v) <= 4.4:
+                    k = (u - neck + 4.9) / 2.4
+                    img.putpixel((x, y), m[max(0, min(7, int(round((1.6 if k < 0.45 else 5.0) - 1.7 * v / 4.4))))])
+        for p, (what, w, k) in crown.items():
+            # what shines in a mirror: a band of light across it, and beside that a dark one
+            t = p[0] - p[1]
+            if t in (8, 9):
+                img.putpixel(p, m[7])
+            elif t in (6, 11):
+                img.putpixel(p, m[2 if t == 11 else 3])
+    if grade == 'thirteenth':
+        for p, (what, w, k) in crown.items():
+            img.putpixel(p, ENAMEL[max(0, min(4, int(round(3.4 - 1.6 * max(0.0, w)))))])
+        for (x, y), c in (((9, 3), 0), ((10, 4), 0), ((11, 3), 2), ((12, 4), 2), ((11, 5), 2), ((12, 6), 2)):
+            if (x, y) in crown:
+                img.putpixel((x, y), INK[c])
     if grade == 'sleepless':
         # an eye, in the side of its head
         for (x, y), c in (((9, 4), 2), ((10, 5), 3), ((11, 6), 1), ((10, 4), 3), ((11, 5), 0), ((12, 5), 2), ((11, 4), 2), ((12, 6), 1)):
@@ -117,6 +144,61 @@ def nail_item(grade):
     # the thread: two turns about the neck, and its loose end
     for x, y, c in ((7, 6, 3), (8, 7, 2), (9, 8, 1), (6, 7, 2), (7, 8, 3), (8, 9, 0), (9, 10, 2), (10, 11, 3), (11, 11, 2), (12, 10, 1), (13, 11, 2), (13, 12, 1), (12, 13, 2)):
         img.putpixel((x, y), THREAD[c])
+    return img
+
+
+def pin_item():
+    """A drawing pin such as no office has seen: a red head as wide as a plate, and a needle under it."""
+    img = Image.new('RGBA', (16, 16), CLEAR)
+    r2 = math.sqrt(0.5)
+    for y in range(16):
+        for x in range(16):
+            u, v = ((x + 0.5 - 1.0) + (15.0 - y - 0.5)) * r2, ((x + 0.5 - 1.0) - (15.0 - y - 0.5)) * r2
+            if 0 <= u < 11.0 and abs(v) <= 0.45 + 0.42 * min(1.0, u / 4.0):
+                img.putpixel((x, y), NEEDLE[max(0, min(7, int(round(4.6 - v * 2.6 - (1 - u / 11.0) * 0.8 - (1.8 if u > 9.6 else 0.0)))))])
+            # the plate, seen from above and aslant; its edge under it; and on it the boss, with a line of shadow about its foot
+            c = None
+            if ((u - 11.1) / 2.3) ** 2 + (v / 6.9) ** 2 <= 1.0:
+                c = 1.9 - 0.9 * v / 6.9
+            if ((u - 12.0) / 2.3) ** 2 + (v / 6.9) ** 2 <= 1.0:
+                c = 4.3 - 1.3 * v / 6.9 + (0.7 if ((u - 12.0) / 2.3) ** 2 + (v / 6.9) ** 2 > 0.62 and u > 12.0 else 0.0)
+            if ((u - 12.9) / 2.1) ** 2 + (v / 4.6) ** 2 <= 1.0:
+                c = 2.2
+            if ((u - 13.4) / 2.0) ** 2 + (v / 4.3) ** 2 <= 1.0:
+                c = 5.0 - 1.9 * v / 4.3 + (u - 13.4) * 0.25
+            if c is not None:
+                img.putpixel((x, y), PLASTIC[max(0, min(7, int(round(c))))])
+    for x, y, c in ((9, 2, 7), (10, 2, 7), (10, 3, 6), (9, 3, 6)):
+        if img.getpixel((x, y))[3]:
+            img.putpixel((x, y), PLASTIC[c])
+    # the thread: two turns under the plate, and its loose end
+    for x, y, c in ((6, 7, 3), (7, 8, 2), (8, 9, 1), (5, 8, 2), (6, 9, 3), (7, 10, 0), (8, 11, 2), (9, 12, 3), (10, 12, 2), (11, 11, 1), (12, 12, 2), (12, 13, 1), (11, 14, 2)):
+        img.putpixel((x, y), THREAD[c])
+    return img
+
+
+def pin():
+    """All of it on a sheet of 32: the needle (0,0 2x16), the plate from above (4,0 12x12) and from below (16,0 12x12), the boss from above (4,13 8x8), the edges of both (4,22 12x2 and 4,25 8x2)."""
+    img = Image.new('RGBA', (32, 32), CLEAR)
+    for y in range(16):
+        for x in range(2):
+            img.putpixel((x, y), NEEDLE[max(0, min(7, int(round((5.6, 3.0)[x] - y * 0.10 + (_hash(x, y // 3, 61) - 0.5) * 0.8))))])
+    def disc(x0, y0, n, f, corner):
+        for y in range(n):
+            for x in range(n):
+                e = min(x, y, n - 1 - x, n - 1 - y)
+                img.putpixel((x0 + x, y0 + y), PLASTIC[max(0, min(7, int(round(f(x, y, e, n)))))])
+    disc(4, 0, 12, lambda x, y, e, n: 3.6 - (x + y - n + 1) * 0.09 + (1.5 if e == 0 and (x < n - 1 and y < n - 1) else -0.9 if e == 0 else 0.0) - (0.9 if e == 1 and (x > 5 and y > 5) else 0.0), 2)
+    disc(16, 0, 12, lambda x, y, e, n: (1.0 if e == 0 else 1.8 if e < 4 else 1.3), 2)
+    disc(4, 13, 8, lambda x, y, e, n: 4.2 - (x + y - n + 1) * 0.16 + (0.9 if e == 0 and (x < 5 or y < 5) and x < n - 1 and y < n - 1 else -0.8 if e == 0 else 0.0), 1)
+    for x, y, c in ((1, 1, 7), (2, 1, 7), (3, 1, 6), (1, 2, 7), (2, 2, 6), (1, 3, 6), (5, 6, 2), (6, 5, 2), (6, 6, 1)):
+        img.putpixel((4 + x, 13 + y), PLASTIC[c])
+    for x in range(12):
+        for y in range(2):
+            img.putpixel((4 + x, 22 + y), PLASTIC[max(0, min(7, int(round((5.0, 2.4)[y] - abs(x - 3.2) * 0.17))))])
+    for x in range(8):
+        for y in range(2):
+            img.putpixel((4 + x, 25 + y), PLASTIC[max(0, min(7, int(round((5.8, 3.6)[y] - abs(x - 2.0) * 0.26))))])
     return img
 
 
@@ -176,6 +258,30 @@ def nail(grade, awake=False):
             for x in (1, 6):
                 if _hash(x, y, 59) > 0.35:
                     img.putpixel((x, y), m[2 if x == 1 else 1])
+    if grade == 'double':
+        # it shows whatever is over it: a sky, and along the edge of that a dark line
+        for y in range(8):
+            for x in range(8):
+                t = x + y
+                if max(abs(x - 3.5), abs(y - 3.5)) < 3:
+                    img.putpixel((8 + x, 3 + y), m[7 if t in (4, 5) else 6 if t in (3, 6) else 5 if t < 3 else 4 if t < 9 else 3 if t < 11 else 2])
+        crown(((6, 5, 1), (5, 6, 1), (6, 6, 1)), m)
+        for y in range(16):
+            # and the shaft too: a bright line down one side of it, and a dark one beside that
+            for x, c in ((0, 6), (1, 3), (2, 5), (3, 2), (4, 5), (5, 2), (6, 4), (7, 1)):
+                img.putpixel((x, y), m[max(0, c - (1 if y > 9 else 0) - (1 if (y + x) % 7 == 0 else 0))])
+    if grade == 'thirteenth':
+        # a plate of enamel, and the number on it, as on a door
+        for y in range(8):
+            for x in range(8):
+                e = min(x, y, 7 - x, 7 - y)
+                if e == 0:
+                    img.putpixel((8 + x, 3 + y), m[6 if x < 6 and y < 6 else 3])
+                else:
+                    img.putpixel((8 + x, 3 + y), ENAMEL[3 if x + y < 9 else 2])
+        for x, y in ((1, 2), (2, 1), (2, 2), (2, 3), (2, 4), (2, 5), (4, 1), (5, 1), (6, 2), (5, 3), (6, 4), (4, 5), (5, 5)):
+            img.putpixel((8 + x, 3 + y), INK[0])
+        img.putpixel((8 + 1, 3 + 6), INK[2]), img.putpixel((8 + 6, 3 + 6), INK[2])
     if grade == 'sleepless':
         lid = METAL['sleepless']
         if awake:
@@ -274,6 +380,8 @@ if __name__ == '__main__':
     for g in METAL:
         save(nail_item(g), f'item/{g}_nail.png')
         save(nail(g), f'block/nail_{g}.png')
+    save(pin_item(), 'item/pin_nail.png')
+    save(pin(), 'block/nail_pin.png')
     save(nail('sleepless', True), 'block/nail_sleepless_eye.png')
     save(nail_thread(), 'block/nail_thread.png')
     save(nail_cracks(), 'block/nail_cracks.png')

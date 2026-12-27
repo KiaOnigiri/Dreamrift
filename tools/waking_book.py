@@ -389,13 +389,13 @@ He holds out his hand. Take it: use him with yours. Then he asks one thing more,
 
 From then on nothing of yours is missing in the morning, and [[waking_guard]] stands by your bed.
 
-~ I had thought it would be worse. You did not finish your tea.''',
+~ I had thought it would be worse. You did not finish your tea. The [[keepsakes|cup]] is by your bed.''',
    '''## Чем кончается
 Он протянет руку: нажми на него. Потом спросит, что ему делать, пока ты спишь; ответ один.
 
 По утрам всё будет на месте, а у кровати встанет [[waking_guard]].
 
-~ Я думал, будет хуже. Чай ты так и не допил.''')
+~ Я думал, будет хуже. Чай ты так и не допил. [[keepsakes|Чашка]] у кровати.''')
 
 # ================================================================ what can be wrong
 _wch('oddities', mc('spyglass'), 'Oddities', 'Странности', 'See through a false morning', 'Распознайте ложное утро')

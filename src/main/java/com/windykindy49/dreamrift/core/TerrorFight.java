@@ -342,7 +342,15 @@ public final class TerrorFight {
         LootContextParameterSet params = new LootContextParameterSet.Builder(world).add(LootContextParameters.ORIGIN, at).add(LootContextParameters.THIS_ENTITY, player).build(LootContextTypes.GIFT);
         List<ItemStack> out = new ArrayList<>();
         Dreamer d = DreamerState.of(player);
+        boolean first = d.count(MidnightItems.WINS) == 0;
+        if (first) {
+            // its head for certain the first time, and by chance after that
+            out.add(new ItemStack(ModItems.TERROR_TROPHY));
+        }
         for (ItemStack stack : table.generateLoot(params)) {
+            if (first && stack.isOf(ModItems.TERROR_TROPHY)) {
+                continue;
+            }
             boolean thing = stack.isOf(ModItems.MIDNIGHT_CLOAK) || stack.isOf(ModItems.VIGIL_LANTERN) || stack.isOf(ModItems.NIGHTMARE_DAGGER);
             out.add(thing && owns(player, d, stack.getItem()) ? new ItemStack(ModItems.NIGHTMARE_TROPHY) : stack);
         }

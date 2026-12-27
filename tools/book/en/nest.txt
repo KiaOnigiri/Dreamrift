@@ -136,7 +136,7 @@ It is still beating, slowly and in time with nothing. Whoever took it out became
 @@ eater_things.eater_trophy
 A head on a stand, and its eyes still glow. On the floor it looks at whoever set it there. Use it while holding it, and it goes into your dream and stays there for good.
 
-Falls one time in ten.
+For the first victory it is always given, after that one time in ten.
 
 @@ eater_things.sleepwalker_mask
 Put it on and lie down. While you walk the [[plane|plane]], your body gets up and goes to the place that is beneath you, and you wake somewhere other than where you lay down. With its level it walks faster, one and a half times, then twice. A [[bedside|leash]] by the bed will hold it.

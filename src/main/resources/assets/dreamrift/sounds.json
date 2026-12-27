@@ -5885,6 +5885,26 @@
       "dreamrift:nail_worn"
     ]
   },
+  "block.moon_nail.false": {
+    "subtitle": "subtitles.dreamrift.block.moon_nail.false",
+    "sounds": [
+      "dreamrift:nail_false1",
+      "dreamrift:nail_false2"
+    ]
+  },
+  "block.moon_nail.again": {
+    "subtitle": "subtitles.dreamrift.block.moon_nail.again",
+    "sounds": [
+      "dreamrift:nail_again"
+    ]
+  },
+  "entity.sleepless.shrinks": {
+    "subtitle": "subtitles.dreamrift.entity.sleepless.shrinks",
+    "sounds": [
+      "dreamrift:sleepless_shrinks1",
+      "dreamrift:sleepless_shrinks2"
+    ]
+  },
   "block.guard.home": {
     "subtitle": "subtitles.dreamrift.block.guard.home",
     "sounds": [
