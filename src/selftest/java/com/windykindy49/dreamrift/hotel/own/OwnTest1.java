@@ -213,7 +213,6 @@ public final class OwnTest1 {
             HotelOpen.record(frida).setKnown();
             // (what her game has to be told of again in every world she comes to)
             olga.p.setExperienceLevel(9);
-            olga.p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.LUCK, 100000, 0, true, false, true));
             house(DOOR);
             house(OTHER);
             measure();
@@ -223,7 +222,9 @@ public final class OwnTest1 {
         // ------------------------------------------------------------------------------------------------ at the desk
         HotelOpen.checkIn(() -> olga, "Olga");
         after(2, () -> {
-            check("asleep, she has her level and what she is under, and her game knows of it (" + olga.level + ", " + olga.under.size() + ")", brought());
+            check("asleep, she has her level, and her game knows of it (" + olga.level + ")", olga.level == 9 && olga.p.experienceLevel == 9);
+            // (whoever goes to bed in a sitting has nothing in their blood any more: here it is put there for the way back)
+            olga.p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.LUCK, 100000, 0, true, false, true));
             check("whoever has not stopped the master of the house is not offered a number", !OwnDesk.waits(olga.p));
             BlockPos bell = HotelOpen.find(olga.room(), HotelBlocks.BELL);
             olga.moveTo(HotelBot.beside(HotelOpen.hotel(), olga.p.getPos(), bell), 0.0F, 0.0F);
@@ -251,7 +252,7 @@ public final class OwnTest1 {
         HotelOpen.checkOut(() -> olga);
         until("the first room is put up behind the scenes", 400, () -> Own.fitted(suite));
         after(2, () -> {
-            check("and so it does when she has woken (" + olga.level + ", " + olga.under.size() + ")", brought());
+            check("and so it does when she has woken, and of what she is under (" + olga.level + ", " + olga.under.size() + ")", brought());
             check("key, second key and plate have come home with her", in(olga, OwnThings.KEY).getCount() == 1 && in(olga, OwnThings.SECOND_KEY).getCount() == 1 && in(olga, OwnThings.PLATE).getCount() == 1);
             List<String> bad = whole();
             check("the room stands as it is drawn" + (bad.isEmpty() ? "" : ", but: " + bad.subList(0, Math.min(4, bad.size()))), bad.isEmpty());
@@ -292,6 +293,7 @@ public final class OwnTest1 {
             key(olga, OwnThings.KEY);
             turn(olga, DOOR);
             check("nor does the right one turn right after a blow", refused(olga).equals("blow") && Gate.all().isEmpty());
+            olga.p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.LUCK, 100000, 0, true, false, true));
         });
         after(Own.STILL + 5, () -> turn(olga, DOOR));
         through(() -> olga, () -> true, "Olga goes in");
