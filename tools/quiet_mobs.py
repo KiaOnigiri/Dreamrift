@@ -351,10 +351,6 @@ for s_, side in ((1, 'l'), (-1, 'r')):
 def _(s, v):
     for k, n in enumerate(s.boxes):
         clump(s, n, DARK, 1.0, amp=1.1, cell=3.0, seed=50 + k, light={'top': 0.5, 'bottom': -0.5, 'back': 0})
-        for f in SIDES:
-            fx, fy, fw, fh = s.faces(n)[f]
-            for y in range(fh):
-                for x in range(fw): s.px[fx + x, fy + y] = s.px[fx + x, fy + y][:3] + (238,)
     # its fingers are long
     for f in ('front', 'back'): art(s, 'hand', f, ['. . ', '. . ', '. . ', '. . '], {}, at=(0, 2), turn=f == 'back')
     flat(s, 'hand', CLEAR, ('bottom',)); art(s, 'hand', 'left', [' '] * 4, {}, at=(0, 2))
@@ -393,9 +389,9 @@ def _(s, v):
             for y in range(fh):
                 for x in range(fw):
                     c = s.px[fx + x, fy + y]
-                    if c != BLACK: s.px[fx + x, fy + y] = c[:3] + (190,)
+                    if c != BLACK: s.px[fx + x, fy + y] = c[:3] + (184,)
     # and what it draws after it
-    key = {k: c[:3] + (150,) for k, c in zip('abc', (AIRY[1], AIRY[2], AIRY[3]))}; key['.'] = CLEAR
+    key = {k: c[:3] + (184,) for k, c in zip('abc', (AIRY[1], AIRY[2], AIRY[3]))}; key['.'] = CLEAR
     for f in ('left', 'right'):
         flat(s, 'tail', CLEAR, (f,)); art(s, 'tail', f, ['cccbbb..aa....', 'ccccbbbbb..aa.', '...cccbbbbaa..', 'ccbb...bb...a.'], key, turn=f == 'right')
     for f in ('front', 'back'):

@@ -242,10 +242,9 @@ final class QuietModels {
         private final ModelPart root, hips, body, head;
         private final ModelPart[] boards = new ModelPart[3], arm = new ModelPart[2], fore = new ModelPart[2], leg = new ModelPart[2], shin = new ModelPart[2], foot = new ModelPart[2];
         private float delta;
-        float seen;
 
         Creak(ModelPart root) {
-            super(RenderLayer::getEntityTranslucent);
+            super(RenderLayer::getEntityCutoutNoCull);
             this.root = root;
             this.hips = root.getChild("hips");
             this.body = this.hips.getChild("body");
@@ -271,8 +270,9 @@ final class QuietModels {
         @Override
         public void setAngles(CreakEntity e, float limbAngle, float limbDistance, float t, float headYaw, float headPitch) {
             rest(this.root);
-            this.seen = MathHelper.clamp(MathHelper.lerp(this.delta, e.shownBefore, e.shown), 0.0F, 1.0F);
-            float fall = MathHelper.clamp((e.deathTime + (e.deathTime > 0 ? this.delta : 0.0F)) / 11.0F, 0.0F, 1.0F), apart = (1.0F - this.seen) * (1.0F - this.seen), a = limbAngle * 0.78F, w = Math.min(1.0F, limbDistance * 1.6F);
+            // (it is not that one sees it better and better: its boards come together)
+            float seen = MathHelper.clamp(MathHelper.lerp(this.delta, e.shownBefore, e.shown), 0.0F, 1.0F);
+            float fall = MathHelper.clamp((e.deathTime + (e.deathTime > 0 ? this.delta : 0.0F)) / 11.0F, 0.0F, 1.0F), apart = (1.0F - seen) * (1.0F - seen), a = limbAngle * 0.78F, w = Math.min(1.0F, limbDistance * 1.6F);
             // it walks as a ladder would: from one stiff leg to the other, and all of it goes along
             float step = MathHelper.sin(a), rattle = e.hurtTime > 0 ? MathHelper.sin(t * 2.6F) * 0.09F * e.hurtTime / 10.0F : 0.0F;
             this.hips.roll = step * 0.09F * w + MathHelper.sin(t * 0.07F) * 0.025F;
@@ -320,7 +320,7 @@ final class QuietModels {
 
         @Override
         public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float r, float g, float b, float a) {
-            this.root.render(matrices, vertices, light, overlay, r, g, b, a * this.seen);
+            this.root.render(matrices, vertices, light, overlay, r, g, b, a);
         }
     }
 
@@ -393,10 +393,10 @@ final class QuietModels {
     static final class Shadow extends EntityModel<ShadowEntity> {
         private final ModelPart root, body, back, head;
         private final ModelPart[] arm = new ModelPart[2], hand = new ModelPart[2], knee = new ModelPart[2];
-        private float delta, thick;
+        private float delta;
 
         Shadow(ModelPart root) {
-            super(RenderLayer::getEntityTranslucent);
+            super(RenderLayer::getEntityCutoutNoCull);
             this.root = root;
             this.body = root.getChild("body");
             this.back = this.body.getChild("back");
@@ -418,7 +418,6 @@ final class QuietModels {
         public void setAngles(ShadowEntity e, float limbAngle, float limbDistance, float t, float headYaw, float headPitch) {
             rest(this.root);
             float sits = MathHelper.lerp(this.delta, e.sitsBefore, e.sits), lit = MathHelper.lerp(this.delta, e.litBefore, e.lit), air = MathHelper.sin(t * 0.101F);
-            this.thick = Math.min(1.0F, sits * 1.3F) * (1.0F - lit * 0.45F);
             // it grows up out of the blanket, and is the heavier the longer it sits there
             this.body.yScale = Math.max(0.03F, sits) * (1.0F + air * 0.03F) * (1.0F - lit * 0.25F);
             this.body.xScale = this.body.zScale = 1.0F + (1.0F - sits) * 0.35F - lit * 0.18F;
@@ -437,7 +436,7 @@ final class QuietModels {
 
         @Override
         public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float r, float g, float b, float a) {
-            this.root.render(matrices, vertices, light, overlay, r, g, b, a * this.thick);
+            this.root.render(matrices, vertices, light, overlay, r, g, b, a);
         }
     }
 
@@ -474,7 +473,7 @@ final class QuietModels {
             float blows = MathHelper.lerp(this.delta, e.cheeksBefore, e.cheeks), turns = MathHelper.lerp(this.delta, e.turnsBefore, e.turns), gone = e.deathTime > 0 ? MathHelper.clamp((e.deathTime + this.delta) / 6.0F, 0.0F, 1.0F) : 0.0F;
             double dx = e.getX() - e.prevX, dz = e.getZ() - e.prevZ;
             float pace = (float)Math.min(1.0, Math.sqrt(dx * dx + dz * dz) * 5.0);
-            this.thin = (0.80F + MathHelper.sin(t * 0.13F) * 0.10F) * (1.0F - gone);
+            this.thin = gone > 0.0F ? 0.45F : 0.86F;
             this.head.pivotY += MathHelper.sin(turns * 0.8F) * 0.8F;
             this.head.pitch = 0.10F + pace * 0.18F - blows * 0.12F;
             this.head.roll = MathHelper.sin(turns * 0.55F) * 0.12F;

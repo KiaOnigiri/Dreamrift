@@ -191,7 +191,7 @@ final class ThingRenderer {
         float size = MathHelper.lerp(MathHelper.clamp(has * 1.15F, 0.0F, 1.0F), 0.32F, 1.12F) * (1.0F - out), restless = cupped ? 0.15F : MathHelper.lerp(has, 1.0F, 0.35F);
         float quiver = (MathHelper.sin(t * 0.53F) * 0.5F + MathHelper.sin(t * 1.27F + 1.0F) * 0.3F + MathHelper.sin(t * 2.9F) * 0.2F) * restless;
         int frame = MathHelper.floor(t * 0.35F) % 4;
-        VertexConsumer v = consumers.getBuffer(RenderLayer.getEntityTranslucentEmissive(FLAME));
+        VertexConsumer v = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(FLAME));
         MinecraftClient client = MinecraftClient.getInstance();
         float yaw = client.gameRenderer.getCamera().getYaw();
         for (float[] at : WICKS[s.get(CandleBlock.CANDLES) - 1]) {
@@ -203,10 +203,10 @@ final class ThingRenderer {
             float high = 0.44F * size * (1.0F + quiver * 0.10F + (long_ ? 0.35F : 0.0F)), wide = 0.22F * size * (1.0F - quiver * 0.05F);
             MatrixStack.Entry m = matrices.peek();
             float u0 = frame * 0.25F, u1 = u0 + 0.25F, row = has < 0.22F ? 0.5F : 0.0F;
-            QuietRenderers.corner(v, m, -wide * 0.5, high, 0.0, u0, row, 1.0F, 0.95F, 15728880);
-            QuietRenderers.corner(v, m, -wide * 0.5, 0.0, 0.0, u0, row + 0.5F, 1.0F, 0.95F, 15728880);
-            QuietRenderers.corner(v, m, wide * 0.5, 0.0, 0.0, u1, row + 0.5F, 1.0F, 0.95F, 15728880);
-            QuietRenderers.corner(v, m, wide * 0.5, high, 0.0, u1, row, 1.0F, 0.95F, 15728880);
+            QuietRenderers.corner(v, m, -wide * 0.5, high, 0.0, u0, row, 1.0F, 1.0F, 15728880);
+            QuietRenderers.corner(v, m, -wide * 0.5, 0.0, 0.0, u0, row + 0.5F, 1.0F, 1.0F, 15728880);
+            QuietRenderers.corner(v, m, wide * 0.5, 0.0, 0.0, u1, row + 0.5F, 1.0F, 1.0F, 15728880);
+            QuietRenderers.corner(v, m, wide * 0.5, high, 0.0, u1, row, 1.0F, 1.0F, 15728880);
             matrices.pop();
         }
     }

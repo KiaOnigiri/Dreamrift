@@ -240,7 +240,7 @@ public class ChillEntity extends NightEntity {
             if (s != WARM && this.age % 22 == this.getId() % 22) {
                 // his breath stands in the air before him
                 Vec3d f = this.getRotationVec(1.0F);
-                this.getWorld().addParticle(QuietThings.MIST, this.getX() + f.x * 0.5, this.getEyeY() - 0.15, this.getZ() + f.z * 0.5, f.x * 0.02, 0.01, f.z * 0.02);
+                this.getWorld().addParticle(ParticleTypes.SNOWFLAKE, this.getX() + f.x * 0.5, this.getEyeY() - 0.15, this.getZ() + f.z * 0.5, f.x * 0.04, 0.02, f.z * 0.04);
             }
         }
     }

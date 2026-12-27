@@ -23,7 +23,7 @@ import net.minecraft.util.math.Vec3d;
 
 /** The First Cockerel, with the sun in his throat: it shines through him as he draws breath, it stands out of his beak in rays when he crows, and in the end it leaves him and goes up. */
 final class CockerelRenderer extends MobEntityRenderer<CockerelEntity, CockModel> {
-    private static final Identifier SKIN = QuietRenderers.skin("cockerel"), THREAD = QuietRenderers.skin("noose"), SUN = QuietRenderers.skin("sun"), HALO = QuietRenderers.skin("sun_halo");
+    private static final Identifier SKIN = QuietRenderers.skin("cockerel"), THREAD = QuietRenderers.skin("noose"), SUN = QuietRenderers.skin("sun");
     private static final RenderLayer GLOW = RenderLayer.getEyes(QuietRenderers.skin("cockerel_glow")), RAYS = RenderLayer.getEyes(QuietRenderers.skin("ray"));
     private final ItemRenderer items;
 
@@ -62,20 +62,26 @@ final class CockerelRenderer extends MobEntityRenderer<CockerelEntity, CockModel
         });
     }
 
+    /** Beams, as square as the sun they come from: a quarter of a block wide from one end to the other, and each as long as it pleases, by whole steps. */
     private static void rays(MatrixStack matrices, VertexConsumer v, float t, float how) {
         matrices.scale(1.0F / CockModel.SCALE, 1.0F / CockModel.SCALE, 1.0F / CockModel.SCALE);
         matrices.translate(0.0F, -0.075F, -0.4F);
-        for (int k = 0; k < 9; k++) {
-            float a = k * 2.399F, wide = 0.10F + 0.42F * (k % 3) / 2.0F, far = 5.5F + 3.0F * MathHelper.sin(k * 1.9F), own = how * (0.45F + 0.35F * MathHelper.sin(t * 0.7F + k * 2.0F));
+        for (int k = 0; k < 7; k++) {
+            float far = Math.round((k == 0 ? 3.2F : 1.7F + 0.8F * MathHelper.sin(k * 1.9F) + 0.5F * MathHelper.sin(t * 0.35F + k * 2.0F)) * how * 4.0F) * 0.25F;
+            if (far <= 0.0F) {
+                continue;
+            }
             matrices.push();
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotation(a + t * 0.013F));
-            matrices.multiply(RotationAxis.POSITIVE_X.rotation(wide));
-            MatrixStack.Entry m = matrices.peek();
-            float r = 0.10F, o = 0.42F + 0.05F * k;
-            QuietRenderers.corner(v, m, -r, 0.0, 0.0, 0.0F, 0.0F, own, 1.0F, 15728880);
-            QuietRenderers.corner(v, m, r, 0.0, 0.0, 1.0F, 0.0F, own, 1.0F, 15728880);
-            QuietRenderers.corner(v, m, o, 0.0, -far, 1.0F, 1.0F, own, 1.0F, 15728880);
-            QuietRenderers.corner(v, m, -o, 0.0, -far, 0.0F, 1.0F, own, 1.0F, 15728880);
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotation(k * MathHelper.PI / 3.0F));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotation(k == 0 ? 0.0F : 0.62F));
+            for (int side = 0; side < 2; side++) {
+                MatrixStack.Entry m = matrices.peek();
+                QuietRenderers.corner(v, m, -0.125, 0.0, 0.0, 0.0F, 0.0F, 1.0F, 1.0F, 15728880);
+                QuietRenderers.corner(v, m, 0.125, 0.0, 0.0, 1.0F, 0.0F, 1.0F, 1.0F, 15728880);
+                QuietRenderers.corner(v, m, 0.125, 0.0, -far, 1.0F, 1.0F, 1.0F, 1.0F, 15728880);
+                QuietRenderers.corner(v, m, -0.125, 0.0, -far, 0.0F, 1.0F, 1.0F, 1.0F, 15728880);
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(90.0F));
+            }
             matrices.pop();
         }
     }
@@ -146,9 +152,7 @@ final class CockerelRenderer extends MobEntityRenderer<CockerelEntity, CockModel
             matrices.translate(at.x, at.y, at.z);
             matrices.multiply(this.dispatcher.getRotation());
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
-            sheet(matrices, consumers.getBuffer(RenderLayer.getEyes(HALO)), big * 3.4F, how * 0.85F);
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotation(t * 0.02F));
-            sheet(matrices, consumers.getBuffer(RenderLayer.getEyes(SUN)), big, how);
+            sheet(matrices, consumers.getBuffer(RenderLayer.getEyes(SUN)), big * 2.2F, how);
             matrices.pop();
         }
     }
