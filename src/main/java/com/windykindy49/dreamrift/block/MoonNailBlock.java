@@ -31,6 +31,31 @@ import net.minecraft.world.WorldView;
  * What comes of that is {@link BorrowedNight}'s business.
  */
 public class MoonNailBlock extends Block {
+    /** What a nail is made after, and with that how long it can hold the moon and how hard it is to draw. The last of them does not sleep, and needs nobody to watch by it. */
+    public enum Grade {
+        BAD, MIDNIGHT, EATER, SLEEPLESS;
+
+        /** The longest it holds, in ticks. */
+        public int holds() {
+            return switch (this) {
+                case BAD -> BorrowedNight.BAD_HOLDS;
+                case MIDNIGHT -> BorrowedNight.MIDNIGHT_HOLDS;
+                case EATER -> BorrowedNight.EATER_HOLDS;
+                case SLEEPLESS -> BorrowedNight.SLEEPLESS_HOLDS;
+            };
+        }
+
+        /** One pair of hands draws it by a notch in so many ticks. */
+        public int notch() {
+            return switch (this) {
+                case BAD -> BorrowedNight.BAD_NOTCH;
+                case MIDNIGHT -> BorrowedNight.MIDNIGHT_NOTCH;
+                case EATER -> BorrowedNight.EATER_NOTCH;
+                case SLEEPLESS -> BorrowedNight.SLEEPLESS_NOTCH;
+            };
+        }
+    }
+
     /** How deep it is: 0 it is only set on the ground, 3 it is all the way in. */
     public static final IntProperty DRIVEN = IntProperty.of("driven", 0, BorrowedNight.NOTCHES);
     /** Whether the moon hangs by it. */
@@ -39,13 +64,18 @@ public class MoonNailBlock extends Block {
     private static final VoxelShape[] SHAPES = new VoxelShape[HEAD.length];
 
     static {
-        for (int i = 0; i < HEAD.length; i++) {
+        // set on the ground and not struck yet, it leans
+        SHAPES[0] = createCuboidShape(2.5, 0.0, 4.5, 12.0, 15.0, 11.5);
+        for (int i = 1; i < HEAD.length; i++) {
             SHAPES[i] = VoxelShapes.union(createCuboidShape(5.5, 0.0, 5.5, 10.5, HEAD[i], 10.5), createCuboidShape(4.0, HEAD[i], 4.0, 12.0, HEAD[i] + 2.5, 12.0));
         }
     }
 
-    public MoonNailBlock(Settings settings) {
+    public final Grade grade;
+
+    public MoonNailBlock(Grade grade, Settings settings) {
         super(settings);
+        this.grade = grade;
         this.setDefaultState(this.stateManager.getDefaultState().with(DRIVEN, 0).with(HOLDS, false));
     }
 

@@ -291,6 +291,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'own_data.py'
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep_data.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_data.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data16.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'night_data.py'), encoding='utf-8').read())
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_sounds                                                                       # (brings in every chapter of tools/sound, so that the families are known)
 from sound import events
@@ -324,6 +325,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang10.py'),
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang11.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang12.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang13.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'night_lang.py'), encoding='utf-8').read())
 WONDER = 'lang'; exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wonder_data.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_lang.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'waking_lang.py'), encoding='utf-8').read())

@@ -5821,6 +5821,70 @@
       "dreamrift:vial_drink2"
     ]
   },
+  "item.night_vial.scoop": {
+    "subtitle": "subtitles.dreamrift.item.night_vial.scoop",
+    "sounds": [
+      "dreamrift:night_scoop1",
+      "dreamrift:night_scoop2"
+    ]
+  },
+  "item.night_vial.pour": {
+    "subtitle": "subtitles.dreamrift.item.night_vial.pour",
+    "sounds": [
+      "dreamrift:night_pour1",
+      "dreamrift:night_pour2"
+    ]
+  },
+  "block.moon_nail.blow": {
+    "subtitle": "subtitles.dreamrift.block.moon_nail.blow",
+    "sounds": [
+      "dreamrift:nail_blow1",
+      "dreamrift:nail_blow2",
+      "dreamrift:nail_blow3"
+    ]
+  },
+  "block.moon_nail.dull": {
+    "subtitle": "subtitles.dreamrift.block.moon_nail.dull",
+    "sounds": [
+      "dreamrift:nail_dull1",
+      "dreamrift:nail_dull2"
+    ]
+  },
+  "block.moon_nail.holds": {
+    "subtitle": "subtitles.dreamrift.block.moon_nail.holds",
+    "sounds": [
+      "dreamrift:nail_holds"
+    ]
+  },
+  "block.moon_nail.hum": {
+    "subtitle": "subtitles.dreamrift.block.moon_nail.hum",
+    "sounds": [
+      "dreamrift:nail_hum1",
+      "dreamrift:nail_hum2",
+      "dreamrift:nail_hum3"
+    ]
+  },
+  "block.moon_nail.creak": {
+    "subtitle": "subtitles.dreamrift.block.moon_nail.creak",
+    "sounds": [
+      "dreamrift:nail_creak1",
+      "dreamrift:nail_creak2",
+      "dreamrift:nail_creak3",
+      "dreamrift:nail_creak4"
+    ]
+  },
+  "block.moon_nail.torn": {
+    "subtitle": "subtitles.dreamrift.block.moon_nail.torn",
+    "sounds": [
+      "dreamrift:nail_torn"
+    ]
+  },
+  "block.moon_nail.worn": {
+    "subtitle": "subtitles.dreamrift.block.moon_nail.worn",
+    "sounds": [
+      "dreamrift:nail_worn"
+    ]
+  },
   "item.sonnik.open": {
     "subtitle": "subtitles.dreamrift.item.sonnik.open",
     "sounds": [

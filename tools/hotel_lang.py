@@ -189,7 +189,7 @@ for k, en, ru in [
 for k, en, ru in [
         ('hotel_desk', 'Reception', 'Стойка'), ('hotel_lift', 'Lift', 'Лифт'), ('hotel_call', 'Cloakroom', 'Камера хранения'), ('hotel_bag', "Bellhop's Suitcase", 'Чемодан коридорного'),
         ('hotel_desk.out', 'Check out', 'Выписаться'), ('hotel_desk.bed', 'To the bed', 'К кровати'),
-        ('hotel_desk.lost', 'Lost and found', 'Бюро находок'), ('hotel_desk.back', 'Bring back: %s', 'Вернуть: %s'), ('hotel_desk.dawn', 'Time left: %s', 'Осталось: %s'), ('hotel_desk.priced', '%s (tips: %s)', '%s (чаевые: %s)'),
+        ('hotel_desk.lost', 'Lost and found', 'Бюро находок'), ('hotel_desk.back', 'Bring back: %s', 'Вернуть: %s'), ('hotel_desk.dawn', 'Time left: %s', 'Осталось: %s'), ('hotel_desk.later', 'Late check-out: 2 more minutes', 'Поздний выезд: ещё 2 минуты'), ('hotel_desk.priced', '%s (tips: %s)', '%s (чаевые: %s)'),
         ('hotel_lift.lobby', 'Lobby', 'Холл'), ('hotel_lift.landing', 'After No. %s', 'После № %s'),
         ('hotel_number.done', 'Done', 'Готово'), ('hotel_number.none', 'No number', 'Без номера'),
         ('hotel_rules', 'House Rules', 'Правила проживания'),

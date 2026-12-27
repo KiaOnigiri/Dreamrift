@@ -1,0 +1,27 @@
+{
+  "type": "dreamrift:keeps_trophy",
+  "category": "misc",
+  "pattern": [
+    "VTV",
+    " B ",
+    " O "
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "O": {
+      "item": "dreamrift:reinforced_onirite"
+    },
+    "T": {
+      "tag": "dreamrift:trophies/midnight"
+    },
+    "V": {
+      "item": "dreamrift:night_vial"
+    }
+  },
+  "result": {
+    "item": "dreamrift:midnight_nail",
+    "count": 1
+  }
+}
