@@ -417,7 +417,7 @@ final class DevAfarTour {
     }
 
     private static String where(ServerPlayerEntity p) {
-        return String.format(Locale.ROOT, "%s %s in %s at %.1f %.1f %.1f", p.getEntityName(), SleepManager.isAsleep(p) ? SleepManager.isDreaming(p) ? "dreams" : "asleep" : "awake",
-            p.getWorld().getRegistryKey().getValue().getPath(), p.getX(), p.getY(), p.getZ());
+        return String.format(Locale.ROOT, "%s %s in %s at %.1f %.1f %.1f, level %d, under %s", p.getEntityName(), SleepManager.isAsleep(p) ? SleepManager.isDreaming(p) ? "dreams" : "asleep" : "awake",
+            p.getWorld().getRegistryKey().getValue().getPath(), p.getX(), p.getY(), p.getZ(), p.experienceLevel, p.getStatusEffects().stream().map(e -> e.getEffectType().getTranslationKey().replaceAll(".*\\.", "")).toList());
     }
 }

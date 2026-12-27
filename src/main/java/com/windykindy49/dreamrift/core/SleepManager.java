@@ -438,7 +438,7 @@ public final class SleepManager {
         return false;
     }
 
-    /** Takes a sleeper from one layer of sleep to another without that counting as leaving sleep. */
+    /** Takes somebody from one world to another without that counting as leaving sleep: into a dream, from one layer of sleep to another, and back to their bed. Whoever goes from world to world goes this way. */
     public static void move(ServerPlayerEntity player, ServerWorld to, double x, double y, double z, float yaw, float pitch) {
         boolean over = player.getWorld() != to;
         // (what one has stood on stays behind: else it would be looked for in this world, at the place where it was in the other, and the whole server would wait till the ground there is made)
@@ -853,12 +853,7 @@ public final class SleepManager {
         BlockPos middle = DreamWorld.origin(plotOf(d));
         boolean same = bed != null && d.bedroom != null;
         Passage.ASLEEP.send(player, d.bedroom == null ? null : same ? Passage.pillow(middle) : Passage.ground(Vec3d.ofBottomCenter(middle)), 0);
-        moving = true;
-        try {
-            player.teleport(hotel ? com.windykindy49.dreamrift.hotel.Hotel.world(server) : DreamWorld.world(server), built.spawn().x, built.spawn().y, built.spawn().z, same ? Passage.look(bed) : yaw, 0.0F);
-        } finally {
-            moving = false;
-        }
+        move(player, hotel ? com.windykindy49.dreamrift.hotel.Hotel.world(server) : DreamWorld.world(server), built.spawn().x, built.spawn().y, built.spawn().z, same ? Passage.look(bed) : yaw, 0.0F);
         for (ItemStack stack : carried) {
             if (!stack.isEmpty()) {
                 player.dropItem(stack, false);
@@ -1047,12 +1042,7 @@ public final class SleepManager {
         if (reason != Wake.LEFT) {
             (reason.own ? Passage.AWAKE : reason == Wake.FALL ? Passage.FALL : Passage.START).send(player, pillow, 0);
         }
-        moving = true;
-        try {
-            player.teleport(to, at.x, at.y, at.z, look, 0.0F);
-        } finally {
-            moving = false;
-        }
+        move(player, to, at.x, at.y, at.z, look, 0.0F);
         player.fallDistance = 0.0F;
         player.setVelocity(Vec3d.ZERO);
         player.velocityModified = true;

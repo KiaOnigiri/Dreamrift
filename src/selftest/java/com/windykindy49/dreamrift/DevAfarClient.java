@@ -43,6 +43,12 @@ final class DevAfarClient {
                 return;
             }
             ticks++;
+            // (what the game knows of whoever plays: told whenever it changes, and in which world)
+            String knows = client.world.getRegistryKey().getValue().getPath() + ", level " + client.player.experienceLevel + ", under " + client.player.getStatusEffects().stream().map(e -> e.getEffectType().getTranslationKey().replaceAll(".*\\.", "")).sorted().toList();
+            if (!knows.equals(known)) {
+                Dreamrift.LOG.info("AFAR KNOWS " + scene + " " + ticks + ": " + known + " -> " + knows);
+                known = knows;
+            }
             // (in open water One swims on, level and a little upwards, as a diver on the way home does)
             boolean swims = scene.equals("c_swim") && client.player.getGameProfile().getName().equals("One");
             if (scene.startsWith("t_")) {
@@ -124,6 +130,7 @@ final class DevAfarClient {
     }
 
     private static String world = "";
+    private static String known = "";
 
     /** To a number of one's own one goes as anybody would: the key is turned once in the door one stands before, and then one walks straight on. The door on the river is pushed. */
     private static void door(net.minecraft.client.MinecraftClient client) {
