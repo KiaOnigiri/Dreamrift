@@ -45,12 +45,12 @@ Go into the dream of a sleeping creature
 @@ mob_dreams
 > A cow in a dream: plenty. A bat: a draught.
 
-A cow dreams of a meadow, a bat of a cave, a villager of a market. Whatever is hunted dreams of the hunter. Such dreams are dark and [[shade|shades]] walk in them, but there is more to gather there.
+A cow dreams of a meadow, a bat of a cave, a villager of a market. Whatever is hunted dreams of the hunter. Such dreams are dark and [[shade|shades]] walk in them, but there is more to gather.
 
 @@ mob_dreams.1
-The dream of a creature is small: one island, put together the way that creature sees the world. You come in at one end, and at the other lies a [[fragments|scrap of the dream]]. With a kind new to you it is always there, after that one time in four. The scrap comes out with you.
+The dream of a creature is small: one island, put together the way it sees the world. You come in at one end, and at the other lies a [[fragments|scrap of the dream]]. With a kind new to you it is always there, after that one time in four, and it comes out with you.
 
-If you have had dealings with the owner of the dream before, look for [[dream_of_you|yourself]] in it.
+If you have had dealings with the owner of the dream, look for [[dream_of_you|yourself]] in it.
 
 // ------------------------------------------------------------
 @@ fragments.title

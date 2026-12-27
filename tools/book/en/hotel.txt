@@ -14,14 +14,12 @@ Find the door with the number 1 in your own dream
 @@ hotel_door
 > A door without walls: an invitation.
 
-It stands in your dream, not far from where you come to yourself. There is a 1 on it, light falls from under it, and now and then somebody knocks on it from the inside.
+It stands in your dream, not far from where you come to yourself. There is a 1 on it, light falls from under it, and now and then somebody knocks from the inside.
 
 @@ hotel_door.1
-It does nothing by itself. Walk past, and tomorrow it stands there again.
+It does nothing by itself. Walk past, and tomorrow it stands there again, until the Porter hands you [[hotel_card|a card]].
 
 Touch it, and a key turns on the other side. Behind it is [[hotel_lobby|the lobby of a hotel]], where you spend the rest of the night. The first visit is free.
-
-The door comes back until the Porter hands you [[hotel_card|a card]].
 
 // ------------------------------------------------------------
 @@ hotel_card.title
@@ -613,10 +611,10 @@ Meet an Oversleeper
 A guest who has slept for so long that he and his armchair have grown together. Where the snoring comes from, there he sits, or hangs in a bed that floats. While he sleeps he harms nobody.
 
 @@ hotel_oversleeper.1
-Go by crouching, or [[hotel_robe|in the hotel slippers]], and with nothing in your hands that shines. Steps, running, a jump, a blow, a bell, a lamp lit near him: he hears and sees it from twelve blocks, and the nearer the better. First he mutters and tosses. Stand still then, and he settles.
+Go by crouching, or [[hotel_robe|in the hotel slippers]], and with nothing in your hands that shines. Steps, a jump, a blow, a bell, a lamp lit near him: he hears and sees it from twelve blocks. First he mutters and tosses. Stand still then, and he settles.
 
 @@ hotel_oversleeper.2
-Once awake he gets up together with the armchair and goes to the light: to what you have in your hand, or to the nearest lamp. If there is no light, he comes to you. At every touch you walk slower, and your eyes close for a moment. The third touch puts you to sleep: you come to yourself three numbers back, and the night is a minute shorter.
+Once awake he gets up together with the armchair and goes to the light, in your hand or in the nearest lamp. If there is no light, he comes to you. With every touch you walk slower. The third puts you to sleep: you come to yourself three numbers back, and the night is a minute shorter.
 
 He falls asleep again by a burning lamp, if nobody makes a noise for three seconds.
 
@@ -987,12 +985,12 @@ Grow a door and hang it in the doorway
 @@ hotel_room_door_tree
 > To pick a door from a branch: all in good time.
 
-There is a doorway, there is a number over it, and there is no door. Doors grow on the tree, and the numbers on them are too small as yet.
+There is a doorway, a number over it, and no door. Doors grow on the tree, and the numbers on them are too small as yet.
 
 @@ hotel_room_door_tree.1
 Water them. The can lies by the water. With each watering the number grows, on every door by its own measure: from one to four. Water each once, and count.
 
-You want the one that will come to exactly the number over the doorway. When it is ripe it falls. Pick it up and use it on the doorway. One that has gone past the number crumbles and grows anew.
+You want the one that will come to exactly the number over the doorway. Ripe, it falls: pick it up and use it on the doorway. One that has gone past crumbles and grows anew.
 
 // ------------------------------------------------------------
 @@ hotel_room_giant.title

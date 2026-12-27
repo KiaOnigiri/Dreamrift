@@ -28,7 +28,7 @@ You can also simply step off the edge. But then all you gathered in the night is
 
 @@ first_dream.2
 ## Odds and ends in the air
-Around every dream, above the bridges and below them, something or other hangs: a lamp under a tuft of wool, a chair and a table, three steps of a staircase, a window without a wall. You cannot walk to them, but there are those who in a dream [[lucid|do not walk]].
+Around every dream, above the bridges and below them, something or other hangs: a lamp under a tuft of wool, three steps of a staircase, a window without a wall. You cannot walk to them, but there are those who in a dream [[lucid|do not walk]].
 
 // ------------------------------------------------------------
 @@ dreams.title
@@ -115,7 +115,7 @@ While you are away the body lies in plain sight, with everything of yours on it.
 @@ body.1
 Let anybody strike it, and you wake, and the blow is yours. An [[alarm|alarm clock]] wakes you too, and a [[bell|hand bell]], and [[sleepless|one who cannot sleep]].
 
-So sleep behind a closed door, and in the dream look for a [[window|window]]: you can see in it who has come in.
+So sleep behind a closed door, and in the dream look for a [[window|window]]: it shows who has come in.
 
 Dying in a dream is nothing to fear. You wake as whole as you lay down, only without tonight's dreams, and for three minutes you cannot fall asleep.
 
