@@ -22,6 +22,7 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.context.LootContextParameterSet;
+import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -170,8 +171,13 @@ public class StoneOwlBlock extends BlockWithEntity implements Waterloggable {
         super.onPlaced(world, pos, state, placer, stack);
         if (placer instanceof PlayerEntity p && world.getBlockEntity(pos) instanceof StoneOwlBlockEntity owl) {
             owl.setOwner(p.getUuid());
-            if (world instanceof ServerWorld here && !Owls.dreamt(here)) {
-                Muster.enter(here, pos, p.getUuid(), "block.dreamrift.stone_owl");
+            if (world instanceof ServerWorld here) {
+                if (!Owls.dreamt(here)) {
+                    Muster.enter(here, pos, p.getUuid(), "block.dreamrift.stone_owl");
+                }
+                if (owl.minded() && Muster.won(here.getServer(), p.getUuid(), Muster.Won.BOGEY)) {
+                    world.setBlockState(pos, state.with(STRANGERS, true), Block.NOTIFY_ALL);
+                }
             }
         }
         if (placer instanceof ServerPlayerEntity p) {
@@ -184,7 +190,14 @@ public class StoneOwlBlock extends BlockWithEntity implements Waterloggable {
     @SuppressWarnings("deprecation")
     @Override
     public List<ItemStack> getDroppedStacks(BlockState state, LootContextParameterSet.Builder builder) {
-        return Owls.dreamt(builder.getWorld()) ? List.of() : super.getDroppedStacks(state, builder);
+        if (Owls.dreamt(builder.getWorld())) {
+            return List.of();
+        }
+        List<ItemStack> as = super.getDroppedStacks(state, builder);
+        if (state.get(STRANGERS) && builder.getOptional(LootContextParameters.BLOCK_ENTITY) instanceof StoneOwlBlockEntity owl && Muster.won(builder.getWorld().getServer(), owl.owner(), Muster.Won.BOGEY)) {
+            as.stream().filter(s -> s.isOf(Watch.STONE_OWL_ITEM)).forEach(StoneOwlBlockEntity::keep);
+        }
+        return as;
     }
 
     @Override

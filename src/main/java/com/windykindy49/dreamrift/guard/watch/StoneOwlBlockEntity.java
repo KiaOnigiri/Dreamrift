@@ -17,6 +17,8 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
@@ -62,6 +64,10 @@ public class StoneOwlBlockEntity extends BlockEntity {
     private int foe;
     /** It is no more than the stone it is made of: so it is while a boss is about, while there is nobody near for it to guard, in a nightmare, and wherever it has only been dreamt along with something else. */
     private boolean sleeps, dozes, rolled;
+    /** How much farther than others it sees and hears: its master has got the better of the Night Terror. */
+    private double keen = 1.0;
+    /** It comes out of a pocket where it has kept in mind that it minded strangers. */
+    private boolean minded;
     // ---- how it is seen: the head turned about, bent and tilted; the lids; the ears, the wings, the light in its eyes
     private float yaw, wasYaw, pitch, wasPitch, roll, wasRoll, ears, wasEars, wings, wasWings, glow, wasGlow;
     private float fromYaw, fromPitch, fromRoll, toYaw, toPitch, toRoll;
@@ -158,6 +164,7 @@ public class StoneOwlBlockEntity extends BlockEntity {
                 }
                 this.dozes = !Muster.attended(world, this.eyes(), this.owner);
             }
+            this.keen = Muster.sight(world.getServer(), this.owner);
         }
         boolean sleeps = hushed || this.dozes;
         if (sleeps != this.sleeps) {
@@ -180,7 +187,7 @@ public class StoneOwlBlockEntity extends BlockEntity {
     }
 
     private void look(ServerWorld world, BlockState state, boolean day) {
-        double r = day ? SEES_BY_DAY : SEES;
+        double r = (day ? SEES_BY_DAY : SEES) * this.keen, ear = HEARS * this.keen;
         boolean dream = Owls.dreamt(world), strangers = this.owner != null && (dream || state.get(StoneOwlBlock.STRANGERS));
         Vec3d eyes = this.eyes();
         long now = world.getTime();
@@ -188,7 +195,7 @@ public class StoneOwlBlockEntity extends BlockEntity {
         for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new Box(this.pos).expand(r), e -> this.minds(e, dream, strangers))) {
             double d = e.getPos().add(0.0, e.getHeight() * 0.5, 0.0).squaredDistanceTo(eyes);
             // (it hears through a wall whoever is on its own floor; what goes on in the caves below is none of its business)
-            boolean near = d < HEARS * HEARS && Math.abs(e.getY() - this.pos.getY()) < 4.0;
+            boolean near = d < ear * ear && Math.abs(e.getY() - this.pos.getY()) < 4.0;
             if (d <= r * r && (near || sees(world, eyes, e))) {
                 this.seen.add(e);
             }
@@ -250,6 +257,23 @@ public class StoneOwlBlockEntity extends BlockEntity {
 
     // ------------------------------------------------------------------------------------------------ what is kept and told
 
+    /** One that is taken up by whoever has got the better of the Bogey keeps in mind whom it minded; there is nothing to be seen on it if that was only monsters. */
+    static void keep(ItemStack stack) {
+        stack.getOrCreateSubNbt(BlockItem.BLOCK_ENTITY_TAG_KEY).putBoolean("Strangers", true);
+    }
+
+    static boolean kept(ItemStack stack) {
+        NbtCompound n = BlockItem.getBlockEntityNbt(stack);
+        return n != null && n.getBoolean("Strangers");
+    }
+
+    /** Whether it has come out of a pocket with that in mind. It is asked once. */
+    boolean minded() {
+        boolean was = this.minded;
+        this.minded = false;
+        return was;
+    }
+
     @Override
     protected void writeNbt(NbtCompound nbt) {
         super.writeNbt(nbt);
@@ -264,6 +288,7 @@ public class StoneOwlBlockEntity extends BlockEntity {
         if (nbt.containsUuid("Owner")) {
             this.owner = nbt.getUuid("Owner");
         }
+        this.minded = nbt.getBoolean("Strangers");
         if (nbt.contains("Foe")) {
             this.foe = nbt.getInt("Foe");
             this.sleeps = nbt.getBoolean("Sleeps");

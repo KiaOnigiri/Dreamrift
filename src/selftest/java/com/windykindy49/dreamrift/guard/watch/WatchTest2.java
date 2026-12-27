@@ -129,6 +129,20 @@ public final class WatchTest2 {
         return ow.getEntitiesByClass(HollowGuardEntity.class, new Box(x - 1.0, Y - 1, z - 1.0, x + 1.0, Y + 3, z + 1.0), e -> !e.isRemoved()).stream().findFirst().orElse(null);
     }
 
+    /** A guard put out by hand: crouching, with something in the hand. */
+    private static void out(ServerPlayerEntity p) {
+        hold(p, new ItemStack(Items.STICK));
+        p.setSneaking(true);
+        touch(p, g);
+        p.setSneaking(false);
+        p.getInventory().setStack(0, ItemStack.EMPTY);
+    }
+
+    /** How much of a thing on the one stand there is has gone. */
+    private static int worn(EquipmentSlot slot) {
+        return stands().isEmpty() ? -1 : stands().get(0).getEquippedStack(slot).getDamage();
+    }
+
     private static boolean home() {
         return g.state() == HollowGuardEntity.STANDS && g.getPos().squaredDistanceTo(g.home()) < 0.01 && Math.abs(net.minecraft.util.math.MathHelper.wrapDegrees(g.getYaw() - g.homeYaw())) < 1.0F;
     }
@@ -665,6 +679,141 @@ public final class WatchTest2 {
             check("nothing is left of it but itself", guards().size() == 1 && stands().isEmpty());
             sweep();
             clear();
+            anna.getInventory().clear();
+            DevSelfTest.night();
+            anna.teleport(ow, AT.getX() - 6.5, Y, AT.getZ() + 0.5, 90.0F, 0.0F);
+            g = raise(AT.getX() + 0.5, AT.getZ() + 0.5, Items.IRON_SWORD, Items.AIR);
+        });
+        // ---- what the victories of its master teach it. The Night Terror: it goes farther
+        after(60, () -> put(EntityType.ZOMBIE, ow, AT.getX() + 13.5, Y, AT.getZ() + 0.5, true));
+        after(60, () -> {
+            check("for one thirteen blocks off it does not stir", home() && g.getTarget() == null);
+            DreamerState.of(anna).bump("wins.night_terror", 1);
+        });
+        until("it goes for the one thirteen blocks off", 300, () -> !made.get(0).isAlive());
+        after(1, () -> {
+            check("but the guard of whoever has beaten the Night Terror goes for them", !made.get(0).isAlive());
+            clear();
+            DreamerState.of(anna).counters.remove("wins.night_terror");
+            // ---- the candle, put out before its time
+            hold(anna, new ItemStack(Watch.WATCH_CANDLE));
+            touch(anna, g);
+            check("as long as its candle is as good as new it takes no other", anna.getMainHandStack().getCount() == 1);
+            hold(anna, ItemStack.EMPTY);
+            touch(anna, g);
+            check("it minds strangers", g.minds());
+        });
+        after(210, () -> out(anna));
+        after(HollowGuardEntity.SINK + 4, () -> {
+            check("put out when it has burnt a while, it is gone", stands().size() == 1 && anna.getInventory().count(Watch.WATCH_CANDLE) == 0);
+            check("and the stand keeps nothing of what its guard had in mind", stands().get(0).getCommandTags().isEmpty());
+            hold(anna, new ItemStack(Watch.WATCH_CANDLE));
+            touch(anna, stands().get(0));
+            g = guards().get(0);
+            check("so that it begins from nothing", !g.minds() && anna.getMainHandStack().isEmpty());
+            DreamerState.of(anna).memory.putString("bogey", "guards");
+        });
+        after(60, () -> touch(anna, g));
+        // (five minutes of a candle are too long to wait for: it is as if it had been burning for as long)
+        after(5, () -> {
+            NbtCompound n = g.writeNbt(new NbtCompound());
+            n.putLong("Lit", n.getLong("Lit") - 6000L);
+            g.readNbt(n);
+            DevSelfTest.day();
+        });
+        after(45, () -> {
+            note("half a candle: " + g.wax());
+            check("half of it is gone, and that is to be seen", g.wax() > 0.35F && g.wax() < 0.6F && g.minds());
+            out(anna);
+            ItemStack stub = anna.getInventory().getMainHandStack().isOf(Watch.WATCH_CANDLE) ? anna.getMainHandStack() : anna.getInventory().main.stream().filter(q -> q.isOf(Watch.WATCH_CANDLE)).findFirst().orElse(ItemStack.EMPTY);
+            note("what came back: " + stub + " " + stub.getNbt() + ", wax " + WatchCandleItem.wax(stub));
+            check("with the Bogey beaten, what is left of it comes back", !stub.isEmpty() && WatchCandleItem.wax(stub) > 5000 && WatchCandleItem.wax(stub) < 6000 && stub.isItemBarVisible() && stub.getItemBarStep() < 8
+                && !ItemStack.canCombine(stub, new ItemStack(Watch.WATCH_CANDLE)) && !new ItemStack(Watch.WATCH_CANDLE).isItemBarVisible());
+        });
+        after(HollowGuardEntity.SINK + 4, () -> {
+            check("the stand keeps in mind that its guard minded strangers", stands().size() == 1 && stands().get(0).getCommandTags().size() == 1);
+            DevSelfTest.night();
+            ItemStack stub = anna.getInventory().main.stream().filter(q -> q.isOf(Watch.WATCH_CANDLE)).findFirst().orElse(ItemStack.EMPTY).copy();
+            anna.getInventory().clear();
+            hold(anna, stub);
+            touch(anna, stands().get(0));
+            hold(anna, ItemStack.EMPTY);
+            g = guards().get(0);
+            check("lit again, it burns for as long as there is wax in it, and the guard minds whom it minded", g.minds() && g.wax() > 0.35F && g.wax() < 0.6F);
+        });
+        after(HollowGuardEntity.RISE + 10, () -> {
+            out(anna);
+            ItemStack stub = anna.getInventory().main.stream().filter(q -> q.isOf(Watch.WATCH_CANDLE)).findFirst().orElse(ItemStack.EMPTY);
+            check("lit by mistake, the same stub comes back, and not a whole one", WatchCandleItem.wax(stub) > 5000 && WatchCandleItem.wax(stub) < 6000);
+            anna.getInventory().clear();
+            HollowGuardEntity.BURNS = 12000;
+        });
+        after(HollowGuardEntity.SINK + 4, () -> {
+            // (a stub that burns out in the middle of the night)
+            ItemStack drop = new ItemStack(Watch.WATCH_CANDLE);
+            drop.getOrCreateNbt().putInt("Wax", 120);
+            hold(anna, drop);
+            touch(anna, stands().get(0));
+            hold(anna, ItemStack.EMPTY);
+            g = guards().get(0);
+        });
+        until("a stub burns out by night", 400, () -> g.isRemoved());
+        after(1, () -> {
+            check("a stub does not last till the morning if there is not enough of it", g.isRemoved() && ow.isNight() && stands().size() == 1);
+            DreamerState.of(anna).memory.remove("bogey");
+            sweep();
+            // ---- the Eater: what the night has knocked out of it is made good by the morning
+            g = raise(AT.getX() + 0.5, AT.getZ() + 0.5, Items.IRON_SWORD, Items.AIR);
+        });
+        after(60, () -> g.damage(ow.getDamageSources().generic(), 1000.0F));
+        after(4, () -> {
+            check("beaten: a quarter is gone", worn(EquipmentSlot.CHEST) == 60 && worn(EquipmentSlot.MAINHAND) == 63);
+            ow.setTimeOfDay(ow.getTimeOfDay() - ow.getTimeOfDay() % 24000L + 23970L);
+        });
+        after(80, () -> {
+            check("the morning is there, and what is gone is gone", ow.getTimeOfDay() % 24000L < 1000L && worn(EquipmentSlot.CHEST) == 60 && worn(EquipmentSlot.MAINHAND) == 63);
+            DevSelfTest.night();
+            DreamerState.of(anna).bump("wins.dream_eater", 1);
+            sweep();
+            g = raise(AT.getX() + 0.5, AT.getZ() + 0.5, Items.IRON_SWORD, Items.AIR);
+        });
+        // (twice in one night, and once more got up at the end of it)
+        after(60, () -> g.damage(ow.getDamageSources().generic(), 1000.0F));
+        after(4, () -> {
+            hold(anna, new ItemStack(Watch.WATCH_CANDLE));
+            touch(anna, stands().get(0));
+            g = guards().get(0);
+        });
+        after(60, () -> g.damage(ow.getDamageSources().generic(), 1000.0F));
+        after(4, () -> {
+            check("beaten twice: half is gone", worn(EquipmentSlot.CHEST) == 120 && worn(EquipmentSlot.MAINHAND) == 126);
+            // (somebody takes the sword and hangs another one there)
+            stands().get(0).equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_SWORD));
+            stands().get(0).getEquippedStack(EquipmentSlot.MAINHAND).setDamage(20);
+        });
+        after(45, () -> {
+            check("as long as it is dark, that is so", worn(EquipmentSlot.CHEST) == 120);
+            ow.setTimeOfDay(ow.getTimeOfDay() - ow.getTimeOfDay() % 24000L + 23970L);
+        });
+        after(80, () -> {
+            note("in the morning: chest " + worn(EquipmentSlot.CHEST) + ", head " + worn(EquipmentSlot.HEAD) + ", hand " + worn(EquipmentSlot.MAINHAND));
+            check("whoever has beaten the Eater finds it whole in the morning", worn(EquipmentSlot.CHEST) == 0 && worn(EquipmentSlot.HEAD) == 0 && worn(EquipmentSlot.LEGS) == 0 && worn(EquipmentSlot.FEET) == 0);
+            check("and only what has hung there all the time", worn(EquipmentSlot.MAINHAND) == 20);
+            DevSelfTest.night();
+            sweep();
+            g = raise(AT.getX() + 0.5, AT.getZ() + 0.5, Items.IRON_SWORD, Items.AIR);
+        });
+        after(60, () -> {
+            g.damage(ow.getDamageSources().generic(), 20.0F);
+            hurt = g.getHealth();
+            ow.setTimeOfDay(ow.getTimeOfDay() - ow.getTimeOfDay() % 24000L + 23970L);
+        });
+        after(80, () -> {
+            note("in the night it had " + hurt + ", and in the morning it has " + g.getHealth());
+            check("nor is one that is still about any the worse for the night", hurt < 20.0F && !g.isRemoved() && g.getHealth() == g.getMaxHealth());
+            DreamerState.of(anna).counters.remove("wins.dream_eater");
+            sweep();
+            anna.getInventory().clear();
             server.getPlayerManager().remove(anna);
             server.getPlayerManager().remove(bob);
             WatchTest1.unground(AT, 40);

@@ -8,7 +8,11 @@ w(f'{A}/models/item/stone_owl.json', {'parent': 'minecraft:builtin/entity', 'gui
     'gui': _held([18, 205, 0], [0, -1.6, 0], 0.80), 'ground': _held([0, 0, 0], [0, 3, 0], 0.5), 'fixed': _held([0, 0, 0], [0, -1.5, 0], 0.9), 'head': _held([0, 180, 0], [0, 14, 0], 1.0),
     'thirdperson_righthand': _held([75, 135, 0], [0, 2.5, 0], 0.5), 'thirdperson_lefthand': _held([75, 135, 0], [0, 2.5, 0], 0.5),
     'firstperson_righthand': _held([0, 150, 0], [0, 0.8, 0], 0.33), 'firstperson_lefthand': _held([0, 150, 0], [0, 0.8, 0], 0.33)}})
-imodel('watch_candle', parent='minecraft:item/handheld')
+# (one that has been burning before is shorter: guard/watch/client/WatchClient says by how much)
+for _n in ('watch_candle', 'watch_candle_worn', 'watch_candle_stub'):
+    imodel(_n, parent='minecraft:item/handheld')
+w(f'{A}/models/item/watch_candle.json', {'parent': 'minecraft:item/handheld', 'textures': {'layer0': f'{M}:item/watch_candle'}, 'overrides': [
+    {'predicate': {f'{M}:burnt': 0.3}, 'model': f'{M}:item/watch_candle_worn'}, {'predicate': {f'{M}:burnt': 0.64}, 'model': f'{M}:item/watch_candle_stub'}]})
 block_self('stone_owl')
 tag_add('blocks', 'minecraft', 'mineable/pickaxe', [f'{M}:stone_owl'])
 tag_add('blocks', M, 'guards', [f'{M}:stone_owl'])                                       # (the blocks that are on the roll: guard/Muster.java)

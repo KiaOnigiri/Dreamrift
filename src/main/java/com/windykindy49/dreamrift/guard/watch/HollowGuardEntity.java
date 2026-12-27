@@ -92,6 +92,8 @@ public class HollowGuardEntity extends PathAwareEntity {
     public static final int RISES = 0, STANDS = 1, GOES = 2, SINKS = 3;
     /** How long it takes to get up, and to come to rest. */
     public static final int RISE = 44, SINK = 26;
+    /** The mark on a stand whose guard minded strangers, and after it whose guard it was. */
+    private static final String MINDS = "dreamrift.minds.";
     private static final int STRANGERS = 1, FOLLOWS = 2, SMALL = 4, ARMS = 8, PLATE = 16, WOOD = 32, HUSHED = 64;
 
     private static final TrackedData<Byte> STATE = DataTracker.registerData(HollowGuardEntity.class, TrackedDataHandlerRegistry.BYTE);
@@ -117,11 +119,14 @@ public class HollowGuardEntity extends PathAwareEntity {
     private Vec3d home = Vec3d.ZERO;
     private float homeYaw;
     private UUID owner;
+    /** When the candle was lit, how much wax there was in it then, and how long it was to burn: in ticks. */
     private long lit;
-    private int full = BURNS;
+    private int wax = BURNS, full = BURNS;
+    /** How much farther than others it sees and goes: its master has got the better of the Night Terror. */
+    private double keen = 1.0;
     private int since, strikesIn, coolsIn, guardIn, stuck, onRound, waits, glance, away, heardIn;
     private float glanceYaw;
-    private boolean struck, over, loaded, alone;
+    private boolean struck, over, loaded, alone, night;
     /** Where it stands on the roll of the guards. */
     private BlockPos post;
     private BlockPos light;
@@ -258,6 +263,16 @@ public class HollowGuardEntity extends PathAwareEntity {
         return held >= 0.0F ? held : this.shown + delta;
     }
 
+    /** The one that has got up from this stand and is still about; null if there is none. */
+    static HollowGuardEntity risen(UUID stand) {
+        for (HollowGuardEntity g : BURNING.values()) {
+            if (!g.isRemoved() && !g.over && g.stand.containsUuid("UUID") && g.stand.getUuid("UUID").equals(stand)) {
+                return g;
+            }
+        }
+        return null;
+    }
+
     /** Whom it would raise its hand against, if they came near enough. */
     public boolean wants(LivingEntity e) {
         return e != this && !(e instanceof HollowGuardEntity) && (Foes.monster(e) || this.minds() && this.fair() && Foes.stranger(e, this.owner));
@@ -303,7 +318,10 @@ public class HollowGuardEntity extends PathAwareEntity {
         }
         g.home = stand.getPos();
         g.homeYaw = stand.getYaw();
-        g.light(world);
+        if (stand.getCommandTags().contains(MINDS + p.getUuid()) && g.fair() && Muster.won(world.getServer(), p.getUuid(), Muster.Won.BOGEY)) {
+            g.flag(STRANGERS, true);
+        }
+        g.light(world, WatchCandleItem.wax(candle));
         g.enroll(world);
         g.refreshPositionAndAngles(stand.getX(), stand.getY(), stand.getZ(), stand.getYaw(), 0.0F);
         g.setBodyYaw(stand.getYaw());
@@ -340,18 +358,34 @@ public class HollowGuardEntity extends PathAwareEntity {
         Muster.enter(world, at, this.owner, "entity.dreamrift.hollow_guard", world.getServer().getOverworld().getTime() + this.left(world) + 1200L);
     }
 
-    /** The candle is a new one from now on. */
-    private void light(ServerWorld world) {
+    /** The candle is another one from now on, with so much wax in it. */
+    private void light(ServerWorld world, int wax) {
         this.lit = world.getTime();
-        this.full = Math.max(1, this.left(world));
-        this.dataTracker.set(WAX, (byte)15);
+        this.wax = wax;
+        this.full = wax < BURNS ? BURNS : Math.max(1, this.left(world));
+        this.shorten(world);
     }
 
-    /** How long the candle has still to burn, in ticks: at the least its own time, and by night till the sun is up. It does not reckon with a night that stands still. */
+    /** How long the candle has still to burn, in ticks: at the least its own time, and a whole one by night till the sun is up. It does not reckon with a night that stands still. */
     private int left(ServerWorld world) {
-        long own = this.lit + BURNS - world.getTime(), tod = world.getServer().getOverworld().getTimeOfDay() % 24000L;
+        long own = Math.max(0L, this.lit + this.wax - world.getTime()), tod = world.getServer().getOverworld().getTimeOfDay() % 24000L;
         boolean day = world.getServer().getOverworld().isDay();
-        return (int)Math.max(day ? 0L : Math.max(1L, 24000L - tod), Math.max(0L, own));
+        return (int)(day || this.wax < BURNS ? own : Math.max(own, Math.max(1L, 24000L - tod)));
+    }
+
+    /** What is seen of the candle is as long as what is left of it. */
+    private int shorten(ServerWorld world) {
+        int left = this.left(world);
+        this.dataTracker.set(WAX, (byte)MathHelper.clamp(MathHelper.ceil(15.0F * left / this.full), left > 0 ? 1 : 0, 15));
+        return left;
+    }
+
+    /** What comes back of the candle if it is put out now: all of it, if it has only just been lit; and with whoever has got the better of the Bogey, all that has not burnt. */
+    private ItemStack stub(ServerWorld world) {
+        if (world.getTime() - this.lit < 200L) {
+            return WatchCandleItem.of(this.wax);
+        }
+        return Muster.won(world.getServer(), this.owner, Muster.Won.BOGEY) ? WatchCandleItem.of(Math.min(BURNS - 1, this.left(world))) : ItemStack.EMPTY;
     }
 
     // ------------------------------------------------------------------------------------------------ what it wears
@@ -469,15 +503,18 @@ public class HollowGuardEntity extends PathAwareEntity {
         if (!Foes.owner(p, this.owner)) {
             p.sendMessage(Text.translatable("message.dreamrift.hollow_guard.not_yours", Foes.name(p.getServer(), this.owner)), true);
         } else if (held.isOf(Watch.WATCH_CANDLE) && !p.isSneaking()) {
-            this.light(p.getServerWorld());
-            if (!p.getAbilities().creativeMode) {
-                held.decrement(1);
+            // (one that is no longer than what is burning there stays in the hand)
+            if (WatchCandleItem.wax(held) > this.left(p.getServerWorld()) + 200) {
+                this.light(p.getServerWorld(), WatchCandleItem.wax(held));
+                if (!p.getAbilities().creativeMode) {
+                    held.decrement(1);
+                }
+                this.playSound(Watch.CANDLE_LIT, 1.0F, 1.0F);
             }
-            this.playSound(Watch.CANDLE_LIT, 1.0F, 1.0F);
         } else if (p.isSneaking() && !held.isEmpty()) {
-            // (a candle that was lit by mistake is given back)
-            if (this.getWorld().getTime() - this.lit < 200L && !p.getAbilities().creativeMode && !p.getInventory().insertStack(new ItemStack(Watch.WATCH_CANDLE))) {
-                p.dropItem(new ItemStack(Watch.WATCH_CANDLE), false);
+            ItemStack stub = p.getAbilities().creativeMode ? ItemStack.EMPTY : this.stub(p.getServerWorld());
+            if (!stub.isEmpty() && !p.getInventory().insertStack(stub)) {
+                p.dropItem(stub, false);
             }
             this.snuff();
         } else if (p.isSneaking()) {
@@ -623,9 +660,13 @@ public class HollowGuardEntity extends PathAwareEntity {
             this.enroll(world);
         }
         if (this.age % 20 == 0) {
-            int left = this.left(world);
-            this.dataTracker.set(WAX, (byte)MathHelper.clamp(MathHelper.ceil(15.0F * left / this.full), left > 0 ? 1 : 0, 15));
-            if (left <= 0 && this.getTarget() == null && (this.follows() || this.state() == STANDS || this.away > 400 || hushed || this.alone)) {
+            this.keen = Muster.sight(world.getServer(), this.owner);
+            boolean night = !world.getServer().getOverworld().isDay();
+            if (this.night && !night && Muster.won(world.getServer(), this.owner, Muster.Won.EATER)) {
+                this.setHealth(this.getMaxHealth());
+            }
+            this.night = night;
+            if (this.shorten(world) <= 0 && this.getTarget() == null && (this.follows() || this.state() == STANDS || this.away > 400 || hushed || this.alone)) {
                 this.snuff();
                 return;
             }
@@ -695,7 +736,7 @@ public class HollowGuardEntity extends PathAwareEntity {
 
     private double keeps(LivingEntity e) {
         double far = Foes.pressing(e) > 0 ? STAYS_MARKED : STAYS;
-        return this.shoots() ? Math.max(far, SHOOTS) : far;
+        return this.keen * (this.shoots() ? Math.max(far, SHOOTS) : far);
     }
 
     private void look(ServerWorld world) {
@@ -708,7 +749,7 @@ public class HollowGuardEntity extends PathAwareEntity {
             return;
         }
         LivingEntity best = null;
-        double least = Double.MAX_VALUE, reach = Math.max(STAYS_MARKED, this.shoots() ? SHOOTS : STAYS);
+        double least = Double.MAX_VALUE, reach = this.keen * Math.max(STAYS_MARKED, this.shoots() ? SHOOTS : STAYS);
         for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, Box.of(mid, reach * 2.0, 16.0, reach * 2.0), this::wants)) {
             int presses = Foes.pressing(e);
             if (Math.sqrt(e.squaredDistanceTo(mid)) > this.keeps(e) || this.beyond.containsKey(e.getUuid()) || presses == 0 && !this.getVisibilityCache().canSee(e)) {
@@ -860,7 +901,7 @@ public class HollowGuardEntity extends PathAwareEntity {
     private void shoot(ServerWorld world, LivingEntity foe, double far, boolean sees) {
         ItemStack held = this.getMainHandStack();
         boolean cross = held.getItem() instanceof CrossbowItem;
-        if (!sees || far > SHOOTS) {
+        if (!sees || far > SHOOTS * this.keen) {
             if (this.age % 8 == 0 && !this.getNavigation().startMovingTo(foe, 1.0) && (this.stuck += 8) > 80) {
                 this.beyond.put(foe.getUuid(), this.age + 200);
                 this.setTarget(null);
@@ -1105,7 +1146,22 @@ public class HollowGuardEntity extends PathAwareEntity {
             if (world.getEntity(s.getUuid()) != null) {
                 s.setUuid(MathHelper.randomUuid(this.random));
             }
+            // (whom it minded, it minds again when it gets up the next time: with whoever has got the better of the Bogey)
+            s.getCommandTags().removeIf(t -> t.startsWith(MINDS));
+            if (this.minds() && Muster.won(world.getServer(), this.owner, Muster.Won.BOGEY)) {
+                s.addCommandTag(MINDS + this.owner);
+            }
             stands = world.spawnEntity(s);
+        }
+        if (stands && beaten) {
+            Map<EquipmentSlot, int[]> lost = new EnumMap<>(EquipmentSlot.class);
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                int before = this.has(slot).getDamage(), after = this.kept(slot, true).getDamage();
+                if (after > before) {
+                    lost.put(slot, new int[]{before, after});
+                }
+            }
+            LaidDown.of(world.getServer()).beaten(world, s.getBlockPos(), s.getUuid(), this.owner, lost);
         }
         if (!stands) {
             // there is no place for a stand here: then for what was on it
@@ -1344,6 +1400,7 @@ public class HollowGuardEntity extends PathAwareEntity {
         nbt.putDouble("HomeZ", this.home.z);
         nbt.putFloat("HomeYaw", this.homeYaw);
         nbt.putLong("Lit", this.lit);
+        nbt.putInt("Wax", this.wax);
         nbt.putInt("Full", this.full);
         nbt.putByte("State", this.dataTracker.get(STATE));
         nbt.putByte("Flags", this.dataTracker.get(FLAGS));
@@ -1372,6 +1429,7 @@ public class HollowGuardEntity extends PathAwareEntity {
         this.home = nbt.contains("HomeX") ? new Vec3d(nbt.getDouble("HomeX"), nbt.getDouble("HomeY"), nbt.getDouble("HomeZ")) : this.getPos();
         this.homeYaw = nbt.getFloat("HomeYaw");
         this.lit = nbt.getLong("Lit");
+        this.wax = nbt.contains("Wax") ? nbt.getInt("Wax") : BURNS;
         this.full = Math.max(1, nbt.getInt("Full"));
         this.owner = nbt.containsUuid("Owner") ? nbt.getUuid("Owner") : null;
         this.light = nbt.contains("Light") ? BlockPos.fromLong(nbt.getLong("Light")) : null;

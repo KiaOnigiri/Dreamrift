@@ -189,6 +189,33 @@ def watch_candle():
         img.putpixel((x, y), THREAD[t])
     return img
 
+def shorter(by):
+    """The same candle when so much of it is gone, in pixels along the slope of it: its wick sits lower, and of the three turns of thread the upper ones have burnt with it."""
+    from PIL import Image
+    whole, img = watch_candle(), Image.new('RGBA', (16, 16))
+    for x in range(16):
+        for y in range(16):
+            c = whole.getpixel((x, y))
+            if not c[3]:
+                continue
+            # (the head of it is taken along as it is; from the foot what is under the head now is left out)
+            if x - y >= 2:
+                q = (x - by, y + by)
+            elif x - y < 2 - 2 * by:
+                q = (x, y)
+            else:
+                continue
+            img.putpixel((q[0] + by // 2, q[1] - by // 2), c)
+    return img
+
+@made
+def watch_candle_worn():
+    return shorter(2)
+
+@made
+def watch_candle_stub():
+    return shorter(4)
+
 if __name__ == '__main__':
     for n in sys.argv[1:] or list(MADE):
         img = MADE[n]()

@@ -172,6 +172,34 @@ public final class WatchTest1 {
         return seat;
     }
 
+    /** Sets owls down in a row behind the first, from this place on: how many of them sit. */
+    private static int row(int from, int many) {
+        int n = 0;
+        for (int i = from; i < from + many; i++) {
+            hold(anna, new ItemStack(Watch.STONE_OWL_ITEM));
+            click(anna, AT.add(-8 + i, -1, -8), Direction.UP);
+            n += ow.getBlockState(AT.add(-8 + i, 0, -8)).isOf(Watch.STONE_OWL) ? 1 : 0;
+        }
+        hold(anna, ItemStack.EMPTY);
+        return n;
+    }
+
+    /** One more in that row, and there is no room for it: it is in the hand still, and there has been a word about it. */
+    private static boolean refused(int i) {
+        hold(anna, new ItemStack(Watch.STONE_OWL_ITEM, 2));
+        listen(anna);
+        click(anna, AT.add(-8 + i, -1, -8), Direction.UP);
+        listen(anna);
+        boolean no = ow.getBlockState(AT.add(-8 + i, 0, -8)).isAir() && anna.getMainHandStack().getCount() == 2 && !said.isEmpty();
+        hold(anna, ItemStack.EMPTY);
+        return no;
+    }
+
+    /** What the owl would be in a pocket. */
+    private static ItemStack taken() {
+        return Block.getDroppedStacks(ow.getBlockState(AT), ow, AT, owl(ow, AT), anna, new ItemStack(Items.DIAMOND_PICKAXE)).get(0);
+    }
+
     public static void script(MinecraftServer s) {
         server = s;
         after(2, () -> {
@@ -467,20 +495,24 @@ public final class WatchTest1 {
             check("where two sit side by side, one calls for each that has come", owl(ow, AT).noticed() == 3 && owl(ow, AT.add(6, 0, 0)).noticed() == 3 && times("block.stone_owl.hoot") == 3);
             clear();
             ow.setBlockState(AT.add(6, 0, 0), Blocks.AIR.getDefaultState());
-            // ---- twelve in one place, and no more
-            int before = 0;
-            for (int i = 0; i < 11; i++) {
-                BlockPos q = AT.add(-8 + i, 0, -8);
-                hold(anna, new ItemStack(Watch.STONE_OWL_ITEM));
-                click(anna, q.down(), Direction.UP);
-                before += ow.getBlockState(q).isOf(Watch.STONE_OWL) ? 1 : 0;
+            // ---- as many as one has places for: four for whoever has beaten nobody yet
+            Dreamer d = DreamerState.of(anna);
+            check("whoever has not yet got the better of anybody has four places", Muster.places(d) == 4);
+            check("three more sit down, and the fifth stays in the hand, and one is told why", row(0, 3) == 3 && refused(3) && Muster.of(server, anna.getUuid()) == 4);
+            // ---- and twelve in one place, however many places one has
+            for (String won : new String[]{"wins.night_terror", "wins.dream_eater", "wins.deep_insomnia"}) {
+                d.bump(won, 1);
             }
-            hold(anna, new ItemStack(Watch.STONE_OWL_ITEM, 2));
-            listen(anna);
-            click(anna, AT.add(5, -1, -8), Direction.UP);
-            listen(anna);
-            note("set " + before + " more; on the roll here " + Muster.here(ow, AT.add(0, 4, 0)));
-            check("twelve sit here, and the thirteenth stays in the hand, and one is told why", before == 11 && ow.getBlockState(AT.add(5, 0, -8)).isAir() && anna.getMainHandStack().getCount() == 2 && !said.isEmpty());
+            d.memory.putString("bogey", "guards");
+            d.bump("quiet_watches", 10);
+            check("four victories and ten watches, and there are fourteen", Muster.places(d) == 14);
+            int more = row(3, 8);
+            note("set " + more + " more; on the roll here " + Muster.here(ow, AT.add(0, 4, 0)));
+            check("twelve sit here, and the thirteenth stays in the hand", more == 8 && Muster.here(ow, AT.add(0, 4, 0)) == 12 && refused(11));
+            d.bump("wins.first_cockerel", 1);
+            check("but where the cockerel has been heard out there is room for sixteen", row(11, 1) == 1 && Muster.here(ow, AT.add(0, 4, 0)) == 13);
+            d.counters.remove("wins.first_cockerel");
+            ow.breakBlock(AT.add(3, 0, -8), false);
             ArmorStandEntity st = WatchTest2.stand(AT.getX() + 5.5, AT.getZ() + 5.5, 0.0F, Items.IRON_SWORD, Items.AIR);
             hold(anna, new ItemStack(Watch.WATCH_CANDLE, 2));
             listen(anna);
@@ -501,6 +533,53 @@ public final class WatchTest1 {
                 ow.setBlockState(AT.add(-8 + i, 0, -8), Blocks.AIR.getDefaultState());
             }
             check("and it is alone again", Muster.here(ow, AT.add(0, 4, 0)) == 1);
+            ow.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new Box(AT).expand(20.0), e -> true).forEach(Entity::discard);
+            // ---- what one's victories teach it. The Night Terror: it sees farther, and hears farther
+            for (String won : new String[]{"wins.night_terror", "wins.dream_eater", "wins.deep_insomnia", "quiet_watches"}) {
+                d.counters.remove(won);
+            }
+            d.memory.remove("bogey");
+            for (BlockPos q : BlockPos.iterate(AT.add(-3, 0, 3), AT.add(3, 4, 3))) {
+                ow.setBlockState(q, Blocks.STONE.getDefaultState(), 2);
+            }
+            put(EntityType.ZOMBIE, ow, AT.getX() + 27.5, Y, AT.getZ() + 0.5, true);
+            put(EntityType.ZOMBIE, ow, AT.getX() + 0.5, Y, AT.getZ() + 8.4, true);
+        });
+        after(45, () -> {
+            check("neither one twenty-seven blocks off nor one eight blocks off behind a wall is noticed", owl(ow, AT).noticed() == 0);
+            DreamerState.of(anna).bump("wins.night_terror", 1);
+        });
+        after(45, () -> {
+            check("but by the owl of whoever has beaten the Night Terror both are", owl(ow, AT).noticed() == 2);
+            clear();
+            DreamerState.of(anna).counters.remove("wins.night_terror");
+            for (BlockPos q : BlockPos.iterate(AT.add(-3, 0, 3), AT.add(3, 4, 3))) {
+                ow.setBlockState(q, Blocks.AIR.getDefaultState(), 2);
+            }
+            // ---- the Bogey: taken up, it keeps in mind whom it minded
+            ItemStack fresh = new ItemStack(Watch.STONE_OWL_ITEM);
+            check("one that minds monsters alone is taken up as one that is just made", ItemStack.canCombine(taken(), fresh));
+            hold(anna, ItemStack.EMPTY);
+            click(anna, AT, Direction.UP);
+            check("and so is one that minds strangers, as long as the Bogey has not been beaten", ow.getBlockState(AT).get(StoneOwlBlock.STRANGERS) && ItemStack.canCombine(taken(), fresh));
+            DreamerState.of(anna).memory.putString("bogey", "guards");
+            ItemStack keeps = taken();
+            check("with that done it keeps in mind that it minds them", StoneOwlBlockEntity.kept(keeps) && !ItemStack.canCombine(keeps, fresh));
+            BlockPos q = AT.add(4, 0, 4);
+            hold(anna, keeps.copy());
+            click(anna, q.down(), Direction.UP);
+            check("set down again, it minds them again", ow.getBlockState(q).isOf(Watch.STONE_OWL) && ow.getBlockState(q).get(StoneOwlBlock.STRANGERS) && anna.getUuid().equals(owl(ow, q).owner()));
+            ow.setBlockState(q, Blocks.AIR.getDefaultState());
+            hold(anna, fresh.copy());
+            click(anna, q.down(), Direction.UP);
+            check("and one that has nothing to keep in mind does not", ow.getBlockState(q).isOf(Watch.STONE_OWL) && !ow.getBlockState(q).get(StoneOwlBlock.STRANGERS));
+            ow.setBlockState(q, Blocks.AIR.getDefaultState());
+            DreamerState.of(anna).memory.remove("bogey");
+            hold(anna, keeps.copy());
+            click(anna, q.down(), Direction.UP);
+            check("in other hands it begins from nothing", ow.getBlockState(q).isOf(Watch.STONE_OWL) && !ow.getBlockState(q).get(StoneOwlBlock.STRANGERS));
+            ow.setBlockState(q, Blocks.AIR.getDefaultState());
+            hold(anna, ItemStack.EMPTY);
             // ---- and when what it sits on is gone
             ow.setBlockState(AT.down(), Blocks.AIR.getDefaultState());
             check("with nothing under it, it falls down as a thing, and is off the roll", ow.getBlockState(AT).isAir() && Muster.of(server, anna.getUuid()) == 0);
