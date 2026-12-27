@@ -1,7 +1,8 @@
 package com.windykindy49.dreamrift.quiet.entity;
 
-import com.windykindy49.dreamrift.quiet.Comer;
+import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.quiet.Duty;
+import com.windykindy49.dreamrift.quiet.NightComer;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import com.windykindy49.dreamrift.quiet.Stride;
 import net.minecraft.block.BlockState;
@@ -27,7 +28,7 @@ import net.minecraft.world.event.GameEvent;
  * A drop out of a tap that is not shut. All of them come down on one beat, and it grows quicker as the hour goes by. Every fall is heard, unless there is something soft where it falls. Between
  * two beats it stands and trembles, and inside of it one sees the room upside down.
  */
-public class DropEntity extends HostileEntity implements Comer {
+public class DropEntity extends HostileEntity implements NightComer {
     /** How much of the depth of a sleep each fall by the very bed takes, besides what is heard of it. */
     public static double DRIPS = 1.7;
     private static final TrackedData<Byte> LEAPS = DataTracker.registerData(DropEntity.class, TrackedDataHandlerRegistry.BYTE);
@@ -35,6 +36,7 @@ public class DropEntity extends HostileEntity implements Comer {
     private static final TrackedData<Boolean> THERE = DataTracker.registerData(DropEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
     private final Stride stride = Stride.onFoot(this);
+    private final Mind mind = new Mind(this, this);
     private Vec3d from, to;
     private int air, whole;
     private double high;
@@ -88,6 +90,10 @@ public class DropEntity extends HostileEntity implements Comer {
             return;
         }
         this.airborne(false);
+        if (this.mind.tick()) {
+            this.dataTracker.set(THERE, false);
+            return;
+        }
         if (this.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED) < 0.05) {
             return;
         }
@@ -199,6 +205,53 @@ public class DropEntity extends HostileEntity implements Comer {
     @Override
     public Stride stride() {
         return this.stride;
+    }
+
+    @Override
+    public Mind mind() {
+        return this.mind;
+    }
+
+    @Override
+    public Vec3d wants() {
+        return Duty.wanted(this);
+    }
+
+    /** In the air there is no holding it, nor calling to it: only where it stands and trembles. */
+    @Override
+    public float yields(Mind.Way way) {
+        return this.airborne() && way != Mind.Way.LOST ? 0.0F : way == Mind.Way.ASLEEP ? 0.7F : 1.0F;
+    }
+
+    /** It leaps there on the same beat as all the others. */
+    @Override
+    public void heads(Vec3d to, double pace) {
+        this.stride.leaves();
+        Duty duty = Duty.of(this);
+        if (duty == null || !this.isOnGround()) {
+            return;
+        }
+        this.setVelocity(this.getVelocity().multiply(0.4, 1.0, 0.4));
+        int left = duty.toBeat(), most = Math.min(13, Math.max(7, duty.beatLasts() - 6));
+        if (left == most) {
+            Vec3d off = to.subtract(this.getPos()), flat = new Vec3d(off.x, 0.0, off.z);
+            double far = Math.min(2.6 * pace, flat.length());
+            Vec3d down = this.stride.under(duty, this.getPos().add(flat.normalize().multiply(far)));
+            if (down != null) {
+                this.leaps(down, most);
+            }
+        }
+    }
+
+    @Override
+    public void stays() {
+        this.stride.stays();
+    }
+
+    @Override
+    public void moved() {
+        this.drops();
+        this.stride.moved();
     }
 
     @Override

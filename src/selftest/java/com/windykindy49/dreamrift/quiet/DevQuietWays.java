@@ -164,7 +164,7 @@ final class DevQuietWays {
             for (MobEntity e : duty.foes.values()) {
                 int[] s = SET_OUT.get(e.getUuid());
                 if (s != null && s[2] < 0) {
-                    if (((Comer)e).there()) {
+                    if (((NightComer)e).there()) {
                         s[2] = duty.ticks - s[1];
                     } else {
                         all = false;
@@ -182,8 +182,8 @@ final class DevQuietWays {
             }
             note(what + ": reckoned and taken, in ticks:" + b);
             for (MobEntity e : duty.foes.values()) {
-                if (!((Comer)e).there()) {
-                    note(what + ": on the way still " + e.getType() + " at " + e.getPos().subtract(Vec3d.of(duty.island.here)) + ", how " + (((Comer)e).stride() == null ? -1 : ((Comer)e).stride().how()));
+                if (!((NightComer)e).there()) {
+                    note(what + ": on the way still " + e.getType() + " at " + e.getPos().subtract(Vec3d.of(duty.island.here)) + ", how " + (((NightComer)e).stride() == null ? -1 : ((NightComer)e).stride().how()));
                 }
             }
             check(what + ": none of them takes much longer than was reckoned", fine);

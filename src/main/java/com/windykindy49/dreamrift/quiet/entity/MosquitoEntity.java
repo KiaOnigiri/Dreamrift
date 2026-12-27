@@ -1,7 +1,8 @@
 package com.windykindy49.dreamrift.quiet.entity;
 
-import com.windykindy49.dreamrift.quiet.Comer;
+import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.quiet.Duty;
+import com.windykindy49.dreamrift.quiet.NightComer;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import com.windykindy49.dreamrift.quiet.Stride;
 import net.minecraft.block.BlockState;
@@ -24,12 +25,13 @@ import net.minecraft.world.World;
  * The mosquito that rings by one's ear. It flies straight to the ear of whoever sleeps, and no wall is in its way; there it settles and drinks, and what it drinks is sleep: the belly
  * fills with it and shines. It weighs nothing, and one good slap is the end of it.
  */
-public class MosquitoEntity extends HostileEntity implements Comer {
+public class MosquitoEntity extends HostileEntity implements NightComer {
     /** How much of the depth of a sleep its ringing takes in a second, and how much each sting. */
     public static double RINGS = 0.9, STINGS = 2.4;
     private static final TrackedData<Boolean> SITS = DataTracker.registerData(MosquitoEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Byte> FULL = DataTracker.registerData(MosquitoEntity.class, TrackedDataHandlerRegistry.BYTE);
     private final float way, wide;
+    private final Mind mind = new Mind(this, this);
     private int dazed, drinks;
     /** On the side of whoever looks: how far its legs are drawn in, and how full it is. */
     public float legs, legsBefore, full, fullBefore, roll, rollBefore;
@@ -65,6 +67,10 @@ public class MosquitoEntity extends HostileEntity implements Comer {
         if (duty == null) {
             return;
         }
+        if (this.dazed <= 0 && this.mind.tick()) {
+            this.sits(false);
+            return;
+        }
         // (whatever holds it fast, holds it: a thread, or sleep)
         double pace = this.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED) / 0.2;
         if (pace < 0.2) {
@@ -95,8 +101,12 @@ public class MosquitoEntity extends HostileEntity implements Comer {
             return;
         }
         this.sits(false);
+        this.flies(to, far, pace);
+    }
+
+    /** So it flies: from afar high and wide of the way, now on this side and now on that; near by it comes down. */
+    private void flies(Vec3d to, double far, double pace) {
         float t = this.age * 0.21F + this.way;
-        // from afar it comes high and wide of the way, now on this side and now on that; near by it comes down
         double loose = MathHelper.clamp((far - 0.8) / 7.0, 0.0, 1.0), high = MathHelper.clamp((far - 3.0) / 9.0, 0.0, 1.0) * 2.6;
         Vec3d flat = new Vec3d(-to.z, 0.0, to.x).normalize();
         Vec3d aim = to.add(0.0, high, 0.0).normalize().multiply(0.17 * pace)
@@ -106,6 +116,36 @@ public class MosquitoEntity extends HostileEntity implements Comer {
         this.setYaw(MathHelper.stepUnwrappedAngleTowards(this.getYaw(), yaw, 16.0F));
         this.bodyYaw = this.getYaw();
         this.headYaw = this.getYaw();
+    }
+
+    @Override
+    public Vec3d wants() {
+        return Duty.wanted(this);
+    }
+
+    @Override
+    public Mind mind() {
+        return this.mind;
+    }
+
+    /** Nothing holds it for long, it is too thin for that; and whatever shines it cannot leave alone. */
+    @Override
+    public float yields(Mind.Way way) {
+        return way == Mind.Way.HELD ? 0.35F : way == Mind.Way.CALLED ? 1.5F : 1.0F;
+    }
+
+    @Override
+    public void heads(Vec3d to, double pace) {
+        Vec3d off = to.add(0.0, 1.1 + 0.4 * MathHelper.sin(this.age * 0.1F + this.way), 0.0).subtract(this.getPos());
+        this.flies(off, off.length(), pace);
+    }
+
+    @Override
+    public void stays() {
+        // (it circles over the spot, as they do about a lamp; held fast it struggles)
+        float t = this.age * 0.33F + this.way;
+        this.setVelocity(this.mind.way() == Mind.Way.HELD ? new Vec3d((this.random.nextDouble() - 0.5) * 0.05, (this.random.nextDouble() - 0.5) * 0.05, (this.random.nextDouble() - 0.5) * 0.05)
+            : new Vec3d(MathHelper.cos(t) * 0.09, MathHelper.sin(t * 0.7F) * 0.03, MathHelper.sin(t) * 0.09));
     }
 
     private void sits(boolean now) {
@@ -124,7 +164,14 @@ public class MosquitoEntity extends HostileEntity implements Comer {
 
     @Override
     public void tick() {
-        this.noClip = true;
+        // (asleep it lies where it has come down)
+        boolean sleeps = com.windykindy49.dreamrift.core.Slumber.sleeps(this);
+        this.noClip = !sleeps;
+        this.setNoGravity(!sleeps);
+        if (sleeps && !this.getWorld().isClient()) {
+            this.sits(false);
+            this.setVelocity(this.getVelocity().multiply(0.6, 0.9, 0.6).add(0.0, -0.02, 0.0));
+        }
         super.tick();
         if (this.getWorld().isClient()) {
             this.legsBefore = this.legs;

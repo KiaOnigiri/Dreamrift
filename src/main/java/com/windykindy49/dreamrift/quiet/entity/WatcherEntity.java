@@ -1,11 +1,14 @@
 package com.windykindy49.dreamrift.quiet.entity;
 
 import com.windykindy49.dreamrift.entity.SleeplessEntity;
-import com.windykindy49.dreamrift.quiet.Comer;
+import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.quiet.Duty;
+import com.windykindy49.dreamrift.quiet.NightComer;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import com.windykindy49.dreamrift.quiet.Stride;
 import java.util.EnumSet;
+import net.minecraft.entity.EntityDimensions;
+import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
@@ -23,13 +26,14 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 /** One of the Sleepless, as it comes by night to one who is watched over: it bends down over the bed and whispers, and does not leave off. */
-public class WatcherEntity extends SleeplessEntity implements Comer {
+public class WatcherEntity extends SleeplessEntity implements NightComer {
     /** How much of the depth of a sleep its whisper takes in a second; how strong it is, and what strikes it back does. */
     public static double WHISPERS = 1.5, STRENGTH = 16.0;
     private static final TrackedData<Byte> HOW = DataTracker.registerData(WatcherEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final TrackedData<Boolean> THERE = DataTracker.registerData(WatcherEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
     private final Stride stride = Stride.onFoot(this);
+    private final Mind mind = new Mind(this, this);
     private int angry;
     /** On the side of whoever looks: how far it has gone into a wall, and how far it bends over. */
     public float sunk, sunkBefore, bent, bentBefore;
@@ -67,7 +71,7 @@ public class WatcherEntity extends SleeplessEntity implements Comer {
 
         @Override
         public boolean canStart() {
-            return WatcherEntity.this.getTarget() == null && Duty.of(WatcherEntity.this) != null;
+            return WatcherEntity.this.getTarget() == null && WatcherEntity.this.mind.way() == null && Duty.of(WatcherEntity.this) != null;
         }
 
         @Override
@@ -104,6 +108,7 @@ public class WatcherEntity extends SleeplessEntity implements Comer {
 
     @Override
     protected void mobTick() {
+        this.mind.tick();
         if (this.getTarget() != null && (++this.angry > 90 || this.getTarget().squaredDistanceTo(this) > 49.0)) {
             // (it has not come for them)
             this.setTarget(null);
@@ -136,6 +141,51 @@ public class WatcherEntity extends SleeplessEntity implements Comer {
     @Override
     public Stride stride() {
         return this.stride;
+    }
+
+    @Override
+    public Mind mind() {
+        return this.mind;
+    }
+
+    @Override
+    public Vec3d wants() {
+        return Duty.wanted(this);
+    }
+
+    /** It has not slept for so long that it does not know how to; but it can be taught, for a while. */
+    @Override
+    public float yields(Mind.Way way) {
+        return way == Mind.Way.ASLEEP ? 0.5F : 1.0F;
+    }
+
+    @Override
+    public void heads(Vec3d to, double pace) {
+        this.stride.heads(to, pace);
+    }
+
+    @Override
+    public void stays() {
+        this.stride.stays();
+    }
+
+    @Override
+    public void moved() {
+        this.stride.moved();
+    }
+
+    /** In a wall it bulges out of it on both sides: there one can get at it. */
+    @Override
+    public EntityDimensions getDimensions(EntityPose pose) {
+        return this.dataTracker.get(HOW) == Stride.SEEPS ? EntityDimensions.changing(1.24F, 1.95F) : super.getDimensions(pose);
+    }
+
+    @Override
+    public void onTrackedDataSet(TrackedData<?> data) {
+        super.onTrackedDataSet(data);
+        if (HOW.equals(data)) {
+            this.calculateDimensions();
+        }
     }
 
     @Override

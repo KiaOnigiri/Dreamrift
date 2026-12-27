@@ -37,7 +37,7 @@ public class PillowItem extends Item {
             float yaw = by.getYaw() * 0.017453292F;
             double far = THROWS * swing * (by.isSprinting() ? 1.35 : 1.0) * (falls ? 1.2 : 1.0);
             if (whom instanceof LivingEntity living) {
-                if (living instanceof MobEntity mob && mob instanceof Comer c && c.stride() != null && Duty.of(mob) != null) {
+                if (living instanceof MobEntity mob && mob instanceof NightComer c && c.stride() != null && Duty.of(mob) != null) {
                     c.stride().thrown(Duty.of(mob).island);
                 }
                 living.takeKnockback(far, MathHelper.sin(yaw), -MathHelper.cos(yaw));

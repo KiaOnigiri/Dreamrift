@@ -739,7 +739,7 @@ public final class Duty {
     /** One of them has been driven off: what is left of them is a little moonlight. */
     public void fell(MobEntity who) {
         this.foes.remove(who.getUuid());
-        if (this.phase == RUNS && who instanceof Comer c) {
+        if (this.phase == RUNS && who instanceof NightComer c) {
             LightEntity.scatter(this.world, who.getPos().add(0.0, who.getHeight() * 0.5, 0.0), c.light());
         }
     }
@@ -755,6 +755,12 @@ public final class Duty {
     /** Where the head of the one who sleeps is. */
     public Vec3d head() {
         return this.ward.head();
+    }
+
+    /** What one of those who have come here is after; null if there is nothing (any more). */
+    public static Vec3d wanted(Entity who) {
+        Duty d = of(who);
+        return d == null || d.phase != RUNS ? null : d.head();
     }
 
     /** One of those who come is by the bed, and does harm there. */

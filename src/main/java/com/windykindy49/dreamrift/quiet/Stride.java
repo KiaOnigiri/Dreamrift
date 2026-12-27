@@ -87,6 +87,41 @@ public final class Stride {
         this.who.getNavigation().stop();
     }
 
+    /** They are not on their way to the sleeper now: whatever they do instead, they do it like anybody else, and not in a wall. */
+    public void leaves() {
+        if (this.how == SEEPS && this.start != null) {
+            this.who.setPosition(this.start);
+        }
+        this.how(WALKS);
+        this.still = this.lost = this.door = 0;
+    }
+
+    /** They stand where they are; in a wall they stay in it. */
+    public void stays() {
+        this.who.getNavigation().stop();
+        if (this.how == WALKS) {
+            this.who.setVelocity(this.who.getVelocity().multiply(0.3, 1.0, 0.3));
+        } else {
+            this.who.setVelocity(Vec3d.ZERO);
+        }
+    }
+
+    /** On foot to some place or other, by the ways of the game itself. */
+    public void heads(Vec3d to, double pace) {
+        this.leaves();
+        if (this.who.age % 8 == 0 || this.who.getNavigation().isIdle()) {
+            this.who.getNavigation().startMovingTo(to.x, to.y, to.z, pace);
+        }
+    }
+
+    /** They have been set down elsewhere. */
+    public void moved() {
+        this.how(WALKS);
+        this.start = null;
+        this.was = this.who.getPos();
+        this.still = this.lost = this.door = 0;
+    }
+
     /** Once a tick; {@code pace} is how fast they go beside their own pace. True when they are by the sleeper. */
     public boolean tick(Duty duty, double pace) {
         Island land = duty.island;
@@ -227,6 +262,19 @@ public final class Stride {
             }
         }
         return best < 0 ? null : this.middle(land, best).add(this.ox * 0.7, 0.0, this.oz * 0.7);
+    }
+
+    /** The floor by this spot, no higher than a step up and no further than a fall one gets up from; null if there is none, or something is in the way. */
+    public Vec3d under(Duty duty, Vec3d spot) {
+        Island land = duty.island;
+        Field field = duty.field(this.gait);
+        for (int dy = 1; field.ready() && dy > -6; dy--) {
+            int at = land.index(MathHelper.floor(spot.x), MathHelper.floor(spot.y + 0.1) + dy, MathHelper.floor(spot.z));
+            if (at >= 0 && !field.solid(at) && (field.ground(at) & Field.PASS) != 0 && field.held(at)) {
+                return new Vec3d(spot.x, land.at(at).getY(), spot.z);
+            }
+        }
+        return null;
     }
 
     /** Whether something has hold of them: then they stay where they are held, and do not think that a wall is in their way. */

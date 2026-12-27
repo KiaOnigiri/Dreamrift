@@ -237,7 +237,7 @@ final class DevQuietNight {
             if (SEEN.add(e.getUuid())) {
                 CAME.computeIfAbsent(hour, h -> new TreeMap<>()).merge(e.getType().getUntranslatedName(), 1, Integer::sum);
             }
-            if (((Comer)e).there()) {
+            if (((NightComer)e).there()) {
                 e.damage(first.world.getDamageSources().generic(), 1000.0F);
             }
         }
