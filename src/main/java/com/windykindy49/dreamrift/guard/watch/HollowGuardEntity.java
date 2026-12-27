@@ -43,6 +43,7 @@ import net.minecraft.enchantment.Enchantments;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.BowItem;
 import net.minecraft.item.CrossbowItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.SwordItem;
@@ -438,7 +439,7 @@ public class HollowGuardEntity extends PathAwareEntity {
         }
         ItemStack held = p.getStackInHand(hand);
         if (!Foes.owner(p, this.owner)) {
-            this.say(p, "not_yours");
+            p.sendMessage(Text.translatable("message.dreamrift.hollow_guard.not_yours", Foes.name(p.getServer(), this.owner)), true);
         } else if (held.isOf(Watch.WATCH_CANDLE) && !p.isSneaking()) {
             this.light(p.getServerWorld());
             if (!p.getAbilities().creativeMode) {
@@ -1233,6 +1234,15 @@ public class HollowGuardEntity extends PathAwareEntity {
                 }
             }
         };
+    }
+
+    /** For a picture of it: in iron, with a sword and a shield. */
+    public void pictured() {
+        Item[] worn = {Items.IRON_SWORD, Items.SHIELD, Items.IRON_BOOTS, Items.IRON_LEGGINGS, Items.IRON_CHESTPLATE, Items.IRON_HELMET};
+        for (int i = 0; i < worn.length; i++) {
+            this.equipStack(EquipmentSlot.values()[i], new ItemStack(worn[i]));
+        }
+        this.dataTracker.set(STATE, (byte)GOES);
     }
 
     // ------------------------------------------------------------------------------------------------ what is heard of it

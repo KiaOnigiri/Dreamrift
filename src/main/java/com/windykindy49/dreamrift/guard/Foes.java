@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.guard;
 
+import com.mojang.authlib.GameProfile;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.PlayerDreams;
 import com.windykindy49.dreamrift.core.Slumber;
@@ -20,6 +21,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.scoreboard.AbstractTeam;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
@@ -82,6 +84,12 @@ public final class Foes {
         AbstractTeam team = p.getScoreboardTeam();
         return PlayerDreams.hasKey(p, owner) || team != null && p.getServer().getUserCache() != null
             && p.getServer().getUserCache().getByUuid(owner).map(g -> p.getServer().getScoreboard().getPlayerTeam(g.getName()) == team).orElse(false);
+    }
+
+    /** What the one who has set a guard is called, for whoever lays a hand on what is not theirs. */
+    public static String name(MinecraftServer server, UUID owner) {
+        ServerPlayerEntity host = owner == null ? null : server.getPlayerManager().getPlayer(owner);
+        return host != null ? host.getGameProfile().getName() : owner == null || server.getUserCache() == null ? "?" : server.getUserCache().getByUuid(owner).map(GameProfile::getName).orElse("?");
     }
 
     public static boolean owner(PlayerEntity p, UUID owner) {

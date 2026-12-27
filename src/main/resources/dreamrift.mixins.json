@@ -30,6 +30,8 @@
     "VigorMixin",
     "WeakRaidBeginsMixin",
     "WeakRaidJoinsMixin",
+    "guard.OwlPhantomAccessor",
+    "guard.OwlShieldsMixin",
     "hotel.HotelBellMixin",
     "hotel.HotelBlindMixin",
     "hotel.HotelBreakDoorMixin",

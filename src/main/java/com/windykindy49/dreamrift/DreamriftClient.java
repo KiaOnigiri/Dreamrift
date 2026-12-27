@@ -154,6 +154,7 @@ public final class DreamriftClient implements ClientModInitializer {
             (stack, world, entity, seed) -> (float)DreamVialItem.dreams(stack) / DreamVialItem.CAPACITY);
 
         com.windykindy49.dreamrift.bed.client.BedClient.init();
+        com.windykindy49.dreamrift.guard.watch.client.WatchClient.init();
         com.windykindy49.dreamrift.client.sound.SoundSettings.read();
         ClientDream.init();
         DreamSky.init();

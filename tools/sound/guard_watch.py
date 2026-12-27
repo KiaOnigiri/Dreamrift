@@ -87,3 +87,9 @@ def _(n, i):
 
 @sound('watch_candle_off', 2, THING - 1, fade=0.9)
 def _(n, i): return halo(mix((lev(breath(n, 0.26, 'out', 1300), -25), 0), (lev(paint(0.55, lambda t, f: hum(f, 4700 - 1500 * t, 0.6) * np.exp(-6 * t), (n, 'wick')), -33), 0.14), (lev(bell(hz(('B4', 'A4')[i]), 1.7, 'bowl', 1.3, 0.3, 0.002, 0.05, (n, 'none')), -32), 0.16)), 0.22, 'room', 1.2)
+
+@sound('watch_far', 4, CALL - 4, fade=2.0)
+def _(n, i):
+    """A fight in the waking world, as it reaches one who sleeps: two or three blows of iron, all their edges gone, and the room they fell in left behind."""
+    r = seed((n, 'blows')); x = mix(*[(add(lev(bell(float(r.uniform(300, 380)), 0.8, 'anvil', 0.45, 0.8, 0.003, 0.0006, (n, 'b', k)), -20), lev(thud((n, 'b', k), 92, 0.2, 0.5), -20)), t, g) for k, (t, g) in enumerate(((0.0, 1.0), (0.34 + 0.05 * i, 0.7), (0.92 - 0.06 * i, 0.85))[:2 + i % 2])])
+    x = lp(faster(x, 0.82), 620, 2); return halo(mix((lev(x, -22), 0), (lev(lp(x, 330, 1), -30), 0.4)), 0.28, 'dream', 2.4)

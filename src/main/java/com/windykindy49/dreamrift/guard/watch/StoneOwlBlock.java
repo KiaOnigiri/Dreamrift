@@ -174,7 +174,7 @@ public class StoneOwlBlock extends BlockWithEntity implements Waterloggable {
             // it looks at whoever has laid a hand on it
             world.addSyncedBlockEvent(pos, this, StoneOwlBlockEntity.TOUCHED, 0);
             if (!Foes.owner(p, owl.owner())) {
-                p.sendMessage(Text.translatable("message.dreamrift.stone_owl.not_yours"), true);
+                p.sendMessage(Text.translatable("message.dreamrift.stone_owl.not_yours", Foes.name(p.getServer(), owl.owner())), true);
                 return ActionResult.CONSUME;
             }
             boolean strangers = !state.get(STRANGERS);
