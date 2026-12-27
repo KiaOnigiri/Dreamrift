@@ -430,14 +430,21 @@ public final class DevDeep10 {
     // ---- the end
     private static void ends(MinecraftServer server) {
         after(1, () -> {
+            well();
             holds(new ItemStack(Items.LANTERN));
             calmly(Rig.FLIES);
             v.open(40.0F);
+            ThoughtEntity one = DeepThings.THOUGHT.create(deep);
+            one.of(3, p);
+            one.refreshPositionAndAngles(p.getX() + 3.0, p.getY() + 1.0, p.getZ(), 0.0F, 0.0F);
+            deep.spawnEntity(one);
             v.shuts(deep, she().awake());
         });
         until("with none left there are only her own two", 20, () -> v.state() == Rig.LAST);
-        after(100, () -> {
+        after(2, () -> check("and her thoughts have shut their eyes, too", () -> all(ThoughtEntity.class, 90.0).stream().allMatch(ThoughtEntity::sleeps)));
+        after(98, () -> {
             check("a light only keeps her awake", () -> v.state() == Rig.LAST && she().calms() == 0.0F);
+            check("nobody has been hurt meanwhile", () -> p.getHealth() == p.getMaxHealth());
             was = v.open();
             holds(ItemStack.EMPTY);
             ocean.calm = false;

@@ -671,6 +671,8 @@ public final class Vigil {
                 this.still = 0;
                 this.enter(Rig.LAST);
                 this.sound(deep, DeepSounds.INSOMNIA_STARTLED, 2.0F, 0.8F);
+                // (from now on one is to lie still: her thoughts have shut their eyes with the last of hers)
+                deep.getEntitiesByClass(ThoughtEntity.class, new Box(this.at, this.at).expand(90.0), th -> !th.sleeps()).forEach(ThoughtEntity::nods);
                 return;
             }
         }

@@ -1208,7 +1208,7 @@ public final class DeepBuild {
             }
         }
         if (!p.bare) {
-            // a cornice over each of its tall windows and a ledge under it, and the same about the one over the way in
+            // a cornice over each of its tall windows and a ledge under it, and the same about the one over the way in and the one at the far end
             Windows.Trim t = new Windows.Trim(Blocks.POLISHED_ANDESITE_SLAB, Blocks.POLISHED_ANDESITE_STAIRS, Blocks.CUT_COPPER_STAIRS, Blocks.POLISHED_ANDESITE, Blocks.DARK_OAK_TRAPDOOR);
             for (int side : new int[]{-1, 1}) {
                 for (int x = 1; x <= 9; x += 4) {
@@ -1216,6 +1216,7 @@ public final class DeepBuild {
                 }
             }
             Windows.ledges(new Windows.Opening(p, x0, g + 6, z - 1, Direction.WEST, 3, 3, false), t);
+            Windows.ledges(new Windows.Opening(p, x0 + 13, g + 6, z - 1, Direction.EAST, 3, 3, false), t);
         }
         p.sign(x0 + 6, g + 1, z + 2, Direction.NORTH, Text.translatable("sign.dreamrift.deep.papers"), Text.translatable("sign.dreamrift.deep.papers2"));
         p.sign(x0 - 1, g + 6, z - 2, Direction.WEST, Text.translatable("sign.dreamrift.deep.station"), Text.translatable("sign.dreamrift.deep.station2"));

@@ -67,7 +67,14 @@ public class ThoughtEntity extends Drifter {
     /** A light falls on it for one tick more. */
     public void lit() {
         this.lit += 3;
-        if (this.lit > Vigil.SHUTS * 3 && !this.sleeps()) {
+        if (this.lit > Vigil.SHUTS * 3) {
+            this.nods();
+        }
+    }
+
+    /** Its eye closes. */
+    public void nods() {
+        if (!this.sleeps()) {
             this.dataTracker.set(DROWSY, 1);
             this.rest = 50;
             this.playSound(DeepSounds.INSOMNIA_SHUT, 0.7F, 1.5F);
