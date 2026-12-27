@@ -108,6 +108,9 @@ final class DevAfarTour {
             Dreamer d = DreamerState.of(p);
             d.awakened = true;
             d.rank = Dreamer.RANK_WALKER;
+            // (something one knows and something one is under: whether the game still knows of them on the other side)
+            p.setExperienceLevel(12);
+            p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.LUCK, 200000, 0, true, false, true));
         }, null);
         if (all || what.contains("hotel")) {
             hotel();

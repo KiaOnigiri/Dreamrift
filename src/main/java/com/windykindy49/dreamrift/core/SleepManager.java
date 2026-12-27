@@ -440,6 +440,7 @@ public final class SleepManager {
 
     /** Takes a sleeper from one layer of sleep to another without that counting as leaving sleep. */
     public static void move(ServerPlayerEntity player, ServerWorld to, double x, double y, double z, float yaw, float pitch) {
+        boolean over = player.getWorld() != to;
         moving = true;
         try {
             player.teleport(to, x, y, z, yaw, pitch);
@@ -447,6 +448,14 @@ public final class SleepManager {
             player.networkHandler.syncWithPlayerPosition();
         } finally {
             moving = false;
+        }
+        if (over) {
+            // the game has made itself another body for this world, and only a portal tells it all of what one brings along: what one can do, what one is under and how much one knows
+            player.sendAbilitiesUpdate();
+            for (StatusEffectInstance e : player.getStatusEffects()) {
+                player.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket(player.getId(), e));
+            }
+            player.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.ExperienceBarUpdateS2CPacket(player.experienceProgress, player.totalExperience, player.experienceLevel));
         }
     }
 

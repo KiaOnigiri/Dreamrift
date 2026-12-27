@@ -94,6 +94,11 @@ public final class OwnTest1 {
         ow.setBlockState(door.up(), st.with(DoorBlock.HALF, DoubleBlockHalf.UPPER), 2);
     }
 
+    /** Whether Olga's game knows all of what she has brought through the door. */
+    private static boolean brought() {
+        return olga.level == 9 && olga.p.experienceLevel == 9 && olga.under.contains(net.minecraft.entity.effect.StatusEffects.LUCK);
+    }
+
     static ItemStack in(HotelBot b, Item item) {
         for (int i = 0; i < b.p.getInventory().size(); i++) {
             if (b.p.getInventory().getStack(i).isOf(item)) {
@@ -282,12 +287,15 @@ public final class OwnTest1 {
             key(olga, OwnThings.KEY);
             turn(olga, DOOR);
             check("nor does the right one turn right after a blow", refused(olga).equals("blow") && Gate.all().isEmpty());
+            olga.p.setExperienceLevel(9);
+            olga.p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.LUCK, 100000, 0, true, false, true));
         });
         after(Own.STILL + 5, () -> turn(olga, DOOR));
         through(() -> olga, () -> true, "Olga goes in");
         after(2, () -> {
             check("she stands just behind the door of her number", suite.contains(olga.p.getPos()) && olga.p.getPos().distanceTo(suite.entry()) < 2.0 && Own.inside(olga.p) == suite);
             check("nobody else hears of it in words", olga.told.size() - told < 6);
+            check("her game still knows what she knows and what she is under (" + olga.level + ", " + olga.under.size() + ")", brought());
             olga.stand(Vec3d.ofBottomCenter(suite.door().south(4)), 0.0F);
         });
         until("the door falls shut behind her", 80, () -> Gate.all().isEmpty() && !ow.getBlockState(DOOR).get(DoorBlock.OPEN));
@@ -318,6 +326,7 @@ public final class OwnTest1 {
         after(2, () -> {
             check("she is before the same door, where she went in", olga.p.getWorld() == ow && olga.p.getPos().distanceTo(Vec3d.ofBottomCenter(DOOR)) < 4.0 && olga.p.getZ() > DOOR.getZ());
             check("and is written down as inside no longer", suite.visits().isEmpty());
+            check("nor has her game forgotten any of it out here (" + olga.level + ", " + olga.under.size() + ")", brought());
         });
         until("the door shuts again", 80, () -> Gate.all().isEmpty());
         after(2, () -> check("and its number is dark", !OwnPlateEntity.on(ow, DOOR).lit()));

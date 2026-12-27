@@ -65,7 +65,7 @@ public final class DevHotelTour {
         if (one != two && together(one, two)) {
             Lodger l = Stay.lodger(two);
             l.room = null;
-            l.crossing = null;
+            HotelOpen.uncrossed(l);
             l.number = 1;
             l.tremble = 0.0F;
             l.put = 0;

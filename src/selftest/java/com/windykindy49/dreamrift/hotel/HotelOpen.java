@@ -121,6 +121,14 @@ public final class HotelOpen {
         return RoomPlans.all();
     }
 
+    /** Whoever was on the way somewhere with their eyes covered is not any more, and sees again. */
+    static void uncrossed(Lodger l) {
+        if (l.crossing != null) {
+            l.crossing = null;
+            HotelNet.wipe(l.player(), HotelNet.CURTAIN, false);
+        }
+    }
+
     /** Puts a guest into a room of that plan, behind the second number of a chain that begins with this one, with that untrue in it besides its own. */
     public static Room put(HotelBot b, String plan, int from, String... twists) {
         Lodger l = b.lodger();
@@ -141,7 +149,7 @@ public final class HotelOpen {
         r.build(true);
         lane.next(r);
         l.room = null;
-        l.crossing = null;
+        uncrossed(l);
         l.number = from;
         l.tremble = 0.0F;
         b.stop();
@@ -186,7 +194,7 @@ public final class HotelOpen {
         }
         if (r != null) {
             l.room = null;
-            l.crossing = null;
+            uncrossed(l);
             l.number = FloorPlan.before(n);
             b.stop();
             l.put = 0;

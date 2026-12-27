@@ -68,9 +68,10 @@ final class DevAfarClient {
                 Vec3d eye = client.gameRenderer.getCamera().getPos();
                 String name = String.format(java.util.Locale.ROOT, "%s_%s_%03d", client.player.getGameProfile().getName().toLowerCase(java.util.Locale.ROOT), scene, ticks);
                 net.minecraft.util.math.BlockPos at = client.player.getBlockPos();
-                Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "AFAR %s: %s in %s screen %s eye %.2f %.2f %.2f; stands at %.2f %.2f %.2f, chunk %s, on %s", name, Seam.state(), client.world.getRegistryKey().getValue().getPath(),
+                Dreamrift.LOG.info(String.format(java.util.Locale.ROOT, "AFAR %s: %s in %s screen %s eye %.2f %.2f %.2f; stands at %.2f %.2f %.2f, chunk %s, on %s; level %d, under %s", name, Seam.state(), client.world.getRegistryKey().getValue().getPath(),
                     client.currentScreen == null ? "-" : client.currentScreen.getClass().getSimpleName(), eye.x, eye.y, eye.z, client.player.getX(), client.player.getY(), client.player.getZ(),
-                    client.world.getChunkManager().isChunkLoaded(at.getX() >> 4, at.getZ() >> 4), client.world.getBlockState(at.down()).getBlock()));
+                    client.world.getChunkManager().isChunkLoaded(at.getX() >> 4, at.getZ() >> 4), client.world.getBlockState(at.down()).getBlock(),
+                    client.player.experienceLevel, client.player.getStatusEffects().stream().map(e -> e.getEffectType().getTranslationKey().replaceAll(".*\\.", "")).toList()));
                 ScreenshotRecorder.saveScreenshot(client.runDirectory, name + ".png", client.getFramebuffer(), text -> { });
             }
         });

@@ -65,6 +65,9 @@ public final class HotelBot {
     /** What this guest has been told in words: messages of the game and lines of others, the last one last; and what all of them have been told, and whether in the chat. */
     public final List<net.minecraft.text.Text> told = new ArrayList<>();
     static final List<net.minecraft.network.packet.s2c.play.GameMessageS2CPacket> TOLD = new ArrayList<>();
+    /** What their game takes them to know and to be under. */
+    public int level;
+    public final Set<net.minecraft.entity.effect.StatusEffect> under = new java.util.HashSet<>();
     private final Deque<Step> todo = new ArrayDeque<>();
     private int inStep;
     private List<Vec3d> path;
@@ -115,6 +118,15 @@ public final class HotelBot {
                 }
                 if (msg instanceof net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket l) {
                     bot.sentTo = l.getTeleportId();
+                }
+                // (a game makes itself another body for every world, and that one knows only what it is told)
+                if (msg instanceof net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket) {
+                    bot.level = 0;
+                    bot.under.clear();
+                } else if (msg instanceof net.minecraft.network.packet.s2c.play.ExperienceBarUpdateS2CPacket x) {
+                    bot.level = x.getExperienceLevel();
+                } else if (msg instanceof net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket x && x.getEntityId() == player.getId()) {
+                    bot.under.add(x.getEffectId());
                 }
                 if (msg instanceof net.minecraft.network.packet.s2c.play.GameMessageS2CPacket m) {
                     bot.told.add(m.content());
