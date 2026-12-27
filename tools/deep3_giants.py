@@ -1,7 +1,4 @@
-"""The train of the last station: python3 tools/deep3_giants.py     (the model: TrainModel in deep/client/model; how a coat is laid: deep2_giants.py)
-
-The wings are one picture each, though they are drawn in strips: what is on them goes by where a texel lies on the wing and not by which strip it is on. Their outlines are told here, and
-nowhere else; so are the sizes of the eyes. Where the eyes are is read from the model."""
+"""The train of the last station: python3 tools/deep3_giants.py     (the model: TrainModel in deep/client/model; how a coat is laid: deep2_giants.py)"""
 import math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -9,7 +6,7 @@ import deep2_giants as D
 from deep2_giants import Coat, Giant, ramp, dice
 from form import FACES, noise3
 
-# ================================================================ the wings: outlines (x out from the shoulder, z backwards), and in how many strips each bends
+# which boxes keep all their faces though they lie inside others (what moves uncovers them), and which are no cover for others
 D.BODIES['TrainModel.java'] = (r'drive|idle|rod|piston|cab|link|pad|buffer|lamp|step', r'drive|idle|rod|piston|rail|coach_post|coach_rail|step|link|pad|buffer|lamp|tail_lamp|van_lamp|chimney|fire')
 
 LAMP = ramp('5a3412', '94591c', 'd0892e', 'f2b950', 'ffdf86', 'fff4bd', 'fffdec', n=18)

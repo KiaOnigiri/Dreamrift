@@ -72,9 +72,9 @@ class Great(Model):
         out.append('        return TexturedModelData.of(data, %d, %d);' % (self.w, self.h))
         return '\n'.join(out)
 
-    def write(self, cls=None):
+    def write(self, cls=None, into='texturedModelData'):
         p = os.path.join(JAVA, (cls or self.cls) + '.java'); s = open(p, encoding='utf-8').read()
-        a = s.index('{\n', s.index('TexturedModelData texturedModelData()')) + 2; b = s.index('\n    }\n', a)
+        a = s.index('{\n', s.index('TexturedModelData %s()' % into)) + 2; b = s.index('\n    }\n', a)
         now = s[:a] + self.java() + s[b:]
         if now != s:
             open(p, 'w', encoding='utf-8').write(now)

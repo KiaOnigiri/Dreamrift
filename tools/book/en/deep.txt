@@ -564,7 +564,7 @@ Disturb Insomnia
 
 @@ deep_insomnia.1
 ## On the lid
-A moth as large as a house. On her wings are a hundred eyes, and not one of them shut.
+A moth as large as a house. Her wings are full of eyes, and not one of them is shut.
 
 She sits there and looks. **She does not begin.** Only when somebody has put out a second of her eyes with a light, struck her, shown her a photograph or rung one of the bells has she had enough.
 
@@ -574,9 +574,9 @@ She sits there and looks. **She does not begin.** Only when somebody has put out
 
 **Her strength is her eyes.** An eye that is shut wakes nobody any more, and it stays shut.
 
-- **A light** in your hand, any that shines brightly, from up to 18 blocks: hold it on an eye for less than a second
-- **A photograph** shown to her: she cannot help looking. It shuts at least four of them, two more for each thing that is on it, and is white after that
-- **A blow** does little to her eyes, one for every 12 damage, but drives her off the lid. While she is in the air it sinks
+- **A light** in your hand, any that shines brightly, from up to 18 blocks: hold it on an eye for two seconds, till its lid is down
+- **A photograph** shown to her: she cannot help looking. The eyes near by fall shut, and the more there is on it, the more of them. After that it is white
+- **A blow** does little to her eyes, a lid gives a start and no more, but it drives her from her place. While she is in the air his own lid sinks
 
 @@ deep_insomnia.3
 ## What she does
@@ -590,9 +590,9 @@ Every right bell brings the lid down a little, every wrong one sends it up. **Th
 
 @@ deep_insomnia.4
 ## Three places
-**With 65 eyes left** he turns his head, and with it everything stands on its side: the face is a wall, the lashes are trunks over the dark. The bells are here too. Now and then a tear runs across the bridge of his nose: catch it, there is a third of your memory in it, and three hearts.
+**When every third eye is shut** he turns his head, and with it everything stands on its side: the face is a wall, the lashes are trunks over the dark. The bells are here too. Now and then a tear runs across the bridge of his nose: catch it, there is a third of your memory in it, and three hearts.
 
-**With 30 left** she goes in under the lid. In there is a round room with a window, and in the glass one sees everybody who is asleep on the server just now.
+**When only every third is open** she goes in under the lid. In there is a round room with a window, and in the glass one sees everybody who is asleep on the server just now.
 
 **With none left** there are only her own two eyes, and a light makes them only wider. Do what one does to fall asleep: **put out the light and lie still**, all of you, for three seconds. Then she folds her wings.
 

@@ -192,12 +192,12 @@ final class DeepRenderers {
 
     // ---- the fallen whale
     static final class Whale extends EntityRenderer<FallenWhaleEntity> {
-        private static final Identifier SKIN = skin("fallen_whale"), GLOW = skin("fallen_whale_glow");
+        private static final Identifier SKIN = skin("fallen_whale"), GLOW = skin("fallen_whale_glow"), GARDEN = skin("fallen_whale_garden"), GARDEN_GLOW = skin("fallen_whale_garden_glow");
         private final FallenWhaleModel model;
 
         Whale(EntityRendererFactory.Context context) {
             super(context);
-            this.model = new FallenWhaleModel(context.getPart(FallenWhaleModel.LAYER));
+            this.model = new FallenWhaleModel(context.getPart(FallenWhaleModel.LAYER), context.getPart(FallenWhaleModel.GARDEN));
             this.shadowRadius = 0.0F;
         }
 
@@ -214,10 +214,13 @@ final class DeepRenderers {
             matrices.scale(-1.0F, -1.0F, 1.0F);
             matrices.translate(0.0F, -3.002F, 0.0F);                                   // (its feet are at twenty-four of forty-eight)
             this.model.pose(whale.age + delta, whale.tufts(), song);
-            int block = Math.max(light & 0xFFFF, 0x30 + (int)(song * 9.0F) * 0x10);
-            this.model.root.render(matrices, to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), block | light & 0xFFFF0000, OverlayTexture.DEFAULT_UV);
+            int block = Math.max(light & 0xFFFF, 0x30 + (int)(song * 9.0F) * 0x10) | light & 0xFFFF0000;
             // its stars are dim while it is silent, and come out as it sings
             float lit = 0.34F + 0.10F * MathHelper.sin((whale.age + delta) * 0.03F) + song * 0.56F;
+            this.model.garden.render(matrices, to.getBuffer(RenderLayer.getEntityCutoutNoCull(GARDEN)), block, OverlayTexture.DEFAULT_UV);
+            this.model.garden.render(matrices, to.getBuffer(RenderLayer.getEyes(GARDEN_GLOW)), 0xF000F0, OverlayTexture.DEFAULT_UV, lit, lit, lit, 1.0F);
+            matrices.scale(FallenWhaleModel.LARGE, FallenWhaleModel.LARGE, FallenWhaleModel.LARGE);
+            this.model.root.render(matrices, to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), block, OverlayTexture.DEFAULT_UV);
             this.model.root.render(matrices, to.getBuffer(RenderLayer.getEyes(GLOW)), 0xF000F0, OverlayTexture.DEFAULT_UV, lit, lit, lit, 1.0F);
             matrices.pop();
             super.render(whale, yaw, delta, matrices, to, light);
