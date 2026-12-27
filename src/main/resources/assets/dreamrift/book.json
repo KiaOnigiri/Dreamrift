@@ -15278,6 +15278,58 @@
       "items": [
         "dreamrift:storyteller"
       ]
+    },
+    {
+      "id": "guard_star",
+      "cat": "guard",
+      "icon": "dreamrift:fallen_star",
+      "title": "sonnik.dreamrift.guard_star.title",
+      "pages": [
+        {
+          "t": "mob",
+          "e": "dreamrift:sack_thief",
+          "s": 44,
+          "k": "book.dreamrift.guard_star.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_star.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_star.3"
+        }
+      ],
+      "items": [
+        "dreamrift:fallen_star",
+        "dreamrift:star_splinter"
+      ]
+    },
+    {
+      "id": "guard_flower",
+      "cat": "guard",
+      "icon": "dreamrift:one_night_nectar",
+      "title": "sonnik.dreamrift.guard_flower.title",
+      "pages": [
+        {
+          "t": "mob",
+          "e": "dreamrift:dusk_hare",
+          "s": 52,
+          "k": "book.dreamrift.guard_flower.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_flower.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_flower.3"
+        }
+      ],
+      "items": [
+        "dreamrift:one_night_seed",
+        "dreamrift:one_night_nectar"
+      ]
     }
   ]
 }

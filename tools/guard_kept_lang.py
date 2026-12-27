@@ -1,0 +1,18 @@
+# The words of the fallen star and of the flower of one night (1.5.0). Run from gen_data.py after guard_strange_lang.py.
+t(f'item.{M}.fallen_star', 'Fallen Star', 'Упавшая звезда')
+t(f'entity.{M}.fallen_star', 'Fallen Star', 'Упавшая звезда')
+t(f'block.{M}.star_splinter', 'Star Splinter', 'Осколок звезды')
+t(f'entity.{M}.sack_thief', 'Sack Thief', 'Воришка с мешком')
+t(f'item.{M}.sack_thief_spawn_egg', 'Sack Thief Spawn Egg', 'Яйцо призыва воришки с мешком')
+t(f'block.{M}.one_night_flower', 'Flower of One Night', 'Цветок на одну ночь')
+t(f'item.{M}.one_night_seed', 'Seed of One Night', 'Семечко одной ночи')
+t(f'item.{M}.one_night_nectar', 'Nectar of Quiet Dreams', 'Нектар тихих снов')
+t(f'entity.{M}.dusk_hare', 'Dusk Hare', 'Сумеречный заяц')
+t(f'item.{M}.dusk_hare_spawn_egg', 'Dusk Hare Spawn Egg', 'Яйцо призыва сумеречного зайца')
+t(f'entity.{M}.hungry_phantom', 'Phantom', 'Фантом')
+for _k in ('fallen_star.hot', 'fallen_star.still', 'one_night_flower.still', 'one_night_flower.near'):
+    t(f'message.{M}.{_k}', '', '')                                                          # (what they say stands in lang14.py)
+t(f'advancement.{M}.star_kept.title', 'What Is Left of a Wish', 'Что осталось от желания')
+t(f'advancement.{M}.star_kept.desc', 'Pick up a fallen star in the morning', 'Поднимите упавшую звезду утром')
+t(f'advancement.{M}.nectar_kept.title', 'Once in a Full Moon', 'Раз в полнолуние')
+t(f'advancement.{M}.nectar_kept.desc', 'Gather nectar from a flower of one night', 'Соберите нектар цветка на одну ночь')

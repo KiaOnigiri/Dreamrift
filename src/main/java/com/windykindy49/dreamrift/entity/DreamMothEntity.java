@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.entity;
 
+import com.windykindy49.dreamrift.guard.kept.FlowerItems;
 import com.windykindy49.dreamrift.registry.ModParticles;
 import com.windykindy49.dreamrift.registry.ModSounds;
 import net.minecraft.block.BlockState;
@@ -11,6 +12,7 @@ import net.minecraft.entity.mob.AmbientEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -21,6 +23,8 @@ import net.minecraft.world.World;
 public class DreamMothEntity extends AmbientEntity {
     private BlockPos target;
     private BlockPos lure;
+    /** Whether what draws it is a seed. */
+    private boolean seed;
     private int lureCheck;
     private int leaving;
 
@@ -35,6 +39,7 @@ public class DreamMothEntity extends AmbientEntity {
     /** Something draws it that it has not found by itself, till it is told otherwise (null). */
     public void lured(BlockPos to) {
         this.lure = to;
+        this.seed = false;
         this.lureCheck = to == null ? 0 : 200;
     }
 
@@ -74,12 +79,25 @@ public class DreamMothEntity extends AmbientEntity {
                 this.lureCheck = 60;
                 this.lure = null;
                 BlockPos here = this.getBlockPos();
+                // (under a full moon there may be something better than a flower: a tuft of grass with a seed in it)
+                boolean moonlit = FlowerItems.moonlit(world);
+                this.seed = false;
                 for (BlockPos p : BlockPos.iterateOutwards(here, 7, 4, 7)) {
-                    if (isLure(world, p)) {
+                    if (moonlit && FlowerItems.hides((ServerWorld)world, p, world.getBlockState(p))) {
                         this.lure = p.toImmutable();
+                        this.seed = true;
                         break;
                     }
+                    if (this.lure == null && isLure(world, p)) {
+                        this.lure = p.toImmutable();
+                        if (!moonlit) {
+                            break;
+                        }
+                    }
                 }
+            }
+            if (this.seed && this.lure != null && this.age % 12 == 0 && this.lure.isWithinDistance(this.getPos(), 5.0)) {
+                ((ServerWorld)world).spawnParticles(ModParticles.DREAM_DUST, this.lure.getX() + 0.5, this.lure.getY() + 0.4, this.lure.getZ() + 0.5, 1, 0.2, 0.2, 0.2, 0.0);
             }
             if (this.target == null || this.random.nextInt(40) == 0 || this.target.isWithinDistance(this.getPos(), 1.5) || !world.isAir(this.target)) {
                 BlockPos around = this.lure != null ? this.lure.up() : this.getBlockPos();

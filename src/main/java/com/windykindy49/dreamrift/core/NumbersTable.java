@@ -774,5 +774,27 @@ final class NumbersTable {
         Numbers.expose("guard.story_pages", com.windykindy49.dreamrift.guard.strange.StorytellerEntity.class, "MOST", "How many pages of a book it reads at the most, and by that how many can listen at once.", 1.0, 16.0);
         Numbers.expose("guard.story_heard_at", com.windykindy49.dreamrift.guard.strange.StorytellerEntity.class, "HEARS", "How far it is heard, in blocks.", 2.0, 32.0);
         Numbers.expose("guard.story_letters", com.windykindy49.dreamrift.guard.strange.Tales.class, "LETTERS", "A page with fewer letters than this holds nobody.", 1.0, 500.0);
+        Numbers.expose("guard.star_falls_one_night_in", com.windykindy49.dreamrift.guard.kept.FallenStar.class, "EVERY", "On one clear night of so many a star comes down near somebody; 0 and none ever does.", 0.0, 1000.0);
+        Numbers.expose("guard.star_pieces", com.windykindy49.dreamrift.guard.kept.FallenStar.class, "PIECES", "Of how many pieces it is when it has fallen.", 1.0, 200.0);
+        Numbers.expose("guard.star_falls_no_nearer", com.windykindy49.dreamrift.guard.kept.FallenStar.class, "NEAR", "It comes down no nearer to them than this, in blocks.", 12.0, 96.0);
+        Numbers.expose("guard.star_falls_no_farther", com.windykindy49.dreamrift.guard.kept.FallenStar.class, "FAR", "And no farther from them than this, in blocks.", 16.0, 120.0);
+        Numbers.expose("guard.star_first_come", com.windykindy49.dreamrift.guard.kept.FallenStar.class, "FIRST", "The first come for it so many ticks after it has fallen.", 0.0, 12000.0);
+        Numbers.expose("guard.star_come_every", com.windykindy49.dreamrift.guard.kept.FallenStar.class, "THEN", "And more of them every so many ticks.", 40.0, 12000.0);
+        Numbers.expose("guard.star_come_at_once", com.windykindy49.dreamrift.guard.kept.FallenStar.class, "MOST", "How many of them there may be at once.", 0.0, 60.0);
+        Numbers.expose("guard.star_watched_from", com.windykindy49.dreamrift.guard.kept.FallenStar.class, "WATCH", "While somebody is as near to it as this, in blocks, those who come for it do so in person.", 8.0, 96.0);
+        Numbers.expose("guard.star_dwindles", com.windykindy49.dreamrift.guard.kept.FallenStar.class, "DWINDLES", "While nobody is, a piece of it is gone in so many ticks.", 20.0, 24000.0);
+        Numbers.expose("guard.star_still", com.windykindy49.dreamrift.guard.kept.FallenStar.class, "STILL", "While it is hot nothing can be broken or set as near to it as this, in blocks; 0 and everything can.", 0.0, 48.0);
+        Numbers.expose("guard.flower_grows", com.windykindy49.dreamrift.guard.kept.OneNightFlowerEntity.class, "GROWS", "How many nights a flower of one night takes to have a bud.", 1.0, 64.0);
+        Numbers.expose("guard.flower_drops", com.windykindy49.dreamrift.guard.kept.OneNightFlowerEntity.class, "DROPS", "How many drops of nectar there are in it when it opens.", 1.0, 200.0);
+        Numbers.expose("guard.flower_drops_a_bottle", com.windykindy49.dreamrift.guard.kept.OneNightFlowerEntity.class, "BOTTLE", "And how many of them fill a bottle.", 1.0, 200.0);
+        Numbers.expose("guard.flower_first_come", com.windykindy49.dreamrift.guard.kept.OneNightFlowerEntity.class, "FIRST", "The first come for it so many ticks after it has opened.", 0.0, 12000.0);
+        Numbers.expose("guard.flower_come_every", com.windykindy49.dreamrift.guard.kept.OneNightFlowerEntity.class, "THEN", "And more of them every so many ticks.", 40.0, 12000.0);
+        Numbers.expose("guard.flower_come_at_once", com.windykindy49.dreamrift.guard.kept.OneNightFlowerEntity.class, "MOST", "How many of them there may be at once.", 0.0, 60.0);
+        Numbers.expose("guard.flower_watched_from", com.windykindy49.dreamrift.guard.kept.OneNightFlowerEntity.class, "WATCH", "It opens only while somebody is as near to it as this, in blocks, and while they are, those who come for it do so in person.", 8.0, 96.0);
+        Numbers.expose("guard.flower_dwindles", com.windykindy49.dreamrift.guard.kept.OneNightFlowerEntity.class, "DWINDLES", "While nobody is, a drop of it is gone in so many ticks.", 20.0, 24000.0);
+        Numbers.expose("guard.flower_still", com.windykindy49.dreamrift.guard.kept.OneNightFlowerEntity.class, "STILL", "While it is open nothing can be broken or set as near to it as this, in blocks; 0 and everything can.", 0.0, 48.0);
+        Numbers.expose("guard.flowers_apart", com.windykindy49.dreamrift.guard.kept.OneNightFlowerEntity.class, "APART", "How far from each other they have to be planted, in blocks.", 0.0, 96.0);
+        Numbers.expose("guard.flower_seed_one_in", com.windykindy49.dreamrift.guard.kept.FlowerItems.class, "SEED_ONE_IN", "Under a full moon there is a seed in one tuft of grass out of so many; 0 and there never is.", 0.0, 100000.0);
+        Numbers.expose("guard.nectar_quiets", com.windykindy49.dreamrift.guard.kept.FlowerItems.class, "QUIET", "For how many sleeps a bottle of nectar keeps nightmares away.", 1.0, 100.0);
     }
 }

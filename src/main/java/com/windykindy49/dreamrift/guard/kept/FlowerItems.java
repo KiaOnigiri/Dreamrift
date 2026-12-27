@@ -7,6 +7,8 @@ import com.windykindy49.dreamrift.registry.ModEffects;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.AliasedBlockItem;
@@ -17,18 +19,21 @@ import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.stat.Stats;
+import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.UseAction;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 /** What one has of the flower: its seed, and what is in it. */
 public final class FlowerItems {
-    /** Under a full moon there is a seed in one tuft of grass out of so many; 0 and there never is. */
-    public static int SEED_ONE_IN = 24;
+    /** Under a full moon there is a seed in one tuft of grass out of so many; 0 and there never is. Moths know in which. */
+    public static int SEED_ONE_IN = 240;
     /** For how many sleeps whoever has drunk a bottle of it has quiet dreams. */
     public static int QUIET = 5;
     private static final String CALM = "calm_sleeps", NOW = "calm_now";
@@ -38,15 +43,30 @@ public final class FlowerItems {
 
     static void init() {
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, be) -> {
-            if (!(world instanceof ServerWorld w) || !(player instanceof ServerPlayerEntity p) || p.isCreative() || SEED_ONE_IN <= 0 || w.getRegistryKey() != World.OVERWORLD || !state.isIn(KeptThings.HIDES_SEED)) {
-                return;
-            }
-            long tod = w.getTimeOfDay() % 24000L;
-            Dreamer d = DreamerState.peek(w.getServer(), p.getUuid());
-            if (w.getMoonPhase() == 0 && tod >= 13000L && tod < 23000L && w.isSkyVisible(pos) && d != null && d.awakened && w.random.nextInt(SEED_ONE_IN) == 0) {
-                Block.dropStack(w, pos, new ItemStack(KeptThings.SEED));
+            if (world instanceof ServerWorld w && player instanceof ServerPlayerEntity p && !p.isCreative() && moonlit(w) && hides(w, pos, state)) {
+                Dreamer d = DreamerState.peek(w.getServer(), p.getUuid());
+                if (d != null && d.awakened) {
+                    Block.dropStack(w, pos, new ItemStack(KeptThings.SEED));
+                    w.playSound(null, pos, KeptThings.FLOWER_PICKED, SoundCategory.BLOCKS, 0.7F, 1.2F);
+                }
             }
         });
+    }
+
+    /** Whether it is such a night in this world as they are found in. */
+    public static boolean moonlit(World world) {
+        long tod = world.getTimeOfDay() % 24000L;
+        return SEED_ONE_IN > 0 && world.getRegistryKey() == World.OVERWORLD && world.getMoonPhase() == 0 && tod >= 13000L && tod < 23000L;
+    }
+
+    /** Whether there is a seed in what grows here, on such a night. It is another tuft every month. */
+    public static boolean hides(ServerWorld world, BlockPos pos, BlockState state) {
+        if (!state.isIn(KeptThings.HIDES_SEED)) {
+            return false;
+        }
+        BlockPos root = state.contains(Properties.DOUBLE_BLOCK_HALF) && state.get(Properties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER ? pos.down() : pos;
+        long h = (root.asLong() ^ world.getSeed()) * 0x9E3779B97F4A7C15L + world.getTimeOfDay() / 192000L * 0x2545F4914F6CDD1DL;
+        return Math.floorMod((h ^ h >>> 29) * 0xBF58476D1CE4E5B9L >>> 17, (long)SEED_ONE_IN) == 0L;
     }
 
     /** Somebody falls asleep: whether this sleep is to be a quiet one. Each of them is one less; and a nightmare that was sent to them is gone with it. */

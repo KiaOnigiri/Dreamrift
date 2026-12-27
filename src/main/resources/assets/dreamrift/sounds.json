@@ -9282,5 +9282,221 @@
       "dreamrift:story_gone2",
       "dreamrift:story_gone3"
     ]
+  },
+  "entity.fallen_star.falls": {
+    "subtitle": "subtitles.dreamrift.entity.fallen_star.falls",
+    "sounds": [
+      "dreamrift:star_falls"
+    ]
+  },
+  "entity.fallen_star.lands": {
+    "subtitle": "subtitles.dreamrift.entity.fallen_star.lands",
+    "sounds": [
+      "dreamrift:star_lands"
+    ]
+  },
+  "entity.fallen_star.hums": {
+    "subtitle": "subtitles.dreamrift.entity.fallen_star.hums",
+    "sounds": [
+      "dreamrift:star_hums1",
+      "dreamrift:star_hums2"
+    ]
+  },
+  "entity.fallen_star.chips": {
+    "subtitle": "subtitles.dreamrift.entity.fallen_star.chips",
+    "sounds": [
+      "dreamrift:star_chips1",
+      "dreamrift:star_chips2",
+      "dreamrift:star_chips3",
+      "dreamrift:star_chips4"
+    ]
+  },
+  "entity.fallen_star.taken": {
+    "subtitle": "subtitles.dreamrift.entity.fallen_star.taken",
+    "sounds": [
+      "dreamrift:star_taken1",
+      "dreamrift:star_taken2",
+      "dreamrift:star_taken3"
+    ]
+  },
+  "entity.fallen_star.back": {
+    "subtitle": "subtitles.dreamrift.entity.fallen_star.back",
+    "sounds": [
+      "dreamrift:star_back1",
+      "dreamrift:star_back2"
+    ]
+  },
+  "entity.fallen_star.cools": {
+    "subtitle": "subtitles.dreamrift.entity.fallen_star.cools",
+    "sounds": [
+      "dreamrift:star_cools"
+    ]
+  },
+  "entity.fallen_star.gone": {
+    "subtitle": "subtitles.dreamrift.entity.fallen_star.gone",
+    "sounds": [
+      "dreamrift:star_gone"
+    ]
+  },
+  "entity.fallen_star.hot": {
+    "subtitle": "subtitles.dreamrift.entity.fallen_star.hot",
+    "sounds": [
+      "dreamrift:star_hot1",
+      "dreamrift:star_hot2"
+    ]
+  },
+  "entity.fallen_star.picked_up": {
+    "subtitle": "subtitles.dreamrift.entity.fallen_star.picked_up",
+    "sounds": [
+      "dreamrift:star_picked1",
+      "dreamrift:star_picked2"
+    ]
+  },
+  "entity.fallen_star.they_come": {
+    "subtitle": "subtitles.dreamrift.entity.fallen_star.they_come",
+    "sounds": [
+      "dreamrift:star_they_come1",
+      "dreamrift:star_they_come2",
+      "dreamrift:star_they_come3"
+    ]
+  },
+  "entity.fallen_star.sips": {
+    "subtitle": "subtitles.dreamrift.entity.fallen_star.sips",
+    "sounds": [
+      "dreamrift:star_sips1",
+      "dreamrift:star_sips2",
+      "dreamrift:star_sips3"
+    ]
+  },
+  "item.fallen_star.use": {
+    "subtitle": "subtitles.dreamrift.item.fallen_star.use",
+    "sounds": [
+      "dreamrift:star_given"
+    ]
+  },
+  "entity.sack_thief.ambient": {
+    "subtitle": "subtitles.dreamrift.entity.sack_thief.ambient",
+    "sounds": [
+      "dreamrift:thief_mutters1",
+      "dreamrift:thief_mutters2",
+      "dreamrift:thief_mutters3",
+      "dreamrift:thief_mutters4",
+      "dreamrift:thief_mutters5"
+    ]
+  },
+  "entity.sack_thief.hurt": {
+    "subtitle": "subtitles.dreamrift.entity.sack_thief.hurt",
+    "sounds": [
+      "dreamrift:thief_hurt1",
+      "dreamrift:thief_hurt2",
+      "dreamrift:thief_hurt3"
+    ]
+  },
+  "entity.sack_thief.death": {
+    "subtitle": "subtitles.dreamrift.entity.sack_thief.death",
+    "sounds": [
+      "dreamrift:thief_dies1",
+      "dreamrift:thief_dies2"
+    ]
+  },
+  "entity.sack_thief.step": {
+    "sounds": [
+      "dreamrift:thief_steps1",
+      "dreamrift:thief_steps2",
+      "dreamrift:thief_steps3",
+      "dreamrift:thief_steps4",
+      "dreamrift:thief_steps5"
+    ]
+  },
+  "block.one_night_flower.grow": {
+    "subtitle": "subtitles.dreamrift.block.one_night_flower.grow",
+    "sounds": [
+      "dreamrift:flower_grows1",
+      "dreamrift:flower_grows2"
+    ]
+  },
+  "block.one_night_flower.open": {
+    "subtitle": "subtitles.dreamrift.block.one_night_flower.open",
+    "sounds": [
+      "dreamrift:flower_opens"
+    ]
+  },
+  "block.one_night_flower.hum": {
+    "subtitle": "subtitles.dreamrift.block.one_night_flower.hum",
+    "sounds": [
+      "dreamrift:flower_hums1",
+      "dreamrift:flower_hums2"
+    ]
+  },
+  "block.one_night_flower.scent": {
+    "subtitle": "subtitles.dreamrift.block.one_night_flower.scent",
+    "sounds": [
+      "dreamrift:flower_scent1",
+      "dreamrift:flower_scent2",
+      "dreamrift:flower_scent3"
+    ]
+  },
+  "block.one_night_flower.nibble": {
+    "subtitle": "subtitles.dreamrift.block.one_night_flower.nibble",
+    "sounds": [
+      "dreamrift:flower_nibbled1",
+      "dreamrift:flower_nibbled2",
+      "dreamrift:flower_nibbled3",
+      "dreamrift:flower_nibbled4"
+    ]
+  },
+  "block.one_night_flower.taken": {
+    "subtitle": "subtitles.dreamrift.block.one_night_flower.taken",
+    "sounds": [
+      "dreamrift:flower_taken1",
+      "dreamrift:flower_taken2",
+      "dreamrift:flower_taken3"
+    ]
+  },
+  "block.one_night_flower.back": {
+    "subtitle": "subtitles.dreamrift.block.one_night_flower.back",
+    "sounds": [
+      "dreamrift:flower_back1",
+      "dreamrift:flower_back2"
+    ]
+  },
+  "block.one_night_flower.shut": {
+    "subtitle": "subtitles.dreamrift.block.one_night_flower.shut",
+    "sounds": [
+      "dreamrift:flower_shuts"
+    ]
+  },
+  "block.one_night_flower.pick": {
+    "subtitle": "subtitles.dreamrift.block.one_night_flower.pick",
+    "sounds": [
+      "dreamrift:flower_picked1",
+      "dreamrift:flower_picked2"
+    ]
+  },
+  "entity.dusk_hare.ambient": {
+    "subtitle": "subtitles.dreamrift.entity.dusk_hare.ambient",
+    "sounds": [
+      "dreamrift:hare_sniffs1",
+      "dreamrift:hare_sniffs2",
+      "dreamrift:hare_sniffs3",
+      "dreamrift:hare_sniffs4"
+    ]
+  },
+  "entity.dusk_hare.death": {
+    "subtitle": "subtitles.dreamrift.entity.dusk_hare.death",
+    "sounds": [
+      "dreamrift:hare_gone1",
+      "dreamrift:hare_gone2",
+      "dreamrift:hare_gone3"
+    ]
+  },
+  "entity.dusk_hare.step": {
+    "sounds": [
+      "dreamrift:hare_hops1",
+      "dreamrift:hare_hops2",
+      "dreamrift:hare_hops3",
+      "dreamrift:hare_hops4",
+      "dreamrift:hare_hops5"
+    ]
   }
 }

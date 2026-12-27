@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:dirt",
+    "#minecraft:sand",
+    "#minecraft:terracotta",
+    "#minecraft:base_stone_overworld",
+    "#minecraft:nylium",
+    "minecraft:gravel",
+    "minecraft:sandstone",
+    "minecraft:red_sandstone",
+    "minecraft:snow_block",
+    "minecraft:clay",
+    "minecraft:moss_block",
+    "minecraft:calcite"
+  ]
+}

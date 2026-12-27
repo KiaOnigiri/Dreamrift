@@ -245,3 +245,57 @@ Tell the same thing again. A story is listened to once a night, wherever it is r
 Touch it with your hand, and it will read for the pleasure of it. Villagers will come, big and small. The story they will forget, but not whose it was, and they will like trading with you better.
 
 A comparator beside it knows what page it is on. A signal hushes it. And to take the book back, crouch.
+
+// ------------------------------------------------------------
+@@ guard_star.title
+Fallen Star
+
+@@ guard_star.hint
+Now and then a wish comes down quite near
+
+@@ guard_star.1
+> You have made your wish, now run and see where it fell.
+
+Once in several clear nights a star does not get as far as the [[starfall|plane]] and falls in the waking world. First a line across half the sky, then a blow, then smoke. It lies in a crater, and until dawn it is too hot to touch.
+
+@@ guard_star.2
+## Who else wants it
+A hot star cannot be carried off whole, but pieces can be broken off it. That is what the thieves with their sacks come for. Walls, water and fences are nothing to them, they walk straight on. They will not fight: all they want is to break something off and run. With a full sack they run slower.
+
+[[moth|Moths]] come and lick it away grain by grain. And towards morning the [[sleepless|Sleepless]] come, and those hit back.
+
+@@ guard_star.3
+## What to do
+Be there. Catch the thief, and what was broken off comes back by itself. Nothing can be built beside a hot star, but your [[guard_shadow|shadow]] can be pinned there: that is not building.
+
+If you do not care for it, stay at home. By morning they will have taken it apart without you, and the crater closes.
+
+## What is left
+With the first light it is yours, however much of it there is. Hold it up high and let it go, and you have one [[constellations|star]] more for your constellations. And put the splinters where it is dark: they shine under water as well.
+
+// ------------------------------------------------------------
+@@ guard_flower.title
+Flower of One Night
+
+@@ guard_flower.hint
+It is silent for a month and speaks once
+
+@@ guard_flower.1
+> Plant it for one night, and you will sit up till morning.
+
+The seed hides in the grass, and under a full moon the [[moth|moths]] know in which. Plant it under the open sky. There is no hurrying it: water and bone meal are all the same to it, it counts nights.
+
+In a week it will have a bud. Then it waits for two, for the full moon and for you.
+
+@@ guard_flower.2
+## One night
+At dusk it opens, and its scent goes a long way. Whatever has a nose comes for it. Dusk hares, a drop to each of them. [[moth|Moths]]. Phantoms, who circle first and then drop out of the sky, and no roof will stop them. And towards morning the [[sleepless|Sleepless]]: nobody needs a quiet sleep as much as they do.
+
+There are no walls for them. And you can build nothing near it until dawn, so set up everything beforehand.
+
+@@ guard_flower.3
+## Morning
+At dawn it withers. Pick it with your hand. What they have not licked out is yours: up to three bottles of nectar. And a seed, there is always one, and two for whoever has kept nearly all of it.
+
+## What is in the bottle
+Five quiet nights. No [[nightmare|nightmare]] comes to you, not even one that was sent, and the [[uninvited|Uninvited]] passes by.

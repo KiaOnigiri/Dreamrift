@@ -26,6 +26,8 @@ enter.no_headboard | Dreams are not available | Сны недоступны
 enter.not_lucid | You can't enter this dream yet | Вы пока не можете войти в этот сон
 enter.sealed | The rift is sealed | Разлом закрыт
 enter.weary | You can't fall asleep | Вы не можете уснуть
+fallen_star.hot | It is still hot | Ещё горячая
+fallen_star.still | While the star is hot, nothing stirs here | Пока звезда горячая, здесь всё стоит
 fastener.already | This place is already fastened | Это место уже закреплено
 fastener.no_place | There is nothing to fasten here | Здесь нечего закреплять
 fastener.not_own | That can't be used here | Здесь это использовать нельзя
@@ -61,6 +63,8 @@ moon_nail.still | While the moon is held, nothing stirs here | Пока луна
 guard.full_here | No more than %s guards can stand in one place | В одном месте не бывает больше стражей, чем %s
 guard.full | You can't have more than %s guards yet | Пока у вас не может быть больше стражей, чем %s
 moon_nail.owed | The last night has not been paid back yet | Прошлая ночь ещё не возвращена
+one_night_flower.near | There is one already growing nearby | Рядом уже растёт такой же
+one_night_flower.still | While the flower is open, nothing stirs here | Пока цветок открыт, здесь всё стоит
 stone_owl.elsewhere | An owl can't be placed here | Здесь нельзя поставить сову
 stone_owl.not_yours | Owl of %s | Сова игрока %s
 stone_owl.monsters | Warns of monsters | Предупреждает о чудовищах

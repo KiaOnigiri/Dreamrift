@@ -59,6 +59,36 @@ def _(f, g, v):
     f.over(shine(g, GOLD[2:], 0.75)(card('........ ........ .....g.. ....GwG. .....g.. ........ ........ ........ ........'.split(), {'g': GOLD[1], 'G': GOLD[2], 'w': GOLD[4]}, 'left')), ['full'])
 
 
+# ------------------------------------------------------------------ the hare that is made of dusk
+FUR = T('252a4e', '363d6a', '4b5489', '6673a8', '8b99c8')
+PALE = T('8b99c8', 'b3bfe0', 'dbe2f4')
+ROSE = T('8c5c88', 'c088ac')
+hare = Great('DuskHareModel', 64, 32, JAVA)
+hare.part('body', None, (0, 17, 1)); hare.box('body', 'body', (-3, -3, -5), (6, 6, 10)); hare.box('body', 'tail', (-1, -4, 5), (2, 3, 2))
+hare.part('head', None, (0, 14, -4)); hare.box('head', 'head', (-2.5, -4, -5), (5, 5, 6))
+hare.pair('ear', 'head', (1.5, -4, 0), (-14, 0, 9), [('ear', (-1, -8, 0), (2, 8, 1))])
+hare.pair('fore', None, (2, 18, -3), (0, 0, 0), [('fore', (-1, 0, -1), (2, 6, 2))])
+hare.pair('hind', None, (3, 17, 3), (0, 0, 0), [('haunch', (-1, -1, -2), (2, 6, 5)), ('foot', (-1, 5, -4), (2, 2, 6))])
+
+
+@hare.body
+def _(f, g, v):
+    f.over(mottled('body', FUR, 2, 0.16, 3), ['body'])
+    f.over(mottled('head', FUR, 2, 0.12, 2), ['head'])
+    f.over(mottled('haunch', FUR, 2, 0.16, 2), ['haunch', 'fore', 'foot'])
+    # its belly, its chin and the inside of its tail are pale
+    f.over(lambda t: PALE[1] if t.face == 'bottom' else PALE[0] if t.face in ('left', 'right') and t.fy == 5 or t.face == 'front' and t.fy > 2 else None, ['body'])
+    f.over(lambda t: PALE[2 if t.face in ('back', 'bottom') else 1], ['tail'])
+    f.over(card('..... ..... ..n.. .PPP. PPPPP'.split(), {'n': ROSE[1], 'P': PALE[1]}), ['head'])
+    f.over(lambda t: PALE[1] if t.face == 'bottom' else PALE[0] if t.face in ('left', 'right') and t.fy == 4 else None, ['head'])
+    # one eye on either side
+    f.over(shine(g, (EYE,), 0.7)(card('...... ..yk.. ..yk.. ...... ......'.split(), {'y': EYE, 'k': FUR[0]}, 'left')), ['head'])
+    f.over(shine(g, (EYE,), 0.7)(card('...... ..ky.. ..ky.. ...... ......'.split(), {'y': EYE, 'k': FUR[0]}, 'right')), ['head'])
+    f.over(lambda t: ROSE[1 if t.fy > 3 else 0] if t.face == 'front' and t.fy > 1 else FUR[0] if t.fy < 2 and t.face != 'top' else FUR[2 if t.face != 'back' else 3], ['ear'])
+    f.over(lambda t: PALE[1] if t.face != 'top' and t.fy == t.fh - 1 else None, ['fore'])
+    f.over(lambda t: PALE[0] if t.face == 'front' or t.face == 'bottom' else FUR[1] if t.fy else FUR[2], ['foot'])
+
+
 # ------------------------------------------------------------------ the star
 star = Great('FallenStarModel', 64, 32, JAVA)
 star.part('core'); star.box('core', 'core', (-4, -4, -4), (8, 8, 8))
@@ -95,6 +125,7 @@ def _(f, g, v):
 
 def every():
     thief.write(); thief.save('sack_thief', folder='entity/guard/')
+    hare.write(); hare.save('dusk_hare', folder='entity/guard/')
     star.write(); star.save('fallen_star', 0, 'entity/guard/'); star.save('fallen_star_cold', 1, 'entity/guard/')
     # what it trails behind it as it falls: lumps of light, dyed as they are drawn
     trail = Image.new('RGBA', (32, 16), rgb('ffffff'))
@@ -120,7 +151,9 @@ def less(n):
 
 if __name__ == '__main__':
     if len(sys.argv) > 2 and sys.argv[1] == 'look':
-        which = sys.argv[3:] or ['thief', 'star']; ims = []
+        which = sys.argv[3:] or ['thief', 'hare', 'star']; ims = []
+        if 'hare' in which:
+            ims += [hare.look(None, ((-35, 14), (90, 6), (150, 20), (0, 4)), 12)]
         if 'thief' in which:
             ims += [thief.look(None, ((-30, 12), (30, 12), (0, 4)), 12, (EMPTY,)), thief.look(None, ((-30, 12), (150, 16), (90, 6)), 12, (FULL,))]
         if 'star' in which:
