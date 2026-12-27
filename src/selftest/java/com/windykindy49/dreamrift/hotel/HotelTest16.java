@@ -348,6 +348,8 @@ final class HotelTest16 {
         after(20, () -> {
             check("and with them so much of the floor", hotel().getBlockState(BlockPos.ofFloored(hall.room.spot("hall").floor().add(0.0, -1.0, -10.0))).isAir());
             heal(xaver);
+            // (the hand may have struck them a moment ago, and then the game counts only what is more than that)
+            xaver.p.timeUntilRegen = 0;
             xaver.moveTo(hall.room.spot("hall").floor().add(0.0, -7.0, -10.0), 0.0F, 0.0F);
         });
         until("whoever falls is set down again", 60, () -> xaver.lodger().crossing == null && xaver.p.getY() > floor() - 1.0);

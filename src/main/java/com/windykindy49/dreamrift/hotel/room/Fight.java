@@ -296,7 +296,7 @@ public final class Fight {
 
     /** For checks: a knock of whoever it be. */
     public void knocked(Object who) {
-        this.knock(who, this.where().add(0.0, 0.0, -2.0));
+        this.knock(who, this.where().add(Vec3d.fromPolar(0.0F, this.yaw).multiply(2.0)));
     }
 
     /** For checks: who has been rung for. */
@@ -732,9 +732,11 @@ public final class Fight {
         // the watch: not before the last change of the hall is far enough behind, and early enough for all of it to go by again before the next
         int earliest = this.lastChange + BACK - TELL + 2, latest = PERIOD - BACK - TELL - 2;
         boolean winds = this.stage > 0 || this.strokes % 2 == 0;
+        // (if he has to turn away first and there is no time left for that, then not this time)
+        winds &= !this.shy || this.turnedAway || this.clock + TURNS <= latest;
         if (winds && this.wound != this.strokes && this.clock <= latest && this.staff == null && this.comes.isEmpty() && this.tape.size() >= BACK) {
             if (this.clock >= earliest) {
-                if (this.shy && !this.turnedAway && this.clock + TURNS <= latest) {
+                if (this.shy && !this.turnedAway) {
                     // first of all, and with his hand on the door
                     this.turnedAway = true;
                     this.aside = TURNS;
@@ -994,7 +996,8 @@ public final class Fight {
             return;
         }
         this.hands.put(who, this.time);
-        if (this.guarded()) {
+        // (his hand is on it; or it was his back, and the door is on his other side)
+        if (this.guarded() || !this.boss.before(from)) {
             this.sound(this.where().add(0.0, 2.0, 0.0), HotelSounds.MANAGER_KNOCKED, 0.9F, 0.55F);
             return;
         }

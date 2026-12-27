@@ -144,18 +144,18 @@ The first time it only frightens.
         'Напольные часы во фраке. Циферблат у него лицо, стрелки усы, а в груди за стеклянной дверцей качается маятник.', scale=17)
     tx('''Only the pendulum can be hurt, and the door before it is shut.
 
-**Three knocks within a second open it.** One hand is too slow: the case minds each hand twice a second. Friends can knock with you. If you are alone, he helps you to a partner himself.
+**Three knocks within a second open it**, from the front: his back is only oak. One hand is too slow, each counts twice a second. Friends can knock with you. If you are alone, he helps you to a partner himself.
 
-**He winds his watch**, and the last five seconds go by once more. Everybody stands where they stood, your health is what it was, and so is his. He does again exactly what he did. In your place stands your echo and knocks when you knocked. If he has been opened in the middle of winding, he does it the next time **with his back to whoever is nearest**.
+**He winds his watch**, and the last five seconds go by once more. All stand where they stood, with the health they had, and so does he. He does again exactly what he did. In your place stands your echo and knocks when you knocked. If he has been opened in the middle of winding, he does it the next time **with his back to whoever is nearest**.
 
 **So knock, and when time has been put back, knock at the same moment as your echo.**
 
-The open door gives you about five seconds, and time stands still meanwhile. When he is up again he keeps **his left hand on the door**: till he takes it off, or needs it for his bills, his bell or his watch, knocking is no use.
+Open, he gives you about five seconds, and time stands still. When he is up again he keeps **his left hand on the door**: till he takes it off, or needs it for his bills, his bell or his watch, knocking is no use.
 
 He has 240 health, and 288 more for each further guest.''',
        '''Ранить можно только маятник, а дверца перед ним закрыта.
 
-**Она распахивается от трёх ударов за одну секунду.** Одной рукой не успеть: удары одной руки засчитываются два раза в секунду. Вместе с тобой могут стучать друзья. А если ты один, напарника он даст тебе сам.
+**Она распахивается от трёх ударов за одну секунду**, и только спереди: на спине один дуб. Одной рукой не успеть: удары одной руки засчитываются два раза в секунду. Вместе с тобой могут стучать друзья. А если ты один, напарника он даст тебе сам.
 
 **Он заводит карманные часы**, и последние пять секунд проходят ещё раз. Все стоят, где стояли, здоровье у тебя прежнее, у него тоже. Он в точности повторяет то, что делал. А на твоём месте стоит твоё эхо и бьёт тогда, когда бил ты. Если дверцу открыли, пока он заводил часы, в следующий раз он отвернётся от того, кто ближе, **спиной**.
 
@@ -199,7 +199,7 @@ He stands in the middle and counts down from thirteen. With every count one divi
 ## Расчётный час
 Он встаёт посреди зала и считает от тринадцати. С каждым счётом от пола откалывается одно деление, а по остальным метёт длинная стрелка: прыгай через неё. Каждый раз, когда открываешь дверцу, возвращаются три деления. **На нуле всех выписывают**, и это выселение ([[hotel_out]]).''')
     tx('''## If you lose
-nothing is lost but the night. He is a clock again and stands in the middle of the floor.
+only the night is lost.
 
 ## If he stops
 the hall applauds. Those who danced there go home. Everybody who was in it gets his watch ([[hotel_watch]]), a key to another's room ([[hotel_strange_key]]), 13 tips, 13 dreams and the card of a permanent guest ([[hotel_guest_card]]), and the door at the far end of the hall is no longer locked.

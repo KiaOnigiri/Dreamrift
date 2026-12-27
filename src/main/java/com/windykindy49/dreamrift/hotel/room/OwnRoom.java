@@ -424,7 +424,10 @@ public final class OwnRoom extends RoomKind {
         BlockPos at = this.stand;
         double best = 1.0E9;
         for (BlockPos p : this.walk(this.stand)) {
-            double d = Math.abs(Math.sqrt(p.getSquaredDistance(this.stand)) - 2.4);
+            // (on the floor rather than on a chest or up a step)
+            BlockPos ground = p.down();
+            double d = Math.abs(Math.sqrt(p.getSquaredDistance(this.stand)) - 2.4) + 1.6 * Math.abs(p.getY() - this.stand.getY())
+                + (this.room.world().getBlockState(ground).isSideSolidFullSquare(this.room.world(), ground, Direction.UP) ? 0.0 : 3.0);
             boolean somebody = this.room.here().stream().anyMatch(l -> l.player().squaredDistanceTo(Vec3d.ofBottomCenter(p)) < 1.6);
             if (!somebody && d < best && this.room.world().getBlockState(p).isAir() && this.room.world().getBlockState(p.up()).isAir()) {
                 best = d;

@@ -296,6 +296,45 @@ final class DevHotelUpper {
 
         fight();
 
+        // ---- the screens, as somebody sees them who has been everywhere
+        seen("su_desk", 40, () -> {
+            guest();
+            viewer.getInventory().clear();
+            room = eye.lodger().stay.anchor(90);
+            stand(room.spot("front") == null ? Vec3d.ofBottomCenter(room.entrance()) : room.spot("front").floor(), 0.0F, 0.0F);
+            HotelGuest g = HotelGuest.of(viewer);
+            g.reach(90);
+            g.setCard(GuestCards.BLACK);
+            viewer.getInventory().insertStack(new ItemStack(HotelItems.TIP, 23));
+            HotelScreens.openDesk(viewer, 90);
+        });
+        seen("su_lift", 20, () -> {
+            HotelGuest.of(viewer).reach(100);
+            HotelScreens.openLift(viewer, 90);
+        });
+        for (int k = 0; k < 8; k++) {
+            int page = k;
+            seen("su_rules_" + k, 12, () -> {
+                if (page == 0) {
+                    viewer.closeHandledScreen();
+                    for (String l : Rulebook.LINES) {
+                        HotelGuest.of(viewer).meet(l);
+                    }
+                    HotelNet.openRules(viewer);
+                } else {
+                    DevHotelShots.Seen.key(262);
+                }
+            });
+        }
+        for (int k = 0; k < 4; k++) {
+            int words = k * 3;
+            seen("su_note_" + k, 12, () -> {
+                DevHotelShots.Seen.shut();
+                HotelNet.note(viewer, words);
+            });
+        }
+        seen("su_end", 6, DevHotelShots.Seen::shut);
+
         // ---- the pages
         for (String c : List.of("night", "fears", "fears/1", "luggage", "yesterday", "yours", "hall", "echo", "manager", "manager/1", "manager/2", "manager/3", "room_one_lamp", "room_lights_out", "room_cases", "room_nested", "room_watchers", "room_two_times", "room_cords", "room_echo_hall",
             "room_misplaced", "room_selves", "luggage_cart", "strange_key", "watch", "livery", "livery/1", "guest_card", "guest_card/1", "landing", "plan_furniture", "plan_walls")) {

@@ -602,6 +602,15 @@ public final class DevHotelShots {
             onClient(() -> net.minecraft.client.MinecraftClient.getInstance().setScreen(null));
         }
 
+        /** Presses a key of the screen that is open. */
+        static void key(int key) {
+            onClient(() -> {
+                if (net.minecraft.client.MinecraftClient.getInstance().currentScreen != null) {
+                    net.minecraft.client.MinecraftClient.getInstance().currentScreen.keyPressed(key, 0, 0);
+                }
+            });
+        }
+
         /** The book, with everything in it told, open at a chapter. */
         static void book(String chapter, int spread) {
             onClient(() -> {

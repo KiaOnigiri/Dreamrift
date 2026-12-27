@@ -653,7 +653,8 @@ final class HotelWays {
                 }
                 return false;
             }
-            Vec3d to = Vec3d.ofBottomCenter(d.pos).subtract(b.p.getPos()).multiply(1.0, 0.0, 1.0);
+            // (it may stand a step higher or lower than they do)
+            Vec3d all = Vec3d.ofBottomCenter(d.pos).subtract(b.p.getPos()), to = all.multiply(1.0, all.horizontalLength() < 1.2 ? 1.0 : 0.0, 1.0);
             b.moveTo(b.p.getPos().add(to.length() > 0.12 ? to.normalize().multiply(0.12) : to), MathHelper.wrapDegrees(b.p.getYaw()), 0.0F);
             return false;
         });
