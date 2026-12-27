@@ -52,11 +52,18 @@ public final class NightSpawns {
         int made = 0;
         // on a night of falling stars there are twice as many
         int most = MOTHS_NEAR * (com.windykindy49.dreamrift.plane.Nights.is(world.getServer(), com.windykindy49.dreamrift.plane.Nights.STARFALL) ? 2 : 1);
+        // and they come to moonflowers before anything else, the more of them the more flowers stand open
+        List<BlockPos> flowers = com.windykindy49.dreamrift.guard.night.MoonflowerEntity.openNear(world, around, 40.0);
+        most += Math.min(MOTHS_NEAR, flowers.size());
         for (int tries = 0; tries < 10 * most / MOTHS_NEAR && have + made < most; tries++) {
             BlockPos column = around.add(random.nextInt(49) - 24, 0, random.nextInt(49) - 24);
             BlockPos top = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, column);
             BlockPos lure = null;
-            for (BlockPos p : BlockPos.iterate(top.add(-2, -1, -2), top.add(2, 3, 2))) {
+            if (!flowers.isEmpty() && random.nextInt(2) == 0) {
+                lure = flowers.get(random.nextInt(flowers.size())).up();
+                top = lure;
+            }
+            for (BlockPos p : lure != null ? List.<BlockPos>of() : BlockPos.iterate(top.add(-2, -1, -2), top.add(2, 3, 2))) {
                 if (DreamMothEntity.isLure(world, p)) {
                     lure = p.toImmutable();
                     break;

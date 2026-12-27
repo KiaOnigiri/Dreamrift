@@ -57,7 +57,8 @@
     "bed.StarsMixin",
     "bed.CourageMixin",
     "bed.LostMixin",
-    "bed.DropMixin"
+    "bed.DropMixin",
+    "night.TiedMixin"
   ],
   "injectors": {
     "defaultRequire": 1

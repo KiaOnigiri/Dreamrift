@@ -1,0 +1,349 @@
+package com.windykindy49.dreamrift.guard.night;
+
+import com.windykindy49.dreamrift.core.Deeds;
+import com.windykindy49.dreamrift.core.Sonnik;
+import com.windykindy49.dreamrift.guard.Foes;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.WeakHashMap;
+import java.util.function.Function;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.RaycastContext;
+import net.minecraft.world.World;
+
+/** What a moonflower knows and does: when to open and to shut, whom to shoot at, whether it has been watered, and how many of its petals are cut. It sits in the lower half. */
+public class MoonflowerEntity extends BlockEntity {
+    /** How far it sees an enemy, in blocks; and one that has been pointed out to it by another guard. */
+    public static double REACH = 14.0, MARKED = 22.0;
+    /** How hard a seed hits: 2 is a heart. */
+    public static float HURTS = 4.0F;
+    /** Ticks between two seeds; one that has been watered takes half as long. */
+    public static int EVERY = 30;
+    /** For how long whoever has been hit is seen through walls, in ticks. */
+    public static int GLOWS = 20;
+    /** How many times in one night petals can be cut from it. */
+    public static int CUTS = 1;
+
+    private static final int AIMS = 12, STEP = OPENS() / Moonflower.WIDE;
+    private static final int AIM = 1, SHOT = 2;
+    /** Where one stands open just now, for those who look for flowers. */
+    private static final Map<World, Set<BlockPos>> WIDE = Collections.synchronizedMap(new WeakHashMap<>());
+
+    private UUID owner;
+    private boolean watered;
+    private int cuts, bare;
+    // ---- of this moment, not kept
+    private LivingEntity target;
+    private int next = AIMS + 8, looks, moves;
+    /** Whom whoever looks at it sees it aim at. */
+    private int seenTarget = -1;
+    public FlowerMotion motion;
+    /** Which way the moon is, for whoever looks at it: a dream has a moon of its own. */
+    public static Function<World, Vec3d> moon = NightSky::moon;
+
+    public MoonflowerEntity(BlockPos pos, BlockState state) {
+        super(NightGuards.MOONFLOWER_ENTITY, pos, state);
+    }
+
+    private static int OPENS() {
+        return FlowerMotion.OPENS;
+    }
+
+    // ---- what is kept
+    @Override
+    public void readNbt(NbtCompound nbt) {
+        super.readNbt(nbt);
+        this.owner = nbt.containsUuid("Owner") ? nbt.getUuid("Owner") : null;
+        this.watered = nbt.getBoolean("Watered");
+        this.cuts = nbt.getInt("Cuts");
+        this.bare = nbt.getInt("Bare");
+        this.seenTarget = nbt.contains("Target") ? nbt.getInt("Target") : -1;
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound nbt) {
+        super.writeNbt(nbt);
+        if (this.owner != null) {
+            nbt.putUuid("Owner", this.owner);
+        }
+        if (this.watered) {
+            nbt.putBoolean("Watered", true);
+        }
+        if (this.bare > 0) {
+            nbt.putInt("Bare", this.bare);
+        }
+        if (this.cuts > 0) {
+            nbt.putInt("Cuts", this.cuts);
+        }
+    }
+
+    @Override
+    public NbtCompound toInitialChunkDataNbt() {
+        NbtCompound n = new NbtCompound();
+        n.putBoolean("Watered", this.watered);
+        n.putInt("Bare", this.bare);
+        if (this.target != null) {
+            n.putInt("Target", this.target.getId());
+        }
+        return n;
+    }
+
+    @Override
+    public Packet<ClientPlayPacketListener> toUpdatePacket() {
+        return BlockEntityUpdateS2CPacket.create(this);
+    }
+
+    private void tell() {
+        if (this.world instanceof ServerWorld w) {
+            w.getChunkManager().markForUpdate(this.pos);
+        }
+    }
+
+    void belongs(PlayerEntity p) {
+        this.owner = p.getUuid();
+        this.markDirty();
+    }
+
+    public boolean watered() {
+        return this.watered;
+    }
+
+    /** How many of its petals are gone till the next night. */
+    public int bare() {
+        return this.bare;
+    }
+
+    LivingEntity target() {
+        return this.target;
+    }
+
+    @Override
+    public void markRemoved() {
+        super.markRemoved();
+        if (this.world != null) {
+            Set<BlockPos> all = WIDE.get(this.world);
+            if (all != null) {
+                all.remove(this.pos);
+            }
+        }
+    }
+
+    // ---- others who ask after it
+    /** The flowers that stand open within so many blocks of here. */
+    public static List<BlockPos> openNear(World world, BlockPos at, double reach) {
+        Set<BlockPos> all = WIDE.get(world);
+        List<BlockPos> near = new ArrayList<>();
+        if (all != null) {
+            for (BlockPos p : all.toArray(new BlockPos[0])) {
+                if (p.isWithinDistance(at, reach) && world.isChunkLoaded(p) && Moonflower.blooms(world.getBlockState(p.up()))) {
+                    near.add(p);
+                }
+            }
+        }
+        return near;
+    }
+
+    // ---- what one does with it
+    /** Moon water on its roots: until it shuts it gathers light twice as fast. */
+    boolean water() {
+        if (this.watered) {
+            return false;
+        }
+        this.watered = true;
+        this.markDirty();
+        this.tell();
+        return true;
+    }
+
+    /** Takes a petal or two off one that is open. They grow again by the next night. */
+    boolean cut(ServerWorld world) {
+        BlockState up = world.getBlockState(this.pos.up());
+        if (!Moonflower.blooms(up) || this.cuts >= CUTS) {
+            return false;
+        }
+        int n = 1 + world.random.nextInt(2);
+        this.cuts++;
+        this.bare = Math.min(6, this.bare + n);
+        this.markDirty();
+        this.tell();
+        Block.dropStack(world, this.pos.up(), new ItemStack(NightGuards.PETAL, n));
+        world.playSound(null, this.pos.up(), NightGuards.FLOWER_CUT, SoundCategory.BLOCKS, 0.9F, 0.95F + world.random.nextFloat() * 0.1F);
+        world.spawnParticles(NightGuards.PETAL_FALLS, this.pos.getX() + 0.5, this.pos.getY() + 1.6, this.pos.getZ() + 0.5, 2, 0.25, 0.05, 0.25, 0.01);
+        return true;
+    }
+
+    // ---- the keeper's side
+    static void tick(World world, BlockPos pos, BlockState state, MoonflowerEntity e) {
+        if (world instanceof ServerWorld w) {
+            e.tick(w, pos);
+        }
+    }
+
+    private void tick(ServerWorld world, BlockPos pos) {
+        long now = world.getTime() + (pos.asLong() * 31L & 63L);
+        if (now % 10L == 0L) {
+            this.seeToSky(world, pos);
+        }
+        BlockState up = world.getBlockState(pos.up());
+        if (!Moonflower.blooms(up)) {
+            if (this.target != null) {
+                this.target = null;
+                this.tell();
+            }
+            this.next = AIMS + 8;
+            return;
+        }
+        this.shootOn(world, pos, now);
+    }
+
+    /** Opens it step by step after dusk, and shuts it before dawn; under a roof it stays shut. None does it at quite the same moment as another. */
+    private void seeToSky(ServerWorld world, BlockPos pos) {
+        BlockPos high = pos.up();
+        BlockState up = world.getBlockState(high);
+        if (!(up.getBlock() instanceof Moonflower)) {
+            return;
+        }
+        float late = (pos.asLong() * 0x9E3779B9L >>> 40 & 255L) / 255.0F * 0.010F;
+        boolean wants = NightSky.night(world, late) && world.isSkyVisible(high);
+        int is = up.get(Moonflower.OPEN), to = !wants ? 0 : this.watered ? Moonflower.WIDE + 1 : Moonflower.WIDE;
+        if (is != to && ++this.moves * 10 >= STEP) {
+            this.moves = 0;
+            if (is == 0 || is == Moonflower.WIDE && to == 0) {
+                world.playSound(null, high, is == 0 ? NightGuards.FLOWER_OPENS : NightGuards.FLOWER_SHUTS, SoundCategory.BLOCKS, 0.8F, 0.94F + world.random.nextFloat() * 0.12F);
+            }
+            int step = is < to ? is + 1 : is - 1;
+            world.setBlockState(high, up.with(Moonflower.OPEN, step), Block.NOTIFY_ALL);
+            if (step == 0) {
+                // the night is over for it: the water is drunk up, and by the next one its petals are whole
+                this.watered = false;
+                this.cuts = this.bare = 0;
+                this.markDirty();
+                this.tell();
+            }
+        }
+        Set<BlockPos> all = WIDE.computeIfAbsent(world, k -> Collections.synchronizedSet(new java.util.HashSet<>()));
+        if (is >= Moonflower.WIDE) {
+            all.add(pos.toImmutable());
+        } else {
+            all.remove(pos);
+        }
+    }
+
+    /** Where its heart is when it looks at this spot, and whence its seeds fly. */
+    public static Vec3d heart(BlockPos pos, Vec3d at) {
+        Vec3d foot = new Vec3d(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5), look = at.subtract(foot.add(0.0, 1.6, 0.0));
+        look = look.lengthSquared() < 1.0E-4 ? new Vec3d(0.0, 1.0, 0.0) : look.normalize();
+        return foot.add(FlowerMotion.seat(look).add(look.multiply(2.5)).multiply(1.0 / 16.0));
+    }
+
+    static Vec3d middle(Entity e) {
+        return e.getPos().add(0.0, e.getHeight() * 0.55, 0.0);
+    }
+
+    /** An enemy near enough, or one that has been pointed out; and a stranger only when they have, where players may fight. */
+    private boolean foe(LivingEntity e, Vec3d from) {
+        boolean marked = Foes.marked(e);
+        double reach = marked ? Math.max(MARKED, REACH) : REACH;
+        return middle(e).squaredDistanceTo(from) <= reach * reach && (Foes.monster(e) || marked && Foes.stranger(e, this.owner) && e.getServer().isPvpEnabled());
+    }
+
+    private static boolean sees(ServerWorld world, Vec3d from, LivingEntity e) {
+        return clear(world, from, middle(e), e) || clear(world, from, e.getEyePos(), e);
+    }
+
+    static boolean clear(ServerWorld world, Vec3d from, Vec3d to, Entity e) {
+        return world.raycast(new RaycastContext(from, to, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, e)).getType() == HitResult.Type.MISS;
+    }
+
+    private void shootOn(ServerWorld world, BlockPos pos, long now) {
+        Vec3d mid = new Vec3d(pos.getX() + 0.5, pos.getY() + 1.6, pos.getZ() + 0.5);
+        if (this.target != null && (!this.target.isAlive() || this.target.getWorld() != world || !this.foe(this.target, mid))) {
+            this.target = null;
+        }
+        if (now % 10L == 0L || this.target == null && now % 5L == 0L) {
+            LivingEntity was = this.target;
+            this.target = Foes.first(world, mid, Math.max(MARKED, REACH), e -> this.foe(e, mid) && sees(world, heart(pos, middle(e)), e));
+            if (was != this.target) {
+                // one that has just been noticed has to be turned to first
+                this.next = Math.max(this.next, this.target == null ? 0 : AIMS + 4);
+                this.tell();
+            }
+        }
+        if (this.target == null) {
+            if (this.next > AIMS + 4) {
+                this.next--;
+            }
+            return;
+        }
+        int aims = this.watered ? AIMS * 2 / 3 : AIMS;
+        if (--this.next == aims) {
+            world.addSyncedBlockEvent(pos, this.getCachedState().getBlock(), AIM, aims);
+            world.playSound(null, pos.up(), NightGuards.FLOWER_AIMS, SoundCategory.BLOCKS, 0.7F, (this.watered ? 1.25F : 1.0F) * (0.97F + world.random.nextFloat() * 0.06F));
+        }
+        if (this.next > 0) {
+            return;
+        }
+        this.next = Math.max(2, this.watered ? EVERY / 2 : EVERY);
+        Vec3d at = middle(this.target), from = heart(pos, at);
+        MoonSeedEntity seed = new MoonSeedEntity(world, from, at.subtract(from), this.target, this.pos, this.owner);
+        world.spawnEntity(seed);
+        world.addSyncedBlockEvent(pos, this.getCachedState().getBlock(), SHOT, 0);
+        world.playSound(null, from.x, from.y, from.z, NightGuards.FLOWER_SHOOTS, SoundCategory.BLOCKS, 1.0F, 0.94F + world.random.nextFloat() * 0.12F);
+    }
+
+    /** A seed of its own has struck a monster: that is worth writing down. */
+    static void struck(ServerWorld world, UUID owner) {
+        ServerPlayerEntity p = owner == null ? null : world.getServer().getPlayerManager().getPlayer(owner);
+        if (p != null) {
+            Sonnik.learn(p, "guard_moonflower");
+            Deeds.grant(p, "moonflower_shot");
+        }
+    }
+
+    // ---- the side of whoever looks at it
+    @Override
+    public boolean onSyncedBlockEvent(int type, int data) {
+        if (this.world != null && this.world.isClient() && this.motion != null) {
+            if (type == AIM) {
+                this.motion.aim(data);
+            } else if (type == SHOT) {
+                this.motion.shot();
+            }
+        }
+        return type == AIM || type == SHOT;
+    }
+
+    static void seen(World world, BlockPos pos, BlockState state, MoonflowerEntity e) {
+        BlockState up = world.getBlockState(pos.up());
+        boolean wide = up.getBlock() instanceof Moonflower && up.get(Moonflower.OPEN) > 0;
+        Vec3d moon = MoonflowerEntity.moon.apply(world);
+        double day = NightSky.night(world, 0.0F) ? 1.0 - NightSky.ofNight(world) : NightSky.ofDay(world);
+        if (e.motion == null) {
+            e.motion = new FlowerMotion();
+            e.motion.stand(wide, moon, day);
+        }
+        Entity at = e.seenTarget < 0 ? null : world.getEntityById(e.seenTarget);
+        Vec3d to = at == null || !at.isAlive() ? null : middle(at).subtract(pos.getX() + 0.5, pos.getY() + 1.6, pos.getZ() + 0.5).normalize();
+        e.motion.tick(wide, moon, day, to);
+    }
+}
