@@ -220,7 +220,7 @@ Under the bed, beyond the far edge of the carpet, there lies another. Do not wip
 @@ guard_rug
 > The rug has smacked its lips: step over it.
 
-Somebody has cut it off the large carpet and forgotten to feed it. Lay it by your threshold. Whoever treads on it is rolled up to the shoulders: a monster is held for long, and squeezed, and anybody else is held for a moment and let go. It never kills. It is not that kind of hunger.
+Somebody has cut it off the large carpet and forgotten to feed it. Lay it by your threshold. Whoever treads on it is rolled up to the shoulders: a monster is held for long, and squeezed, and anybody else is held for a moment and let go. It never kills anybody. All it wants is a hug.
 
 @@ guard_rug.1
 It does not know its master by sight, and rolls you up as gladly as a guest; whoever goes on tiptoe it does not hear at all. If it has rolled up the wrong one, pull at its fringe with an empty hand, and it unrolls.
@@ -250,7 +250,7 @@ As long as you look at it, it is a sack, an old coat and straw. Look away, and t
 @@ guard_scarecrow.1
 You must not get in its way by looking. While anybody has their eyes on it, or on the one it has chosen, nothing happens. Once everybody looks away it is there already, and the poles are bare. Leave it alone for a while, and it is back in its place, only with its head turned another way.
 
-It takes one, and then waits for long. It leaves alone whoever has too much life in them, until they are weaker, and whoever you have given a name. There is nothing to be had after it, no loot and no experience.
+It takes one, and then waits for long. It leaves alone whoever has too much life in them, until they are weaker, and whoever you have given a name, put into a boat or taken on a lead. There is nothing to be had after it, no loot and no experience.
 
 @@ guard_scarecrow.2
 ## In a garden

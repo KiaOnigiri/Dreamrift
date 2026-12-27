@@ -213,9 +213,10 @@ public class ScarecrowEntity extends StrangeBlockEntity {
         return (float)(MathHelper.atan2(to.z - from.z, to.x - from.x) * 180.0F / (float)Math.PI) - 90.0F;
     }
 
-    /** Whether it goes for this one now. Whoever has been given a name is somebody's, and whoever is about to be human again is let be. */
+    /** Whether it goes for this one now. Whoever has been given a name, or is held on a lead or in a boat, is somebody's; and whoever is about to be human again is let be. */
     private boolean wants(ServerWorld world, LivingEntity e) {
-        boolean foe = e instanceof MobEntity m ? (Foes.monster(e) || Owls.dreamt(world) && Foes.uninvited(e)) && !e.hasCustomName() && !m.isAiDisabled() && !(e instanceof ZombieVillagerEntity z && z.isConverting())
+        boolean foe = e instanceof MobEntity m ? (Foes.monster(e) || Owls.dreamt(world) && Foes.uninvited(e)) && !e.hasCustomName() && !e.hasVehicle() && !m.isLeashed() && !m.isAiDisabled()
+            && !(e instanceof ZombieVillagerEntity z && z.isConverting())
             : this.getCachedState().get(ScarecrowBlock.STRANGERS) && Foes.stranger(e, this.owner()) && fair(world.getServer());
         return foe && !Foes.boss(e) && !Sway.has(e) && e.getHealth() <= MIGHT && ground(world, e) != null && sees(world, this.eyes(), e) && !watched(world, e.getPos(), e.getHeight(), e);
     }
