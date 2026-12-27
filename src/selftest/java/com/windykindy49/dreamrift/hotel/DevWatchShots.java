@@ -6,11 +6,19 @@ import static com.windykindy49.dreamrift.hotel.DevHotelShots.look;
 import static com.windykindy49.dreamrift.hotel.DevHotelShots.seen;
 import static com.windykindy49.dreamrift.hotel.DevHotelShots.viewer;
 
+import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.core.DreamWorld;
+import com.windykindy49.dreamrift.core.Dreamer;
+import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.SleepManager;
+import com.windykindy49.dreamrift.core.Snapshot;
+import com.windykindy49.dreamrift.core.Visits;
 import com.windykindy49.dreamrift.guard.watch.HollowGuardEntity;
 import com.windykindy49.dreamrift.guard.watch.StoneOwlBlock;
 import com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity;
 import com.windykindy49.dreamrift.guard.watch.Watch;
 import com.windykindy49.dreamrift.registry.ModBlocks;
+import com.windykindy49.dreamrift.registry.ModEffects;
 import com.windykindy49.dreamrift.registry.ModEntities;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -344,6 +352,56 @@ final class DevWatchShots {
             w.setTimeOfDay(4000L);
             eye(5.6, 2.9, -9.4, 0.2, 1.7, 1.5);
         });
+        // ---- the same house in a dream, and the owl on its roof
+        DevHotelShots.when("g_dream", 60, false, () -> {
+            stage(18000L);
+            house();
+            owl(0, 6, 2, 8, false);
+            Dreamer d = DreamerState.of(viewer);
+            d.awakened = true;
+            d.nightmare = "";
+            Visits.Place home = new Visits.Place();
+            home.x = 0;
+            home.y = Y;
+            home.z = 5;
+            home.count = 400.0F;
+            home.snapshot = Snapshot.capture(w, new BlockPos(0, Y, 5), Visits.RADIUS, 4, 10);
+            d.places.clear();
+            d.places.put(home.key(), home);
+            viewer.changeGameMode(GameMode.SURVIVAL);
+            viewer.removeStatusEffect(ModEffects.WEARINESS);
+            viewer.teleport(w, 1.5, Y, 6.5, 0.0F, 0.0F);
+            Dreamrift.LOG.info("GALLERY by the owl: asleep " + SleepManager.fallAsleep(viewer, false));
+        }, () -> SleepManager.isDreaming(viewer) && viewer.getWorld() != w);
+        for (int i = 0; i < 2; i++) {
+            int k = i;
+            add("g_dream_owl_" + i, k == 0 ? 90 : 30, () -> {
+                up();
+                ServerWorld dw = DreamWorld.world(viewer.getServer());
+                BlockPos o = DreamWorld.origin(DreamerState.of(viewer).plot), at = null;
+                for (BlockPos q : BlockPos.iterate(o.add(-48, -14, -48), o.add(48, 24, 48))) {
+                    if (dw.getBlockState(q).isOf(Watch.STONE_OWL) && (at == null || q.getSquaredDistance(o) < at.getSquaredDistance(o))) {
+                        at = q.toImmutable();
+                    }
+                }
+                Dreamrift.LOG.info("GALLERY the owl of the dream sits at " + at + " of " + o);
+                if (at == null) {
+                    at = o.up(3);
+                }
+                Vec3d eyes = Vec3d.ofCenter(at);
+                look(dw, k == 0 ? eyes.add(2.0, 0.7, -2.6) : eyes.add(5.0, 3.0, -9.0), eyes);
+                if (k == 0) {
+                    com.windykindy49.dreamrift.entity.ShadeEntity shade = ModEntities.SHADE.create(dw);
+                    shade.refreshPositionAndAngles(eyes.x - 3.0, eyes.y - 1.0, eyes.z - 5.0, 0.0F, 0.0F);
+                    shade.setAiDisabled(true);
+                    dw.spawnEntity(shade);
+                }
+            });
+        }
+        add("g_dream_over", 20, () -> {
+            SleepManager.wake(viewer, SleepManager.Wake.WOKEN, 0.0F, null);
+            stage(5000L);
+        });
         // ---- in a pocket and in the book
         seen("g_hand", 40, () -> {
             stage(5000L);
@@ -351,7 +409,13 @@ final class DevWatchShots {
             viewer.getInventory().clear();
             viewer.getInventory().setStack(0, new ItemStack(Watch.STONE_OWL_ITEM, 3));
             viewer.getInventory().setStack(1, new ItemStack(Watch.WATCH_CANDLE, 16));
-            viewer.getInventory().setStack(2, new ItemStack(com.windykindy49.dreamrift.registry.ModItems.NIGHT_VIAL));
+            // (one half burnt, and what is left of one)
+            for (int k = 0; k < 2; k++) {
+                ItemStack stub = new ItemStack(Watch.WATCH_CANDLE);
+                stub.getOrCreateNbt().putInt("Wax", k == 0 ? 6200 : 1800);
+                viewer.getInventory().setStack(2 + k, stub);
+            }
+            viewer.getInventory().setStack(4, new ItemStack(com.windykindy49.dreamrift.registry.ModItems.NIGHT_VIAL));
             viewer.getInventory().selectedSlot = 0;
             viewer.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket(0));
             eye(0.5, 1.62, 6.5, 0.5, 1.4, 0.5);
@@ -359,6 +423,10 @@ final class DevWatchShots {
         seen("g_hand_candle", 30, () -> {
             viewer.getInventory().selectedSlot = 1;
             viewer.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket(1));
+        });
+        seen("g_hand_stub", 30, () -> {
+            viewer.getInventory().selectedSlot = 3;
+            viewer.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket(3));
         });
         for (String c : new String[]{"guard_owl", "guard_hollow"}) {
             for (int k = 0; k < 3; k++) {

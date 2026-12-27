@@ -8,6 +8,7 @@ import static com.windykindy49.dreamrift.DevSelfTest.until;
 import com.windykindy49.dreamrift.DevSelfTest;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.BorrowedNight;
+import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.entity.SleeplessEntity;
 import com.windykindy49.dreamrift.registry.ModBlocks;
@@ -55,6 +56,8 @@ final class WatchSiege {
         after(2, () -> {
             WatchTest1.ground(AT, 48);
             WatchTest1.anna = p = DevSelfTest.fakePlayer(server, "Annushka");
+            // (whoever has such a nail has beaten somebody for it, and has places for as many)
+            DreamerState.of(p).bump("wins.deep_insomnia", 1);
         });
         for (int[] how : HOW) {
             until("the debt before a siege is paid", 24000, () -> {

@@ -86,6 +86,15 @@ With this the chapter is whole.
 - **Rooms by data pack.** A room can be built in the game and saved with a structure block; the log says in plain words what is wrong with one, and a command has the next door lead into yours. See the README and `examples/hotel_rooms`.
 - 24 deeds, 19 chapters, 23 numbers for a server to set, and a switch for the whole of it (`own_rooms`).
 
+**The watch: those who are on their feet while you sleep.**
+
+- **The stone owl** is hewn out of dreamstone and sits down on whatever there is to sit on: a floor, a post, a fence, the ridge of a roof. At night it turns its head after an enemy twenty-four blocks off, even an invisible one, as far
+  round as an owl can. It hoots as many times as have come, right in your dream if you are asleep, and you and your friends see them through walls. Phantoms keep away from it, a comparator tells how many it sees, and by day it dozes.
+- **The hollow guard** gets up from an armour stand when a watchman's candle is lit in its helmet, and there is nobody in it. It fights with what it has been given: a sword, an axe, a trident, a bow or a crossbow without arrows, a shield
+  between the blows, or its bare hands. It keeps the place it stood in, comes along with you if you ask it to, walks its round with a lantern, and in the morning it is the stand it was, in the pose it had, with every thing it wore.
+- If you dream of the place an owl sits in, it watches there as well. Neither of the two has any business with the great ones: where one of those is, they stand still.
+- 47 sounds, 2 deeds, 2 chapters of the book, 14 numbers for a server to set.
+
 ## 1.3.1
 
 Nothing new, only what was wrong. Whoever plays an earlier version should take this one.
