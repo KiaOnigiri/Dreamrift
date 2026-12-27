@@ -1337,23 +1337,48 @@ def band():
     return img
 
 
-@pic('block/quiet_cap')
-def cap_cloth():
-    """Two cloths beside one another, for things that are worn on the head: striped flannel, and dark silk with shut eyes on it."""
-    img = new(16)
-    cream, blue = tones('b0a284', 'd8ccae', 'f4ead2', n=4), tones('33486e', '5474a6', '86a6cc', n=4)
-    for y in range(8):
-        for x in range(16):
-            pal = cream if y // 2 % 2 == 0 else blue
-            img.putpixel((x, y), pal[int(clamp(round(1.6 + (_smooth(x, y, 12, 2) - 0.5) * 2.0), 0, 3))])
-    silk = tones('1a1530', '2a2248', '3e3464', '5a4e88', n=6)
-    for y in range(8, 16):
-        for x in range(16):
-            img.putpixel((x, y), silk[int(clamp(round(3.4 - (y - 8) * 0.34 + (_smooth(x, y, 13, 3) - 0.5) * 1.6), 0, 5))])
-    gold = rgb('ecca78')
-    for x, y in ((1, 11), (2, 12), (3, 12), (4, 12), (5, 11), (10, 11), (11, 12), (12, 12), (13, 12), (14, 11), (2, 14), (4, 14), (11, 14), (13, 14)):
-        img.putpixel((x, y), gold)
-    return img
+@pic('item/quiet_nightcap')
+def nightcap():
+    """Blue flannel over a cream brim; the tip falls over to one side, and at the end of it hangs a tassel."""
+    return rows("""
+................
+................
+.....ooooo......
+....obBBbboo....
+...obBBbbbbdo...
+...obBbbbbbbdo..
+..obBBbbbddbbdo.
+..obBbbbbdoobbo.
+..obBbbbddo.obdo
+..obbbbbddo..oxo
+.xWWWWWwwwcx.xWcx
+.xWWwwwwwwcx.xwcx
+.xwwwwwwwccx..xx
+..xxxxxxxxx.....
+................
+................""".replace('.xWWWWWwwwcx.xWcx', '.xWWWWWwwwcxxWcx').replace('.xWWwwwwwwcx.xwcx', '.xWWwwwwwwcxxwcx'), dict(o=rgb('24314f'), d=rgb('34466f'), b=rgb('435a8a'), B=rgb('5673a6'), x=rgb('8c7f60'), c=rgb('c9bb9b'), w=rgb('e2d7bd'), W=rgb('f3ecd9')))
+
+
+@pic('item/quiet_sleep_mask')
+def sleep_mask():
+    """Dark silk with somebody else's shut eyes on it, and a ribbon to tie it with."""
+    return rows("""
+................
+................
+................
+................
+..oooooooooooo..
+.oPPPPPPPPPPppo.
+roPgppgppgppgdor
+roppggppppggpdor
+ropppppppppppdor
+.oppppdooppppdo.
+..oppdo..oppdo..
+...ooo....ooo...
+................
+................
+................
+................""", dict(o=rgb('17122b'), d=rgb('2a2248'), p=rgb('3e3464'), P=rgb('5a4e88'), g=rgb('ecca78'), r=rgb('6b4f86')))
 
 
 @pic('misc/quiet_tab')

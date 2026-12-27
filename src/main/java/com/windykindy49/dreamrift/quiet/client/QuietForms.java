@@ -228,6 +228,23 @@ final class QuietForms {
         return TexturedModelData.of(data, 128, 128);
     }
 
+    static TexturedModelData nightcap() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        ModelPartData p_cap = root.addChild("cap", ModelPartBuilder.create().uv(0, 0).cuboid(-4F, -2F, -4F, 8.0F, 2.0F, 8.0F, new Dilation(0.75F)).uv(32, 0).cuboid(-3.5F, -5F, -3.5F, 7.0F, 3.0F, 7.0F), ModelTransform.of(0F, -6F, 0F, 0F, 0F, 0F));
+        ModelPartData p_cap_b = p_cap.addChild("cap_b", ModelPartBuilder.create().uv(0, 10).cuboid(-2F, -4F, -2F, 5.0F, 5.0F, 5.0F), ModelTransform.of(0F, -5F, 0F, -0.244346F, 0F, 0.244346F));
+        ModelPartData p_cap_c = p_cap_b.addChild("cap_c", ModelPartBuilder.create().uv(20, 10).cuboid(-1F, -4F, -1F, 3.0F, 5.0F, 3.0F), ModelTransform.of(0F, -3F, 1F, -0.593412F, 0F, 0.523599F));
+        p_cap_c.addChild("tassel", ModelPartBuilder.create().uv(32, 10).cuboid(-1F, -2F, -1F, 2.0F, 2.0F, 2.0F), ModelTransform.of(0.5F, -4F, 0.5F, 0F, 0F, 0F));
+        return TexturedModelData.of(data, 64, 32);
+    }
+
+    static TexturedModelData sleep_mask() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        root.addChild("mask", ModelPartBuilder.create().uv(0, 0).cuboid(-4F, -6F, -4F, 8.0F, 3.0F, 8.0F, new Dilation(0.75F)), ModelTransform.of(0F, 0F, 0F, 0F, 0F, 0F));
+        return TexturedModelData.of(data, 64, 32);
+    }
+
     static TexturedModelData thrower() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();

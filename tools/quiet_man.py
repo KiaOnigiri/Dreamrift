@@ -20,6 +20,28 @@ FUR = pal('a95f24', 'cc7d35', 'e29f55', 'f3d3a4')
 FLAME = pal('d9822b', 'f6b13c', 'ffdf7a', 'fff6cf')
 INK = rgb('07060a')
 
+def _nightcap(m, on, high, wide):
+    """A nightcap, bent as the hats of the witches are, with a tassel at its tip."""
+    m.part('cap', on, (0, high, 0))
+    m.box('cap', 'brim', (-4, -2, -4), (8, 2, 8), grow=wide)
+    m.box('cap', 'cap', (-3.5, -5, -3.5), (7, 3, 7))
+    m.part('cap_b', 'cap', (0, -5, 0), (-14, 0, 14))
+    m.box('cap_b', 'cap_b', (-2, -4, -2), (5, 5, 5))
+    m.part('cap_c', 'cap_b', (0, -3, 1), (-34, 0, 30))
+    m.box('cap_c', 'cap_c', (-1, -4, -1), (3, 5, 3))
+    m.part('tassel', 'cap_c', (0.5, -4, 0.5))
+    m.box('tassel', 'tassel', (-1, -2, -1), (2, 2, 2))
+
+
+def _flannel(s):
+    clump(s, 'brim', CREAM, 1.2, amp=0.6, cell=2.6, seed=11)
+    for n, b, k in (('cap', 1.2, 12), ('cap_b', 1.4, 13), ('cap_c', 1.5, 14)):
+        clump(s, n, CAP, b, amp=0.6, cell=2.6, seed=k)
+        for f in ROUND:
+            for x in range(s.faces(n)[f][2]): s.put(n, f, x, 1 if n != 'cap_b' else 2, CREAM[1])
+    clump(s, 'tassel', CREAM, 1.6, amp=0.4, seed=15)
+
+
 m = Mob('watchman', 128, 128)
 # ---- he himself: as the villagers are, but that he has both his hands free
 m.part('hips', None, (0, 12, 0))
@@ -37,16 +59,7 @@ m.part('nose', 'head', (0, -2, 0))
 m.box('nose', 'nose', (-1, -1, -6), (2, 4, 2))
 m.part('whiskers', 'head', (0, -2, -4))
 m.box('whiskers', 'whiskers', (-4, 0, -1), (8, 3, 1))
-# a nightcap, bent as the hats of the witches are
-m.part('cap', 'head', (0, -8, 0))
-m.box('cap', 'brim', (-4, -2, -4), (8, 2, 8), grow=0.6)
-m.box('cap', 'cap', (-3.5, -5, -3.5), (7, 3, 7))
-m.part('cap_b', 'cap', (0, -5, 0), (-14, 0, 14))
-m.box('cap_b', 'cap_b', (-2, -4, -2), (5, 5, 5))
-m.part('cap_c', 'cap_b', (0, -3, 1), (-34, 0, 30))
-m.box('cap_c', 'cap_c', (-1, -4, -1), (3, 5, 3))
-m.part('tassel', 'cap_c', (0.5, -4, 0.5))
-m.box('tassel', 'tassel', (-1, -2, -1), (2, 2, 2))
+_nightcap(m, 'head', -8, 0.6)
 for s_, side in ((1, 'l'), (-1, 'r')):
     m.part(f'arm_{side}', 'body', (6 * s_, -10, 0))
     m.part(f'leg_{side}', 'hips', (2 * s_, 0, 0))
@@ -157,12 +170,7 @@ def _(s, v):
                 for y in range(3): s.put('scarf', f, x, y, CREAM[1])
         for x in range(s.faces('scarf_end')[f][2]): s.put('scarf_end', f, x, 3, CREAM[1]); s.put('scarf_end', f, x, 6, CREAM[1])
     # his cap: cream and blue by turns
-    clump(s, 'brim', CREAM, 1.2, amp=0.6, cell=2.6, seed=11)
-    for n, b, k in (('cap', 1.2, 12), ('cap_b', 1.4, 13), ('cap_c', 1.5, 14)):
-        clump(s, n, CAP, b, amp=0.6, cell=2.6, seed=k)
-        for f in ROUND:
-            for x in range(s.faces(n)[f][2]): s.put(n, f, x, 1 if n != 'cap_b' else 2, CREAM[1])
-    clump(s, 'tassel', CREAM, 1.6, amp=0.4, seed=15)
+    _flannel(s)
     # the lantern: iron, and a light in it
     flat(s, 'top', IRON[1]); flat(s, 'top', IRON[2], ('top',)); flat(s, 'hook', IRON[1]); flat(s, 'lantern', IRON[1])
     for f in ROUND: art(s, 'lantern', f, ['iiii', 'iabi', 'icbi', 'iabi', 'jjjj'], {'i': IRON[1], 'j': IRON[0], 'a': FLAME[1], 'b': FLAME[2], 'c': FLAME[3]})
@@ -222,3 +230,26 @@ def glow(sk):
 m.glow = glow
 SCALE['watchman'] = 8
 POSES['watchman'] = [{'cart': {'move': (0, 0, 26)}, 'arm_l': {'rot': (-45, 0, 0)}, 'arm_r': {'rot': (20, 0, 0)}}]
+
+# ================================================================== what one can wear oneself
+# his cap, for a head as people have them; and a mask of silk with somebody else's shut eyes on it, tied behind with a ribbon. (Over the hair: that lies half a texel off the head)
+m = Mob('nightcap', 64, 32)
+_nightcap(m, None, -6, 0.75)
+
+
+@m.paint
+def _(s, v):
+    _flannel(s)
+
+
+SILK = pal('17122b', '2a2248', '3e3464', '5a4e88')
+m = Mob('sleep_mask', 64, 32)
+m.part('mask', None, (0, 0, 0))
+m.box('mask', 'mask', (-4, -6, -4), (8, 3, 8), grow=0.75)
+
+
+@m.paint
+def _(s, v):
+    flat(s, 'mask', CLEAR)
+    art(s, 'mask', 'front', ['kPPPPPPk', 'pggppggp', 'pdp  pdp'], {'k': SILK[1], 'P': SILK[3], 'p': SILK[2], 'd': SILK[1], 'g': rgb('ecca78')})
+    for f in ('left', 'right', 'back'): art(s, 'mask', f, ['........', 'rrrrrrrr', '........'], {'r': rgb('6b4f86')})

@@ -148,26 +148,9 @@ for _n, _t in (('quiet_pillow_thrower', 'minecraft:block/spruce_planks'), ('quie
     w(f'{A}/models/item/{_n}.json', {'parent': 'minecraft:builtin/entity', 'textures': {'particle': _t}, 'display': dict(_HELD, **({'gui': {'rotation': [25, 205, 0], 'translation': [0, 0.8, 0], 'scale': [0.86] * 3}} if _n.endswith('box') else {}))})
     block_self(_n)
 _add_tag('blocks', 'minecraft', 'mineable/axe', [f'{M}:quiet_pillow_thrower', f'{M}:quiet_lullaby_box'])
-# what is worn on the head: a cap that falls over to one side, with a tassel; a mask of silk, with somebody else's shut eyes on it
-def _cap():
-    f = lambda uv, t='#c': {'uv': uv, 'texture': t}; all_ = lambda uv: {_s: f(uv) for _s in ('north', 'south', 'west', 'east', 'up', 'down')}
-    return {'textures': {'c': f'{M}:block/quiet_cap', 'particle': f'{M}:block/quiet_cap'}, 'elements': [
-        {'from': [3.6, 6, 3.6], 'to': [12.4, 8.4, 12.4], 'faces': all_([0, 0, 9, 2])},
-        {'from': [4.2, 8.4, 4.2], 'to': [11.8, 11.4, 11.8], 'faces': all_([0, 2, 8, 6])},
-        {'from': [5, 11, 5], 'to': [11, 14, 11], 'rotation': {'angle': -22.5, 'axis': 'z', 'origin': [8, 11.2, 8]}, 'faces': all_([1, 0, 7, 4])},
-        {'from': [10.2, 11.6, 6], 'to': [15.2, 14.6, 10], 'rotation': {'angle': -22.5, 'axis': 'z', 'origin': [10.6, 13, 8]}, 'faces': all_([2, 2, 7, 6])},
-        {'from': [14, 8.4, 6.7], 'to': [16.6, 11.8, 9.3], 'rotation': {'angle': 0, 'axis': 'z', 'origin': [14.5, 11, 8]}, 'faces': all_([4, 0, 7, 2])}],
-        'display': {'head': {'translation': [0, 6.4, 0], 'scale': [1.02, 1.02, 1.02]}, 'gui': {'rotation': [22, 200, 0], 'translation': [1.2, -1.6, 0], 'scale': [0.98] * 3}, 'ground': {'translation': [0, 1, 0], 'scale': [0.5] * 3}, 'fixed': {'rotation': [0, 180, 0], 'translation': [0, -1.5, 0], 'scale': [0.9] * 3},
-            'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 0, 1], 'scale': [0.55] * 3}, 'firstperson_righthand': {'rotation': [0, 160, 0], 'translation': [1, 1.5, 0], 'scale': [0.6] * 3}}}
-def _mask():
-    f = lambda uv: {'uv': uv, 'texture': '#c'}
-    return {'textures': {'c': f'{M}:block/quiet_cap', 'particle': f'{M}:block/quiet_cap'}, 'elements': [
-        {'from': [3.6, 6.4, 3.3], 'to': [12.4, 10.4, 4.3], 'faces': {'north': f([0, 9, 16, 16]), 'south': f([0, 8, 16, 11]), 'up': f([0, 8, 16, 9]), 'down': f([0, 15, 16, 16]), 'west': f([0, 8, 1, 12]), 'east': f([0, 8, 1, 12])}},
-        {'from': [3.4, 7.6, 3.8], 'to': [12.6, 9.2, 12.6], 'faces': {'west': f([0, 8, 9, 10]), 'east': f([0, 8, 9, 10]), 'south': f([0, 8, 9, 10])}}],
-        'display': {'head': {'translation': [0, 6.4, 0], 'scale': [1.04, 1.04, 1.04]}, 'gui': {'rotation': [14, 196, 0], 'translation': [0, -0.6, 0], 'scale': [1.4] * 3}, 'ground': {'translation': [0, 1, 0], 'scale': [0.6] * 3}, 'fixed': {'rotation': [0, 180, 0], 'scale': [1.2] * 3},
-            'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 0, 1], 'scale': [0.6] * 3}, 'firstperson_righthand': {'rotation': [0, 170, 0], 'translation': [1, 2.5, 0], 'scale': [0.7] * 3}}}
-w(f'{A}/models/item/quiet_nightcap.json', _cap())
-w(f'{A}/models/item/quiet_sleep_mask.json', _mask())
+# what is worn on the head is a picture in the pocket and in the hand; on the head it is a form of its own (client/QuietWorn), and the picture is made so small there that it is not to be seen
+for _n in ('quiet_nightcap', 'quiet_sleep_mask'):
+    w(f'{A}/models/item/{_n}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{M}:item/{_n}'}, 'display': {'head': {'scale': [0.001, 0.001, 0.001]}}})
 # two guards after his plans; the plan is used up, for he does not want it lying about
 shaped('quiet_pillow_thrower', ['F F', 'SWS', 'PXP'], {'F': '#minecraft:wooden_fences', 'S': 'minecraft:string', 'W': '#minecraft:wool', 'P': '#minecraft:planks', 'X': f'{M}:quiet_plan_thrower'}, 'quiet_pillow_thrower')
 shaped('quiet_lullaby_box', [' G ', 'PJP', 'BXB'], {'G': 'minecraft:gold_ingot', 'J': 'minecraft:note_block', 'P': '#minecraft:planks', 'B': 'minecraft:copper_ingot', 'X': f'{M}:quiet_plan_box'}, 'quiet_lullaby_box')
