@@ -421,7 +421,7 @@ def _(f, g, v):
 
 
 # ------------------------------------------------------------------ writing it down
-import hotel_forms2, hotel_forms3
+import hotel_forms2, hotel_forms3, hotel_forms4
 POSES['paperer'] = [{'spine': {'move': (0, 4, 0), 'rot': (10, 0, 0)}, 'jaw': {'rot': (14, 0, 0)}, 'hole': H, 'left_arm': {'rot': (0, 0, -8)}, 'left_fore': {'rot': (-20, 0, 0)}, 'left_hand': {'move': (0, 0, -4)}, 'right_arm': {'rot': (0, 0, 8)}, 'right_fore': {'rot': (-20, 0, 0)}, 'right_hand': {'move': (0, 0, -4)}}]
 
 def write_java():
@@ -458,7 +458,7 @@ def skins(names=None):
         many = getattr(m, 'variants', 1)
         for v in range(many):
             s = m.skin(v)
-            s.save(f'entity/hotel_{name}' + (f'_{v}' if many > 1 else '') + '.png'); n += 1
+            s.save(f'entity/hotel_{name}' + (('', '_tidy')[v] if name == 'sign' else f'_{v}' if many > 1 else '') + '.png'); n += 1
             if v == 0 and s.glow.img.getbbox():
                 s.glow.save(f'entity/hotel_{name}_{getattr(m, "shines", "eyes")}.png'); n += 1
             for more, img in getattr(s, 'beside', {}).items():

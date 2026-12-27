@@ -1,104 +1,148 @@
-"""Those of the floors above the sixtieth number: the manager, his bills, the great hand, the luggage cart, the service door. hotel_mobs.py runs this file after hotel_mobs2.py.
-Painted as one body each on the models of hotel/client/LateModels.java."""
+"""What of the hotel is drawn by hand and lies flat: the plate, the light and the eye on a door, what one sees behind one, shadows on a sheet, dials, a bill. As the game itself draws: a few tones, laid in
+patches, and a pixel no finer than those of a block; what is larger than a room has larger ones. (Whoever walks there, and what they push or wear: hotel_forms.py.)
+    python3 tools/hotel_flats.py [name ...]"""
+import math, os, sys
+from PIL import Image
+from hotel_kit import *
+from hotel_kit import _hash
 from hotel_gui import DIGIT as DIGIT_
-L_ = 'hotel/client/LateModels.java'
+from px import rgb, save
 
-def polished(depth, along=1, fine=0.75, long=0.10):
-    """Wood that has been polished for a hundred years: long quiet strokes that run on from one box into the next."""
-    def g(t, seed):
-        q = np.stack([t.p[:, k] * (long if k == along else fine) for k in range(3)], 1)
-        return (noise3(q, 1.6, seed) - 0.5) * 2 * depth + (noise3(t.p, 7.0, seed + 5) - 0.5) * depth * 0.8
-    return g
+MADE = {}
+def pic(f):
+    MADE[f.__name__] = f
+    return f
 
-CASEWOOD = Stuff(('100203', '220706', '39100c', '521a12', '6e2819', '8c3b23', 'ae5834', 'd2855a', 'f0b88c'), n=26, round=0.28, contrast=1.05, grain=polished(0.10), rise=0.20, shade=0.42, lift=-0.05, rim=0.12)
-INWARD = Stuff(('0a0204', '180507', '2a0a0c', '3e1210', '561d17', '702c20'), n=16, round=0.1, contrast=0.8, grain=polished(0.06), rise=0.08, shade=0.55, lift=-0.16)
-TAILCOAT = Stuff(('030309', '070713', '0c0c1e', '13132c', '1b1b3c', '262650', '363668', '505084', '7a7aac'), n=26, round=0.50, contrast=1.10, grain=hanging(0.05), rise=0.22, shade=0.34, lift=-0.05, rim=0.12)
-SATIN = Stuff(('0a0620', '150d36', '241850', '37276c', '4e3a88', '6c58a6', '9682c6', 'c8bae6'), n=22, round=0.45, contrast=1.5, grain=(3.0, 0.03), rise=0.16, shade=0.28, lift=-0.10, rim=0.08)
-STARCHED = Stuff(('4c5068', '757a92', 'a0a4b6', 'c6c9d2', 'e4e5e6', 'f8f6ee', 'ffffff'), n=20, round=0.55, contrast=1.0, grain=(2.2, 0.02), rise=0.08, shade=0.32, lift=0.07, rim=0.05)
-STRIPED = Stuff(('0c0c14', '181822', '262632', '363644', '4a4a5a', '626274', '808094'), n=18, round=0.60, contrast=1.1, grain=(2.6, 0.02), rise=0.10, shade=0.34, lift=-0.02)
-PATENT = Stuff(('020206', '06060c', '0b0b14', '12121e', '1c1c2c', '2a2a3e', '40405a', '6a6a88', 'a4a4c4'), n=26, round=0.45, contrast=1.2, grain=None, rise=0.0, shade=0.30, lift=-0.16, rim=0.10)
-GOLDEN = BRASSY.but(ramp=('2a1404', '55300a', '855a14', 'b48628', 'dbb04a', 'f4d880', 'fff6cc'), n=22, lift=0.02, contrast=1.35, round=0.7, rim=0.08)
-BLUED = Stuff(('04060e', '0a0e1c', '121a30', '1e2a48', '2e4068', '48608e', '7690b8', 'b8cce4'), n=20, round=0.45, contrast=1.5, grain=None, rise=0.06, shade=0.22, lift=-0.04, rim=0.12)
-WINE = Stuff(('1c0208', '38060f', '5a0e1a', '7e1c28', 'a4343c', 'c85c58', 'e89484'), n=18, round=0.7, contrast=1.3, grain=(1.8, 0.04), rise=0.04, shade=0.28, lift=0.0, rim=0.06)
-CREAMY = Stuff(('8a7450', 'b09a70', 'd0bc92', 'e8d8b4', 'f6ecd2', 'fffaec'), n=16, round=0.1, contrast=0.6, grain=(4.0, 0.03), rise=0.04, shade=0.14, lift=0.12)
 
-INK_, RED_ = (26, 22, 34, 255), (172, 28, 34, 255)
-MANAGER_EYES = ((255, 196, 92), (196, 140, 255), (255, 92, 72))
+@pic
+def door_plate():
+    """The plate the number of a door stands on, 8 by 5."""
+    gold = [rgb(c) for c in ('6b4312', '9c6a1c', 'c9922c', 'e8bd4a', 'fbe58c')]
+    img = new()
+    for y in range(5):
+        for x in range(8):
+            put(img, x, y, gold[4 if (x, y) == (0, 0) else 3 if y == 0 or x == 0 else 1 if y == 4 or x == 7 else 2])
+    save(img, 'entity/hotel_door_plate.png')
 
-def as_light(g):
-    """What is drawn over a thing as light is added to what is there, and nobody asks how opaque it is: whatever is half there is half as bright."""
-    img = g if isinstance(g, Image.Image) else None
-    w, h = (img.size if img else (g.w, g.h))
-    for y in range(h):
-        for x in range(w):
-            c = img.getpixel((x, y)) if img else g.px[x, y]
-            if c[3] < 255:
-                k = c[3] / 255.0
-                c = (int(c[0] * k), int(c[1] * k), int(c[2] * k), 255 if c[3] else 0)
-                if img:
-                    img.putpixel((x, y), c)
-                else:
-                    g.px[x, y] = c
-    return g
+@pic
+def door_light():
+    """What comes from under a shut door: a bright line, and a fan of light on the floor in three steps; below, the same with somebody standing behind the door. 16 by 8 each."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 255))
+    light = [rgb(c) for c in ('000000', '1e1206', '3e260e', '6e4418', 'e8a850')]
+    for k in range(2):
+        for y in range(8):
+            for x in range(16):
+                e = min(x, 15 - x)
+                v = 4 if y == 0 else 3 if y < 3 else 2 if y < 5 else 1 if y < 7 else 0
+                if y and e < (y + 1) // 3:
+                    v = max(0, v - 1 - (e == 0))
+                if k and (4 <= x <= 5 or 10 <= x <= 11):
+                    v = 0 if y < 5 else max(0, v - 1)
+                put(img, x, k * 8 + y, light[v])
+    save(img, 'entity/hotel_door_light.png')
 
-# ------------------------------------------------------------------------------------------------ the great hand
-HAND_LIGHT = (255, 206, 118)
+@pic
+def door_eye():
+    """An eye behind a spy hole, 5 by 4 each: shut, half open, open and looking straight, aside and to the other side, wide open. A ring of brass, and in it what looks."""
+    ink = {'G': rgb('e8bd4a'), 'g': rgb('9c6a1c'), 'w': rgb('eee6d2'), 'k': rgb('140c08'), 'l': rgb('5e4a3a'), 'o': rgb('c98a2c')}
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    eyes = ((('.GGG.', 'GlllG', 'glllg', '.ggg.'),), (('.GGG.', 'GlllG', 'gwkwg', '.ggg.'),), (('.GGG.', 'GwkwG', 'gwkwg', '.ggg.'), ('.GGG.', 'GkwwG', 'gkwwg', '.ggg.'), ('.GGG.', 'GwwkG', 'gwwkg', '.ggg.')), (('.GGG.', 'GokoG', 'gokog', '.ggg.'), ('.GGG.', 'GkooG', 'gkoog', '.ggg.'), ('.GGG.', 'GookG', 'gookg', '.ggg.')))
+    for row, line in enumerate(eyes):
+        for look, art_ in enumerate(line):
+            for y, r in enumerate(art_):
+                for x, ch in enumerate(r):
+                    if ch != '.':
+                        img.putpixel((look * 5 + x, row * 4 + y), ink[ch])
+    save(img, 'entity/hotel_door_eye.png')
 
-# ------------------------------------------------------------------------------------------------ a cart to keep
-# ------------------------------------------------------------------------------------------------ the rest of the livery
-@mob
-def livery_lower():
-    f = Form.read('hotel/client/HotelWorn.java', 'Trousers')
-    f.lay('.*', TROUSER.but(round=0.5, lift=0.03, grain=(2.6, 0.03))); f.lay('body', LACQUER.but(lift=0.05)); f.paint()
-    def trousers(t):
-        side = t.face not in ('top', 'bottom')
-        if not side:
-            return 'clear'
-        outer = 'right' if t.part.startswith('right') else 'left'
-        if t.part.startswith(('right_leg', 'left_leg')):
-            if t.face == outer and t.fx in (1, 2):
-                return G_(7.6 - t.fy * 0.18 if t.fx == 1 else 5.6 - t.fy * 0.15)            # the stripe
-            if t.part.endswith('.1'):
-                return G_(6.6 - (t.fx % 3) * 0.4) if t.fy == 1 else 0.04                   # what is turned up at the foot is piped
-            if t.face in ('front', 'back') and t.fx == 1:
-                return 0.10                                                                # the crease
-            if t.face in ('front', 'back') and t.fx == 2:
-                return -0.05
-        if t.part == 'body':
-            if t.fy == 0:
-                return G_(6.8 - (t.fx % 4) * 0.4)
-            if t.face == 'front' and t.fx in (3, 4) and t.fy < 3:
-                return G_(8.4 if (t.fx, t.fy) == (3, 1) else 6.4)
-        return None
-    f.over(trousers)
-    f.save('entity/hotel_livery_trousers.png')
-    f = Form.read('hotel/client/HotelWorn.java', 'Shoes')
-    f.lay('.*', PATENT.but(lift=-0.06)); f.lay([r'right_leg\.2', r'left_leg\.2'], KID.but(lift=0.10)); f.paint()
-    def shoes(t):
-        side = t.face not in ('top', 'bottom')
-        outer = 'right' if t.part.startswith('right') else 'left'
-        if t.part.endswith('.2'):                                                          # the spats
-            if not side:
-                return 'clear'
-            if t.face == outer and t.fx == 1:
-                return (28, 26, 38, 255) if t.fy in (0, 2) else None
-            return -0.14 if t.fy == t.fh - 1 and t.face != 'front' else -0.08 if t.face == 'front' and t.fx in (1, 2) and t.fy == 2 else None
-        if t.part.endswith('.1'):
-            if t.face == 'top':
-                return (206, 212, 238, 255) if (t.fx, t.fy) in ((1, 1), (1, 0)) else (120, 124, 160, 255) if (t.fx, t.fy) == (2, 1) else None
-            return 'clear' if t.face == 'bottom' else None
-        if side:
-            return (74, 40, 22, 255) if t.fx % 5 else (54, 28, 14, 255)                    # a welt
-        if t.face == 'bottom':
-            return (40, 22, 14, 255) if t.fy < 4 else (24, 14, 12, 255)
-        return None
-    f.over(shoes)
-    f.save('entity/hotel_livery_shoes.png')
+@pic
+def beyond():
+    """A doorway behind a doorway: on the left the frame of one with the paper of a corridor in it, on the right the end of it all, dark, with a lamp. 16 by 32 each."""
+    img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
+    wood, paper_, red = [[rgb(c) for c in q] for q in (('2c160c', '4a2816', '6e4226', '94603a'), ('3a1622', '5a2632'), ('641622', '8e2a34'))]
+    for y in range(32):
+        for x in range(16):
+            e = min(x, 15 - x)
+            c = wood[3 if x < 8 else 1] if e == 0 and y else wood[3] if y == 0 else wood[2] if e == 1 or y == 1 else wood[0] if y == 2 and e > 1 else None
+            if c is None and y >= 30:
+                c = red[1 if y == 30 else 0] if 4 <= x < 12 else wood[0]
+            if c is None and e == 2:
+                c = paper_[1 if y % 4 < 2 else 0] if y < 21 else wood[1]
+            if c:
+                img.putpixel((x, y), c)
+            # (the end: a lamp, two rings of light about it, and what can still be seen of the carpet)
+            i, j = abs(x - 7.5), abs(y - 12.5)
+            far = i + j * 0.8
+            c = rgb('050309')
+            if y > 24 and i < 3.6 + (y - 24) * 0.4:
+                c = rgb('2a0f14')
+            c = rgb('ffecb0') if i < 1 and j < 1 else rgb('96602a') if far < 2.7 else rgb('4a2c16') if far < 4.6 else rgb('1e1210') if far < 7.0 else c
+            img.putpixel((16 + x, y), c)
+    save(img, 'entity/hotel_beyond.png')
 
-# ------------------------------------------------------------------------------------------------ what lies, hangs and flies
-NAVY_ = WOOD['navy']
+@pic
+def shades():
+    """Three who walk behind the washing, each in three steps, and standing with the head turned: a gentleman in a hat, a lady with a parasol, and somebody with far too long a back.
+    A cell is 24 by 40 texels, that is one and a half blocks by two and a half; the feet are at its foot. One tone, and an edge as hard as everything has here."""
+    CW, CH, K = 24, 40, 4
+    img = Image.new('RGBA', (128, 128), (0, 0, 0, 0))
+    def stick(x, y, a, b, r0, r1=None):
+        r1 = r0 if r1 is None else r1
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        k = min(1.0, max(0.0, ((x - a[0]) * dx + (y - a[1]) * dy) / max(1e-6, dx * dx + dy * dy)))
+        return math.hypot(x - a[0] - dx * k, y - a[1] - dy * k) - (r0 + (r1 - r0) * k)
+    def legs(x, y, s, hip, w, long=1.0):
+        a = {0: 0.0, 1: 4.2, 2: -4.2, 3: 1.4}[s]
+        f = 39.0
+        k = (hip + f) / 2.0
+        return min(stick(x, y, (12, hip), (12 + a * 0.55 + 0.5, k), w), stick(x, y, (12 + a * 0.55 + 0.5, k), (12 + a - (1.2 if a > 0 else 0), f - 1.2), w * 0.8), stick(x, y, (12 + a - (1.2 if a > 0 else 0), f - 0.8), (12 + a + 2.0, f - 0.8), 0.9),
+                   stick(x, y, (12, hip), (12 - a * 0.55, k), w), stick(x, y, (12 - a * 0.55, k), (12 - a, f - 1.2), w * 0.8), stick(x, y, (12 - a, f - 0.8), (12 - a + 2.0, f - 0.8), 0.9))
+    def gentleman(x, y, s):
+        d = min(legs(x, y, s, 24, 1.7), stick(x, y, (12, 13.5), (12, 23), 3.4, 2.9))
+        d = min(d, stick(x, y, (12, 24), (12, 28), 3.3, 3.9))                                       # the skirts of a coat
+        sw = {0: 0, 1: 2.6, 2: -2.6, 3: 0}[s]
+        d = min(d, stick(x, y, (12, 14), (12 + sw, 19.5), 1.4), stick(x, y, (12 + sw, 19.5), (12.8 + sw * 1.7, 25), 1.2), stick(x, y, (13.4 + sw * 1.7, 24.5), (16.6 + sw * 1.4, 38), 0.45))   # and a cane
+        d = min(d, stick(x, y, (12, 11), (12.4, 8.6), 1.4), stick(x, y, (12.3, 7.6), (12.5, 6.4), 2.5))
+        if s != 3:
+            d = min(d, stick(x, y, (14.4, 7.6), (15.6, 8.0), 0.6))                                   # a nose
+        d = min(d, stick(x, y, (8.6, 4.4), (16.4, 4.4), 0.6), max(abs(x - 12.5) - 2.6, abs(y - 2.4) - 2.1))
+        return d
+    def lady(x, y, s):
+        d = min(stick(x, y, (12, 14), (12, 19), 2.7, 2.0), stick(x, y, (12, 20), (12 + (0.6 if s == 1 else -0.6 if s == 2 else 0), 36.4), 2.4, 6.2))
+        if y > 37.6 + 0.5 * math.sin(x * 1.3 + s * 2):
+            d = max(d, 1.0)
+        d = min(d, stick(x, y, (12, 11.5), (12.2, 9.4), 1.0), stick(x, y, (12.2, 8.2), (12.4, 7.6), 2.2), stick(x, y, (10.0, 6.4), (10.4, 6.8), 1.9))      # hair put up
+        if s != 3:
+            d = min(d, stick(x, y, (14.2, 8.2), (15.0, 8.5), 0.5))
+        d = min(d, stick(x, y, (12, 14.4), (15.0, 18.0), 1.0), stick(x, y, (15.0, 18.0), (17.2, 14.8), 0.9), stick(x, y, (17.4, 16.5), (14.6, 1.6), 0.4))
+        c = math.hypot((x - 14.4) / 9.4, (y - 5.4) / 5.0)                                            # the parasol
+        if y < 5.4 - 0.7 * abs(math.sin((x - 14.4) * 0.67)):
+            d = min(d, (c - 1.0) * 5.0)
+        return d
+    def long_one(x, y, s):
+        d = legs(x, y, s, 27, 1.2)
+        d = min(d, stick(x, y, (11.4, 27), (10.0, 18), 1.9, 2.0), stick(x, y, (10.0, 18), (12.4, 9.5), 2.0, 2.1), stick(x, y, (12.4, 9.5), (16.0, 5.6), 1.6, 0.9))
+        d = min(d, stick(x, y, (16.6, 6.4), (17.6, 9.2), 1.9, 1.1) if s != 3 else stick(x, y, (16.4, 5.4), (16.4, 8.4), 1.9))
+        sw = {0: 0, 1: 1.6, 2: -1.6, 3: 0}[s]
+        d = min(d, stick(x, y, (12.2, 11.5), (15.4 + sw, 19.5), 0.95), stick(x, y, (15.4 + sw, 19.5), (15.0 + sw * 2.4, 31), 0.8))
+        for k in range(3):
+            d = min(d, stick(x, y, (15.0 + sw * 2.4, 31), (14.0 + k * 1.2 + sw * 2.4, 35.5), 0.35))
+        return d
+    for row, who in enumerate((gentleman, lady, long_one)):
+        for s in range(4):
+            for j in range(CH):
+                for i in range(CW):
+                    a = 0.0
+                    for q in range(K):
+                        for r in range(K):
+                            d = who(i + (q + 0.5) / K, j + (r + 0.5) / K, s)
+                            a += min(1.0, max(0.0, 0.5 - d / 1.5))
+                    a = a / (K * K)
+                    if a > 0.36:
+                        img.putpixel((s * 32 + 4 + i, row * 42 + 1 + j), (16, 15, 26, 255))
+    save(img, 'entity/hotel_shades.png')
 
-@mob
+@pic
 def service_door():
     """The frame of a door that has no wall: half of the sheet for the posts, half for the lintel, a pixel for a pixel. And the passage one looks into, 16 by 32."""
     navy = [rgb(c) for c in ('1b2747', '263660', '32487c', '43609a')]
@@ -242,28 +286,25 @@ xxxxxxxxxx
 .xxxxxxxx.
 ''']
 
-@mob
+@pic
 def fear_plates():
-    """A sign to a fear, as it hangs on the handle of the door behind which it is: 16 by 24, half a pixel to a texel."""
+    """A sign to a fear, as it hangs on the handle of the door behind which it is: 16 by 24, half a pixel to a texel, as whatever has to be read."""
+    violet, gold, paper_, red, ink = [rgb('3a2566'), rgb('5a3c94')], [rgb('9c6a1c'), rgb('e8bd4a')], [rgb('e4d3aa'), rgb('f5ebcf')], [rgb('7e1a24'), rgb('a8222e')], rgb('2a1f30')
     img = Image.new('RGBA', (80, 48), (0, 0, 0, 0))
     for n, art_ in enumerate(FEAR_SIGNS):
         x0, y0 = n % 5 * 16, n // 5 * 24
         for y in range(3, 24):
             for x in range(16):
-                corner = (x in (0, 15)) + (y in (3, 23))
-                if corner == 2:
+                if (x in (0, 15)) and (y in (3, 23)):
                     continue
                 e = min(x, 15 - x, y - 3, 23 - y)
-                c = tone(DYE['purple'], 2.4 if (x + y) > 24 else 3.6) if e == 0 else tone(PAPER, 9.0 - (x + y) * 0.06 + (nz(x + n * 16, y, 821, 7, 7) - 0.5) * 0.9) if e > 1 else tone(BRASS, 7.4 if x + y < 20 else 5.0)
-                img.putpixel((x0 + x, y0 + y), c)
-        for y in range(0, 7):                                                              # the cord, and the eye it goes through
-            for x in (6, 9):
-                if 0 < y < 4:
-                    img.putpixel((x0 + x, y0 + y), tone(DYE['red'], 6.0 if x == 6 else 4.0))
-        img.putpixel((x0 + 7, y0), tone(DYE['red'], 7.0)); img.putpixel((x0 + 8, y0), tone(DYE['red'], 5.0))
-        for x in (6, 7, 8, 9):
-            img.putpixel((x0 + x, y0 + 4), tone(BRASS, 5.0)); img.putpixel((x0 + x, y0 + 5), tone(PAPER, 4.5))
-        rows(img, x0 + 3, y0 + 9, art_, {'x': (DYE['black'], 2.5), 'r': (DYE['red'], 5.0)})
+                img.putpixel((x0 + x, y0 + y), violet[x < 15 and y < 23] if e == 0 else gold[x < 14 and y < 22] if e == 1 else paper_[0 if y == 21 or x == 13 else 1])
+        for x, y, c in [(6, j, red[1]) for j in (1, 2, 3)] + [(9, j, red[0]) for j in (1, 2, 3)] + [(7, 0, red[1]), (8, 0, red[0])] + [(i, 4, gold[0]) for i in (6, 7, 8, 9)]:       # the cord, and the eye it goes through
+            img.putpixel((x0 + x, y0 + y), c)
+        for j, row in enumerate(art_.strip('\n').split('\n')):
+            for i, ch in enumerate(row):
+                if ch in 'xr':
+                    img.putpixel((x0 + 3 + i, y0 + 9 + j), ink if ch == 'x' else red[1])
     save(img, 'entity/hotel_fear_plates.png')
 
 def big_digits(img, cx, cy, s, c, size=1, shade_=None):
@@ -283,7 +324,7 @@ def big_digits(img, cx, cy, s, c, size=1, shade_=None):
                             img.putpixel((px_, py_), c(px_, py_) if callable(c) else c)
         x += 6 * size
 
-@mob
+@pic
 def great_dial():
     """The dial of the great clock, twelve blocks and more across: a ring of enamel with thirteen numbers on it, and in the middle of it the night. A pixel of it is two of a block: what is as large as
     that the game draws in large pixels. Thirteen is at the upper edge."""
@@ -352,7 +393,7 @@ def great_dial():
     hand(0, 24, 6.4, 41); hand(16, 36, 5.4, 53)
     save(img, 'entity/hotel_great_hands.png')
 
-@mob
+@pic
 def ghost_dial():
     """The dial that goes by when time is put back: nothing but light, in three strengths. And its two hands."""
     n = 64
@@ -388,7 +429,7 @@ def ghost_dial():
     beam(0, 58, 35); beam(16, 63, 42)
     save(img, 'entity/hotel_ghost_hands.png')
 
-@mob
+@pic
 def bill():
     """What he presents: a sheet with sums on it and a red number under them, and one corner turned down. 10 by 14, as a sheet of the game's own would be."""
     ink = {'p': rgb('f5ebcf'), 'q': rgb('dcc89a'), 'd': rgb('b89c68'), 'k': rgb('4a3a48'), 'r': rgb('a8222e')}
@@ -399,3 +440,9 @@ def bill():
             if ch != '.':
                 img.putpixel((x, y), ink[ch])
     save(img, 'entity/hotel_bill.png')
+
+
+if __name__ == '__main__':
+    for n, f in MADE.items():
+        if not sys.argv[1:] or n in sys.argv[1:]:
+            f()

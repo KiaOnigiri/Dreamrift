@@ -374,12 +374,13 @@ def door_light():
         for f in (x0 + 1, x0 + 2 + w):
             for j in range(2, 26):
                 for i in range(2, w - 2):
-                    k = 0.30 + 0.70 * (1.0 - j / 26.0) ** 1.6
+                    k = 1.0 if j < 8 else 0.6 if j < 16 else 0.35
                     put(img, f + i, 59 + j, (int(58 * k), int(37 * k), int(15 * k), 255))
     for j in range(18):                                                           # the under side of the roof
         for i in range(44):
-            k = max(0.0, 1.0 - math.hypot((i - 21.5) / 20.0, (j - 8.5) / 9.0))
-            if k > 0.05:
+            d = math.hypot((i - 21.5) / 20.0, (j - 8.5) / 9.0)
+            k = 0.85 if d < 0.36 else 0.5 if d < 0.68 else 0.2 if d < 1.0 else 0.0
+            if k:
                 put(img, 62 + i, 19 + j, (int(210 * k), int(140 * k), int(64 * k), 255))
     return img
 
