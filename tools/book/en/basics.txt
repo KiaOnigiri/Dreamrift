@@ -21,13 +21,13 @@ Nobody will hurry you. Until you do, the nights stay as they were.
 ## The first night
 When it gets dark, keep an eye on flowers and lanterns. [[moth|Dream moths]] circle there.
 
-By day look for a [[shrine|sleeping shrine]], a small ruin with a bed of stone. They stand in woods and meadows, and in the chest there is always a [[core|core of sleep]]. If no ruin turns up, sit by sleeping animals at night: [[drowser|drowsers]] hang over them, and one in five leaves a core behind.
+By day look for a [[shrine|sleeping shrine]], a small ruin with a bed of stone. They stand in woods and meadows, and in the chest there is always a [[core|core of sleep]]. If no ruin turns up, sit by sleeping animals at night: [[drowser|drowsers]] hang over them, and one in five leaves a core.
 
 Make a [[headboard|headboard]] of the core, stand it behind the pillow and lie down.
 
 @@ start.3
 ## And then
-What comes then the book does not say yet. It tells of what you have already seen, hints at the rest, and its hints are worth listening to.
+What comes then the book does not say yet. It tells of what you have seen, and hints at the rest.
 
 // ------------------------------------------------------------
 @@ ranks.title

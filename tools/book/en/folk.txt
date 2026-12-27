@@ -15,10 +15,10 @@ Go close to a firefly of dreams on the plane
 @@ fireflies
 > A firefly in a dream: company on the road.
 
-Small warm lights of the plane. They harm nobody, and there is nothing to be had from them.
+Small warm lights of the plane. They harm nobody, and they give nothing.
 
 @@ fireflies.1
-They gather by [[rifts|rifts]]. One will fly ahead of you to the nearest sleeper and wait if you fall behind. And where they lie dark on a stream, a [[hunt|nightmare]] has passed.
+They gather by [[rifts|rifts]]. One will fly ahead of you to the nearest sleeper and wait if you fall behind. Where they lie dark, a [[hunt|nightmare]] has passed.
 
 // ------------------------------------------------------------
 
