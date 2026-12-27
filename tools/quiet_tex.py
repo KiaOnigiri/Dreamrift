@@ -85,6 +85,7 @@ def boards(seed, seams=(5, 10)):
 
 
 @pic('block/quiet_chair')
+@plainly(7)
 def chair():
     img = boards(31)
     # what is cut out of it for the feet and the posts has a light edge before and a dark one behind
@@ -111,6 +112,7 @@ ddddddda"""
 
 
 @pic('block/quiet_chair_back')
+@plainly(6)
 def chair_back():
     """One board, eight by twelve: a moon sawn out of it, with one star, and three bars."""
     img = new(16)
@@ -153,6 +155,7 @@ def puff(w, h, x, y, stripes=True, seed=3, flat=1.0):
 
 
 @pic('block/quiet_pillow')
+@plainly(8)
 def pillow_block():
     img = new(16)
     for y in range(2, 12):
@@ -165,6 +168,7 @@ def pillow_block():
 
 
 @pic('item/quiet_pillow')
+@plainly(9)
 def pillow_item():
     """The skin of the pillow one has in one's hands: its broad side twelve by fourteen, its rim, and the seam that runs round it."""
     img = new(32)
@@ -964,6 +968,7 @@ qbb.....
 
 
 @pic('block/cockerel_vane')
+@plainly(8)
 def vane():
     """Old brass, gone green in every corner where the rain stands."""
     img = new(16)
@@ -980,8 +985,8 @@ def vane():
     fill(0, 6, 6, 7, lambda x, y, w, h: 3.4)
     fill(0, 7, 4, 8, lambda x, y, w, h: 4.4)
     fill(6, 0, 8, 7, lambda x, y, w, h: 6.0 - x * 2.4)
-    fill(8, 0, 11, 3, lambda x, y, w, h: 7.0 - x - y * 0.8)
-    fill(8, 3, 11, 5, lambda x, y, w, h: 6.2 - x * 1.4 - y * 1.6)
+    fill(8, 0, 12, 4, lambda x, y, w, h: 7.0 - x * 0.7 - y * 0.6)
+    fill(8, 4, 12, 6, lambda x, y, w, h: 6.2 - x * 1.0 - y * 1.6)
     fill(15, 0, 16, 15, lambda x, y, w, h: 6.6)
     fill(0, 8, 15, 9, lambda x, y, w, h: 4.8)
     head = ["...x", ".xxx", "xxxx", ".xxx", "...x"]; tail = ["xx..", "xxx.", ".xxx", "xxx.", "xx.."]

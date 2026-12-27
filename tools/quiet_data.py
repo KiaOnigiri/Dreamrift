@@ -46,17 +46,15 @@ def _chair(pillow):
         _wood((2, 6, 2), (14, 8, 14)),                                                                # the seat
         _wood((2, 0, 2), (4, 6, 4), ('up',)), _wood((12, 0, 2), (14, 6, 4), ('up',)),                 # its feet in front
         _wood((2, 0, 12), (4, 6, 14), ('up',)), _wood((12, 0, 12), (14, 6, 14), ('up',)),
-        _wood((2, 8, 12), (4, 23, 14), ('down',)), _wood((12, 8, 12), (14, 23, 14), ('down',)),       # and the posts of its back
+        _wood((2, 8, 12), (4, 24, 14), ('down',)), _wood((12, 8, 12), (14, 24, 14), ('down',)),       # and the posts of its back
         _wood((3, 2, 4), (4, 3, 12), ('north', 'south')), _wood((12, 2, 4), (13, 3, 12), ('north', 'south')),
-        _wood((4, 3, 12.5), (12, 4, 13.5), ('west', 'east')),
+        _wood((4, 3, 12), (12, 4, 13), ('west', 'east')),
         # the back itself is one board, sawn through: a moon above, three bars below
-        {'from': [4, 10, 12.75], 'to': [12, 22, 13.25], 'faces': {'north': {'uv': [4, 2, 12, 14], 'texture': '#back'}, 'south': {'uv': [12, 2, 4, 14], 'texture': '#back'}, 'up': {'uv': [4, 2, 12, 2.5], 'texture': '#back'}}},
+        {'from': [4, 10, 12], 'to': [12, 22, 13], 'faces': {'north': {'uv': [4, 2, 12, 14], 'texture': '#back'}, 'south': {'uv': [12, 2, 4, 14], 'texture': '#back'}, 'up': {'uv': [4, 2, 12, 3], 'texture': '#back'}, 'down': {'uv': [4, 13, 12, 14], 'texture': '#back'}}},
     ]
-    for x in (2, 12):                                                                                 # a small round knob on each post
-        els.append(_wood((x + 0.25, 23, 12.25), (x + 1.75, 24.5, 13.75), ('down',)))
     if pillow:
-        side = {'uv': [2, 13, 13, 15], 'texture': '#pillow'}
-        els.append({'from': [2.5, 8, 2.5], 'to': [13.5, 10, 12], 'faces': {'up': {'uv': [2.5, 2, 13.5, 11.5], 'texture': '#pillow'}, 'north': side, 'south': side, 'west': dict(side, uv=[2, 13, 11.5, 15]), 'east': dict(side, uv=[2, 13, 11.5, 15])}})
+        side = {'uv': [3, 13, 13, 15], 'texture': '#pillow'}
+        els.append({'from': [3, 8, 3], 'to': [13, 10, 12], 'faces': {'up': {'uv': [3, 2, 13, 11], 'texture': '#pillow'}, 'north': side, 'south': side, 'west': dict(side, uv=[3, 13, 12, 15]), 'east': dict(side, uv=[3, 13, 12, 15])}})
     return {'parent': 'minecraft:block/block', 'textures': _CH, 'elements': els, 'display': {
         'gui': {'rotation': [28, 215, 0], 'translation': [0, -2.6, 0], 'scale': [0.56] * 3}, 'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.28] * 3},
         'fixed': {'rotation': [0, 180, 0], 'translation': [0, -2.5, 0], 'scale': [0.52] * 3}, 'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 1.5, 0], 'scale': [0.34] * 3},
@@ -79,14 +77,14 @@ def _vane(foot):
     if foot:
         els += [{'from': [5, 0, 5], 'to': [11, 1, 11], 'faces': {'up': f([0, 0, 6, 6]), 'down': f([0, 0, 6, 6]), **{_s: f([0, 6, 6, 7]) for _s in ('north', 'south', 'west', 'east')}}},
                 {'from': [6, 1, 6], 'to': [10, 2, 10], 'faces': {'up': f([1, 1, 5, 5]), **{_s: f([0, 7, 4, 8]) for _s in ('north', 'south', 'west', 'east')}}},
-                {'from': [7.25, 2, 7.25], 'to': [8.75, 9, 8.75], 'faces': {_s: f([6, 0, 7.5, 7]) for _s in ('north', 'south', 'west', 'east')}},
-                {'from': [6.5, 4, 6.5], 'to': [9.5, 5.5, 9.5], 'faces': {'up': f([8, 0, 11, 3]), 'down': f([8, 0, 11, 3]), **{_s: f([8, 3, 11, 4.5]) for _s in ('north', 'south', 'west', 'east')}}}]
+                {'from': [7, 2, 7], 'to': [9, 9, 9], 'faces': {_s: f([6, 0, 8, 7]) for _s in ('north', 'south', 'west', 'east')}},
+                {'from': [6, 4, 6], 'to': [10, 6, 10], 'faces': {'up': f([8, 0, 12, 4]), 'down': f([8, 0, 12, 4]), **{_s: f([8, 4, 12, 6]) for _s in ('north', 'south', 'west', 'east')}}}]
     if foot != 'only':
         # the arrow lies along the way it points, which is north; on it he stands
         els += [{'from': [7.5, 9, 0.5], 'to': [8.5, 10, 15.5], 'faces': {'up': f([15, 0, 16, 15]), 'down': f([15, 0, 16, 15]), 'west': f([0, 8, 15, 9]), 'east': f([15, 8, 0, 9]), 'north': f([15, 0, 16, 1]), 'south': f([15, 14, 16, 15])}},
                 {'from': [8, 7, 0], 'to': [8, 12, 4], 'faces': {'west': f([0, 9, 4, 14]), 'east': f([4, 9, 0, 14])}},
                 {'from': [8, 7, 12], 'to': [8, 12, 16], 'faces': {'west': f([4, 9, 8, 14]), 'east': f([8, 9, 4, 14])}},
-                {'from': [7.6, 10, 2], 'to': [8.4, 22, 14], 'faces': {'west': f([0, 0, 12, 12], '#c'), 'east': f([12, 0, 0, 12], '#c')}}]
+                {'from': [7.5, 10, 2], 'to': [8.5, 22, 14], 'faces': {'west': f([0, 0, 12, 12], '#c'), 'east': f([12, 0, 0, 12], '#c')}}]
     return {'parent': 'minecraft:block/block', 'textures': {'v': f'{M}:block/cockerel_vane', 'c': f'{M}:block/cockerel_vane_bird', 'particle': f'{M}:block/cockerel_vane'}, 'elements': els, 'display': {
         'gui': {'rotation': [20, 60, 0], 'translation': [0, -2.2, 0], 'scale': [0.62] * 3}, 'ground': {'translation': [0, 2, 0], 'scale': [0.32] * 3}, 'fixed': {'rotation': [0, 90, 0], 'translation': [0, -3, 0], 'scale': [0.7] * 3},
         'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2, 0], 'scale': [0.375] * 3}, 'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 0, 0], 'scale': [0.4] * 3}}}

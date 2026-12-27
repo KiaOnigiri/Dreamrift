@@ -144,7 +144,7 @@ def _(s, v):
 DYE = [('white', 'c9cfd2', 'f2f5f5'), ('orange', 'c4570c', 'f79433'), ('magenta', '8f3486', 'd070c6'), ('light_blue', '2380b0', '62c3e6'), ('yellow', 'd69a18', 'fcd550'), ('lime', '4f8f16', '92cf3a'), ('pink', 'c96a88', 'f6b3c4'),
        ('gray', '2f3337', '565c61'), ('light_gray', '7c7c74', 'b0b0a8'), ('cyan', '0f6a74', '2ba6a8'), ('purple', '5a2090', '9548c8'), ('blue', '26298a', '4f57c4'), ('brown', '523018', '8a5a34'), ('green', '3a5012', '6c8a2c'),
        ('red', '821e1c', 'c8403a'), ('black', '121216', '34343c')]
-CREAM = tones('a08a6c', 'c4ae8c', 'e2d2b2', 'f4ead2', 'fffaec', n=7)
+CREAM = pal('b09a7a', 'cdb997', 'e4d6b8', 'f4ebd6')
 # with what other colours each goes
 WITH = {'white': ('light_blue', 'pink'), 'orange': ('brown', 'yellow'), 'magenta': ('purple', 'pink'), 'light_blue': ('blue', 'white'), 'yellow': ('orange', 'white'), 'lime': ('green', 'yellow'), 'pink': ('magenta', 'white'),
         'gray': ('light_gray', 'cyan'), 'light_gray': ('gray', 'white'), 'cyan': ('blue', 'lime'), 'purple': ('magenta', 'light_blue'), 'blue': ('light_blue', 'purple'), 'brown': ('orange', 'light_gray'), 'green': ('lime', 'brown'),
@@ -152,60 +152,41 @@ WITH = {'white': ('light_blue', 'pink'), 'orange': ('brown', 'yellow'), 'magenta
 
 
 def dyed(name):
+    """Four tones of a dye: a seam, a shade, the stuff itself, a light."""
     _, lo, hi = next(d for d in DYE if d[0] == name)
-    return tones(blend(rgb(lo), rgb('140c24'), 0.42), lo, blend(rgb(lo), rgb(hi), 0.5), hi, blend(rgb(hi), rgb('fffaf0'), 0.45), n=7)
+    return [blend(rgb(lo), rgb('140c24'), 0.35), rgb(lo), blend(rgb(lo), rgb(hi), 0.55), rgb(hi)]
 
 
-m = Model('quilt', 64, 64)
+m = Mob('quilt', 64, 64)
 m.variants = 16
 m.part('all', None, (0, 0, 0))
 for i in range(5):
     m.part(f'seg{i}', 'all', (0, 0, i * 5))
-    m.box(f'seg{i}', f'top{i}', (-9, -1, -2.5), (18, 2, 5), lambda v: dyed(DYE[v][0]), plain)
+    m.box(f'seg{i}', f'top{i}', (-9, -1, -2.5), (18, 2, 5))
     for s, side in ((1, 'l'), (-1, 'r')):
         m.part(f'hem{i}_{side}', f'seg{i}', (8.6 * s, -0.4, 0))
-        if i == 0 and s == 1:
-            m.box(f'hem{i}_{side}', 'hem', (0, -0.5, -2.5), (4, 1, 5), lambda v: dyed(DYE[v][0]), plain)
-        else:
-            m.box(f'hem{i}_{side}', f'hem{i}{side}', (0 if s > 0 else -4, -0.5, -2.5), (4, 1, 5), like='hem', mirror=s < 0)
+        if i == 0 and s == 1: m.box(f'hem{i}_{side}', 'hem', (0, -0.5, -2.5), (4, 1, 5))
+        else: m.box(f'hem{i}_{side}', f'hem{i}{side}', (0 if s > 0 else -4, -0.5, -2.5), (4, 1, 5), like='hem', mirror=s < 0)
 
 
 @m.paint
 def _(s, v):
     own = dyed(DYE[v][0]); a, b = (dyed(n) for n in WITH[DYE[v][0]])
-    # which stuff each patch is of, three by five: 0 the bed's own, 1 and 2 what goes with it, 3 cream; and how it is woven
+    # which stuff each patch is of, three by five: 0 the bed's own, 1 and 2 what goes with it, 3 cream
     stuff = ((0, 3, 1), (2, 0, 3), (3, 1, 0), (0, 2, 3), (1, 0, 2))
-    weave = ((0, 1, 0), (2, 3, 0), (4, 0, 1), (0, 1, 2), (3, 4, 0))
     for i in range(5):
         fx, fy, fw, fh = s.faces(f'top{i}')['top']
         for y in range(fh):
             for x in range(fw):
-                row = fh - 1 - y if False else y
-                col = x // 6; px_, py = x % 6, row
-                r = (own, a, b, CREAM)[stuff[i][col]]; w = weave[i][col]; t = 4
-                if w == 1: t = 4 if (px_ + py) % 2 else 3                          # checked
-                elif w == 2: t = 5 if px_ % 3 == 1 else 4                           # striped
-                elif w == 3: t = 6 if (px_ % 3, py % 3) == (1, 1) else 4            # with dots
-                elif w == 4: t = 4 if py % 2 else 3                                 # striped across
-                r2 = r
-                if px_ == 0 or py == 0: t = max(1, t - 2)                          # the seam lies deeper
-                elif px_ == 5 or py == 4: t = min(6, t + 1)                         # and the stuff swells beside it
-                if (px_ == 0 and py % 2 == 1) or (py == 0 and px_ % 2 == 1): r2, t = CREAM, 4   # stitches
-                s.px[fx + x, fy + y] = r2[t]
-        for f in ('bottom', 'left', 'right', 'front', 'back'):
-            fx, fy, fw, fh = s.faces(f'top{i}')[f]
-            for y in range(fh):
-                for x in range(fw):
-                    s.px[fx + x, fy + y] = CREAM[(4 if (x + y) % 5 else 3) - (2 if f == 'bottom' else 0)] if f == 'bottom' else own[3 if y == 0 else 2]
-    for f in SIDES:
-        fx, fy, fw, fh = s.faces('hem')[f]
-        for y in range(fh):
-            for x in range(fw):
-                far = x if f in ('top',) else fw - 1 - x if f == 'bottom' else 1
-                if f == 'top': c = own[4] if far < 2 else blend(own[5], CREAM[4], 0.55) if far == 2 and y % 2 else own[3] if far == 2 else own[2]
-                elif f == 'bottom': c = CREAM[3]
-                else: c = own[2]
-                s.px[fx + x, fy + y] = c
+                r = (own, a, b, CREAM)[stuff[i][x // 6]]; q = x % 6
+                # a seam along two sides of it, and a light opposite
+                t = 1 if q == 0 or y == 0 else 3 if q in (3, 4) and y in (2, 3) and (i + x // 6) % 2 == 0 or q == 5 and y == 4 else 2
+                s.px[fx + x, fy + y] = r[t]
+        flat(s, f'top{i}', CREAM[1], ('bottom',)); flat(s, f'top{i}', own[1], ROUNDS)
+        for f in ROUNDS:
+            for x in range(s.faces(f'top{i}')[f][2]): s.put(f'top{i}', f, x, 0, own[2])
+    flat(s, 'hem', own[1]); flat(s, 'hem', CREAM[2], ('bottom',))
+    art(s, 'hem', 'top', ['22c1'] * 5, {'2': own[2], 'c': CREAM[2], '1': own[1]})
 
 
 # ================================================================== the creak
