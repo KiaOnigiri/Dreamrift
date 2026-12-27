@@ -108,7 +108,7 @@ public final class DevDeepAfar {
 
     public static boolean frame(ServerPlayerEntity p, int frame) {
         Vigil v = Vigil.of(Ocean.of(p));
-        return v != null && v.frame() == frame && Frame.at(Ocean.of(p), p.getX()) == frame;
+        return v != null && v.frame() == frame && v.she() != null && Frame.at(Ocean.of(p), p.getX()) == frame;
     }
 
     public static boolean calm(ServerPlayerEntity p) {

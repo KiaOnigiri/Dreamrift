@@ -238,6 +238,7 @@ final class DevAfarTour {
             }
             if (part == 1) {
                 each(k + "halt", 300, DevDeepAfar::halt, DevDeepAfar::wait);
+                each(k + "halt_there", 160, p -> { }, null);
                 each(k + "letters", 700, DevDeepAfar::letters, DevDeepAfar::gone);
             }
             if (part >= 2) {
