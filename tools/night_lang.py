@@ -4,3 +4,21 @@ for _g, _en, _ru in (('bad', "Bad Dream's Nail", 'Гвоздь дурного с
     t(f'block.{M}.{_g}_nail', _en, _ru)
 for _k in ('night_vial.enough', 'night_vial.full', 'moon_nail.no_moon', 'moon_nail.nailed', 'moon_nail.owed'):
     t(f'message.{M}.{_k}', '', '')                                                          # (what they say stands in lang14.py)
+# the roll of the guards (guard/Muster.java)
+for _k in ('guard.full_here', 'guard.full'):
+    t(f'message.{M}.{_k}', '%s', '%s')
+for _k, _en, _ru in (
+    ('note', 'You have %s guards out of %s.', 'Стражей у тебя: %s, а может быть %s.'),
+    ('line', '**%s**, %s. %s', '**%s**, %s. %s'),
+    ('here', 'close by', 'в двух шагах'),
+    ('far', '%s blocks to the %s', '%s блоков на %s'),
+    ('overworld', 'in the Overworld', 'в Верхнем мире'),
+    ('nether', 'in the Nether', 'в Незере'),
+    ('end', 'in the End', 'в Крае'),
+    ('elsewhere', 'in another world', 'в другом мире'),
+    ('awake', 'On watch.', 'Сторожит.'),
+    ('dozes', 'Dozing.', 'Дремлет.'),
+    ('comes', 'Will be home by morning.', 'К утру будет дома.'),
+    ('call', '[[%s|Call it home]]', '[[%s|Позвать домой]]'),
+    ('stay', '[[%s|Let it stay]]', '[[%s|Пусть остаётся]]')):
+    t(f'sonnik.{M}.guard_muster.{_k}', _en, _ru)

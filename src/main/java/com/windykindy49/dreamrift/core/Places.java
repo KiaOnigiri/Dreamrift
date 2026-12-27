@@ -102,7 +102,8 @@ public final class Places {
         return inside(world, pos, THIN_PLACE);
     }
 
-    private static String compass(double dx, double dz) {
+    /** Which way that is, by the names of the winds. */
+    public static String compass(double dx, double dz) {
         double a = Math.toDegrees(Math.atan2(-dx, dz));
         String[] names = {"south", "south_west", "west", "north_west", "north", "north_east", "east", "south_east"};
         return names[(int)Math.floor(((a + 360.0 + 22.5) % 360.0) / 45.0)];

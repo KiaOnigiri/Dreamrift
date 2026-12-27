@@ -117,6 +117,10 @@ public final class DreamWorld {
     public record Built(Vec3d spawn, boolean stormy, int islands, int motes, int events) {
     }
 
+    /** For checks: to which piece of ground each block of a dream belongs, while somebody is looking, and how many have been laid over a block of another piece. */
+    public static java.util.Map<BlockPos, Integer> LAID;
+    public static int overlaid;
+
     static final class Plan {
         final ServerWorld world;
         final List<int[]> boxes = new ArrayList<>();
@@ -130,7 +134,31 @@ public final class DreamWorld {
         }
 
         void set(BlockPos pos, BlockState state) {
+            if (LAID != null) {
+                this.note(pos, state);
+            }
             this.world.setBlockState(pos, state, FLAGS);
+        }
+
+        private static int pieces;
+        private int piece;
+
+        /** From here on it is a piece of ground of its own that is laid, until {@link #laid()}. */
+        void begin() {
+            this.piece = ++pieces;
+        }
+
+        void laid() {
+            this.piece = 0;
+        }
+
+        private void note(BlockPos pos, BlockState state) {
+            if (this.piece > 0 && !state.isAir()) {
+                Integer was = LAID.put(pos.toImmutable(), this.piece);
+                if (was != null && was != this.piece) {
+                    overlaid++;
+                }
+            }
         }
 
         void box(BlockPos a, BlockPos b) {
@@ -794,6 +822,7 @@ public final class DreamWorld {
 
     /** Puts a remembered place down as a floating island and lists the spots where one can stand on it. */
     static void island(Plan plan, BlockPos at, NbtCompound snapshot, int r, List<BlockPos> spots) {
+        plan.begin();
         int side = r * 2 + 1;
         int[] lowest = new int[side * side];
         java.util.Arrays.fill(lowest, Integer.MAX_VALUE);
@@ -915,6 +944,7 @@ public final class DreamWorld {
      * {@code from} and {@code to} are the standable spots of the two islands. What stands in the way within the islands is opened two blocks high.
      */
     static void bridgeTo(Plan plan, List<BlockPos> from, List<BlockPos> to) {
+        plan.laid();
         if (from.isEmpty() || to.isEmpty()) {
             return;
         }
@@ -1020,6 +1050,7 @@ public final class DreamWorld {
                 }
             }
         }
+        plan.begin();
         return best;
     }
 

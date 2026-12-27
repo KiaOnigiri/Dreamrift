@@ -195,7 +195,7 @@ public final class PlaneField {
         return Math.abs(offCentre(x + 0.5, z + 0.5)) <= width(x + 0.5, z + 0.5) * 0.5 + margin;
     }
 
-    /** Whether the island stands clear of every other: none comes within this margin of touching it. Islands do sometimes lie against one another. */
+    /** Whether the island stands clear of every other: none comes within this margin of touching it. */
     public static boolean alone(Island island, int margin) {
         int reach = island.radius() + 16 + margin;
         for (Island other : islands(island.x() - reach, island.z() - reach, island.x() + reach, island.z() + reach)) {
@@ -827,14 +827,48 @@ public final class PlaneField {
     public static Island island(int cx, int cz) {
         if (KNOWN_FOR != salt) {
             KNOWN.clear();
+            THOUGHT.clear();
             KNOWN_FOR = salt;
         }
-        return KNOWN.computeIfAbsent(((long)cx << 32) ^ (cz & 0xFFFFFFFFL), k -> java.util.Optional.ofNullable(think(cx, cz))).orElse(null);
+        return KNOWN.computeIfAbsent(((long)cx << 32) ^ (cz & 0xFFFFFFFFL), k -> java.util.Optional.ofNullable(settle(cx, cz))).orElse(null);
     }
 
-    /** What has been worked out about the cells of the lattice so far, and for which number. */
-    private static final java.util.Map<Long, java.util.Optional<Island>> KNOWN = new java.util.concurrent.ConcurrentHashMap<>();
+    /** What has been worked out about the cells of the lattice so far, and for which number: what each has thought of, and what has come of it. */
+    private static final java.util.Map<Long, java.util.Optional<Island>> KNOWN = new java.util.concurrent.ConcurrentHashMap<>(), THOUGHT = new java.util.concurrent.ConcurrentHashMap<>();
     private static volatile long KNOWN_FOR;
+    /** So much air there is at least between two islands; and so far, in cells, one may have been drawn away from where it was thought of, by the stream. */
+    private static final int APART = 3, DRAWN = 3;
+
+    /** Two cells may have thought of the same stretch of the bank. No island lies over another: the one with more on it stays, and the other one never was. */
+    private static Island settle(int cx, int cz) {
+        Island mine = thought(cx, cz);
+        for (int dz = -DRAWN; mine != null && dz <= DRAWN; dz++) {
+            for (int dx = -DRAWN; dx <= DRAWN; dx++) {
+                Island other = dx == 0 && dz == 0 ? null : thought(cx + dx, cz + dz);
+                if (other != null && yields(mine, other)) {
+                    return null;
+                }
+            }
+        }
+        return mine;
+    }
+
+    private static Island thought(int cx, int cz) {
+        return THOUGHT.computeIfAbsent(((long)cx << 32) ^ (cz & 0xFFFFFFFFL), k -> java.util.Optional.ofNullable(think(cx, cz))).orElse(null);
+    }
+
+    /** What there is to see on an island of each kind, one against another. */
+    private static final int[] WORTH = {3, 5, 0, 1, 8, 7, 6, 4, 2, 5, 9};
+
+    private static boolean yields(Island mine, Island other) {
+        double dx = other.x - mine.x, dz = other.z - mine.z, far = Math.sqrt(dx * dx + dz * dz);
+        // (a rim is not a circle: it may stand out by a fourteenth of the reach)
+        if (far >= (mine.radius + other.radius) * 1.07 + APART) {
+            return false;
+        }
+        int less = Integer.compare(WORTH[mine.kind] * 2 + (mine.onirite ? 1 : 0), WORTH[other.kind] * 2 + (other.onirite ? 1 : 0));
+        return less != 0 ? less < 0 : Long.compareUnsigned(mine.seed, other.seed) < 0;
+    }
 
     private static Island think(int cx, int cz) {
         long h = hash(salt + 101, cx, cz);

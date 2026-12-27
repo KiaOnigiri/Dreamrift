@@ -96,6 +96,7 @@ public final class HotelTests {
         run(skip, "h18", com.windykindy49.dreamrift.hotel.own.OwnTest2::script);
         run(skip, "h19", com.windykindy49.dreamrift.hotel.wing.WingTest1::script);
         run(skip, "h20", com.windykindy49.dreamrift.hotel.wing.WingTest2::script);
+        run(skip, "h21", HotelTest21::script);
     }
 
     private static final java.util.concurrent.ConcurrentLinkedQueue<String> SEEN = new java.util.concurrent.ConcurrentLinkedQueue<>();
