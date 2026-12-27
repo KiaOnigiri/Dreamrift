@@ -13,6 +13,9 @@ from .waking import crow
 
 def low(name, t60=0.9, f=48, g=0.6): return thud((name, 'low'), f, t60, 0.8) * g
 def hush_(x, f=1400): return lp(x, f, 1)
+def env_(x, *at):
+    """x under a line through these points; the last of them holds to its end."""
+    return x * np.interp(np.arange(x.shape[-1]) / SR, *zip(*at))
 
 # ------------------------------------------------------------------------------------------------------------------ the clock
 
@@ -207,7 +210,7 @@ def scratch(name, d=0.5, f=2300):
 def _(n, i):
     """One's own voice, inside one's own head, going on and on; it has no mouth of its own, and so one cannot make out a word."""
     x = babble(n, 5 + i % 3, 'soft' if i % 2 else 'sly', 'he', 1.05, 0.62, 0.06, 0.35); y = add(eq(lp(x, 1900, 1), ('peak', 480, 5, 1.0)) * 0.9, whispered(x, name=n) * 0.45); d = len(y) / SR
-    return small(mix((lev(y * line(d, (0, 0), (0.05, 1), (d - 0.12, 1), (d, 0)), -24), 0), (lev(scratch(n, min(0.9, d)), -36), 0.02)), 0.12)
+    return small(mix((lev(env_(y, (0, 0), (0.05, 1), (d - 0.12, 1), (d - 0.002, 0)), -24), 0), (lev(scratch(n, min(0.9, d)), -36), 0.02)), 0.12)
 @sound('quiet_unravel', 5, SMALL + 1, fade=0.25)
 def _(n, i):
     """The end of it runs out through one's fingers."""
@@ -219,7 +222,7 @@ def _(n, i):
 @sound('quiet_breaks', 4, THING - 1, fade=0.3)
 def _(n, i):
     """It is struck, and out of the one there come three, all of them talking at once."""
-    three = mix(*[(lev(whispered(babble((n, k), 3, 'sly', 'he', 0.8 + 0.18 * k, 0.6), name=(n, k)), -29), 0.05 + 0.05 * k) for k in range(3)]); return small(mix((lev(scratch(n, 0.3), -23), 0), (lev(burst(n, (300, 0.9, 0.05, 1.0), (1300, 1.0, 0.03, 0.5)), -25), 0), (three[..., :int(SR * 0.85)] * line(0.85, (0, 1), (0.6, 0.6), (0.85, 0))[:three[..., :int(SR * 0.85)].shape[-1]], 0)), 0.2)
+    three = mix(*[(lev(whispered(babble((n, k), 3, 'sly', 'he', 0.8 + 0.18 * k, 0.6), name=(n, k)), -29), 0.05 + 0.05 * k) for k in range(3)]); return small(mix((lev(scratch(n, 0.3), -23), 0), (lev(burst(n, (300, 0.9, 0.05, 1.0), (1300, 1.0, 0.03, 0.5)), -25), 0), (env_(three[..., :int(SR * 0.85)], (0, 1), (0.6, 0.6), (0.84, 0)), 0)), 0.2)
 
 # ---- the alarm clock
 
@@ -247,7 +250,7 @@ def _(n, i):
 def _(n, i):
     """The pillow goes down on it; and one hears it ringing on under there, crossly, until it leaves off."""
     r = seed(n); p = [(bell((1864, 2349)[k % 2], 0.4, 'chime', 0.3, 1.0, name=(n, k % 6)), k / 21) for k in range(24)]; muffled = lp(mix(*p), 520, 3); d = muffled.shape[-1] / SR
-    return small(mix((lev(puff(n, 0.34, 190, 0.25, 0.004), -21), 0), (lev(cloth(n, 0.5, 0.8), -27), 0.02), (lev(low(n, 0.2, 70), -28), 0), (lev(muffled * line(d, (0, 1), (d * 0.5, 0.7), (d, 0)), -29), 0.10)), 0.15)
+    return small(mix((lev(puff(n, 0.34, 190, 0.25, 0.004), -21), 0), (lev(cloth(n, 0.5, 0.8), -27), 0.02), (lev(low(n, 0.2, 70), -28), 0), (lev(env_(muffled, (0, 1), (d * 0.5, 0.7), (d - 0.01, 0)), -29), 0.10)), 0.15)
 
 # ---- four in the morning
 

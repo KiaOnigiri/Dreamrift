@@ -646,6 +646,9 @@ SCALE.update({'mosquito': 14, 'drop': 12, 'quilt': 12, 'creak': 10, 'thought': 1
 _wings = {'wing_l': {'rot': (0, -18, -16)}, 'wing_r': {'rot': (0, 18, 16)}}
 POSES.update({'mosquito': [dict(_wings, **legs(0)), dict(_wings, **legs(1), belly_a={'rot': (14, 0, 0)}, head={'rot': (24, 0, 0)}, body={'rot': (18, 0, 0)})], 'drop': [{}, {'neck': {'scale': (0.9, 1.35, 0.9)}, 'throat': {'scale': (0.86, 1.5, 0.86)}, 'tip': {'scale': (0.9, 1.4, 0.9)}, 'body': {'scale': (0.88, 1.1, 0.88)}}]})
 
+import quiet_cock                                                       # (the First Cockerel, who is large enough for a file of his own)
+
+
 
 def write_java():
     body = '\n\n'.join(MODELS[n].java() for n in MODELS)
