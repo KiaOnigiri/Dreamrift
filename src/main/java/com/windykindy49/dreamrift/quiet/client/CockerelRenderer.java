@@ -50,7 +50,7 @@ final class CockerelRenderer extends MobEntityRenderer<CockerelEntity, CockModel
                         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(168.0F));
                         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(24.0F));
                         matrices.scale(1.15F, 1.15F, 1.15F);
-                        CockerelRenderer.this.items.renderItem(new ItemStack(QuietThings.PILLOW), ModelTransformationMode.NONE, light, OverlayTexture.DEFAULT_UV, matrices, consumers, e.getWorld(), e.getId());
+                        CockerelRenderer.this.items.renderItem(QuietRenderers.SOFT, ModelTransformationMode.NONE, light, OverlayTexture.DEFAULT_UV, matrices, consumers, e.getWorld(), e.getId());
                     });
                 }
                 float crows = e.state() == CockerelEntity.CROWS ? MathHelper.clamp(Math.min((e.since + delta - 24.0F) / 10.0F, (CockerelEntity.CROW - e.since - delta) / 14.0F), 0.0F, 1.0F) : 0.0F;

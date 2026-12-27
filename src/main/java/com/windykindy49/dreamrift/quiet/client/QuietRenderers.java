@@ -49,6 +49,9 @@ final class QuietRenderers {
         DRAUGHT = layer("quiet_draught"), THOUGHT = layer("quiet_thought"), ALARM = layer("quiet_alarm"), COCKEREL = layer("quiet_cockerel"), WATCHMAN = layer("quiet_watchman"), THROWER = layer("quiet_thrower"), SINGER = layer("quiet_lullabox"),
         CHILL = layer("quiet_chill"), MOTH = layer("quiet_moth"), SNAIL = layer("quiet_snail"), CHICK = layer("quiet_chick");
 
+    /** The pillow as it is where nobody holds it: that this is the one makes it so (see {@link QuietClient}). */
+    static final net.minecraft.item.ItemStack SOFT = new net.minecraft.item.ItemStack(QuietThings.PILLOW);
+
     private QuietRenderers() {
     }
 
@@ -535,7 +538,7 @@ final class QuietRenderers {
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-e.getYaw()));
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(t * (e.home() ? -34.0F : 27.0F)));
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(t * 0.5F) * 14.0F));
-            this.items.renderItem(new net.minecraft.item.ItemStack(QuietThings.PILLOW), net.minecraft.client.render.model.json.ModelTransformationMode.NONE, light, OverlayTexture.DEFAULT_UV, matrices, consumers, e.getWorld(), e.getId());
+            this.items.renderItem(SOFT, net.minecraft.client.render.model.json.ModelTransformationMode.NONE, light, OverlayTexture.DEFAULT_UV, matrices, consumers, e.getWorld(), e.getId());
             matrices.pop();
             super.render(e, yaw, delta, matrices, consumers, light);
         }

@@ -100,7 +100,7 @@ final class GuardRenderers {
                 matrices.translate(0.0F, -7.5F / 16.0F, -2.5F / 16.0F);
                 matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180.0F));
                 matrices.scale(0.62F, 0.52F, 0.62F);
-                MinecraftClient.getInstance().getItemRenderer().renderItem(new ItemStack(QuietThings.PILLOW), ModelTransformationMode.NONE, light, OverlayTexture.DEFAULT_UV, matrices, consumers, null, 0);
+                MinecraftClient.getInstance().getItemRenderer().renderItem(QuietRenderers.SOFT, ModelTransformationMode.NONE, light, OverlayTexture.DEFAULT_UV, matrices, consumers, null, 0);
             }
             matrices.pop();
         }

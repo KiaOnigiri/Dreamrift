@@ -167,27 +167,52 @@ def pillow_block():
     return img
 
 
+# the pillow: linen in few tones, a blue stripe to every four threads
+DOWN = {'k': LINEN[0], 'l': LINEN[2], 's': LINEN[4], 'w': LINEN[6], 'h': LINEN[8], 'b': TICK[1], 'B': TICK[3], 'd': TICK[0]}
+
+
 @pic('item/quiet_pillow')
-@plainly(9)
 def pillow_item():
-    """The skin of the pillow one has in one's hands: its broad side twelve by fourteen, its rim, and the seam that runs round it."""
+    """As it lies in one's pocket: plump, with four corners that stick out."""
+    img = new(16)
+    for y, row in enumerate('''
+................
+.kk..........kk.
+kwhkkkkkkkkkkwsk
+khhBhhhBhhhBhwsk
+.khBhhhBhhwBwsk.
+..kBhhwBwwwBsk..
+..kBhwwBwwwBsk..
+..kBhhwBwwwBsk..
+..kBhwwBwwwBsk..
+..kBwwwBwwsbsk..
+.kwBwwwBwssbslk.
+kwwbwssbsssbssk.
+kwslkkkkkkkkklsk
+.kk..........kk.
+................
+................'''.strip('\n').split('\n')):
+        for x, c in enumerate(row):
+            if c != '.':
+                img.putpixel((x, y), DOWN[c])
+    return img
+
+
+@pic('item/quiet_pillow_soft')
+def pillow_soft():
+    """The skin of it as it flies, and as it sticks in somebody's beak: its broad sides fourteen by ten, its ends six by ten, above and below fourteen by six; and a corner of two by two."""
     img = new(32)
-    for y in range(14):
-        for x in range(12):
-            img.putpixel((x, y), puff(12, 14, x, y))
-            img.putpixel((x + 12, y), puff(12, 14, x, 13 - y, seed=8))
-    for y in range(14):
-        for x in range(5):
-            c = LINEN[(4, 6, 7, 6, 4)[x] - (1 if y > 10 else 0)]
-            img.putpixel((x + 24, y), TICK[1] if x == 2 and y % 2 else c if x != 2 else LINEN[3])
-    for x in range(12):
-        for y in range(5):
-            img.putpixel((x, y + 16), TICK[1] if y == 2 and x % 2 else LINEN[(7, 7, 4, 6, 5)[y]])
-            img.putpixel((x + 12, y + 16), TICK[0] if y == 2 and x % 2 else LINEN[(4, 4, 2, 3, 3)[y]])
-    # the piping about its edge
-    for x in range(4):
-        for y in range(4):
-            img.putpixel((x + 28, y + 16), LINEN[4 if (x + y) % 2 else 3])
+    def side(x0, y0, w, h, base, off=0):
+        for y in range(h):
+            for x in range(w):
+                t = base + (1 if _smooth(x, y, 5 + x0, 3) > 0.62 else 0) - (1 if min(x, w - 1 - x, h - 1 - y) == 0 else 0) - (1 if y == h - 1 else 0)
+                img.putpixel((x0 + x, y0 + y), TICK[max(0, min(4, t - 4))] if (x + off) % 4 == 2 else LINEN[max(0, min(8, t))])
+    side(0, 0, 14, 10, 7); side(14, 0, 14, 10, 7)
+    side(0, 10, 6, 10, 6, 1); side(6, 10, 6, 10, 6, 1)
+    side(0, 20, 14, 6, 7); side(14, 20, 14, 6, 4)
+    for x in range(2):
+        for y in range(2):
+            img.putpixel((12 + x, 10 + y), LINEN[5 if y else 6])
     return img
 
 

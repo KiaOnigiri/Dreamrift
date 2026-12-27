@@ -92,6 +92,8 @@ public final class QuietClient {
         ClientTickEvents.END_CLIENT_TICK.register(client -> plugged = client.player != null && com.windykindy49.dreamrift.quiet.QuietGear.plugged(client.player));
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, lines) -> com.windykindy49.dreamrift.quiet.QuietGear.tooltip(stack, lines));
         BlockRenderLayerMap.INSTANCE.putBlock(QuietThings.CHAIR, RenderLayer.getCutout());
+        // (in one's hand the pillow is a picture, as all things are; where it flies or sticks it is as thick as pillows are)
+        net.minecraft.client.item.ModelPredicateProviderRegistry.register(QuietThings.PILLOW, com.windykindy49.dreamrift.Dreamrift.id("soft"), (stack, world, entity, seed) -> stack == QuietRenderers.SOFT ? 1.0F : 0.0F);
         BlockRenderLayerMap.INSTANCE.putBlock(QuietThings.UNFADING, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(QuietThings.EGG, RenderLayer.getCutout());
         DreamAir.GUESTS.add(client -> here(client) ? NIGHT : null);

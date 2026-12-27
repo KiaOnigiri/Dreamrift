@@ -97,17 +97,15 @@ w(f'{A}/blockstates/cockerel_trophy.json', {'variants': {'': {'model': f'{M}:blo
 block_self('cockerel_trophy')
 
 imodel('quiet_moonlight')
-# the pillow is a thing one can take hold of: linen over down, two boxes one in the other, so that it is thinner towards its seam. It is held by a corner
+# the pillow in one's hand and in one's pocket is a picture, as all things are; as it flies, and where it sticks, it is linen over down: a box, and at its corners what sticks out
 def _pillow():
-    p = lambda uv: {'uv': uv, 'texture': '#p'}
-    return {'textures': {'p': f'{M}:item/quiet_pillow', 'particle': f'{M}:item/quiet_pillow'}, 'elements': [
-        {'from': [3, 2, 4], 'to': [13, 14, 12], 'faces': {'north': p([0.5, 0.5, 5.5, 6.5]), 'south': p([6.5, 0.5, 11.5, 6.5]), 'west': p([0.5, 0.5, 4.5, 6.5]), 'east': p([6.5, 0.5, 10.5, 6.5]), 'up': p([0.5, 0.5, 5.5, 4.5]), 'down': p([6.5, 2.5, 11.5, 6.5])}},
-        {'from': [2, 1, 6], 'to': [14, 15, 10], 'faces': {'north': p([0, 0, 6, 7]), 'south': p([6, 0, 12, 7]), 'west': p([12, 0, 14, 7]), 'east': p([14, 0, 12, 7]), 'up': p([0, 8, 6, 10]), 'down': p([6, 8, 12, 10])}}],
-        'display': {'thirdperson_righthand': {'rotation': [0, -90, 55], 'translation': [0, 4.5, 0.5], 'scale': [0.9] * 3}, 'thirdperson_lefthand': {'rotation': [0, 90, -55], 'translation': [0, 4.5, 0.5], 'scale': [0.9] * 3},
-            'firstperson_righthand': {'rotation': [6, -66, 24], 'translation': [0.6, 2.2, -1.0], 'scale': [0.34] * 3}, 'firstperson_lefthand': {'rotation': [6, 114, -24], 'translation': [0.6, 2.2, -1.0], 'scale': [0.34] * 3},
-            'ground': {'translation': [0, 2, 0], 'scale': [0.5] * 3}, 'gui': {'rotation': [16, 158, 18], 'translation': [0, 0, 0], 'scale': [0.88] * 3}, 'head': {'rotation': [90, 0, 0], 'translation': [0, 7, 0], 'scale': [0.9] * 3},
-            'fixed': {'rotation': [0, 180, 0], 'scale': [0.8] * 3}}}
-w(f'{A}/models/item/quiet_pillow.json', _pillow())
+    p = lambda x, y, w_, h: {'uv': [x / 2, y / 2, (x + w_) / 2, (y + h) / 2], 'texture': '#p'}
+    corner = {s: p(12, 10, 2, 2) for s in ('north', 'south', 'west', 'east', 'up', 'down')}
+    return {'textures': {'p': f'{M}:item/quiet_pillow_soft', 'particle': f'{M}:item/quiet_pillow_soft'}, 'elements': [
+        {'from': [1, 3, 5], 'to': [15, 13, 11], 'faces': {'north': p(0, 0, 14, 10), 'south': p(14, 0, 14, 10), 'west': p(0, 10, 6, 10), 'east': p(6, 10, 6, 10), 'up': p(0, 20, 14, 6), 'down': p(14, 20, 14, 6)}}]
+        + [{'from': [x, y, 7], 'to': [x + 2, y + 2, 9], 'faces': corner} for x in (0, 14) for y in (2, 12)]}
+w(f'{A}/models/item/quiet_pillow_soft.json', _pillow())
+w(f'{A}/models/item/quiet_pillow.json', {'parent': 'minecraft:item/handheld', 'textures': {'layer0': f'{M}:item/quiet_pillow'}, 'overrides': [{'predicate': {f'{M}:soft': 1}, 'model': f'{M}:item/quiet_pillow_soft'}]})
 
 # ---------------------------------------------------------------- what is paid for a watch, and what one can have for it
 for _n in ('quiet_silver_hour', 'quiet_felt_soles', 'quiet_owl_lens', 'quiet_moon_feed', 'quiet_plan_thrower', 'quiet_plan_box', 'quiet_earplugs', 'quiet_rattle', 'quiet_folding_chair'):
