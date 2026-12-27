@@ -258,7 +258,7 @@ public final class DevGuardShots {
                 }
             });
             default -> {
-                return com.windykindy49.dreamrift.guard.strange.DevStrangeShots.act(client, a, whole) || com.windykindy49.dreamrift.guard.kept.DevKeptShots.act(client, a, whole);
+                return com.windykindy49.dreamrift.guard.shade.DevShadeShots.act(client, a, whole) || com.windykindy49.dreamrift.guard.kept.DevKeptShots.act(client, a, whole);
             }
         }
         return true;

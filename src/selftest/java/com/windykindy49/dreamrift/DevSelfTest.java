@@ -1134,7 +1134,7 @@ public final class DevSelfTest {
         DevWakingDoor.script(server, skip);
         DevDeepDoor.script(server, skip);
         com.windykindy49.dreamrift.guard.night.DevNightGuards.script(server, skip);
-        com.windykindy49.dreamrift.guard.strange.DevStrangeGuards.script(server, skip);
+        com.windykindy49.dreamrift.guard.shade.DevShadeGuards.script(server, skip);
         com.windykindy49.dreamrift.guard.kept.DevKeptThings.script(server, skip);
         if (!skip.contains("6")) {
             DevSelfTest6.script(server);

@@ -1,4 +1,4 @@
-package com.windykindy49.dreamrift.guard.strange.client;
+package com.windykindy49.dreamrift.guard.shade.client;
 
 import java.util.IdentityHashMap;
 import java.util.Map;

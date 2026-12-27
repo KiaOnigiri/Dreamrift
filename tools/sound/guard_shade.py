@@ -1,4 +1,4 @@
-"""Two stranger ones that stand guard. A shadow: whatever it does is what its owner does, heard through a blanket, with the air going in where it should go out. And a book that tells itself."""
+"""Two that stand guard and have hardly a body. A shadow: whatever it does is what its owner does, heard through a blanket, with the air going in where it should go out. And a book that tells itself."""
 from .foley import *
 from .made import *
 from .life import L, dust

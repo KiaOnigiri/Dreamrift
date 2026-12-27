@@ -1,4 +1,4 @@
-# The words of the fallen star and of the flower of one night (1.5.0). Run from gen_data.py after guard_strange_lang.py.
+# The words of the fallen star and of the flower of one night (1.5.0). Run from gen_data.py after guard_shade_lang.py.
 t(f'item.{M}.fallen_star', 'Fallen Star', 'Упавшая звезда')
 t(f'entity.{M}.fallen_star', 'Fallen Star', 'Упавшая звезда')
 t(f'block.{M}.star_splinter', 'Star Splinter', 'Осколок звезды')

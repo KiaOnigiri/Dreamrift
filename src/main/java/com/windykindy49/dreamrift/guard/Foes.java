@@ -8,7 +8,7 @@ import com.windykindy49.dreamrift.core.Slumber;
 import com.windykindy49.dreamrift.entity.SleeplessEntity;
 import com.windykindy49.dreamrift.entity.UninvitedEntity;
 import com.windykindy49.dreamrift.entity.WanderingNightmareEntity;
-import com.windykindy49.dreamrift.guard.strange.Tales;
+import com.windykindy49.dreamrift.guard.shade.Tales;
 import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.plane.Plane;
 import com.windykindy49.dreamrift.waking.WakingWorld;

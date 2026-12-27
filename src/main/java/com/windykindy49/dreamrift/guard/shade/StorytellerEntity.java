@@ -1,4 +1,4 @@
-package com.windykindy49.dreamrift.guard.strange;
+package com.windykindy49.dreamrift.guard.shade;
 
 import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.core.FirstDreamer;
@@ -82,7 +82,7 @@ public class StorytellerEntity extends BlockEntity {
     public StorytellerMotion motion;
 
     public StorytellerEntity(BlockPos pos, BlockState state) {
-        super(StrangeGuards.STORYTELLER_ENTITY, pos, state);
+        super(ShadeGuards.STORYTELLER_ENTITY, pos, state);
     }
 
     // ---- what is kept
@@ -210,8 +210,8 @@ public class StorytellerEntity extends BlockEntity {
         }
         if (Grounds.keeps(this.world, this.owner)) {
             for (ItemStack s : all) {
-                if (s.isOf(StrangeGuards.STORYTELLER_ITEM)) {
-                    BlockItem.setBlockEntityNbt(s, StrangeGuards.STORYTELLER_ENTITY, this.writeWhatStays(new NbtCompound()));
+                if (s.isOf(ShadeGuards.STORYTELLER_ITEM)) {
+                    BlockItem.setBlockEntityNbt(s, ShadeGuards.STORYTELLER_ENTITY, this.writeWhatStays(new NbtCompound()));
                 }
             }
             return all;
@@ -229,7 +229,7 @@ public class StorytellerEntity extends BlockEntity {
     }
 
     private void stands() {
-        Grounds.stands(this.world, this.pos, this.owner, StrangeGuards.STORYTELLER);
+        Grounds.stands(this.world, this.pos, this.owner, ShadeGuards.STORYTELLER);
     }
 
     UUID owner() {
@@ -313,7 +313,7 @@ public class StorytellerEntity extends BlockEntity {
         if (now % 4L == 0L || hushed) {
             this.still = hushed || Grounds.alone(w, this.pos, this.owner) || w.isReceivingRedstonePower(this.pos) || Grounds.nightmare(w, this.pos);
             if (this.still && this.telling) {
-                this.shuts(w, StrangeGuards.STORY_SHUTS);
+                this.shuts(w, ShadeGuards.STORY_SHUTS);
                 this.lets(null);
                 return;
             }
@@ -326,7 +326,7 @@ public class StorytellerEntity extends BlockEntity {
         }
         this.since++;
         if (this.since % BREATH == 6 && this.since + BREATH / 2 < PAGE) {
-            this.sounds(w, StrangeGuards.STORY_VOICE, 1.0F, 0.94F + w.random.nextFloat() * 0.12F);
+            this.sounds(w, ShadeGuards.STORY_VOICE, 1.0F, 0.94F + w.random.nextFloat() * 0.12F);
         }
         if (now % 10L == 0L) {
             this.looksAbout(w);
@@ -336,7 +336,7 @@ public class StorytellerEntity extends BlockEntity {
             if (++this.page >= this.length()) {
                 this.ends(w);
             } else {
-                this.sounds(w, StrangeGuards.STORY_PAGE, 0.9F, 0.95F + w.random.nextFloat() * 0.1F);
+                this.sounds(w, ShadeGuards.STORY_PAGE, 0.9F, 0.95F + w.random.nextFloat() * 0.1F);
                 this.says();
             }
         }
@@ -370,7 +370,7 @@ public class StorytellerEntity extends BlockEntity {
         this.fresh = false;
         this.page = this.since = 0;
         w.setBlockState(this.pos, this.getCachedState().with(Storyteller.TELLS, true), Block.NOTIFY_LISTENERS);
-        this.sounds(w, StrangeGuards.STORY_OPENS, 1.0F, 0.97F + w.random.nextFloat() * 0.06F);
+        this.sounds(w, ShadeGuards.STORY_OPENS, 1.0F, 0.97F + w.random.nextFloat() * 0.06F);
         this.looksAbout(w);
         this.says();
         return true;
@@ -378,7 +378,7 @@ public class StorytellerEntity extends BlockEntity {
 
     private void shuts(ServerWorld w, SoundEvent with) {
         this.telling = false;
-        if (w.getBlockState(this.pos).isOf(StrangeGuards.STORYTELLER)) {
+        if (w.getBlockState(this.pos).isOf(ShadeGuards.STORYTELLER)) {
             w.setBlockState(this.pos, this.getCachedState().with(Storyteller.TELLS, false), Block.NOTIFY_LISTENERS);
         }
         this.sounds(w, with, 1.0F, 0.97F + w.random.nextFloat() * 0.06F);
@@ -398,7 +398,7 @@ public class StorytellerEntity extends BlockEntity {
 
     /** It is broken off in the middle. */
     private void breaks(ServerWorld w, LivingEntity by) {
-        this.shuts(w, StrangeGuards.STORY_BROKEN);
+        this.shuts(w, ShadeGuards.STORY_BROKEN);
         this.lets(by);
     }
 
@@ -436,7 +436,7 @@ public class StorytellerEntity extends BlockEntity {
             }
         }
         this.seats.clear();
-        this.shuts(w, StrangeGuards.STORY_SHUTS);
+        this.shuts(w, ShadeGuards.STORY_SHUTS);
         if (p != null && home > 0) {
             Deeds.grant(p, "story_heard");
         }
@@ -535,7 +535,7 @@ public class StorytellerEntity extends BlockEntity {
         double dx = s.at.x - e.getX(), dz = s.at.z - e.getZ();
         if (dx * dx + dz * dz < 0.36 && Math.abs(s.at.y - e.getY()) < 1.2 || ++s.walks > WALKS) {
             s.sits = true;
-            this.sounds((ServerWorld)this.world, StrangeGuards.STORY_SITS, 0.35F, 0.85F + e.getRandom().nextFloat() * 0.3F);
+            this.sounds((ServerWorld)this.world, ShadeGuards.STORY_SITS, 0.35F, 0.85F + e.getRandom().nextFloat() * 0.3F);
             this.tell();
             return;
         }

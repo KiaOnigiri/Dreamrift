@@ -1,9 +1,9 @@
-package com.windykindy49.dreamrift.guard.strange.client;
+package com.windykindy49.dreamrift.guard.shade.client;
 
 import com.windykindy49.dreamrift.client.model.SleeplessModel;
-import com.windykindy49.dreamrift.guard.strange.Shadows;
-import com.windykindy49.dreamrift.guard.strange.StorytellerMotion;
-import com.windykindy49.dreamrift.guard.strange.StrangeGuards;
+import com.windykindy49.dreamrift.guard.shade.Shadows;
+import com.windykindy49.dreamrift.guard.shade.StorytellerMotion;
+import com.windykindy49.dreamrift.guard.shade.ShadeGuards;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -29,15 +29,15 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.math.MathHelper;
 
-/** What whoever looks on needs for the two stranger guards. */
-public final class StrangeGuardsClient {
+/** What whoever looks on needs for the shadow and for the storyteller. */
+public final class ShadeGuardsClient {
     /** Those under whom there is no shadow just now. */
     private static final Set<UUID> WITHOUT = new HashSet<>();
 
     /** Who sits down, and how far down they are, now and a tick ago. */
     private static final Map<Integer, float[]> SITS = new HashMap<>();
 
-    private StrangeGuardsClient() {
+    private ShadeGuardsClient() {
     }
 
     public static boolean without(UUID player) {
@@ -82,12 +82,12 @@ public final class StrangeGuardsClient {
     }
 
     public static void init() {
-        ClientTickEvents.END_CLIENT_TICK.register(StrangeGuardsClient::tick);
-        BlockRenderLayerMap.INSTANCE.putBlock(StrangeGuards.STORYTELLER, RenderLayer.getCutout());
-        BlockEntityRendererFactories.register(StrangeGuards.STORYTELLER_ENTITY, StorytellerRenderer::new);
+        ClientTickEvents.END_CLIENT_TICK.register(ShadeGuardsClient::tick);
+        BlockRenderLayerMap.INSTANCE.putBlock(ShadeGuards.STORYTELLER, RenderLayer.getCutout());
+        BlockEntityRendererFactories.register(ShadeGuards.STORYTELLER_ENTITY, StorytellerRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(ShadowRenderer.LAYER, ShadowRenderer::texturedModelData);
-        EntityRendererRegistry.register(StrangeGuards.PINNED_SHADOW, ShadowRenderer::new);
-        EntityRendererRegistry.register(StrangeGuards.SHADOW_SHOT, ShadowShotRenderer::new);
+        EntityRendererRegistry.register(ShadeGuards.PINNED_SHADOW, ShadowRenderer::new);
+        EntityRendererRegistry.register(ShadeGuards.SHADOW_SHOT, ShadowShotRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(Shadows.WITHOUT, (client, handler, buf, sender) -> {
             List<UUID> all = buf.readList(PacketByteBuf::readUuid);
             client.execute(() -> {

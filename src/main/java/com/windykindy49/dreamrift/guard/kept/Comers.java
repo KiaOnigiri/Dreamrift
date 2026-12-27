@@ -2,7 +2,7 @@ package com.windykindy49.dreamrift.guard.kept;
 
 import com.windykindy49.dreamrift.entity.DreamMothEntity;
 import com.windykindy49.dreamrift.entity.SleeplessEntity;
-import com.windykindy49.dreamrift.guard.strange.Tales;
+import com.windykindy49.dreamrift.guard.shade.Tales;
 import com.windykindy49.dreamrift.registry.ModParticles;
 import java.util.ArrayList;
 import java.util.List;

@@ -1,6 +1,6 @@
-package com.windykindy49.dreamrift.guard.strange.client;
+package com.windykindy49.dreamrift.guard.shade.client;
 
-import com.windykindy49.dreamrift.guard.strange.ShadowShotEntity;
+import com.windykindy49.dreamrift.guard.shade.ShadowShotEntity;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;

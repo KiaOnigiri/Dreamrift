@@ -1,4 +1,4 @@
-package com.windykindy49.dreamrift.guard.strange;
+package com.windykindy49.dreamrift.guard.shade;
 
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
@@ -107,7 +107,7 @@ public class PinnedShadowEntity extends Entity {
     }
 
     PinnedShadowEntity(ServerWorld world, Vec3d at, PlayerEntity of, long day) {
-        this(StrangeGuards.PINNED_SHADOW, world);
+        this(ShadeGuards.PINNED_SHADOW, world);
         this.refreshPositionAndAngles(at.x, at.y, at.z, of.getYaw(), 0.0F);
         this.day = day;
         this.dataTracker.set(OWNER, Optional.of(of.getUuid()));
@@ -405,8 +405,8 @@ public class PinnedShadowEntity extends Entity {
         this.turnsTo(e, 7);
         // as hard as the arm was rested, like any blow
         float rested = 0.2F + s.rested * s.rested * 0.8F, hurts = (s.might * rested + EnchantmentHelper.getAttackDamage(s.hand, e.getGroup()) * s.rested) * STRENGTH;
-        w.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(), StrangeGuards.SHADOW_STRIKES, SoundCategory.NEUTRAL, 0.8F, 0.92F + w.random.nextFloat() * 0.16F);
-        if (e.damage(StrangeGuards.byShadow(w), hurts)) {
+        w.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(), ShadeGuards.SHADOW_STRIKES, SoundCategory.NEUTRAL, 0.8F, 0.92F + w.random.nextFloat() * 0.16F);
+        if (e.damage(ShadeGuards.byShadow(w), hurts)) {
             Vec3d v = e.getPos().subtract(this.getPos());
             e.takeKnockback(0.2 + (0.4 * s.rested + 0.5 * EnchantmentHelper.getLevel(net.minecraft.enchantment.Enchantments.KNOCKBACK, s.hand)) * STRENGTH, -v.x, -v.z);
             int fire = EnchantmentHelper.getLevel(net.minecraft.enchantment.Enchantments.FIRE_ASPECT, s.hand);
@@ -425,13 +425,13 @@ public class PinnedShadowEntity extends Entity {
             return;
         }
         BlockState state = w.getBlockState(hit.getBlockPos());
-        if (!state.isIn(StrangeGuards.PRESSES) || !w.canPlayerModifyAt(p, hit.getBlockPos()) || UseBlockCallback.EVENT.invoker().interact(p, w, Hand.MAIN_HAND, hit) != ActionResult.PASS) {
+        if (!state.isIn(ShadeGuards.PRESSES) || !w.canPlayerModifyAt(p, hit.getBlockPos()) || UseBlockCallback.EVENT.invoker().interact(p, w, Hand.MAIN_HAND, hit) != ActionResult.PASS) {
             return;
         }
         this.risen = Math.max(this.risen, 20);
         this.say(UP, true);
         if (state.onUse(w, p, Hand.MAIN_HAND, hit).isAccepted()) {
-            w.playSound(null, hit.getBlockPos(), StrangeGuards.SHADOW_PRESSES, SoundCategory.NEUTRAL, 0.6F, 0.95F + w.random.nextFloat() * 0.1F);
+            w.playSound(null, hit.getBlockPos(), ShadeGuards.SHADOW_PRESSES, SoundCategory.NEUTRAL, 0.6F, 0.95F + w.random.nextFloat() * 0.1F);
         }
     }
 
@@ -450,7 +450,7 @@ public class PinnedShadowEntity extends Entity {
         this.turnsTo(e, 10);
         Vec3d from = this.getPos().add(0.0, 1.45, 0.0);
         w.spawnEntity(new ShadowShotEntity(w, from, e, shot.hurts * STRENGTH));
-        w.playSound(null, from.x, from.y, from.z, StrangeGuards.SHADOW_SHOOTS, SoundCategory.NEUTRAL, 0.8F, 0.95F + w.random.nextFloat() * 0.1F);
+        w.playSound(null, from.x, from.y, from.z, ShadeGuards.SHADOW_SHOOTS, SoundCategory.NEUTRAL, 0.8F, 0.95F + w.random.nextFloat() * 0.1F);
     }
 
     // ------------------------------------------------------------------------------------------------ how it ends
@@ -466,7 +466,7 @@ public class PinnedShadowEntity extends Entity {
     void home(ServerWorld w) {
         if (this.going() == STAYS) {
             this.goes(w, BACK);
-            w.playSound(null, this.getX(), this.getY(), this.getZ(), StrangeGuards.SHADOW_BACK, SoundCategory.NEUTRAL, 0.8F, 1.0F);
+            w.playSound(null, this.getX(), this.getY(), this.getZ(), ShadeGuards.SHADOW_BACK, SoundCategory.NEUTRAL, 0.8F, 1.0F);
             Shadows.back(w.getServer(), this.owner());
         }
     }
@@ -475,9 +475,9 @@ public class PinnedShadowEntity extends Entity {
     void wiped(ServerWorld w) {
         if (this.going() == STAYS) {
             this.goes(w, WIPED);
-            w.playSound(null, this.getX(), this.getY(), this.getZ(), StrangeGuards.SHADOW_FADES, SoundCategory.NEUTRAL, 1.0F, 1.0F);
+            w.playSound(null, this.getX(), this.getY(), this.getZ(), ShadeGuards.SHADOW_FADES, SoundCategory.NEUTRAL, 1.0F, 1.0F);
             Shadows.wiped(w.getServer(), this.owner());
-            net.minecraft.entity.ItemEntity pin = new net.minecraft.entity.ItemEntity(w, this.getX(), this.getY() + 0.15, this.getZ(), new ItemStack(StrangeGuards.SHADOW_PIN), 0.0, 0.1, 0.0);
+            net.minecraft.entity.ItemEntity pin = new net.minecraft.entity.ItemEntity(w, this.getX(), this.getY() + 0.15, this.getZ(), new ItemStack(ShadeGuards.SHADOW_PIN), 0.0, 0.1, 0.0);
             pin.setNeverDespawn();
             w.spawnEntity(pin);
         }
@@ -568,7 +568,7 @@ public class PinnedShadowEntity extends Entity {
 
     @Override
     public ItemStack getPickBlockStack() {
-        return new ItemStack(StrangeGuards.SHADOW_PIN);
+        return new ItemStack(ShadeGuards.SHADOW_PIN);
     }
 
     @Override

@@ -1,4 +1,4 @@
-# Two things of the waking world that have to be kept for one night (1.5.0): a star that has fallen and a flower that opens once. Run from gen_data.py after guard_strange_data.py.
+# Two things of the waking world that have to be kept for one night (1.5.0): a star that has fallen and a flower that opens once. Run from gen_data.py after guard_shade_data.py.
 for _i in ('fallen_star', 'one_night_seed', 'one_night_nectar'):
     imodel(_i)
 for _i in ('sack_thief', 'dusk_hare'):

@@ -1,6 +1,6 @@
 package com.windykindy49.dreamrift.mixin.guard;
 
-import com.windykindy49.dreamrift.guard.strange.Tales;
+import com.windykindy49.dreamrift.guard.shade.Tales;
 import net.minecraft.entity.mob.MobEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

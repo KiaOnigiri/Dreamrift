@@ -1,5 +1,5 @@
 """The numbers of one's own shadow and of the teller of tales that a server may set for itself. Executed by gen_numbers.py, which has TABLE, OWN and BOUNDS."""
-_N = 'guard/strange/'
+_N = 'guard/shade/'
 TABLE += [('guard', _N + 'PinnedShadowEntity.java', 'LATE STRENGTH REACH SHOOTS LIGHT'), ('guard', _N + 'StorytellerEntity.java', 'PAGE MOST HEARS'), ('guard', _N + 'Tales.java', 'LETTERS')]
 OWN.update({
     'PinnedShadowEntity.LATE': ('guard.shadow_late', 'By how many ticks a pinned shadow is behind whoever it belongs to.'),

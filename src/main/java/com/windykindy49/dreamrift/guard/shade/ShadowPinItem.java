@@ -1,4 +1,4 @@
-package com.windykindy49.dreamrift.guard.strange;
+package com.windykindy49.dreamrift.guard.shade;
 
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
@@ -40,7 +40,7 @@ final class ShadowPinItem extends Item {
             p.sendMessage(Text.translatable("message.dreamrift.shadow_pin." + no), true);
             return ActionResult.FAIL;
         }
-        if (Grounds.refused(world, at, p) || Grounds.full(p, at) || !world.isSpaceEmpty(null, StrangeGuards.PINNED_SHADOW.getDimensions().getBoxAt(spot).stretch(0.0, 1.4, 0.0).contract(0.05))) {
+        if (Grounds.refused(world, at, p) || Grounds.full(p, at) || !world.isSpaceEmpty(null, ShadeGuards.PINNED_SHADOW.getDimensions().getBoxAt(spot).stretch(0.0, 1.4, 0.0).contract(0.05))) {
             return ActionResult.FAIL;
         }
         long day = Grounds.day(world);
@@ -48,7 +48,7 @@ final class ShadowPinItem extends Item {
         Shadows.pinned(p, shadow, day);
         world.spawnEntity(shadow);
         shadow.enters(world);
-        world.playSound(null, spot.x, spot.y, spot.z, StrangeGuards.SHADOW_PINNED, SoundCategory.PLAYERS, 1.0F, 0.96F + world.random.nextFloat() * 0.08F);
+        world.playSound(null, spot.x, spot.y, spot.z, ShadeGuards.SHADOW_PINNED, SoundCategory.PLAYERS, 1.0F, 0.96F + world.random.nextFloat() * 0.08F);
         p.incrementStat(Stats.USED.getOrCreateStat(this));
         Shadows.learn(p);
         if (!all) {

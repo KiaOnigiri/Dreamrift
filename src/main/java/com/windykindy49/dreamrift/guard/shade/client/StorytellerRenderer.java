@@ -1,9 +1,9 @@
-package com.windykindy49.dreamrift.guard.strange.client;
+package com.windykindy49.dreamrift.guard.shade.client;
 
 import com.windykindy49.dreamrift.Dreamrift;
-import com.windykindy49.dreamrift.guard.strange.Storyteller;
-import com.windykindy49.dreamrift.guard.strange.StorytellerEntity;
-import com.windykindy49.dreamrift.guard.strange.StorytellerMotion;
+import com.windykindy49.dreamrift.guard.shade.Storyteller;
+import com.windykindy49.dreamrift.guard.shade.StorytellerEntity;
+import com.windykindy49.dreamrift.guard.shade.StorytellerMotion;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;

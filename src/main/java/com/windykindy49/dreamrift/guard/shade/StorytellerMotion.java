@@ -1,4 +1,4 @@
-package com.windykindy49.dreamrift.guard.strange;
+package com.windykindy49.dreamrift.guard.shade;
 
 import java.util.ArrayList;
 import java.util.HashMap;

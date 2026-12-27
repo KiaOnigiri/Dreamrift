@@ -1,4 +1,4 @@
-package com.windykindy49.dreamrift.guard.strange;
+package com.windykindy49.dreamrift.guard.shade;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.guard.night.NightGuards;
@@ -27,8 +27,8 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.world.World;
 
-/** Two stranger ones that stand guard: one's own shadow, left at a post, and a book that tells itself to whoever comes. */
-public final class StrangeGuards {
+/** Two that stand guard and have hardly a body: one's own shadow, left at a post, and a book that tells itself to whoever comes. */
+public final class ShadeGuards {
     // ---- what is heard
     public static final SoundEvent SHADOW_PINNED = sound("entity.pinned_shadow.pin"), SHADOW_STRIKES = sound("entity.pinned_shadow.strike"), SHADOW_SHOOTS = sound("entity.pinned_shadow.shoot"), SHADOW_PRESSES = sound("entity.pinned_shadow.press"),
         SHADOW_FADES = sound("entity.pinned_shadow.fade"), SHADOW_BACK = sound("entity.pinned_shadow.back");
@@ -53,7 +53,7 @@ public final class StrangeGuards {
 
     private static final RegistryKey<ItemGroup> TAB = RegistryKey.of(RegistryKeys.ITEM_GROUP, Dreamrift.id("main"));
 
-    private StrangeGuards() {
+    private ShadeGuards() {
     }
 
     private static SoundEvent sound(String name) {

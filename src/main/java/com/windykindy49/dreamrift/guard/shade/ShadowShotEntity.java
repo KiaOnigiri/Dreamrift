@@ -1,4 +1,4 @@
-package com.windykindy49.dreamrift.guard.strange;
+package com.windykindy49.dreamrift.guard.shade;
 
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Through;
@@ -29,7 +29,7 @@ public class ShadowShotEntity extends ProjectileEntity {
     }
 
     ShadowShotEntity(ServerWorld world, Vec3d from, LivingEntity at, float hurts) {
-        this(StrangeGuards.SHADOW_SHOT, world);
+        this(ShadeGuards.SHADOW_SHOT, world);
         this.hurts = hurts;
         this.at = at.getId();
         this.setPosition(from);
@@ -71,9 +71,9 @@ public class ShadowShotEntity extends ProjectileEntity {
             }
             if (hit != null && hit.getType() != HitResult.Type.MISS || this.age > LIVES) {
                 if (hit instanceof EntityHitResult e && e.getEntity() instanceof LivingEntity l && !Foes.hushed(w, this.getPos())) {
-                    l.damage(StrangeGuards.byShadow(w), this.hurts);
+                    l.damage(ShadeGuards.byShadow(w), this.hurts);
                 }
-                w.playSound(null, this.getX(), this.getY(), this.getZ(), StrangeGuards.SHADOW_STRIKES, SoundCategory.NEUTRAL, 0.5F, 1.4F);
+                w.playSound(null, this.getX(), this.getY(), this.getZ(), ShadeGuards.SHADOW_STRIKES, SoundCategory.NEUTRAL, 0.5F, 1.4F);
                 this.discard();
                 return;
             }

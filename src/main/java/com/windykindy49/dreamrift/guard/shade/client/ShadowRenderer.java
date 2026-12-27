@@ -1,8 +1,8 @@
-package com.windykindy49.dreamrift.guard.strange.client;
+package com.windykindy49.dreamrift.guard.shade.client;
 
 import com.mojang.authlib.GameProfile;
 import com.windykindy49.dreamrift.Dreamrift;
-import com.windykindy49.dreamrift.guard.strange.PinnedShadowEntity;
+import com.windykindy49.dreamrift.guard.shade.PinnedShadowEntity;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.MinecraftClient;

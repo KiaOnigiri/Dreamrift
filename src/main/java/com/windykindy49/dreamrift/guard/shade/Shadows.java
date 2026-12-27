@@ -1,4 +1,4 @@
-package com.windykindy49.dreamrift.guard.strange;
+package com.windykindy49.dreamrift.guard.shade;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.Deeds;
@@ -135,7 +135,7 @@ public final class Shadows {
                 }
             }
             if (d != null && d.memory.getInt(PINS) > 0 && p.isAlive() && !p.isSpectator() && !SleepManager.isAsleep(p)) {
-                ItemStack pins = new ItemStack(StrangeGuards.SHADOW_PIN, d.memory.getInt(PINS));
+                ItemStack pins = new ItemStack(ShadeGuards.SHADOW_PIN, d.memory.getInt(PINS));
                 d.memory.remove(PINS);
                 p.getInventory().offerOrDrop(pins);
             }

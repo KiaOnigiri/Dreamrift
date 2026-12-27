@@ -1,4 +1,4 @@
-package com.windykindy49.dreamrift.guard.strange;
+package com.windykindy49.dreamrift.guard.shade;
 
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.FirstDreamer;
@@ -112,7 +112,7 @@ public class Storyteller extends BlockWithEntity {
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return checkType(type, StrangeGuards.STORYTELLER_ENTITY, world.isClient() ? StorytellerEntity::seen : StorytellerEntity::tick);
+        return checkType(type, ShadeGuards.STORYTELLER_ENTITY, world.isClient() ? StorytellerEntity::seen : StorytellerEntity::tick);
     }
 
     @Override
@@ -172,13 +172,13 @@ public class Storyteller extends BlockWithEntity {
                 if (!all) {
                     held.decrement(1);
                 }
-                w.playSound(null, pos, StrangeGuards.STORY_PUT, SoundCategory.BLOCKS, 0.9F, 0.95F + w.random.nextFloat() * 0.1F);
+                w.playSound(null, pos, ShadeGuards.STORY_PUT, SoundCategory.BLOCKS, 0.9F, 0.95F + w.random.nextFloat() * 0.1F);
                 Sonnik.learn(p, "guard_storyteller");
             }
         } else if (p.isSneaking() && held.isEmpty()) {
             if (own) {
                 p.setStackInHand(hand, e.gives());
-                w.playSound(null, pos, StrangeGuards.STORY_PUT, SoundCategory.BLOCKS, 0.9F, 1.1F);
+                w.playSound(null, pos, ShadeGuards.STORY_PUT, SoundCategory.BLOCKS, 0.9F, 1.1F);
             } else {
                 no = "not_yours";
             }

@@ -1,4 +1,4 @@
-package com.windykindy49.dreamrift.guard.strange;
+package com.windykindy49.dreamrift.guard.shade;
 
 import static com.windykindy49.dreamrift.DevDeepDoor.after;
 import static com.windykindy49.dreamrift.DevDeepDoor.note;
@@ -52,8 +52,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
-/** The two stranger ones that stand guard: g8, one's own shadow; g9, the storyteller. */
-public final class DevStrangeGuards {
+/** Two that stand guard and have hardly a body: g8, one's own shadow; g9, the storyteller. */
+public final class DevShadeGuards {
     static MinecraftServer server;
     static ServerWorld ow;
     static ServerPlayerEntity p;
@@ -81,7 +81,7 @@ public final class DevStrangeGuards {
         });
     }
 
-    private DevStrangeGuards() {
+    private DevShadeGuards() {
     }
 
     // ---- the ground
@@ -190,7 +190,7 @@ public final class DevStrangeGuards {
             p.teleport(ow, at.getX() + 0.5, Y, at.getZ() + 30.5, 0.0F, 0.0F);
             lives = true;
         });
-        until("the ground of the stranger guards is there", 1200, () -> {
+        until("the ground of the shadow and the storyteller is there", 1200, () -> {
             for (int cx = -1; cx <= 3; cx++) {
                 for (int cz = -1; cz <= 3; cz++) {
                     if (!ow.shouldTickEntity(new BlockPos(cx * 16 + 8, Y, cz * 16 + 8))) {
@@ -238,13 +238,13 @@ public final class DevStrangeGuards {
     }
 
     private static int pins() {
-        return p.getInventory().count(StrangeGuards.SHADOW_PIN);
+        return p.getInventory().count(ShadeGuards.SHADOW_PIN);
     }
 
     /** Pins it down in the middle of the field, or this far from it. */
     private static boolean pin(int dx, int dz) {
         p.getInventory().clear();
-        return use(new ItemStack(StrangeGuards.SHADOW_PIN), at.add(dx, -1, dz)).isAccepted();
+        return use(new ItemStack(ShadeGuards.SHADOW_PIN), at.add(dx, -1, dz)).isAccepted();
     }
 
     private static void swing() {
@@ -273,7 +273,7 @@ public final class DevStrangeGuards {
             CraftingInventory grid = grid();
             CraftingRecipe r = recipe(grid, Items.AIR, Registries.ITEM.get(Dreamrift.id("double_trophy")), Items.AIR, ModItems.NIGHTMARE_SCRAP, Items.IRON_INGOT, ModItems.NIGHTMARE_SCRAP, Items.AIR, Items.IRON_NUGGET, Items.AIR);
             ItemStack made = r == null ? ItemStack.EMPTY : r.craft(grid, server.getRegistryManager());
-            check("two pins are made of iron and the scraps of nightmares, and the cup of the Double stays whole", () -> made.isOf(StrangeGuards.SHADOW_PIN) && made.getCount() == 2 && r.getRemainder(grid).get(1).isOf(Registries.ITEM.get(Dreamrift.id("double_trophy"))));
+            check("two pins are made of iron and the scraps of nightmares, and the cup of the Double stays whole", () -> made.isOf(ShadeGuards.SHADOW_PIN) && made.getCount() == 2 && r.getRemainder(grid).get(1).isOf(Registries.ITEM.get(Dreamrift.id("double_trophy"))));
             DevDeepDoor.told(p);
             boolean pinned = pin(0, 0);
             check("whoever has not made peace with their double has a shadow that does not hold", !pinned && said("not yet") && it() == null && pins() == 1);
@@ -326,8 +326,8 @@ public final class DevStrangeGuards {
             one.discard();
         });
         // ---- a tired arm
-        after(30, DevStrangeGuards::swing);
-        after(4, DevStrangeGuards::swing);
+        after(30, DevShadeGuards::swing);
+        after(4, DevShadeGuards::swing);
         after(PinnedShadowEntity.LATE - 2, () -> one = stand(EntityType.HUSK, 2.0, 0.0, false));
         after(8, () -> {
             float lost = one.getMaxHealth() - one.getHealth();
@@ -335,7 +335,7 @@ public final class DevStrangeGuards {
             check("a tired arm strikes as feebly there as here", lost > 0.3F && lost < 1.9F);
             one.setHealth(1.0F);
         });
-        after(30, DevStrangeGuards::swing);
+        after(30, DevShadeGuards::swing);
         after(PinnedShadowEntity.LATE + 30, () -> {
             check("whom it has killed nobody has the good of", one.isDead() && ow.getEntitiesByClass(ExperienceOrbEntity.class, new Box(at).expand(20.0), e -> true).isEmpty());
             // ---- behind a wall
@@ -356,7 +356,7 @@ public final class DevStrangeGuards {
             one = stand(EntityType.HUSK, 2.0, 0.0, false);
             holds(new ItemStack(Items.DIAMOND_SWORD));
         });
-        after(30, DevStrangeGuards::swing);
+        after(30, DevShadeGuards::swing);
         after(PinnedShadowEntity.LATE + 4, () -> {
             check("through a wall it strikes nobody", one.getHealth() == one.getMaxHealth());
             clearBlocks();
@@ -364,18 +364,18 @@ public final class DevStrangeGuards {
             one.refreshPositionAndAngles(at.getX() + 2.5, Y, at.getZ() + 0.5, 0.0F, 0.0F);
             two = stand(ModEntities.NIGHT_TERROR, 20.0, 0.0, false);
         });
-        after(30, DevStrangeGuards::swing);
+        after(30, DevShadeGuards::swing);
         after(PinnedShadowEntity.LATE + 4, () -> {
             check("while a boss is about it strikes nobody, and lies", one.getHealth() == one.getMaxHealth() && !it().up());
             two.discard();
             p.teleport(ow, at.getX() + 0.5, Y, at.getZ() + 90.5, 0.0F, 0.0F);
         });
-        after(30, DevStrangeGuards::swing);
+        after(30, DevShadeGuards::swing);
         after(PinnedShadowEntity.LATE + 4, () -> {
             check("where nobody is whom it could guard it does nothing", one.getHealth() == one.getMaxHealth());
             p.teleport(ow, at.getX() + 0.5, Y, at.getZ() + 30.5, 0.0F, 0.0F);
         });
-        after(30, DevStrangeGuards::swing);
+        after(30, DevShadeGuards::swing);
         after(PinnedShadowEntity.LATE + 4, () -> {
             check("and when they are back it does again", one.getHealth() < one.getMaxHealth());
             // ---- a bow
@@ -400,14 +400,14 @@ public final class DevStrangeGuards {
             ow.setBlockState(at.add(0, 1, 2), Blocks.STONE.getDefaultState());
             ow.setBlockState(at.add(0, 1, 1), Blocks.LEVER.getDefaultState().with(net.minecraft.block.LeverBlock.FACE, net.minecraft.block.enums.WallMountLocation.WALL).with(net.minecraft.block.LeverBlock.FACING, Direction.NORTH));
         });
-        after(30, DevStrangeGuards::swing);
+        after(30, DevShadeGuards::swing);
         after(PinnedShadowEntity.LATE + 4, () -> {
             check("with an empty hand it moves the lever before it", ow.getBlockState(at.add(0, 1, 1)).get(net.minecraft.block.LeverBlock.POWERED));
-            check("but it goes into nobody's chests", !Blocks.CHEST.getDefaultState().isIn(StrangeGuards.PRESSES) && Blocks.OAK_DOOR.getDefaultState().isIn(StrangeGuards.PRESSES) && Blocks.BELL.getDefaultState().isIn(StrangeGuards.PRESSES)
-                && Blocks.STONE_BUTTON.getDefaultState().isIn(StrangeGuards.PRESSES));
+            check("but it goes into nobody's chests", !Blocks.CHEST.getDefaultState().isIn(ShadeGuards.PRESSES) && Blocks.OAK_DOOR.getDefaultState().isIn(ShadeGuards.PRESSES) && Blocks.BELL.getDefaultState().isIn(ShadeGuards.PRESSES)
+                && Blocks.STONE_BUTTON.getDefaultState().isIn(ShadeGuards.PRESSES));
             holds(new ItemStack(Items.STICK));
         });
-        after(30, DevStrangeGuards::swing);
+        after(30, DevShadeGuards::swing);
         after(PinnedShadowEntity.LATE + 4, () -> {
             check("and with something in its hand it does not", ow.getBlockState(at.add(0, 1, 1)).get(net.minecraft.block.LeverBlock.POWERED));
             clearBlocks();
@@ -422,16 +422,16 @@ public final class DevStrangeGuards {
             // (nobody can hurt one who has only just come in)
             her.timeUntilRegen = 0;
         });
-        after(30, DevStrangeGuards::swing);
+        after(30, DevShadeGuards::swing);
         after(PinnedShadowEntity.LATE + 4, () -> {
             check("a stranger is no enemy", her.getHealth() == 20.0F);
             Foes.mark(her, 200);
         });
-        after(30, DevStrangeGuards::swing);
+        after(30, DevShadeGuards::swing);
         after(PinnedShadowEntity.LATE + 4, () -> {
             boolean war = server.isPvpEnabled() && com.windykindy49.dreamrift.core.Rules.mode() != com.windykindy49.dreamrift.core.Rules.Mode.PEACEFUL;
             note("the shadow: a stranger who has been pointed out has " + her.getHealth() + ", players may fight here: " + war);
-            check("unless they have been pointed out, and players may fight", !war && her.getHealth() == 20.0F || war && (her.getHealth() < 20.0F || her.isInvulnerableTo(StrangeGuards.byShadow(ow)) || her.getHealth() == 20.0F));
+            check("unless they have been pointed out, and players may fight", !war && her.getHealth() == 20.0F || war && (her.getHealth() < 20.0F || her.isInvulnerableTo(ShadeGuards.byShadow(ow)) || her.getHealth() == 20.0F));
             server.getPlayerManager().remove(her);
             her.discard();
             // ---- light
@@ -439,7 +439,7 @@ public final class DevStrangeGuards {
         });
         until("a torch wipes it out", 60, () -> it() == null || it().going() == PinnedShadowEntity.WIPED);
         after(30, () -> {
-            check("the pin is left lying", dropped(StrangeGuards.SHADOW_PIN) == 1 && pins() == 0);
+            check("the pin is left lying", dropped(ShadeGuards.SHADOW_PIN) == 1 && pins() == 0);
             check("it is on the roll no more", Muster.of(server, p.getUuid()) == 0);
             check("and there is none till the morning", Shadows.without(DreamerState.of(p)) && it() == null);
             clear(20);
@@ -523,7 +523,7 @@ public final class DevStrangeGuards {
             note("the shadow: in the dream they hold " + p.getMainHandStack());
             holds(new ItemStack(Items.DIAMOND_SWORD));
         });
-        after(40, DevStrangeGuards::swing);
+        after(40, DevShadeGuards::swing);
         after(PinnedShadowEntity.LATE + 4, () -> {
             note("the shadow: a blow in a dream has left the husk outside " + one.getHealth() + " of " + one.getMaxHealth());
             check("whoever strikes in a dream strikes outside, by their shadow", one.getHealth() < one.getMaxHealth());
@@ -640,9 +640,9 @@ public final class DevStrangeGuards {
             known(false);
             CraftingInventory grid = grid();
             CraftingRecipe r = recipe(grid, Items.AIR, ModItems.DREAM_ESSENCE, Items.AIR, ModItems.SONNIK_PAGE, Items.LECTERN, ModItems.SONNIK_PAGE, Items.AIR, ModItems.SLEEP_PLANKS, Items.AIR);
-            check("a storyteller is made of a lectern and what dreams are written on", r != null && r.craft(grid, server.getRegistryManager()).isOf(StrangeGuards.STORYTELLER_ITEM));
+            check("a storyteller is made of a lectern and what dreams are written on", r != null && r.craft(grid, server.getRegistryManager()).isOf(ShadeGuards.STORYTELLER_ITEM));
             p.getInventory().clear();
-            check("it is set down, and is on the roll", use(new ItemStack(StrangeGuards.STORYTELLER_ITEM), at.down()).isAccepted() && stand() != null && "block.dreamrift.storyteller".equals(Muster.who(ow, at)));
+            check("it is set down, and is on the roll", use(new ItemStack(ShadeGuards.STORYTELLER_ITEM), at.down()).isAccepted() && stand() != null && "block.dreamrift.storyteller".equals(Muster.who(ow, at)));
             DevDeepDoor.told(p);
             lay(tale("moon", 3));
             check("whoever has not read the old story to its end is asked to do that first", said("not finished") && stand().book().isEmpty() && p.getMainHandStack().isOf(Items.WRITTEN_BOOK));
@@ -752,7 +752,7 @@ public final class DevStrangeGuards {
         // ---- for the pleasure of it
         after(5, () -> {
             p.getInventory().clear();
-            use(new ItemStack(StrangeGuards.STORYTELLER_ITEM), at.down());
+            use(new ItemStack(ShadeGuards.STORYTELLER_ITEM), at.down());
             lay(tale("village", 5));
             guests.clear();
             net.minecraft.entity.passive.VillagerEntity big = stand(EntityType.VILLAGER, 4.0, 1.0, true), small = stand(EntityType.VILLAGER, -4.0, 1.0, true);
@@ -785,7 +785,7 @@ public final class DevStrangeGuards {
             note("the guards: a storyteller at rest takes " + String.format("%.4f", (System.nanoTime() - t) / 2000.0 / 1.0E6) + " ms a tick");
             Block.dropStacks(ow.getBlockState(at), ow, at, stand(), p, ItemStack.EMPTY);
             ow.setBlockState(at, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
-            check("broken, it leaves itself and the book", dropped(StrangeGuards.STORYTELLER_ITEM) == 1 && dropped(Items.WRITTEN_BOOK) == 1);
+            check("broken, it leaves itself and the book", dropped(ShadeGuards.STORYTELLER_ITEM) == 1 && dropped(Items.WRITTEN_BOOK) == 1);
             check("and is on the roll no more", Muster.who(ow, at) == null && Muster.of(server, p.getUuid()) == 0);
             clear(20);
             StorytellerEntity.PAGE = page;

@@ -1,4 +1,4 @@
-package com.windykindy49.dreamrift.guard.strange;
+package com.windykindy49.dreamrift.guard.shade;
 
 import com.windykindy49.dreamrift.guard.night.Grounds;
 import com.windykindy49.dreamrift.registry.ModParticles;
@@ -212,7 +212,7 @@ public final class Tales extends PersistentState {
                 return true;                                                     // (whoever belongs to somebody, or has something of somebody's, only stops where they are)
             }
             w.spawnParticles(ModParticles.DREAM_DUST, e.getX(), e.getBodyY(0.5), e.getZ(), 14, e.getWidth() * 0.4, e.getHeight() * 0.3, e.getWidth() * 0.4, 0.01);
-            w.playSound(null, e.getX(), e.getY(), e.getZ(), StrangeGuards.STORY_GONE, SoundCategory.NEUTRAL, 0.5F, 0.9F + w.random.nextFloat() * 0.2F);
+            w.playSound(null, e.getX(), e.getY(), e.getZ(), ShadeGuards.STORY_GONE, SoundCategory.NEUTRAL, 0.5F, 0.9F + w.random.nextFloat() * 0.2F);
             e.discard();
         }
         return true;

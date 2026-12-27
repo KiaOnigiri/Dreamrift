@@ -74,8 +74,8 @@ public final class Sonnik {
             BY_ITEM.put(flower, "guard_moonflower");
         }
         BY_ITEM.put(com.windykindy49.dreamrift.guard.night.NightGuards.SPINDLE_ITEM, "guard_spindle");
-        BY_ITEM.put(com.windykindy49.dreamrift.guard.strange.StrangeGuards.SHADOW_PIN, "guard_shadow");
-        BY_ITEM.put(com.windykindy49.dreamrift.guard.strange.StrangeGuards.STORYTELLER_ITEM, "guard_storyteller");
+        BY_ITEM.put(com.windykindy49.dreamrift.guard.shade.ShadeGuards.SHADOW_PIN, "guard_shadow");
+        BY_ITEM.put(com.windykindy49.dreamrift.guard.shade.ShadeGuards.STORYTELLER_ITEM, "guard_storyteller");
         BY_ITEM.put(com.windykindy49.dreamrift.guard.kept.KeptThings.STAR, "guard_star");
         BY_ITEM.put(com.windykindy49.dreamrift.guard.kept.KeptThings.SPLINTER_ITEM, "guard_star");
         BY_ITEM.put(com.windykindy49.dreamrift.guard.kept.KeptThings.SEED, "guard_flower");

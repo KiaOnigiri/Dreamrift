@@ -1,7 +1,7 @@
-package com.windykindy49.dreamrift.guard.strange.client;
+package com.windykindy49.dreamrift.guard.shade.client;
 
 import com.mojang.authlib.GameProfile;
-import com.windykindy49.dreamrift.guard.strange.PinnedShadowEntity;
+import com.windykindy49.dreamrift.guard.shade.PinnedShadowEntity;
 import net.minecraft.client.network.OtherClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.EntityPose;

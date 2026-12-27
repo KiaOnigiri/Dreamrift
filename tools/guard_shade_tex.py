@@ -1,4 +1,4 @@
-"""The pictures of the two stranger guards: the pin that keeps a shadow where it is, and the teller of tales. Run from paint.py, or by itself: python3 tools/guard_strange_tex.py [name ...]"""
+"""The pictures of two guards that have hardly a body: the pin that keeps a shadow where it is, and the teller of tales. Run from paint.py, or by itself: python3 tools/guard_shade_tex.py [name ...]"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image

@@ -1,4 +1,4 @@
-# Two stranger ones that stand guard (1.5.0): one's own shadow and the teller of tales. Run from gen_data.py after guard_night_data.py.
+# Two that stand guard and have hardly a body (1.5.0): one's own shadow and the teller of tales. Run from gen_data.py after guard_strange_data.py.
 imodel('shadow_pin', parent='minecraft:item/handheld')
 tag('blocks', M, 'shadow_presses', ['#minecraft:buttons', 'minecraft:lever', '#minecraft:wooden_doors', '#minecraft:wooden_trapdoors', '#minecraft:fence_gates', 'minecraft:note_block', 'minecraft:bell'])
 w(f'{D}/{M}/damage_type/pinned_shadow.json', {'message_id': f'{M}.pinned_shadow', 'exhaustion': 0.1, 'scaling': 'never'})
@@ -19,8 +19,8 @@ _events.NEW.update({
     'entity.pinned_shadow.back': ('shadow_back', 'Тень возвращается', 'Shadow returns'),
 })
 
-# ---------------------------------------------------------------- the teller of tales: a stand, its book is drawn by guard/strange/client/StorytellerRenderer.java
-from guard_strange_tex import stand as _stand
+# ---------------------------------------------------------------- the teller of tales: a stand, its book is drawn by guard/shade/client/StorytellerRenderer.java
+from guard_shade_tex import stand as _stand
 for _p in (_stand(), _stand(lit=True), _stand(book=True)):
     w(f'{A}/models/block/{_p.name}.json', _p.model())
 _ROUND = {'north': 0, 'east': 90, 'south': 180, 'west': 270}

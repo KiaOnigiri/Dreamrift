@@ -45,7 +45,7 @@ public abstract class StandsBlastMixin {
         }
         // (and it is bright: no shadow that is pinned near it is left)
         if (this.world instanceof ServerWorld w) {
-            com.windykindy49.dreamrift.guard.strange.Shadows.flash(w, new net.minecraft.util.math.Vec3d(this.x, this.y, this.z), 6.0);
+            com.windykindy49.dreamrift.guard.shade.Shadows.flash(w, new net.minecraft.util.math.Vec3d(this.x, this.y, this.z), 6.0);
         }
     }
 }

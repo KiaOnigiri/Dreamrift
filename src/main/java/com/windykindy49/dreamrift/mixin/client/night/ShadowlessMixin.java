@@ -1,6 +1,6 @@
 package com.windykindy49.dreamrift.mixin.client.night;
 
-import com.windykindy49.dreamrift.guard.strange.client.StrangeGuardsClient;
+import com.windykindy49.dreamrift.guard.shade.client.ShadeGuardsClient;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.util.math.MatrixStack;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ShadowlessMixin {
     @Inject(method = "renderShadow", at = @At("HEAD"), cancellable = true)
     private static void dreamrift$none(MatrixStack matrices, VertexConsumerProvider consumers, Entity entity, float opacity, float delta, WorldView world, float radius, CallbackInfo ci) {
-        if (entity instanceof PlayerEntity && StrangeGuardsClient.without(entity.getUuid())) {
+        if (entity instanceof PlayerEntity && ShadeGuardsClient.without(entity.getUuid())) {
             ci.cancel();
         }
     }
