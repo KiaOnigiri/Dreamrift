@@ -1,7 +1,6 @@
 package com.windykindy49.dreamrift.client.model;
 
 import com.windykindy49.dreamrift.Dreamrift;
-import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.ModelPartBuilder;
@@ -41,8 +40,8 @@ public class FireflyModel {
         ModelPartData root = data.getRoot().addChild("root", ModelPartBuilder.create(), ModelTransform.pivot(0.0F, -4.0F, 0.0F));
         ModelPartData body = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-1.5F, -1.5F, -3.0F, 3.0F, 3.0F, 3.0F)
             .uv(24, 0).cuboid(-1.5F, -2.5F, -5.0F, 1.0F, 1.0F, 2.0F).uv(24, 0).cuboid(0.5F, -2.5F, -5.0F, 1.0F, 1.0F, 2.0F), ModelTransform.NONE);
-        body.addChild("wing_left", ModelPartBuilder.create().uv(20, 6).cuboid(0.0F, 0.0F, -1.0F, 4.0F, 0.0F, 3.0F, new Dilation(0.001F)), ModelTransform.pivot(1.0F, -1.5F, -1.5F));
-        body.addChild("wing_right", ModelPartBuilder.create().uv(20, 6).mirrored().cuboid(-4.0F, 0.0F, -1.0F, 4.0F, 0.0F, 3.0F, new Dilation(0.001F)), ModelTransform.pivot(-1.0F, -1.5F, -1.5F));
+        body.addChild("wing_left", ModelPartBuilder.create().uv(20, 6).cuboid(0.0F, -0.02F, -1.0F, 4.0F, 0.0F, 3.0F, Figures.TOP).cuboid(0.0F, 0.02F, -1.0F, 4.0F, 0.0F, 3.0F, Figures.UNDER), ModelTransform.pivot(1.0F, -1.5F, -1.5F));
+        body.addChild("wing_right", ModelPartBuilder.create().uv(20, 6).mirrored().cuboid(-4.0F, -0.02F, -1.0F, 4.0F, 0.0F, 3.0F, Figures.TOP).cuboid(-4.0F, 0.02F, -1.0F, 4.0F, 0.0F, 3.0F, Figures.UNDER), ModelTransform.pivot(-1.0F, -1.5F, -1.5F));
         ModelTransform behind = ModelTransform.of(0.0F, 0.5F, 0.0F, -0.3F, 0.0F, 0.0F);
         root.addChild("lamp", ModelPartBuilder.create().uv(12, 0).cuboid(-1.5F, -1.5F, -0.5F, 3.0F, 3.0F, 3.0F), behind);
         root.addChild("dead", ModelPartBuilder.create().uv(20, 10).cuboid(-1.5F, -1.5F, -0.5F, 3.0F, 3.0F, 3.0F), behind);
