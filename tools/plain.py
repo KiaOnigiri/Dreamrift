@@ -26,6 +26,8 @@ THINGS = {f'block/{n}.png' for n in '''
     f'block/bed_wax_{c}_body.png' for c in _WOOL} | {f'block/hotel_wallpaper_{k}_{c}_torn.png' for k in ('lozenge', 'stripe', 'damask', 'fan', 'sprig', 'moth') for c in _WOOL} | {f'item/{n}.png' for n in '''
     bed_fur hotel_through_door bed_broken_car dream_mobile bed_broken_soldier hotel_watch bed_travel_fort hotel_livery_trousers hotel_umbrella bed_broken_bear wind_chimes bed_sticker_pirates_water sleep_fish
     wing_postcard_4 hotel_hairpin'''.split()}
+# creatures and lights that are half clear in more depths than three
+SHEER = {f'entity/{n}.png' for n in ('passerby', 'bed/swirl', 'bed/stream')}
 # how wide a step is, for each
 WIDE = {**dict.fromkeys(CALM, 1.0), **dict.fromkeys(PLAINER, 1.5), **dict.fromkeys(THINGS, 1.0), 'gui/deep_pearl_table.png': 0.8, 'block/bed_wax_white_body.png': 0.3,
     'entity/great_nightmare.png': 1.3, 'entity/rag_guardian.png': 1.3, 'entity/sleepless.png': 0.8, 'entity/drowser.png': 0.8, 'entity/worn_cloak.png': 0.8}
@@ -100,11 +102,11 @@ if __name__ == '__main__':
     import os
     from px import OUT
     tones = lambda i: len(np.unique(np.asarray(i).reshape(-1, 4)[np.asarray(i).reshape(-1, 4)[:, 3] > 0], axis=0))
-    done, there = 0, [n for n in sorted(THINGS) if os.path.exists(os.path.join(OUT, n))]
+    done, there = 0, [n for n in sorted(THINGS | SHEER) if os.path.exists(os.path.join(OUT, n))]
     for name in there:
         p = os.path.join(OUT, name)
         was = img = Image.open(p).convert('RGBA')
-        for _ in range(6):
+        for _ in range(6 if name in THINGS else 0):
             now = calm(img, WIDE[name])
             if tones(img) <= tones(now) + 3:
                 break

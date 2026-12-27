@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """What is nothing but light, or little else: the rift in its six looks, the glow that lies round it, the threads one is sealed with; the firefly with its lamp, and the spark
-a companion is by day. All of it in whole pixels, a sixteenth of a block each, in three tones and no gradient, as the game's own portals and beams are: python3 tools/lights_tex.py"""
+a companion is by day; a dream in the air, a shard of memory, an echo. All of it in whole pixels, a sixteenth of a block each, in three tones and no gradient, as the game's own portals and beams are: python3 tools/lights_tex.py"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
@@ -143,8 +143,81 @@ aoWWoa
     return img
 
 
+# ------------------------------------------------------------------ a dream in the air (client/render/DreamMoteRenderer.java): a star open and a star shut, 16 by 16 each
+def about(cells, far):
+    """The places no farther than so many pixels from these, and not of them."""
+    return {(x + i, y + j) for x, y in cells for i in range(-far, far + 1) for j in range(-far, far + 1) if abs(i) + abs(j) <= far + 1} - set(cells)
+
+
+def dream():
+    img = Image.new('RGBA', (32, 16), CLEAR)
+    gold = M['gold']
+    pal = {'o': gold[4], 'y': gold[6], 'W': rgb('fffdf0')}
+    for k, text in enumerate(("""
+...o...
+...y...
+..yWy..
+oyWWWyo
+..yWy..
+...y...
+...o...""", """
+.......
+...o...
+...y...
+.oyWyo.
+...y...
+...o...
+.......""")):
+        cells = {(4 + x, 4 + y): pal[ch] for y, row in enumerate(text.split()) for x, ch in enumerate(row) if ch != '.'}
+        for (x, y) in about(cells, 1):
+            img.putpixel((k * 16 + x, y), (*gold[6][:3], 70))
+        for (x, y), c in cells.items():
+            img.putpixel((k * 16 + x, y), c)
+    return img
+
+
+def shard():
+    """A splinter, cut like a stone, in greys, for the game gives it its colour; and by its side the air about it, of one tone."""
+    img = Image.new('RGBA', (32, 16), CLEAR)
+    r = [rgb(c) for c in ('8a8a98', 'a6a6b4', 'c4c4d0', 'e2e2ea', 'ffffff')]
+    cells = {(x, y): r[int(ch)] for y, row in enumerate("""
+................
+................
+.......2........
+.......4........
+......442.......
+......441.......
+.....44320......
+.....44310......
+.....43210......
+.....43200......
+......3100......
+......320.......
+.......20.......
+.......1........""".split()) for x, ch in enumerate(row) if ch != '.'}
+    for at, c in cells.items():
+        img.putpixel(at, c)
+    for x, y in about(cells, 2):
+        if 0 <= x < 16 and 0 <= y < 16:
+            img.putpixel((16 + x, y), (255, 255, 255, 255))
+    return img
+
+
+def echo():
+    """Somebody who stood here: the shape of a person and nothing in it, its edge a little clearer; towards the ground it comes apart."""
+    img = Image.new('RGBA', (16, 32), CLEAR)
+    cells = {(x, y) for x in range(4, 12) for y in range(8)} | {(x, y) for x in range(16) for y in range(8, 20)} | {(x, y) for x in range(4, 12) for y in range(20, 32)}
+    gone = (3, 5, 2, 4, 6, 3, 5, 4)
+    cells -= {(x, y) for x in range(4, 12) for y in range(32 - gone[x - 4], 32)} | {(0, 19), (2, 19), (13, 19), (15, 19), (15, 18)}
+    for x, y in cells:
+        rim = any((x + i, y + j) not in cells for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        img.putpixel((x, y), (255, 255, 255, 255 if rim and y < 26 else 150))
+    return img
+
+
 if __name__ == '__main__':
     for n in LOOKS:
         save(rift(n), f'entity/{n}.png')
     save(glow(), 'entity/rift_glow.png'); save(threads(), 'entity/rift_threads.png'); save(firefly(), 'entity/dream_firefly.png'); save(spark(), 'entity/companion_spark.png')
+    save(dream(), 'entity/dream_mote.png'); save(shard(), 'entity/memory_shard.png'); save(echo(), 'entity/echo.png')
     print('lights painted')
