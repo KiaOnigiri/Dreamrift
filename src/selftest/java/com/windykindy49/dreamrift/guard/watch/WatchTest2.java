@@ -130,6 +130,15 @@ public final class WatchTest2 {
         return ow.getEntitiesByClass(HollowGuardEntity.class, new Box(x - 1.0, Y - 1, z - 1.0, x + 1.0, Y + 3, z + 1.0), e -> !e.isRemoved()).stream().findFirst().orElse(null);
     }
 
+    /** A wall round the whole place, for those who would rather walk off than be beaten: an archer who gives ground, a creeper that has lost sight of everybody. */
+    private static void wall(boolean up) {
+        for (BlockPos q : BlockPos.iterate(AT.add(-13, 0, -13), AT.add(13, 2, 13))) {
+            if (Math.max(Math.abs(q.getX() - AT.getX()), Math.abs(q.getZ() - AT.getZ())) == 13) {
+                ow.setBlockState(q, up ? Blocks.STONE_BRICKS.getDefaultState() : Blocks.AIR.getDefaultState(), 2);
+            }
+        }
+    }
+
     /** As if its candle had been burning for so much longer. */
     private static void burn(int ticks) {
         NbtCompound n = g.writeNbt(new NbtCompound());
@@ -292,6 +301,7 @@ public final class WatchTest2 {
         until("it is at its post", 300, WatchTest2::home);
         after(2, () -> {
             blocked = 0;
+            wall(true);
             put(EntityType.SKELETON, ow, AT.getX() + 10.5, Y, AT.getZ() + 0.5, false).equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
         });
         for (int i = 0; i < 40; i++) {
@@ -301,6 +311,7 @@ public final class WatchTest2 {
         after(1, () -> {
             note("against an archer: blocking in " + blocked + " looks of 40, health " + g.getHealth() + ", the archer at " + made.get(made.size() - 1).getPos().subtract(g.home()) + ", the guard at " + g.getPos().subtract(g.home()));
             check("against arrows it goes with its shield up", blocked >= 3 && !made.get(made.size() - 1).isAlive());
+            wall(false);
             clear();
             // ---- what is on a weapon works, but for luck
             ItemStack sword = new ItemStack(Items.IRON_SWORD);
@@ -366,12 +377,14 @@ public final class WatchTest2 {
             touch(anna, g);
             hold(anna, ItemStack.EMPTY);
             g.setHealth(g.getMaxHealth());
+            wall(true);
             put(EntityType.CREEPER, ow, AT.getX() + 6.5, Y, AT.getZ() + 0.5, false);
             hurt = g.getHealth();
         });
         until("the creeper is dealt with", 400, () -> !made.get(0).isAlive());
         after(1, () -> {
             check("a creeper does not go off in its face", g.isAlive() && g.getHealth() >= hurt - 1.0F && ow.getBlockState(AT.down()).isOf(Blocks.GRASS_BLOCK));
+            wall(false);
             clear();
         });
         // ---- a light in its hand
