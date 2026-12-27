@@ -2,18 +2,18 @@
 nobody in it: every piece of it sounds, for there is nothing inside to keep it quiet; and all its courage is a candle."""
 from .foley import *
 from .made import *
-from .life import foot
+from .life import foot, wings
 from .dread import plate
 
 
-def hoo(name, f=332, d=0.66, air=0.30):
-    """One call. It is pushed up into its note, stands on it, and lets it sink; the hollow it comes out of answers a hair later."""
-    x = T(d); r = seed((name, 'hoo')); g = f * (1 + np.interp(x, [0, 0.05, 0.16, d * 0.72, d], [-0.13, -0.01, 0.035, 0.004, -0.10])) * (1 + 0.007 * np.sin(TAU * 5.4 * x + float(r.uniform(0, 6))) * np.clip(x / d, 0, 1))
-    p = TAU * np.cumsum(g) / SR; e = np.interp(x, [0, 0.03, 0.10, d * 0.60, d * 0.86, d], [0, 0.35, 1.0, 0.86, 0.35, 0]) ** 1.25
-    tone = (np.sin(p) + 0.17 * np.sin(2 * p + 0.5) + 0.075 * np.sin(3 * p) + 0.02 * np.sin(5 * p)) * e
-    blown = paint(d, lambda t, h: hum(h, f, 0.16) + 0.22 * hum(h, f * 2.02, 0.2) + 0.10 * hum(h, 1500, 0.8), (name, 'air'), 1024) * e
+def hoo(name, f=318, d=0.68, air=0.10, up=0.21, down=0.24):
+    """One call. It is pushed up into its note from well below, bows over it and sinks away again, as an owl's does; and the hollow it comes out of answers a hair later."""
+    x = T(d); r = seed((name, 'hoo')); g = f * (1 + np.interp(x, [0, 0.06, d * 0.34, d * 0.62, d], [-up, -up * 0.2, 0.065, 0.0, -down])) * (1 + 0.014 * np.sin(TAU * 6.2 * x + float(r.uniform(0, 6))) * np.clip((x - 0.1) / d, 0, 1))
+    p = TAU * np.cumsum(g) / SR; e = np.interp(x, [0, 0.04, 0.10, d * 0.55, d * 0.85, d], [0, 0.5, 1.0, 0.9, 0.4, 0]) ** 1.4
+    tone = (np.sin(p) + 0.34 * np.sin(2 * p + 0.5) + 0.27 * np.sin(3 * p + 1.0) + 0.03 * np.sin(4 * p)) * e
+    blown = paint(d, lambda t, h: hum(h, f * 1.02, 0.10) + 0.10 * hum(h, 1200, 1.0), (name, 'air'), 1024) * e
     jar = mix((ring(tone, f * 0.985, 7) * 0.5, 0.011), (ring(tone, f * 1.52, 9) * 0.12, 0.017))
-    return mix((lev(tone, -20), 0), (lev(blown, -20 + 20 * math.log10(air)), 0), (lev(jar, -27), 0), (lev(thud((name, 'chest'), f * 0.30, 0.16, 0.5), -34), 0.02))
+    return mix((lev(tone, -20), 0), (lev(blown, -20 + 20 * math.log10(air)), 0), (lev(jar, -25), 0), (lev(thud((name, 'chest'), f * 0.30, 0.16, 0.5), -34), 0.02))
 
 def grind(name, d=0.3, f=230, rough=0.013):
     """Stone goes round on stone, and is there."""
@@ -31,12 +31,12 @@ def bucket(name, f=392, db=-22, t60=0.5): return mix((lev(bell(f, t60 * 1.5, 'go
 
 
 @sound('watch_owl_hoot', 4, CALL, fade=1.4)
-def _(n, i): return inside(hoo(n, (332, 326, 340, 329)[i], (0.66, 0.70, 0.62, 0.68)[i]), 'sky', 0.22, 1.6)
+def _(n, i): return inside(hoo(n, (318, 312, 326, 315)[i], (0.67, 0.71, 0.64, 0.69)[i]), 'sky', 0.18, 1.6)
 
 @sound('watch_owl_dream', 3, CALL - 2, fade=2.2)
 def _(n, i):
     """The same as it comes through a sleep: slower, lower, from the other side of something thick, and it is not quite over when it is over."""
-    x = lp(faster(hoo((n, 'far'), (332, 326, 340)[i], 0.7, 0.45), 0.80), 760, 2)
+    x = lp(faster(hoo((n, 'far'), (318, 312, 326)[i], 0.7, 0.2), 0.84), 900, 2)
     return halo(mix((lev(x, -21), 0), (lev(lp(x, 420, 1), -30), 0.46), (lev(lp(x, 360, 1), -36), 0.93)), 0.32, 'dream', 2.6)
 
 @sound('watch_owl_turn', 5, SMALL - 1, fade=0.15)
@@ -45,8 +45,9 @@ def _(n, i): return inside(grind(n, 0.20 + 0.035 * i, 218 + 13 * i), 'close', 0.
 @sound('watch_owl_ruffle', 3, SMALL, fade=0.3)
 def _(n, i):
     """All its feathers at once, and each of them a pebble."""
-    r = seed((n, 'f')); d = 0.46; ts = np.sort(r.uniform(0, 1, 22)) * d
-    return inside(mix((lev(cloth(n, d, 0.9), -30), 0), *[(lev(knock((n, k), float(r.uniform(1150, 2900)), 0.55, 0.022, 'wood', 0.2), -31 - 7 * abs(t / d - 0.45)), float(t)) for k, t in enumerate(ts)], (lev(grind((n, 'back'), 0.16, 260), -31), d)), 'close', 0.25)
+    r = seed((n, 'f')); d = 0.54; ts = np.sort(r.uniform(0, 1, 40)) * d
+    peb = [(lev(burst((n, k), (float(r.uniform(900, 2600)), 0.5, 0.02, 1.0), (float(r.uniform(300, 700)), 0.8, 0.026, 0.6)), -30 - 12 * abs(t / d - 0.45) - float(r.uniform(0, 5))), float(t) + 0.02) for k, t in enumerate(ts)]
+    return inside(mix((lev(wings((n, 'w'), 0.5, 20 + 2 * i, 1500, 0.7), -27), 0), *peb, (lev(grind((n, 'back'), 0.16, 260), -34), d)), 'close', 0.2)
 
 @sound('watch_rise', 2, WORK + 4, fade=0.9)
 def _(n, i):
@@ -80,13 +81,20 @@ def _(n, i):
 @sound('watch_push', 3, WORK + 3, fade=0.4)
 def _(n, i): return inside(mix((lev(whoosh(n, 0.24, 260, 900, 0.7, 0.6, 0.2), -27), 0), (lev(thud(n, 96, 0.16), -19), 0.15), (lev(burst((n, 'palm'), (260, 0.8, 0.06, 1.0), (900, 0.9, 0.03, 0.4)), -21), 0.15), (lev(plate(n, 700 + 60 * i, 0.8, 0.14), -21), 0.155), (pieces(n, 3, 0.18, -30), 0.20)), 'close', 0.25)
 
+def lick(name, d, f, wide, open_, hi): return paint(d, lambda t, h: (hum(h, f * (0.7 + 1.4 * np.exp(-9 * t)), wide) + 0.35 * hum(h, 260, 0.9) + hi * hum(h, 3800, 0.9) * np.exp(-7 * t)) * np.interp(t, [0, 0.035, 0.12, 0.35, d], [0, 1, open_, 0.4 * open_, 0]), (name, 'lick'), 512) * (0.55 + 0.45 * wander(d, 0.018, (name, 'gust')))
+
 @sound('watch_candle_on', 2, THING, fade=0.9)
 def _(n, i):
-    """It catches: the air leans in, the wick takes it, and there is one more in the room."""
-    return halo(mix((lev(reverse(puff((n, 'in'), 0.22, 700, 0.5)), -30), 0), (lev(puff(n, 0.30, 380, 0.4, 0.03), -24), 0.17), (lev(fire(n, 0.9, 12, 0.7, 0.10) * line(0.9, (0, 1), (0.25, 0.7), (0.9, 0)), -27), 0.18), (lev(bell(hz(('D5', 'E5')[i]), 2.0, 'bowl', 1.6, 0.4, 0.002, 0.04, (n, 'one')), -29), 0.20)), 0.25, 'room', 1.2)
+    """It catches: the flame leaps, thinks better of it, and goes on burning in a small way."""
+    r = seed((n, 'spit')); tail = 1.36
+    spit = [(lev(ring(noise(0.012, (n, k), 900, 9000), float(r.uniform(1800, 5200)), 2) * die(0.012, 0.009), -33 - float(r.uniform(0, 7))), 0.05 + float(r.uniform(0, 1) ** 1.4 * 0.5)) for k in range(9)]
+    return halo(mix((lev(lick(n, 0.5, (1180, 930)[i], 1.3, 0.2, 0.68), -24), 0), (lev(fire(n, tail, 20, 0.45, 0.5) * line(tail, (0, 0), (0.1, 1), (tail, 0)), -26), 0.1), *spit), 0.2, 'room', 1.0)
 
 @sound('watch_candle_off', 2, THING - 1, fade=0.9)
-def _(n, i): return halo(mix((lev(breath(n, 0.26, 'out', 1300), -25), 0), (lev(paint(0.55, lambda t, f: hum(f, 4700 - 1500 * t, 0.6) * np.exp(-6 * t), (n, 'wick')), -33), 0.14), (lev(bell(hz(('B4', 'A4')[i]), 1.7, 'bowl', 1.3, 0.3, 0.002, 0.05, (n, 'none')), -32), 0.16)), 0.22, 'room', 1.2)
+def _(n, i):
+    """A breath that nobody has breathed, and the wick is out: it hisses a little."""
+    d = 0.40; w = paint(d, lambda t, h: (hum(h, (6400, 5400)[i] - 300 * t / d, 0.8) + 0.35 * hum(h, 900, 1.2)) * np.interp(t, [0, 0.03, d], [0.2, 1, 0]) * np.exp(-2.4 * t), (n, 'wick')) * (0.7 + 0.3 * wander(d, 0.02, (n, 'curl')))
+    return halo(mix((lev(burst((n, 'pinch'), (290, 0.8, 0.058, 0.8), (1500, 0.9, 0.035, 0.4)), -37), 0), (lev(w, -25), 0.012), (lev(breath(n, 0.24, 'out', 900), -24), 0)), 0.19, 'room', 1.0)
 
 @sound('watch_far', 4, CALL - 4, fade=2.0)
 def _(n, i):
