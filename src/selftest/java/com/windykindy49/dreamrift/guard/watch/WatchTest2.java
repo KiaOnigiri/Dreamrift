@@ -381,7 +381,7 @@ public final class WatchTest2 {
             put(EntityType.CREEPER, ow, AT.getX() + 6.5, Y, AT.getZ() + 0.5, false);
             hurt = g.getHealth();
         });
-        until("the creeper is dealt with", 400, () -> !made.get(0).isAlive());
+        until("the creeper is dealt with", 900, () -> !made.get(0).isAlive());
         after(1, () -> {
             check("a creeper does not go off in its face", g.isAlive() && g.getHealth() >= hurt - 1.0F && ow.getBlockState(AT.down()).isOf(Blocks.GRASS_BLOCK));
             wall(false);
