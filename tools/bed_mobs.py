@@ -809,6 +809,7 @@ import bed_mobs2                                                        # those 
 import bed_beasts                                                       # the moth and the hamster
 import bed_sitter                                                       # the one on the chair
 import bed_mobs3                                                        # the hand
+import bed_fears                                                       # what other children are afraid of
 import bed_bogey                                                        # and the one it is all about
 
 
