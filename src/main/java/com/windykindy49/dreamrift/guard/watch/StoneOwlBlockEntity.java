@@ -68,6 +68,8 @@ public class StoneOwlBlockEntity extends BlockEntity {
     private boolean wakeful;
     /** How much farther than others it sees and hears: its master has got the better of the Night Terror. */
     private double keen = 1.0;
+    /** What it has learnt by standing guard in the quiet hour: whom it has noticed everybody sees, and for longer; and whoever it notices stands rooted to the spot for a moment. */
+    private boolean shows, nails;
     /** It comes out of a pocket where it has kept in mind that it minded strangers. */
     private boolean minded;
     // ---- how it is seen: the head turned about, bent and tilted; the lids; the ears, the wings, the light in its eyes
@@ -92,6 +94,10 @@ public class StoneOwlBlockEntity extends BlockEntity {
         this.owner = owner;
         this.rolled = false;
         this.markDirty();
+    }
+
+    boolean shows() {
+        return this.shows;
     }
 
     /** How many of them it has an eye on now. */
@@ -171,7 +177,9 @@ public class StoneOwlBlockEntity extends BlockEntity {
                     world.updateListeners(this.pos, state, state, Block.NOTIFY_LISTENERS);
                 }
             }
-            this.keen = Muster.sight(world.getServer(), this.owner);
+            this.keen = Muster.sight(world, this.pos, this.owner);
+            this.shows = com.windykindy49.dreamrift.quiet.Stripes.knows(world, this.pos);
+            this.nails = com.windykindy49.dreamrift.quiet.Stripes.grimly(world, this.pos);
         }
         boolean sleeps = hushed || this.dozes;
         if (sleeps != this.sleeps) {
@@ -210,7 +218,10 @@ public class StoneOwlBlockEntity extends BlockEntity {
         this.seen.sort(Comparator.comparingInt((LivingEntity e) -> -Foes.pressing(e)).thenComparingDouble(e -> e.squaredDistanceTo(eyes)));
         this.known.values().removeIf(t -> now - t > FORGETS);
         for (LivingEntity e : this.seen) {
-            Foes.mark(e, MARKS);
+            Foes.mark(e, this.shows ? MARKS * 2 : MARKS);
+            if (this.nails && !this.known.containsKey(e.getUuid()) && e instanceof net.minecraft.entity.mob.MobEntity m) {
+                com.windykindy49.dreamrift.guard.Mind.of(m).hold(26);
+            }
             // (one of them calls for each that has come, however many owls sit about)
             if (this.known.put(e.getUuid(), now) == null && !Owls.told(this, e)) {
                 if (this.fresh++ == 0) {

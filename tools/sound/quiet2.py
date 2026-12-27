@@ -175,3 +175,8 @@ def _(n, i): return small(mix(*[(lev(bubbles((n, k), 0.10, 60, 900, 2200, lambda
 def _(n, i):
     """Its wings will not bear anybody much longer: three beats that hurry, and a note that sinks."""
     p = [(lev(whoosh((n, k), 0.36, 140, 460, 0.4, 1.1, 0.3), -22), 0.27 * k) for k in range(3)]; d = 1.1; return small(mix(*p, (lev(hush_(pipe(line(d, (0, hz('B5')), (d, hz('E5'))), d, 0.35, 0.08, 0.5, 0.012, n), 3000), -26), 0.62)), 0.26)
+
+@sound('quiet_stripe', 1, THING, fade=1.2)
+def _(n, i):
+    """A stripe is sewn on: a needle through cloth, a thread drawn tight, and two small notes that are pleased with it."""
+    return small(mix((lev(tear(n, 0.10, 0.1), -30), 0.0), (lev(whoosh(n, 0.34, 1800, 3000, 0.5, 0.5, 0.1), -33), 0.08), (lev(tick(n, 900, 3600, 0.004), -29), 0.40), (lev(bell(hz('E5'), 1.3, 'musicbox', 1.1, 0.4, 0.002, 0.002, (n, 1)), -23), 0.42), (lev(bell(hz('B5'), 1.5, 'musicbox', 1.3, 0.4, 0.002, 0.002, (n, 2)), -23), 0.60)), 0.26)

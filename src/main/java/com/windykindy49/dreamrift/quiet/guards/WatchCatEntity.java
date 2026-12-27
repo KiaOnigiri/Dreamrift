@@ -5,6 +5,7 @@ import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.quiet.Duty;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import com.windykindy49.dreamrift.quiet.QuietWorld;
+import com.windykindy49.dreamrift.quiet.Stripes;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.SwimGoal;
@@ -150,8 +151,8 @@ public class WatchCatEntity extends CatEntity {
 
     private LivingEntity finds(ServerWorld world, Vec3d at) {
         LivingEntity best = null;
-        double least = SEES * SEES;
-        for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new Box(this.post).expand(SEES, SEES * 0.6, SEES), e -> e.isAlive() && e.getType().isIn(PREY))) {
+        double sees = SEES * Stripes.better(world, this.post), least = sees * sees;
+        for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new Box(this.post).expand(sees, sees * 0.6, sees), e -> e.isAlive() && e.getType().isIn(PREY))) {
             double far = e.squaredDistanceTo(at);
             if (far < least && (QuietWorld.is(world) || this.canSee(e))) {
                 least = far;
@@ -164,7 +165,7 @@ public class WatchCatEntity extends CatEntity {
     /** One leap, and it has it; or it has not, and looks as if it had not wanted it. */
     private void takes(ServerWorld world) {
         LivingEntity e = this.prey;
-        if (!e.isAlive() || e.squaredDistanceTo(Vec3d.ofCenter(this.post)) > (SEES + 4.0) * (SEES + 4.0) || ++this.leaps > 90) {
+        if (!e.isAlive() || e.squaredDistanceTo(Vec3d.ofCenter(this.post)) > (SEES * 1.25 + 4.0) * (SEES * 1.25 + 4.0) || ++this.leaps > 90) {
             this.prey = null;
             this.leaps = 0;
             this.rest = 20;
@@ -178,11 +179,12 @@ public class WatchCatEntity extends CatEntity {
             return;
         }
         if (far < 1.5) {
-            e.damage(world.getDamageSources().mobAttack(this), (float)STRIKES);
+            e.damage(world.getDamageSources().mobAttack(this), (float)(STRIKES * Stripes.grim(world, this.post)));
             world.playSound(null, this.getX(), this.getY(), this.getZ(), QuietThings.THROUGH, SoundCategory.NEUTRAL, 0.4F, 1.5F);
             this.prey = null;
             this.leaps = 0;
-            this.rest = BREATH;
+            // (one that has learnt it hardly draws breath between one leap and the next)
+            this.rest = Stripes.knows(world, this.post) ? BREATH / 3 : BREATH;
             return;
         }
         if (far < 5.0 && this.isOnGround()) {

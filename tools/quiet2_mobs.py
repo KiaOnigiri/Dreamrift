@@ -297,3 +297,31 @@ def _(s, v):
 
 SCALE['sack'] = 9
 POSES['sack'] = [{}, {'sand': {'move': (0, 4.5, 0)}}]
+
+
+# ================================================================== the flag at the foot of whoever stands guard, with a stripe for what it has learnt
+# five of them: one stripe, two, three; and three on blue, for whoever goes about it quietly, and on red, for whoever goes about it grimly
+NAVY = pal('27324f', '34466f', '435a8a')
+CALM = pal('2f6f86', '3f8fa6', '62b0c0')
+FIERCE = pal('7a2b2a', '9c3b35', 'c05548')
+m = Mob('flag', 32, 16)
+m.part('flag', None, (0, 24, 0))
+m.box('flag', 'peg', (-1, -9, -1), (1, 9, 1))
+m.box('flag', 'cloth', (0, -9, -1), (7, 5, 1))
+
+
+@m.paint
+def _(s, v):
+    flat(s, 'peg', rgb('6b4a26'))
+    for f in ROUND: s.put('peg', f, 0, 0, rgb('93693a')); s.put('peg', f, 0, 4, rgb('4d3319'))
+    tones, many = (NAVY, v + 1) if v < 3 else (CALM if v == 3 else FIERCE, 3)
+    flat(s, 'cloth', tones[1]); flat(s, 'cloth', tones[2], ('top',)); flat(s, 'cloth', tones[0], ('bottom', 'left'))
+    for f in ('front', 'back'):
+        # stripes as one makes them on a wall, one for each
+        for k in range(many):
+            for y in range(1, 4): s.put('cloth', f, 1 + k * 2 if f == 'front' else 5 - k * 2, y, rgb('e9dfc4'))
+        for x in range(7): s.put('cloth', f, x, 4, tones[0])
+
+
+m.variants = 5
+SCALE['flag'] = 16

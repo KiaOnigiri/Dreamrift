@@ -100,6 +100,11 @@ public final class Muster extends PersistentState {
         return won(server, owner, Won.TERROR) ? 1.25 : 1.0;
     }
 
+    /** The same of one that stands here, and has learnt something: see {@link com.windykindy49.dreamrift.quiet.Stripes}. */
+    public static double sight(ServerWorld world, BlockPos pos, UUID owner) {
+        return sight(world.getServer(), owner) * com.windykindy49.dreamrift.quiet.Stripes.better(world, pos);
+    }
+
     /** How many guards this player may have in all by now. */
     public static int places(Dreamer d) {
         int n = AT_FIRST;
@@ -208,6 +213,9 @@ public final class Muster extends PersistentState {
         if (was == null || !was.owner.equals(owner) || !was.name.equals(name) || was.till != till) {
             there.put(pos.asLong(), new Post(name(world), pos, owner, name, till));
             m.markDirty();
+            if (was == null || !was.owner.equals(owner) || !was.name.equals(name)) {
+                com.windykindy49.dreamrift.quiet.Stripes.enters(world, pos, owner, name);
+            }
         }
     }
 
@@ -217,7 +225,23 @@ public final class Muster extends PersistentState {
         Map<Long, Post> there = m.posts.get(name(world));
         if (there != null && there.remove(pos.asLong()) != null) {
             m.markDirty();
+            com.windykindy49.dreamrift.quiet.Stripes.leaves(world, pos);
         }
+    }
+
+    /** One that stands somewhere, for whoever asks: where, whose it is, and by what name. */
+    public record Stand(BlockPos pos, UUID owner, String name) {
+    }
+
+    /** All that stand so near a spot. */
+    public static List<Stand> about(ServerWorld world, BlockPos pos, double reach) {
+        List<Stand> out = new ArrayList<>();
+        for (Post p : of(world.getServer()).posts.getOrDefault(name(world), Map.of()).values()) {
+            if (p.pos.isWithinDistance(pos, reach)) {
+                out.add(new Stand(p.pos, p.owner, p.name));
+            }
+        }
+        return out;
     }
 
     /** What is on the roll with this very place, by the name it has in the game; null if nothing is. Each has a place of its own there: one that walks about has to look for one that is free. */
@@ -357,6 +381,10 @@ public final class Muster extends PersistentState {
             boolean up = world != null && world.isChunkLoaded(p.pos) && attended(world, p.pos.toCenterPos(), p.owner);
             Text how = Text.translatable("sonnik.dreamrift.guard_muster." + (p.called >= 0L ? "comes" : up ? "awake" : "dozes"));
             out.append("\n\n").append(Text.translatable("sonnik.dreamrift.guard_muster.line", Text.translatable(p.name), where, how));
+            int stripes = world == null ? 0 : com.windykindy49.dreamrift.quiet.Stripes.count(world, p.pos);
+            if (stripes > 0) {
+                out.append(", ").append(Text.translatable("sonnik.dreamrift.guard_muster.stripes", stripes));
+            }
             if (p.till == 0L && !up) {
                 out.append(" ").append(Text.translatable("sonnik.dreamrift.guard_muster." + (p.called >= 0L ? "stay" : "call"), "!guard/" + p.world + "/" + p.pos.asLong()));
             }

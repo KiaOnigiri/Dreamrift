@@ -5,6 +5,7 @@ import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.quiet.Duty;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import com.windykindy49.dreamrift.quiet.QuietWorld;
+import com.windykindy49.dreamrift.quiet.Stripes;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.block.BlockState;
@@ -62,7 +63,7 @@ public class SingerBlock extends GuardBlock {
 
     @Override
     public int getComparatorOutput(BlockState state, World world, BlockPos pos) {
-        return world.getBlockEntity(pos) instanceof Singer s && s.left > 0 ? 1 + (int)(14.0F * s.left / MOST) : 0;
+        return world.getBlockEntity(pos) instanceof Singer s && s.left > 0 ? Math.min(15, 1 + (int)(14.0F * s.left / MOST)) : 0;
     }
 
     @Override
@@ -97,13 +98,15 @@ public class SingerBlock extends GuardBlock {
         }
 
         private void winds(ServerWorld world) {
-            if (this.left > MOST - 40) {
+            // (one that has learnt it makes twice as much of every turn of its key)
+            int more = Stripes.knows(world, this.pos) ? 2 : 1;
+            if (this.left > MOST * more - 40) {
                 world.playSound(null, this.pos, QuietThings.SINGER_FULL, SoundCategory.BLOCKS, 0.6F, 1.0F);
                 return;
             }
-            this.left = Math.min(MOST, this.left + TURN);
+            this.left = Math.min(MOST * more, this.left + TURN * more);
             this.wound = 12;
-            world.playSound(null, this.pos, QuietThings.SINGER_WINDS, SoundCategory.BLOCKS, 0.7F, 0.85F + 0.3F * this.left / MOST);
+            world.playSound(null, this.pos, QuietThings.SINGER_WINDS, SoundCategory.BLOCKS, 0.7F, 0.85F + 0.3F * Math.min(1.0F, this.left / (float)MOST));
             world.addSyncedBlockEvent(this.pos, this.getCachedState().getBlock(), 1, 0);
             this.tells();
         }
@@ -159,15 +162,17 @@ public class SingerBlock extends GuardBlock {
             }
             this.hear.replaceAll((id, t) -> t < 0 ? Math.min(0, t + 20) : Math.max(0, t - 6));
             this.hear.values().removeIf(t -> t == 0);
-            for (MobEntity m : world.getEntitiesByClass(MobEntity.class, new Box(this.pos).expand(HEARD), m -> m.isAlive() && m.squaredDistanceTo(mid) < HEARD * HEARD)) {
+            double far = HEARD * Stripes.better(world, this.pos);
+            int sleeps = (int)(SLEEPS * Stripes.grim(world, this.pos));
+            for (MobEntity m : world.getEntitiesByClass(MobEntity.class, new Box(this.pos).expand(far), m -> m.isAlive() && m.squaredDistanceTo(mid) < far * far)) {
                 if (Foes.monster(m)) {
                     int t = this.hear.getOrDefault(m.getId(), 0);
                     if (t < 0) {
                         continue;
                     }
                     t += 26;
-                    if (t >= NODS && Mind.of(m).lull(SLEEPS)) {
-                        t = -(SLEEPS + ENOUGH);
+                    if (t >= NODS && Mind.of(m).lull(sleeps)) {
+                        t = -(sleeps + ENOUGH);
                         PlayerEntity by = world.getClosestPlayer(mid.x, mid.y, mid.z, 16.0, false);
                         com.windykindy49.dreamrift.quiet.QuietLearn.by(by, "box");
                     }

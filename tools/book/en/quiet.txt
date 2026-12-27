@@ -981,3 +981,25 @@ It heeds whoever sat with it that night. Use it, and **fly where you look**.
 Its wings bear you for **forty-five seconds**, and then it has to sit. Pollen, honey, sugar and small flowers give it back its strength, and mend it.
 
 Crouch and use it, and it stays and waits.
+
+// ------------------------------------------------------------
+@@ quiet_stripes.title
+Stripes
+
+@@ quiet_stripes.hint
+Have a guard stand three watches with you
+
+@@ quiet_stripes
+> A stripe on the sleeve: an old friend will not let you down.
+
+Guards learn. For every watch kept till morning, those that stand about the bed in the waking world have a night more to their name. At the **third, the seventh and the fifteenth** there is a small flag at their feet, with a stripe on it.
+
+@@ quiet_stripes.1
+**One:** it sees farther, and holds longer.
+
+**Two:** it can do more. Everybody sees what the owl has seen, the seed of a moonflower flies on through the first of them, the spindle ties up two, the empty armour covers whoever is beside it, the thrower throws two at a time, the box runs twice as long, the giant hugs three, and the cat hardly rests between leaps.
+
+@@ quiet_stripes.2
+**Three:** choose its way for it. **Blue dye**, and it serves quietly: nobody hears it, and whoever sleeps beside it sleeps the better. **Red**, and it serves grimly: it strikes half as hard again, the owl roots them to the spot with a look, and the spindle cuts with its thread.
+
+Take a guard up, and it forgets it all. Only those of whoever has beaten the Bogeyman remember.

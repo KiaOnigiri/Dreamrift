@@ -72,3 +72,7 @@ for _k, _en, _ru in (('entity.quiet_thief.step', 'Somebody steals up on tiptoe',
         ('block.quiet_cocoon.open', 'A cocoon opens', 'Раскрывается кокон'), ('entity.quiet_moon_moth.wings', 'Large wings beat', 'Взмах больших крыльев'), ('entity.quiet_moon_moth.ambient', 'Moon Moth rustles', 'Шуршит лунный мотыль'),
         ('entity.quiet_moon_moth.hurt', 'Moon Moth is hurt', 'Лунному мотылю больно'), ('entity.quiet_moon_moth.sip', 'Moon Moth sips', 'Лунный мотыль пьёт'), ('entity.quiet_moon_moth.tire', 'Moon Moth tires', 'Лунный мотыль устал')):
     t(f'subtitles.{M}.{_k}', _en, _ru)
+
+# ---------------------------------------------------------------- stripes
+t(f'subtitles.{M}.quiet.stripe', 'A stripe is sewn on', 'Пришивают полоску')
+t(f'sonnik.{M}.guard_muster.stripes', 'stripes: %s', 'полосок: %s')

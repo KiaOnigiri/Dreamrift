@@ -135,6 +135,10 @@ public final class Hearing implements GameEventListener {
 
     @Override
     public boolean listen(ServerWorld world, GameEvent event, GameEvent.Emitter by, Vec3d at) {
+        if (by.sourceEntity() == null && com.windykindy49.dreamrift.quiet.Stripes.quietly(world, BlockPos.ofFloored(at))) {
+            // (somebody who stands guard, and has learnt to do it without a sound)
+            return false;
+        }
         // (where the sculk grows it passes on what it has heard, to him who sleeps in it)
         boolean told = event == GameEvent.SCULK_SENSOR_TENDRILS_CLICKING && this.duty.ward.sculk();
         if (hush || !told && !event.isIn(GameEventTags.VIBRATIONS)) {

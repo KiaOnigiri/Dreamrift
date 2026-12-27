@@ -133,6 +133,7 @@ public final class Duty {
     private int held, eyes;
     private boolean opens;
     private final java.util.Set<String> kept = new java.util.LinkedHashSet<>();
+    private final java.util.Set<UUID> watched = new java.util.HashSet<>();
     /** What each of them has got together in those minutes, and has in truth only when they are over and nobody has woken. */
     private final Map<UUID, List<ItemStack>> heaped = new java.util.HashMap<>();
     /** How long it has been going on, in ticks; and how long nobody has been there. */
@@ -443,6 +444,7 @@ public final class Duty {
         }
         this.alone = 0;
         this.kept.add(player.getGameProfile().getName());
+        this.watched.add(player.getUuid());
         QuietNet.clock(player, this);
         this.world.playSound(null, BlockPos.ofFloored(to), com.windykindy49.dreamrift.registry.ModSounds.FALL_ASLEEP, SoundCategory.PLAYERS, 0.5F, 1.0F);
         Quiet.first(player, this);
@@ -672,6 +674,9 @@ public final class Duty {
         if (this.ticks % 20 == 0 && !this.holds(from)) {
             this.end(this.ward.slept());
             return;
+        }
+        if (this.ticks % 20 == 0 && this.ticks > this.ten) {
+            this.soothes(Stripes.soothes(this));
         }
         this.least = Math.min(this.least, this.ward.left());
         if (this.opens ? this.ward.left() > 0.30F : this.ward.left() < 0.16F) {
@@ -1596,6 +1601,9 @@ public final class Duty {
             } else {
                 e.discard();
             }
+        }
+        if (ran && this.won && from != null) {
+            Stripes.served(from, this.ward.home, this.watched);
         }
         if (ran && !this.kept.isEmpty()) {
             Logbook.writes(this.world.getServer(), this.ward.kind(), this.ward.name, this.kept, this.lasted(), this.eyes, this.won, this.ward.endless() ? 0 : this.held);

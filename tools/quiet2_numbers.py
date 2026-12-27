@@ -55,4 +55,10 @@ _NUMBERS += (
     ('entity/MoonMothEntity.java', 'FLIES', 'moon_moth_flies', 'How fast a moon moth flies with somebody on it, in blocks a tick.', (0.05, 3)),
     ('entity/MoonMothEntity.java', 'BEARS', 'moon_moth_bears', 'For how long its wings bear somebody, in ticks.', (20, 1000000)),
     ('entity/MoonMothEntity.java', 'RESTS', 'moon_moth_rests', 'How many times as fast it has rested.', (0.5, 100)),
+    ('Stripes.java', 'FIRST', 'first_stripe', 'After how many watches a guard has its first stripe.', (1, 10000)),
+    ('Stripes.java', 'SECOND', 'second_stripe', 'After how many its second.', (1, 10000)),
+    ('Stripes.java', 'THIRD', 'third_stripe', 'After how many its third.', (1, 10000)),
+    ('Stripes.java', 'BETTER', 'stripe_better', 'How many times as well as others a guard with a stripe does what it does.', (1, 4)),
+    ('Stripes.java', 'GRIMMER', 'stripe_grimmer', 'How many times as hard one strikes that goes about it grimly.', (1, 10)),
+    ('Stripes.java', 'SOOTHES', 'stripe_soothes', 'How much deeper a sleep grows in a second for each guard by the bed that goes about it quietly.', (0, 5)),
 )

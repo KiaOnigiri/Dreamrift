@@ -48,7 +48,7 @@ final class QuietRenderers {
     static final EntityModelLayer MOSQUITO = layer("quiet_mosquito"), DROP = layer("quiet_drop"), QUILT = layer("quiet_quilt"), CREAK = layer("quiet_creak"), SHADOW = layer("quiet_shadow"),
         DRAUGHT = layer("quiet_draught"), THOUGHT = layer("quiet_thought"), ALARM = layer("quiet_alarm"), COCKEREL = layer("quiet_cockerel"), WATCHMAN = layer("quiet_watchman"), THROWER = layer("quiet_thrower"), SINGER = layer("quiet_lullabox"),
         CHILL = layer("quiet_chill"), MOTH = layer("quiet_moth"), SNAIL = layer("quiet_snail"), CHICK = layer("quiet_chick"),
-        NIGHTCAP = layer("quiet_nightcap"), SLEEP_MASK = layer("quiet_sleep_mask"), PLUSH = layer("quiet_plush_giant"), HEART = layer("quiet_sleeping_heart"), THIEF = layer("quiet_thief"), MAGPIE = layer("quiet_magpie"), MOON_MOTH = layer("quiet_moon_moth"), SACK = layer("quiet_sack");
+        NIGHTCAP = layer("quiet_nightcap"), SLEEP_MASK = layer("quiet_sleep_mask"), PLUSH = layer("quiet_plush_giant"), HEART = layer("quiet_sleeping_heart"), THIEF = layer("quiet_thief"), MAGPIE = layer("quiet_magpie"), MOON_MOTH = layer("quiet_moon_moth"), SACK = layer("quiet_sack"), FLAG = layer("quiet_flag");
 
     /** The pillow as it is where nobody holds it: that this is the one makes it so (see {@link QuietClient}). */
     static final net.minecraft.item.ItemStack SOFT = new net.minecraft.item.ItemStack(QuietThings.PILLOW);
@@ -74,6 +74,8 @@ final class QuietRenderers {
         EntityModelLayerRegistry.registerModelLayer(MAGPIE, QuietForms::magpie);
         EntityModelLayerRegistry.registerModelLayer(MOON_MOTH, QuietForms::moon_moth);
         EntityModelLayerRegistry.registerModelLayer(SACK, QuietForms::sack);
+        EntityModelLayerRegistry.registerModelLayer(FLAG, QuietForms::flag);
+        Flags.init();
         EntityModelLayerRegistry.registerModelLayer(QUILT, QuietForms::quilt);
         EntityModelLayerRegistry.registerModelLayer(CREAK, QuietForms::creak);
         EntityModelLayerRegistry.registerModelLayer(SHADOW, QuietForms::shadow);

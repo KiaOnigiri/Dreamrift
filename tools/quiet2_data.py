@@ -58,3 +58,5 @@ _Q2 = {'entity.quiet_thief.step': 'quiet_thief_steps1', 'entity.quiet_thief.laug
     'block.quiet_cocoon.stir': 'quiet_cocoon_stirs1', 'block.quiet_cocoon.tear': 'quiet_cocoon_tears1', 'block.quiet_cocoon.spin': 'quiet_cocoon_spun1', 'block.quiet_cocoon.open': 'quiet_cocoon_opens',
     'entity.quiet_moon_moth.wings': 'quiet_moon_moth_wings1', 'entity.quiet_moon_moth.ambient': 'quiet_moon_moth_rustles1', 'entity.quiet_moon_moth.hurt': 'quiet_moon_moth_hurt1', 'entity.quiet_moon_moth.sip': 'quiet_moon_moth_sips1', 'entity.quiet_moon_moth.tire': 'quiet_moon_moth_tires'}
 SOUNDS.update({k: ([v], False) for k, v in _Q2.items()})
+SOUNDS.update({'quiet.stripe': (['quiet_stripe'], False)})
+_add_tag('entity_types', M, 'quiet_cat_prey', [f'{M}:quiet_magpie'])

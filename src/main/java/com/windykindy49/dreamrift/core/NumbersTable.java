@@ -936,5 +936,11 @@ final class NumbersTable {
         Numbers.expose("quiet.moon_moth_flies", com.windykindy49.dreamrift.quiet.entity.MoonMothEntity.class, "FLIES", "How fast a moon moth flies with somebody on it, in blocks a tick.", 0.05, 3.0);
         Numbers.expose("quiet.moon_moth_bears", com.windykindy49.dreamrift.quiet.entity.MoonMothEntity.class, "BEARS", "For how long its wings bear somebody, in ticks.", 20.0, 1000000.0);
         Numbers.expose("quiet.moon_moth_rests", com.windykindy49.dreamrift.quiet.entity.MoonMothEntity.class, "RESTS", "How many times as fast it has rested.", 0.5, 100.0);
+        Numbers.expose("quiet.first_stripe", com.windykindy49.dreamrift.quiet.Stripes.class, "FIRST", "After how many watches a guard has its first stripe.", 1.0, 10000.0);
+        Numbers.expose("quiet.second_stripe", com.windykindy49.dreamrift.quiet.Stripes.class, "SECOND", "After how many its second.", 1.0, 10000.0);
+        Numbers.expose("quiet.third_stripe", com.windykindy49.dreamrift.quiet.Stripes.class, "THIRD", "After how many its third.", 1.0, 10000.0);
+        Numbers.expose("quiet.stripe_better", com.windykindy49.dreamrift.quiet.Stripes.class, "BETTER", "How many times as well as others a guard with a stripe does what it does.", 1.0, 4.0);
+        Numbers.expose("quiet.stripe_grimmer", com.windykindy49.dreamrift.quiet.Stripes.class, "GRIMMER", "How many times as hard one strikes that goes about it grimly.", 1.0, 10.0);
+        Numbers.expose("quiet.stripe_soothes", com.windykindy49.dreamrift.quiet.Stripes.class, "SOOTHES", "How much deeper a sleep grows in a second for each guard by the bed that goes about it quietly.", 0.0, 5.0);
     }
 }

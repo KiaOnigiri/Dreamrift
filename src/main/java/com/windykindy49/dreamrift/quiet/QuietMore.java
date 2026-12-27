@@ -51,6 +51,7 @@ public final class QuietMore {
 
     public static final SoundEvent WARDEN_BREATH = sound("quiet.warden.breath"), WARDEN_TURNS = sound("quiet.warden.turn"), WARDEN_PURRS = sound("quiet.warden.purr"), WARDEN_SINKS = sound("quiet.warden.sink"),
         HEART_BEATS = sound("block.quiet_sleeping_heart.beat"), HEART_SLEEPS = sound("block.quiet_sleeping_heart.sleep"), HEART_WAKES = sound("block.quiet_sleeping_heart.wake");
+    public static final SoundEvent STRIPE = sound("quiet.stripe");
     public static final SoundEvent THIEF_STEPS = sound("entity.quiet_thief.step"), THIEF_LAUGHS = sound("entity.quiet_thief.laugh"), THIEF_SQUEAKS = sound("entity.quiet_thief.hurt"), THIEF_GONE = sound("entity.quiet_thief.death"),
         EMBER_TAKEN = sound("quiet.forge.taken"), EMBER_BACK = sound("quiet.forge.back"), BELLOWS = sound("quiet.forge.bellows"), FORGE_FLARES = sound("quiet.forge.flare"), SAND_SCOOPED = sound("quiet.sack.scoop"), SAND_BACK = sound("quiet.sack.pour");
     public static final SoundEvent MAGPIE_CHATTERS = sound("entity.quiet_magpie.ambient"), MAGPIE_PECKS = sound("entity.quiet_magpie.peck"), MAGPIE_HURT = sound("entity.quiet_magpie.hurt"),

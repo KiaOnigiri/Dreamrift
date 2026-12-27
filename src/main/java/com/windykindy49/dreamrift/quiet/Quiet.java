@@ -159,6 +159,7 @@ public final class Quiet {
         Firm.init();
         Restless.init();
         QuietLearn.init();
+        Stripes.init();
         ServerTickEvents.END_SERVER_TICK.register(Duty::tick);
         ServerTickEvents.END_SERVER_TICK.register(Quiet::freshens);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> Duty.stop());

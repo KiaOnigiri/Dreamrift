@@ -11859,6 +11859,27 @@
       "items": []
     },
     {
+      "id": "quiet_stripes",
+      "cat": "quiet",
+      "icon": "minecraft:blue_wool",
+      "title": "sonnik.dreamrift.quiet_stripes.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "sonnik.dreamrift.quiet_stripes.text"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.quiet_stripes.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.quiet_stripes.2"
+        }
+      ],
+      "items": []
+    },
+    {
       "id": "wing_postcards",
       "cat": "hotel",
       "icon": "dreamrift:wing_postcard",

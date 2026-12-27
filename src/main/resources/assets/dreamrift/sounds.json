@@ -6852,6 +6852,12 @@
       "dreamrift:quiet_moon_moth_tires"
     ]
   },
+  "quiet.stripe": {
+    "subtitle": "subtitles.dreamrift.quiet.stripe",
+    "sounds": [
+      "dreamrift:quiet_stripe"
+    ]
+  },
   "entity.dream_moth.death": {
     "subtitle": "subtitles.dreamrift.entity.dream_moth.death",
     "sounds": [

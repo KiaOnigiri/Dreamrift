@@ -2730,6 +2730,7 @@ quiet_stirs2
 quiet_stirs3
 quiet_stirs4
 quiet_stirs5
+quiet_stripe
 quiet_stroke1
 quiet_stroke2
 quiet_stroke3

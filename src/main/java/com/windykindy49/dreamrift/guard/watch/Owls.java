@@ -89,7 +89,7 @@ public final class Owls {
     /** Whether an owl of theirs or of a friend has its eye on somebody, for this player to see through walls. */
     public static boolean sees(ServerPlayerEntity p) {
         for (StoneOwlBlockEntity owl : in(p.getWorld())) {
-            if (!owl.seen().isEmpty() && Foes.friend(p, owl.owner())) {
+            if (!owl.seen().isEmpty() && (owl.shows() || Foes.friend(p, owl.owner()))) {
                 return true;
             }
         }
@@ -99,7 +99,7 @@ public final class Owls {
     /** Adds to what this player sees outlined whoever the owls of their side have noticed. */
     public static void outlines(ServerPlayerEntity p, List<Integer> ids, List<Integer> colors) {
         for (StoneOwlBlockEntity owl : in(p.getWorld())) {
-            if (owl.seen().isEmpty() || !Foes.friend(p, owl.owner())) {
+            if (owl.seen().isEmpty() || !owl.shows() && !Foes.friend(p, owl.owner())) {
                 continue;
             }
             for (LivingEntity e : owl.seen()) {

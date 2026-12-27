@@ -127,6 +127,9 @@ public class HollowGuardEntity extends PathAwareEntity {
     private int wax = BURNS, full = BURNS;
     /** How much farther than others it sees and goes: its master has got the better of the Night Terror. */
     private double keen = 1.0;
+    /** What it has learnt by standing guard in the quiet hour: to hold its shield before whoever is beside it; and to go on felt, if whoever has set it wants that. */
+    private boolean shelters, softly;
+    private static final UUID GRIM = UUID.fromString("8a1f6c1e-7f0a-4a55-9a4e-5b0c3f1d2e77");
     private int since, strikesIn, coolsIn, guardIn, stuck, onRound, waits, glance, away, heardIn;
     private float glanceYaw;
     private boolean struck, over, loaded, alone, night;
@@ -683,7 +686,8 @@ public class HollowGuardEntity extends PathAwareEntity {
             this.enroll(world);
         }
         if (this.age % 20 == 0) {
-            this.keen = Muster.sight(world.getServer(), this.owner);
+            this.keen = Muster.sight(world, this.post, this.owner);
+            this.learns(world);
             boolean night = night(world);
             if (this.night && !night && Muster.won(world.getServer(), this.owner, Muster.Won.EATER)) {
                 this.setHealth(this.getMaxHealth());
@@ -909,6 +913,30 @@ public class HollowGuardEntity extends PathAwareEntity {
             world.spawnParticles(ParticleTypes.SWEEP_ATTACK, this.getX() + f.x, this.getBodyY(0.5), this.getZ() + f.z, 0, f.x, 0.0, f.z, 0.0);
             this.playSound(SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 0.8F, 1.0F);
         }
+    }
+
+    private void learns(ServerWorld world) {
+        this.shelters = com.windykindy49.dreamrift.quiet.Stripes.knows(world, this.post);
+        this.softly = com.windykindy49.dreamrift.quiet.Stripes.quietly(world, this.post);
+        net.minecraft.entity.attribute.EntityAttributeInstance blow = this.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE);
+        double more = com.windykindy49.dreamrift.quiet.Stripes.grim(world, this.post) - 1.0;
+        net.minecraft.entity.attribute.EntityAttributeModifier has = blow == null ? null : blow.getModifier(GRIM);
+        if (blow != null && (has == null ? 0.0 : has.getValue()) != more) {
+            blow.removeModifier(GRIM);
+            if (more > 0.0) {
+                blow.addTemporaryModifier(new net.minecraft.entity.attribute.EntityAttributeModifier(GRIM, "Grim watch", more, net.minecraft.entity.attribute.EntityAttributeModifier.Operation.MULTIPLY_TOTAL));
+            }
+        }
+    }
+
+    /** Whether it holds its shield before whoever stands beside it as well. */
+    public boolean shelters() {
+        return this.shelters && this.isAlive() && this.shielded();
+    }
+
+    @Override
+    public boolean occludeVibrationSignals() {
+        return this.softly || super.occludeVibrationSignals();
     }
 
     /** A creeper blows itself up beside somebody; and in here there is nobody. */

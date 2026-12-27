@@ -142,6 +142,11 @@ public final class Island {
         return home.add(this.dx, this.dy, this.dz);
     }
 
+    /** And where something of the island is in the waking world. */
+    BlockPos waking(BlockPos here) {
+        return here.add(-this.dx, -this.dy, -this.dz);
+    }
+
     Vec3d dreamt(Vec3d home) {
         return home.add(this.dx, this.dy, this.dz);
     }

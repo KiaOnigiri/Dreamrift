@@ -429,4 +429,11 @@ final class QuietForms {
         p_sack.addChild("sand", ModelPartBuilder.create().uv(0, 48).cuboid(-5F, -2F, -4F, 10.0F, 4.0F, 8.0F).uv(36, 48).cuboid(-3F, -4F, -3F, 6.0F, 2.0F, 5.0F), ModelTransform.of(0F, -14F, 0F, 0F, 0F, 0F));
         return TexturedModelData.of(data, 64, 64);
     }
+
+    static TexturedModelData flag() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        root.addChild("flag", ModelPartBuilder.create().uv(0, 0).cuboid(-1F, -9F, -1F, 1.0F, 9.0F, 1.0F).uv(4, 0).cuboid(0F, -9F, -1F, 7.0F, 5.0F, 1.0F), ModelTransform.of(0F, 24F, 0F, 0F, 0F, 0F));
+        return TexturedModelData.of(data, 32, 16);
+    }
 }

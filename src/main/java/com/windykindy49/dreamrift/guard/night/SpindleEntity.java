@@ -535,6 +535,20 @@ public class SpindleEntity extends BlockEntity {
         e.addStatusEffect(new StatusEffectInstance(NightGuards.TIED, 14, 0, true, false, true));
     }
 
+    /** One that has stood many a night in the quiet hour has thread enough for two: whoever is by the one it holds is wound in with them. */
+    private void both(ServerWorld world, LivingEntity e) {
+        LivingEntity other = Foes.first(world, MoonflowerEntity.middle(e), 3.0, x -> x != e && !great(x) && !(x instanceof PlayerEntity) && this.fits(world, x));
+        if (other == null) {
+            return;
+        }
+        this.tie(other);
+        Vec3d a = MoonflowerEntity.middle(e), b = MoonflowerEntity.middle(other);
+        for (int n = 0; n < 5; n++) {
+            Vec3d at = a.lerp(b, (n + 0.5) / 5.0);
+            world.spawnParticles(NightGuards.MOTE, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+        }
+    }
+
     /** Where the needle goes into the ground, a little way behind somebody. */
     private Vec3d ground(ServerWorld world, LivingEntity e, Vec3d out) {
         Vec3d mid = MoonflowerEntity.middle(e), behind = mid.add(out.multiply(1.2 + e.getWidth()));
@@ -567,6 +581,13 @@ public class SpindleEntity extends BlockEntity {
                 return;
             }
             this.tie(e);
+            if (com.windykindy49.dreamrift.quiet.Stripes.knows(world, this.pos)) {
+                this.both(world, e);
+            }
+            if (this.since % 20 == 0 && com.windykindy49.dreamrift.quiet.Stripes.grimly(world, this.pos) && !(e instanceof PlayerEntity) && !(e instanceof AnimalEntity)) {
+                // (it is drawn so tight that it cuts)
+                e.damage(NightGuards.bySeed(world), 1.0F);
+            }
         }
         Vec3d off = this.off(e), out = off.normalize();
         double far = off.length(), over;

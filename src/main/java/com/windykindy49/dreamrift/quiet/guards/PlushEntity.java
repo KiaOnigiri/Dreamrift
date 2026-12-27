@@ -10,6 +10,7 @@ import com.windykindy49.dreamrift.quiet.Guards;
 import com.windykindy49.dreamrift.quiet.QuietLearn;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import com.windykindy49.dreamrift.quiet.QuietWorld;
+import com.windykindy49.dreamrift.quiet.Stripes;
 import com.windykindy49.dreamrift.registry.ModEffects;
 import java.util.ArrayList;
 import java.util.List;
@@ -66,6 +67,9 @@ public class PlushEntity extends PathAwareEntity {
     private UUID owner;
     private BlockPos post;
     private final List<LivingEntity> held = new ArrayList<>();
+    /** What he has learnt by standing guard: how much longer he holds them, how many more, and how much harder he hugs. */
+    private double longer = 1.0, harder = 1.0;
+    private int more;
     private int since, rests, lets, still;
     private boolean alone;
     /** On the side of whoever looks: how far he sits, how far his arms are about somebody, and how he breathes; each now and a tick ago. */
@@ -168,6 +172,12 @@ public class PlushEntity extends PathAwareEntity {
         }
         if (this.age % 600 == 1) {
             this.enroll();
+        }
+        if (this.age % 40 == 2) {
+            BlockPos at = this.post != null ? this.post : BlockPos.ofFloored(this.home);
+            this.longer = Stripes.better(world, at);
+            this.harder = Stripes.grim(world, at);
+            this.more = Stripes.knows(world, at) ? 1 : 0;
         }
         this.lets = Math.max(0, this.lets - 1);
         if (this.age % 3 == 0) {
@@ -281,7 +291,7 @@ public class PlushEntity extends PathAwareEntity {
     /** Both his arms about them. */
     private void takes(ServerWorld world) {
         for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, this.getBoundingBox().expand(REACHES, 1.0, REACHES), this::minds)) {
-            if (this.held.size() < AT_ONCE && e.squaredDistanceTo(this) <= REACHES * REACHES + e.getWidth() && e instanceof MobEntity m && Mind.of(m).hold(HOLDS)) {
+            if (this.held.size() < AT_ONCE + this.more && e.squaredDistanceTo(this) <= REACHES * REACHES + e.getWidth() && e instanceof MobEntity m && Mind.of(m).hold((int)(HOLDS * this.longer))) {
                 this.held.add(e);
                 m.setTarget(null);
             }
@@ -304,7 +314,7 @@ public class PlushEntity extends PathAwareEntity {
         for (int i = 0; i < this.held.size(); i++) {
             LivingEntity e = this.held.get(i);
             // (against his belly, one beside the other)
-            double side = this.held.size() == 1 ? 0.0 : i == 0 ? -0.36 : 0.36, before = 0.72 + e.getWidth() * 0.35;
+            double side = this.held.size() == 1 || i == 2 ? 0.0 : i % 2 == 0 ? -0.36 : 0.36, before = 0.72 + e.getWidth() * 0.35;
             Vec3d to = this.getPos().add(-MathHelper.sin(yaw) * before + MathHelper.cos(yaw) * side, 0.12, MathHelper.cos(yaw) * before + MathHelper.sin(yaw) * side);
             e.setVelocity(Vec3d.ZERO);
             e.fallDistance = 0.0F;
@@ -314,13 +324,13 @@ public class PlushEntity extends PathAwareEntity {
                 c.setFuseSpeed(-1);
             }
             if (this.since % 20 == 10) {
-                e.damage(this.getDamageSources().mobAttack(this), (float)HUGS);
+                e.damage(this.getDamageSources().mobAttack(this), (float)(HUGS * this.harder));
             }
         }
         if (this.since % 34 == 20) {
             this.playSound(QuietThings.PLUSH_SEAMS, 0.35F, 0.85F + this.random.nextFloat() * 0.1F);
         }
-        if (this.held.isEmpty() || this.since >= HOLDS) {
+        if (this.held.isEmpty() || this.since >= HOLDS * this.longer) {
             this.lose(world, true);
             this.state(STANDS);
         }

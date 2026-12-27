@@ -96,7 +96,7 @@ public final class Grounds {
 
     /** How much farther than others this one sees. */
     static double sight(ServerWorld world, BlockPos pos, UUID owner) {
-        return Muster.sight(world.getServer(), whose(world, pos, owner));
+        return Muster.sight(world, pos, whose(world, pos, owner));
     }
 
     /** Whether it keeps what it has when it is taken up. */
