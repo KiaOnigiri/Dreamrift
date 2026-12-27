@@ -55,6 +55,15 @@ for _k, (_en, _ru) in enumerate((('what if', 'а вдруг'), ('tomorrow', 'з�
 t(f'message.{M}.quiet.leaves', 'The sleeper will be left alone. Press again to wake up', 'Спящий останется один. Нажмите ещё раз, чтобы проснуться')
 t(f'command.{M}.quiet.on', 'The Quiet Hour is enabled', 'Тихий час включён')
 t(f'command.{M}.quiet.off', 'The Quiet Hour is disabled', 'Тихий час отключён')
+# what the mods that show recipes say of it
+t(f'viewer.{M}.quiet_watch', 'A Watch till Morning', 'Дежурство до утра')
+t(f'viewer.{M}.quiet_watchman', 'Sold by the Night Watchman in the morning after a watch', 'Продаёт Ночной смотритель утром после дежурства')
+t(f'viewer.{M}.quiet_watchman.after', 'After %s watches', 'После дежурств: %s')
+t(f'viewer.{M}.quiet_watch.candle', 'Bring a burning candle through the night', 'Доведите горящую свечу до утра')
+t(f'viewer.{M}.quiet_watch.child', 'Left by a child you have watched over', 'Оставит младенец, чей сон вы берегли')
+t(f'viewer.{M}.quiet_watch.smith', 'Left by a smith you have watched over', 'Оставит кузнец, чей сон вы берегли')
+t(f'viewer.{M}.quiet_watch.cat', 'Left by a cat you have watched over', 'Оставит кот, чей сон вы берегли')
+t(f'viewer.{M}.quiet_watch.cockerel', 'Now and then left behind by the First Cockerel', 'Иногда остаётся после Первого петуха')
 # what one who sleeps says in his sleep to somebody who has never sat by a cradle
 t(f'quiet.{M}.not_yet.villager', 'Mm… not by me… sit with a little one first…', 'Мм… не у меня… сначала малыша досиди…')
 

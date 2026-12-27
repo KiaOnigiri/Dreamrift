@@ -124,11 +124,11 @@ final class ThingFolk {
             turn(this.shinR, 96.0F * kneels, 0.0F, 0.0F);
             turn(this.footL, -20.0F * kneels, 0.0F, 0.0F);
             turn(this.footR, -20.0F * kneels, 0.0F, 0.0F);
-            float reach = kneels * (1.0F + 0.5F * basks), rub = MathHelper.sin(t * 0.9F) * cold;
-            turn(this.armL, -26.0F * reach + rub * 1.6F, 0.0F, -6.0F * kneels - shake);
-            turn(this.armR, -26.0F * reach - rub * 1.6F, 0.0F, 6.0F * kneels - shake);
-            turn(this.foreL, 58.0F * reach + rub * 5.0F * (1.0F - kneels), -34.0F * kneels - 40.0F * basks * kneels, 0.0F);
-            turn(this.foreR, 58.0F * reach - rub * 5.0F * (1.0F - kneels), 34.0F * kneels + 40.0F * basks * kneels, 0.0F);
+            float out = kneels * basks, rub = MathHelper.sin(t * 0.9F) * cold;
+            turn(this.armL, -26.0F * kneels - 48.0F * out + rub * 1.6F, 0.0F, -6.0F * kneels - shake);
+            turn(this.armR, -26.0F * kneels - 48.0F * out - rub * 1.6F, 0.0F, 6.0F * kneels - shake);
+            turn(this.foreL, 58.0F * kneels + 22.0F * out + rub * 5.0F * (1.0F - kneels), -34.0F * kneels - 30.0F * out, 0.0F);
+            turn(this.foreR, 58.0F * kneels + 22.0F * out - rub * 5.0F * (1.0F - kneels), 34.0F * kneels + 30.0F * out, 0.0F);
             turn(this.handL, rub * 7.0F - 16.0F * basks, 0.0F, shake * 2.0F);
             turn(this.handR, -rub * 7.0F - 16.0F * basks, 0.0F, shake * 2.0F);
             // teeth: by fits and starts
@@ -137,7 +137,7 @@ final class ThingFolk {
             turn(this.neck, 10.0F * kneels, 0.0F, 0.0F);
             turn(this.head, MathHelper.clamp(headPitch, -30.0F, 40.0F) * 0.6F + shake * 1.4F, MathHelper.clamp(headYaw, -55.0F, 55.0F) * 0.8F + other * 1.6F, shake * 1.2F);
             // the sheet is stiff: it swings in one piece
-            turn(this.back, step * 3.0F + MathHelper.sin(t * 0.17F) * 1.5F + 16.0F * kneels, 0.0F, 0.0F);
+            turn(this.back, step * 3.0F + MathHelper.sin(t * 0.17F) * 1.5F - 8.0F * kneels, 0.0F, 0.0F);
             turn(this.sideL, 0.0F, 0.0F, MathHelper.sin(t * 0.19F) * 1.6F - 3.0F * kneels);
             turn(this.sideR, 0.0F, 0.0F, MathHelper.sin(t * 0.19F) * 1.6F + 3.0F * kneels);
             turn(this.frontL, -18.0F * kneels, 0.0F, 0.0F);

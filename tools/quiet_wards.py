@@ -212,9 +212,16 @@ def chill_rug(s):
 
 m.more = {'rug': chill_rug}
 SCALE['chill'] = 11
-_kneel = {'hips': {'move': (0, 5.6, 0)}, 'thigh_l': {'rot': (-66, 0, 8)}, 'thigh_r': {'rot': (-66, 0, -8)}, 'shin_l': {'rot': (96, 0, 0)}, 'shin_r': {'rot': (96, 0, 0)}, 'foot_l': {'rot': (-20, 0, 0)}, 'foot_r': {'rot': (-20, 0, 0)},
-    'arm_l': {'rot': (-26, 0, -6)}, 'arm_r': {'rot': (-26, 0, 6)}, 'fore_l': {'rot': (58, 30, 0)}, 'fore_r': {'rot': (58, -30, 0)}, 'jaw': {'rot': (14, 0, 0)}}
-POSES['chill'] = [{}, _kneel]
+def _chill(kneels=0.0, basks=0.0, warm=0.0):
+    """How he is held, in degrees: the same angles stand in ThingFolk.ChillModel."""
+    b = basks * kneels
+    return {'hips': {'move': (0, 5.6 * kneels, 2.0 * kneels)}, 'thigh_l': {'rot': (-66 * kneels + 9 * warm, 0, 8 * kneels)}, 'thigh_r': {'rot': (-66 * kneels + 9 * warm, 0, -8 * kneels)}, 'shin_l': {'rot': (96 * kneels - 16 * warm, 0, 0)},
+        'shin_r': {'rot': (96 * kneels - 16 * warm, 0, 0)}, 'foot_l': {'rot': (-20 * kneels, 0, 0)}, 'foot_r': {'rot': (-20 * kneels, 0, 0)}, 'arm_l': {'rot': (-26 * kneels - 48 * b, 0, -6 * kneels)}, 'arm_r': {'rot': (-26 * kneels - 48 * b, 0, 6 * kneels)},
+        'fore_l': {'rot': (58 * kneels + 22 * b, -34 * kneels - 30 * b, 0)}, 'fore_r': {'rot': (58 * kneels + 22 * b, 34 * kneels + 30 * b, 0)}, 'jaw': {'rot': (13 * (1 - warm), 0, 0)}, 'back': {'rot': (-8 * kneels, 0, 0)},
+        'front_l': {'rot': (-18 * kneels, 0, 0)}, 'front_r': {'rot': (-18 * kneels, 0, 0)}, 'torso': {'rot': (-19 * warm, 0, 0)}, 'chest': {'rot': (-14 * warm, 0, 0)}, 'neck': {'rot': (10 * kneels + 12 * warm, 0, 0)}, 'head': {'rot': (14 * warm, 0, 0)}}
+
+
+POSES['chill'] = [{}, _chill(1), _chill(1, 1), _chill(0, 0, 1)]
 
 
 # ================================================================== the moth that eats

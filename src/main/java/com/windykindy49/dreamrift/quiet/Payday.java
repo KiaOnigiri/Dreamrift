@@ -5,6 +5,8 @@ import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.guard.Fitted;
 import com.windykindy49.dreamrift.quiet.entity.WatchmanEntity;
 import com.windykindy49.dreamrift.registry.ModItems;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.item.Item;
@@ -32,37 +34,48 @@ public final class Payday {
     private Payday() {
     }
 
+    /** One thing on his cart: how many hours he wants for it, how often he has it, and from how many watches on he shows it to one. Of the carpets he has one colour at a time. */
+    public record Good(int hours, List<ItemStack> what, int times, int watches) {
+    }
+
+    /** All he ever has on his cart. */
+    public static List<Good> goods() {
+        List<Good> all = new ArrayList<>();
+        List<ItemStack> carpets = new ArrayList<>();
+        for (Item c : CARPETS) {
+            carpets.add(new ItemStack(c, 12));
+        }
+        all.add(new Good(1, carpets, 6, 0));
+        all.add(good(1, new ItemStack(ModItems.DREAM_THREAD, 2), 6, 0));
+        all.add(good(3, new ItemStack(QuietThings.NIGHT_LIGHT), 4, 0));
+        all.add(good(4, new ItemStack(ModItems.NIGHT_VIAL), 3, 0));
+        all.add(good(5, new ItemStack(QuietGear.FELT), 3, 0));
+        if (Fitted.known(QuietGear.LENS)) {
+            all.add(good(8, new ItemStack(QuietGear.LENS), 2, 0));
+        }
+        all.add(good(3, new ItemStack(QuietGear.FEED, 4), 4, 0));
+        all.add(good(9, new ItemStack(QuietGear.PLAN_THROWER), 1, 0));
+        all.add(good(13, new ItemStack(QuietGear.PLAN_BOX), 1, 2));
+        all.add(good(10, new ItemStack(QuietGear.CAP), 1, 3));
+        all.add(good(12, new ItemStack(QuietGear.PLUGS), 1, 5));
+        all.add(good(18, new ItemStack(QuietGear.MASK), 1, 7));
+        return all;
+    }
+
+    private static Good good(int hours, ItemStack what, int times, int watches) {
+        return new Good(hours, List.of(what), times, watches);
+    }
+
     /** What he has on his cart for this one: more of it, the longer one has been at it. */
     public static TradeOfferList offers(Dreamer d, Random random) {
         TradeOfferList all = new TradeOfferList();
         int watches = d.count(Quiet.WATCHES);
-        add(all, 1, new ItemStack(CARPETS[random.nextInt(CARPETS.length)], 12), 6);
-        add(all, 1, new ItemStack(ModItems.DREAM_THREAD, 2), 6);
-        add(all, 3, new ItemStack(QuietThings.NIGHT_LIGHT), 4);
-        add(all, 4, new ItemStack(ModItems.NIGHT_VIAL), 3);
-        add(all, 5, new ItemStack(QuietGear.FELT), 3);
-        if (Fitted.known(QuietGear.LENS)) {
-            add(all, 8, new ItemStack(QuietGear.LENS), 2);
-        }
-        add(all, 3, new ItemStack(QuietGear.FEED, 4), 4);
-        add(all, 9, new ItemStack(QuietGear.PLAN_THROWER), 1);
-        if (watches >= 2) {
-            add(all, 13, new ItemStack(QuietGear.PLAN_BOX), 1);
-        }
-        if (watches >= 3) {
-            add(all, 10, new ItemStack(QuietGear.CAP), 1);
-        }
-        if (watches >= 5) {
-            add(all, 12, new ItemStack(QuietGear.PLUGS), 1);
-        }
-        if (watches >= 7) {
-            add(all, 18, new ItemStack(QuietGear.MASK), 1);
+        for (Good g : goods()) {
+            if (watches >= g.watches()) {
+                all.add(new TradeOffer(new ItemStack(QuietGear.HOUR, g.hours()), g.what().get(random.nextInt(g.what().size())).copy(), g.times(), 0, 0.0F));
+            }
         }
         return all;
-    }
-
-    private static void add(TradeOfferList all, int hours, ItemStack what, int times) {
-        all.add(new TradeOffer(new ItemStack(QuietGear.HOUR, hours), what, times, 0, 0.0F));
     }
 
     /** The first time ever he says what he is, and what it is one has in one's pocket. */
