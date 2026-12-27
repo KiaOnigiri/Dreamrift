@@ -129,9 +129,11 @@ public class RushCatEntity extends CatEntity {
     private void keeps(Duty duty, ServerWorld world) {
         Vec3d head = duty.head();
         if (this.squaredDistanceTo(head) > 5.0 || this.stride.how() == Stride.SEEPS) {
-            this.setInSittingPose(false);
-            this.stride.tick(duty, 1.1);
-            return;
+            // (by the feet is by the bed too)
+            if (!this.stride.arrived(duty) && !this.stride.tick(duty, 1.1)) {
+                this.setInSittingPose(false);
+                return;
+            }
         }
         this.stride.leaves();
         this.getNavigation().stop();

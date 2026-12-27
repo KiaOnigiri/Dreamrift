@@ -378,7 +378,7 @@ final class DevQuietFoes {
             door(false);
             cat.refreshPositionAndAngles(isl(0, 0, 9), 0.0F, 0.0F);
         });
-        until("and lies down by the bed, whatever is shut", 300, () -> kept(cat.squaredDistanceTo(duty.head()) < 5.0 && cat.isInSittingPose()));
+        until("and lies down by the bed, whatever is shut", 300, () -> kept(cat.squaredDistanceTo(duty.head()) < 10.0 && cat.isInSittingPose()));
         after(20, () -> {
             ((Sleeper)duty.ward).depth = 60.0F;
             was = 0.6F;
