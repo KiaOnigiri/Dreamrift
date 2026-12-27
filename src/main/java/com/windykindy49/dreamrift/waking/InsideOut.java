@@ -421,6 +421,9 @@ final class InsideOut extends Scene implements HomeShot.Ground {
         Direction ahead = this.out != null ? this.out.out() : Direction.SOUTH, side = r.nextBoolean() ? ahead.rotateYClockwise() : ahead.rotateYCounterclockwise();
         int a = Math.max(1, far - 1 - r.nextInt(2)), b = Math.max(2, far - r.nextInt(2));
         int cx = ahead.getOffsetX() * a + side.getOffsetX() * b, cz = ahead.getOffsetZ() * a + side.getOffsetZ() * b;
+        // (told by its corner to the north and the west: on that side of where one wakes it has to be put off by as much as it is large, or it would stand nearer than on the other)
+        cx -= cx < 0 ? wide : 0;
+        cz -= cz < 0 ? deep : 0;
         this.taken = new int[]{cx, cz, cx + wide, cz + deep};
         int mx = this.ox + cx * WIDE + ((wide + 1) * WIDE - (hi.getX() - lo.getX())) / 2 - lo.getX(), mz = this.oz + cz * WIDE + ((deep + 1) * WIDE - (hi.getZ() - lo.getZ())) / 2 - lo.getZ();
         this.by = new BlockPos(mx, 0, mz);

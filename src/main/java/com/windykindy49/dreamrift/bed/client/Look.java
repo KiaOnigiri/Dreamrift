@@ -50,6 +50,10 @@ final class Look {
         layer("kerchief", BedForms::kerchief);
         layer("sitter", BedForms::sitter);
         layer("hand", BedForms::hand);
+        layer("heron", BedForms::heron);
+        layer("pike", BedForms::pike);
+        layer("lug", BedForms::lug);
+        layer("hush", BedForms::hush);
         layer("bogey", BedForms::bogey);
         layer("bogle", BedForms::bogle);
     }
