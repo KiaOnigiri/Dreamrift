@@ -561,6 +561,11 @@ public class SpindleEntity extends BlockEntity {
             return;
         }
         if (this.since % 5 == 0) {
+            if (e instanceof PlayerEntity && !this.minds(e)) {
+                // they have made friends, or here nobody may fight any more
+                this.reel(world);
+                return;
+            }
             this.tie(e);
         }
         Vec3d off = this.off(e), out = off.normalize();

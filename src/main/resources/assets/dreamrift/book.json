@@ -14812,30 +14812,33 @@
           "wide": 3,
           "grid": [
             {
-              "item": "dreamrift:moon_petal"
+              "tag": "minecraft:planks"
             },
             {
-              "item": "dreamrift:moon_petal"
+              "item": "minecraft:dirt"
             },
             {
-              "item": "dreamrift:moon_petal"
+              "tag": "minecraft:planks"
             },
             {
-              "item": "dreamrift:moon_petal"
+              "tag": "minecraft:planks"
             },
             {
-              "item": "dreamrift:dream_pollen"
+              "item": "minecraft:copper_ingot"
+            },
+            {
+              "tag": "minecraft:planks"
             },
             null,
-            null,
-            null,
+            {
+              "tag": "minecraft:planks"
+            },
             null
           ],
           "out": {
-            "item": "dreamrift:moon_bulb",
+            "item": "dreamrift:moon_tub",
             "count": 1
-          },
-          "shapeless": true
+          }
         },
         {
           "k": "",
@@ -14867,33 +14870,30 @@
           "wide": 3,
           "grid": [
             {
-              "tag": "minecraft:planks"
+              "item": "dreamrift:moon_petal"
             },
             {
-              "item": "minecraft:dirt"
+              "item": "dreamrift:moon_petal"
             },
             {
-              "tag": "minecraft:planks"
+              "item": "dreamrift:moon_petal"
             },
             {
-              "tag": "minecraft:planks"
+              "item": "dreamrift:moon_petal"
             },
             {
-              "item": "minecraft:copper_ingot"
-            },
-            {
-              "tag": "minecraft:planks"
+              "item": "dreamrift:dream_pollen"
             },
             null,
-            {
-              "tag": "minecraft:planks"
-            },
+            null,
+            null,
             null
           ],
           "out": {
-            "item": "dreamrift:moon_tub",
+            "item": "dreamrift:moon_bulb",
             "count": 1
-          }
+          },
+          "shapeless": true
         }
       ],
       "items": [

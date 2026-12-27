@@ -22,7 +22,7 @@ Set the bulb in the ground where the sky can be seen. It grows only at night, an
 
 Where there is no ground, a tub will do.
 
-A grown flower can be dug up whole, and will take root in a new place. Under a roof it does not open.
+A grown flower can be dug up whole. It will take root in a new place, but has no petals to spare the first night. Under a roof it does not open.
 
 @@ guard_moonflower.2
 ## What it cannot stand
@@ -42,6 +42,8 @@ Once a night shears will take a petal or two off it, and by the next night they 
 ## In a dream
 A moonflower that grows by your house is in your dream as well. There it is always open and shoots at shades. There is nothing to be had of it in a dream, and in a nightmare it does not wake.
 
+Near somebody you have to stand up to yourself, it only shines.
+
 // ------------------------------------------------------------
 @@ guard_spindle.title
 Sentinel spindle
@@ -56,7 +58,7 @@ Legs of brass, a [[spindle|spindle]] on them, a needle in the eye. Whoever comes
 
 @@ guard_spindle.1
 ## Thread
-Click the spindle with a ball of [[thread|dream thread]] or with a [[spool|spool of moon thread]]. How much is left can be seen by how thick it is wound. A ball lasts for eight throws, one notch of the spool for four. Moon thread holds for eight seconds. What was wound on last comes off first.
+Click the spindle with a ball of [[thread|dream thread]] or with a [[spool|spool of moon thread]]. How much is left can be seen by how thick it is wound. A ball lasts for eight throws, one notch of the spool for four. Moon thread holds for eight seconds. What was wound on last comes off first. Take the spindle away, and the balls that are still whole fall beside it; the one that was begun is lost.
 
 The spindle holds one at a time, and then takes three seconds to gather its thread.
 
@@ -78,7 +80,7 @@ Someone else's spindle cannot be switched. A redstone signal keeps it still.
 ## Where to put it
 Right beside what you are guarding: a door, a bed, a [[moon_nail|nail]]. The thread keeps them away from the spindle itself. And whoever is running off, it does not let go any farther.
 
-It cannot hold the huge and the mighty. They stumble and walk on.
+It cannot hold the huge and the mighty. They stumble and walk on. And near somebody you have to stand up to yourself it does not throw at all.
 
 @@ guard_spindle.4
 ## In a dream

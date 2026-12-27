@@ -934,6 +934,9 @@ public final class DevNightGuards {
         return u;
     }
 
+    private static ServerPlayerEntity stranger;
+    private static boolean war;
+
     // ------------------------------------------------------------------------------------------------ the spindle
     private static void spindles() {
         after(2, () -> {
@@ -995,8 +998,45 @@ public final class DevNightGuards {
             server.setPvpEnabled(pvp);
             check("a stranger is minded only if it has been told so, players may fight, and the server is not a peaceful one", !plain && told == pvp && !peace && !calm);
             check("its owner never is", !e.minds((LivingEntity)p));
-            server.getPlayerManager().remove(her);
-            her.discard();
+            // ---- a friend may see to its thread, and to nothing else
+            net.minecraft.scoreboard.Team us = server.getScoreboard().addTeam("us");
+            server.getScoreboard().addPlayerToTeam(p.getEntityName(), us);
+            server.getScoreboard().addPlayerToTeam(her.getEntityName(), us);
+            boolean friend = !e.minds((LivingEntity)her);
+            e.thread().clear();
+            her.getInventory().selectedSlot = 0;
+            her.getInventory().setStack(0, new ItemStack(ModItems.DREAM_THREAD, 2));
+            ow.getBlockState(at).onUse(ow, her, Hand.MAIN_HAND, hit);
+            int wound = e.left(), minds = e.mode();
+            her.getInventory().setStack(0, ItemStack.EMPTY);
+            ow.getBlockState(at).onUse(ow, her, Hand.MAIN_HAND, hit);
+            check("a friend is let be, may wind thread on it, and may not turn the bead", friend && wound == SpindleEntity.PER_THREAD && e.mode() == minds);
+            server.getScoreboard().removeTeam(us);
+            // ---- and a stranger is held by it like anybody else
+            stranger = her;
+            clear(26);
+            set(at, SpindleEntity.DREAM).turnBead(2);
+            her.teleport(ow, at.getX() + 8.5, Y, at.getZ() + 0.5, 90.0F, 0.0F);
+            war = pvp;
+            server.setPvpEnabled(true);
+        });
+        until("a stranger is caught where players may fight", 200, () -> spindle(at).state() == SpindleEntity.HELD && spindle(at).target() == stranger);
+        after(4, () -> {
+            // three steps nearer than the thread allows
+            far = spindle(at).bound();
+            stranger.refreshPositionAndAngles(at.getX() + 0.5 + far - 1.2, Y, at.getZ() + 0.5, 90.0F, 0.0F);
+            stranger.setVelocity(-0.1, 0.0, 0.0);
+        });
+        after(3, () -> {
+            note("the guards: a stranger who steps nearer is pulled by " + stranger.getVelocity());
+            check("whoever steps nearer is pulled back, but by a pull and not by a hand", stranger.getVelocity().x > 0.05 && stranger.getVelocity().x < 0.5 && stranger.hasStatusEffect(NightGuards.TIED));
+            server.setPvpEnabled(false);
+        });
+        after(6, () -> {
+            check("when players may fight no longer they are let go", spindle(at).target() != stranger && !stranger.hasStatusEffect(NightGuards.TIED));
+            server.setPvpEnabled(war);
+            server.getPlayerManager().remove(stranger);
+            stranger.discard();
             // ---- one who comes
             clear(26);
             set(at, SpindleEntity.DREAM);
@@ -1152,11 +1192,11 @@ public final class DevNightGuards {
 
     // ------------------------------------------------------------------------------------------------ a siege
     /**
-     * Not a check but a measure: how long the nail that may stand for ten minutes stands with these about it and its owner beside it, who does nothing; how many waves had come by then, and how many of the
-     * Sleepless were dead. Each is told as "flowers+spindles", with a w if the flowers have been watered, and an s if the owner is asleep.
+     * Not a check but a measure. The nail is made so fast that nobody gets it out, and for ten waves it is counted for how long there were hands on it: from that can be told when each of the nails would have gone,
+     * with these about it and its owner beside it, who does nothing. Each siege is told as "flowers+spindles", with a w if the flowers have been watered, and an s if the owner is asleep.
      */
     private static void siege() {
-        for (String told : System.getProperty("dreamrift.guard.sieges", "1+0 4+0 4+1 4+1w 6+0 12+0 4+0s 4+1s").strip().split("\\s+")) {
+        for (String told : System.getProperty("dreamrift.guard.sieges", "1+0 3+1 4+0 4+1 4+1w 6+0 12+0 4+0s 3+1s").strip().split("\\s+")) {
             String[] parts = told.replaceAll("[ws]", "").split("\\+");
             int[] g = {Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), told.contains("w") ? 1 : 0};
             boolean sleeps = told.contains("s");
@@ -1170,6 +1210,7 @@ public final class DevNightGuards {
             after(2, () -> {
                 clear(26);
                 hour(16000L);
+                p.setHealth(20.0F);
                 p.teleport(ow, at.getX() + 0.5, Y, at.getZ() + 3.5, 180.0F, 0.0F);
                 p.clearStatusEffects();
                 ow.setBlockState(at, ModBlocks.EATER_NAIL.getDefaultState());
@@ -1181,10 +1222,13 @@ public final class DevNightGuards {
                     }
                 }
                 for (int i = 0; i < g[1]; i++) {
-                    set(at.add(1, 0, 0), SpindleEntity.MOON);
+                    set(at.add(1, 0, i * 2), SpindleEntity.MOON);
                 }
                 Nightmares.quiet = true;
-                waves = 0;
+                notch = BorrowedNight.EATER_NOTCH;
+                BorrowedNight.EATER_NOTCH = 1000000;
+                java.util.Arrays.fill(hands, 0);
+                last = ow.getTime();
             });
             for (int i = 0; i < 3; i++) {
                 after(12, () -> BorrowedNight.strike(ow, at, ow.getBlockState(at), p));
@@ -1196,33 +1240,53 @@ public final class DevNightGuards {
                 });
             }
             after(1, () -> note("the siege begins: nailed " + BorrowedNight.nailed(server)));
-            until("the siege of " + g[0] + " flowers and " + g[1] + " spindles is over", 13000, () -> {
+            until("the siege of " + g[0] + " flowers and " + g[1] + " spindles is over", 14000, () -> {
                 for (int i = 0; i < g[1]; i++) {
                     // (its owner would see to the thread)
-                    if (spindle(at.add(1, 0, 0)) != null && spindle(at.add(1, 0, 0)).left() < 8) {
-                        spindle(at.add(1, 0, 0)).wind(SpindleEntity.MOON, SpindleEntity.PER_NOTCH, 4);
+                    if (spindle(at.add(1, 0, i * 2)) != null && spindle(at.add(1, 0, i * 2)).left() < 8) {
+                        spindle(at.add(1, 0, i * 2)).wind(SpindleEntity.MOON, SpindleEntity.PER_NOTCH, 4);
                     }
                 }
                 p.setHealth(20.0F);
-                waves = Math.max(waves, BorrowedNight.of(server).waves());
                 asleep = SleepManager.isAsleep(p);
+                long now = ow.getTime();
+                if (BorrowedNight.nailed(server)) {
+                    int w = Math.min(hands.length - 1, BorrowedNight.of(server).waves());
+                    for (SleeplessEntity e : ow.getEntitiesByClass(SleeplessEntity.class, new Box(at).expand(8.0), e -> e.isAlive() && e.pulls() && e.hands() == 2)) {
+                        hands[w] += now - last;
+                    }
+                }
+                last = now;
                 return !BorrowedNight.nailed(server);
             });
             after(1, () -> {
-                int owed = BorrowedNight.owed(server);
-                long left = ow.getEntitiesByClass(SleeplessEntity.class, new Box(at).expand(96.0), LivingEntity::isAlive).size();
-                int come = 0;
-                for (int w = 0; w < waves; w++) {
-                    come += Math.min(BorrowedNight.COME_MOST, sleeps ? 1 + w / 2 : 2 + w);
+                BorrowedNight.EATER_NOTCH = notch;
+                StringBuilder by = new StringBuilder();
+                int all = 0;
+                int[] wants = {BorrowedNight.BAD_NOTCH * 3, BorrowedNight.MIDNIGHT_NOTCH * 3, BorrowedNight.EATER_NOTCH * 3, BorrowedNight.SLEEPLESS_NOTCH * 3}, went = new int[4];
+                for (int w = 1; w < hands.length; w++) {
+                    by.append(w == 1 ? "" : " ").append(String.format("%.0f", hands[w] / 20.0));
+                    all += hands[w];
+                    for (int k = 0; k < 4; k++) {
+                        if (went[k] == 0 && all >= wants[k]) {
+                            went[k] = w;
+                        }
+                    }
                 }
-                note("SIEGE " + told + ": " + g[0] + " flowers" + (g[2] > 0 ? " (watered)" : "") + ", " + g[1] + " spindles, the owner " + (sleeps ? asleep ? "asleep to the end" : "asleep, and woken" : "awake") + ": the nail stood " + owed / 20 + " s of " + BorrowedNight.EATER_HOLDS / 20 + ", waves " + waves + ", came " + come + ", of them alive at the end " + left);
+                note("SIEGE " + told + ": " + g[0] + " flowers" + (g[2] > 0 ? " (watered)" : "") + ", " + g[1] + " spindles, the owner " + (sleeps ? asleep ? "asleep to the end" : "asleep, and woken" : "awake") + ": hands on the nail, in seconds by waves: "
+                    + by + "; the four nails would go in wave (0: never) " + java.util.Arrays.toString(went) + "; from the moon " + BorrowedNight.of(server).beyond());
                 if (SleepManager.isAsleep(p)) {
                     SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
                 }
+                // (with the nail out they have nothing left to do but to go for its owner)
+                clear(40);
+                p.setHealth(20.0F);
             });
         }
     }
 
-    private static int waves;
+    private static final int[] hands = new int[12];
+    private static int notch;
+    private static long last;
     private static boolean asleep;
 }

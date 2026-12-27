@@ -5,6 +5,16 @@ What changed from version to version, the newest first. The in-game book says ho
 
 ## Next
 
+**Two that stand guard by night.** For whoever has drawn the night out with a nail and has nobody to watch by it, and for every other night as well.
+
+- **The moonflower** grows out of a bulb and stands two blocks high. By day it hangs its head; at dusk it opens, one petal after another, and goes with the moon across the sky, so that one can tell the hour by it. It is a lamp,
+  moths come to it, and whatever monster comes within fourteen blocks is shot at with seeds of light. Watered with moon water it shoots twice as often till the morning. Shears take a petal or two off it in a night: for dye, for another
+  bulb, for a tea by whose light one sees under the open sky till dawn. Where there is no earth it grows in a tub.
+- **The sentinel spindle** stands on three legs of brass and throws its needle at whoever comes within twelve blocks. The thread goes round them, the needle into the ground behind their back, and for five seconds they come no nearer, are half
+  as fast and cannot jump; by moon thread it is eight. A click tells it whom to mind: monsters, beasts that stray from the herd, strangers where players may fight, or whoever has no owner. How much thread is left one sees by how thick it is.
+- Both of them stand in one's own dream of the house, too, and mind that. In a nightmare they are asleep, and near anybody one has to stand up to oneself they do nothing at all.
+- 2 deeds, 2 chapters, 20 numbers for a server to set, 40 sounds.
+
 **The Thirteenth Hour, to the top of the house.** Behind the landing after No. 60 the door opens now, and there are forty numbers more. The last of them is No. 100, and in No. 100 stands a clock.
 
 - **After lights out, No. 61 to 70.** The lamps come on where somebody goes by, and go on burning where they have been. The cart takes them along again.
