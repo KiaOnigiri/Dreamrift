@@ -15,6 +15,8 @@ import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -56,6 +58,8 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
     private long rolled = -1L, day = -1L, last = -100L;
     private int hour = -1;
     private Crater crater;
+    /** Those of nights long past that nobody has been near since: each closes as soon as somebody is. */
+    private final List<Crater> old = new ArrayList<>();
     private BlockPos ground;
     private Comers comers;
     private FallenStarEntity seen;
@@ -85,6 +89,9 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
         s.hour = n.getInt("hour");
         s.crater = n.contains("crater") ? Crater.read(w, n.getCompound("crater")) : null;
         s.ground = n.contains("ground") ? BlockPos.fromLong(n.getLong("ground")) : null;
+        for (NbtElement e : n.getList("old", NbtElement.COMPOUND_TYPE)) {
+            s.old.add(Crater.read(w, (NbtCompound)e));
+        }
         return s;
     }
 
@@ -104,6 +111,9 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
         if (this.ground != null) {
             n.putLong("ground", this.ground.asLong());
         }
+        NbtList list = new NbtList();
+        this.old.forEach(c -> list.add(c.write()));
+        n.put("old", list);
         return n;
     }
 
@@ -115,7 +125,7 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
             }
             if (world instanceof ServerWorld w) {
                 FallenStar s = of(w.getServer());
-                return s.crater != null && near(s.crater.floor, pos) ? NO : null;
+                return s.crater != null && near(s.crater.floor, pos) && s.crater.here(w) ? NO : null;
             }
             // (whoever plays sees it lie there: they need not ask)
             Box about = new Box(pos).expand(STILL + 1.0, STILL * 2.0 + 1.0, STILL + 1.0);
@@ -186,6 +196,10 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
 
     private void tick() {
         ServerWorld w = this.world;
+        if (!this.old.isEmpty() && w.getTime() % 4L == 0L && this.old.stream().anyMatch(c -> c.here(w))) {
+            this.old.removeIf(c -> c.here(w) && c.heals(w, 8));
+            this.markDirty();
+        }
         switch (this.phase) {
             case NONE -> {
                 if (w.getTime() % 20L == 3L || hurry) {
@@ -433,6 +447,10 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
     private void closes(ServerWorld w) {
         if (this.crater != null) {
             if (!this.crater.here(w)) {
+                if (this.evening(w)) {
+                    this.remembers(this.crater);
+                    this.over();
+                }
                 return;
             }
             this.it(w);
@@ -455,12 +473,17 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
             return;
         }
         // it lies there till the evening
-        long tod = w.getTimeOfDay() % 24000L;
-        if (this.left <= 0 || Grounds.day(w) > this.day && tod > 12500L && tod < 22000L) {
+        if (this.left <= 0 || this.evening(w)) {
             this.over();
         } else if (w.getTime() % 20L == 0L) {
             this.it(w);
         }
+    }
+
+    /** Whether a whole day has gone by since. */
+    private boolean evening(ServerWorld w) {
+        long tod = w.getTimeOfDay() % 24000L;
+        return Grounds.day(w) > this.day && tod > 12500L && tod < 22000L;
     }
 
     private void over() {
@@ -494,5 +517,11 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
 
     FallenStarEntity seen() {
         return this.seen;
+    }
+
+    /** A hole that has still to close. */
+    void remembers(Crater c) {
+        this.old.add(c);
+        this.markDirty();
     }
 }

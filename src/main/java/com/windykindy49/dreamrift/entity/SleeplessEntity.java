@@ -360,7 +360,7 @@ public class SleeplessEntity extends HostileEntity {
         }
     }
 
-    /** Whether it wakes whoever sleeps about it. */
+    /** Whether it cannot bear that anybody sleeps: it wakes them, and goes for their bodies. */
     protected boolean wakes() {
         return true;
     }
@@ -436,7 +436,7 @@ public class SleeplessEntity extends HostileEntity {
 
         @Override
         public boolean canStart() {
-            if (SleeplessEntity.this.getTarget() != null || SleeplessEntity.this.pulls()) {
+            if (SleeplessEntity.this.getTarget() != null || SleeplessEntity.this.pulls() || !SleeplessEntity.this.wakes()) {
                 return false;
             }
             List<SleepingBodyEntity> near = SleeplessEntity.this.getWorld().getEntitiesByClass(SleepingBodyEntity.class, SleeplessEntity.this.getBoundingBox().expand(24.0), e -> !e.isRemoved());

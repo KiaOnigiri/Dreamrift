@@ -354,6 +354,16 @@ public final class DevKeptThings {
         until("and the ground closes there too", 600, () -> star.phase() == FallenStar.NONE);
         after(3, () -> {
             check("nothing is left behind", ow.getBlockState(at.down()).isOf(Blocks.GRASS_BLOCK) && ow.getEntitiesByClass(FallenStarEntity.class, new Box(at).expand(40.0), e -> true).isEmpty());
+            // one that was left open for days, since nobody has come by, does not keep others from falling
+            NbtCompound n = star.writeNbt(new NbtCompound());
+            net.minecraft.nbt.NbtList old = new net.minecraft.nbt.NbtList();
+            old.add(Crater.dig(ow, at.down()).write());
+            n.put("old", old);
+            check("a hole of a night long past is remembered", FallenStar.read(ow, n).writeNbt(new NbtCompound()).getList("old", 10).size() == 1);
+            star.remembers(Crater.read(ow, old.getCompound(0)));
+        });
+        until("and closes as soon as somebody is there", 200, () -> ow.getBlockState(at.down()).isOf(Blocks.GRASS_BLOCK) && ow.getBlockState(at.add(0, -4, 0)).isOf(Blocks.DIRT));
+        after(3, () -> {
             FallenStar.NEAR = near;
             FallenStar.FAR = far;
             FallenStar.FIRST = first;
