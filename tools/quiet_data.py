@@ -97,13 +97,12 @@ w(f'{A}/blockstates/cockerel_trophy.json', {'variants': {'': {'model': f'{M}:blo
 block_self('cockerel_trophy')
 
 imodel('quiet_moonlight')
-# the pillow is a thing one can take hold of: linen over down, thinner towards its seam. It is held by a corner
+# the pillow is a thing one can take hold of: linen over down, two boxes one in the other, so that it is thinner towards its seam. It is held by a corner
 def _pillow():
     p = lambda uv: {'uv': uv, 'texture': '#p'}
-    rim = p([14, 8, 16, 10])
     return {'textures': {'p': f'{M}:item/quiet_pillow', 'particle': f'{M}:item/quiet_pillow'}, 'elements': [
-        {'from': [2, 1, 5], 'to': [14, 15, 11], 'faces': {'north': p([0, 0, 6, 7]), 'south': p([6, 0, 12, 7]), 'west': p([12, 0, 15, 7]), 'east': p([15, 0, 12, 7]), 'up': p([0, 8, 6, 11]), 'down': p([6, 8, 12, 11])}},
-        {'from': [1, 0, 7], 'to': [15, 16, 9], 'faces': {s: rim for s in ('north', 'south', 'west', 'east', 'up', 'down')}}],
+        {'from': [3, 2, 4], 'to': [13, 14, 12], 'faces': {'north': p([0.5, 0.5, 5.5, 6.5]), 'south': p([6.5, 0.5, 11.5, 6.5]), 'west': p([0.5, 0.5, 4.5, 6.5]), 'east': p([6.5, 0.5, 10.5, 6.5]), 'up': p([0.5, 0.5, 5.5, 4.5]), 'down': p([6.5, 2.5, 11.5, 6.5])}},
+        {'from': [2, 1, 6], 'to': [14, 15, 10], 'faces': {'north': p([0, 0, 6, 7]), 'south': p([6, 0, 12, 7]), 'west': p([12, 0, 14, 7]), 'east': p([14, 0, 12, 7]), 'up': p([0, 8, 6, 10]), 'down': p([6, 8, 12, 10])}}],
         'display': {'thirdperson_righthand': {'rotation': [0, -90, 55], 'translation': [0, 4.5, 0.5], 'scale': [0.9] * 3}, 'thirdperson_lefthand': {'rotation': [0, 90, -55], 'translation': [0, 4.5, 0.5], 'scale': [0.9] * 3},
             'firstperson_righthand': {'rotation': [6, -66, 24], 'translation': [0.6, 2.2, -1.0], 'scale': [0.34] * 3}, 'firstperson_lefthand': {'rotation': [6, 114, -24], 'translation': [0.6, 2.2, -1.0], 'scale': [0.34] * 3},
             'ground': {'translation': [0, 2, 0], 'scale': [0.5] * 3}, 'gui': {'rotation': [16, 158, 18], 'translation': [0, 0, 0], 'scale': [0.88] * 3}, 'head': {'rotation': [90, 0, 0], 'translation': [0, 7, 0], 'scale': [0.9] * 3},

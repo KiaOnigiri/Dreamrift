@@ -130,11 +130,32 @@ public final class DevQuietShots {
         });
     }
 
+    /** (Nobody is to wake of it while others are being looked at; only where it is the sleep itself that is looked at it is left as it is.) */
+    static boolean steady;
+
+    private static void deep() {
+        if (steady && duty.ward instanceof Sleeper s) {
+            s.depth = Math.max(85.0F, s.depth);
+        }
+    }
+
+    /** The lamps about the bed are out. */
+    static void dark() {
+        server("it is dark by the bed", 14, p -> {
+            for (BlockPos q : BlockPos.iterate(duty.island.here.add(-9, -2, -9), duty.island.here.add(9, 6, 9))) {
+                if (com.windykindy49.dreamrift.quiet.block.SpentLightBlock.burns(duty.world.getBlockState(q))) {
+                    com.windykindy49.dreamrift.quiet.block.SpentLightBlock.out(duty.world, q.toImmutable());
+                }
+            }
+        });
+    }
+
     /** The camera, by the bed as it stands on the island. */
     static void see(double x, double y, double z, double tx, double ty, double tz, int wait, String name) {
         boolean[] done = new boolean[1];
         step("see " + name, c -> c.getServer().execute(() -> {
             ServerPlayerEntity p = player(c);
+            deep();
             p.stopRiding();
             Vec3d o = Vec3d.ofBottomCenter(duty.island.here);
             place(p, o.add(x, y, z), o.add(tx, ty, tz));
@@ -199,6 +220,7 @@ public final class DevQuietShots {
         boolean[] done = new boolean[1];
         step("look " + name, c -> c.getServer().execute(() -> {
             ServerPlayerEntity p = player(c);
+            deep();
             p.stopRiding();
             Vec3d o = Vec3d.ofBottomCenter(duty.island.here).add(lawn);
             place(p, o.add(x, y, z), o.add(tx, ty, tz));
@@ -274,6 +296,7 @@ public final class DevQuietShots {
             see(0.0, 14.0, -6.0, 0.0, 17.0, 4.0, 6, "q_lids");
             ward(s -> s.depth = 80.0F, 30);
         }
+        server("steady", 1, p -> steady = true);
         if (what.contains("foes")) {
             late(130.0F);
             server("they come", 1, p -> {
@@ -358,12 +381,13 @@ public final class DevQuietShots {
             for (int i = 0; i < 5; i++) {
                 look(2.4, 2.6, -3.6, 0.0, 0.0, -0.4 + i * 0.4, 8, "q_shadow_" + i);
             }
+            dark();
             server("a shadow on the chest", 80, p -> {
                 duty.foes.values().forEach(Entity::discard);
                 who[0] = foe(Hours.Who.SHADOW, 1.0, 0.0, 0.0);
             });
             see(1.9, 1.9, 2.2, 0.0, 0.7, 0.4, 24, "q_chest_a");
-            see(-1.6, 1.4, 1.5, 0.0, 0.8, 0.4, 8, "q_chest_b");
+            see(1.1, 1.3, 1.9, 0.0, 0.8, 0.2, 8, "q_chest_b");
             server("a lamp", 24, p -> duty.world.setBlockState(duty.island.here.add(1, 0, 1), Blocks.TORCH.getDefaultState()));
             see(1.9, 1.9, 2.2, 0.0, 0.7, 0.4, 4, "q_chest_lit");
             // ---- a draught, and lamps

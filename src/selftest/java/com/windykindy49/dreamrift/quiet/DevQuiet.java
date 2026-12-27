@@ -48,6 +48,11 @@ public final class DevQuiet {
     public static void script(MinecraftServer server, Set<String> skip) {
         ow = server.getOverworld();
         after(1, () -> Firm.open = true);
+        String bot = System.getProperty("dreamrift.quiet.bot");
+        if (bot != null) {
+            // (no check, but a look at how hard it is)
+            DevQuietBot.script(server, bot);
+        }
         if (!skip.contains("q1")) {
             DevQuietIn.script(server);
             name("q1");
