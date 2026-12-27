@@ -5,9 +5,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hotel_kit import *
 from hotel_kit import _hash
 
-GLAZE = tones('5c5a78', '8a8aa6', 'b8bccf', 'dde0e8', 'f4f3ee', 'fffdf6', n=11)
-TEA = tones('2a1208', '4a200e', '743a18', 'a05a26', 'c6823e', 'e4ae6a', n=11)
-STITCH = tones('5c1a28', '8f2f3c', 'b9484c', 'd8746c', n=11)
 KEPT = ('manager_trophy', 'bogey_trophy', 'double_trophy')
 
 
@@ -175,48 +172,62 @@ def bogey():
 
 
 # ------------------------------------------------------------------------------------------------ the tea
-def _thread(img, x, y, w, h):
-    """A red thread goes round it, in long even stitches."""
+_POT, _TEA, _SEAM, _GILT = _C('a9afc6', 'c9cede', 'e6e8ef', 'f9f7f1'), _C('4a200e', '743a18', 'a05a26'), _C('8f2f3c', 'b9484c'), _C('a8761f', 'd1a02f', 'eec755')
+
+
+def _pot(stitched=False, base=2):
+    """White ware: one tone to a side with a clump of the next, a light rim; and round it a red thread in long stitches."""
+    def f(img, x, y, w, h, side, seed):
+        for j in range(h):
+            for i in range(w):
+                t = base + (1 if side == 'up' or j == 0 and h > 2 else -1 if side == 'down' or j == h - 1 and h > 2 or side in ('east', 'west') and i == w - 1 and w > 2 else 0)
+                put(img, x + i, y + j, _POT[max(0, min(3, t))])
+                if stitched and j == 2 and i % 3 != 2: put(img, x + i, y + j, _SEAM[1 if i % 3 == 0 else 0])
+    return Mat(f, ('pot', stitched, base))
+
+
+def _saucer(img, x, y, w, h):
     for i in range(w):
-        if i % 3 != 2:
-            put(img, x + i, y + 1, tone(STITCH, 6.5 if i % 3 == 0 else 5.0))
+        for j in range(h):
+            if min(i, j, w - 1 - i, h - 1 - j) == 0: put(img, x + i, y + j, _SEAM[1] if (i + j) % 3 == 0 else _POT[3])
 
 
-def _surface(img, x, y, w, h):
+def _drunk(img, x, y, w, h):
     """The tea: and whoever bends over it is looked at out of it, by two eyes and no more, so that they are eyes from whichever side one bends."""
     for j in range(h):
-        for i in range(w):
-            u, v = i - (w - 1) / 2, j - (h - 1) / 2
-            put(img, x + i, y + j, tone(TEA, 4.4 + (0.5 if v < 0 else -0.3 if v > 0 else 0.0) if max(abs(u), abs(v)) < 2 else 2.4))
-    put(img, x + 1, y + 2, tone(TEA, 0.0)); put(img, x + 3, y + 2, tone(TEA, 0.0))
+        for i in range(w): put(img, x + i, y + j, _TEA[2 if (i + j) in (2, 3) else 1])
+    for i in (0, 3): put(img, x + i, y + 1, rgb('120a08')); put(img, x + i, y + 2, rgb('120a08'))
+
+
+def _ear(img, x, y, w, h):
+    """A handle seen from the side: a hole in it, where one's finger goes."""
+    for j in range(h):
+        for i in range(w): put(img, x + i, y + j, _POT[3 if j == 0 else 1 if j == h - 1 else 2])
+
+
+def _hole(mirrored):
+    def f(img, x, y, w, h):
+        _ear(img, x, y, w, h)
+        for j in (1, 2): put(img, x + (w - 1 if mirrored else 0), y + j, (0, 0, 0, 0))
+    return f
 
 
 def double():
     p = Piece('double_trophy', 64, 1321, cutout=True)
     p.backs = False
-    glaze, rim = m_smooth(GLAZE, 8.0, name='glaze'), m_smooth(GLAZE, 9.0, name='rim')
-    def edge(img, x, y, w, h):
-        for i in range(w):
-            for j in range(h):
-                e = min(i, j, w - 1 - i, h - 1 - j)
-                if e == 0:
-                    put(img, x + i, y + j, tone(STITCH, 5.5) if (i + j) % 3 == 0 else tone(GLAZE, 9.5 if i + j < w else 8.0))
-    p.box((5, 0, 5), (11, 0.5, 11), glaze, skip=('up',))
-    p.box((4, 0.5, 4), (12, 1.1, 12), rim, over={'up': edge}); p.box((3, 0.5, 5.4), (13, 1.05, 10.6), rim, over={'up': edge}); p.box((5.4, 0.5, 3), (10.6, 1.05, 13), rim, over={'up': edge})
+    p.box((3, 0, 3), (13, 1, 13), _pot(), over={'up': _saucer})
     # the cup is hollow, and half full
-    p.box((6, 1.1, 6), (10, 1.7, 10), glaze, skip=('up', 'down'))
-    p.box((5.4, 1.7, 5.4), (10.6, 2.6, 10.6), m_smooth(GLAZE, 7.0, name='belly'))
-    for a, b, inner in (((5, 2.6, 5), (11, 6.4, 5.8), 'south'), ((5, 2.6, 10.2), (11, 6.4, 11), 'north'), ((5, 2.6, 5.8), (5.8, 6.4, 10.2), 'east'), ((10.2, 2.6, 5.8), (11, 6.4, 10.2), 'west')):
-        p.box(a, b, glaze, mats={inner: m_smooth(GLAZE, 5.0, name='within'), 'up': rim}, over={s: _thread for s in ('north', 'south', 'east', 'west') if s != inner}, skip=() if a[2] in (5, 10.2) else ('north', 'south'))
-    p.box((5.8, 2.6, 5.8), (10.2, 5.0, 10.2), flat(TEA, 2.0, 'tea'), over={'up': _surface}, only=('up',))
+    for a, b, inner in (((5, 1, 5), (11, 7, 6), 'south'), ((5, 1, 10), (11, 7, 11), 'north'), ((5, 1, 6), (6, 7, 10), 'east'), ((10, 1, 6), (11, 7, 10), 'west')):
+        p.box(a, b, _pot(True), mats={inner: _pot(False, 0)}, skip=('down',) if a[2] in (5, 10) else ('down', 'north', 'south'))
+    p.box((6, 1, 6), (10, 5, 10), _pot(), over={'up': _drunk}, only=('up',))
     # it has a handle for each of the two
-    for x0, x1, x2 in ((11, 12.1, 13), (5, 3.9, 3)):
-        a, b = sorted((x0, x1)); c, d = sorted((x1, x2))
-        p.box((a, 5.0, 7.5), (b, 5.8, 8.5), rim); p.box((a, 2.9, 7.5), (b, 3.7, 8.5), glaze); p.box((c, 2.9, 7.5), (d, 5.8, 8.5), glaze)
+    for x0, x1, near in ((11, 13, 'west'), (3, 5, 'east')):
+        out = near == 'east'
+        p.box((x0, 2, 7), (x1, 6, 9), _pot(), over={'north': _hole(not out), 'south': _hole(out)}, skip=(near,))
     # and there are two spoons, each lying the other way round
-    silver = m_brass(7.0, name='gilt')
-    p.box((5.9, 1.05, 3.5), (7.3, 1.5, 4.7), silver, skip=('down',)); p.box((7.3, 1.05, 3.9), (11.6, 1.4, 4.3), silver, skip=('down',))
-    p.box((8.7, 1.05, 11.3), (10.1, 1.5, 12.5), silver, skip=('down',)); p.box((4.4, 1.05, 11.7), (8.7, 1.4, 12.1), silver, skip=('down',))
+    gilt = Mat(lambda img, x, y, w, h, side, seed: [put(img, x + i, y + j, _GILT[0 if side == 'down' else 2 if side == 'up' and (i + j) % 3 else 1]) for i in range(w) for j in range(h)], ('gilt',))
+    p.box((4, 1, 3), (6, 2, 5), gilt, skip=('down',)); p.box((6, 1, 3), (11, 2, 4), gilt, skip=('down', 'west'))
+    p.box((10, 1, 11), (12, 2, 13), gilt, skip=('down',)); p.box((5, 1, 12), (10, 2, 13), gilt, skip=('down', 'east'))
     return p, {}
 
 

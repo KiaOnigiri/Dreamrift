@@ -5,7 +5,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hotel_kit import *
 from hotel_kit import _hash
-from own_tex import SHEEN, NIGHT, bow
+from own_tex import SHEEN, NIGHT, bow, few
 from px import save
 
 MADE = {}
@@ -18,38 +18,38 @@ def pic(path):
 EXIT = tones('041c12', '0a3a24', '12603a', '1f8a54', '3cb878', '82e0ac', 'd4fce4', n=11)
 WRAP = tones('8a7a66', 'a89a84', 'c8bca6', 'e2d8c4', 'f2ebdc', 'fcf9f2', n=11)
 
-# ------------------------------------------------------------------------------------------------ the parcel: cream paper with the bell of the house on it, and a ribbon of wine red
+# ------------------------------------------------------------------------------------------------ the parcel: cream paper, and a ribbon of wine red
 def ribbon(img, x0, y0, w, h, across):
+    """Four wide, in three flat tones: a light edge, the ribbon, a dark edge."""
     for j in range(h):
         for i in range(w):
-            k = j if across else i
-            n = h if across else w
-            put(img, x0 + i, y0 + j, tone(DYE['red'], (6.5, 5.5, 4.0, 3.0)[min(3, k * 4 // n)]))
+            put(img, x0 + i, y0 + j, tone(DYE['red'], (7, 5, 5, 3)[j if across else i]))
 
 def paper(img, w, h, base, seed):
+    """Three tones of cream in clumps."""
     for j in range(h):
         for i in range(w):
-            t = base + (nz(i, j, seed, 5, 5, 16, 16) - 0.5) * 1.0 - j * 0.05
-            if (i + j * 2) % 7 == 3 and (i * 3 + j) % 5 == 1:
-                t -= 1.4                                                        # little bells, or dots that might be
-            put(img, i, j, tone(WRAP, round(t * 2) / 2))
+            n = nz(i, j, seed, 4, 3, 16, 16)
+            put(img, i, j, tone(WRAP, base + (1 if n > 0.62 else -1 if n < 0.38 else 0)))
 
 @pic('block/wing_gift_side.png')
 def gift_side():
-    img = new(); paper(img, 16, 16, 7.6, 3)
+    """Three rows of it are the edge of the lid, the last seven the box."""
+    img = new(); paper(img, 16, 16, 7, 3)
     for i in range(16):
-        put(img, i, 0, tone(WRAP, 9)); put(img, i, 2, tone(WRAP, 4.5)); put(img, i, 9, tone(WRAP, 4.5))
+        put(img, i, 0, tone(WRAP, 9)); put(img, i, 2, tone(WRAP, 5)); put(img, i, 9, tone(WRAP, 4)); put(img, i, 15, tone(WRAP, 5))
     ribbon(img, 6, 0, 4, 16, False)
+    for i in range(6, 10):
+        put(img, i, 9, tone(DYE['red'], 2))                                     # (it is dark under the lid)
     return img
 
 @pic('block/wing_gift_top.png')
 def gift_top():
-    img = new(); paper(img, 16, 16, 8.4, 5)
+    img = new(); paper(img, 16, 16, 8, 5)
     ribbon(img, 6, 0, 4, 16, False); ribbon(img, 0, 6, 16, 4, True)
-    for j in range(16):
-        for i in range(16):
-            if (i in (0, 15) or j in (0, 15)):
-                put(img, i, j, tone(WRAP, 9.5 if i == 0 or j == 0 else 5))
+    for i in range(6, 10):
+        for j in range(6, 10):
+            put(img, i, j, tone(DYE['red'], 7 if 6 < i < 9 and 6 < j < 9 else 5))    # the knot
     return img
 
 @pic('block/wing_gift_bow.png')
@@ -58,27 +58,34 @@ def gift_bow():
     img = new()
     rows(img, 0, 8, '''
 ..aaa......aaa..
-.abbba....abbba.
-.ab.bba..abb.ba.
-.abb.bbaabb.bba.
-..abbbbccbbbba..
-...aaabccbaaa...
-.....abccba.....
-....abb..bba....
-''', {'a': (DYE['red'], 3.0), 'b': (DYE['red'], 6.5), 'c': (DYE['red'], 8.0)})
+.accba....abcca.
+.abbbba..abbbba.
+.abbbabccbabbba.
+.abbaabccbaabba.
+..aaabbccbbaaa..
+....aba..aba....
+....aa....aa....
+''', {'a': (DYE['red'], 3), 'b': (DYE['red'], 5), 'c': (DYE['red'], 7)})
     return img
 
 @pic('block/wing_gift_in.png')
 def gift_in():
-    """Opened: tissue paper, and nothing under it any more."""
+    """Opened: tissue paper, and nothing under it any more. Round it the edge of the box."""
     img = new()
     for j in range(16):
         for i in range(16):
-            n = nz(i, j, 11, 4, 4, 16, 16)
-            t = 6.0 + (n - 0.5) * 5.0
-            if min(i, j, 15 - i, 15 - j) == 0:
-                t = 3.0
-            put(img, i, j, tone(DYE['pink'], round(t)))
+            n = nz(i, j, 11, 3, 3, 16, 16); m = min(i, j, 15 - i, 15 - j)
+            put(img, i, j, tone(WRAP, 8) if m < 4 else tone(DYE['pink'], 3) if m == 4 and (i == 4 or j == 4) else tone(DYE['pink'], 8 if n > 0.6 else 5 if n < 0.42 else 6))
+    return img
+
+@pic('block/wing_gift_lid.png')
+def gift_lid():
+    """The lid from within: bare board with an edge."""
+    img = new()
+    for j in range(16):
+        for i in range(16):
+            m = min(i, j, 15 - i, 15 - j)
+            put(img, i, j, tone(WRAP, 8 if m <= 2 else 3 if m == 3 and (i == 3 or j == 3) else 5 if nz(i, j, 7, 4, 3, 16, 16) > 0.42 else 4))
     return img
 
 # ------------------------------------------------------------------------------------------------ the way out
@@ -94,13 +101,13 @@ def sign(img, x0, y0):
     """The face of it, 16 by 8: somebody on their way, and the door they are on their way to."""
     for j in range(8):
         for i in range(16):
-            put(img, x0 + i, y0 + j, tone(EXIT, 1.0 if min(i, j, 15 - i, 7 - j) == 0 else 3.5 if (i * 5 + j * 3) % 11 else 3.9))
+            put(img, x0 + i, y0 + j, tone(EXIT, 1 if min(i, j, 15 - i, 7 - j) == 0 else 4))
     for j, row in enumerate(RUNNER.strip('\n').split('\n')):
         for i, ch in enumerate(row):
             if ch == '#':
-                put(img, x0 + 1 + i, y0 + 1 + j, tone(EXIT, 10 if j < 4 else 9.4))
+                put(img, x0 + 1 + i, y0 + 1 + j, tone(EXIT, 9))
             elif 9 < i < 13:
-                put(img, x0 + 1 + i, y0 + 1 + j, tone(EXIT, 1.2 if j < 3 else 1.8))     # it is dark behind it
+                put(img, x0 + 1 + i, y0 + 1 + j, tone(EXIT, 2))     # it is dark behind it
 
 @pic('block/wing_exit.png')
 def exit_():
@@ -108,7 +115,7 @@ def exit_():
     sign(img, 0, 0)
     for j in range(8, 16):                                                         # its case, of brass
         for i in range(16):
-            put(img, i, j, tone(BRASS, 7.0 if j == 8 else 5.5 - (j - 8) * 0.24))
+            put(img, i, j, tone(BRASS, 7 if j == 8 else 4 if j == 15 else 5))
     return img
 
 @pic('item/wing_exit.png')
@@ -123,6 +130,7 @@ def exit_item():
 
 # ------------------------------------------------------------------------------------------------ things
 @pic('item/wing_case.png')
+@few(12)
 def case():
     """A cloakroom in a suitcase: the leather of the house, its number on a brass plate, and a claim ticket on the handle."""
     img = draw({'l': Part(LEATHER, fade(0.6, 1.0, 1.0, 0.15), lo=4, hi=8, line=(1, 2, 3)), 'g': Part(BRASS, level(0.8), lo=5, hi=9, line=(1, 2, 3)), 'h': Part(LEATHER, level(0.4), lo=2, hi=5, line=(0, 1, 2)), 't': Part(PAPER, level(0.8), lo=7, hi=10, line=(3, 4, 5))}, """
@@ -151,6 +159,7 @@ def case():
 
 SKY = tones('10143a', '232a66', '3e4a94', '6a72ba', '9aa0d8', 'd0c8e8', 'f8e8dc', n=11)
 @pic('item/wing_view.png')
+@few(14)
 def view():
     """The frame, and in it a hill and a moon that are somewhere else."""
     img = new()
@@ -205,6 +214,7 @@ ddddd
     return img
 
 @pic('item/wing_tag.png')
+@few(10)
 def tag():
     """A round tag for a collar, with the number struck on it that was not to be had anywhere."""
     img = draw({'g': Part(SHEEN, ball(), lo=5, hi=10, line=(1, 2, 3)), 'r': Part(BRASS, level(0.7), lo=4, hi=8, line=(1, 2, 3))}, """
@@ -237,41 +247,38 @@ def tag():
 # ------------------------------------------------------------------------------------------------ entities
 @pic('entity/wing_view.png')
 def view_frame():
+    """A frame of brass, two texels wide; and its pane while there is nothing to be seen in it: evening, and a gleam aslant, as there is on all glass."""
     img = new(64, 64)
     for j in range(32):
         for i in range(32):
             e = min(i, j, 31 - i, 31 - j)
             if e < 2:
-                t = (7.6 if (j == 0 or i == 0) else 3.2) if e == 0 else (5.2 if (i == 1 or j == 1) and i < 31 and j < 31 else 6.2)
-                if (i + j) % 11 == 0:
-                    t += 0.8
-                put(img, i, j, tone(BRASS, t))
-    for x, y in ((0, 0), (30, 0), (0, 30), (30, 30)):                              # a rose in each corner
-        put(img, x, y, tone(BRASS, 8.5)); put(img, x + 1, y, tone(BRASS, 6)); put(img, x, y + 1, tone(BRASS, 6)); put(img, x + 1, y + 1, tone(BRASS, 3))
+                put(img, i, j, tone(BRASS, (8 if j == 0 or i == 0 else 3) if e == 0 else 5.5))
+    for x, y in ((0, 0), (30, 0), (0, 30), (30, 30)):                              # a knob in each corner
+        put(img, x, y, tone(BRASS, 8)); put(img, x + 1, y, tone(BRASS, 5.5)); put(img, x, y + 1, tone(BRASS, 5.5)); put(img, x + 1, y + 1, tone(BRASS, 3))
     for i in range(32):
-        put(img, i, 32, tone(BRASS, 6.5)); put(img, i, 33, tone(BRASS, 4))
-    for j in range(28):                                                           # the pane while there is nothing to be seen in it: haze, and a light somewhere behind
+        put(img, i, 32, tone(BRASS, 5.5)); put(img, i, 33, tone(BRASS, 3))
+    for j in range(28):
         for i in range(28):
-            d = math.hypot(i - 17, j - 10)
-            t = 3.4 + max(0.0, 3.6 - d * 0.28) + (nz(i, j, 7, 9, 9, 28, 28) - 0.5) * 1.6
-            put(img, 34 + i, 2 + j, tone(SKY, round(t * 2) / 2))
-    for k in range(10):
-        for d in (0, 1, 4):
-            put(img, 34 + 4 + k + d, 2 + 20 - k, blend(img.getpixel((34 + 4 + k + d, 2 + 20 - k)), (255, 255, 255, 255), 0.16))
+            v = j / 28.0 + (nz(i, j, 7, 5, 5, 28, 28) - 0.5) * 0.22
+            put(img, 34 + i, 2 + j, tone(SKY, 2 if v < 0.38 else 3 if v < 0.72 else 4))
+    for k in range(9):
+        for d in (0, 1, 2, 6):
+            put(img, 34 + 6 + k + d, 2 + 18 - k, tone(SKY, 6))
     return img
+
 
 @pic('entity/wing_chain.png')
 def chain_skin():
+    """The rail with its slit, the post's end of it, and the links by turns light and dark."""
     img = new(16, 16)
     for j in range(8):
-        for i in range(16):
-            put(img, i, j, tone(BRASS, 6.5 - j * 0.35 + (0.8 if (i + j) % 5 == 0 else 0)))
-    for i in range(2, 6):                                                          # the slit the chain runs in
-        put(img, i, 2, tone(BRASS, 1))
-    for i in range(6, 16):
-        for j in range(3, 6):
-            put(img, i, j, tone(BRASS, 7.5 if j == 3 else 5))
+        for i in range(16): put(img, i, j, tone(BRASS, 7.5 if j == 0 else 3.5 if j >= 5 else 5.5))
+    for i in range(2, 6): put(img, i, 2, tone(BRASS, 1))
+    for i in range(8): put(img, i, 8, tone(BRASS, 8 if i in (1, 2) else 6)); put(img, i, 9, tone(BRASS, 5.5))
+    for i in range(8, 16): put(img, i, 8, tone(BRASS, 5 if i in (9, 10) else 3)); put(img, i, 9, tone(BRASS, 3))
     return img
+
 
 def panelled(img, x0, y0, w, h, r, base, seed):
     for j in range(h):
@@ -377,6 +384,7 @@ def door_light():
     return img
 
 # (the cat with the number on its tag is painted together with the one that has none: hotel_forms3.py)
+
 @pic('gui/wing_marks.png')
 def marks():
     """What stands beside a name in the guest book, in the ink of the desk: the clock that has been stopped, and the paw of a cat that has walked over the wet page."""
