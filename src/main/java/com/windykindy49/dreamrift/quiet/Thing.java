@@ -17,7 +17,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 /** A thing that needs a quiet night: a candle that is to burn till morning, an egg out of a dream, a bed of plants. It has no ears, and nobody need tread softly by it; but there are other ways to lose each of them. */
-abstract class Thing extends Ward {
+public abstract class Thing extends Ward {
     /** How well it stands with it when a watch begins, out of a hundred. */
     public static double BEGINS = 74.0;
 

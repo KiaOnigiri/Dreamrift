@@ -30,7 +30,7 @@ import net.minecraft.world.event.listener.GameEventListener;
  * How one hears in one's sleep: as the sculk does. Whatever sets it off is heard here, wool deadens it, and whoever goes softly goes unheard. Nearer than eight blocks every step
  * is heard, farther off only what is louder than a step, and beyond sixteen nothing.
  */
-final class Hearing implements GameEventListener {
+public final class Hearing implements GameEventListener {
     /** How near a step is heard, and how near anything is. */
     public static int NEAR = 8, FAR = 16;
     /** How much of the depth of a sleep the common noises take away: a step, a blow, a block set down, one broken, a door, a bang. */

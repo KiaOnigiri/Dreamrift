@@ -28,7 +28,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.village.VillagerProfession;
 
 /** Somebody who sleeps. What can be lost is the depth of their sleep: every noise takes of it, and quiet gives it back. */
-final class Sleeper extends Ward {
+public final class Sleeper extends Ward {
     /** Who it is. How sharp their ears are, and how often of themselves they do what is theirs to do. */
     enum Kind {
         BABY(0.6F), VILLAGER(1.0F), SMITH(1.0F), CAT(1.5F);

@@ -14,7 +14,7 @@ import net.minecraft.world.LightType;
  * An egg that the First Cockerel has left behind. It has to be kept warm: by a fire near it, by two hands on it; and whoever is cold comes and wants it for himself, and the Sleepless knock at it till it cracks. In the morning
  * somebody comes out of it who is nowhere else to be found. If it has grown cold there, it lies here as it lay, and one may try again another night.
  */
-final class Egg extends Thing {
+public final class Egg extends Thing {
     /** What it loses in a second where nothing warms it, what it gains by a fire, and under two hands. */
     public static double COOLS = 0.30, WARMS = 0.55, HANDS = 1.6;
     /** How light it has to be about it for something to be near enough to warm it. */

@@ -35,7 +35,7 @@ import net.minecraft.util.math.Vec3d;
  * A bed of plants that dreams, and in its dream everything on it is ripe already. Those who are hungry come for it, and carry it off mouthful by mouthful; whatever is left in the morning has grown to twice its size.
  * What was eaten there is here as it was: one loses nothing by it but the night.
  */
-final class Patch extends Thing {
+public final class Patch extends Thing {
     /** How many plants one can sit by at once, how far they may lie from the first, and how many mouthfuls there are in each. */
     public static int MOST = 24, FAR = 5, MOUTHFULS = 3;
     /** How long one has to see to a plant till it has recovered by a mouthful, in ticks. */

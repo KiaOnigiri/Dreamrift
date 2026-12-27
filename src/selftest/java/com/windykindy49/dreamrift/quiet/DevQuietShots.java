@@ -34,18 +34,18 @@ import net.minecraft.village.VillagerProfession;
 
 /** The quiet hour as the game draws it: quiet:way+sky+sleep+foes+late+gate+wall+light+end+woken, and grown, smith or cat for whoever sleeps. */
 public final class DevQuietShots {
-    private static BlockPos chair;
-    private static Duty duty;
-    private static Entity sleeper;
+    static BlockPos chair;
+    static Duty duty;
+    static Entity sleeper;
 
     private DevQuietShots() {
     }
 
-    private static boolean in(ServerPlayerEntity p) {
+    static boolean in(ServerPlayerEntity p) {
         return p != null && QuietWorld.is(p.getWorld());
     }
 
-    private static ServerPlayerEntity me() {
+    static ServerPlayerEntity me() {
         return player(MinecraftClient.getInstance());
     }
 
@@ -91,7 +91,7 @@ public final class DevQuietShots {
         });
     }
 
-    private static void tell(String when) {
+    static void tell(String when) {
         server("where they lie " + when, 1, p -> {
             if (sleeper instanceof net.minecraft.entity.LivingEntity e) {
                 Dreamrift.LOG.info("WAKINGSHOT " + when + " the sleeper is at " + e.getPos() + ", asleep " + e.isSleeping() + " in " + e.getSleepingPosition().orElse(null) + ", " + e.getPose() + ", effects " + e.getActiveStatusEffects().keySet());
@@ -99,7 +99,7 @@ public final class DevQuietShots {
         });
     }
 
-    private static void sit() {
+    static void sit() {
         tell("before one sits down");
         server("sits down", 6, p -> {
             p.getAbilities().flying = false;
@@ -110,7 +110,7 @@ public final class DevQuietShots {
         });
     }
 
-    private static void there() {
+    static void there() {
         step("on the island", c -> { }, () -> in(me()), 700, 0, null);
         settled(30);
         server("whose watch it is", 1, p -> {
@@ -121,7 +121,7 @@ public final class DevQuietShots {
     }
 
     /** The clock is put forward; {@code far} is minutes after ten. */
-    private static void late(float minutes) {
+    static void late(float minutes) {
         server("it is " + minutes + " after ten", 12, p -> {
             duty.ticks = Duty.DUSK + Math.round(minutes / 60.0F * (Duty.HOUR + Duty.LULL));
             QuietNet.clock(p, duty);
@@ -129,7 +129,7 @@ public final class DevQuietShots {
     }
 
     /** The camera, by the bed as it stands on the island. */
-    private static void see(double x, double y, double z, double tx, double ty, double tz, int wait, String name) {
+    static void see(double x, double y, double z, double tx, double ty, double tz, int wait, String name) {
         boolean[] done = new boolean[1];
         step("see " + name, c -> c.getServer().execute(() -> {
             ServerPlayerEntity p = player(c);
@@ -140,17 +140,17 @@ public final class DevQuietShots {
         }), () -> done[0], 200, wait, name);
     }
 
-    private static void ward(java.util.function.Consumer<Sleeper> act, int wait) {
+    static void ward(java.util.function.Consumer<Sleeper> act, int wait) {
         server("the sleeper", wait, p -> act.accept((Sleeper)duty.ward));
     }
 
-    private static MobEntity foe(Hours.Who who, double x, double y, double z) {
+    static MobEntity foe(Hours.Who who, double x, double y, double z) {
         Vec3d at = Vec3d.ofBottomCenter(duty.island.here).add(x, y, z);
         return duty.send(who, new Duty.Gate(0, at), 0);
     }
 
     /** A level piece of ground out of doors, as seen from the bed: there is room there for whatever is to be looked at. */
-    private static Vec3d lawn = Vec3d.ZERO;
+    static Vec3d lawn = Vec3d.ZERO;
 
     private static int top(int x, int z) {
         for (int y = 9; y > -9; y--) {
@@ -189,11 +189,11 @@ public final class DevQuietShots {
         });
     }
 
-    private static MobEntity out(Hours.Who who, double x, double z) {
+    static MobEntity out(Hours.Who who, double x, double z) {
         return foe(who, lawn.x + x, lawn.y, lawn.z + z);
     }
 
-    private static void look(double x, double y, double z, double tx, double ty, double tz, int wait, String name) {
+    static void look(double x, double y, double z, double tx, double ty, double tz, int wait, String name) {
         boolean[] done = new boolean[1];
         step("look " + name, c -> c.getServer().execute(() -> {
             ServerPlayerEntity p = player(c);
@@ -205,7 +205,11 @@ public final class DevQuietShots {
     }
 
     public static void all(List<String> what) {
+        if (DevQuietShots2.things(what)) {
+            return;
+        }
         room(what);
+        DevQuietShots2.awake(what);
         boolean way = what.contains("way");
         if (way) {
             server("in the room", 1, p -> place(p, Vec3d.ofBottomCenter(chair).add(0.0, 2.1, 0.0).add(Vec3d.of(home.foot.subtract(home.head)).multiply(2.0)), Vec3d.ofCenter(home.head)));
@@ -436,6 +440,7 @@ public final class DevQuietShots {
             look(3.0, 2.4, -5.0, 0.0, 0.3, 0.0, 6, "q_cat");
             server("gone", 2, p -> duty.foes.values().forEach(Entity::discard));
         }
+        DevQuietShots2.there(what);
         if (what.contains("gate")) {
             late(56.0F);
             server("a gate", 1, p -> {

@@ -16,7 +16,7 @@ import net.minecraft.util.math.Vec3d;
  * A candle that is to burn till morning. It minds no noise, but it can be blown out: every gust bends the flame down, unless somebody holds their hands about it. Once an hour its wick wants trimming, or it
  * smokes and burns low. One that has burnt through a whole night by which somebody has sat never goes out any more.
  */
-final class Flame extends Thing {
+public final class Flame extends Thing {
     /** What a gust takes, and what is left of a gust behind two hands; what a drop of water does, and a loud bang. */
     public static double GUST = 11.0, BEHIND_HANDS = 1.2, WET = 8.0, BANG = 14.0;
     /** What comes back in a second by itself, and behind two hands; and what a wick that is too long costs. */
