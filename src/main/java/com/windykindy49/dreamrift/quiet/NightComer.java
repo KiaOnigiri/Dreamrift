@@ -6,9 +6,11 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.tag.DamageTypeTags;
+import net.minecraft.server.world.ServerWorld;
 
 /** One of those who come by night for whoever sleeps, or for whatever needs a quiet night. */
 public interface NightComer extends Comer {
@@ -20,6 +22,21 @@ public interface NightComer extends Comer {
 
     /** How many drops of moonlight are left of them when they are driven off. */
     int light();
+
+    /** Driven off without a blow they are driven off all the same, and leave as much. */
+    @Override
+    default void leaves() {
+        if (this instanceof MobEntity e && !e.isRemoved()) {
+            Duty duty = Duty.of(e);
+            if (duty != null) {
+                duty.fell(e);
+            }
+            if (e.getWorld() instanceof ServerWorld world) {
+                QuietThings.melt(world, e);
+            }
+            e.discard();
+        }
+    }
 
     /**
      * Whether they feel this: a blow, or a shot, of whoever watches or whoever stands guard, and nothing else. What burns, stings, drowns, falls or goes off is of another world than they are; and what does no harm does not

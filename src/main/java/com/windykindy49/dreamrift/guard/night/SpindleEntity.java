@@ -333,7 +333,7 @@ public class SpindleEntity extends BlockEntity {
 
     /** Whether there is nothing between it and somebody. (It looks from a hair over its own head, or it would see nothing but itself.) */
     private boolean sees(ServerWorld world, LivingEntity e) {
-        return Through.clear(world, eye(this.pos).add(0.0, 0.08, 0.0), MoonflowerEntity.middle(e), e);
+        return Through.shown(e) && Through.clear(world, eye(this.pos).add(0.0, 0.08, 0.0), MoonflowerEntity.middle(e), e);
     }
 
     /** Whether a thread is round somebody, or on its way to them. */
@@ -476,7 +476,7 @@ public class SpindleEntity extends BlockEntity {
                     this.flies = Math.max(2, (int)Math.ceil(eye(this.pos).distanceTo(MoonflowerEntity.middle(this.target)) / FLIES));
                     this.go(THROWS);
                     world.playSound(null, this.pos, NightGuards.SPINDLE_THROWS, SoundCategory.BLOCKS, 1.0F, 0.95F + world.random.nextFloat() * 0.1F);
-                    Through.ripples(world, eye(this.pos), MoonflowerEntity.middle(this.target));
+                    Through.goes(world, this.target, eye(this.pos), MoonflowerEntity.middle(this.target));
                 }
             }
             case THROWS -> {

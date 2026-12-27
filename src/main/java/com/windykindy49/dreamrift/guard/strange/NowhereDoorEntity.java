@@ -4,6 +4,7 @@ import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.guard.watch.HollowGuardEntity;
 import com.windykindy49.dreamrift.guard.watch.Owls;
 import com.windykindy49.dreamrift.registry.ModParticles;
@@ -200,7 +201,7 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
         Vec3d eyes = this.eyes();
         this.shy.values().removeIf(t -> t < now);
         LivingEntity e = Foes.first(world, eyes, r, o -> o instanceof MobEntity m && (Foes.monster(m) || dream && Foes.uninvited(m)) && fits(m) && Sway.walks(m) && !this.shy.containsKey(m.getUuid())
-            && Math.abs(m.getY() - this.pos.getY()) < 5.0 && (Foes.marked(m) || sees(world, eyes, m)));
+            && Math.abs(m.getY() - this.pos.getY()) < 5.0 && (Foes.marked(m) || Through.sees(world, eyes, m)));
         if (e instanceof MobEntity m) {
             this.guest = m;
             this.enters = false;

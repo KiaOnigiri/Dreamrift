@@ -357,7 +357,7 @@ public class MoonflowerEntity extends BlockEntity {
     }
 
     private static boolean sees(ServerWorld world, Vec3d from, LivingEntity e) {
-        return Through.clear(world, from, middle(e), e) || Through.clear(world, from, e.getEyePos(), e);
+        return Through.shown(e) && (Through.clear(world, from, middle(e), e) || Through.clear(world, from, e.getEyePos(), e));
     }
 
     private void shootOn(ServerWorld world, BlockPos pos, long now) {

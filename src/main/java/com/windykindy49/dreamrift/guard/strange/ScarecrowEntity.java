@@ -4,6 +4,7 @@ import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.entity.UninvitedEntity;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.guard.watch.Owls;
 import com.windykindy49.dreamrift.waking.Straw;
 import java.util.HashSet;
@@ -233,7 +234,7 @@ public class ScarecrowEntity extends StrangeBlockEntity {
         boolean foe = e instanceof MobEntity m ? (Foes.monster(e) || Owls.dreamt(world) && Foes.uninvited(e)) && !e.hasCustomName() && !e.hasVehicle() && !m.isLeashed() && !m.isAiDisabled()
             && !(e instanceof ZombieVillagerEntity z && z.isConverting())
             : this.getCachedState().get(ScarecrowBlock.STRANGERS) && Foes.stranger(e, this.owner()) && fair(world.getServer());
-        return foe && !Foes.boss(e) && !Sway.has(e) && e.getHealth() <= MIGHT && ground(world, e) != null && sees(world, this.eyes(), e) && !watched(world, e.getPos(), e.getHeight(), e);
+        return foe && !Foes.boss(e) && !Sway.has(e) && e.getHealth() <= MIGHT && ground(world, e) != null && Through.sees(world, this.eyes(), e) && !watched(world, e.getPos(), e.getHeight(), e);
     }
 
     /** What this one stands on, or flies a little above; null if there is nothing of the kind. */

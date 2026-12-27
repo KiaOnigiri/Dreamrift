@@ -80,6 +80,13 @@ public final class Firm implements Still.Keeper {
         return duty == null ? NOTHING : duty.time();
     }
 
+    /** Whether what stands here has stood here from the first, and nobody has brought it along. */
+    public static boolean first(World world, BlockPos pos) {
+        Duty duty = Duty.at(world, pos.getX());
+        BlockState is = world.getBlockState(pos);
+        return duty != null && !is.isAir() && duty.island.state(pos).isOf(is.getBlock());
+    }
+
     private static boolean may(BlockState what, byte time) {
         return time != NOTHING && what.isIn(time == ALL ? SETS : POSTS);
     }

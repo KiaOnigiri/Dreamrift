@@ -380,7 +380,7 @@ public class PinnedShadowEntity extends Entity {
 
     private LivingEntity near(ServerWorld w, double reach) {
         Vec3d from = this.chest();
-        return Foes.first(w, from, reach * this.farther, e -> this.foe(e) && (Through.clear(w, from, e.getPos().add(0.0, e.getHeight() * 0.55, 0.0), e) || Through.clear(w, from, e.getEyePos(), e)));
+        return Foes.first(w, from, reach * this.farther, e -> this.foe(e) && Through.shown(e) && (Through.clear(w, from, e.getPos().add(0.0, e.getHeight() * 0.55, 0.0), e) || Through.clear(w, from, e.getEyePos(), e)));
     }
 
     /** It turns to somebody and is at them. */

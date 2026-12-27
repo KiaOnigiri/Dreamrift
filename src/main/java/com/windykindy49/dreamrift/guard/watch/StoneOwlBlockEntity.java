@@ -5,6 +5,7 @@ import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.Through;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -26,13 +27,11 @@ import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationPropertyHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 
 /** What the stone owl knows and does: whom it has noticed, how often it has to hoot for them, and how it holds its head. */
@@ -171,7 +170,7 @@ public class StoneOwlBlockEntity extends BlockEntity {
                     world.updateListeners(this.pos, state, state, Block.NOTIFY_LISTENERS);
                 }
             }
-            this.keen = Muster.sight(world.getServer(), this.owner);
+            this.keen = Muster.sight(world, this.pos, this.owner);
         }
         boolean sleeps = hushed || this.dozes;
         if (sleeps != this.sleeps) {
@@ -203,7 +202,7 @@ public class StoneOwlBlockEntity extends BlockEntity {
             double d = e.getPos().add(0.0, e.getHeight() * 0.5, 0.0).squaredDistanceTo(eyes);
             // (it hears through a wall whoever is on its own floor; what goes on in the caves below is none of its business)
             boolean near = d < ear * ear && Math.abs(e.getY() - this.pos.getY()) < 4.0;
-            if (d <= r * r && (near || sees(world, eyes, e))) {
+            if (d <= r * r && (near || Through.makesOut(world, eyes, e))) {
                 this.seen.add(e);
             }
         }
@@ -227,15 +226,6 @@ public class StoneOwlBlockEntity extends BlockEntity {
             this.noticed = this.seen.size();
             world.updateComparators(this.pos, state.getBlock());
         }
-    }
-
-    private static boolean sees(ServerWorld world, Vec3d eyes, LivingEntity e) {
-        for (double h : new double[]{e.getStandingEyeHeight(), e.getHeight() * 0.4}) {
-            if (world.raycast(new RaycastContext(eyes, e.getPos().add(0.0, h, 0.0), RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, e)).getType() == HitResult.Type.MISS) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /** As many have come at once, so many times it hoots; and whoever has set it here hears it in their sleep. */

@@ -1259,6 +1259,7 @@ public final class Duty {
             }
         }
         this.island.lift(this.world);
+        com.windykindy49.dreamrift.guard.Muster.over(this.island.place);
         ALL.remove(this.ward.id);
         t = took("over: all that was there", t);
         if (this.stoodBy != null && from != null) {

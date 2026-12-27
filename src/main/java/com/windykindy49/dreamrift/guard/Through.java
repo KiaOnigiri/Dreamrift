@@ -1,58 +1,70 @@
 package com.windykindy49.dreamrift.guard;
 
-import com.windykindy49.dreamrift.registry.ModParticles;
-import com.windykindy49.dreamrift.registry.ModSounds;
+import com.windykindy49.dreamrift.quiet.QuietWorld;
+import com.windykindy49.dreamrift.quiet.Ripple;
+import java.util.function.Predicate;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 
-/** Where walls are nothing to those who stand guard: neither to their eyes nor to what they throw. It goes in on the one side and comes out on the other, and there is a ripple on the wall where it does. */
+/**
+ * What a wall is to whoever stands guard. Awake it is a wall. On the island of a watch it is nothing to those who come, and so it is nothing to those who keep them off, neither to their eyes nor to what they throw: that goes in on the
+ * one side and comes out on the other, and a ring runs over the wall where it does. Every guard asks here, and none has eyes of its own.
+ */
 public final class Through {
     private Through() {
     }
 
-    /** Whether it is so in this world. (Nowhere yet: this is the one place to say otherwise.) */
+    /** Whether walls are nothing in this world. */
     public static boolean walls(World world) {
-        return false;
+        return QuietWorld.is(world);
     }
 
-    /** Whether one of them sees that spot from here: nothing solid is between, or it is of no account. */
+    /** Whether something can be thrown from here to there: nothing solid is between, or it is of no account. */
     public static boolean clear(ServerWorld world, Vec3d from, Vec3d to, Entity e) {
         return walls(world) || world.raycast(new RaycastContext(from, to, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, e)).getType() == HitResult.Type.MISS;
     }
 
-    /** Whether this spot is within something solid. */
-    public static boolean within(World world, Vec3d at) {
-        BlockPos pos = BlockPos.ofFloored(at);
-        return world.getBlockState(pos).getCollisionShape(world, pos).getBoundingBoxes().stream().anyMatch(b -> b.offset(pos).contains(at));
-    }
-
-    /** Something has gone into a wall here, or has come out of it. */
-    public static void ripple(ServerWorld world, Vec3d at) {
-        world.spawnParticles(ModParticles.EDGE_SHARD, at.x, at.y, at.z, 5, 0.12, 0.12, 0.12, 0.01);
-        world.playSound(null, at.x, at.y, at.z, ModSounds.GUARD_HOME, SoundCategory.BLOCKS, 0.25F, 1.7F);
-    }
-
-    /** The ripples of something that goes all this way at once. */
-    public static void ripples(ServerWorld world, Vec3d from, Vec3d to) {
-        if (!walls(world)) {
-            return;
-        }
-        Vec3d way = to.subtract(from);
-        int n = Math.min(160, (int)Math.ceil(way.length() / 0.2));
-        boolean was = within(world, from);
-        for (int i = 1; i <= n; i++) {
-            Vec3d at = from.add(way.multiply(i / (double)n));
-            boolean now = within(world, at);
-            if (now != was) {
-                ripple(world, at);
-                was = now;
+    /** Whether somebody can be seen from here, whole or in part, by one that sees whatever there is. */
+    public static boolean makesOut(ServerWorld world, Vec3d eyes, LivingEntity e) {
+        for (double h : new double[]{e.getStandingEyeHeight(), e.getHeight() * 0.4}) {
+            if (walls(world) || world.raycast(new RaycastContext(eyes, e.getPos().add(0.0, h, 0.0), RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, e)).getType() == HitResult.Type.MISS) {
+                return true;
             }
         }
+        return false;
+    }
+
+    /** The same by any other eyes: whoever cannot be seen they do not see either, unless one that can has pointed them out. */
+    public static boolean sees(ServerWorld world, Vec3d eyes, LivingEntity e) {
+        return shown(e) && makesOut(world, eyes, e);
+    }
+
+    /** Whether there is anything of this one to be seen. */
+    public static boolean shown(LivingEntity e) {
+        return !e.isInvisible() || Foes.marked(e);
+    }
+
+    /** Something goes this way, all at once or a little of it: where walls are nothing there is a ring where it goes into one, and where it comes out. */
+    public static void goes(ServerWorld world, Entity what, Vec3d from, Vec3d to) {
+        if (walls(world)) {
+            Ripple.along(world, what, from, to);
+        }
+    }
+
+    /** What a shot runs into on its next step: whoever is in its way, or a wall, where walls are anything. Null, or a miss, if there is nothing. */
+    public static HitResult strikes(ProjectileEntity shot, Predicate<Entity> whom) {
+        if (!(shot.getWorld() instanceof ServerWorld world) || !walls(world)) {
+            return ProjectileUtil.getCollision(shot, whom);
+        }
+        Vec3d from = shot.getPos(), to = from.add(shot.getVelocity());
+        goes(world, shot, from, to);
+        return ProjectileUtil.getEntityCollision(world, shot, from, to, shot.getBoundingBox().stretch(shot.getVelocity()).expand(1.0), whom);
     }
 }

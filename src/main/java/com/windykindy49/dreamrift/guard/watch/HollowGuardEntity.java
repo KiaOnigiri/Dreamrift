@@ -683,7 +683,7 @@ public class HollowGuardEntity extends PathAwareEntity {
             this.enroll(world);
         }
         if (this.age % 20 == 0) {
-            this.keen = Muster.sight(world.getServer(), this.owner);
+            this.keen = Muster.sight(world, this.post, this.owner);
             boolean night = night(world);
             if (this.night && !night && Muster.won(world.getServer(), this.owner, Muster.Won.EATER)) {
                 this.setHealth(this.getMaxHealth());
