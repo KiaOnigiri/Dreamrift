@@ -601,49 +601,6 @@ plane.ruin_enter | Ruin hums | Руина гудит
 plane.star_fall | Star falls | Звезда падает
 plane.veil_turn | Island pushes back | Остров отталкивает
 '''
-_HINT = '''
-backwater | Reach a quiet backwater | Дойдите до тихой заводи
-bedside | Obtain a bed leash, a night light or wind chimes | Получите прикроватную привязь, ночник или ветряные колокольчики
-big_properties | Add a big property to an item in the oniric forge | Добавьте предмету большое свойство в онирической кузне
-bottles | Obtain a bottle for a letter or find one on a stream | Получите бутылку для письма или найдите её на потоке
-building | Reach the Lucid rank | Получите ступень «Осознанный»
-crypt_omen | Receive an omen of the Black Crypt. Requires the Lucid rank | Получите знамение о Чёрной усыпальнице. Нужна ступень «Осознанный»
-diary | Fall asleep after an eventful day: a long fall, rare ore, another dimension | Усните после дня с важным событием: падение с высоты, редкая руда, другое измерение
-double | Return to the plane the night after a long walk on it | Вернитесь на план снов на следующую ночь после долгой прогулки по нему
-dream_storm | Fall asleep in a thunderstorm or be on the plane on a night of storm | Усните в грозу или окажитесь на плане снов в ночь бури
-eater | Reach the arena at the end of a Nest | Дойдите до арены в конце Гнезда
-eater_trail | Examine a bitten rift in the middle reaches or further up | Осмотрите надкушенный разлом в среднем течении или выше
-echoes | Find the echo of a player who is awake on the plane | Найдите на плане снов отголосок игрока, который не спит
-essence | Obtain an essence of a dream or a dream still | Получите эссенцию сна или перегонный куб грёз
-essence_properties | Add a property of an essence to an item in the oniric forge | Добавьте предмету свойство эссенции в онирической кузне
-fastener | Obtain a memory fastener | Получите закреп воспоминания
-gathering | Be on the plane on a night of gathering | Окажитесь на плане снов в ночь сбора
-guests | Have a guest in your dream | Примите гостя в своём сне
-guide | Touch a lost dream | Коснитесь заблудшего сна
-hourglass | Obtain an hourglass of sleep | Получите песочные часы сна
-invasion | Be there during an invasion of nightmares | Застаньте нашествие кошмаров
-lantern | Obtain a moth lantern | Получите мотыльковый фонарь
-long_night | Sleep longer than a normal night lasts | Проспите дольше обычной ночи
-lost_trader | Look at the goods of the trader of lost things | Посмотрите товары торговца потерянным
-mirror_lake | Look into a mirror lake | Посмотрите в зеркальное озеро
-mobile | Obtain a dream mobile | Получите подвеску снов
-nest | Reach a Nest | Дойдите до Гнезда
-offerings | Use the bowl at the entrance of a Nest | Используйте чашу у входа в Гнездо
-place_dreams | Complete the dream of a structure | Пройдите сон постройки до конца
-plane | Go past the edge of your dream | Выйдите за край своего сна
-raft | Obtain a raft | Получите плот из сонного дерева
-reading_room | Use a bookshelf in a reading room | Используйте книжную полку в читальне
-setting | Put an item into an oniric setting on a smithing table | Вставьте предмет в онирическую оправу на кузнечном столе
-small_properties | Add a small property to an item in the oniric forge | Добавьте предмету малое свойство в онирической кузне
-source | Reach the Source, 6000 blocks from the middle of the plane | Дойдите до Истока: 6000 блоков от середины плана снов
-streams | Go past the edge of your dream | Выйдите за край своего сна
-terror | Summon the Night Terror | Призовите Ночного кошмара
-traps | Obtain a snare, a loop or a false floor | Получите силок, петлю или зыбкий пол
-walker | Go past the edge of your dream | Выйдите за край своего сна
-watch_mirror | Hang a watching mirror | Повесьте дозорное зеркало
-watched | Have another player look through your eyes | Дождитесь, когда другой игрок посмотрит вашими глазами
-waypost | Obtain a waypost | Получите путевую вешку
-'''
 def _said():
     import re as _r
     hole = lambda s: sorted(_r.findall(r'%(?:\d+\$)?s|%%', s))
@@ -655,16 +612,12 @@ def _said():
             if key not in EN: sys.exit('said: no such message ' + key)
             if len(hole(en)) != len(hole(ru)) or count(en) > max(count(EN[key]), max([int(x) for x in _r.findall(r'%(\d+)\$s', EN[key])] or [0])): sys.exit('said: the holes differ: ' + key)
             t(key, en.replace('\\n', '\n'), ru.replace('\\n', '\n'))
-    for k in [k for k in RU if _r.match(rf'book\.{M}\.[a-z_0-9]+\.hint$', k)]:
+    for k in [k for k in RU if _r.match(rf'book\.{M}\.[a-z_0-9]+\.hint$', k) and k.split('.')[2] + '.hint' not in _WORDS['ru']]:
         ru, en = RU[k], EN[k]
         for a, b in _DO: ru = ru.replace(a, b)
         ru = _r.sub(r'[А-Яа-яё]+', lambda m: _VERB.get(m[0], m[0]), ru)
         for a, b in _TAKE: en = _r.sub(a, b, en)
         t(k, en, ru)
-    for line in _HINT.strip('\n').split('\n'):
-        key, en, ru = line.split(' | ')
-        if f'book.{M}.{key}.hint' not in EN: sys.exit('said: no such chapter ' + key)
-        t(f'book.{M}.{key}.hint', en, ru)
     for line in _HEARD.strip('\n').split('\n'):
         key, en, ru = line.split(' | ')
         if f'subtitles.{M}.{key}' not in EN: sys.exit('said: no such subtitle ' + key)

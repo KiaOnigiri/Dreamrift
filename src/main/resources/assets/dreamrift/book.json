@@ -94,7 +94,7 @@
       "id": "start",
       "cat": "basics",
       "icon": "dreamrift:sonnik",
-      "title": "book.dreamrift.start.title",
+      "title": "sonnik.dreamrift.start.title",
       "pages": [
         {
           "t": "text",
@@ -112,7 +112,7 @@
       "id": "ranks",
       "cat": "basics",
       "icon": "dreamrift:dreamer_headboard",
-      "title": "book.dreamrift.ranks.title",
+      "title": "sonnik.dreamrift.ranks.title",
       "pages": [
         {
           "t": "text",
@@ -130,7 +130,7 @@
       "id": "layers",
       "cat": "basics",
       "icon": "dreamrift:dream_glaze",
-      "title": "book.dreamrift.layers.title",
+      "title": "sonnik.dreamrift.layers.title",
       "pages": [
         {
           "t": "text",
@@ -148,7 +148,7 @@
       "id": "keeper",
       "cat": "basics",
       "icon": "minecraft:writable_book",
-      "title": "book.dreamrift.keeper.title",
+      "title": "sonnik.dreamrift.keeper.title",
       "pages": [
         {
           "t": "text",
@@ -611,7 +611,7 @@
       "id": "hearing",
       "cat": "sleep",
       "icon": "minecraft:goat_horn",
-      "title": "book.dreamrift.hearing.title",
+      "title": "sonnik.dreamrift.hearing.title",
       "pages": [
         {
           "t": "text",
@@ -955,6 +955,31 @@
       "items": [
         "dreamrift:garden_bed"
       ]
+    },
+    {
+      "id": "wonders",
+      "cat": "sleep",
+      "icon": "minecraft:ender_eye",
+      "title": "sonnik.dreamrift.wonders.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.wonders.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.wonders.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.wonders.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.wonders.4"
+        }
+      ],
+      "items": []
     },
     {
       "id": "pillow",
@@ -5783,31 +5808,6 @@
         {
           "t": "text",
           "k": "book.dreamrift.constellations.2"
-        }
-      ],
-      "items": []
-    },
-    {
-      "id": "wonders",
-      "cat": "sleep",
-      "icon": "minecraft:ender_eye",
-      "title": "book.dreamrift.wonders.title",
-      "pages": [
-        {
-          "t": "text",
-          "k": "book.dreamrift.wonders.1"
-        },
-        {
-          "t": "text",
-          "k": "book.dreamrift.wonders.2"
-        },
-        {
-          "t": "text",
-          "k": "book.dreamrift.wonders.3"
-        },
-        {
-          "t": "text",
-          "k": "book.dreamrift.wonders.4"
         }
       ],
       "items": []

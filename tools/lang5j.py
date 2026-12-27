@@ -40,9 +40,6 @@ for key, en, ru in [
         ('whale.nowhere', 'No whale comes: that way there is no other bank near enough to swim to', 'Кит не идёт: в ту сторону нет другого берега, до которого он доплыл бы'),
         ('whale.called_already', 'You have called a whale already in this sleep', 'За этот сон ты уже звал кита')]:
     t(f'message.{M}.{key}', en, ru)
-entry('constellations', 'Constellations', 'Созвездия',
-      'Deeds earn stars: every five new kinds of places dreamt through, every ten new kinds of scraps, three orders of the Sandman in one night, the first nightmare beaten in a night, the first lighthouse lit in each stretch of the plane, each stretch of the plane reached for the first time, each great foe beaten. A marker sticks out over the top of this book with the count of your stars: touch it, and the right-hand page shows three constellations of five stars each. They are lit in order, and the n-th costs n stars.',
-      'За дела дают звёзды: за каждые пять новых видов снов мест, за каждые десять новых видов обрывков, за три заказа Песочника за одну ночь, за первый побеждённый за ночь кошмар, за первый маяк, зажжённый в каждой части плана, за каждую часть плана, куда ты дошёл впервые, за каждого большого врага. Над верхним краем этой книги торчит закладка со счётом твоих звёзд: нажми на неё, и правая страница покажет три созвездия по пять звёзд. Их зажигают по порядку, и звезда номер n стоит n звёзд.')
 t('sonnik.dreamrift.constellations.note', 'Stars earned: %s. Stars lit: %s', 'Заработано звёзд: %s. Зажжено: %s')
 for key, en, ru in [('dream.star_earned', 'A star falls into your hands', 'В руки падает звезда'), ('dream.star_lit', 'A star is lit', 'Зажигается звезда')]:
     t(f'subtitles.{M}.{key}', en, ru)

@@ -328,9 +328,8 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_lang.p
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'waking_lang.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep_lang.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bed_lang.py'), encoding='utf-8').read())
-for _book in ['book.py', 'book_chapters.py'] + sorted(f for f in os.listdir(os.path.dirname(os.path.abspath(__file__))) if f.startswith('book_d') and f.endswith('.py')):
+for _book in ['book.py', 'book_chapters.py', 'book_pages.py']:
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), _book), encoding='utf-8').read())
-WONDER = 'book'; exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wonder_data.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_book.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'waking_book.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep_book.py'), encoding='utf-8').read())
@@ -350,7 +349,6 @@ EN.update(_EN)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang14.py'), encoding='utf-8').read())
 for _b, (_en, _ru) in _NEST_NAMES.items():
     EN[f'block.{M}.{_b}'], RU[f'block.{M}.{_b}'] = _en, _ru
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'book_mend.py'), encoding='utf-8').read())
 missing = [k for k in EN if k not in RU] + [k for k in RU if k not in EN]
 if missing:
     sys.exit('lang keys differ: ' + ', '.join(missing))

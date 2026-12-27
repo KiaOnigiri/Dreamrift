@@ -1,0 +1,234 @@
+@@ section.folk.title
+Who lives on the plane
+
+@@ section.folk
+Fireflies, passers-by, sky whales, wandering nightmares, the Sandman with his orders, and the creatures that can be tamed.
+
+// ------------------------------------------------------------
+@@ fireflies.title
+Dream fireflies
+
+@@ fireflies.hint
+Go close to a firefly of dreams on the plane
+
+@@ fireflies
+Small warm lights of the plane. They do no harm and nothing falls from them. They gather where there are rifts, and one will fly ahead of you to the nearest sleeper and wait when you fall behind. Where they lie dark on the stream, a nightmare has gone by.
+
+// ------------------------------------------------------------
+@@ passersby.title
+Passers-by
+
+@@ passersby.hint
+Go right up to a passer-by on a stream
+
+@@ passersby
+Faceless shapes that walk the streams. They are always on their way to the nearest rift, or down the stream to where the sleepers are, so a passer-by is a signpost. Come right up to one and it melts. Nothing is left of it.
+
+@@ passersby.1
+## At a tear
+A passer-by that comes to a tear in its stream ([[streams]]) does not stop. It walks on over the gap at its own pace, as if the stream were still there, a little dust of light under its feet, and is on the stream again on the far side. Narrow or wide is all one to it.
+
+// ------------------------------------------------------------
+@@ whale.title
+The sky whale
+
+@@ whale.hint
+Stand on the back of a sky whale
+
+@@ whale
+Huge and at peace. It swims to and fro across a gap where no stream joins two banks, with an island on its back, and waits a while at each bank. Its back lies level with the stream: step onto it and stay there, and when it leaves it will carry you over. Sneak twice to get down on the way, if you must. Near a nightmare it shows its other face.
+
+// ------------------------------------------------------------
+@@ wanderers.title
+Wandering nightmares
+
+@@ wanderers.hint
+Be struck by a wandering nightmare
+
+@@ wanderers
+Beasts of the plane. They have no rule and nothing to solve: they are fought. They go from rift to rift and fall on any dreamer they see. In the lower reaches there are next to none, in the middle reaches one at a time, further up they run in packs. Dying to one does not kill: you wake broken, and the dreams of that sleep are lost. Dreams always fall from them, a trophy of nightmare sometimes; under a new moon there are more of them, they are stronger, and every one carries a trophy.
+
+@@ wanderers.1
+## What it is
+It has **40** points of life, twenty hearts, and its blow is 6 before armour. It sees a dreamer from twenty-eight blocks, and only a dreamer: there is no one else on the plane for it to see.
+
+The streams do not carry it. It goes from rift to rift, to any rift within 128 blocks, and where there is none, along the stream.
+
+One that no walker has been within 96 blocks of for a minute is gone.
+
+@@ wanderers.2
+## Where they are
+They come up on a stream thirty to forty-eight blocks from a walker, never within ten blocks of a quiet backwater ([[backwater]]).
+
+**The lower reaches:** none, except under a new moon, and then one at the most.
+
+**The middle reaches:** one at a time; under a new moon, two.
+
+**Further up:** they come in twos and threes, up to three about a walker; under a new moon, four.
+
+Under a new moon ([[new_moon]]) each has 60 of life and a blow of 8.
+
+@@ wanderers.3
+## Getting away
+**A quiet backwater.** It lets go of whoever is within two blocks of one, and it does not go in: carried in, it makes its way out.
+
+**The fourth star of the Guardian** ([[constellations]]): it notices you from half as far.
+
+## Its trail
+Fireflies within five blocks of it go out and lie dark on the stream, and it leaves a dark one of its own every seven blocks of its way. That is how it is found, and how it is kept clear of ([[hunt]]).
+
+@@ wanderers.4
+## What falls from it
+**Dreams:** four to eight, always.
+
+**A trophy of nightmare:** about one time in three, and only when a dreamer killed it. Under a new moon, every time.
+
+**A scrap of a nightmare:** one time in five, and only when a dreamer killed it.
+
+The great one of an invasion is another matter: see [[invasion]].
+
+@@ wanderers.5
+## At a tear
+**A narrow tear does not stop a wandering nightmare.** Hunting you, or going its own way along the stream, it leaps it.
+
+**A wide tear does.** It stays at the brink on its own side for as long as it hunts you and does not come over. With no one to hunt it turns and goes back along its stream; and a rift that lies beyond a wide tear it gives up for another.
+
+A bridge you wove over the tear is a way for it as much as for you, until the bridge melts.
+
+@@ wanderers.nightmare_trophy
+What is left of a nightmare that was beaten. The forge of dreams has a use for it.
+
+**Where from.** Falls from a wandering nightmare you have slain, 35 times in a hundred. Every fighter has some of a fallen Great Nightmare.
+
+// ------------------------------------------------------------
+@@ hunt.title
+The hunt
+
+@@ hunt.hint
+Slay a wandering nightmare
+
+@@ hunt
+A wandering nightmare leaves a trail: fireflies go out where it passes, and one lies dark on the stream at every few steps of its way. A trail is five minutes old at most. Follow the dark fireflies and you will come to the beast.
+
+@@ hunt.nightmare_sting
+Taken from the Night Terror every time it is beaten. Part of the dreamer's needle.
+
+// ------------------------------------------------------------
+@@ invasion.title
+Invasion of nightmares
+
+@@ invasion.hint
+Be there during an invasion of nightmares
+
+@@ invasion
+Nightmares that are not beaten do not go away. Every villager or pet whose sleep turns bad is counted, one for each, for the whole server; a nightmare of your own that you were driven out of and did not solve counts for three. A sleeper healed takes one off the count, a nightmare of your own solved takes three. When the count comes to twelve, a Great Nightmare is abroad on the plane. It comes up in the lower reaches if anyone is walking there, and otherwise where the walkers are, and goes from rift to rift. While it lives, two dreams of every five are missing from every dream. It is fought together. When it falls, everyone who struck it has thirty-two dreams and two trophies of nightmare, and one time in four the essence of a rare dream (one who is not dreaming at that hour has it on next falling asleep); the count begins again from nothing, and for three days nothing is counted. Players who have not taken up dreaming are not told of it and not touched by it, and a server may turn invasions off.
+
+@@ invasion.1
+## The count
+The whole server keeps one count. It grows:
+
+**by one** each time the sleep of a villager or a pet turns bad (dark sparks over the sleeper, see [[healing]]);
+
+**by three** each time a dreamer is driven out of a nightmare of their own without solving it ([[nightmare]]).
+
+It falls by one for a sleeper healed and by three for a nightmare of one's own solved, never below nothing. At **twelve** the invasion begins. Every dreamer in the world hears it begin.
+
+This chapter's note, on its first page, shows the count as it stands now.
+
+@@ invasion.2
+## The Great Nightmare
+A wandering nightmare ([[wanderers]]) grown old, more than twice the size of the others: nothing is left of its face but the skull, and its horns still glow at the ends. It has **300** points of life, which is 150 hearts, and its blow is 10 before armour. It walks a little slower than the common kind, sees a dreamer from forty blocks, and cannot be knocked back.
+
+Only a blow harms it: a fall, the void and the like do nothing to it. Its life is shown across the top of the screen while it is in sight.
+
+@@ invasion.3
+## Where it is
+It comes up on a stream forty to seventy blocks from a walker: in the lower reaches if anyone is walking there, and otherwise by any walker. You hear it roar.
+
+Left alone it goes **from rift to rift**, like its lesser kin, and falls on any dreamer it sees. A quiet backwater is closed to it as to all of them ([[backwater]]).
+
+If every walker is more than 96 blocks from it for ten seconds, it is no longer standing on the plane. It is abroad still, with the wounds it has: come within 96 blocks of where it was and it stands there again. If no walker is within 320 blocks of that spot, it sets out anew beside one of them.
+
+@@ invasion.4
+## The fight
+While it has someone to hunt, every fifteen seconds another wandering nightmare comes out of its shadow, unless two are within twenty-four blocks of it already.
+
+It does not heal and does not go away by itself: what one sleep took off it stays off for the next, and for whoever comes after you. Whoever has struck it once in this invasion is counted among those who fought.
+
+**While it lives**, of every five dreams that would have hung in a dream the second and the fourth are missing. That is so in your own dreams, in the dreams of creatures and in the dreams of places alike.
+
+@@ invasion.5
+## What it leaves
+It drops nothing. When it falls, each of those who fought has **32 dreams** and **2 trophies of nightmare**, and one time in four the **essence of a rare dream**; the first time, also a star for the constellations ([[constellations]]).
+
+A fighter who is dreaming has the share at once. One who has woken or left has it on next falling asleep.
+
+Then the count is nothing again, and for three days of the waking world nothing is added to it.
+
+@@ invasion.6
+## For the keeper of a server
+Invasions are on unless turned off. **/dreamrift invasion off** turns them off and takes away the Great Nightmare if one is abroad; **/dreamrift invasion on** turns them back on; **/dreamrift invasion** says which it is. The same is the line **invasion** in config/dreamrift.json.
+
+With invasions off nothing is counted.
+
+@@ invasion.7
+## It keeps its footing
+Nothing shoves a Great Nightmare: not you, not a raft, not one of its own. A blow does not move it from where it stands either.
+
+The one it calls does not come out inside it. It comes out beside it, two to four blocks off, where there is the most ground to stand on, and of such places the one nearest to whom it hunts. Only where there is no such place at all does it come out where the great one stands.
+
+// ------------------------------------------------------------
+@@ guide.title
+Lost dreams
+
+@@ guide.hint
+Touch a lost dream
+
+@@ guide
+Sometimes the dream of a sleeper strays from its rift: the shining shape of that creature stands somewhere off on the streams and cannot find its way. Touch it and it follows you. Lead it to the rift of the one who dreams it, and it goes in, leaving you a scrap of that dream without any fight. If the sleeper wakes first, the lost dream is gone.
+
+// ------------------------------------------------------------
+@@ shop.title
+The Sandman's stall
+
+@@ shop.hint
+Speak to the Sandman at his stall, or look at his board
+
+@@ shop
+On some islands of the lower and middle reaches the Sandman keeps a stall under a striped tent. He sells the things of the plane for dreams. What he will show you depends on how you stand with him: there are four steps, at three, nine and twenty orders done. The first is blocks of the plane; the second moon glass, shifting brick, pages, a candle and a flask with a dream in it; the third raw onirite and the essence of a great dream, a different one each night; the fourth trophies of nightmare and ripe onirite. The scarce goods are few a night.
+
+// ------------------------------------------------------------
+@@ orders.title
+The Sandman's orders
+
+@@ orders.hint
+Look at the Sandman's board of orders
+
+@@ orders
+By the stall stands a board with three orders for the night: to bring a scrap of the dream of a creature he names, to lead a lost dream home, to kill a wandering nightmare. Read the board again when something is done: it is handed in there and paid for in dreams and a thing of the plane. Each order done raises your standing with him. All three in one night, and he adds something from himself. The orders change every night.
+
+// ------------------------------------------------------------
+@@ pair_orders.title
+The order for two
+
+@@ pair_orders.hint
+Light a lighthouse, or take fire from one
+
+@@ pair_orders
+When another walker is out on the plane, the Sandman's board asks one thing more. One of you stays by a lit lighthouse and keeps it; the other reaches into its hearth with an empty hand, takes its fire and carries it to a dark lighthouse, which lights for nothing. If the keeper leaves, the fire goes out. Both are paid.
+
+@@ pair_orders.lighthouse_fire
+Carry it to a dark lighthouse. It burns only while your companion keeps the lighthouse it came from.
+
+// ------------------------------------------------------------
+@@ companions.title
+Dream companions
+
+@@ companions.hint
+Hold out a dream to a wild creature of the plane, or obtain a collar
+
+@@ companions
+A creature of the plane can be tamed. Hold out a dream to it: one a sleep, three sleeps running, and it binds itself. The firefly of dreams lives in the lower reaches by the rifts; the cloud sheep in the groves on the islands; the whale calf swims by the whales on a night of migration; the nightmareling waits in your own dream after you have untied a nightmare. One that is bound keeps by you in dreams. A collar (ripe onirite and dream thread) takes it into the waking world: by night it is at your side, by day it sleeps as a spark at your shoulder. There is one companion: a collar on a second lets the first go. It does not fight; struck, it scatters and is back after a full sleep. In a dream the firefly leads to the nearest rift, the sheep finds lodes of dreams, the calf at a touch carries you over the void, the nightmareling whispers the rule of a nightmare. Awake by night the firefly gives light and shows the nearest sleeper, the calf catches you once a night as you fall, with the sheep noise is less likely to wake you and it can be shorn for cloud wool, and weak foes keep off from the nightmareling.
+
+@@ companions.companion_collar
+Put it, in a dream, on a creature that has bound itself to you: it will follow you into the waking world.

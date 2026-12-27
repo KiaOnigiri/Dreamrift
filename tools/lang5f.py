@@ -1,10 +1,8 @@
 # The words of the oniric forge. Run from gen_data.py after lang5e.py.
 t(f'block.{M}.oniric_forge', 'Oniric Forge', 'Онирическая кузня')
-t(f'block.{M}.oniric_forge.hint', 'A thing, a crystal of onirite and a catalyst. Sleep a full sleep within eight blocks: in the morning the property is in the thing.',
-  'Вещь, кристалл онирита и катализатор. Проспи полный сон в восьми блоках от кузни: утром свойство будет в вещи.')
-item('small_notch', 'Small Notch', 'Малая насечка', 'Cut at the forge into a thing with no sockets: opens the first.', 'Наносится на кузне на вещь без гнёзд: открывает первое.')
-item('moon_notch', 'Moon Notch', 'Лунная насечка', 'Cut at the forge into a thing with one socket: opens the second.', 'Наносится на кузне на вещь с одним гнездом: открывает второе.')
-item('weaver_notch', "Weaver's Notch", 'Насечка Ткача', 'Cut at the forge into a thing with two sockets: opens the third.', 'Наносится на кузне на вещь с двумя гнёздами: открывает третье.')
+item('small_notch', 'Small Notch', 'Малая насечка')
+item('moon_notch', 'Moon Notch', 'Лунная насечка')
+item('weaver_notch', "Weaver's Notch", 'Насечка Ткача')
 t('forge.dreamrift.sockets', 'Sockets: %s', 'Гнёзда: %s')
 t('forge.dreamrift.spent', 'Spent. A full sleep brings it back', 'Истрачено. Вернётся после полного сна')
 t('forge.dreamrift.deed', 'To socket %s: %s', 'До гнезда %s: %s')
@@ -70,21 +68,6 @@ for key, en, ru in [
         ('forge.opened.3', 'The third socket of %s has opened', 'Открылось третье гнездо: %s')]:
     t('message.dreamrift.' + key, en, ru)
 
-entry('forge', 'The oniric forge', 'Онирическая кузня',
-      'A smithing table, two ripe onirite, a core of sleep. Lay a thing on it, a crystal and a catalyst, and sleep a full sleep within eight blocks. Woken sooner, nothing is spent and nothing is done. The forge takes out the last property too: the crystal comes back raw.',
-      'Кузнечный стол, два зрелых онирита, сердцевина сна. Положи вещь, кристалл и катализатор и проспи полный сон в восьми блоках. Разбудили раньше: ничего не тратится и ничего не готово. Кузня и снимает последнее свойство: кристалл вернётся сырым.')
-entry('sockets', 'Sockets', 'Гнёзда',
-      'A new thing has none. They open in order, up to three, each by a notch cut at the forge or by a deed: three full sleeps with the thing; then a deed after its kind; then a great nightmare beaten with it about you. The tooltip of the thing counts.',
-      'У новой вещи их нет. Открываются по порядку, до трёх, насечкой на кузне или делом: три полных сна с вещью; потом дело по её виду; потом победа над великим кошмаром с ней при себе. Счёт ведёт подсказка вещи.')
-entry('small_properties', 'Small properties', 'Малые свойства',
-      'Ripe onirite and something easily come by: moon water, sleepy sand, sleep grass, cloud wool, an amethyst shard. What it gives depends on the thing. A small property takes one socket, works under a condition, and is the same on any thing.',
-      'Зрелый онирит и что-то простое: лунная вода, сонный песок, сон-трава, облачная вата, осколок аметиста. Что выйдет, зависит от вещи. Малое свойство занимает одно гнездо, работает при условии и одинаково на любой вещи.')
-entry('essence_properties', 'Properties of essences', 'Свойства эссенций',
-      'The essence of a dream as catalyst gives what was particular to the dreamer: a bat to a helmet, a fish to a breastplate, a fox to leggings, a spider to boots. The essence of anything hostile, set in a weapon, makes it remember that kind.',
-      'Эссенция сна как катализатор даёт то, чем был особен спящий: летучая мышь шлему, рыба нагруднику, лиса поножам, паук ботинкам. Эссенция любого враждебного моба в оружии заставляет его помнить этот вид.')
-entry('big_properties', 'Big properties', 'Большие свойства',
-      'Onirite tempered in a nightmare, and something rare: a sting of nightmare, moon glass with an essence, a seed of nightmare. A big property takes two sockets and rests after it has worked. The same property on two things works as one.',
-      'Онирит, закалённый в кошмаре, и что-то редкое: жало кошмара, лунное стекло с эссенцией, семя кошмара. Большое свойство занимает два гнезда и после работы отдыхает. Одно и то же свойство на двух вещах работает как одно.')
 for key, en, ru in [
         ('block.oniric_forge.notch', 'Notch is cut', 'Нанесена насечка'), ('block.oniric_forge.done', 'Forge has done its work', 'Кузня закончила работу'),
         ('block.oniric_forge.remove', 'Property is taken out', 'Свойство снято'), ('forge.fear', 'Creature takes fright', 'Моб обращён в бегство'),

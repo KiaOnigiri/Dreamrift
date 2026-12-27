@@ -1,0 +1,130 @@
+@@ section.onirite.title
+Onirite and the forge
+
+@@ section.onirite
+The one stuff that is in the waking world and on the plane at once, and what is made of it: the twin chest, the setting, the globe, and the oniric forge with its properties.
+
+// ------------------------------------------------------------
+@@ twin_chest.title
+The twin chest
+
+@@ twin_chest.hint
+Obtain a twin chest, set it down, or open it
+
+@@ twin_chest
+A chest, four ripe onirite, dreams. Set down in the waking world; its twin stands by your bed in your own dream. Nine places, shared. This is how the blocks of the plane reach the waking world. Break the waking one and all falls out.
+
+@@ twin_chest.1
+## The way out of dreams for the stuff of the plane
+What is made of the plane stays in dreams, with one exception: the twin chest. Set the chest down in the waking world; from that night on its twin stands by the bed in your own dream, and the nine places of the two are the same nine places. Put dreamstone, sleep wood, cloud wool or moon glass into the twin in the dream, wake, and take it out of the chest.
+
+A dreamer has **one** twin chest. Anyone can open or break the one in the waking world, and breaking it spills what is inside. The twin in the dream opens to its owner; to a guest only where the server allows guests to empty it ([[modes]]).
+
+## What to bring out first
+**Sleep planks and cloud wool.** Three of each make a **bed of sleep wood** (its recipe is further on in this chapter). Sleep in it is deep: neither noise nor an alarm clock breaks it, only a blow, and more dreams are gathered in such a sleep.
+
+@@ twin_chest.sleep_bed
+Sleep in it is deep: no noise and no alarm wakes you, only a blow. More dreams gather.
+
+@@ twin_chest.twin_chest
+Set down in the waking world; its twin stands in your own dream. Nine places, the same in both. Dreams themselves it will not carry.
+
+// ------------------------------------------------------------
+@@ setting.title
+The oniric setting
+
+@@ setting.hint
+Put an item into an oniric setting on a smithing table
+
+@@ setting
+On a smithing table, with no template: a tool, a weapon or a piece of armour, and ripe onirite. The thing in a setting goes into dreams with you and back. You have one setting: a second thing puts the first out.
+
+// ------------------------------------------------------------
+@@ fastener.title
+The memory fastener
+
+@@ fastener.hint
+Obtain a memory fastener
+
+@@ fastener
+Ripe onirite and dreams. Used on an island of your own dream, it holds that place there even if you no longer go to it in the waking world. Pull the head out and the place is let go.
+
+@@ fastener.memory_fastener
+Use it standing on an island of your own dream: that place will not fade from it, even if you stop going there.
+
+// ------------------------------------------------------------
+@@ globe.title
+A globe with a dream
+
+@@ globe.hint
+Obtain a dream globe
+
+@@ globe
+Glass, ripe onirite, dreams. Carry it into your dream and use it: it takes in five blocks each way around you. Set down in the waking world, it shows that piece of dream small, turning under the glass.
+
+@@ globe.dream_globe
+Use it in your dream to take in the piece of it around you. Set down in the waking world, it shows that piece small.
+
+// ------------------------------------------------------------
+@@ forge.title
+The oniric forge
+
+@@ forge.hint
+Obtain an oniric forge, or use one
+
+@@ forge
+A smithing table, two ripe onirite, a core of sleep. Lay a thing on it, a crystal and a catalyst, and sleep a full sleep within eight blocks. Woken sooner, nothing is spent and nothing is done. The forge takes out the last property too: the crystal comes back raw.
+
+@@ forge.oniric_forge
+A thing, a crystal of onirite and a catalyst. Sleep a full sleep within eight blocks: in the morning the property is in the thing.
+
+// ------------------------------------------------------------
+@@ sockets.title
+Sockets
+
+@@ sockets.hint
+Obtain a notch, or open a socket in a thing
+
+@@ sockets
+A new thing has none. They open in order, up to three, each by a notch cut at the forge or by a deed: three full sleeps with the thing; then a deed after its kind; then a great nightmare beaten with it about you. The tooltip of the thing counts.
+
+@@ sockets.moon_notch
+Cut at the forge into a thing with one socket: opens the second.
+
+**Where from.** Put together at a workbench: moon glass, an essence of a dream and a vial with dreams in it.
+
+@@ sockets.small_notch
+Cut at the forge into a thing with no sockets: opens the first.
+
+@@ sockets.weaver_notch
+Cut at the forge into a thing with two sockets: opens the third.
+
+// ------------------------------------------------------------
+@@ small_properties.title
+Small properties
+
+@@ small_properties.hint
+Add a small property to an item in the oniric forge
+
+@@ small_properties
+Ripe onirite and something easily come by: moon water, sleepy sand, sleep grass, cloud wool, an amethyst shard. What it gives depends on the thing. A small property takes one socket, works under a condition, and is the same on any thing.
+
+// ------------------------------------------------------------
+@@ essence_properties.title
+Properties of essences
+
+@@ essence_properties.hint
+Add a property of an essence to an item in the oniric forge
+
+@@ essence_properties
+The essence of a dream as catalyst gives what was particular to the dreamer: a bat to a helmet, a fish to a breastplate, a fox to leggings, a spider to boots. The essence of anything hostile, set in a weapon, makes it remember that kind.
+
+// ------------------------------------------------------------
+@@ big_properties.title
+Big properties
+
+@@ big_properties.hint
+Add a big property to an item in the oniric forge
+
+@@ big_properties
+Onirite tempered in a nightmare, and something rare: a sting of nightmare, moon glass with an essence, a seed of nightmare. A big property takes two sockets and rests after it has worked. The same property on two things works as one.

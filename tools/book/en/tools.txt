@@ -1,0 +1,118 @@
+@@ section.tools.title
+Things of the bedside
+
+@@ section.tools
+Everything that is set by the bed or carried in a pocket: to sleep where you like and as long as you like, to wake in time, and to put others to sleep.
+
+// ------------------------------------------------------------
+@@ pillow.title
+The travel pillow
+
+@@ pillow.hint
+Obtain a travel pillow
+
+@@ pillow
+For one who already dreams: sleep on any firm ground, by day or night. The body lies in the open. No bed, so nothing in the dream to wake by but the key.
+
+@@ pillow.travel_pillow
+Sleep anywhere, at any hour. Sets no spawn point.
+
+// ------------------------------------------------------------
+@@ hourglass.title
+The hourglass of sleep
+
+@@ hourglass.hint
+Obtain an hourglass of sleep
+
+@@ hourglass
+Stand it within three blocks of the bed and turn it before lying down: a third of the night, half, or all. When the sand is out you wake by yourself, and that brings no Sleepless.
+
+// ------------------------------------------------------------
+@@ alarm.title
+The alarm clock
+
+@@ alarm.hint
+Obtain an alarm clock
+
+@@ alarm
+Wakes every sleeper within sixteen blocks on a redstone signal, or when a stranger comes within four blocks of a sleeping body.
+
+// ------------------------------------------------------------
+@@ bell.title
+The hand bell
+
+@@ bell.hint
+Obtain a hand bell
+
+@@ bell
+Its ring wakes the nearest sleeper within four blocks: a body, a creature, a villager. Nobody else is troubled.
+
+@@ bell.hand_bell
+Wakes one sleeper within four blocks.
+
+// ------------------------------------------------------------
+@@ brew.title
+The invigorating brew
+
+@@ brew.hint
+Obtain an invigorating brew
+
+@@ brew
+Sugar and cocoa in a bottle. For three minutes neither sand nor anything else puts you to sleep. When it wears off, drowsiness rolls over you for ten seconds.
+
+@@ brew.invigorating_brew
+For three minutes nothing can put you to sleep.
+
+// ------------------------------------------------------------
+@@ bedside.title
+Things by the bed
+
+@@ bedside.hint
+Obtain a bed leash, a night light or wind chimes
+
+@@ bedside
+A night light: fewer nightmares in your dream, and a seed of nightmare does not take. Wind chimes: they ring and give a redstone pulse when someone within sixteen blocks falls asleep or wakes. A bedside tether: a tied body does not get up and walk in its sleep, whatever was thrown at it.
+
+// ------------------------------------------------------------
+@@ lulling.title
+Ways to lull
+
+@@ lulling.hint
+Obtain anything that puts others to sleep: a flute, a music box, a dart, tea, incense, a trap
+
+@@ lulling
+Sand lays a creature down at once. A flute, a music box, incense and tea work slowly: the first push makes drowsy, the next one puts to sleep. A dart carries sand far, a trap keeps it underfoot. Any hurt wakes.
+
+@@ lulling.lullaby_flute
+Play for three seconds standing still: creatures within 8 blocks grow drowsy.
+
+@@ lulling.sleepy_dart
+An arrow that brings sleep from afar.
+
+@@ lulling.sleepy_tea
+Makes the drinker drowsy. Can be offered to someone else.
+
+// ------------------------------------------------------------
+@@ creature_sleep.title
+Creatures sleep
+
+@@ creature_sleep.hint
+Go close to a creature that has fallen asleep by itself
+
+@@ creature_sleep
+Animals sleep at night. The undead sleep by day where it is dark. A sleeper does not see or hunt, and wakes from a blow or from someone running close by.
+
+// ------------------------------------------------------------
+@@ sleepless.title
+The Sleepless
+
+@@ sleepless.hint
+Obtain a tangled thread
+
+@@ sleepless
+From afar a traveller with a lantern. Close by, the lantern is its eyes. It walks dark forests and swamps at night, wakes every sleeper near it and goes to them. Daylight has no place for it.
+
+@@ sleepless.tangled_thread
+What is left of one who could not sleep.
+
+**Where from.** Falls from every Sleepless, and from every second sleeping guard of an Abode.

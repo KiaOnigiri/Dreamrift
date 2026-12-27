@@ -1,0 +1,214 @@
+@@ section.players.title
+Dreams of players
+
+@@ section.players
+Coming into the dream of another player, what can be taken or left there, how a host defends themselves, and the ways a server may set all this.
+
+// ------------------------------------------------------------
+@@ player_dreams.title
+The dreams of players
+
+@@ player_dreams.hint
+Come into the dream of another player
+
+@@ player_dreams
+A sleeping player's dream can be gone into: from the waking world with the spindle on their body, which takes being Lucid if you are not asked, or from the plane through their rift. Inside you are a guest. A friend, one they have agreed with or given their key, shares the dream as an ally. Anyone else is a stranger: the host sees them through walls and is stronger than they are. When the host wakes the dream stands five seconds more, then everyone is put out: who came by the plane to the plane, who came from the waking world into their own body. A player who has never slept under a headboard has no dream and no rift.
+
+// ------------------------------------------------------------
+@@ guests.title
+Guests in your dream
+
+@@ guests.hint
+Have a guest in your dream
+
+@@ guests
+To every way into your dream there is an answer. A locked room keeps them from your body. A dream catcher by the bed seals your rift on the plane. A night light keeps a seed of nightmare from taking. A rag guardian rings at the heels of a stranger. In your own dream you see whoever came unasked through walls, and you are stronger. And you can always wake: then everyone is out. What went on in the night the book writes down here by itself.
+
+// ------------------------------------------------------------
+@@ shards.title
+Shards of memory
+
+@@ shards.hint
+Touch a shard of memory in a dream, or read one
+
+@@ shards
+In a player's dream lie shards of their memory, each in its place: where the bed is, where they died last, what lies in the chest they opened last, whom they have killed. They shine and ring. The owner only looks at them. A guest may carry one off, one from one dream in a night, and read it in the waking world. In the morning the host learns that something was taken, as far as the server lets it be known.
+
+@@ shards.1
+## What creatures remember
+Some creatures keep the memory of a place, and in the dream of such a creature a shard of that memory lies, glowing, apart from the scrap of the dream.
+
+**A cartographer** remembers a temple or a village he has charted. **An enderman** remembers the stronghold. **A drowned** remembers the ship it went down with. **A pillager** remembers the outpost it came from.
+
+One creature gives one shard a day. The shard goes out into the waking world with you, as every shard does; read, it says what the creature remembers.
+
+## Maps by memory
+**Three shards of what one kind of creature remembers**, all on you, fold on the interpreter's table ([[interpreter]]) into a map to the place: use one of them on the table. The place is the nearest to where the creature slept that is not where it lives. A second map of the same memory leads to another place.
+
+If no such place is to be found, the table says so and takes nothing.
+
+@@ shards.memory_shard
+Use to read it.
+
+// ------------------------------------------------------------
+@@ catcher.title
+The dream catcher
+
+@@ catcher.hint
+Hang a dream catcher
+
+@@ catcher
+A hoop with a web, hung within four blocks of the bed. While you sleep beside it your rift on the plane is drawn over with threads, and no one without your key comes in that way. It does not guard your body. At night it glows; when a stranger is in your dream it darkens and trembles, and whoever is awake in the room can see it.
+
+@@ catcher.dream_catcher
+By the bed: seals your rift on the plane. Only one with your key comes in that way.
+
+// ------------------------------------------------------------
+@@ key.title
+The key to a dream
+
+@@ key.hint
+Use a key to your dream
+
+@@ key
+Gold and thread of dreams, woven on the spinning wheel. Turned once in the hand, it becomes the key to your dream. Whoever carries it is your friend there: a sealed rift is open to them, and on a peaceful server it is the only way in at all.
+
+@@ key.dream_key
+Turn it once to make it yours, then give it to a friend: your dream is open to them, sealed or not.
+
+// ------------------------------------------------------------
+@@ sleep_thread.title
+The thread of sleep
+
+@@ sleep_thread.hint
+Tie a thread of sleep in someone's dream
+
+@@ sleep_thread
+Tied inside a player's dream, it holds for three days of the waking world. While it holds, the moon compass points to that player, and with the viewing mirror you can look out of their eyes. Spying is dear on purpose: first you must find them asleep and get in.
+
+@@ sleep_thread.1
+## A thread on a villager or a pet
+A thread of sleep is tied not only in the dream of a player. Enter the dream of a **villager**, or of a **creature that has an owner**, with the spindle ([[spindle]]) and use the thread there: it is tied to that creature and holds three days.
+
+While it holds, the viewing mirror ([[gaze]]), used crouching on the plane, looks out of the creature's eyes, if it is awake. The creature feels nothing, and no one is told. The moon compass ([[compass]]) points to where it stands.
+
+If the creature is far off, the first look only draws the thread taut; look again a moment later.
+
+Playing alone, this is the way to watch the waking world from the plane: a dog left at home, a villager by the gate.
+
+@@ sleep_thread.sleep_thread
+Use inside a player's dream to tie it to them. For three days you can look out of their eyes with the viewing mirror.
+
+// ------------------------------------------------------------
+@@ gaze.title
+Looking into the waking world
+
+@@ gaze.hint
+Look into the waking world out of a dream
+
+@@ gaze
+From the plane the viewing mirror shows the waking world at the spot you stand over: twenty seconds, from above, and you cannot move from there. Used crouching, it looks out of the eyes of the one your thread is tied to, if they are awake: twenty seconds, then your eyes rest a minute. What you see is pale and blurred, and sounds come as from under water. Crouch to come back sooner. Your body lies where it lay all the while.
+
+@@ gaze.viewing_mirror
+On the plane: shows the waking world under your feet. Crouching: looks out of the eyes of the one your thread is tied to.
+
+// ------------------------------------------------------------
+@@ watched.title
+Being looked through
+
+@@ watched.hint
+Have another player look through your eyes
+
+@@ watched
+When someone looks out of your eyes from a dream, the edge of your sight flickers and you hear a whisper. With the dreamer's amulet on you, you also see their name. The thread they tied wears through in three days.
+
+@@ watched.dreamer_amulet
+Carried: you learn the name of whoever looks out of your eyes from a dream.
+
+// ------------------------------------------------------------
+@@ echoes.title
+Echoes
+
+@@ echoes.hint
+Find the echo of a player who is awake on the plane
+
+@@ echoes
+Whoever is awake in the waking world casts a pale shape on the plane at the place where they stand. An echo tells that someone is there and nothing more: not who, not what they are doing. Players are seen from further off than creatures.
+
+// ------------------------------------------------------------
+@@ compass.title
+The moon compass
+
+@@ compass.hint
+Hold a moon compass on the plane
+
+@@ compass
+On the plane its needle turns to the one your thread of sleep is tied to, where they stand in the waking world; if there is no such one awake, to the nearest rift that is not your own. Anywhere else the needle wanders.
+
+@@ compass.moon_compass
+On the plane its needle turns to the one your thread is tied to, or to the nearest rift.
+
+// ------------------------------------------------------------
+@@ watch_mirror.title
+The watching mirror
+
+@@ watch_mirror.hint
+Hang a watching mirror
+
+@@ watch_mirror
+Hung on a wall in the waking world. In your own dream its reflection stands in the room with the bed; look into that and you see the room where the mirror hangs, without any thread. Three mirrors at most; a fourth takes the place of the oldest.
+
+@@ watch_mirror.watch_mirror
+On a wall: from your own dream you see the room where it hangs. Three at most.
+
+// ------------------------------------------------------------
+@@ guardian.title
+The rag guardian
+
+@@ guardian.hint
+Set down a rag guardian
+
+@@ guardian
+A doll put by the bed. In your dream it walks; when a stranger comes it goes at their heels with its bell ringing, so that they are heard wherever they are. It does not fight and cannot be hurt.
+
+@@ guardian.rag_guardian
+By the bed: in your dream it walks at the heels of whoever came unasked, ringing.
+
+// ------------------------------------------------------------
+@@ mail.title
+The post of dreams
+
+@@ mail.hint
+Drop a letter into the dream mail, or find one in your dream
+
+@@ mail
+A written book dropped into the post goes to the player whose name is its title. They find it in their own next dream. Words are carried, not things. Nine letters may wait for one dreamer.
+
+@@ mail.dream_mail
+A written book dropped in goes to the player its title names. They find it in their next dream.
+
+// ------------------------------------------------------------
+@@ modes.title
+The three ways of a server
+
+@@ modes.hint
+Come into the dream of another player
+
+@@ modes
+How open the dreams of players are to one another is for the server to say: /dreamrift mode peaceful, neighbourly or war. War is how it stands unless someone says otherwise. Peaceful: into a dream and behind the eyes only with the key, no shards, no seeds, no putting players to sleep. Neighbourly: free unless sealed, harmless shards only, the sleeper shielded for five seconds, the host told who came and what was taken. War: everything, and the host learns only that something was taken. A player who has never slept under a headboard is closed in every way.
+
+// ------------------------------------------------------------
+@@ uninvited.title
+The Uninvited
+
+@@ uninvited.hint
+Have the Uninvited come into your dream
+
+@@ uninvited
+A dreamer from somewhere else, whom nobody asked. Once in a few sleeps he comes into your dream and makes for a shard of your memory, or for the bed, to leave a seed of nightmare. He is heard as he comes, like any stranger, and before long you see him through walls. Strike him, and he drops everything and is gone, and dreams fall out of him. A dream catcher by the bed stops him at the rift; a rag guardian rings him out of the dream; a night light keeps his seed from taking. If he gets away with a shard, there is no calm in the morning while he has it. But while you sleep he sleeps too: his body lies some seventy steps from your bed, and on the plane his rift hangs over it; out there dark sparks drift from you towards him. In his dream lies all he has carried off, and his bundle of other people's dreams. A seed of nightmare left there keeps him away a long while. And if his body is woken in the waking world, all he carried off comes back of itself.
+
+@@ uninvited.1
+## What he drops when he is caught
+Struck by you in your dream, or laid hold of by a woven guardian, he lets fall five to ten dreams, and the seed if he was bringing one.
+
+**One time in two** he also drops a shard of his own memory. Read it like any shard ([[shards]]): it gives the place where he lies asleep while he walks in your dream. His rift hangs over that place on the plane, and his body lies there in the waking world.

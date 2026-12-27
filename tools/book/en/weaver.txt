@@ -1,0 +1,373 @@
+@@ section.weaver.title
+The Weaver
+
+@@ section.weaver
+The last step of a dreamer and what it opens: the anchor of a dream, the rule of a seed, the Source, which has no end, and the loom on which a dream is made over.
+
+// ------------------------------------------------------------
+@@ weaver.title
+The Weaver
+
+@@ weaver.hint
+Defeat the Eater of Dreams
+
+@@ weaver
+The fourth step, and the last: one who has beaten the Eater of Dreams. The Source lets a Weaver in and no one else. A seed of nightmare in a Weaver's hand carries the rule the Weaver tells it to: crouch and use the seed to turn it to the next rule of your own Book of fears.
+
+@@ weaver.1
+## How the step is taken
+It is taken in the nest, at the moment the Eater of Dreams comes apart ([[eater]]). Everyone who had a hand in it takes it: whoever struck the Eater, fed it a seed, or was swallowed by it.
+
+Nothing has to be carried or crafted for it, and it is not lost. The first page of this book names your step.
+
+## What it opens
+**The Source.** The veil that turns everyone else back lets you through ([[source]]).
+
+**The rule of a seed.** A seed of nightmare does as you tell it (the next page).
+
+The things the Eater leaves grow with every victory, up to the third ([[eater_things]]), and a victory with a forged thing about you opens its third socket ([[sockets]]).
+
+@@ weaver.2
+## A seed with a rule
+Left to itself, a seed picks any of the nine rules ([[seed]], [[fears]]). A Weaver chooses.
+
+**Crouch and use the seed in the air.** It turns to the first rule written in your own Book of fears; again, to the next; after the last, back to choosing for itself. The rule is named over the hotbar and in the seed's tooltip, and such a seed glints.
+
+Only one seed of a handful takes the rule: the rest stay as they were.
+
+You can give a seed only a rule you have solved yourself. And the rule holds only in the hand of a Weaver who has solved it: planted by anyone else, the seed chooses for itself after all.
+
+// ------------------------------------------------------------
+@@ anchor.title
+The anchor of a dream
+
+@@ anchor.hint
+Obtain an anchor of a dream
+
+@@ anchor
+Lodestone bound in ripe onirite. Set down on the plane, it holds you: every sleep begins beside it, with nothing paid and no edge torn. Use it to go down into your own dream; the way out of the dream leads back to it. A nightmare is not skipped: on such a night you wake to the nightmare first. You have one anchor. A second one set down lets the first go.
+
+@@ anchor.1
+A lodestone, two crystals of ripe onirite ([[onirite]]) and two dreams that hold in the waking world, which is pollen ([[moth]]). It is made awake, at an ordinary crafting table.
+
+Being of onirite, it comes with you into sleep.
+
+@@ anchor.2
+## Setting it down
+Only on the plane, and only while you dream. On a stream, on an island, anywhere a block can stand, except on the threshold of a nest.
+
+From the next sleep on, **you fall asleep beside it**. Your own dream is there as on any night, with everything the day left in it, but you are not put into it, and nothing is paid: no thirty seconds at the edge, no eight dreams ([[needle]]).
+
+## When it does not hold
+On a night of nightmare you wake to the nightmare first. Nor does it draw you out of a sleep that is not your own: beside a creature with the spindle, together with another player, on the travel pillow in an old place, or in the Black Crypt.
+
+@@ anchor.3
+## Home and back
+**Use the anchor** and you are let down into your own dream: by your bed the first time in a sleep, after that where you left it. The pale rift that stands there leads back out, to the anchor.
+
+Your own rift still hangs over the spot where your body lies, as it always did, and leads into your dream too ([[rifts]]). And the needle at the edge works as before: torn by hand, the edge opens by your rift, not by the anchor.
+
+## One anchor
+You have one. Set down a second and the first crumbles where it stood: it is not given back. To move an anchor, take it up first.
+
+Only you can take yours up; a pickaxe is quicker than a hand. Anyone else who uses it is told whose it is.
+
+The book notes where it stands and how many sleeps have begun by it.
+
+@@ anchor.dream_anchor
+Set down on the plane. While it stands you fall asleep straight to it, past your own dream and its edge. Used, it lets you down into your dream.
+
+// ------------------------------------------------------------
+@@ source.title
+The Source
+
+@@ source.hint
+Reach the Source, 6000 blocks from the middle of the plane
+
+@@ source
+Beyond the upper reaches, six thousand blocks from the middle of the plane, the streams begin. A veil stands there, and only a Weaver passes it. The Source has no end. Each thousand blocks of it is a reach, and with every reach its beasts are harder, there are more of them, and they leave more: dreams, and now and then the essence of a rare dream. Onirite lies under every second island, and deep in under three in four. The first time you come a thousand blocks deeper is a star.
+
+@@ source.1
+## The veil
+The Source begins six thousand blocks from the middle of the plane, in every direction. A curtain of pale light stands there, from far below the streams to far above them, and is seen from some seventy blocks off.
+
+A Weaver walks through it. Anyone else who steps through is set back where they last stood below it.
+
+If your own rift hangs in the Source, because your body lies that far from the middle of the waking world ([[layers]]), you may stand by it and walk ninety-six blocks about it. No further.
+
+The star for a new reach of the streams is given for the Source only to a Weaver ([[constellations]]).
+
+## Getting there
+It is a long way, and a sleep is short. Carry an anchor up in one sleep and set it down ([[anchor]]); after that every sleep begins there.
+
+@@ source.2
+## Reaches
+Every thousand blocks of the Source is a reach. The first reach is the first thousand; from the twelfth on nothing grows harder.
+
+**Its beasts** are wandering nightmares ([[wanderers]]), but in reach N each has a quarter more life for every reach (50 in the first, 60 in the second, 160 from the twelfth) and bites one point harder for every reach (7, 8, up to 18).
+
+**There are more of them.** About one walker three in the first reach, four from the second, five from the fourth, six from the sixth, and one more under a new moon. They come oftener the deeper you are, and from the fourth reach a pack is three or four instead of two or three.
+
+@@ source.3
+## What it gives
+**From its beasts.** Each one you kill leaves dreams over what any wandering nightmare leaves: one in the first reach, two from the second, three from the fourth, up to seven. And sometimes the essence of a rare dream ([[essence]]): six times in a hundred in the first reach, two more with every reach, twenty-eight from the twelfth.
+
+**Onirite.** In the upper reaches it lies under one island in four ([[onirite]]). In the Source under every second, and from three thousand blocks in under three of four. Oddities, riddles and mazes carry none.
+
+## How deep
+The book keeps the deepest you have stood, in blocks from the veil, and beside it the five deepest dreamers of the server. Only ground counts: a stream or an island under your feet.
+
+The first time you stand another thousand blocks deeper is a star, twelve times over ([[constellations]]).
+
+The island of the one who waits lies in the first reach ([[first_island]]).
+
+// ------------------------------------------------------------
+@@ loom.title
+The loom of dreams
+
+@@ loom.hint
+Obtain a loom of dreams, or set one up in your dream
+
+@@ loom
+It is made awake, round the heart of the Eater, and set up in your own dream within nine blocks of the bed. From then on the dream keeps it: it stands there every night, with whatever was left on it. It works only in a dream. Out of dream stone, cloud wool, sleep wood, moon glass and dreams it weaves islands, snares, false floors, loops, the posts of guardians and the chest of a trial.
+
+@@ loom.1
+## Making it
+Awake, at an ordinary crafting table: the heart of the Eater ([[eater_things]]), a loom, two crystals of ripe onirite and a pinch of pollen. There is one heart to a dreamer, so there is one loom.
+
+It comes with you into sleep.
+
+## Setting it up
+In your own dream, within nine blocks of the bed (and no more than three below it or six above). From then on the dream keeps it: every night it stands where you set it, with whatever lay on it when you woke.
+
+If the room has changed and that spot is taken, it stands in the nearest free spot of the room.
+
+Break it to take it up; an axe is quicker. What lay on it falls out, and the dream keeps it no more until you set it up again.
+
+@@ loom.2
+## What it weaves
+It works only in a dream, and takes what the plane gives ([[building]]) together with dreams themselves.
+
+**A woven island** ([[woven_island]]): 16 dream stone, 8 cloud wool, 16 dreams. Ten seconds.
+
+**Two snares** ([[traps]]): 2 cloud wool, 6 dreams. Four seconds.
+
+**Four false floors**: 4 dream stone, 6 dreams. Four seconds.
+
+**A loop**: a block of moon glass, a crystal of raw onirite, 8 dreams. Six seconds.
+
+**A guardian's post** ([[guardians]]): 2 sleep logs, a trophy of a nightmare, 16 dreams. Ten seconds.
+
+The twin of the chest does not carry any of these out into the waking world: they are things of the dream.
+
+@@ loom.dream_loom
+Set up by the bed in your own dream; it is there every night after. Weaves islands, traps and guardians out of what the plane gives.
+
+// ------------------------------------------------------------
+@@ woven_island.title
+Woven islands
+
+@@ woven_island.hint
+Obtain a woven island
+
+@@ woven_island
+A dream is laid out anew every sleep, and what is built in it goes with it. A woven island does not. Used in your own dream, it rises in the ring of the dream from the next sleep on, joined to the room with the bed, and whatever you build on it is there the next night, block for block. A dream holds three. It keeps blocks, not what is put inside them. An island with nothing left on it comes undone.
+
+@@ woven_island.1
+## Giving it to the dream
+Use the roll in your own dream. Nothing rises at once: the island is there **from the next sleep on**. A dream holds three.
+
+## Where it stands
+In the ring of the dream, twenty-seven blocks from the bed, among the islands of the places you remember ([[places]]). The ring turns from night to night, so the island does not always lie in the same direction; a path of light always leads to it from the room with the bed.
+
+## What it is
+A round of dream stone eleven blocks across with a rim of cloud wool. The stone under it grows there by itself every night and is not part of what is kept.
+
+@@ woven_island.2
+## What it keeps
+Everything you build on it, block for block: from its ground up to ten blocks above, six blocks out from its middle. Dig a hole in its ground and the hole is there the next night too.
+
+It keeps **blocks, not what is in them**. A chest, a workbench, a bed, anything that holds things is not there in the morning, and neither is what lay inside. Keep your things in the twin of the chest ([[twin_chest]]).
+
+Snares, loops, false floors and posts are blocks: set on a woven island, they are there every night, and a sprung snare is set again ([[traps]], [[guardians]]).
+
+## Coming undone
+An island with not one block left on it comes undone when you wake: the dream holds one fewer, and the roll is not given back.
+
+@@ woven_island.3
+## What lay under the path
+Every night a path is laid from the room with the bed to each woven island, and where it comes ashore it lies over the rim of the island and opens whatever stands in its way. The island is kept as it was under the path, not as the path left it: its rim is not worn away night by night, and a wall the path opened to let you through stands whole again the next night, unless you built in the gap yourself.
+
+An island from which everything has been taken still comes undone.
+
+(Before version 0.27 the rim was lost where a path had lain. What was lost then is not put back.)
+
+@@ woven_island.woven_island
+Used in your own dream, it is given to the dream: an island that rises every night and keeps what you build on it.
+
+// ------------------------------------------------------------
+@@ traps.title
+Snares, loops and false floors
+
+@@ traps.hint
+Obtain a snare, a loop or a false floor
+
+@@ traps
+Three things against whoever comes into your dream unasked: a stranger among players, or the night guest. You and your friends walk over them and nothing happens. A snare holds for eight seconds and shows who it holds; it is spent until the next night. A loop sets one back where they came in. A false floor is gone from under them and whole again five seconds later. Set down about the bed or on a woven island, they are there every night.
+
+@@ traps.1
+## Whom they take
+Whoever is in your dream **unasked**: a player who came in as a stranger and not as a friend ([[player_dreams]], [[guests]]), and the night guest ([[uninvited]]). You walk over your own traps, and so does anyone you agreed to dream with or gave a key.
+
+## Where they last
+You can set them down anywhere in your own dream. They are there the next night only **about the bed**, within nine blocks of it (twenty-four things at most), and **on a woven island** ([[woven_island]]). Anywhere else they go with the night.
+
+The book counts what each has done.
+
+@@ traps.2
+## The snare
+Threads across the ground, a shade paler than nothing. A stranger who treads in it cannot walk or jump for **eight seconds** and glows through walls for as long; you hear it snap.
+
+Then it is spent, drawn into a knot anyone can see, until the next night.
+
+The night guest it holds for the same eight seconds: time enough to reach him.
+
+@@ traps.3
+## The loop
+A ring of gold thread. A stranger who steps into it stands **where they came into the dream** again. It does not wear out; it only leaves the same stranger be for five seconds after.
+
+Lay it where someone has to pass on the way to what they came for.
+
+The night guest it sets back at the very start of his way.
+
+@@ traps.4
+## The false floor
+A block that looks like dream stone; only its corners are stitched. It bears you like stone. A third of a second after a stranger steps onto it, it is not there; five seconds later it is whole again.
+
+It is only worth as much as what is under it. Put it in a bridge, or in a floor over nothing: who falls out of a dream is out of it.
+
+The night guest has no weight to fall with. He feels it go and runs, with nothing.
+
+@@ traps.dream_loop
+In your own dream. Whoever came unasked and steps into it stands where they came in again.
+
+@@ traps.dream_snare
+In your own dream. Whoever came unasked and treads in it is held fast for eight seconds, and shown to you. Spent until the next night.
+
+@@ traps.false_floor
+In your own dream. Bears you and your friends like stone. Under one who came unasked it is gone a moment after they step on it.
+
+// ------------------------------------------------------------
+@@ guardians.title
+Woven guardians
+
+@@ guardians.hint
+Obtain a guardian's post, or set one up in your dream
+
+@@ guardians
+A post set up in your own dream has a guardian standing by it every night. It goes for whoever came unasked within twenty-four blocks of the post: a player it strikes, the night guest it lays hold of, and he drops what he carried and makes off. With no one to go for it walks back. It can be cut down, and is there again the next night. No more than two wake in one dream.
+
+@@ guardians.1
+## The post
+Set it up anywhere in your own dream and a guardian stands by it at once. It is kept as the traps are: about the bed and on woven islands ([[traps]]).
+
+**No more than two guardians wake in one dream.** A third post stands empty. The posts about the bed are counted first, then those on the islands.
+
+Take the post up and its guardian comes apart.
+
+## The guardian
+A figure of thread a little taller than you, with thirty points of life and some armour. It stands with its hands folded until someone who came unasked is within **twenty-four blocks of its post**; then it goes for them, and when there is no one left it walks back.
+
+@@ guardians.2
+## What it does
+**A stranger among players** it strikes once a second from two blocks off: five points a blow, the same in an easy world as in a hard one, and it throws them back. Who dies in a dream wakes.
+
+**The night guest** it lays hold of. He drops five to ten dreams, the seed if he came to plant one, one time in two a shard of his own memory, and runs; after that he is in no hurry to come back, as when you catch him yourself ([[uninvited]]).
+
+You cannot hurt your own guardian by a slip of the hand. A stranger can cut it down. It is by its post again the next night.
+
+@@ guardians.guardian_post
+In your own dream. A woven guardian stands by it every night and goes for whoever came unasked within 24 blocks.
+
+// ------------------------------------------------------------
+@@ trials.title
+Dreams to go
+
+@@ trials.hint
+Obtain a flask for a dream or a chest of the trial, or read the board in a quiet backwater
+
+@@ trials
+A Weaver can make of their own dream a dream for others to run. The islands that came off the loom, with the traps and guardians on them, are the way; one or two rules of nightmare may lie on it; a chest of the trial on one of the islands is the end. The dream is bottled in a flask, and whoever drinks the flask comes into that dream with their next sleep instead of their own. The author runs it first: until they have reached their own chest, no one else is given it.
+
+@@ trials.1
+## The chest of the trial
+It comes off the loom ([[loom]]): four planks of sleep wood, one moon glass, twelve dreams, eight seconds.
+
+Only a Weaver sets it down, in their own dream, on a woven island ([[woven_island]]), and a dream has one. It is kept with its island, as a trap is.
+
+**Nine slots.** What is laid in it is kept with the trial, not with the block: the same things lie in it in your dream and in the dream of whoever runs your trial. Whoever reaches it takes what they like; you lay more in when you like. The game adds nothing to it.
+
+@@ trials.2
+## The rules
+A trial may carry one or two rules of nightmare ([[fears]]). Take a seed of nightmare, turn it to a rule (sneak and use the seed in your hand, see [[weaver]]) and use it on the chest: the rule lies on the trial and the seed is spent.
+
+Only a rule out of your own Book of fears can be laid, no rule twice, and no more than two.
+
+**Sneak and use the chest with an empty hand** to take every rule off it. The seeds do not come back.
+
+The rules go into the dream with the next flask you fill.
+
+@@ trials.3
+## The flask
+A vial of dreams, two dreams or two pinches of dream pollen, one ripe onirite. Because of the onirite it passes between the layers of itself.
+
+**To fill it**, use an empty flask on the chest in your own dream. It takes the dream as it stands that moment: every woven island that stands tonight with all that is on it, and the rules that lie on the chest. An island woven this very night does not stand yet and is not in it.
+
+A flask is one run. You may fill as many as you have.
+
+@@ trials.4
+## The author runs it first
+The first flask filled of a dream is a **proof draught**: only you can drink it. Drink it awake, lie down as you always do, and you come into your own trial as anyone would: its traps take you and its guardians go for you.
+
+Reach the chest and open it, and the dream is proven. Every flask filled after that is for whoever drinks it.
+
+**Change anything**, a block on an island or a rule on the chest, and the next flask you fill bottles another dream: a proof draught again, and the times of the old dream are wiped. Flasks filled before lead into the dream as it is bottled now, and cannot be drunk by others until you have run it.
+
+@@ trials.5
+## Running a dream
+Drink the flask awake. The vial is left in your hand. Your next sleep, in a bed with a headboard or on a pillow, leads into the trial instead of your own dream; only one dream can wait for you at a time.
+
+You come to yourself on a round of dream stone. **The islands stand in an arc about it**, in the order their author wove them: the first due east, twenty-seven blocks off, each next one further round to the south, some seventeen blocks from the one before and joined to it by a path. The first is joined to where you stand. If the trial carries rules, the stage of its nightmare stands to the west, and the lid of the chest is held down until the rules are answered.
+
+You are a stranger there: snares, loops and false floors take you ([[traps]]), and up to two guardians wake at their posts ([[guardians]]). You cannot fly, break or build. No dreams hang in a trial, and a nightmare answered in one leaves nothing, hardens no onirite and writes no rule into your book.
+
+**Opening the chest is the end of the run.** Its time is counted from the moment you fell asleep. What you take out of the chest goes into the inventory of your dreams.
+
+**Waking any other way is a run lost.** It costs the flask and nothing else: a fall or a death in a trial takes no dreams from your vial and leaves you fit to sleep again at once.
+
+@@ trials.6
+## Who ran it, and how fast
+Of each runner the quickest run is kept, ten of them to a dream. Who has reached your chest, and in what time, is written on the board in the quiet backwater. Your own runs of your own dream are not written down.
+
+**The board.** In the middle of every quiet backwater ([[backwater]]) stands a board. Read it: the last eight dreams that their authors have run, the rules of each and its three quickest runners; how many of the Sandman's own dreams have been run and the quickest run of them; and your own count.
+
+This book keeps the same of your own dream on the first page of this chapter.
+
+@@ trials.7
+## The Sandman's flask
+From the second step of his standing ([[shop]]), a step sooner at the fair, the Sandman has one flask a night: sixteen dreams, twelve at the fair.
+
+**On even nights** it holds the dream of another Weaver of this world, if there is one its author has run. Its chest holds what that Weaver laid in it, which may be nothing.
+
+**On the other nights, and where there is no such dream**, it holds one of the twelve dreams out of his own sack: two or three islands with a wall and snares, loops, a false floor or a guardian on them; every third without a rule, the rest with one, a few with two. For a run of one of his own he pays out of his own purse: twenty-four dreams and a scrap of nightmare lie in the chest when you open it. Loose dreams melt when you wake, so have a vial with you.
+
+@@ trials.dream_flask
+Hold it to the chest of the trial in your own dream: it takes the dream in as it stands. It crosses between layers by itself.
+
+Drink a full one, and the next sleep leads into that dream: one time through. A **proof** may be drunk only by its maker: until they have reached the chest themselves, that dream goes to no one.
+
+@@ trials.trial_board
+Stands in the middle of a quiet backwater. Read it to be told the dreams that go about in flasks, and who ran each quickest.
+
+@@ trials.trial_chest
+A Weaver sets it on a woven island of their own dream: that is the end of the dream others will run. What you lay in it is what they find. One to a dream.

@@ -1,0 +1,183 @@
+@@ section.nightmares.title
+Nightmares
+
+@@ section.nightmares
+A nightmare is not fought, it is solved. Each has a rule; this section tells how nightmares come, the nine rules, and what solving them gives.
+
+// ------------------------------------------------------------
+@@ nightmare.title
+Nightmares
+
+@@ nightmare.hint
+Find yourself in a nightmare, or obtain a scrap of nightmare
+
+@@ nightmare
+A bad day tilts a dream towards a nightmare; a seed of nightmare makes one for certain. Every nightmare lives by one rule. Struck down, it is only driven off and comes back the next night. It is beaten for good by doing what its rule asks, and the rule is told nowhere: the dream shows it.
+
+@@ nightmare.1
+## How often
+A dreamer who has had fewer than two full sleeps has no nightmares. After that every sleep in your own dream has a small chance of being one, about **one in sixteen**, and the day adds to it:
+
+**Killed by something** that day: much more likely.
+**Killed by a player**: more likely still, and the rule will be the Double.
+**Nearly died**, or took a **long fall** (the rule will be Falling), or was **lost in the dark** (Darkness): more likely.
+**Three days without rest**: more likely.
+
+A **night light** by the bed halves the chance ([[bedside]]). A **seed** makes the next dream a nightmare for certain ([[seed]]).
+
+@@ nightmare.2
+## Driving off and solving
+A nightmare can be **driven off** by force. Then it is gone for this sleep, comes back the next night, and leaves a dark stain on the headboard ([[stains]]).
+
+It is **solved** by doing what its rule asks ([[fears]]). The dream shows the rule and never names it; a scrap of nightmare laid on the interpreter's table names it ([[interpreter]]).
+
+## What solving gives
+A scrap of the nightmare; the gift Fearless in the morning ([[gifts]]); the stains washed off the headboard; the first star of a night ([[constellations]]); ripe onirite on you comes out reinforced ([[onirite]]). The first nightmare solved in your own dream makes you Lucid ([[lucid]]).
+
+Each rule solved is written into this book, and a rule you know goes quicker. But one who knows three rules begins to meet nightmares with **two rules at once**, and one who knows six meets them more often than not.
+
+@@ nightmare.nightmare_scrap
+On the interpreter's table it gives away the rule of a nightmare.
+
+**Where from.** Left by a nightmare you have got the better of. Falls from Shades, 15 times in a hundred.
+
+// ------------------------------------------------------------
+@@ seed.title
+The seed of nightmare
+
+@@ seed.hint
+Obtain a seed of nightmare, or plant one
+
+@@ seed
+Left in your own dream, it makes your next dream a nightmare with a rule of its choosing. A night light by the bed does not let it take.
+
+@@ seed.1
+## In the dream of a raid captain
+In the dream of a creature a seed does not take, with one exception: **the captain of a patrol**, the one who carries the banner. Put him to sleep ([[sand]], [[lulling]]), enter his dream with the spindle and leave the seed there.
+
+He wakes from a bad dream. Whoever then kills him takes a **weak omen**, and the raid that omen raises **comes weakened**: every raider of it, in every wave, has a fifth less of life and comes weak and slow for its first half minute.
+
+One seed, one captain, one raid.
+
+@@ seed.nightmare_seed
+Left in a dream, it turns the next dream of the one who dreams it into a nightmare.
+
+// ------------------------------------------------------------
+@@ fears.title
+The Book of fears
+
+@@ fears.hint
+Solve a nightmare, or ask the interpreter's table what a scrap of one means
+
+@@ fears
+Every rule you have beaten is written here. A nightmare you know goes quicker; but the more you know, the more often two rules come at once.
+
+// ------------------------------------------------------------
+@@ fear_chase.title
+Book of fears: The Chase
+
+@@ fear_chase.hint
+Solve a nightmare of this rule
+
+@@ fear_chase
+The shade follows and quickens when you run. Stop and turn to face it: while it is looked at, it stands.
+
+// ------------------------------------------------------------
+@@ fear_darkness.title
+Book of fears: The Dark
+
+@@ fear_darkness.hint
+Solve a nightmare of this rule
+
+@@ fear_darkness
+Every flame you turn from goes out. Walk the last flame to the heart of the nightmare without taking your eyes off it.
+
+// ------------------------------------------------------------
+@@ fear_doors.title
+Book of fears: The Doors
+
+@@ fear_doors.hint
+Solve a nightmare of this rule
+
+@@ fear_doors
+Every door leads back into the room you left. Go back through the door by which you came into the dream.
+
+// ------------------------------------------------------------
+@@ fear_falling.title
+Book of fears: The Fall
+
+@@ fear_falling.hint
+Solve a nightmare of this rule
+
+@@ fear_falling
+The floor crumbles underfoot. Stop holding on: the bottom is the way out.
+
+// ------------------------------------------------------------
+@@ fear_silence.title
+Book of fears: The Silence
+
+@@ fear_silence.hint
+Solve a nightmare of this rule
+
+@@ fear_silence
+Any sound calls the nightmare to you. Creep to the bell and strike it: noise made on purpose drives it away.
+
+// ------------------------------------------------------------
+@@ fear_lateness.title
+Book of fears: Being Late
+
+@@ fear_lateness.hint
+Solve a nightmare of this rule
+
+@@ fear_lateness
+The clock strikes and the goal draws away the faster, the faster you go. Stand still until the last stroke.
+
+// ------------------------------------------------------------
+@@ fear_double.title
+Book of fears: The Double
+
+@@ fear_double.hint
+Solve a nightmare of this rule
+
+@@ fear_double
+The shade repeats every blow of yours, and it lands on you. Put the weapon away: the shade lowers its own.
+
+// ------------------------------------------------------------
+@@ fear_mire.title
+Book of fears: The Mire
+
+@@ fear_mire.hint
+Solve a nightmare of this rule
+
+@@ fear_mire
+The harder you pull, the slower you move. Be still: the dream lets go of one who does not pull.
+
+// ------------------------------------------------------------
+@@ fear_familiar.title
+Book of fears: A Familiar Face
+
+@@ fear_familiar.hint
+Solve a nightmare of this rule
+
+@@ fear_familiar
+The nightmare looks like your pet or a villager you know. Find the one that has no shadow.
+
+// ------------------------------------------------------------
+@@ lucid.title
+The Lucid
+
+@@ lucid.hint
+Solve a nightmare in your own dream
+
+@@ lucid
+Who has beaten a nightmare of their own is master of their dream: builds in it and breaks, flies for a while, sees through walls the shades and the guests, and sees the edge of the dream.
+
+// ------------------------------------------------------------
+@@ shade.title
+Shades
+
+@@ shade.hint
+Kill a shade
+
+@@ shade
+What killed you by day walks your dream at night: its outline, a size too large and without light. Kill it and it gives up dreams.

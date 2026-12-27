@@ -1,0 +1,112 @@
+@@ section.craft.title
+The craft
+
+@@ section.craft
+What is made of dreams in the waking world: thread, moon water, essences, potions, the mobile over the bed and the needle.
+
+// ------------------------------------------------------------
+@@ thread.title
+The spinning wheel
+
+@@ thread.hint
+Obtain dream thread or a spinning wheel
+
+@@ thread
+A tangled thread and four dreams spin into dream thread; woven things are put together on the same wheel. It turns only while someone sleeps within eight blocks: a player, a villager, an animal.
+
+@@ thread.dream_thread
+Spun on the spinning wheel of dreams. Woven things are made of it.
+
+// ------------------------------------------------------------
+@@ moon_water.title
+Moon water
+
+@@ moon_water.hint
+Obtain moon water or a moon basin
+
+@@ moon_water
+A moon basin under the open sky gathers moonlight through the night: up to three bottles, twice as many under a full moon. Moon water takes a bad dream away and washes the stains off a headboard.
+
+@@ moon_water.moon_water
+Drunk, it takes a bad dream away. Poured on a headboard, it washes off dark stains.
+
+**Where from.** Take it with a glass bottle out of a moon basin that has gathered moonlight.
+
+// ------------------------------------------------------------
+@@ interpreter.title
+The interpreter's table
+
+@@ interpreter.hint
+Obtain an interpreter's table, or fold scraps on one
+
+@@ interpreter
+It works while a Sonnik lies on it. Three scraps of the dream of one kind of creature fold into a page with a recipe or into a map to a place of dreams. A scrap of a nightmare, laid on it, gives away a rule.
+
+// ------------------------------------------------------------
+@@ essence.title
+The still and the essence
+
+@@ essence.hint
+Obtain an essence of a dream or a dream still
+
+@@ essence
+At night the still thickens eight dreams from a vial around a scrap of a dream into the essence of that dream: one a night. The essence keeps what was particular to that creature.
+
+@@ essence.dream_essence
+Keeps what was particular to the dream of the creature whose scrap was used.
+
+// ------------------------------------------------------------
+@@ mobile.title
+The mobile of dreams
+
+@@ mobile.hint
+Obtain a dream mobile
+
+@@ mobile
+Hung over the bed with an essence set in it, it adds to every dream of the one who sleeps below one more island: out of the dream of that creature.
+
+// ------------------------------------------------------------
+@@ potions.title
+Potions of dreams
+
+@@ potions.hint
+Obtain a page with a recipe, or read one
+
+@@ potions
+Six potions are brewed from the awkward potion, but their recipes are found on pages, and a stand brews such a potion only with someone near who has read the page. Sleep, deep sleep, sleepwalking, lucidity, dream sight, silence.
+
+@@ potions.potion_page
+Read it to learn one potion of dreams.
+
+**Where from.** Fold scraps of dreams on the interpreter's table. The Sandman sells it.
+
+// ------------------------------------------------------------
+@@ needle.title
+The dreamer's needle
+
+@@ needle.hint
+Obtain an unfinished needle or a dreamer's needle
+
+@@ needle
+A gold ingot, tangled thread and the sting of the Night Terror make an unfinished needle. Scraps of the dreams of ten kinds of creature are threaded into it at a workbench, a few at a time. The finished needle tears the edge of your own dream: stand at the edge and hold it for thirty seconds; the breach costs eight dreams, and the noise of it draws whatever walks that dream. The needle is not used up.
+
+@@ needle.1
+## Step by step
+1. **The sting** falls from the Night Terror every time it is beaten ([[terror]], [[midnight]]).
+2. A gold ingot, a tangled thread ([[sleepless]]) and the sting, in any order on a crafting table, make the **unfinished needle**.
+3. **Thread it.** Put the unfinished needle on a crafting table together with scraps of dreams ([[fragments]]): as many as you like at a time, each of a kind of creature the needle has not had yet. The needle counts the kinds on itself. It wants **ten different kinds**.
+4. With the tenth kind it comes out of the table as the **dreamer's needle**.
+
+Scraps lie in the dreams of creatures: the first time in the dream of each kind always, after that one time in four. Ten kinds means ten different creatures put to sleep and visited ([[spindle]], [[mob_dreams]]).
+
+@@ needle.2
+## Using it
+The needle goes into dreams with you. In your own dream, within nine blocks of its edge, hold the needle in use for thirty seconds with eight dreams on you; the whole way is told in the chapter [[plane]].
+
+It cannot be used in the dream of another, in a nightmare, or away from the edge. It is never used up.
+
+@@ needle.dreamer_needle
+At the edge of your own dream hold it to break through onto the plane: 30 seconds and 8 dreams. It is not used up.
+
+@@ needle.unfinished_needle
+Draw scraps of dreams through its eye at a workbench: ten kinds of creature, no two alike.

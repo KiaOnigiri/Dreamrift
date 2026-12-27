@@ -1,0 +1,327 @@
+@@ section.basics.title
+First steps
+
+@@ section.basics
+Where it all begins: moths in the night, sleepy sand, the core of sleep and the headboard that turns a bed into a door. Read this section first.
+
+// ------------------------------------------------------------
+@@ start.title
+Where to begin
+
+@@ start.1
+The mod adds a second life to the night: your own dreams, the dreams of creatures and places, and beyond them a plane all dreams share. Nothing of it is forced on you. A player who never sleeps by a headboard is left alone by all of it.
+
+## The first night
+1. By night, look for **dream moths** near flowers and lights ([[moth]]). Their pollen is the first kind of dream.
+2. Find a **sleeping shrine** ([[shrine]]): its chest always holds a **core of sleep** and this book. Or strike **drowsers** over sleeping animals until one leaves a core ([[drowser]], [[core]]).
+3. Make a **dreamer's headboard** and set it within two blocks of a bed ([[headboard]]).
+4. Sleep in that bed. You wake inside your own dream ([[first_dream]]).
+
+@@ start.2
+## What comes next
+**In your dream** you gather dreams and carry them out in a vial ([[dreams]], [[vial]]). A full sleep, five minutes or more, brings a gift in the morning ([[gifts]]).
+
+**Nightmares** come of themselves. They are not fought but solved; the first one you solve in your own dream makes you Lucid ([[nightmare]], [[fears]], [[lucid]]).
+
+**Other dreams** are entered with a spindle: of animals, monsters, villagers, whole buildings ([[spindle]], [[mob_dreams]], [[place_dreams]]).
+
+**The crypt.** The Sandman, three night candles and the Black Crypt lead to the Night Terror; its sting is what the needle is made of ([[sandman]], [[candles]], [[crypt]], [[terror]], [[needle]]).
+
+**The plane.** The needle tears the edge of your dream, and beyond it lies the plane of dreams: streams, islands, onirite ([[plane]], [[onirite]], [[workbench]]).
+
+// ------------------------------------------------------------
+@@ ranks.title
+The four steps of a dreamer
+
+@@ ranks.1
+How far a dreamer has come is counted in steps. Each is taken by a deed, not bought, and each opens what the one before could not do. Your step is written on the first page of this book.
+
+## Sleeper
+Taken by the first sleep in a bed with a headboard. A Sleeper has a dream of their own, gathers dreams in it and wakes at will ([[first_dream]]).
+
+## Lucid
+Taken by solving a nightmare in your own dream ([[lucid]]). A Lucid dreamer is master of their dream: builds and breaks in it ([[building]]), flies for ten seconds at a time, sees shades, guests and the edge of the dream through walls. With a spindle a Lucid dreamer may also step into the dream of a sleeping player.
+
+@@ ranks.2
+## Walker
+Taken by tearing the edge of your own dream with the dreamer's needle and stepping out onto the plane ([[needle]], [[walker]], [[plane]]). The needle asks for the sting of the Night Terror, so the way to this step lies through the Black Crypt ([[crypt]]).
+
+## Weaver
+Taken by beating the Eater of Dreams in its nest ([[eater]], [[weaver]]). A Weaver is let into the Source, where the streams begin and which has no end ([[source]]), and tells a seed of nightmare which rule to carry.
+
+// ------------------------------------------------------------
+@@ layers.title
+Waking, dreams and the plane
+
+@@ layers.1
+There are three layers, and the same dreamer is only ever in one.
+
+**The waking world** is the world as it was. Your body stays in it while you dream ([[body]]).
+
+**Dreams** are small worlds, each with an edge: your own, a creature's, a place's. They are built anew for every sleep ([[first_dream]], [[mob_dreams]], [[edge]]).
+
+**The plane** lies beyond all the edges and is one for everyone. It lies over the waking world place for place: a hundred blocks on the plane are a hundred blocks below ([[plane]], [[rifts]]).
+
+@@ layers.2
+## What goes with you
+When you fall asleep everything you carry stays on your body. In the dream you have a second inventory, the dream one; it is kept between sleeps, so what is made in dreams waits for you there.
+
+Only a few things pass between the layers and are with you on both sides: the vial of dreams, the spindle, the needle, onirite of every kind, the seed of nightmare, the key and the amulet, the thread of sleep, the viewing mirror, the moon compass, the memory fastener, the dream globe, the companion's collar. A thing set in onirite goes with you too ([[setting]]).
+
+Dreams themselves melt on waking unless they are in a vial ([[vial]]). What the plane is made of (dreamstone, sleep wood, cloud wool, moon glass) stays in dreams, and so do the tools made of it ([[workbench]]).
+
+// ------------------------------------------------------------
+@@ keeper.title
+For the keeper of a server
+
+@@ keeper.1
+## Two files
+What a server sets for itself lies in two files in the folder **config**, and both are written by the mod the first time it starts.
+
+**dreamrift.json**: how open the dreams of players are to one another ([[modes]]), whether there are invasions ([[invasion]]) and seepage ([[seepage]]), whether the night may be slept through in beds while somebody dreams, which worlds have rifts on the plane, and how the mod behaves beside a mod that guards land. Each line has a line of words over it that says what it may be.
+
+**dreamrift-numbers.json**: the numbers. They are told of on the next page.
+
+The commands below are for operators.
+
+@@ keeper.2
+## The numbers
+**Every number in this book is the number the mod was made with.** A server may set most of them otherwise: how long things last, how many of a thing there may be, what things cost and give, how far they reach, how fast and how strong the creatures of the mod are. There are 586 such numbers, and two more for each creature of the mod that has a life of its own: its life and, if it strikes, its blow.
+
+They stand in **config/dreamrift-numbers.json**, one line a number. Beside it lies **dreamrift-numbers.txt**: of each number it says what it is, what the mod was made with, and the least and the most it may be. A number asked for beyond those is held to them, and the log says so. A line taken out of the file comes back as the mod was made.
+
+**/dreamrift numbers** says how many are set otherwise, and which.
+
+**/dreamrift numbers reload** reads the file again without a restart. The creatures already in the world are given their new life and blow at once.
+
+Whoever joins the server is sent its numbers, so what their game shows agrees with what the server does.
+
+@@ keeper.3
+## What is not a number
+**The lie of the plane and of a dream**: where the streams run and how wide they are, how big an island is, how far apart places stand. A world is laid by those once, and would not outlive their changing.
+
+**The Great Nightmare** is a wandering nightmare with a life of its own: it is the number **invasion.health**, not the life of wandering nightmares. **The Dream Eater** likewise: **eater.life**, and **eater.life_more** for each fighter beyond the first.
+
+A creature cannot have more than 1024 of life in this game, whatever is asked.
+
+@@ keeper.4
+## On Peaceful
+The game takes its monsters away on Peaceful. The mod's places are built upon its creatures, so **those that stand in a place stay**: the nightmare of a dream and the Shades of dreams, the guard before the sealed door and the sleeping guards of an Abode, the Night Terror and its shadow, the wandering nightmares of the plane, the Dream Eater.
+
+**Their blows do a player no harm on Peaceful**: that is the game's own rule for the blow of a creature, and it holds here. What is not a creature's blow still hurts: the punishment of a nightmare's rule is one.
+
+**What comes of itself into the waking world does not come on Peaceful**: the Sleepless, neither out of the dark woods nor to one who holds back the dawn, and the Shade that three stains raise by a bed.
+
+@@ keeper.5
+## The game's question about a world
+A world that has a dimension of a mod's in it is called experimental by the game, and each time such a world is opened alone the game asks whether to go on: "Worlds using Experimental Settings are not supported". A world with this mod always has two such dimensions, the dreams and the plane.
+
+**The mod passes that question over**: the world simply opens. Nothing else about the world is changed by this.
+
+To have the question back, set the line **world_warning** in config/dreamrift.json to **show**.
+
+// ------------------------------------------------------------
+@@ sonnik.title
+This book
+
+@@ sonnik.hint
+Open the dream book
+
+@@ sonnik
+It writes itself. Hold a thing, do a thing, and the page about it appears. Loose pages found in old chests add what you have not met yet.
+
+@@ sonnik.1
+## How chapters open
+Most open when you take the thing they are about into your hands; others when you do something for the first time, or come to a place. A closed chapter tells what would open it if you point at it in its section.
+
+**Loose pages** lie in old chests of the world (one chest in four) and in a few other places. Read one, and a chapter you have not opened yet opens at random. The pages of the story of the First Dreamer are never among them ([[story]]).
+
+The book need not be carried: chapters open whether you have it or not. When something is written in it by itself, its pages rustle, and a golden ribbon hangs out of it until you open it.
+
+## Finding your way in it
+**Underlined words** lead to other chapters. The **right mouse button** or Backspace goes back; the **wheel** or the arrow keys turn pages. A **star** marks a chapter you have not read yet. The **ribbon** in the corner of a chapter lays a marker in it, up to eight, and they stick out at the side of the book. On the first page a chapter can be **looked up** by its name.
+
+@@ sonnik.2
+## Where a thing comes from
+A thing no recipe makes is looked for by its name on the first page: its chapter says who drops it, where it lies, who sells it, or how it is caught, dug or grown.
+
+@@ sonnik.3
+## With a mod that shows recipes
+If EMI, REI or JEI is installed, it shows what this mod makes otherwise than by a plain recipe, each kind under its own heading:
+
+**The four stations**: the spinning wheel ([[thread]]), the still ([[essence]]), the dreamer's workbench ([[workbench]]) and the loom of dreams ([[loom]]), with when each of them works and how long the work takes.
+
+**The oniric forge**: every pairing, with the things it can be set into, the crystal and the catalysts, and the thing as it comes out with the property in it ([[forge]]).
+
+**Three recipes the game cannot show of itself**: threading the needle ([[needle]]), the moon notch ([[sockets]]) and the oniric setting ([[setting]]).
+
+None of these mods is needed: every recipe is in this book.
+
+@@ sonnik.sonnik
+Fills itself in as you learn.
+
+@@ sonnik.sonnik_page
+Read it to learn one thing you did not know.
+
+**Where from.** Lies in one old chest of the world in four. The Sandman sells it.
+
+// ------------------------------------------------------------
+@@ moth.title
+Dream moths
+
+@@ moth.hint
+Obtain dream pollen or a caught moth, or reach for a dream moth with the net
+
+@@ moth
+They come out at night to flowers and lights and are gone by morning. Run at them and they flee. Their pollen is dreams that hold in the waking world. A net takes one alive.
+
+@@ moth.1
+## Where and when
+Only in the Overworld and only by night. Every ten seconds moths may appear within twenty-four blocks of a player, next to a **flower** or a **block that gives light of ten or more** (a torch, a lantern, a campfire), in ones and twos, and never more than five around one player. On a night of starfall there are twice as many ([[starfall]]).
+
+They vanish at dawn. A player who **sprints** within six blocks scares them off: walk up to them.
+
+@@ moth.2
+## What they give
+A moth that is killed leaves **one or two dream pollen** (more with Looting). Pollen is a dream that holds in the waking world: it counts as a dream in every recipe that asks for dreams.
+
+A moth taken alive with the **moth net** becomes a caught moth in your hand. It is for the moth lantern ([[lantern]]), which gathers pollen by itself; pressed on a block, the moth is let go.
+
+A garden of flowers with a few lights among them is the surest moth ground. On a moon glade moths keep the whole night ([[places]]).
+
+@@ moth.caught_moth
+For a moth lantern. Use on a block to let it go.
+
+**Where from.** Catch a dream moth with a moth net.
+
+@@ moth.dream_pollen
+Dreams that hold in the waking world.
+
+**Where from.** Falls from every dream moth. A moth lantern gathers it of itself.
+
+@@ moth.moth_net
+Catches a dream moth alive.
+
+// ------------------------------------------------------------
+@@ lantern.title
+The moth lantern
+
+@@ lantern.hint
+Obtain a moth lantern
+
+@@ lantern
+A moth behind glass gives light. At night, with flowers within four blocks, pollen slowly gathers in the lantern. Take it out with an empty hand.
+
+@@ lantern.1
+## Pollen from a lantern
+The lantern holds up to **three** pollen. It gains one now and then **by night**, if there is a flower within **four blocks** of it; by day and without flowers nothing comes. Take the pollen out with an **empty hand**: all of it comes at once.
+
+By a headboard that dreams have soaked through ([[seepage]]) a lantern fills faster.
+
+The lantern gives light like any lantern, and being a light it draws wild moths too.
+
+// ------------------------------------------------------------
+@@ drowser.title
+Drowsers
+
+@@ drowser.hint
+Go within eight blocks of a drowser
+
+@@ drowser
+Little clouds of sand with a light inside. At night they hang over sleepers and harm no one. Struck, one draws itself up and showers you with sleepy sand. At dawn they are gone.
+
+@@ drowser.1
+## Where and when
+By night in the Overworld, over **sleeping villagers**, and where there are none, over **grown animals** within thirty-two blocks of a player; no more than two near one player. At dawn they are gone.
+
+## What to do with one
+Left alone it harms no one. Struck, it stretches out and showers you with sleepy sand ([[sand]]), so strike and step back, or strike from afar.
+
+Killed, it leaves **one to three sleepy sand**, and one time in five a **core of sleep** ([[core]]).
+
+// ------------------------------------------------------------
+@@ sand.title
+Sleepy sand
+
+@@ sand.hint
+Obtain sleepy sand
+
+@@ sand
+Thrown, it bursts into a cloud. Creatures in it fall asleep and wake from any hurt. A player grows drowsy; a second handful puts a drowsy player to sleep.
+
+@@ sand.1
+## What a handful does
+Thrown, it bursts into a cloud where it lands.
+
+**A creature** in the cloud falls asleep for **twenty seconds**. A sleeper neither sees nor hunts, and wakes from any blow. The mightiest do not sleep: the dragon, the Wither, the Warden, anything with more than a hundred and fifty health, and the creatures of sleep themselves.
+
+**A player** becomes drowsy for **fifteen seconds**. A second handful on a drowsy player lays them down: one who has a headboard to their name falls into their dream on the spot, body and all ([[body]]); anyone else lies senseless for eight seconds. A server may forbid putting players to sleep ([[modes]]); the invigorating brew guards against it ([[brew]]).
+
+Sleepy sand is also what a sleeping creature's dream is reached through: a sleeper is what the spindle needs ([[spindle]]).
+
+@@ sand.sleepy_sand
+Thrown: creatures fall asleep, players grow drowsy.
+
+// ------------------------------------------------------------
+@@ core.title
+The core of sleep
+
+@@ core.hint
+Obtain a core of sleep
+
+@@ core
+Every device for dreams is built around one. Drowsers sometimes leave it behind. One always lies in the chest of a sleeping shrine.
+
+@@ core.1
+## Where cores come from
+**A sleeping shrine**: one always lies in its chest ([[shrine]]).
+**Drowsers**: one in five leaves a core ([[drowser]]).
+
+## What is built round a core
+The dreamer's headboard, the travel pillow, the hourglass of sleep, the spinning wheel, the moon basin and other things of the bedside: look at their recipes in their chapters. A core is not used up by sleeping, only by building, so the first one should go into the headboard.
+
+@@ core.sleep_core
+The heart of every dreaming device.
+
+**Where from.** One always lies in the chest of a sleeping shrine. One Drowser in five leaves one.
+
+// ------------------------------------------------------------
+@@ headboard.title
+The dreamer's headboard
+
+@@ headboard.hint
+Obtain a dreamer's headboard
+
+@@ headboard
+Stand it within two blocks of a bed. Whoever sleeps in that bed goes into their own dream. By day it is a carved board; at night light runs along the carving.
+
+@@ headboard.1
+## Setting it
+Any bed will do. The headboard must stand within **two blocks** of it to any side, and no more than one block above or below; by custom it is set behind the pillow. One headboard serves every bed within its reach.
+
+## Sleeping
+Lie down as usual, by night or in a storm. After **three seconds** in the bed you are in your dream, and your body lies in the bed ([[body]]). Time goes on as usual meanwhile, a minute for a minute ([[time]]); but if everyone on the server is dreaming when dawn is due, the dawn waits ([[long_night]]).
+
+One who was **killed in a dream** is **weary** for three minutes after it, one who **fell out** of a dream for a minute and a half, and cannot fall into a dream until it passes.
+
+A headboard remembers the sleeps slept by it: dreams seep out round it ([[seepage]]), and unsolved nightmares stain it ([[stains]]).
+
+// ------------------------------------------------------------
+@@ shrine.title
+Sleeping shrines
+
+@@ shrine.hint
+Stand on a stone bed, or obtain one
+
+@@ shrine
+Small ruins with a stone couch, a light that has not gone out, and flowers around. No one guards them. People slept here once in order to dream.
+
+@@ shrine.1
+## Where they stand
+In forests of every kind, on plains and meadows, in taiga, cherry groves, savanna and swamp. A shrine is small: a stone bed under the open sky, a fire that does not go out, flowers round it.
+
+## What is in the chest
+Always a **core of sleep** and a **dream book**; half the time one to three dream pollen; and a little paper, string, a candle or amethyst.
+
+## The stone bed
+A stone bed is a bed like any other, and can be made (its recipe is further on in this chapter). Being a place where people slept to dream, a shrine is a fair spot for a first headboard.

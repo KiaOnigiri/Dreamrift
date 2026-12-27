@@ -1,0 +1,132 @@
+@@ section.spots.title
+Places of the plane
+
+@@ section.spots
+Islands that are more than islands: backwaters, lighthouses, shoals, reading rooms, mirror lakes, ruins, riddles, mazes, and the island beyond the Source.
+
+// ------------------------------------------------------------
+@@ backwater.title
+Quiet backwaters
+
+@@ backwater.hint
+Reach a quiet backwater
+
+@@ backwater
+Where a stream widens and stands still, moon-glass posts ring the water. Nightmares do not come there: one that hunts you lets go at the edge. On some nights the Sandman stands on the still water with his sack.
+
+// ------------------------------------------------------------
+@@ lighthouse.title
+Lighthouses
+
+@@ lighthouse.hint
+Light a lighthouse
+
+@@ lighthouse
+A round pale tower under a roof of green copper, on an island of the middle reaches. Lay eight dreams in the hearth just inside its door and the lamp burns for three days, seen from afar by all. It writes the nearest places onto the moon compass of whoever lit it, the next lighthouse among them: so they lead up the streams like a chain. The one who lights it wakes inspired.
+
+// ------------------------------------------------------------
+@@ shoal.title
+Shoals of the lost
+
+@@ shoal.hint
+Rummage in a shoal
+
+@@ shoal
+A pale beach in the lower reaches, heaped with what others let fall. Go through a heap for what it holds; in time the stream fills it again. Half of the dreams lost by those who fell from the plane wash up here, for whoever comes first.
+
+// ------------------------------------------------------------
+@@ lost_trader.title
+The trader of the lost
+
+@@ lost_trader.hint
+Look at the goods of the trader of lost things
+
+@@ lost_trader
+One of the Sandman's kind who stands on every shoal. What you throw or drop into the void of the plane comes to him. He shows it to no one but you, and sells it back for dreams: the rarer the thing, the more.
+
+// ------------------------------------------------------------
+@@ reading_room.title
+Reading rooms
+
+@@ reading_room.hint
+Use a bookshelf in a reading room
+
+@@ reading_room
+Shelves standing in the open on an island of the middle reaches. One of them whispers. Listen, and a page you did not have writes itself into your book. Each room speaks to each dreamer once.
+
+// ------------------------------------------------------------
+@@ mirror_lake.title
+Mirror lakes
+
+@@ mirror_lake.hint
+Look into a mirror lake
+
+@@ mirror_lake
+Still water set into an island, and it will bear you. It has no bottom: under it lies the waking world. Look into it and you see what is below the island, as from a height. Move, and you are back on the bank.
+
+// ------------------------------------------------------------
+@@ forgotten_dreams.title
+Ruins of forgotten dreams
+
+@@ forgotten_dreams.hint
+Walk into the ruin of a forgotten dream
+
+@@ forgotten_dreams
+The dream of one who has not come for thirty days tears loose and comes to rest on an island of the plane: their places stand there in ruin, with the shadows of their last day frozen where they were left. Where no one has gone, the ruin is one of your own places that faded because you stopped going there. Weak nightmares nest in a ruin. Nothing in it tells where anything is, and its chests are empty shapes; what you may carry off is dreams and one harmless shard. Put chalk to its floor while sneaking to leave a note. When the owner comes back, the ruin returns to their dream with the notes and the names of its guests. Where the server is peaceful, ruins bear no names. /dreamruin off keeps your own dream from ever lying there.
+
+@@ forgotten_dreams.1
+## A scrap among the rubble
+In three ruins of ten a scrap of a dream lies in the middle: of a cow, a sheep, a pig, a chicken, a horse, a wolf, a cat, a fox, a rabbit, a bat, a zombie, a skeleton, a spider or a creeper, which one is chance. Whoever walks into the middle of that ruin for the first time has it in their hands. A ruin gives it once to each walker, and whether it has one for you is settled as you walk in.
+
+It counts for the needle like any scrap ([[fragments]]).
+
+// ------------------------------------------------------------
+@@ riddles.title
+Riddles of the oddities
+
+@@ riddles.hint
+Turn a dial on an island of riddles
+
+@@ riddles
+On some islands four doors without walls stand about a moon dial, and over each a moon: new, crescent, half, full. Walk through them as the moon grows. A wrong door, and the moon is new again. The island then gives up what it hides: dreams, and now and then a scrap of a rare dream. Each island pays each dreamer once.
+
+@@ riddles.1
+## A riddle keeps its doors
+A riddle wants all four of its doors. One that is gone, broken away or never laid, stands again as soon as any other door of that riddle is passed or its moon dial is touched: under the same moon as before.
+
+A hidden way may lead off an island of riddles straight through one of its doors ([[lantern]]). The door is no hindrance: one walks through it and steps off the island.
+
+// ------------------------------------------------------------
+@@ alien_memory.title
+Another's memory
+
+@@ alien_memory.hint
+Walk into another's memory
+
+@@ alien_memory
+What the Eater bit out of the dreams it passed on its way up, and did not finish. A wide island of the upper reaches with a maze on it, stuck together out of pieces of dreams that were never yours: a hall runs into a cellar, a cellar into a temple. Some walls are seams of thread. Every three quarters of a minute the seams stir, then some come undone and others are drawn tight, and the way you came by is gone; but there is always a way, and no one is ever walled in. The walls cannot be broken. Onirite lies in the floor. In the middle is the knot it is all tied in: touch it, and it gives you once what the memory still holds: dreams, one crystal of raw onirite, a thing or two of the plane, and two times in five a scrap of a rare dream.
+
+// ------------------------------------------------------------
+@@ last_pier.title
+The last pier
+
+@@ last_pier.hint
+Touch the reading stand of the last pier
+
+@@ last_pier
+Far up, where the rivers begin, past the veil that lets only a Weaver through, one of them has a pier of dreamstone on its bank, with a gate of sleep wood under green copper, and across the void from it lies an island no stream touches. Your moon compass knows the way now. Touch the reading stand: if you have read all twelve pages a bridge is woven to the island, and melts in five minutes; touch the stand again to weave it anew. Anyone who has not read the story through cannot keep the island in their eyes, and finds themselves back on the pier.
+
+// ------------------------------------------------------------
+@@ first_island.title
+The island beyond the Source
+
+@@ first_island.hint
+Speak to the one who waits on the island beyond the Source
+
+@@ first_island
+What is left of a room: a floor, broken walls of timber and plaster with a window of moon glass, a shelf with a candle, a stone bed like the one in the crypt, a headboard older than any other, and one old tree that has grown through the wall and over all of it. He sits under the tree, as the last page says, and waits for someone to bring him the way back. Speak to him and he answers. The first time he gives away the first dream he ever carried out of sleep. Set it down in your own dream: once a sleep it dreams five dreams for you.
+
+@@ first_island.first_dream
+Set it down in your own dream. Touch it once a sleep, and it dreams a little for you.
+
+**Where from.** The First Dreamer gives it, once, to one who has come to him on the plane.

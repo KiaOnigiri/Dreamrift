@@ -1,0 +1,55 @@
+@@ section.nights.title
+Nights of the plane
+
+@@ section.nights
+The plane has a calendar of its own. Some nights are not like others.
+
+// ------------------------------------------------------------
+@@ starfall.title
+Starfall
+
+@@ starfall.hint
+Be on the plane on a night of starfall
+
+@@ starfall
+One night in five the stars come down. All night dreams fall from the sky onto the plane: go to where one fell. The dream lodes of the plane give twice. In the waking world there are twice as many moths that night.
+
+// ------------------------------------------------------------
+@@ full_moon.title
+Full moon
+
+@@ full_moon.hint
+Be on the plane on a night of the full moon
+
+@@ full_moon
+Under a full moon the streams run twice as fast, and the upper reaches are nearer. Moon glass anywhere on the plane glows and shows the hidden ways and caches near it, as a moon lantern would.
+
+// ------------------------------------------------------------
+@@ new_moon.title
+New moon
+
+@@ new_moon.hint
+Be on the plane on a night of the new moon
+
+@@ new_moon
+With no moon the plane is darker and the nightmares are more and stronger, but each one leaves its trophy. Ripe onirite under the islands glitters and can be seen from afar.
+
+// ------------------------------------------------------------
+@@ migration.title
+The migration of whales
+
+@@ migration.hint
+Be on the plane on a night of migration, or pick a garden off the back of a whale
+
+@@ migration
+One night in seven the whales go through every part of the plane, not only their own ways. Each carries a garden on its back. Stand on a whale and pick with a bare hand: sleep grass, sleep fish, now and then a sapling. A garden gives six pickings a night.
+
+// ------------------------------------------------------------
+@@ gathering.title
+The gathering
+
+@@ gathering.hint
+Be on the plane on a night of gathering
+
+@@ gathering
+When three sleep in one night, a sleeping village counting for three, a fair rises on the plane by the stream nearest to where all streams begin. The more sleepers, the more stalls. At the fair the Sandman opens his sack a step further than your standing with him, and asks a quarter less. It folds when the sleepers wake.
