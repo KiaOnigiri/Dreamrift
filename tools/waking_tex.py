@@ -570,12 +570,11 @@ def mask():
             elif ch == 'm':
                 img.putpixel((x, y), CLAY[2 if x in (7, 8) else 3])
             else:
-                c = CLAY[int(ch)]
-                if x >= 8:
-                    c = blend(c, rgb('6f86c8'), 0.24 if ch != '1' else 0.12)
-                img.putpixel((x, y), c)
+                # (four tones to either half)
+                k = {'1': 0, '2': 0, '3': 1, '4': 1, '5': 2, '6': 2, '7': 3, '8': 3}[ch]
+                img.putpixel((x, y), rgb((('5a343a', '9a6656', 'cfa184', 'f0dabd'), ('4a3446', '80647a', 'ab9098', 'cbbdc0'))[x >= 8][k]))
     # cross-stitch down the middle: each stitch a light dot over a dark one
-    for x, y, k in ((7, 2, 7), (8, 3, 5), (8, 5, 7), (7, 5, 4), (7, 9, 7), (8, 9, 5), (8, 10, 4), (7, 12, 6), (8, 13, 4)):
+    for x, y, k in ((7, 2, 7), (8, 3, 4), (8, 5, 7), (7, 5, 4), (7, 9, 7), (8, 9, 4), (8, 10, 4), (7, 12, 7), (8, 13, 4)):
         img.putpixel((x, y), GOLD[k])
     return img
 
