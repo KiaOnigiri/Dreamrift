@@ -26,9 +26,11 @@ import net.minecraft.util.math.Vec3d;
 public final class DeepNet {
     // to the diver
     public static final Identifier VEIL = Dreamrift.id("deep_veil"), STATE = Dreamrift.id("deep_state"), TURN = Dreamrift.id("deep_turn"), FERRY = Dreamrift.id("deep_ferry"), EXPOSE = Dreamrift.id("deep_expose"),
-        PICTURE = Dreamrift.id("deep_picture"), OPEN = Dreamrift.id("deep_open"), LEDGER = Dreamrift.id("deep_ledger"), HUSH = Dreamrift.id("deep_hush"), GOLDFISH = Dreamrift.id("deep_goldfish"), THINGS = Dreamrift.id("deep_things"), STIR = Dreamrift.id("deep_stir");
+        PICTURE = Dreamrift.id("deep_picture"), OPEN = Dreamrift.id("deep_open"), LEDGER = Dreamrift.id("deep_ledger"), HUSH = Dreamrift.id("deep_hush"), GOLDFISH = Dreamrift.id("deep_goldfish"), THINGS = Dreamrift.id("deep_things"), STIR = Dreamrift.id("deep_stir"),
+        SLEEPERS = Dreamrift.id("deep_sleepers"), WARM = Dreamrift.id("deep_warm"), MOON = Dreamrift.id("deep_moon"), TIN = Dreamrift.id("deep_tin"), KEPT = Dreamrift.id("deep_kept");
     // from the diver
-    public static final Identifier TAKEN = Dreamrift.id("deep_taken"), ASK = Dreamrift.id("deep_ask"), DEAL = Dreamrift.id("deep_deal"), BELL = Dreamrift.id("deep_bell"), WAY = Dreamrift.id("deep_way"), NAME = Dreamrift.id("deep_name"), ASK_FISH = Dreamrift.id("deep_ask_fish"), PAGE = Dreamrift.id("deep_page"), WINGS = Dreamrift.id("deep_wings");
+    public static final Identifier TAKEN = Dreamrift.id("deep_taken"), ASK = Dreamrift.id("deep_ask"), DEAL = Dreamrift.id("deep_deal"), BELL = Dreamrift.id("deep_bell"), WAY = Dreamrift.id("deep_way"), NAME = Dreamrift.id("deep_name"), ASK_FISH = Dreamrift.id("deep_ask_fish"), PAGE = Dreamrift.id("deep_page"), WINGS = Dreamrift.id("deep_wings"),
+        SAY = Dreamrift.id("deep_say"), KEEP = Dreamrift.id("deep_keep"), LEAP = Dreamrift.id("deep_leap");
     /** What is done in the bell: the thing at one's hand is used; the descent is begun from a buoy (its layer added). */
     public static final int USE = 0, FROM = 1, FIRE = 100, LISTEN = 101;
     /** No more pictures than this are sent to one player in a second. */
@@ -62,6 +64,19 @@ public final class DeepNet {
             });
         });
         ServerPlayNetworking.registerGlobalReceiver(WINGS, (server, player, handler, buf, sender) -> server.execute(() -> com.windykindy49.dreamrift.deep.wakeful.Ways.beats(player)));
+        ServerPlayNetworking.registerGlobalReceiver(LEAP, (server, player, handler, buf, sender) -> server.execute(() -> com.windykindy49.dreamrift.deep.wakeful.Named.leaps(player)));
+        ServerPlayNetworking.registerGlobalReceiver(SAY, (server, player, handler, buf, sender) -> {
+            int what = buf.readVarInt();
+            server.execute(() -> {
+                if (player.isAlive() && (player.getMainHandStack().isOf(com.windykindy49.dreamrift.deep.DeepThings.TIN) || player.getOffHandStack().isOf(com.windykindy49.dreamrift.deep.DeepThings.TIN))) {
+                    com.windykindy49.dreamrift.deep.vigil.Murmur.says(player, what);
+                }
+            });
+        });
+        ServerPlayNetworking.registerGlobalReceiver(KEEP, (server, player, handler, buf, sender) -> {
+            int which = buf.readVarInt();
+            server.execute(() -> com.windykindy49.dreamrift.deep.Kept.choose(player, which));
+        });
         ServerPlayNetworking.registerGlobalReceiver(ASK_FISH, (server, player, handler, buf, sender) -> {
             int id = buf.readVarInt(), index = buf.readVarInt();
             server.execute(() -> {
@@ -219,6 +234,51 @@ public final class DeepNet {
         buf.writeVarInt(fish.getId());
         buf.writeVarInt(fish.left(player));
         send(player, GOLDFISH, buf);
+    }
+
+    /** Who sleeps on the server just now: what they are called, and which skin is theirs, told by their number. For the eye that sees them all. */
+    public static void sleepers(ServerPlayerEntity player) {
+        java.util.List<ServerPlayerEntity> all = new java.util.ArrayList<>();
+        for (ServerPlayerEntity p : player.getServer().getPlayerManager().getPlayerList()) {
+            if (com.windykindy49.dreamrift.core.SleepManager.isAsleep(p) || p.isSleeping()) {
+                all.add(p);
+            }
+        }
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeVarInt(Math.min(24, all.size()));
+        for (int i = 0; i < Math.min(24, all.size()); i++) {
+            buf.writeUuid(all.get(i).getUuid());
+            buf.writeString(all.get(i).getGameProfile().getName());
+        }
+        send(player, SLEEPERS, buf);
+    }
+
+    /** A warm wind goes by, for so many ticks. */
+    public static void warm(ServerPlayerEntity player, int ticks) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeVarInt(ticks);
+        send(player, WARM, buf);
+    }
+
+    /** Which moon stands tonight by the grace of the one who sleeps, and till when. */
+    public static void moon(ServerPlayerEntity player, int phase, long until) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeVarInt(phase);
+        buf.writeVarLong(until);
+        send(player, MOON, buf);
+    }
+
+    /** He listens: one may say something into the tin. */
+    public static void tin(ServerPlayerEntity player) {
+        send(player, TIN, PacketByteBufs.create());
+    }
+
+    /** One of these things one may keep: which? */
+    public static void kept(ServerPlayerEntity player, java.util.List<net.minecraft.item.ItemStack> among) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeVarInt(among.size());
+        among.forEach(buf::writeItemStack);
+        send(player, KEPT, buf);
     }
 
     /** The last of it is gone. */

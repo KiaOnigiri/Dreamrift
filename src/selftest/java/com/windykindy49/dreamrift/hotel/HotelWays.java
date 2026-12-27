@@ -77,8 +77,11 @@ final class HotelWays {
         if (r == null || r.lane == null || b.lodger().crossing()) {
             return false;
         }
+        if (com.windykindy49.dreamrift.hotel.wing.WingOpen.still(r)) {
+            return true;
+        }
         ServerWorld w = b.p.getServerWorld();
-        if (!r.plan.kind.equals("ward")) {
+        if (!r.plan.kind.equals("ward") && !r.plan.kind.equals("lights_out")) {
             boolean she = !w.getEntitiesByClass(MatronEntity.class, r.space().expand(3.0), e -> e.isAlive()).isEmpty();
             if (she || Staff.coming(r).equals("matron")) {
                 b.minded++;
@@ -119,7 +122,7 @@ final class HotelWays {
     record Bed(Room room, BlockPos pos, Vec3d beside) {
     }
 
-    private static Bed bed(HotelBot b, Room r) {
+    static Bed bed(HotelBot b, Room r) {
         ServerWorld w = b.p.getServerWorld();
         List<BlockPos> all = new ArrayList<>();
         for (BlockPos p : BlockPos.iterate(r.at, r.at.add(r.plan.sx - 1, r.plan.sy - 1, r.plan.sz - 1))) {
@@ -519,10 +522,33 @@ final class HotelWays {
 
     // ------------------------------------------------------------------------------------------------ the winter garden
 
+    /** The nearest place beside this water from which nothing stands between it and the eye. */
+    private static Vec3d before(HotelBot b, ServerWorld w, BlockPos water) {
+        Vec3d best = null, from = b.p.getPos(), at = Vec3d.ofCenter(water).add(0.0, 0.3, 0.0);
+        for (BlockPos c : BlockPos.iterate(water.add(-2, -1, -2), water.add(2, 2, 2))) {
+            double y = HotelBot.stand(w, c);
+            Vec3d v = new Vec3d(c.getX() + 0.5, y, c.getZ() + 0.5);
+            if (Double.isNaN(y) || c.getX() == water.getX() && c.getZ() == water.getZ() || best != null && best.squaredDistanceTo(from) <= v.squaredDistanceTo(from)) {
+                continue;
+            }
+            // (a look that goes just between two cells is let through by the one and not by the other: it has to hold a little to every side as well)
+            boolean seen = true;
+            for (double[] off : new double[][]{{0.0, 0.0}, {0.14, 0.06}, {-0.14, -0.06}, {0.06, -0.14}, {-0.06, 0.14}}) {
+                seen &= w.raycast(new net.minecraft.world.RaycastContext(v.add(0.0, 1.62, 0.0), at.add(off[0], 0.0, off[1]), net.minecraft.world.RaycastContext.ShapeType.OUTLINE, net.minecraft.world.RaycastContext.FluidHandling.SOURCE_ONLY, b.p)).getBlockPos().equals(water);
+            }
+            if (seen && HotelBot.path(w, from, v) != null) {
+                best = v;
+            }
+        }
+        return best != null ? best : HotelBot.beside(w, from, water.up());
+    }
+
     /** Waters the one that comes out right, as often as it needs, and hangs it. */
     private static void tree(HotelBot b, Room r) {
         Garden.DoorTree kind = (Garden.DoorTree)r.kind;
         Garden.DoorTree.Fruit[] right = new Garden.DoorTree.Fruit[1];
+        Vec3d[] goal = new Vec3d[1];
+        boolean[] filling = new boolean[1];
         b.now("reckons", () -> {
             for (Garden.DoorTree.Fruit f : kind.fruits()) {
                 if ((kind.want() - f.first) % f.by == 0) {
@@ -546,8 +572,13 @@ final class HotelWays {
             ServerWorld w = b.p.getServerWorld();
             boolean dry = Things.Can.water(b.p.getMainHandStack()) == 0;
             BlockPos to = dry ? water(w, r).up() : right[0].pos.down(4);
-            Vec3d v = to == null ? null : HotelBot.beside(w, b.p.getPos(), to);
-            if (v == null || b.step(v) == 0) {
+            if (goal[0] == null || filling[0] != dry) {
+                // (from the tree to the water and back: each time it is another way)
+                goal[0] = dry ? before(b, w, to.down()) : HotelBot.beside(w, b.p.getPos(), to);
+                filling[0] = dry;
+                b.elsewhere();
+            }
+            if (goal[0] == null || b.step(goal[0]) == 0) {
                 return false;
             }
             if (dry) {
@@ -653,7 +684,8 @@ final class HotelWays {
                 }
                 return false;
             }
-            Vec3d to = Vec3d.ofBottomCenter(d.pos).subtract(b.p.getPos()).multiply(1.0, 0.0, 1.0);
+            // (it may stand a step higher or lower than they do)
+            Vec3d all = Vec3d.ofBottomCenter(d.pos).subtract(b.p.getPos()), to = all.multiply(1.0, all.horizontalLength() < 1.2 ? 1.0 : 0.0, 1.0);
             b.moveTo(b.p.getPos().add(to.length() > 0.12 ? to.normalize().multiply(0.12) : to), MathHelper.wrapDegrees(b.p.getYaw()), 0.0F);
             return false;
         });

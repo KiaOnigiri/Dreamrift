@@ -1,0 +1,26 @@
+{
+  "type": "dreamrift:keeps_trophy",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "VIO"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "O": {
+      "item": "dreamrift:mature_onirite"
+    },
+    "T": {
+      "tag": "dreamrift:trophies/bad"
+    },
+    "V": {
+      "item": "dreamrift:night_vial"
+    }
+  },
+  "result": {
+    "item": "dreamrift:bad_nail",
+    "count": 1
+  }
+}

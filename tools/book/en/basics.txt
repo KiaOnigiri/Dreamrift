@@ -1,0 +1,316 @@
+@@ section.basics.title
+First steps
+
+@@ section.basics
+This is the place to start. The other sections will give their names themselves, when you have got as far as they are.
+
+// ------------------------------------------------------------
+@@ start.title
+Where to begin
+
+@@ start.1
+> To open this book: a night without sleep.
+
+Most people skip the night. You lie down, you close your eyes, it is light again, and nobody can say what went on in between.
+
+The old interpreters held that there is something in between. And that one can get in there, if one stands a certain board by the bed.
+
+Nobody will hurry you. Until you do, the nights stay as they were.
+
+@@ start.2
+## The first night
+When it gets dark, keep an eye on flowers and lanterns. [[moth|Dream moths]] circle there.
+
+By day look for a [[shrine|sleeping shrine]], a small ruin with a bed of stone. They stand in woods and meadows, and in the chest there is always a [[core|core of sleep]]. If no ruin turns up, sit by sleeping animals at night: [[drowser|drowsers]] hang over them, and one in five leaves a core behind.
+
+Make a [[headboard|headboard]] of the core, stand it behind the pillow and lie down.
+
+@@ start.3
+## And then
+What comes then the book does not say yet. It tells of what you have already seen, hints at the rest, and its hints are worth listening to.
+
+// ------------------------------------------------------------
+@@ ranks.title
+The four steps of a dreamer
+
+@@ ranks.1
+> To dream of a staircase: promotion, even if it has only four steps.
+
+Dreamers are counted by steps. A step cannot be bought or begged for, it is taken by a deed. Yours is written on the first page of this book.
+
+## The Sleeper
+Whoever has once fallen asleep by a headboard.
+
+## The Lucid
+They say that one night, in a dream, you understand that you are asleep. They say, too, that something frightening comes first.
+
+@@ ranks.2
+## The Walker
+All that is known of these is that they have been seen where there is no ground.
+
+## The Weaver
+The last. Those who have got that far do not talk about it, they only smile.
+
+// ------------------------------------------------------------
+@@ layers.title
+Waking, dreams, and what lies beyond
+
+@@ layers.1
+> To wake up in a dream: one more waking to come.
+
+**The waking world** you know. When you fall asleep, [[body|your body]] stays in it.
+
+**Dreams** are small, and every one has an [[edge|edge]]. One is [[first_dream|your own]]. But then, you are not the only one who sleeps.
+
+Of the third place the old interpreters write differently, each in his own way, and not one of them writes how to get there.
+
+@@ layers.2
+## What goes with you
+Everything you carried stays on the sleeping body, and not even an End chest will open in a dream. There you have other pockets, and whatever you put in them will wait for the next night.
+
+Dreams gathered in a night melt by morning. Only a [[vial|vial]] saves them: it is one of the few things you can fall asleep with and still have when you wake. There are others. You will know them by their being with you in the morning.
+
+// ------------------------------------------------------------
+@@ keeper.title
+For the keeper of a server
+
+@@ keeper.1
+> A house full of guests: work for the host.
+
+A server can have nearly everything in this book its own way. Two files in the **config** folder are for that; the mod writes them itself when it first runs.
+
+**dreamrift.json** decides how players live together: how open their dreams are, whether the night may be slept through in ordinary beds while somebody dreams, how the mod behaves beside a mod that guards land, and more of the kind. Over each line stands what it can be set to.
+
+**dreamrift-numbers.json** holds the numbers. More of them below.
+
+The same can be said by command, but commands listen to operators only.
+
+@@ keeper.2
+## Commands
+All of them begin with **/dreamrift**. Without a second word each tells how things stand.
+
+**mode** peaceful, neighbourly or war: how open the dreams of players are.
+
+**invasion** on or off: whether there are invasions.
+
+**seepage** on or off: whether rooms change by their headboards. All that had gathered comes back when you turn it on again.
+
+**hotel** on, gentle or off, **waking**, **deep** and **bed** on or off: the chapters beside the way, each of which can be switched off.
+
+**numbers**: about the numbers.
+
+And the line **"wonders": false** in dreamrift.json takes the wonders out of dreams.
+
+@@ keeper.3
+## Numbers
+Every number in this book is the one the mod was made with. A server may change almost any of them: how long things last, what they cost and what they give, how far they reach, how quick and how hardy the creatures here are. There are several hundred, and two more for each creature: its life and, if it fights, its blow.
+
+A line in **config/dreamrift-numbers.json** is one number. Beside it lies **dreamrift-numbers.txt**, which says of each what it is, what it was at first, and within what bounds it may be changed. A number cannot leave its bounds: the mod puts it back at the border and says so in the log. A line you delete turns up again with the value it had at first.
+
+**/dreamrift numbers** lists all you have changed. **/dreamrift numbers reload** reads the file without a restart, and creatures already walking about get their new life and blow at once. Players are sent the numbers as they join, so what their game shows is what the server does.
+
+@@ keeper.4
+## What is not a number
+How a dream and all that lies beyond it are put together cannot be set by a number: how large an island is, how far apart places lie. The world is laid by these measures once, and would not survive a second time.
+
+The two largest of all enemies have their life written down apart: **invasion.health** and **eater.life**, and to the latter there is **eater.life_more** for each fighter past the first.
+
+The game gives nobody more than 1024 life, whatever you write.
+
+@@ keeper.5
+## On Peaceful
+Peaceful difficulty takes monsters away. But a house built around its tenant is empty without him, so those who live in one place and go nowhere stay. They will swing at you, and it will not hurt. Only the dream itself can hurt: the punishment for a broken rule works on Peaceful as well.
+
+Into the waking world none of them comes on Peaceful.
+
+@@ keeper.6
+## The game's question about the world
+The game calls worlds with dimensions of their own experimental, and in single player asks every time whether to go on. There are dimensions enough here, so the mod answers for you, and the world just opens.
+
+If you are fond of the question, write **show** in the line **world_warning** of config/dreamrift.json.
+
+// ------------------------------------------------------------
+@@ sonnik.title
+This book
+
+@@ sonnik.hint
+Open the dream book
+
+@@ sonnik
+> To read a dream book in a dream: confusion.
+
+It writes itself. Take a thing in your hand, do a deed, come to a place, and there is a chapter more in it. And the loose pages that lie about in old chests sometimes tell of what you have not met yet.
+
+@@ sonnik.1
+## How chapters open
+Most often it is enough to take in your hand the thing a chapter is about. The rest wait for a deed or a place. Point at a closed chapter, and it will hint at what it is waiting for. A section where nothing is open yet does not so much as give its name.
+
+Loose pages lie in one old chest of the world in four. Read one, and some closed chapter opens.
+
+You need not carry the book, it will write everything down without you. But if you do, you will hear it: when something has been added, it rustles, and a golden ribbon hangs out.
+
+## How to get about in it
+Underlined words lead to other chapters, pale ones to those still closed. **The right mouse button** or Backspace goes back, **the wheel** and the arrows turn the pages. A little star stands by what has not been read. In the corner of a chapter there is a **ribbon** to mark what you need, up to eight of them. And on the first page a chapter can be **looked up** by name.
+
+@@ sonnik.2
+## Where to get a thing
+If no recipe makes a thing, type its name on the first page. Its chapter says who drops it, what chest it lies in, who sells it, how it is caught or grown.
+
+@@ sonnik.3
+## Beside EMI, REI and JEI
+All the recipes are in this book, and it needs no other mod. But if one of these three is installed, it will show what is not made at a crafting table as well, and what the game cannot show by itself.
+
+@@ sonnik.sonnik
+If you lose one, make another: what you know, any of them knows.
+
+@@ sonnik.sonnik_page
+Read it and learn something you did not know. Lies in old chests.
+
+// ------------------------------------------------------------
+@@ moth.title
+Dream moths
+
+@@ moth.hint
+Obtain dream pollen or a caught moth, or reach for a dream moth with the net
+
+@@ moth
+> A moth on the palm: a light night.
+
+They come out at night to flowers and fires and are gone by morning. Run at them and they flee. The pollen on their wings is dreams, the kind that keeps in the waking world.
+
+@@ moth.1
+Look for them in the ordinary world, in the dark, near flowers and bright light: a torch, a lantern, a campfire. They come by ones and twos, and no more than five will gather round you. Though there are nights when there are twice as many.
+
+Walk up to them. A runner they hear from six blocks away, and scatter.
+
+You can make a hunting ground of your own: a flower bed and a couple of lanterns among the flowers. And they say there are [[places|glades]] where they circle until morning.
+
+@@ moth.2
+## What to take from them
+A moth that is killed sheds a pinch or two of pollen, more with Looting. In any recipe that wants dreams, pollen passes for one.
+
+Alive, it is taken with a net. It is needed for the [[lantern|lantern]], which then gathers pollen by itself.
+
+@@ moth.caught_moth
+Sits quite still. Use it on a block and it flies away.
+
+@@ moth.dream_pollen
+Dreams that do not melt by day. Every moth sheds some, and it gathers little by little in a [[lantern|moth lantern]].
+
+@@ moth.moth_net
+Takes a moth alive.
+
+// ------------------------------------------------------------
+@@ lantern.title
+The moth lantern
+
+@@ lantern.hint
+Obtain a moth lantern
+
+@@ lantern
+> A light behind glass: somebody is not asleep.
+
+A moth behind glass gives light and sheds a little all the time. It makes both a lamp and a money box.
+
+@@ lantern.1
+Stand it among flowers and forget about it. It will gather up to three pinches of pollen by itself, but only at night, and only if at least one flower grows within four blocks. Take them all out at once with an empty hand.
+
+And since it shines, wild moths come to it too.
+
+// ------------------------------------------------------------
+@@ drowser.title
+Drowsers
+
+@@ drowser.hint
+Go within eight blocks of a drowser
+
+@@ drowser
+> A little cloud over a sleeper: do not blow.
+
+Small clouds of sand with a light inside. At night they hang over sleepers and trouble nobody. At dawn they are gone.
+
+@@ drowser.1
+Where a villager sleeps, look for a drowser. If there are no villagers about, it will hang over a grown animal. There are never more than two near one person.
+
+Touch it, and it draws itself up and showers you with [[sand|sleepy sand]]. So strike from afar, or step back at once.
+
+It leaves one to three handfuls of that same sand, and one time in five a [[core|core of sleep]] as well.
+
+// ------------------------------------------------------------
+@@ sand.title
+Sleepy sand
+
+@@ sand.hint
+Obtain sleepy sand
+
+@@ sand
+> Sand in the eyes: a journey. A short one, to bed.
+
+Thrown, it bursts into a cloud. Whoever is caught in it yawns, and whoever yawns is soon asleep.
+
+@@ sand.1
+An animal or a monster in the cloud sleeps for twenty seconds. It does not see you and does not hunt, but the first blow will wake it. Some will not sleep at all: the dragon, the Wither, the Warden, anything with more than a hundred and fifty health, and those who came out of a dream themselves.
+
+A player takes longer. The first handful makes one drowsy for fifteen seconds; the second, if you are quick, fells them. Whoever has a headboard of their own drops straight [[first_dream|into their dream]], and the [[body|body]] stays lying there. Others simply sleep for eight seconds. An [[brew|invigorating brew]] keeps it off, and a server may forbid putting players to sleep.
+
+And they say that one who is asleep [[spindle|can be visited]].
+
+@@ sand.sleepy_sand
+Thrown like a snowball. [[drowser|Drowsers]] shed it.
+
+// ------------------------------------------------------------
+@@ core.title
+The core of sleep
+
+@@ core.hint
+Obtain a core of sleep
+
+@@ core
+> To find a core: new furniture.
+
+Not one device for dreams works without it. One always lies in the chest of a [[shrine|sleeping shrine]], and one [[drowser|drowser]] in five leaves another.
+
+@@ core.1
+Spend the first on a [[headboard|headboard]]; without that the rest is of no use. Dreaming does not use it up: set it and sleep as much as you like.
+
+The next ones will not be wasted either. Inside everything that works at night there is one like it.
+
+// ------------------------------------------------------------
+@@ headboard.title
+The dreamer's headboard
+
+@@ headboard.hint
+Obtain a dreamer's headboard
+
+@@ headboard
+> A new headboard: old dreams.
+
+By day it is just a carved board. At night light runs along the carving, and whoever falls asleep beside it wakes [[first_dream|in their own dream]].
+
+@@ headboard.1
+Stand it by any bed, within two blocks and no more than one higher or lower. By custom its place is behind the pillow. One is enough for all the beds it can reach.
+
+Lie down as you always do, at night or in a storm. Three seconds, and you are in the dream, while the [[body|body]] is still in bed. Time goes its own way, [[time|minute for minute]]. Though if by dawn everybody on the server is asleep, the dawn [[long_night|will wait]].
+
+Whoever is killed in a dream is weary for three minutes afterwards and cannot fall asleep. Whoever merely fell out of one gets off with a minute and a half.
+
+The headboard remembers everything that was dreamt by it. And in time the room around it begins to show.
+
+// ------------------------------------------------------------
+@@ shrine.title
+Sleeping shrines
+
+@@ shrine.hint
+Stand on a stone bed, or obtain one
+
+@@ shrine
+> A bed of stone: a soft one to follow.
+
+Small ruins with a couch of stone, a fire that does not go out, and flowers around. Nobody guards them. People once slept here in order to dream.
+
+@@ shrine.1
+They stand almost anywhere that has grass or trees: in woods, taiga and savanna, on plains, meadows and swamps, in cherry groves.
+
+In the chest there are always a [[core|core of sleep]] and another dream book. Every second time there is a pinch of dream pollen beside them, and in the corners paper, string, a candle or an amethyst.
+
+The couch itself is an ordinary bed, only of stone. You can sleep in it, and you can make one like it for yourself. To stand your first headboard here is a good idea, and you are not the first to have it.

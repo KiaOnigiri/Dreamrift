@@ -1,0 +1,41 @@
+# The numbers of one's own room and of the wing beyond the hundredth that a server may set for itself. Run from gen_numbers.py after hotel_numbers.py.
+TABLE += [
+    ('hotel', 'hotel/own/Own.java', 'DOORS SECOND_KEYS STILL WARNS'),
+    ('hotel', 'hotel/own/OwnDesk.java', 'SUITE_TIPS SUITE_DREAMS PENTHOUSE_TIPS PENTHOUSE_DREAMS PLATE_PRICE SECOND_PRICE KEY_PRICE NUMBER_PRICE'),
+    ('hotel', 'hotel/Further.java', 'SINGLE BRISK BRISKER BRISKEST DEARER DEAREST'),
+    ('hotel', 'hotel/wing/RevolvingDoor.java', 'NIGHTS STANDS'),
+    ('hotel', 'hotel/wing/ViewEntity.java', 'FRESH FAR'),
+    ('hotel', 'hotel/wing/ThirteenCat.java', 'GUARDS'),
+]
+OWN.update({
+    'Own.DOORS': ('hotel.own_doors', 'How many doors a guest may hang the plate of their own number on.'),
+    'Own.SECOND_KEYS': ('hotel.own_second_keys', 'How many keys to it there may be besides the owner\'s.'),
+    'Own.STILL': ('hotel.own_after_blow', 'For how long after a blow, given or taken, the key does not turn, in ticks.'),
+    'Own.WARNS': ('hotel.own_clock_warns', 'How long before dawn the clock strikes in somebody\'s own number, in ticks.'),
+    'OwnDesk.SUITE_TIPS': ('hotel.own_suite_tips', 'What it costs to have one\'s own number made a suite, in tips.'),
+    'OwnDesk.SUITE_DREAMS': ('hotel.own_suite_dreams', 'And in dreams.'),
+    'OwnDesk.PENTHOUSE_TIPS': ('hotel.own_penthouse_tips', 'What it costs to have a suite made a penthouse, in tips.'),
+    'OwnDesk.PENTHOUSE_DREAMS': ('hotel.own_penthouse_dreams', 'And in dreams.'),
+    'OwnDesk.PLATE_PRICE': ('hotel.own_plate_price', 'What another plate for a door costs, in tips.'),
+    'OwnDesk.SECOND_PRICE': ('hotel.own_second_price', 'What a key for somebody else costs, in tips.'),
+    'OwnDesk.KEY_PRICE': ('hotel.own_key_price', 'What a new key costs, and with it a new lock, in tips.'),
+    'OwnDesk.NUMBER_PRICE': ('hotel.own_number_price', 'What it costs to change one\'s number for another, in tips.'),
+    'Further.SINGLE': ('hotel.wing_oddities', 'In how many plain rooms of a hundred between No. 100 and No. 200 something is wrong that is not their own.'),
+    'Further.BRISK': ('hotel.wing_brisk', 'How many times faster than below the signs of the staff go by between No. 100 and No. 200.'),
+    'Further.BRISKER': ('hotel.wing_brisker', 'By how much more with every hundred after that.'),
+    'Further.BRISKEST': ('hotel.wing_briskest', 'And how many times faster at the most.'),
+    'Further.DEARER': ('hotel.wing_dearer', 'By how many numbers more a mistake takes one back beyond No. 100, for every hundred.'),
+    'Further.DEAREST': ('hotel.wing_dearest', 'And by how many more at the most.'),
+    'RevolvingDoor.NIGHTS': ('hotel.wing_door_nights', 'On how many nights of a hundred the revolving door comes up near a guest of the hotel who is on the plane.'),
+    'RevolvingDoor.STANDS': ('hotel.wing_door_stands', 'How long it turns there before it sinks, in ticks.'),
+    'ViewEntity.FRESH': ('hotel.wing_view_fresh', 'How often what is seen in a window with a view is looked at anew while somebody is at the other place, in ticks.'),
+    'ViewEntity.FAR': ('hotel.wing_view_far', 'And how often while nobody is, in ticks: the ground there is loaded for a moment each time.'),
+    'ThirteenCat.GUARDS': ('hotel.wing_cat_guards', 'How far round the sleeping cat with the number thirteen nothing hostile appears, in blocks.'),
+})
+BOUNDS.update({
+    'Own.DOORS': (1, 16), 'Own.SECOND_KEYS': (0, 16), 'Own.STILL': (0, 6000), 'Own.WARNS': (100, 6000),
+    'OwnDesk.SUITE_TIPS': (0, 1000), 'OwnDesk.SUITE_DREAMS': (0, 1000), 'OwnDesk.PENTHOUSE_TIPS': (0, 1000), 'OwnDesk.PENTHOUSE_DREAMS': (0, 1000),
+    'OwnDesk.PLATE_PRICE': (0, 64), 'OwnDesk.SECOND_PRICE': (0, 64), 'OwnDesk.KEY_PRICE': (0, 64), 'OwnDesk.NUMBER_PRICE': (0, 64),
+    'Further.SINGLE': (0, 100), 'Further.BRISK': (1, 3), 'Further.BRISKER': (0, 1), 'Further.BRISKEST': (1, 3), 'Further.DEARER': (0, 9), 'Further.DEAREST': (0, 9),
+    'RevolvingDoor.NIGHTS': (0, 100), 'RevolvingDoor.STANDS': (200, 24000), 'ViewEntity.FRESH': (40, 24000), 'ViewEntity.FAR': (200, 240000), 'ThirteenCat.GUARDS': (0, 96),
+})

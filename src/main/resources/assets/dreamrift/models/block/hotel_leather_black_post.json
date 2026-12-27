@@ -1,0 +1,138 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "from": [
+        -0.6,
+        0,
+        -0.6
+      ],
+      "to": [
+        3.4,
+        16,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            4.0
+          ]
+        },
+        "east": {
+          "texture": "#t",
+          "uv": [
+            1.0,
+            0.0,
+            1.15,
+            4.0
+          ]
+        },
+        "west": {
+          "texture": "#t",
+          "uv": [
+            1.0,
+            0.0,
+            1.15,
+            4.0
+          ]
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            4.0,
+            1.0,
+            4.15
+          ]
+        },
+        "down": {
+          "texture": "#t",
+          "uv": [
+            1.0,
+            4.0,
+            2.0,
+            4.15
+          ],
+          "cullface": "down"
+        },
+        "south": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            4.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -0.6,
+        0,
+        0
+      ],
+      "to": [
+        0,
+        16,
+        3.4
+      ],
+      "faces": {
+        "south": {
+          "texture": "#t",
+          "uv": [
+            1.0,
+            0.0,
+            1.15,
+            4.0
+          ]
+        },
+        "west": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            0.0,
+            0.85,
+            4.0
+          ]
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            4.25,
+            0.15,
+            5.1
+          ]
+        },
+        "down": {
+          "texture": "#t",
+          "uv": [
+            0.25,
+            4.25,
+            0.4,
+            5.1
+          ],
+          "cullface": "down"
+        },
+        "east": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            0.0,
+            0.85,
+            4.0
+          ]
+        }
+      }
+    }
+  ],
+  "textures": {
+    "t": "dreamrift:block/hotel_leather_black_post",
+    "particle": "dreamrift:block/hotel_leather_black_post"
+  }
+}

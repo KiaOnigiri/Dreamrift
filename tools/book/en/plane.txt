@@ -1,0 +1,438 @@
+@@ section.plane.title
+The plane of dreams
+
+@@ section.plane
+There is no ground there, and the roads shine. More than that is not said of it before the time.
+
+// ------------------------------------------------------------
+@@ plane.title
+The common plane
+
+@@ plane.hint
+Go past the edge of your dream
+
+@@ plane
+> The sky underfoot: a light step.
+
+There is no ground here. [[streams|Streams]] of thick light run through the void; one walks on them, and they carry the walker along of themselves. You jump higher here and fall more slowly. But whoever falls from a stream wakes up, and loses all they gathered that night.
+
+@@ plane.1
+## How to get there
+You need the step of the [[lucid|Lucid]], a [[needle|dreamer's needle]], eight dreams, and a quiet dream: from a nightmare nobody comes out onto the plane.
+
+In your own dream go within nine blocks of the [[edge|edge]] and hold the needle to it for thirty seconds. It is noisy work, and everything that walks in your dream will turn to you. Then the edge gives, the eight dreams burn away, and you are on the plane, by your own [[rifts|rift]].
+
+The needle stays whole. Every night after that it is done the same way.
+
+@@ plane.2
+## Where you are
+The plane lies over the waking world place for place. You come out right above your body. Walk a hundred blocks, and below you is a spot a hundred blocks from your bed. The middle of the plane hangs over the middle of the world, and all the streams run there.
+
+Hence a trick. The quicker way to the upper reaches is by day, awake: set up a bed with a headboard out there, fall asleep, and you come out onto the plane far upstream already.
+
+Getting back is simple. Step into your rift, and you are in your own dream again. Or wake by the key; it works here too.
+
+@@ plane.3
+## Lower reaches, middle, upper reaches
+The farther from the middle, the emptier it is, and the richer.
+
+**The lower reaches**, the first thousand blocks. There are people about, and where there are people there is trade.
+
+**The middle**, up to three thousand. Here and there a fire burns at night, and not all of them were lit by a human hand. There are [[wanderers|beasts]] on the streams already, one at a time.
+
+**The upper reaches**, up to six thousand. The streams are narrow and here and there torn, and the beasts go in packs. But something grows there that is found nowhere else.
+
+What lies past six thousand the interpreters dispute. They agree on one thing only: [[source|there is no way through]].
+
+@@ plane.4
+## Up and down
+The plane rises towards the Source, about a block in every hundred and fifty, and on the way it has hills and hollows. The streams go in terraces: level for a long while, then step after step. They run towards the middle of the plane, and so now and then one climbs a step up, with everything it carries.
+
+A fall wakes you forty blocks below the place where you lost your footing.
+
+## Stones in the void
+Away from the streams hang islets that no road goes to: a bare rock, a lonely tree, a garden of amethyst, a tuft of wool, a piece of a ruin, stones rising like a staircase, and one with a lamp that somebody left burning. The nearer ones a [[spool|bridge of moon thread]] will reach. Down to a lower one you can jump, but from there the only way is to wake.
+
+// ------------------------------------------------------------
+@@ walker.title
+The Walker
+
+@@ walker.hint
+Go past the edge of your dream
+
+@@ walker
+> To leave your own dream: a long night.
+
+The third step. A Walker is one who has torn the edge of their own dream and gone outside. There is no more need to look for sleepers in woods and stables: their [[rifts|rifts]] hang over the [[plane|plane]], take your pick.
+
+// ------------------------------------------------------------
+@@ streams.title
+Streams
+
+@@ streams.hint
+Go past the edge of your dream
+
+@@ streams
+> A river in a dream: talk. A river of light: silence.
+
+A stream carries whatever stands on it to the middle of the plane, where the sleepers are. It is three to nine blocks wide. Upstream it is empty and far, and there is more to be had there.
+
+@@ streams.1
+## How to walk
+To stand still, **crouch**. Going against the current is slower than going with it. No pickaxe will take the surface of a stream, and nothing can be built on it but [[workbench|a thing or two]] made for the purpose.
+
+A horse, if one [[pets|came with you]], the stream does not carry. Ride out onto the plane, tear the edge on horseback, and come home in the saddle as well.
+
+## From stream to stream
+They lie apart. A narrow gap is jumped. Over a wide one people [[spool|weave a bridge]], or wait for [[whale|somebody to take them across]]. And from every [[rifts|rift]] a thread of light one block wide runs to the nearest stream; that can be walked as well.
+
+@@ streams.2
+## By the wayside
+Somebody has walked here before you. Along the streams stand lanterns on posts, waystones with carved heads, benches facing the current, gates the stream runs right through, a landing with a barrel and a fire. Here a tuft of wool has caught on the bank, there a sleep tree has grown on a shelf of its own.
+
+Where the waysides are bare, do not linger.
+
+## Rings
+Here and there a stream closes on itself: a ring of light some tens of blocks across, with islands lying against it. No road leads to it, and no rift opens on it. The only way there is [[spool|by a bridge]]. It is quiet there.
+
+@@ streams.3
+## Tears
+The farther from the middle, the thinner the stream. Past three thousand blocks it is no more than five and a half wide, and in places it breaks off altogether. First it narrows, threads of light hang from its sides, then there is a tongue a block or two wide, and after that the void.
+
+A narrow tear, three blocks, you jump. A wide one, eleven to thirteen, cannot be jumped. Stand on the tip of the tongue and weave a [[spool|bridge]]; its sixteen blocks are enough. A bridge lies straight north, south, west or east. If the stream runs aslant, weave a second from the first.
+
+The current carries you to the very end. Going down, crouch in good time.
+
+// ------------------------------------------------------------
+@@ islands.title
+Islands
+
+@@ islands.hint
+Set foot on an island of the plane
+
+@@ islands
+> An island in a dream: rest. Two islands: a bridge.
+
+Now and then there is land against a stream: a grove of sleep trees, a bare rock, the ruin of a forgotten dream, or something altogether strange. Cloud wool hangs under the rim, so that there is something to fall on.
+
+@@ islands.1
+## What to take from them
+In a **grove** they fell sleep trees: logs, planks, and now and then a sapling out of the leaves. Sleep-grass grows under the trees.
+
+A **bare island** is dreamstone, with lodes in it, two or three dreams to each.
+
+In a [[forgotten_dreams|ruin]] moon glass and shifting brick are to be had.
+
+Whatever the plane has grown itself may be broken and carried off, by hand, or faster with [[workbench|the tools of these parts]]. It will not leave dreams, but wait for you in the pockets you have there. They say there is [[twin_chest|one single door]] into the waking world for such things.
+
+Through cloud wool you sink slowly, unless you are wearing [[boots|the right boots]].
+
+@@ islands.2
+## Islands have voices
+An island is heard before it is seen, some fourteen blocks from the shore. One rustles and twitters. Another whispers, and pebbles trickle in it. This one rings like glass, that one turns pages and scratches with a pen. Remember which sounds how, and you will know what lies ahead before it comes out of the haze.
+
+There are some that are heard from thirty blocks away. If it is a crowd and music, go there. If bones are knocking together and somebody moans, long and low, you can also go round.
+
+@@ islands.3
+## Oddities
+A staircase that ends in a door. A door in its frame, with no wall. A well. An arch with a bell. A street lamp and a bench. Stones that climb up on nothing. A bedroom without walls. A bell in a ring of candles. A table under a big striped sunshade. There is nothing to take there, but you will remember the way.
+
+One bare island in three, if it is large enough, grows into a mountain: a pale rock with a crystal at the top. That can be seen from afar as well.
+
+@@ islands.cloud_wool
+Weighs next to nothing. Lies on the islands of the plane.
+
+@@ islands.dreamstone
+What the islands of the plane are made of.
+
+@@ islands.moon_glass
+Stands in ruins, lies in the caches of the plane.
+
+@@ islands.shifting_brick
+All that is left of somebody's walls. Look for it in ruins.
+
+@@ islands.sleep_sapling
+Falls from the leaves of a sleep tree, about one time in fourteen. They say it will take [[garden|in other ground]] too.
+
+// ------------------------------------------------------------
+@@ rifts.title
+Rifts
+
+@@ rifts.hint
+Look into a rift on the plane, or step through one that is not your own
+
+@@ rifts
+> Light under a door: somebody is asleep behind it.
+
+A crack in the air of the plane. One hangs over everybody who sleeps below, and over you too. When the sleeper wakes, the rift flickers for five seconds and closes, and whoever was inside is thrown back out onto the plane.
+
+@@ rifts.1
+## How to read one
+An even light means a quiet dream. Red, ragged and twitching: a [[nightmare|nightmare]] walks there. One drawn over with threads somebody has [[catcher|sealed]].
+
+Use a rift with the right button, and it names the one who is dreaming. Rifts are seen from about a hundred blocks away, no more than ten at once.
+
+## How to go in
+Into your own just step, and you are home. Into the dream of a creature one steps with a [[spindle|spindle]] in hand, and it wears down a little. Whether the [[player_dreams|dream of a player]] will let you in, the [[modes|server]] decides.
+
+The rift you came in by stays standing in the dream and leads back to the same spot. Your own dream comes to no harm in the meantime.
+
+// ------------------------------------------------------------
+@@ onirite.title
+Onirite
+
+@@ onirite.hint
+Obtain onirite
+
+@@ onirite
+> A stone in your pocket that was not there last night: business on both sides.
+
+The one thing there is both in the waking world and on the plane. It grows under far islands, two or three crystals at a time. Mine it in a dream, and in the morning it is in your pocket.
+
+@@ onirite.1
+## Where to look
+Only in the upper reaches, more than three thousand blocks from the middle of the [[plane|plane]]. The crystals hang underneath, in the stone of an island, about one island in four. Climb down by the cloud wool and look up: they glow faintly.
+
+By hand a crystal gives in after four and a half seconds, to a [[workbench|dreamstone pickaxe]] in less than one. Each holds one raw onirite.
+
+@@ onirite.2
+## Raw and ripe
+Raw onirite ripens while you sleep. Carry it with you, and for each [[time|full sleep]] one crystal becomes ripe. One, however many there are.
+
+The ripe goes into things that have to be here and there at once. What things those are, ask a crafting table.
+
+And if a ripe crystal was on you when you solved a [[nightmare|nightmare]], it comes out of there changed.
+
+@@ onirite.mature_onirite
+Ties the two sides together. Ripens from raw.
+
+@@ onirite.raw_onirite
+Grows under islands in the upper reaches, turns up in the caches of the plane. Cannot be smelted.
+
+@@ onirite.reinforced_onirite
+Tempered in somebody's fear. Perhaps your own.
+
+// ------------------------------------------------------------
+@@ building.title
+Nothing is built here
+
+@@ building.hint
+Reach the Lucid rank
+
+@@ building
+> To build a house in a dream: you will be moving.
+
+In their own dream the [[lucid|Lucid]] set blocks and break them, as they do awake. The plane is nobody's, and it lets nobody build.
+
+@@ building.1
+Do not grow used to what you have built in a dream: the next night it is put together anew. Only the [[garden|garden beds]] by the bed stay. And if there is a place you would be sorry to lose, there is a way to [[fastener|pin it down]].
+
+On the plane only what is made for it can be set down: a [[workbench|dreamer's workbench]] and a [[waypost|waypost]]. Bridges are [[spool|woven]] there.
+
+You may break whatever the plane has grown: trees, stone, lodes, wool, glass. Only the streams themselves will not give, and certain walls that it is better not to come up against.
+
+// ------------------------------------------------------------
+@@ workbench.title
+The dreamer's workbench
+
+@@ workbench.hint
+Obtain a dreamer's workbench or a dreamstone pickaxe
+
+@@ workbench
+> To work in a dream: you will get up tired.
+
+Two sleep wood planks and two dreams, put together in the hands. It works only in dreams and on the plane, and makes what the plane calls for out of the plane itself.
+
+@@ workbench.1
+## With empty pockets
+Nothing can be brought from the waking world, so you start from nothing. Find a [[islands|grove]], break a sleep tree by hand, and split the log into planks. On the way walk into a couple of motes of light; those are [[dreams|dreams]]. Put two planks and two dreams together, and there is your workbench. It can be set down right on a stream.
+
+Next break three dreamstone on a bare island. With one sleep wood plank they give a pickaxe at the workbench. It lasts a hundred and twenty blows and is nearly as quick as iron. It will take even what wears your hands out.
+
+@@ workbench.2
+Lay the parts on the workbench, and in a few seconds it puts them together by itself. To take the workbench with you, just break it.
+
+All that is made on it stays in dreams: in the morning it vanishes with the pockets you have there, and the next night it is back in your hands. So a workbench and a pickaxe are made once.
+
+Besides the pickaxe it can do [[chalk|chalk]], a [[monocle|monocle]], a [[moon_lantern|moon lantern]], [[spool|moon thread]], [[boots|cloud boots]], [[waypost|wayposts]], a [[raft|raft]], a [[fishing|rod]] and a [[garden|garden bed]].
+
+// ------------------------------------------------------------
+@@ chalk.title
+The dreamer's chalk
+
+@@ chalk.hint
+Obtain dreamer's chalk
+
+@@ chalk
+> An arrow on the wall: a fork in the road.
+
+Draws a shining arrow where you point, turned the way you are facing. You see it, and so do those who share their dreams with you. It lasts a day and a night. Crouch to rub it out.
+
+// ------------------------------------------------------------
+@@ monocle.title
+The interpreter's monocle
+
+@@ monocle.hint
+Obtain an interpreter's monocle
+
+@@ monocle
+> To peep in a dream: you will see what is another's.
+
+Look through it towards a [[rifts|rift]], and it tells whose dream is behind it and how far away it is.
+
+// ------------------------------------------------------------
+@@ moon_lantern.title
+The moon lantern
+
+@@ moon_lantern.hint
+Obtain a moon lantern
+
+@@ moon_lantern
+> To follow your own lantern: a find.
+
+From some islands runs a thread of light that is not there until this lantern has shone on it. At its end, in the stone, is a cache. Take the light away, and in ten seconds the thread is gone, so look sharp.
+
+// ------------------------------------------------------------
+@@ spool.title
+Moon thread
+
+@@ spool.hint
+Obtain a spool of moon thread
+
+@@ spool
+> A thread across a chasm: hold tight.
+
+Stand at the edge and use the spool: a bridge one block wide weaves itself ahead of you, up to sixteen blocks long or as far as the first obstacle. In five minutes it melts. There are eight such bridges in a spool.
+
+// ------------------------------------------------------------
+@@ boots.title
+Cloud boots
+
+@@ boots.hint
+Obtain cloud boots
+
+@@ boots
+> New boots in a dream: old roads.
+
+In them the stream does not carry you off, and you can stand and look. Cloud wool bears you like firm ground; crouch, and you sink through as before.
+
+// ------------------------------------------------------------
+@@ waypost.title
+Wayposts
+
+@@ waypost.hint
+Obtain a waypost
+
+@@ waypost
+> To read your own name in a dream: you will return.
+
+A post with a name on it, set on a stream or an island. To rename your own, crouch and touch it. Whoever has touched a waypost will find it on their [[compass|moon compass]]: crouch and use the compass, and the needle turns to the next one. Other people's wayposts will do as well.
+
+// ------------------------------------------------------------
+@@ raft.title
+The raft
+
+@@ raft.hint
+Obtain a raft
+
+@@ raft
+> To float on a raft: news from upstream.
+
+The stream carries it by itself, and it goes faster if you row. It climbs steps; off the stream it drags like a boat on dry land. It is what one takes down the [[rapids|rapids]].
+
+// ------------------------------------------------------------
+@@ rapids.title
+The rapids
+
+@@ rapids.hint
+Read the post at the head of rapids, or begin a run down them
+
+@@ rapids
+> Stones in a river: haste.
+
+Here and there stones stick out of a stream, and at either end stands a gate. Pass the upper one on a [[raft|raft]], and your time begins. At the lower one it stops.
+
+@@ rapids.1
+The post by the upper gate says what time earns gold and what silver, and how fast you did it last.
+
+The chest by the lower gate pays once a night, and the better the time, the more generously. If several set off together, it pays the one who came first.
+
+// ------------------------------------------------------------
+@@ fishing.title
+Fishing the streams
+
+@@ fishing.hint
+Obtain a dreamer's rod or a sleep fish
+
+@@ fishing
+> A fish in a dream: a fish, and not what you thought.
+
+The rod is made at the [[workbench|dreamer's workbench]]. Cast it on a stream and wait. The float dips and tinkles, and then you must strike at once.
+
+@@ fishing.1
+Cast on open stream, no farther than fourteen blocks and not at your own feet. There is a bite after five seconds or so, sometimes after twelve. When the float goes under sparks fly, and you have a second and a half. Too early or too late, and the hook comes up empty.
+
+The float lies there for two minutes. Put the rod away or walk off, and it is gone sooner.
+
+@@ fishing.2
+Six catches in ten are sleep fish. Three are somebody's lost dreams, up to five in a handful. Now and then you land a [[sonnik|page of the dream book]], and very rarely a [[fragments|scrap of the dream]] of an axolotl, a dolphin or a turtle.
+
+A rod lasts for sixty-four catches; empty casts do not wear it. The fourth star of the [[constellations|Interpreter]] hurries the fish twice over.
+
+@@ fishing.sleep_fish
+A [[essence|still]] makes an essence of a fish's dream out of it. Sometimes the [[orders|Sandman]] asks for one.
+
+// ------------------------------------------------------------
+@@ bottles.title
+Letters in bottles
+
+@@ bottles.hint
+Obtain a bottle for a letter or find one on a stream
+
+@@ bottles
+> A letter without an address will arrive.
+
+Write a few words, let the bottle go on a stream, and one day it will float past another dreamer. Who that is you will not learn. But they will see your name under the letter.
+
+@@ bottles.1
+## How to send one
+Bottles are made at the [[workbench|dreamer's workbench]], two at a time. Use an empty one, and a sheet opens for ninety-six characters. If you change your mind, crouch and use it again.
+
+Then go to a stream and use the bottle while looking at it. From that moment the streams themselves keep the letter, whatever becomes of the glass. Three people will have time to read it. The streams remember sixty-four letters, and a new one pushes out the oldest. While your bottle is still near, you can fish it out again.
+
+@@ bottles.2
+## How to find one
+A bottle will float past by itself while you walk the plane, no more than two in one sleep. Touch it. For a letter read for the first time you get two to four dreams, and the empty bottle is yours for a reply. If its writer is on the server now, you will [[dream_of_you|remember]] them by that letter.
+
+When the streams have no stranger's letter for you, they bring the notes of those who walked here before. There are twelve, and each comes once.
+
+If you miss a bottle, no harm done: the letter is not lost, and will float to somebody else. Tears in the stream do not frighten it.
+
+@@ bottles.3
+For the keeper of a server: all that players send down the streams is written in the log as well.
+
+// ------------------------------------------------------------
+@@ double.title
+Your double
+
+@@ double.hint
+Return to the plane the night after a long walk on it
+
+@@ double
+> To catch up with yourself: good luck.
+
+The plane remembers how you walked on it. The night after a long walk, there where it began, a shade in your own shape will be waiting for you.
+
+@@ double.1
+Touch it, and it runs off by the same way, a little faster than a walk and slower than a run. Over the end of the way stands a column of light, and only you can see it. Be there before the shade, and all it carries is yours. If you are late, it stands for three seconds and leaves. To wake in the middle of the race is to lose it.
+
+The stream hurries you along, and the shade not at all. Make use of that.
+
+@@ double.2
+## What walk counts
+On foot, and no less than sixty blocks, ending at least forty from where it began. If you rode a whale on the way or went through a rift, the count begins again. So the Double's way can always be walked.
+
+It will wait as many nights as it takes. But a new long walk wipes out the old one.
+
+@@ double.3
+It carries half the dreams gathered that night: no fewer than four, no more than sixteen. A way is run once, whoever wins.

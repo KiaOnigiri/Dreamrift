@@ -12,4 +12,4 @@ if __name__ == '__main__':
     print(f'{len(r)} sounds in {time.time() - t:.0f} s; the slowest: ' + ', '.join(f'{n} {s:.1f} s' for n, s in slow))
     if not a:
         for f in glob.glob(made.OUT + '/*.ogg'):
-            if os.path.basename(f)[:-4] not in made.MADE and not os.path.basename(f).startswith(('hotel_', 'bed_', 'deep_', 'waking_')): print('no maker:', os.path.basename(f))
+            if os.path.basename(f)[:-4] not in made.MADE and not os.path.basename(f).startswith(('hotel_', 'bed_', 'deep_', 'waking_', 'own_', 'wing_')): print('no maker:', os.path.basename(f))

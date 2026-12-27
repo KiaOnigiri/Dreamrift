@@ -1,0 +1,140 @@
+@@ section.onirite.title
+Onirite and the forge
+
+@@ section.onirite
+What is made of the thing that was not in your pocket last night.
+
+// ------------------------------------------------------------
+@@ twin_chest.title
+The twin chest
+
+@@ twin_chest.hint
+Obtain a twin chest, set it down, or open it
+
+@@ twin_chest
+> To put it here and find it there.
+
+You set it down awake, and its twin appears by the bed in your dream. Nine places are common to both. There is no other way into the waking world for the things of the plane.
+
+@@ twin_chest.1
+At night put dreamstone, sleep wood, cloud wool or moon glass in the twin, wake up, and take it out of the chest. Dreams themselves it does not carry; there is a [[vial|vial]] for that.
+
+A dreamer has one such chest. Awake, anybody can open it or break it, and everything spills out of a broken one. In the dream it obeys its owner, and lets guests in only if the [[modes|server]] has allowed it.
+
+The first thing to bring out is three sleep wood planks and three pieces of wool. They make a bed in which one sleeps deeply: neither noise nor an alarm wakes you, only a blow, and there is more to gather in the night.
+
+@@ twin_chest.sleep_bed
+Only a blow can wake you in it.
+
+// ------------------------------------------------------------
+@@ setting.title
+The oniric setting
+
+@@ setting.hint
+Put an item into an oniric setting on a smithing table
+
+@@ setting
+> A sword under the pillow: quiet sleep.
+
+Lay a tool, a weapon or a piece of armour and ripe [[onirite|onirite]] on a smithing table; no template is needed. A thing so set goes into dreams with you and back again. You have one setting: put another thing in it, and the first is an ordinary one once more.
+
+// ------------------------------------------------------------
+@@ fastener.title
+The memory fastener
+
+@@ fastener.hint
+Obtain a memory fastener
+
+@@ fastener
+> To drive in a nail: you will stay a while.
+
+Places you no longer visit fade from [[first_dream|your dream]] too. Step there onto an island you would be sorry to lose and use the fastener: it stays, even if awake you never go back. Pull out the head, and the place is let go.
+
+// ------------------------------------------------------------
+@@ globe.title
+A globe with a dream
+
+@@ globe.hint
+Obtain a dream globe
+
+@@ globe
+> Snow in a glass ball: a winter that does not end.
+
+Take it into a dream with you and use it: it remembers everything within five blocks. Set it down awake, and under the glass there is that same piece of dream, only small.
+
+// ------------------------------------------------------------
+@@ forge.title
+The oniric forge
+
+@@ forge.hint
+Obtain an oniric forge, or use one
+
+@@ forge
+> To work a forge in your sleep: it will be ready by morning.
+
+Put in a thing, a crystal of [[onirite|onirite]] and a catalyst, lie down within eight blocks, and have a [[time|full sleep]]. In the morning the thing has a new property. If you are woken sooner, nothing happens at all: nothing gained and nothing spent.
+
+@@ forge.1
+A catalyst may be [[small_properties|something simple]], or [[essence_properties|taken from another's dream]], or [[big_properties|something rare]]. What comes of it depends on that and on the thing. Nobody knows all the pairings, so try. A property needs [[sockets|a free socket]].
+
+The last property the forge can also take off again. The crystal comes back raw.
+
+// ------------------------------------------------------------
+@@ sockets.title
+Sockets
+
+@@ sockets.hint
+Obtain a notch, or open a socket in a thing
+
+@@ sockets
+> A nick in the handle: something new.
+
+A property needs room, and a new thing has none. Sockets open in order, up to three: by a notch at the [[forge|forge]], or by deeds.
+
+@@ sockets.1
+The first opens when you have had three [[time|full sleeps]] with the thing. The second, when it has done a good deal of work, and each kind of thing has its own. The third, if it was on you on the night of a great victory. Not just any: only one after which everything is different. How far it is to the next one the thing itself says when you point at it.
+
+@@ sockets.moon_notch
+Opens the second socket. Put together at a crafting table: moon glass, an essence of a dream and a vial with dreams in it.
+
+@@ sockets.small_notch
+Opens the first socket.
+
+@@ sockets.weaver_notch
+Opens the third socket.
+
+// ------------------------------------------------------------
+@@ small_properties.title
+Small properties
+
+@@ small_properties.hint
+Add a small property to an item in the oniric forge
+
+@@ small_properties
+> A pinch instead of a handful: just right.
+
+Ripe onirite and something simple: moon water, sleepy sand, sleep-grass, cloud wool, a shard of amethyst. It takes one [[sockets|socket]] and works only under a condition of its own, but on any thing alike.
+
+// ------------------------------------------------------------
+@@ essence_properties.title
+Properties of essences
+
+@@ essence_properties.hint
+Add a property of an essence to an item in the oniric forge
+
+@@ essence_properties
+> To try on another's wings: light sleep.
+
+Lay an [[essence|essence]] in place of the catalyst, and the thing gets what was special about the sleeper. A bat asks to go into a helmet, a fish into a chestplate, a fox into leggings, a spider into boots. And a weapon that has been given an enemy's dream remembers that enemy.
+
+// ------------------------------------------------------------
+@@ big_properties.title
+Big properties
+
+@@ big_properties.hint
+Add a big property to an item in the oniric forge
+
+@@ big_properties
+> To take fear in both hands: great strength.
+
+This takes reinforced [[onirite|onirite]] and something rare: a sting, a seed of nightmare, or moon glass together with an essence. A big property fills two [[sockets|sockets]], and having worked, it rests. Two of the same on different things work as one.

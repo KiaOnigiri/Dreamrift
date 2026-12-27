@@ -3,11 +3,7 @@ package com.windykindy49.dreamrift.hotel;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.hotel.block.Fittings;
 import com.windykindy49.dreamrift.hotel.block.HotelDoorBlock;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.item.ItemStack;
@@ -23,13 +19,13 @@ public final class HotelNet {
     /** To the guest: a cloth closes over the eyes, or opens; how the hands shake; a number is asked for; the rules met; the guest book; what the room sounds of. */
     public static final Identifier WIPE = Dreamrift.id("hotel_wipe"), TREMBLE = Dreamrift.id("hotel_tremble"), NUMBER = Dreamrift.id("hotel_number"),
         RULES = Dreamrift.id("hotel_rules"), BOOK = Dreamrift.id("hotel_book"), SKY = Dreamrift.id("hotel_sky"), STRUGGLE = Dreamrift.id("hotel_struggle"), BUTTONS = Dreamrift.id("hotel_buttons"),
-        PLACE = Dreamrift.id("hotel_place"), FLIP = Dreamrift.id("hotel_flip"),
-        FLOORS = Dreamrift.id("hotel_floors"), WHOM = Dreamrift.id("hotel_whom");
+        PLACE = Dreamrift.id("hotel_place"), FLIP = Dreamrift.id("hotel_flip"), TIME = Dreamrift.id("hotel_time"),
+        FLOORS = Dreamrift.id("hotel_floors"), WHOM = Dreamrift.id("hotel_whom"), NOTE = Dreamrift.id("hotel_note");
     /** From the guest: how wide they look; the number they made up; what they wrote in the book; the button they press; the floor and the telephone they want; that they throw themselves about in somebody's arms. */
     public static final Identifier VIEW = Dreamrift.id("hotel_view"), NUMBER_SET = Dreamrift.id("hotel_number_set"), WORDS = Dreamrift.id("hotel_words"), PRESS = Dreamrift.id("hotel_press"),
         RIDE = Dreamrift.id("hotel_ride"), DIAL = Dreamrift.id("hotel_dial"), JERK = Dreamrift.id("hotel_jerk");
-    /** What closes over the eyes: the velvet of a curtain, a lamp that goes out, the dust sheet of the cart. */
-    public static final int CURTAIN = 0, DARK = 1, SHEET = 2;
+    /** What closes over the eyes: the velvet of a curtain, a lamp that goes out, the dust sheet of the cart, the lining of a suitcase. */
+    public static final int CURTAIN = 0, DARK = 1, SHEET = 2, LINING = 3;
     /** What hangs outside of the windows and beyond the walls of a room: nothing, rain, stars, rain that falls upwards, the great moon. */
     public static final int NOTHING = 0, RAIN = 1, STARS = 2, RISING = 3, MOON = 4;
 
@@ -74,14 +70,7 @@ public final class HotelNet {
         });
         ServerPlayNetworking.registerGlobalReceiver(WORDS, (server, player, handler, buf, sender) -> {
             String words = buf.readString(256);
-            server.execute(() -> {
-                HotelState state = HotelState.of(server);
-                HotelState.Line line = state.line(player.getUuid());
-                line.name = player.getGameProfile().getName();
-                String clean = net.minecraft.SharedConstants.stripInvalidChars(words).strip();
-                line.words = clean.length() > 40 ? clean.substring(0, 40) : clean;
-                state.markDirty();
-            });
+            server.execute(() -> com.windykindy49.dreamrift.hotel.wing.GuestBook.sign(player, words));
         });
     }
 
@@ -128,6 +117,20 @@ public final class HotelNet {
         buf.writeBoolean(east);
         buf.writeFloat(rise);
         send(player, FLIP, buf);
+    }
+
+    /** A card with a few words on it is held up. */
+    public static void note(ServerPlayerEntity player, int words) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeByte(words);
+        send(player, NOTE, buf);
+    }
+
+    /** The hands of a clock have been put back, or on, and the guest with them: a dial goes by before their eyes. */
+    public static void time(ServerPlayerEntity player, boolean back) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeBoolean(back);
+        send(player, TIME, buf);
     }
 
     /** Somebody holds the guest: how much of the way to freedom is done, 0 to 100; -1 when they are free. */
@@ -218,26 +221,9 @@ public final class HotelNet {
         send(player, RULES, buf);
     }
 
-    /** The guest book lies open: the farthest first. */
+    /** The guest book lies open. */
     public static void openBook(ServerPlayerEntity player) {
-        HotelState state = HotelState.of(player.getServer());
-        List<Map.Entry<UUID, HotelState.Line>> all = new ArrayList<>(state.book.entrySet());
-        all.removeIf(e -> e.getValue().best <= 0 && e.getValue().words.isEmpty());
-        all.sort(Comparator.comparingInt((Map.Entry<UUID, HotelState.Line> e) -> -e.getValue().best).thenComparing(e -> e.getValue().name));
-        PacketByteBuf buf = PacketByteBufs.create();
-        HotelState.Line own = state.book.get(player.getUuid());
-        buf.writeString(own == null ? "" : own.words);
-        int n = Math.min(40, all.size());
-        buf.writeVarInt(n);
-        for (int i = 0; i < n; i++) {
-            HotelState.Line l = all.get(i).getValue();
-            buf.writeString(l.name);
-            buf.writeVarInt(l.best);
-            buf.writeVarInt(Math.max(0, l.night));
-            buf.writeVarInt(l.nights);
-            buf.writeString(l.words);
-        }
-        send(player, BOOK, buf);
+        send(player, BOOK, com.windykindy49.dreamrift.hotel.wing.GuestBook.open(player));
         Hotel.learn(player, "hotel_lobby");
     }
 }

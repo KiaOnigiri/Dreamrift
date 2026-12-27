@@ -1,0 +1,27 @@
+{
+  "type": "dreamrift:keeps_trophy",
+  "category": "misc",
+  "pattern": [
+    "VTV",
+    "OGO",
+    " V "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_block"
+    },
+    "O": {
+      "item": "dreamrift:reinforced_onirite"
+    },
+    "T": {
+      "tag": "dreamrift:trophies/thirteenth"
+    },
+    "V": {
+      "item": "dreamrift:night_vial"
+    }
+  },
+  "result": {
+    "item": "dreamrift:thirteenth_nail",
+    "count": 1
+  }
+}

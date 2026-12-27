@@ -11,6 +11,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -22,6 +23,19 @@ public abstract class HotelStaff extends PathAwareEntity {
         super(type, world);
         this.setPersistent();
         this.experiencePoints = 0;
+        // (water over the floor of a hall is nothing to them: they go about their work in it)
+        this.setPathfindingPenalty(PathNodeType.WATER, 0.0F);
+        this.setPathfindingPenalty(PathNodeType.WATER_BORDER, 0.0F);
+    }
+
+    @Override
+    protected boolean shouldSwimInFluids() {
+        return false;
+    }
+
+    @Override
+    public boolean isPushedByFluids() {
+        return false;
     }
 
     public static DefaultAttributeContainer.Builder attributes(double health, double speed) {

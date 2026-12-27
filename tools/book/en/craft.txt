@@ -1,0 +1,119 @@
+@@ section.craft.title
+The craft
+
+@@ section.craft
+What is made of dreams in the waking world, while everybody sleeps.
+
+// ------------------------------------------------------------
+@@ thread.title
+The spinning wheel
+
+@@ thread.hint
+Obtain dream thread or a spinning wheel
+
+@@ thread
+> To spin at night: a thread as long as till morning.
+
+Out of tangled thread and four dreams the wheel spins dream thread. Woven things are put together on it as well. It turns only while somebody sleeps within eight blocks: a player, a villager, a cat will do.
+
+@@ thread.dream_thread
+Nothing woven can do without it.
+
+// ------------------------------------------------------------
+@@ moon_water.title
+Moon water
+
+@@ moon_water.hint
+Obtain moon water or a moon basin
+
+@@ moon_water
+> To wash in moonlight: a clear morning.
+
+Leave the basin under the open sky, and moonlight will gather in it overnight: up to three bottles, and twice as much at full moon. Such water takes away a bad dream and washes [[stains|stains]] off a headboard.
+
+@@ moon_water.moon_water
+Taken with a bottle out of a moon basin. You can drink it, or pour it over a headboard.
+
+// ------------------------------------------------------------
+@@ interpreter.title
+The interpreter's table
+
+@@ interpreter.hint
+Obtain an interpreter's table, or fold scraps on one
+
+@@ interpreter
+> To interpret dreams on an empty stomach is to interpret them wrong.
+
+The table works while a dream book lies on it. Three [[fragments|scraps of dreams]] of one kind fold into a [[potions|page with a recipe]], or into a map to a place of dreams. And if you bring a scrap of whatever woke you in a cold sweat, the table will say [[fears|what it wanted]].
+
+// ------------------------------------------------------------
+@@ essence.title
+The still and the essence
+
+@@ essence.hint
+Obtain an essence of a dream or a dream still
+
+@@ essence
+> What you dreamt is what you will find at the bottom.
+
+At night the still takes eight dreams out of a [[vial|vial]] and thickens them around a [[fragments|scrap of a dream]]. An essence comes of it, one a night. It keeps whatever that creature was strong in.
+
+@@ essence.dream_essence
+Hung in a [[mobile|mobile]] over the bed. It has another use as well, but for that you want a forge such as no village has.
+
+// ------------------------------------------------------------
+@@ mobile.title
+The mobile of dreams
+
+@@ mobile.hint
+Obtain a dream mobile
+
+@@ mobile
+> What hangs over the bed is what you will dream.
+
+Hang it over a bed and put an [[essence|essence]] in it. In every dream of whoever sleeps beneath there will be one island more: out of the dream of that very creature.
+
+// ------------------------------------------------------------
+@@ potions.title
+Potions of dreams
+
+@@ potions.hint
+Obtain a page with a recipe, or read one
+
+@@ potions
+> Something bitter in a dream: medicine.
+
+There are six: sleep, deep sleep, sleepwalking, lucidity, dreamsight and silence. All are brewed from an awkward potion, but the recipes have to be found, a page for each. And a brewing stand will only set to work if somebody who has read the page stands by it.
+
+@@ potions.potion_page
+Read it, and you will know one potion. Folded out of scraps on the [[interpreter|interpreter's table]].
+
+// ------------------------------------------------------------
+@@ needle.title
+The dreamer's needle
+
+@@ needle.hint
+Obtain an unfinished needle or a dreamer's needle
+
+@@ needle
+> To find a needle: a quarrel. To make one yourself: a journey.
+
+It is made from a sting, and other people's dreams are threaded through its eye. The old interpreters wrote one word about it: "edge".
+
+@@ needle.1
+The [[terror|Night Terror]] leaves its sting every time it is beaten. Put the sting together with a gold ingot and [[sleepless|tangled thread]] at a crafting table, and you have an unfinished needle.
+
+Now [[fragments|scraps of dreams]] have to be threaded into it. Lay the needle on the crafting table together with them, one at a time or several at once. Each must be of a new kind: the needle takes nothing twice. With the tenth it is finished.
+
+Ten kinds means ten creatures to be [[spindle|visited in their dreams]]. The first time, every one of them has a scrap lying there, so you will not have to go twice.
+
+@@ needle.2
+## At the edge
+In your own dream go within nine blocks of the edge and hold the needle to it for thirty seconds. Tearing through takes eight dreams. The noise will gather everything that walks in that dream, so choose the spot with care.
+
+What is out there you will see for yourself.
+
+In another's dream, in a nightmare, or far from the edge the needle is no use. But it is not used up: one will do for ever.
+
+@@ needle.unfinished_needle
+Waiting for its scraps: ten kinds, none twice.

@@ -41,6 +41,17 @@ public final class Ocean {
     public net.minecraft.util.math.BlockPos anchor, moored;
     /** Which of the real things that lie in the Silence have been taken, a bit for each. */
     public int things;
+    /** What is known of the white plain: to whom of those whom nobody remembers their letter has been given, a bit for each; and whether their train has gone. */
+    public int post;
+    public boolean gone;
+    /** Whether the one who sleeps at the bottom of it sleeps soundly now. */
+    public volatile boolean calm;
+    /** Where the owner's own bed stood when their quilt was sewn, and the quilt: see Quilt. */
+    public volatile net.minecraft.util.math.BlockPos home;
+    volatile byte[] quilt;
+    /** Whether there was something about the windows of its houses from the beginning; and if not, in which chunks it has been put there since. */
+    boolean dressed;
+    final it.unimi.dsi.fastutil.longs.LongSet dressedIn = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
     /** Till when no crab comes. */
     public transient long crabsRest;
     private volatile List<DeepBuild.Piece> pieces;
@@ -117,6 +128,11 @@ public final class Ocean {
     public static Ocean of(ServerPlayerEntity player) {
         Ocean there = ofOwner(player.getUuid());
         if (there != null) {
+            if (there.home == null) {
+                // (an ocean of the time when nobody lay at the bottom yet)
+                there.home = home(player);
+                dirty();
+            }
             return there;
         }
         int index = 0;
@@ -131,9 +147,15 @@ public final class Ocean {
         }
         long seed = player.getServer().getOverworld().getSeed() * 31L + player.getUuid().getMostSignificantBits() ^ player.getUuid().getLeastSignificantBits();
         Ocean ocean = new Ocean(index, player.getUuid(), player.getGameProfile().getName(), seed, places);
+        ocean.home = home(player);
+        ocean.dressed = true;
         ALL.put(index, ocean);
         dirty();
         return ocean;
+    }
+
+    private static net.minecraft.util.math.BlockPos home(ServerPlayerEntity player) {
+        return player.getSpawnPointPosition() != null && player.getSpawnPointDimension() == World.OVERWORLD ? player.getSpawnPointPosition() : player.getServer().getOverworld().getSpawnPos();
     }
 
     public static void dirty() {
@@ -147,6 +169,7 @@ public final class Ocean {
         ServerWorldEvents.LOAD.register((server, world) -> {
             if (world.getRegistryKey() == World.OVERWORLD) {
                 ALL.clear();
+                Quilt.begin(server);
                 state = world.getPersistentStateManager().getOrCreate(State::read, State::new, "dreamrift_deep");
             }
         });
@@ -175,6 +198,17 @@ public final class Ocean {
         n.putInt("tufts", this.tufts);
         n.putBoolean("sang", this.sang);
         n.putInt("things", this.things);
+        n.putInt("post", this.post);
+        n.putBoolean("gone", this.gone);
+        n.putBoolean("calm", this.calm);
+        n.putBoolean("dressed", this.dressed);
+        n.putLongArray("dressed_in", this.dressedIn.toLongArray());
+        if (this.home != null) {
+            n.putLong("home", this.home.asLong());
+        }
+        if (this.quilt != null) {
+            n.putByteArray("quilt", this.quilt);
+        }
         if (this.anchor != null) {
             n.putLong("anchor", this.anchor.asLong());
         }
@@ -199,6 +233,16 @@ public final class Ocean {
         o.tufts = n.getInt("tufts");
         o.sang = n.getBoolean("sang");
         o.things = n.getInt("things");
+        o.post = n.getInt("post");
+        o.gone = n.getBoolean("gone");
+        o.calm = n.getBoolean("calm");
+        o.dressed = n.getBoolean("dressed");
+        for (long at : n.getLongArray("dressed_in")) {
+            o.dressedIn.add(at);
+        }
+        o.home = n.contains("home") ? net.minecraft.util.math.BlockPos.fromLong(n.getLong("home")) : null;
+        // (sewn of another size once: then it is sewn anew)
+        o.quilt = n.getByteArray("quilt").length == Quilt.size() ? n.getByteArray("quilt") : null;
         o.anchor = n.contains("anchor") ? net.minecraft.util.math.BlockPos.fromLong(n.getLong("anchor")) : null;
         o.moored = n.contains("moored") ? net.minecraft.util.math.BlockPos.fromLong(n.getLong("moored")) : null;
         return o;
@@ -232,7 +276,10 @@ public final class Ocean {
     public static void forget(UUID owner) {
         Ocean had = ofOwner(owner);
         if (had != null) {
-            ALL.put(had.index, new Ocean(had.index, new UUID(0L, had.index), had.name, had.seed, had.places));
+            Ocean nobodys = new Ocean(had.index, new UUID(0L, had.index), had.name, had.seed, had.places);
+            nobodys.dressed = had.dressed;
+            nobodys.dressedIn.addAll(had.dressedIn);
+            ALL.put(had.index, nobodys);
             dirty();
         }
     }

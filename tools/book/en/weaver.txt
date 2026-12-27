@@ -1,0 +1,201 @@
+@@ section.weaver.title
+The Weaver
+
+@@ section.weaver
+The last step. There are no steps after it, but there is a road.
+
+// ------------------------------------------------------------
+@@ weaver.title
+The Weaver
+
+@@ weaver.hint
+Defeat the Eater of Dreams
+
+@@ weaver
+> Whoever weaves in a dream dreams nothing by chance.
+
+The fourth step, and the last. It is taken in the [[nest|nest]], at the moment when the [[eater|Eater of Dreams]] falls apart, by everybody who had a hand in it: who struck it, fed it a seed, or has been inside it. It cannot be lost.
+
+@@ weaver.1
+The veil of the [[source|Source]], which turns everybody else back, will let you through.
+
+The heart of the Eater goes into a [[loom|loom]] on which islands, snares and guardians are woven. Its other [[eater_things|things]] will grow with each victory, up to the third.
+
+And the seed of nightmare will begin to listen to you.
+
+@@ weaver.2
+By itself a [[seed|seed]] takes any of the nine [[fears|rules]]. A Weaver chooses. Crouch and use it in the air: the seed turns to the first rule in your Book of fears, then to the next, and after the last it decides for itself again. A seed that has been taught glitters.
+
+You can only name a rule you have solved. And it holds while the seed is in your hand: planted by somebody else, it chooses as it pleases.
+
+// ------------------------------------------------------------
+@@ anchor.title
+The anchor of a dream
+
+@@ anchor.hint
+Obtain an anchor of a dream
+
+@@ anchor
+> An anchor without a ship: you will come back to the same place.
+
+Set it down on the [[plane|plane]], and every sleep begins beside it: no thirty seconds at the edge, no eight dreams. Use the anchor, and it lets you down into your own dream, and a pale rift from there brings you back.
+
+@@ anchor.1
+It is made awake, at an ordinary crafting table. Only such dreams will do as do not melt by day, which is to say [[moth|pollen]]. The anchor goes into the dream with you.
+
+@@ anchor.2
+It will stand on any stream and any island, only not on the threshold of a [[nest|nest]]. On a night of nightmare you have to be in the nightmare first; the anchor does not change that. Nor will it pull you out of another's dream, out of [[together|a dream for two]], out of the dream of an old building, or out of the crypt.
+
+## There is only one
+Set a second, and the first crumbles where it stood. If you want to move it, take it up first. A pickaxe is quicker than a hand, and nobody but you can do it.
+
+The [[needle|needle]] at the edge works as before, but brings you out at your [[rifts|rift]]. Where the anchor stands, and how many sleeps have begun by it, is written at the end of the chapter.
+
+// ------------------------------------------------------------
+@@ source.title
+The Source
+
+@@ source.hint
+Reach the Source, 6000 blocks from the middle of the plane
+
+@@ source
+> To look for where a river begins: late for supper.
+
+Six thousand blocks from the middle of the plane the streams begin. A veil of pale light stands there, from deep below them to high above, and only a [[weaver|Weaver]] passes it. The Source has no end.
+
+@@ source.1
+## The veil
+You see it from seventy blocks or so. Whoever steps through it without being a Weaver is back where they stood a moment ago. If your body lies so far out that your rift hangs in the Source itself, you may stand by it, but not go more than a hundred blocks away.
+
+The way here is long, and a sleep is short. Bring an [[anchor|anchor]], set it down, and the next night will begin here.
+
+@@ source.2
+Every thousand blocks of the Source is called a reach. The beasts in it are the same [[wanderers|wandering nightmares]], only with each reach they are tougher, bite harder, and come in larger packs. In the first a beast has twenty-five hearts, in the twelfth eighty. After that it gets no worse.
+
+@@ source.3
+## What it gives
+The deeper you are, the more dreams every beast leaves, and the oftener there is an [[essence|essence]] of a rare dream among them: in the first reach one time in seventeen, in the twelfth oftener than one in four. [[onirite|Onirite]] lies under every second island, and in the depths under three of every four.
+
+## How deep
+Stand for the first time a thousand blocks deeper than before, and you get a [[constellations|star]], and so on twelve times. How far you have gone, and who on the server has gone farthest, is written at the end of the chapter.
+
+And somewhere in the first reach there is a [[last_pier|pier]].
+
+// ------------------------------------------------------------
+@@ loom.title
+The loom of dreams
+
+@@ loom.hint
+Obtain a loom of dreams, or set one up in your dream
+
+@@ loom
+> A loom clacking behind the wall: new clothes.
+
+It is made awake, around the [[eater_things|heart of the Eater]], and set up in your own dream, by the bed. From then on it stands there every night, with whatever you left on it. A dreamer has one such heart, and so one loom.
+
+@@ loom.1
+Its place is within nine blocks of the bed. If the room changes and its corner is taken, it will stand next to that. To take the loom away, break it; an axe is quicker. Whatever lay on it falls out.
+
+It takes what the [[islands|plane]] gives, and dreams themselves. It weaves [[woven_island|islands]], [[traps|snares, loops and false floors]], [[guardians|guardians' posts]] and the [[trials|chest of the trial]]. None of it can be brought into the waking world, not even by the [[twin_chest|twin chest]].
+
+// ------------------------------------------------------------
+@@ woven_island.title
+Woven islands
+
+@@ woven_island.hint
+Obtain a woven island
+
+@@ woven_island
+> An island of your own: long preparations.
+
+A dream is put together anew every night, and everything built in it goes with it. A woven island stays, with all you build on it, block for block.
+
+@@ woven_island.1
+Use the bundle in your own dream. The island rises from the next night on, twenty-seven blocks from the bed, among the [[first_dream|other places]]. On which side differs each time, but a path of light always leads to it. It is a round of dreamstone eleven blocks across with a rim of wool. A dream will hold three of them.
+
+@@ woven_island.2
+## What it remembers
+Everything from its ground to ten blocks up. Dig a hole, and tomorrow the hole is there. Sometimes the path runs straight through your wall, but by the next night the wall is whole again.
+
+It remembers blocks only, and forgets what lies inside them. A chest, a workbench or a bed is gone by morning together with its contents, so keep your things in the [[twin_chest|twin of the chest]]. But [[traps|snares]] and [[guardians|posts]] stand every night, and a sprung snare is set again.
+
+An island from which everything has been cleared away comes undone when you wake. It does not give the bundle back.
+
+// ------------------------------------------------------------
+@@ traps.title
+Snares, loops and false floors
+
+@@ traps.hint
+Obtain a snare, a loop or a false floor
+
+@@ traps
+> To dig a pit for another: you will be walking round it yourself.
+
+Three things for those who come into your dream unasked, be it a [[guests|strange player]] or the [[uninvited|Uninvited]]. You and your friends walk over them in peace. By the bed and on [[woven_island|woven islands]] they stand every night; anywhere else they go with the dream.
+
+@@ traps.1
+**A snare** looks like threads scattered on the ground, a shade lighter than the void. Whoever steps in it does not move from the spot for eight seconds, and all that time you see them through the walls. Until the next night the snare will not spring again.
+
+**A loop** is coiled of golden thread and sends a stranger back to where they came in. It does not wear out, so lay it where there is no way round.
+
+**A false floor** is dreamstone to look at, only stitched at the corners. You it will bear; under a stranger it is gone in a moment, and in five seconds whole again. Put it in a bridge, or in a floor over the void. The Uninvited has nowhere to fall, but it frightens him, and he runs off with nothing.
+
+By the bed a dream will hold twenty-four such things. How often each has worked is written at the end of the chapter.
+
+// ------------------------------------------------------------
+@@ guardians.title
+Woven guardians
+
+@@ guardians.hint
+Obtain a guardian's post, or set one up in your dream
+
+@@ guardians
+> Somebody stands at the door with their back to you: a friend.
+
+Set up a post in your own dream, and beside it stands a figure of threads, a little taller than you, its arms folded. So it will stand every night, until within twenty-four blocks there appears somebody who was not asked.
+
+@@ guardians.1
+A strange player the guardian strikes, two and a half hearts a blow, and throws back. The [[uninvited|Uninvited]] it seizes, and he drops all he has taken and forgets the way for a long time. When there is nobody left to chase, the guardian goes back.
+
+A stranger can cut it down; a guardian has fifteen hearts. The next night it is in its place again. And a chance blow of yours does not hurt it.
+
+@@ guardians.2
+Posts are kept just as [[traps|traps]] are: by the bed and on [[woven_island|woven islands]]. No more than two guardians wake in one dream; a third post will stand empty. Take up a post, and its guardian comes undone.
+
+// ------------------------------------------------------------
+@@ trials.title
+Dreams to go
+
+@@ trials.hint
+Obtain a flask for a dream or a chest of the trial, or read the board in a quiet backwater
+
+@@ trials
+> To ask guests into your dream: tidy up first.
+
+Out of their own dream a [[weaver|Weaver]] can make one for others to go through. The way is put together of [[woven_island|woven islands]] with their [[traps|traps]] and [[guardians|guardians]], a chest stands at the end, and the dream itself is drawn into a flask. Whoever drinks it sees your dream instead of their own.
+
+@@ trials.1
+## The chest
+It is set on a woven island, one for the whole dream. In its nine places lies the prize: whoever gets there takes what they like, and you put in more. The game adds nothing of its own.
+
+One or two [[fears|rules of nightmare]] can be laid on the chest, of those you have solved. Choose a rule for a [[weaver|seed]] and use the seed on the chest. Crouch and touch the chest with an empty hand to take them all off at once, only the seeds do not come back.
+
+@@ trials.2
+## The flask
+Hold an empty flask to the chest, and it draws the dream in as it is at that moment: islands, traps, guardians and rules. An island woven tonight has not risen yet, and will not be in the flask. A flask is good for one time through.
+
+The first is always a proof, and only you can drink it. Lie down and go through your own dream as if it were another's; the traps will spring on you too. Reach the chest, and the flasks after that will do for anybody. Move so much as one block later on, and it all begins again: a new proof, new records.
+
+@@ trials.3
+## To go through another's dream
+Drink the flask awake and go to bed as always. You wake on a round of dreamstone. The islands stand in an arc, and from each a path leads to the next. You cannot fly, break or build, and the stranger here is you.
+
+Open the chest, and the clock stops. What you take will be waiting in the pockets you have in dreams. If you fall, die or wake up sooner, you lose the flask and nothing else.
+
+When a rule has been laid on the chest, a nightmare holds the lid. Solve it first, but expect neither a scrap nor a star for that.
+
+@@ trials.4
+## The board and the Sandman
+In the middle of every [[backwater|quiet backwater]] stands a board. On it are the last eight dreams, their rules, and the three who were quickest. Who has got as far as your chest you will also learn from there.
+
+A flask with somebody's dream is sold by the [[shop|Sandman]] too, one a night, but carry out a few orders for him first. Sometimes it is the dream of another Weaver. More often it is one of twelve of his own, and for those he pays himself: in the chest will be twenty-four dreams and a scrap of nightmare. Bring a [[vial|vial]], or by morning they will have melted.

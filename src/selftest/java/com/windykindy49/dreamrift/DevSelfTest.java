@@ -321,7 +321,7 @@ public final class DevSelfTest {
             DevGallery.init();
             return;
         }
-        if (java.util.Set.of("creatures", "blocks", "screens", "wonders", "greats").contains(System.getProperty("dreamrift.selftest", ""))) {
+        if (java.util.Set.of("creatures", "blocks", "screens", "wonders", "greats", "nail").contains(System.getProperty("dreamrift.selftest", ""))) {
             DevCreatures.init(System.getProperty("dreamrift.selftest"));
             return;
         }
@@ -393,7 +393,7 @@ public final class DevSelfTest {
     }
 
     /** What belongs to the chapters beside the way: each counts its own. */
-    static final String APART = "(hotel|waking|deep)_.*|bed_(?!leash).*";
+    static final String APART = "(hotel|waking|deep|own|wing)_.*|bed_(?!leash).*";
 
     /** Whether a thing, a creature or a deed of this name is of a chapter apart. */
     static boolean chapter(String path) {
@@ -537,8 +537,8 @@ public final class DevSelfTest {
                 check("mixin audit", false);
             }
             check("dream dimension exists", DreamWorld.world(server) != null);
-            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 139);
-            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 84);
+            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 150);
+            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 94);
             check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 36);
             // ---- the deeds: the tab of advancements, filled from what a dreamer knows and is
             {
@@ -546,7 +546,7 @@ public final class DevSelfTest {
                 long count = deeds.getAdvancements().stream().filter(a -> a.getId().getNamespace().equals("dreamrift") && a.getId().getPath().startsWith("deeds/") && !chapter(a.getId().getPath().substring(6))).count();
                 boolean shown = deeds.getAdvancements().stream().filter(a -> a.getId().getNamespace().equals("dreamrift")).allMatch(a -> a.getDisplay() != null
                     && (a.getParent() != null || a.getId().getPath().endsWith("/root")));
-                check("the deeds are a tab of their own: a root and forty-two deeds under it, each with a face", count == 43 && shown);
+                check("the deeds are a tab of their own: a root and forty-five deeds under it, each with a face", count == 46 && shown);
                 ServerPlayerEntity doer = fake(server, "Doer");
                 java.util.function.Predicate<String> done = id -> doer.getAdvancementTracker().getProgress(deeds.get(Dreamrift.id("deeds/" + id))).isDone();
                 boolean none = !done.test("lighthouse") && !done.test("rank_1") && !done.test("all_fears") && !done.test("whole_book");
@@ -1115,6 +1115,12 @@ public final class DevSelfTest {
         if (!skip.contains("5w")) {
             DevSelfTest5w.script(server);
         }
+        if (!skip.contains("5y")) {
+            DevSelfTest5y.script(server);
+        }
+        if (!skip.contains("5z")) {
+            DevSelfTest5z.script(server);
+        }
         // (a long one, and by itself: only where it is asked for by name)
         if (System.getProperty("dreamrift.trial") != null) {
             DevSelfTest5x.script(server);
@@ -1154,6 +1160,8 @@ public final class DevSelfTest {
         });
         after(100, () -> {
             check("when the sand is out one wakes by oneself", !SleepManager.isAsleep(p));
+            Dreamrift.LOG.info("SELFTEST note: woken by the hourglass at the hour " + ow.getTimeOfDay() % 24000L + ", players " + server.getPlayerManager().getPlayerList().stream().map(q -> q.getEntityName() + (SleepManager.isAsleep(q) ? " asleep" : " awake")).toList()
+                + ", nailed " + com.windykindy49.dreamrift.core.BorrowedNight.nailed(server) + ", owed " + com.windykindy49.dreamrift.core.BorrowedNight.owed(server));
             check("and that brings the morning", ow.getTimeOfDay() % 24000L < 400L);
             SleepShrine.Piece piece = new SleepShrine.Piece(ow.random, 64, 64);
             BlockBox box = new BlockBox(48, ow.getBottomY(), 48, 96, ow.getTopY(), 96);

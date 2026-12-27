@@ -62,8 +62,11 @@ public final class Ferry {
         new Trade(new ItemStack[]{s(DeepThings.LURE, 1)}, s(DeepThings.PEARL, 3))};
 
     /** Her words, a topic a line of them; how many lines there are of each. */
-    private static final String[] TOPICS = {"meet", "ask", "umbrella", "street", "named", "whales", "sung", "anchors", "slept", "silence", "called", "idle0", "idle1", "idle2", "idle3", "idle4", "hull", "doze", "cross"};
-    private static final int[] LINES = {3, 2, 2, 2, 1, 2, 1, 3, 2, 2, 2, 2, 2, 1, 2, 1, 2, 1, 2};
+    private static final String[] TOPICS = {"meet", "ask", "umbrella", "street", "named", "whales", "sung", "anchors", "slept", "silence", "called", "idle0", "idle1", "idle2", "idle3", "idle4", "hull", "doze", "cross", "below", "train", "calm", "wide"};
+    private static final int[] LINES = {3, 2, 2, 2, 1, 2, 1, 3, 2, 2, 2, 2, 2, 1, 2, 1, 2, 1, 2, 2, 2, 2, 2};
+
+    /** In what is known of their talks: that the one who sleeps was woken while they were by. She will ask who it was. */
+    public static final int WOKE = 1 << 15;
 
     private Ferry() {
     }
@@ -112,8 +115,20 @@ public final class Ferry {
         if (diver.gift(4) && (diver.talk & 1024) == 0) {
             return "called";
         }
+        if ((diver.talk & WOKE) != 0) {
+            return "wide";
+        }
+        if (diver.gift(4) && diver.has(Diver.HULL_3) && (diver.talk & 2048) == 0) {
+            return "below";
+        }
+        if (diver.gift(5) && (diver.talk & 4096) == 0) {
+            return "train";
+        }
         if ((diver.talk & 64) != 0 && (diver.talk & 32) == 0) {
             return "hull";
+        }
+        if (diver.gift(6) && (diver.talk & 8192) == 0) {
+            return "calm";
         }
         return null;
     }
@@ -168,6 +183,10 @@ public final class Ferry {
             case "slept" -> diver.talk |= 256;
             case "silence" -> diver.talk |= 512;
             case "called" -> diver.talk |= 1024;
+            case "below" -> diver.talk |= 2048;
+            case "train" -> diver.talk |= 4096;
+            case "calm" -> diver.talk |= 8192;
+            case "wide" -> diver.talk &= ~WOKE;
             default -> {
             }
         }

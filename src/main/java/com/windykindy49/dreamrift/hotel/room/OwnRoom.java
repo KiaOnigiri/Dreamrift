@@ -2,6 +2,8 @@ package com.windykindy49.dreamrift.hotel.room;
 
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Snapshot;
+import com.windykindy49.dreamrift.core.Visits;
 import com.windykindy49.dreamrift.hotel.HotelBlocks;
 import com.windykindy49.dreamrift.hotel.HotelEntities;
 import com.windykindy49.dreamrift.hotel.HotelNet;
@@ -15,6 +17,7 @@ import com.windykindy49.dreamrift.hotel.entity.SleeperEntity;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -42,6 +45,7 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.JsonHelper;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -53,8 +57,9 @@ import net.minecraft.util.math.Vec3d;
  * it and lays a hand on it has it as it was, and then there is a door. The waking world is read for this and nothing else: what is kept in its chests nobody looks at, and nothing there is changed.
  */
 public final class OwnRoom extends RoomKind {
-    /** How much of the home is copied: so far to every side of the bed, so far down and up. */
-    private static final int SIDE = 9, DOWN = 1, UP = 8;
+    /** How much is copied: so far to every side of the bed, so far down and up. A plan that says otherwise is for another place: one the dream remembers (Visits), as it looked then. */
+    private int side = 9, down = 1, up = 8;
+    private Map<BlockPos, BlockState> memory;
     /** Blocks that are copied in one tick, and for how long the house waits for the ground they stand on. */
     private static final int AT_ONCE = 420, WAITS = 100;
     /** So many wrong guesses, and the thing gives itself away with a sound. */
@@ -77,6 +82,33 @@ public final class OwnRoom extends RoomKind {
 
     // ------------------------------------------------------------------------------------------------ copying
 
+    @Override
+    protected void built() {
+        this.side = JsonHelper.getInt(this.room.plan.args, "side", this.side);
+        this.down = JsonHelper.getInt(this.room.plan.args, "down", this.down);
+        this.up = JsonHelper.getInt(this.room.plan.args, "up", this.up);
+    }
+
+    /** A place one of the company is often in, and which has not been a room tonight. */
+    private boolean remembered() {
+        for (Lodger l : this.room.stay.lodgers.values()) {
+            ServerPlayerEntity p = l.player();
+            if (p == null) {
+                continue;
+            }
+            Dreamer d = DreamerState.of(p);
+            for (Visits.Place v : Visits.top(d, 12)) {
+                if (v.snapshot == null || !this.room.stay.places.add(v.key())) {
+                    continue;
+                }
+                this.memory = new HashMap<>();
+                Snapshot.each(v.snapshot, (dx, dy, dz, st) -> this.memory.put(new BlockPos(dx, dy, dz), tame(st)));
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Whose home it is: the first of the company who has one to lie in. */
     private boolean whose() {
         for (Lodger l : this.room.stay.lodgers.values()) {
@@ -98,7 +130,7 @@ public final class OwnRoom extends RoomKind {
             if (w.isChunkLoaded(this.body)) {
                 bed = w.getBlockState(this.body);
             }
-            BlockPos at = a.pos().add(SIDE, 0, SIDE);
+            BlockPos at = a.pos().add(this.side, 0, this.side);
             float yaw = bed != null && bed.getBlock() instanceof BedBlock ? bed.get(BedBlock.FACING).asRotation() : d.bodyYaw;
             this.self.refreshPositionAndAngles(at.getX() + 0.5, at.getY() + 0.5625, at.getZ() + 0.5, yaw, 0.0F);
             this.self.setOwner(l.id, p.getGameProfile().getName());
@@ -113,11 +145,15 @@ public final class OwnRoom extends RoomKind {
         if (this.copied) {
             return;
         }
-        if (this.from == null && !this.whose()) {
+        if (this.memory == null && this.from == null && !(JsonHelper.getString(this.room.plan.args, "of", "bed").equals("place") && this.remembered()) && !this.whose()) {
             this.done();
             return;
         }
-        ChunkPos a = new ChunkPos(this.body.add(-SIDE, 0, -SIDE)), b = new ChunkPos(this.body.add(SIDE, 0, SIDE));
+        if (this.memory != null) {
+            this.recall();
+            return;
+        }
+        ChunkPos a = new ChunkPos(this.body.add(-this.side, 0, -this.side)), b = new ChunkPos(this.body.add(this.side, 0, this.side));
         boolean all = true;
         for (int cx = a.x; cx <= b.x; cx++) {
             for (int cz = a.z; cz <= b.z; cz++) {
@@ -130,12 +166,12 @@ public final class OwnRoom extends RoomKind {
         if (!all && ++this.waited < WAITS) {
             return;
         }
-        int w = SIDE * 2 + 1, h = DOWN + UP + 1;
-        BlockPos to = this.room.spot("home").pos().down(DOWN);
+        int w = this.side * 2 + 1, h = this.down + this.up + 1;
+        BlockPos to = this.room.spot("home").pos().down(this.down);
         for (int n = 0; n < AT_ONCE && this.cell < w * h * w; n++, this.cell++) {
-            BlockPos d = new BlockPos(this.cell % w, this.cell / (w * w), this.cell / w % w), p = this.body.add(d.getX() - SIDE, d.getY() - DOWN, d.getZ() - SIDE);
+            BlockPos d = new BlockPos(this.cell % w, this.cell / (w * w), this.cell / w % w), p = this.body.add(d.getX() - this.side, d.getY() - this.down, d.getZ() - this.side);
             BlockState st = this.from.isChunkLoaded(p) ? tame(this.from.getBlockState(p)) : Blocks.AIR.getDefaultState();
-            if (d.getY() < DOWN && st.isAir()) {
+            if (d.getY() < this.down && st.isAir()) {
                 continue;
             }
             BlockPos q = to.add(d);
@@ -148,6 +184,22 @@ public final class OwnRoom extends RoomKind {
                     copy.markDirty();
                     this.room.world().getChunkManager().markForUpdate(q);
                 }
+            }
+        }
+        if (this.cell >= w * h * w) {
+            this.done();
+        }
+    }
+
+    /** The same, for a place that is only remembered: it is there as it was when it was last looked at. */
+    private void recall() {
+        int w = this.side * 2 + 1, h = this.down + this.up + 1;
+        BlockPos to = this.room.spot("home").pos().down(this.down);
+        for (int n = 0; n < AT_ONCE && this.cell < w * h * w; n++, this.cell++) {
+            BlockPos d = new BlockPos(this.cell % w, this.cell / (w * w), this.cell / w % w);
+            BlockState st = this.memory.getOrDefault(new BlockPos(d.getX() - this.side, d.getY() - this.down, d.getZ() - this.side), Blocks.AIR.getDefaultState());
+            if (!(d.getY() < this.down && st.isAir()) && !(st.getBlock() instanceof BedBlock)) {
+                this.room.set(to.add(d), st);
             }
         }
         if (this.cell >= w * h * w) {
@@ -168,7 +220,7 @@ public final class OwnRoom extends RoomKind {
     /** It is all there: now one thing of it is changed, one that can be come up to and seen. */
     private void done() {
         this.copied = true;
-        BlockPos bed = this.room.spot("home").pos().add(SIDE, 0, SIDE);
+        BlockPos bed = this.room.spot("home").pos().add(this.side, 0, this.side);
         this.stand = this.beside(bed);
         if (this.stand == null) {
             return;
@@ -275,7 +327,7 @@ public final class OwnRoom extends RoomKind {
 
     private boolean within(BlockPos p) {
         BlockPos a = this.room.spot("home").pos(), b = this.room.spot("home_to").pos();
-        return p.getX() >= a.getX() && p.getX() <= b.getX() && p.getY() >= a.getY() && p.getY() <= a.getY() + UP - 1 && p.getZ() >= a.getZ() && p.getZ() <= b.getZ();
+        return p.getX() >= a.getX() && p.getX() <= b.getX() && p.getY() >= a.getY() && p.getY() <= a.getY() + this.up - 1 && p.getZ() >= a.getZ() && p.getZ() <= b.getZ();
     }
 
     /** The nearest place beside the bed to stand on. */
@@ -332,7 +384,7 @@ public final class OwnRoom extends RoomKind {
     @Override
     protected void left(Lodger l) {
         if (l.player() != null && l.room != null && l.room.order > this.room.order) {
-            Untrue.solved(l, "own");
+            Untrue.solved(l, this.memory != null ? "memory" : "own");
         }
     }
 

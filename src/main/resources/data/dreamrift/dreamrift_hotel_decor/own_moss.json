@@ -1,0 +1,20 @@
+{
+  "values": {
+    "paper": "moth_green",
+    "paper2": "stripe_green",
+    "wood": "walnut",
+    "door": "walnut",
+    "floor": "dreamrift:hotel_parquet_light",
+    "runner": "green",
+    "cloth": "orange",
+    "drape": "green",
+    "shade": "white",
+    "ceiling": "dreamrift:hotel_ceiling",
+    "tile": "dreamrift:hotel_tiles_green",
+    "linen": "green",
+    "stairs": "minecraft:spruce_stairs",
+    "fence": "minecraft:spruce_fence",
+    "ballroom": "dreamrift:hotel_parquet_star",
+    "liftfloor": "dreamrift:hotel_parquet_star"
+  }
+}

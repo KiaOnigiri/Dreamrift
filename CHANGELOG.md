@@ -5,6 +5,29 @@ What changed from version to version, the newest first. The in-game book says ho
 
 ## Next
 
+**The Thirteenth Hour, to the top of the house.** Behind the landing after No. 60 the door opens now, and there are forty numbers more. The last of them is No. 100, and in No. 100 stands a clock.
+
+- **After lights out, No. 61 to 70.** The lamps come on where somebody goes by, and go on burning where they have been. The cart takes them along again.
+- **The left luggage, No. 71 to 80.** Streets of suitcases, some of them as tall as a house. One can go into the large ones, and there is a room inside; and not everything that stands about with its lid shut is luggage.
+- **Yesterday, No. 81 to 90.** The rooms you went through the last night, dressed as they were, with the drawers open that you opened; and through them goes whoever opened them.
+- **Your own floor, No. 91 to 99.** It has less and less wallpaper and more and more of what your bedroom is made of. In each number one thing from home stands where nobody would have put it.
+- **Ten more rooms that cannot be:** a hall with light for one lamp only, a dormitory with somebody on watch in it, a room behind the coats in a suitcase, a room in a suitcase in a room, luggage that comes nearer when
+  you turn round, a hall that is there today and last night, a door with two cords, a hall in which you walk about five times over, a thing out of place, and a room in which you are sitting already.
+- **The Echo** is you, ten seconds ago, with what you had in your hand. Your own steps are heard behind you, and the prints of your feet go on shining till it has trodden in them. Stand still, and it is let in again.
+- **The house has read your Book of fears.** Above No. 60 a rule out of it may hold behind a door, but only one you have worked out yourself, and never without its sign on a black plate. What helped then helps now.
+- **Mr Thirteen, the Manager.** Lay a hand on the clock in the ballroom, and he bows. He is a grandfather clock in a tailcoat, and can be hurt only in the pendulum, behind a door that opens to three knocks within a second.
+  One hand is too slow. But he winds his watch, and the last five seconds go by again, and where you stood stands your echo and knocks when you knocked. Every thirteen seconds the clock strikes and the hall is another:
+  under water, dark, twice there, on its head. He rings for his staff, and any of them can be turned against him. In the last hour the floor goes, one division of the dial with every count. One guest can stop him;
+  with more of you he has more life. If you lose, you have lost a night.
+- **What comes home.** His watch, which puts you back five seconds. A key to another's number: whoever is struck with it is checked in for thirteen seconds, and a player finds themselves in a corridor with thirteen doors.
+  A luggage cart that holds as much as a double chest, goes before you when you take it by the handle, and gives a ride to whatever stands in its way when you run into it. Trousers and shoes to the livery: in all four pieces the staff takes
+  you for one of its own. The black card for No. 80, which calls the staff's own door into any dream, and the card of a permanent guest for whoever has stopped the clock.
+- Marble, columns, crystal, balustrades, leather in five colours, quilted cloth in sixteen, brass, suitcases to stack, shelves, latches, a clock as tall as a man and a row of coats: all of it can be made at home.
+  A cord to pull, too, and wire that goes from it along the walls and round the corners: however long it is, the lamp and the bells at its other end answer.
+- In the cosy rooms up there a card lies on the table, in the Porter's own hand.
+- "Do not disturb" on a door works the moment it is hung, and whoever was after you loses you within half a second.
+- 91 new sounds, among them six pieces of music and five airs; 31 deeds, 21 chapters, 31 numbers for a server to set.
+
 **Under the bed, behind the back of the wardrobe.** With seven nights behind one, the chapter goes on, and with this it is whole.
 
 - **The rooms of other children.** In the back of the wardrobe there are doors somebody has drawn in chalk. One leads to a child one does not know, and each night it is another room: five kinds of them, a pirates' room, one in space,
@@ -24,6 +47,44 @@ What changed from version to version, the newest first. The in-game book says ho
   finds a house of cubes there, with a book for a roof.
 - The dust bunny looks like a lump of dust while it is one, and fur like a tuft of fur.
 - Ten more deeds, twenty-one more chapters in the dream book, with drawings.
+
+**Deep Sleep has a bottom.** With the last hull the bell goes on below the Silence to 900, where its chain ends, and two more layers lie there. Oceans that were begun before go on down by themselves.
+With this the chapter is whole.
+
+- **The Sea under the Sea, 750 to 850.** The water ends underneath: one comes up out of it downwards, into air, and falls like a letter. Letters are what it snows there, too, on a white plain as far
+  as one can see, with a halt, and a train that breathes and does not leave. Five stand about whom nobody remembers, white from head to foot, and they are nearer whenever one has not looked. Four
+  letters lie in the snow; whoever is given their own gets their colours back. The last of the letters is for you.
+- **The Sleeper, 850 to 900.** Under the plain is another sea, gold and warm, and in it nothing is forgotten. A face as large as a town lies there under a quilt that is the land round your own bed,
+  seen from high up. He breathes, and one feels it on the plain above. Nobody fights him.
+- **Insomnia** sits on his lid and pulls it up: a moth as large as a house, with a hundred eyes on her wings. Light shuts them, one by one; a photograph she cannot help looking at; a blow drives her
+  off the lid; and seven bells on his face play a lullaby whose order nobody has written down. It goes on in three places: on the lid, on the lashes when he has turned his head and the whole face
+  stands on its side like a wall, and inside the half-open eye, in whose window one sees everybody who is asleep on the server just then. At the end a light only makes it worse. One can do it alone.
+  She has music of her own, three pieces and an end.
+- **True names.** A woken thing with three memories, laid into the open hand of the Sleeper, gets the name it really has, and can do what no other thing in the game can: sixteen sorts of things,
+  sixteen such skills. Arrows that bend, a second jump, a shield that gives back what it has caught.
+- **Once a week he listens.** Into a tin on a thread one may say one thing: rain, sun or a storm, a full moon or none, or what shall happen on the plane tonight.
+- **Two more gifts of the deep.** Of what one would have lost with one's life in a dream one thing stays, and one says which. The other is the tin's.
+- **To take home**: letters by the block and as snow that does not melt, a mailbox whose flag goes up, the letter that was yours, and Insomnia folded up, near whom no phantoms come.
+- When he sleeps soundly again, a warm wind goes through every world, and nobody owes a night's sleep. If his eye opens altogether, the next morning makes two false starts.
+- **The houses of the deep have windows one would like to look out of**: shutters, one of which always hangs by its last hinge, sills, small roofs over them, boxes in which coral grows for flowers, a
+  curtain, a candle for whoever comes late. No two houses on the Street have it alike. In oceans that were begun before it is there too, wherever nobody has built or broken anything.
+- 11 deeds, 4 chapters of the book, 120 sounds.
+
+**A number of one's own, and the wing without end.** What there is for whoever has stopped the clock of the hotel.
+
+- **The key without a number.** The Porter asks you for one, from 1 to 9999, and nobody else on the server has it. Its plate takes root on any door of your house overnight; at night the key opens that door, and through it
+  you see your own room and walk in, with no screen in between. It comes furnished, all of it can be broken and built anew, and for tips and dreams it becomes a suite and then a penthouse under the sky of the plane.
+- **The door stays in the world.** While you are inside, its number glows and light falls from under it; anybody can knock, and whoever breaks it throws you out. The key turns only at night and not in a fight. Up to three
+  doors, up to three keys for friends, and each of those can be taken back. The same doors stand on the plane and in your dream of the bedroom.
+- **Beyond No. 100 the corridor goes on.** Rooms of all floors in no order, a staff in more of a hurry, and in more and more rooms something that is wrong with quite another: a waltz, somebody's steps behind you, a clock
+  that counts to thirteen, lamps that are afraid of being walked past, no weight to speak of, a door too many. After No. 200 there are two at a time, and only such as leave a way through.
+- **Parcels** after No. 200, 300, 500 and 1000: the cloakroom in a suitcase, two windows of which each shows what the other sees, chains for doors, and the ways of the staff between your own doors. And behind No. 1312 there
+  is a room with something in it for the cat.
+- **Eleven postcards** that were never sent, one to a floor, tell who built the hotel and why it has no thirteenth room.
+- **The guest book** shows who has been farthest, ever and in one night, and has pages for what the guests have to say.
+- **A revolving door** comes up out of a river of dreams now and then, and takes in whoever pushes it, without a card.
+- **Rooms by data pack.** A room can be built in the game and saved with a structure block; the log says in plain words what is wrong with one, and a command has the next door lead into yours. See the README and `examples/hotel_rooms`.
+- 24 deeds, 19 chapters, 23 numbers for a server to set, and a switch for the whole of it (`own_rooms`).
 
 ## 1.3.1
 

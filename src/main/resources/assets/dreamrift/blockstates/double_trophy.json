@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dreamrift:block/double_trophy"
+    },
+    "facing=east": {
+      "model": "dreamrift:block/double_trophy",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dreamrift:block/double_trophy",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dreamrift:block/double_trophy",
+      "y": 270
+    }
+  }
+}

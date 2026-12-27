@@ -1,0 +1,141 @@
+{
+  "parent": "dreamrift:block/hotel_leather_navy_whole",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -0.0,
+        0
+      ],
+      "scale": [
+        0.5357,
+        0.5357,
+        0.5357
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3.529,
+        0
+      ],
+      "scale": [
+        0.2842,
+        0.2842,
+        0.2842
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        -30,
+        45,
+        0
+      ],
+      "translation": [
+        0.0,
+        -0.0,
+        -6.406
+      ],
+      "scale": [
+        0.4393,
+        0.4393,
+        0.4393
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.2592,
+        0.2592,
+        0.2592
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.2592,
+        0.2592,
+        0.2592
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        0.238,
+        0
+      ],
+      "scale": [
+        0.2645,
+        0.2645,
+        0.2645
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0.238,
+        0
+      ],
+      "scale": [
+        0.2645,
+        0.2645,
+        0.2645
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        14,
+        0
+      ],
+      "scale": [
+        0.3607,
+        0.3607,
+        0.3607
+      ]
+    }
+  }
+}

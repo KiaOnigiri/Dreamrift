@@ -28,7 +28,7 @@ final class HotelTest10 {
         after(1, () -> {
             check("for the sixtieth there is the golden card", record(rita).card() == GuestCards.GOLD && rita.count(HotelItems.GUEST_CARD) == 1 && Cloakroom.places(record(rita)) == 36);
             Room r = rita.room();
-            check("behind the sixtieth the door does not open yet", r.exit == null || !r.exit.open && !FloorPlan.exists(61));
+            check("behind the sixtieth the house goes on", r.exit != null && FloorPlan.exists(61));
         });
         checkOut(() -> rita);
         until("the whole hotel is taken down", 3000, () -> HotelState.of(server).dirty.isEmpty());

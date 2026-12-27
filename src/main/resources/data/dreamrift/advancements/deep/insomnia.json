@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:deep_lullaby_bell"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.deep.insomnia.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.deep.insomnia.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deep/layer_6"
+}

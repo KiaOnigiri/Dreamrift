@@ -42,6 +42,10 @@ public final class Net {
             String chapter = buf.readString(64);
             server.execute(() -> com.windykindy49.dreamrift.core.Sonnik.mark(player, chapter));
         });
+        ServerPlayNetworking.registerGlobalReceiver(BOOK_ASK, (server, player, handler, buf, sender) -> {
+            String what = buf.readString(160);
+            server.execute(() -> com.windykindy49.dreamrift.core.Sonnik.ask(player, what));
+        });
         ServerPlayNetworking.registerGlobalReceiver(STAR_LIGHT, (server, player, handler, buf, sender) -> {
             int constellation = buf.readVarInt();
             server.execute(() -> com.windykindy49.dreamrift.core.Stars.light(player, constellation));
@@ -170,8 +174,18 @@ public final class Net {
         send(player, NIGHT, buf);
     }
 
-    /** From the reader of the book: a chapter has been read; a chapter is to be marked, or to lose its mark. */
-    public static final Identifier BOOK_READ = Dreamrift.id("book_read"), BOOK_MARK = Dreamrift.id("book_mark");
+    /** From the reader of the book: a chapter has been read; a chapter is to be marked, or to lose its mark; something the book tells of is to be done. */
+    public static final Identifier BOOK_READ = Dreamrift.id("book_read"), BOOK_MARK = Dreamrift.id("book_mark"), BOOK_ASK = Dreamrift.id("book_ask");
+    public static final Identifier BOOK_NOTE = Dreamrift.id("book_note");
+
+    /** What stands under a chapter of the open book has changed while it was being read. */
+    public static void note(ServerPlayerEntity player, String chapter, net.minecraft.text.Text text) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeString(chapter);
+        buf.writeText(text);
+        send(player, BOOK_NOTE, buf);
+    }
+
     public static final Identifier STARS = Dreamrift.id("stars"), STAR_LIGHT = Dreamrift.id("star_light"), ORES = Dreamrift.id("ores");
 
     /** How many stars the player has to spend, and which they have lit. */
@@ -272,6 +286,27 @@ public final class Net {
         }
         buf.writeVarInt(wide);
         send(player, FAIR, buf);
+    }
+
+    public static final Identifier NAIL = Dreamrift.id("nail");
+
+    /**
+     * Where the nail stands that the moon hangs by, how far it is in, and how many pull at the thread from the moon; and where another one stands from which a thread goes up as well, if there is
+     * one; or that the moon goes as it always has.
+     */
+    public static void nail(ServerPlayerEntity player, net.minecraft.util.math.BlockPos pos, int notches, int beyond, net.minecraft.util.math.BlockPos other) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeBoolean(pos != null);
+        if (pos != null) {
+            buf.writeBlockPos(pos);
+        }
+        buf.writeVarInt(notches);
+        buf.writeVarInt(beyond);
+        buf.writeBoolean(other != null);
+        if (other != null) {
+            buf.writeBlockPos(other);
+        }
+        send(player, NAIL, buf);
     }
 
     public static final Identifier FOLD = Dreamrift.id("fold");

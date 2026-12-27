@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "dreamrift:block/hotel_hour_no_10_out"
+  }
+}

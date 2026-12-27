@@ -1,0 +1,1601 @@
+@@ section.hotel.title
+The Thirteenth Hour
+
+@@ section.hotel
+A hotel that stands between midnight and one. Its rooms go by number, its staff goes by rules, and nobody has to stay in it.
+
+// ------------------------------------------------------------
+@@ hotel_door.title
+The Door with the Number 1
+
+@@ hotel_door.hint
+Find the door with the number 1 in your own dream
+
+@@ hotel_door
+> A door without walls: an invitation.
+
+It stands in your dream, not far from where you come to yourself. There is a 1 on it, light falls from under it, and now and then somebody knocks on it from the inside.
+
+@@ hotel_door.1
+It does nothing by itself. Walk past, and tomorrow it will be standing there again.
+
+Touch it, and a key turns on the other side. Behind it is [[hotel_lobby|the lobby of a hotel]]: there you spend the rest of the night, and your own dream is over. The first visit is free.
+
+The door comes back until the Porter hands you [[hotel_card|a card]].
+
+// ------------------------------------------------------------
+@@ hotel_card.title
+A Card under the Pillow
+
+@@ hotel_card.hint
+Get a visiting card from the Porter
+
+@@ hotel_card
+> A strange card under the pillow: a night away from home.
+
+The Porter gives it out on the first evening. It has an address on it that does not exist, and hours of business that never come.
+
+@@ hotel_card.1
+## Checking in
+Use the card on a bed that has [[headboard|a headboard]]. Eight dreams are taken out of the vials you have on you: that is the deposit. The next sleep in this bed begins in the lobby, and in the morning the card lies beside you again.
+
+If you have changed your mind, crouch and use the bed with an empty hand. The card comes back, and so does the deposit. And without the card under the pillow, sleep is what it always was.
+
+## How long a night lasts
+The hotel wakes its guests a little before dawn, and a minute earlier a clock strikes. A sleep begun by day lasts eight minutes.
+
+## In company
+Up to four guests are put up together if their beds stand within eight blocks of one another. Each needs a card, or a door with a 1 of their own. Whoever falls asleep later comes to the same lobby.
+
+Lose the card, and a day later you find a new one in your pocket.
+
+// ------------------------------------------------------------
+@@ hotel_lobby.title
+The Lobby and Mr Five-To
+
+@@ hotel_lobby.hint
+Enter the lobby of the hotel
+
+@@ hotel_lobby
+> To ring another's bell: ring it once.
+
+It is safe here. A fire burns, hands [[hotel_tremble|stop shaking]], the piano can be played, and outside the window stands a house just like this one, with every window lit.
+
+@@ hotel_lobby.1
+Behind the desk stands the Porter, Mr Five-To. He has a desk bell for a head and never leaves his place. Ring, or simply speak to him, and he opens [[hotel_cloakroom|the cloakroom]] and tells you [[hotel_tips|what things cost]]. On the first evening he hands you a card and the house rules.
+
+@@ hotel_lobby.2
+## Patience
+Ring again within five seconds, and he raises a finger. The third ring in a row hurts his feelings: in the lobby the desk closes for a minute, and on a landing he sends the lift down five numbers with you in it.
+
+## Where to from here
+The door at the back leads [[hotel_numbers|to room 1]]. [[hotel_liftman|The lift]] goes to any landing you have reached.
+
+**The guest book** keeps the names of all who have stayed here, how far each has got, and a line from every one of them.
+
+**The house rules** are blank at first. A line comes out when you have run into a rule, whether you kept it or not.
+
+// ------------------------------------------------------------
+@@ hotel_numbers.title
+Numbers in Order
+
+@@ hotel_numbers.hint
+Enter room 1 of the hotel
+
+@@ hotel_numbers
+> To count doors: you will lose count at thirteen.
+
+Behind the door of every room is the next number, and it is written on that door. What you have passed is there no longer: the door shuts behind you, and the rooms are cleared away.
+
+@@ hotel_numbers.1
+An open door waits ten seconds for those of the party who have fallen behind.
+
+**A door that breaks the count is lying.** Behind it you are three numbers back.
+
+After No. 12 comes No. 14. The staff will tell you that it has always been so.
+
+## Listen first
+Go up to a shut door, and you hear what is behind it: water, snoring, a music box, footsteps, a lift, or nothing. It is always the truth.
+
+## Locked
+The key is in the same room: in a drawer, a wardrobe, a suitcase, or on a hook. It fits no number but its own.
+
+## What is found
+Drawers and suitcases hold [[hotel_tips|tips]], dreams, brass digits, a robe, [[hotel_plan_walls|drawings]], or nothing. What is found comes home with whoever has [[hotel_out|checked out properly]].
+
+// ------------------------------------------------------------
+@@ hotel_landing.title
+The Landing
+
+@@ hotel_landing.hint
+Reach the landing after room 10
+
+@@ hotel_landing
+> A bench on the stairs: think while you sit.
+
+After every tenth number there is a landing: a desk with the Porter, a lift, a bench and a drinks machine. Nobody will come after you here, and here one decides whether to go on or go home.
+
+@@ hotel_landing.1
+What you have brought as far as a landing is yours. If dawn catches you later, these things come home with you, and only what was found after stays in the hotel.
+
+The lift remembers landings. The next night can begin at any of them: take it [[hotel_liftman|from the lobby]].
+
+The machine takes [[hotel_tips|tips]]: one for tea, two for cocoa, three for [[hotel_sign|a sign to hang on a door]].
+
+And listen to the music box. The higher the landing, the slower it plays.
+
+// ------------------------------------------------------------
+@@ hotel_out.title
+Checking Out
+
+@@ hotel_out.hint
+Finish a night in the hotel
+
+@@ hotel_out
+> To leave without a goodbye: a suitcase left behind.
+
+How a night ends decides what comes home with you.
+
+@@ hotel_out.1
+**You checked out.** On a landing or in the lobby press the button at the desk, or simply wake. All you have found comes home, and the deposit too.
+
+**Dawn caught you.** The hotel checks you out itself, as if from the last landing: what was found after it stays there. The deposit is given back. It is the same if you leave the game.
+
+**You were put out.** You died in the dream, your body was struck or woken, or you woke in the middle of a room. All the finds of the night are lost, and the deposit with them.
+
+To wake in a room you have to ask for it twice within four seconds, so it will not happen by accident.
+
+What you brought along is yours in any case, and so is what lies [[hotel_cloakroom|in the cloakroom]] or was sent to your bed. Tips and keys stay here, but the coins will wait for you at the desk.
+
+## When one of you is put out
+The others can have them back at the desk for five tips. A telephone rings in their head: let them fall asleep by any headboard before dawn, and they come to the farthest landing.
+
+// ------------------------------------------------------------
+@@ hotel_cloakroom.title
+The Cloakroom
+
+@@ hotel_cloakroom.hint
+Open the reception desk of the hotel
+
+@@ hotel_cloakroom
+> To leave your things against a receipt: trust, but count.
+
+The Porter takes things in at the desk in the lobby and on every landing, and it is one and the same cloakroom everywhere.
+
+@@ hotel_cloakroom.1
+**To the bed.** What is put here will lie by your bed when you wake, whatever may become of you. There is one place at first, two after No. 20, three after No. 50.
+
+**The cloakroom.** Nine places, and nine more with every step of [[hotel_guest_card|the guest card]]. Things lie here from night to night. It is a good spot for what you will want at hand in other dreams.
+
+**Lost and found.** What [[hotel_bellhop|the Bellhop]] ran away with turns up here, if nobody caught him. It is given out for two tips.
+
+// ------------------------------------------------------------
+@@ hotel_guest_card.title
+The Guest Card
+
+@@ hotel_guest_card.hint
+Reach the landing after room 20
+
+@@ hotel_guest_card
+> To see your name on somebody else's card: they have remembered you.
+
+The Porter hands you the bronze guest card on the landing after No. 20. It is good in any dream, even another's, even where there is no ground.
+
+@@ hotel_guest_card.1
+Once a night use it in a dream and choose what is to be brought. The Bellhop comes out from behind your back, hands over a whole stack out of your [[hotel_cloakroom|cloakroom]] and bows. Food, a weapon, a totem: whatever you put there beforehand. And what was found in the hotel comes home with you from that dream too.
+
+There is more than one card. Each takes the place of the last and adds nine places to the cloakroom.
+
+?!hotel_upside Of the next the Porter says little: "When you get there, sir."
+
+?hotel_upside **Silver**, after No. 40. At dawn the hotel gives you a minute longer than other guests.
+
+?hotel_night **Gold**, after No. 60. While you dream, wherever that is, the hotel keeps an eye on the bed you lie in. If a player comes within sixteen blocks of your body, or a monster within eight, you hear a bell, and on the card you read a name.
+
+?hotel_yesterday **Black**, after No. 80. The staff has doors of its own everywhere. Once a night crouch in any dream but the hotel itself, use the card, and such a door stands before you. Behind it is the farthest landing you have reached, and all you have gathered in that dream goes with you. Out of a fight with one of the great there is no door.
+
+?hotel_watch **The card of a permanent guest** goes to whoever has stopped [[hotel_manager|the Manager]].
+
+// ------------------------------------------------------------
+@@ hotel_tips.title
+Tips
+
+@@ hotel_tips.hint
+Give a tip to the Bellhop
+
+@@ hotel_tips
+> To tip a servant: an easy road.
+
+Tips are the money here. They lie in drawers, wardrobes and suitcases. They cannot be taken home, but whatever is left will be waiting for you at the desk.
+
+@@ hotel_tips.1
+Good manners pay as well. Once a night the Porter gives a coin to a guest who has said good evening, or rung once and does not ring again. And in the corridor of other people's doors try a handle where light shows under the door: the lodger may push out a coin, if only you will go away. Or knock back.
+
+## What they go on
+**[[hotel_bellhop|The Bellhop]]**: one. He carries things as far as the landing and shows a hiding place.
+
+**[[hotel_liftman|The Liftman]]**: one. He goes where he is told.
+
+**The machine**: one for tea, two for cocoa, three for a sign on a door.
+
+**At the desk** [[hotel_bell|the bell]] is eight, a drawing for the workbench ten, supper in the room three, a thing out of lost and found two, and a friend back again five.
+
+// ------------------------------------------------------------
+@@ hotel_tremble.title
+The Tremble
+
+@@ hotel_tremble.hint
+Get the Tremble effect in the hotel
+
+@@ hotel_tremble
+> Shaking hands: they remember better than the head.
+
+Fright gathers in the hands. The more of it there is, the harder they shake: aim wanders, steps are shorter, blows slower, colours fade, and in the end you hear your own heart.
+
+@@ hotel_tremble.1
+The tremble has three steps, and each takes 6 % of your speed and 10 % of the speed of your blows. It goes off by itself, but slowly.
+
+## What helps
+Stand where nothing is happening. Better still in the lobby, on a landing or [[hotel_cozy|in a cosy room]]. Warm yourself at a fire, no more than three blocks away, or sit down in an armchair with a blanket on it.
+
+A cup of tea takes off almost a third at once, a cup of cocoa almost half, and heals a little. And [[hotel_bellhop|supper in the room]] takes off all of it.
+
+In [[hotel_robe|the hotel robe]] you are a quarter braver.
+
+How frightening the hotel is on this server the command **/dreamrift hotel** will tell: it can be made gentler, or closed altogether. And whether hands shake on the screen is up to the game's own setting for distortion.
+
+// ------------------------------------------------------------
+@@ hotel_cozy.title
+Cosy Rooms
+
+@@ hotel_cozy.hint
+Enter a cosy room of the hotel
+
+@@ hotel_cozy
+> Tea without end: you were expected here.
+
+On every floor there is one number where nothing will happen. There is a fire in it, armchairs, a wireless that whispers, and [[hotel_cat|a cat]] asleep. Sit as long as you like. Only, the night goes on.
+
+@@ hotel_cozy.1
+Tea from the service steadies [[hotel_tremble|the hands]] and feeds you a little, and half a minute later the cup is full again. The armchair with the blanket calms fastest.
+
+The wireless tells how many minutes of clear sky, rain or storm your body has left.
+
+// ------------------------------------------------------------
+@@ hotel_linen.title
+The Linen Floor
+
+@@ hotel_linen.hint
+Enter room 21 of the hotel
+
+@@ hotel_linen
+> Sheets on a line: gossip.
+
+Numbers 21 to 30. Instead of walls there are sheets here: they were hung out to dry and never taken in.
+
+@@ hotel_linen.1
+Walk straight at a sheet, it gives way and closes behind you. Nothing can be seen through it, but under its lower edge you see feet.
+
+Sometimes somebody walks behind the sheets. It is only a shadow: pull the cloth aside, and there is nobody.
+
+When keys jingle on this floor it is better to be lying in bed [[hotel_matron|and sleeping]].
+
+@@ hotel_linen.2
+Takes any dye. Awake, too, it gives way to whoever walks at it.
+
+@@ hotel_linen.3
+The same sheets folded in a pile. Dye does not take on all of them: the white ones stay white.
+
+// ------------------------------------------------------------
+@@ hotel_flood.title
+The Flooded Floor
+
+@@ hotel_flood.hint
+Enter room 31 of the hotel
+
+@@ hotel_flood
+> Water under the ceiling: breathe deeper.
+
+Numbers 31 to 40. The water stands under the ceiling, nothing holds it from below, and drops fall from it upwards.
+
+@@ hotel_flood.1
+Dive up. Climb onto something, or jump till your head is in the water, and swim: beds, armchairs and suitcases float there. A floating suitcase opens as any other does. For air come down.
+
+The clocks on this floor have stopped, and [[hotel_oversleeper|some of the guests]] are in no hurry either.
+
+// ------------------------------------------------------------
+@@ hotel_upside.title
+The Floor Upside Down
+
+@@ hotel_upside.hint
+Enter room 41 of the hotel
+
+@@ hotel_upside
+> A chair on the ceiling: somebody has stayed too long.
+
+Numbers 41 to 50. The furniture stands on the ceiling, chandeliers grow out of the floor, and whoever arranged it all noticed nothing odd.
+
+@@ hotel_upside.1
+Look up. A drawer or a suitcase over your head opens too, if you can reach it, and the key may be there.
+
+And behind the walls [[hotel_neighbour|somebody lives]].
+
+// ------------------------------------------------------------
+@@ hotel_garden.title
+The Winter Garden
+
+@@ hotel_garden.hint
+Enter room 51 of the hotel
+
+@@ hotel_garden
+> A garden under glass: a late harvest.
+
+Numbers 51 to 60. Ivy has grown over the wallpaper and roots over the floors, the roof is glass, and above it is such a night as there is beyond the edge of a dream.
+
+@@ hotel_garden.1
+Here you may meet everybody you know from the lower floors, one after another. Listen at a door twice.
+
+[[hotel_room_door_tree|Doors]] grow in this garden, but not all of them are ripe.
+
+// ------------------------------------------------------------
+@@ hotel_night.title
+After Lights Out
+
+@@ hotel_night.hint
+Enter room 61 of the hotel
+
+@@ hotel_night
+> Light behind you and dark ahead: you are not the only one to see it.
+
+Numbers 61 to 70. The lamps are out. Each comes on when somebody walks by it, and burns on behind you.
+
+@@ hotel_night.1
+The lights show where you have been. And not to you alone: [[hotel_cart|the luggage cart]] puts out every lamp it passes.
+
+The chairs stand on the tables and the curtains are drawn, but the staff is not asleep, and two of them may come at once. If [[hotel_neighbour|a wall knocks]] while [[hotel_matron|the Matron]] is on her round, answer straight from the bed: you may knock, you may not get up.
+
+And keep an eye on the handles. From this floor on there may be [[hotel_fears|a plate with a drawing]] on one.
+
+// ------------------------------------------------------------
+@@ hotel_fears.title
+Signs of Fear
+
+@@ hotel_fears.hint
+Enter a room of the hotel that has a sign of fear on its door
+
+@@ hotel_fears
+> A drawing on a door: you have seen it before.
+
+The hotel has read your [[fears|Book of fears]]. Above No. 60 a plate with a drawing may hang on the handle of a door, and behind such a door the rule of a nightmare holds. But only of one that every one of you has solved already.
+
+@@ hotel_fears.1
+What helped then will help here.
+
+?fear_chase **A running man.** Somebody walks after you, and if you run, runs. Look at it until it is gone.
+
+?fear_darkness **Two eyes.** Every lamp you do not look at goes out. Get to the door while one still burns.
+
+?fear_doors **A door ajar.** The door on leads back into the room. Leave by the one you came in by.
+
+?fear_falling **A falling man.** The floor crumbles behind you, and the door is locked. Fall.
+
+?fear_silence **A bell crossed out.** Get to the door quietly: the bell that stands there drives everything away.
+
+?fear_lateness **A clock.** Do not stir for nine strokes, and the door opens.
+
+?fear_double **Two men.** He has in his hand what you have in yours. Put the weapon away and wait.
+
+?fear_mire **A boot in waves.** The carpet holds you. Stand till it lets go, then walk a little farther.
+
+?fear_familiar **A house.** Three Porters stand before you. Touch the one who has no shadow.
+
+// ------------------------------------------------------------
+@@ hotel_luggage.title
+The Luggage Floor
+
+@@ hotel_luggage.hint
+Enter room 71 of the hotel
+
+@@ hotel_luggage
+> Another's suitcase: another's journey.
+
+Numbers 71 to 80. Everything guests have ever left behind is brought here. The suitcases stand in stacks, the stacks in rows, and between the rows there are streets by now.
+
+@@ hotel_luggage.1
+A large suitcase can be walked into. Behind the coats there may be [[hotel_room_cases|somebody's room]], or a way out on the other side. And a stack of suitcases is searched all at once, like a chest of drawers.
+
+Not everything here is luggage. Some of it [[hotel_room_watchers|only looks the part]].
+
+By a wall here, or a floor below, there may stand [[hotel_luggage_cart|a cart]] that nobody needs any more. Use it, and it is yours.
+
+// ------------------------------------------------------------
+@@ hotel_yesterday.title
+Yesterday
+
+@@ hotel_yesterday.hint
+Enter room 81 of the hotel
+
+@@ hotel_yesterday
+> To meet yourself as you were yesterday: step aside.
+
+Numbers 81 to 90. Every second room here is one you passed through on your last night in the hotel: the same walls, the same furniture. The drawers you looked into stand open, and there is nothing in them.
+
+@@ hotel_yesterday.1
+And somebody is there already. It is you, as you came through yesterday. He goes where you went, stops where you stopped, and so again and again. Footprints light up on the carpet three seconds before his step.
+
+Do not stand in his way, or keep still, and he goes right through you. Whoever runs into him is struck.
+
+If there was no last night, the hotel makes one up for you. And [[hotel_echo|an echo]] is no rare thing on this floor either.
+
+// ------------------------------------------------------------
+@@ hotel_yours.title
+Your Own Floor
+
+@@ hotel_yours.hint
+Enter room 91 of the hotel
+
+@@ hotel_yours
+> Your own cup in another's house: think whether you locked the door.
+
+Numbers 91 to 99. By now the hotel knows you well enough to build for you. With every number there is less wallpaper, and more of what your bedroom is made of. There are places, too, that only your dreams remember.
+
+@@ hotel_yours.1
+One thing from home stands where you would not have put it: in a wall, on a wardrobe, under the ceiling. The door on is locked until you have found it and touched it.
+
+It is only a copy. At home nothing changes.
+
+// ------------------------------------------------------------
+@@ hotel_hall.title
+No. 100: The Ballroom
+
+@@ hotel_hall.hint
+Enter the ballroom of room 100
+
+@@ hotel_hall
+> Music behind the last door: they are not dancing for you.
+
+Behind No. 99 is a cloakroom with the Porter, a lift and an umbrella stand. And through the arch a hall, round as a dial: thirteen columns for its thirteen hours. Those who have overslept too many times are dancing there, and in the middle of the floor stands a grandfather clock.
+
+@@ hotel_hall.1
+Nothing begins here by itself. Look round, listen to the waltz, and if that is enough for you, check out at the desk.
+
+In the umbrella stand there is a cane for everybody who has come without a weapon.
+
+But touch the clock, or ring the bell, and [[hotel_manager|the master of the house]] will answer.
+
+// ------------------------------------------------------------
+@@ hotel_bellhop.title
+The Bellhop
+
+@@ hotel_bellhop.hint
+Meet the Bellhop
+
+@@ hotel_bellhop
+> A hand held out: company, or a chase.
+
+You hear him two seconds ahead: pattering feet and the snap of locks. He walks up, opens the upper suitcase a little and holds out a hand. He asks once and waits seven seconds.
+
+@@ hotel_bellhop.1
+Three suitcases on thin legs, a little cap on top, and two eyes in the slit under the lid.
+
+Use [[hotel_tips|a coin]] on him, and he is yours as far as the landing: he walks up to what is worth looking into, and carries nine stacks in his upper suitcase. To open the suitcase, use the Bellhop.
+
+@@ hotel_bellhop.2
+Give him nothing, and he snatches something out of your pockets and runs. He runs for twenty seconds. Strike him, and he gives it back with two or three coins on top. If he got away, the thing turns up in [[hotel_cloakroom|lost and found]] on the next landing.
+
+## Supper in the room
+At the desk in the lobby and on a landing you can order a supper for three coins. The Bellhop brings it to one of the next numbers, to the door you came in by. He **knocks twice** and waits. Open, and he hands over the tray. If you do not, he tries again in another room, and to a landing he comes running and does not knock at all.
+
+Supper fills you almost to the full, heals a little and takes off all [[hotel_tremble|the tremble]].
+
+**If there are three knocks, it is not he.** It happens before almost every second supper. Do not open, and go on, the real one comes later. Whoever opens sees nobody, the lamps go out, and there is no supper that time.
+
+// ------------------------------------------------------------
+@@ hotel_cart.title
+The Luggage Cart
+
+@@ hotel_cart.hint
+Encounter the Luggage Cart
+
+@@ hotel_cart
+> Squeaking wheels in an empty corridor: keep to the wall.
+
+The lamps flicker in turn, the squeak grows, and you have a little more than four seconds.
+
+@@ hotel_cart.1
+A cart for luggage with a lantern in front. Nobody pushes it. It comes in by the door you came in by, keeps to the middle of the carpet and leaves by the door on. Whomever it finds in its way it takes back five numbers, but no farther than the last landing.
+
+@@ hotel_cart.2
+Stand close against the wall, in a niche, behind furniture, or hide in a wardrobe: crouch and use it with an empty hand. The cart passes a block away and does not swerve.
+
+Or hang [[hotel_sign|a sign]] on the door on, its red side out. The cart stands for a while and goes back.
+
+The first time it only knocks you down.
+
+// ------------------------------------------------------------
+@@ hotel_paperer.title
+The Paperer
+
+@@ hotel_paperer.hint
+Encounter the Paperer
+
+@@ hotel_paperer
+> A rustle in the wallpaper: keep to the middle.
+
+He is flat and lives in the wallpaper. All you see of him is the pattern: where he slides along the wall it ripples and swells. And it sounds as if paper were being smoothed.
+
+@@ hotel_paperer.1
+He cannot leave the wall. But come within a little more than a block of it where he is just now, and he leans out, and half a second later two paper hands have hold of you.
+
+Keep to the middle of the carpet. Where it is narrow, wait till he has gone to the other end.
+
+He does not cross torn paper. Three blows tear a strip off the wall, and shears or a sword need one. Tear the paper on both sides of the door, and he will not come near it any more.
+
+If he has got you, struggle. Any key will do, and nine jerks are enough. The longer he holds you, the more it hurts: half a heart every two seconds. When he has let go he sulks for a while.
+
+The first time he only frightens.
+
+// ------------------------------------------------------------
+@@ hotel_liftman.title
+The Lift and the Liftman
+
+@@ hotel_liftman.hint
+Use the lift of the hotel
+
+@@ hotel_liftman
+> To ride a lift in a dream: changes. Which ones, the liftman decides.
+
+The lift stands in the lobby and on every landing. It goes to the lobby and to any landing you have reached, this night or before.
+
+@@ hotel_liftman.1
+A livery with polished buttons stands to attention, and there is nobody in it.
+
+Press the buttons, choose where to go, and leave him [[hotel_tips|one coin]]: he goes where he is told. Without a tip he takes you where he likes, as long as it is not where you are already. And from whoever wears the cap of [[hotel_livery|the livery]] he takes nothing.
+
+He harms nobody. He merely has preferences of his own.
+
+// ------------------------------------------------------------
+@@ hotel_cat.title
+The Cat without a Number
+
+@@ hotel_cat.hint
+Stroke the Cat without a Number
+
+@@ hotel_cat
+> A black cat on the carpet: sit down beside it.
+
+It has a brass tag on its collar, there is nothing on the tag, and it is not on the staff. It sleeps on landings and in [[hotel_cozy|warm rooms]].
+
+@@ hotel_cat.1
+Where it sleeps, it is safe. If it has woken, arched its back and hisses, then somebody is coming, and there is still time to find a place by the wall.
+
+Stroke it with an empty hand, and it gets up and sits down by the true door. It is never wrong.
+
+// ------------------------------------------------------------
+@@ hotel_matron.title
+The Matron
+
+@@ hotel_matron.hint
+Meet the Matron
+
+@@ hotel_matron
+> The jingle of keys in the dead of night: pretend to be asleep.
+
+First the keys jingle two rooms away, then one, then at the very door. After lights out everybody sleeps, and she goes from guest to guest and bends over each: she is checking.
+
+@@ hotel_matron.1
+Almost three blocks of wet sheets, a pillowcase drawn in where eyes and a mouth would be, and a bunch of keys to the whole house.
+
+Lie down in a bed or a bath by using it with an empty hand, and do not stir until she has gone.
+
+@@ hotel_matron.2
+You may turn your head a little. Turn it too far, and she straightens up and listens. Keep still for three seconds then, and she settles; stir once more, and she knows everything.
+
+Whoever sleeps well finds a mint on the pillow. It steadies the hands, and awake it heals a little.
+
+Whoever is not asleep has not quite two seconds to lie down after all. Then she comes up, wraps you in a sheet and tucks the blanket in so tightly that you wake, and that is the same as being [[hotel_out|put out]]. A wardrobe will not help: she looks into wardrobes.
+
+In the coat of [[hotel_livery|the livery]] it is enough to stand still: she takes you for one of her own.
+
+The first time she only wags a finger.
+
+## The ward
+On her floor there is a room with a row of beds. Somebody sleeps in nearly all of them, and exactly as many are free as there are of you. When you come in the light goes out, and the door on stays locked until she has finished her round.
+
+// ------------------------------------------------------------
+@@ hotel_oversleeper.title
+Those Who Have Overslept
+
+@@ hotel_oversleeper.hint
+Meet an Oversleeper
+
+@@ hotel_oversleeper
+> Another's snoring: speak in a whisper.
+
+A guest who has slept for so long that he and his armchair have grown together. Where the snoring comes from, there he sits, or hangs in a bed that floats. While he sleeps he harms nobody.
+
+@@ hotel_oversleeper.1
+Go by crouching, or [[hotel_robe|in the hotel slippers]], and with nothing in your hands that shines. Steps, running, a jump, a blow, a bell, a lamp lit near him: he hears and sees it from twelve blocks, and the nearer the better. First he mutters and tosses. Stand still then, and he settles.
+
+@@ hotel_oversleeper.2
+Once awake he gets up together with the armchair and goes to the light: to what you have in your hand, or to the nearest lamp. If there is no light, he comes to you. At every touch you walk slower, and your eyes close for a moment. The third touch puts you to sleep: you come to yourself three numbers back, and the night is a minute shorter.
+
+He falls asleep again by a burning lamp, if nobody makes a noise for three seconds.
+
+Or you can fight him. There is hardly anybody else to fight in the hotel, and he has eighteen hearts and is slow. Something is left of him, tips among it.
+
+// ------------------------------------------------------------
+@@ hotel_neighbour.title
+The Neighbour
+
+@@ hotel_neighbour.hint
+Be knocked at by the Neighbour
+
+@@ hotel_neighbour
+> A knock on the wall: count.
+
+Nobody has seen him. He lives behind the wall, no matter which, and likes to be answered.
+
+@@ hotel_neighbour.1
+The wall creaks, the wallpaper swells, and he knocks, from one to five times. Count, wait till he has finished, and strike the wall as many times. You have eight seconds for the first blow, a second and a half for each of the next.
+
+Answer right, and he breaks a hole in the wallpaper and holds something out. Take it from his hand.
+
+Get it wrong, and he knocks again, harder and another number of times. One more mistake, and the wall will not stand it. Whoever is before it loses three hearts, and a hand comes into the room and gropes about three blocks around the hole. After that he calms down.
+
+## The room without a second door
+On his floor there is a room with one door only, the one you came in by. Answer him right three times, and he breaks a way out from his side.
+
+// ------------------------------------------------------------
+@@ hotel_echo.title
+The Echo
+
+@@ hotel_echo.hint
+Meet your own echo
+
+@@ hotel_echo
+> Your own steps behind you: do not turn back.
+
+It is you, ten seconds ago. The echo goes where you went and holds what you held. You hear your own steps once more, and the prints of your feet shine until it has trodden in them.
+
+@@ hotel_echo.1
+Do not walk in your own tracks. Run into your echo, and it strikes with the weapon you had in your hand, and the better that is, the more it hurts.
+
+If it has caught up with you, keep still for a little more than a second. It comes up, walks into you and is gone. Go on, and a new one comes out behind you.
+
+It does not go onto landings or into cosy rooms. The first time it only frightens.
+
+And it can be of use. Whatever you do, ten seconds later somebody [[hotel_room_cords|does it again]].
+
+// ------------------------------------------------------------
+@@ hotel_manager.title
+Mr Thirteen, the Manager
+
+@@ hotel_manager.hint
+Meet Mr Thirteen
+
+@@ hotel_manager
+> The clock strikes thirteen: the master is at home.
+
+A grandfather clock in a tailcoat. The dial is his face, its hands his moustache, and in his chest, behind a glass door, swings the pendulum. Nothing but the pendulum can be hurt, and the door before it is shut.
+
+@@ hotel_manager.1
+It flies open at three knocks within one second, and only from the front: his back is all oak. One hand cannot do it, its blows count twice a second. Friends can knock along with you. And if you are alone, he will give you a partner himself.
+
+@@ hotel_manager.2
+**He winds his watch**, and the last five seconds go by again. Everybody stands where they stood, your health is what it was, and so is his. He does exactly what he did, and in your place stands your [[hotel_echo|echo]] and strikes when you struck. So strike, and when the time has come back, strike together with the echo.
+
+Open the door while he is winding the watch, and the next time he turns his back to whoever is nearest.
+
+The door stays open for about five seconds, and all that time the clock stands still. When he is up again he holds it shut with his left hand: until he takes the hand away, or needs it for his bills, his bell or his watch, knocking is no use.
+
+He has a hundred and twenty hearts, and a hundred and forty-four more for each further guest.
+
+@@ hotel_manager.3
+## What he does
+The cane goes back over his shoulder: a sweep in a half circle, nearly five blocks wide. Step away, or get behind him.
+
+He crouches and leaps: a ring runs out over the floor. Jump over it.
+
+He takes a sheaf of papers out of his coat: those are bills, three throws. Step aside.
+
+He rings a little bell: one of the staff comes, and any of them can knock down the Manager as well. The cart comes from behind your back straight at him, jump clear at the last moment and let it arrive. The Matron puts to bed everybody who is on their feet, and if you are all lying in beds already, he is the only one left. The Bellhop waits for a tip: give it to him, and he will trip up his master.
+
+@@ hotel_manager.4
+## When the clock strikes
+Every thirteen seconds the hall becomes another, and a second and a half before that you can hear which. The chandeliers sway: floor and ceiling will change places. The lamps flicker: it will be dark. The pipes groan: water will cover the floor. Glass rings: there will be two of him, and the one with the dial the wrong way round is only a reflection.
+
+## The hour of reckoning
+He stands in the middle of the hall and counts down from thirteen. With every count one division breaks off the floor, and the long hand sweeps over the rest: jump over it. Each time you open the door, three divisions come back. At nought [[hotel_out|everybody is put out]].
+
+@@ hotel_manager.5
+Lose, and nothing but this night is lost. He can be called on another.
+
+?!hotel_watch And what happens if he stops, the house rules do not say.
+
+?hotel_watch When he stops, the hall applauds, the dancers go home, and the door at the far end is unlocked. Everybody who fought him gets [[hotel_watch|his watch]], [[keepsakes|his pendulum]], [[hotel_strange_key|a key to another's room]], thirteen tips, thirteen dreams and [[hotel_guest_card|the card of a permanent guest]].
+
+// ------------------------------------------------------------
+@@ hotel_room_long.title
+The Long Corridor
+
+@@ hotel_room_long.hint
+Reach the end of the long corridor
+
+@@ hotel_room_long
+> To run and not arrive: you are in a hurry.
+
+The door at the end comes no nearer. Lamps float by, pictures float by, and it is as far off as ever.
+
+@@ hotel_room_long.1
+Walk. The corridor is as long as you are hasty, and whoever walks calmly is at the door within a minute.
+
+// ------------------------------------------------------------
+@@ hotel_room_stairs.title
+Stairs that Lead Back
+
+@@ hotel_room_stairs.hint
+Get down the stairs that lead back to the same landing
+
+@@ hotel_room_stairs
+> To go down and get no lower: look behind you.
+
+You go down a flight, turn, go down another, and come out on the same landing.
+
+@@ hotel_room_stairs.1
+Walk backwards. While you look at the steps you have come down by, they stay where they are, and the way leads on.
+
+// ------------------------------------------------------------
+@@ hotel_room_two_doors.title
+Two Doors, One Number
+
+@@ hotel_room_two_doors.hint
+Choose the right one of two doors with the same number
+
+@@ hotel_room_two_doors
+> Two doors alike: look at your feet.
+
+Both have the right number. One of them is lying, and behind it you are three numbers back.
+
+@@ hotel_room_two_doors.1
+Light falls from under the true door; under the other there is nothing to shine. [[hotel_cat|The cat]] knows it too.
+
+?waking_lucid [[waking_lucid|A lucid moment]] wipes the number off a door that lies.
+
+Where there are more than two doors, counting helps as well: only one of them is next.
+
+// ------------------------------------------------------------
+@@ hotel_room_behind.title
+The Room behind Your Back
+
+@@ hotel_room_behind.hint
+Get out of the room that has no doors
+
+@@ hotel_room_behind
+> A room without a door: do not stare so.
+
+There is no door in any wall. But every time you turn round, the furniture stands differently.
+
+@@ hotel_room_behind.1
+A door comes where nobody is looking. Turn your back to a wall and count to three. Then turn to it and do not take your eyes off it until your hand is on the handle: left to itself, the door goes away again.
+
+When there are several of you, somebody always sees something. Agree on a wall that nobody looks at.
+
+// ------------------------------------------------------------
+@@ hotel_room_dollhouse.title
+The Doll Room
+
+@@ hotel_room_dollhouse.hint
+Get out of the room with a model of itself on the table
+
+@@ hotel_room_dollhouse
+> To see yourself small: mind your fingers.
+
+The handle on the door is painted. On a table in the middle of the room stands a model of this very room, and somebody very small walks about in it when you do.
+
+@@ hotel_room_dollhouse.1
+Open the little door: use the model where the door is in it, and the large one flies open. Careful with your fingers: reach into the model, and something huge reaches into the room.
+
+// ------------------------------------------------------------
+@@ hotel_room_falling.title
+The Room One Falls Through
+
+@@ hotel_room_falling.hint
+Get out of the room with a hole in the floor
+
+@@ hotel_room_falling
+> To fall and not to land: catch hold of something.
+
+There is a hole in the floor, and under it the ceiling of the same room. Take a step, and you fall through it again and again: past the pictures, past the chandelier, through the floor, past the pictures.
+
+@@ hotel_room_falling.1
+Falling does not hurt, but it will not end by itself. Catch the chandelier as you fly past: look at it and use it. It swings you over to the door.
+
+// ------------------------------------------------------------
+@@ hotel_room_asleep.title
+The Sleeper
+
+@@ hotel_room_asleep.hint
+Take the key from the hand of the sleeper
+
+@@ hotel_room_asleep
+> To see yourself asleep: make no noise.
+
+The door is locked. In the bed lies somebody with your face, and there is a key in their hand.
+
+@@ hotel_room_asleep.1
+Take it, and do not wake yourself. Come up crouching: crouching steps are not heard, nor are steps [[hotel_robe|in the hotel slippers]]. An ordinary step is heard, running better, a jump best of all. If the sleeping you has begun to toss, stand still: you will settle.
+
+@@ hotel_room_asleep.2
+If you wake, you are at the door you came in by again, with shaking hands, and the key is back in the sleeper's hand. The second time it will hurt as well.
+
+// ------------------------------------------------------------
+@@ hotel_room_party.title
+The Party
+
+@@ hotel_room_party.hint
+Cross the hall of dancing shadows
+
+@@ hotel_room_party
+> To dance with a shadow: listen to the music.
+
+Shadows go round to a music box, two to every waltz, and the door on is at the other end of the hall.
+
+@@ hotel_room_party.1
+Move while the music plays, and freeze when it has stopped. Before a silence you can always hear the spring run down: slower, lower, and only then nothing. You have half a second to put your foot down.
+
+@@ hotel_room_party.2
+When somebody steps in the silence everybody turns to look, and one of the couples leads them back to where they came in. But by the walls, near the doors, you may behave as you please.
+
+// ------------------------------------------------------------
+@@ hotel_room_wrong_lift.title
+The Wrong Lift
+
+@@ hotel_room_wrong_lift.hint
+Get out of the lift that has no right button
+
+@@ hotel_room_wrong_lift
+> A lift without the button you want: press the empty place.
+
+There are plenty of buttons. Whichever you press, the doors open onto the same corridor, only something in it is not as it was.
+
+@@ hotel_room_wrong_lift.1
+Press between twelve and fourteen. There is no button. There is a place for one.
+
+// ------------------------------------------------------------
+@@ hotel_room_void.title
+The Corridor over Nothing
+
+@@ hotel_room_void.hint
+Cross the corridor that has no walls and no floor
+
+@@ hotel_room_void
+> To step into the void: do not look down.
+
+Doors hang among the stars, without walls and without a floor.
+
+@@ hotel_room_void.1
+There is a floor under whoever does not check. Look straight ahead or up, at the next door, and walk: it will be there under every step. Look down, and a moment later it is gone.
+
+Whoever falls comes back to the door they came in by, with shaking hands.
+
+// ------------------------------------------------------------
+@@ hotel_room_thirteen.title
+The Room that Is Not There
+
+@@ hotel_room_thirteen.hint
+Find room 13
+
+@@ hotel_room_thirteen
+> A number they do not mention: stand and listen.
+
+After No. 12 comes No. 14, and the whole staff knows that there is no thirteenth in the hotel.
+
+@@ hotel_room_thirteen.1
+But if in the corridor after the twelfth you stand for thirteen seconds without taking a step, a clock begins to tick in the wall, the lamps burn low, and a door comes through the wallpaper.
+
+Inside, on three little tables, lie [[hotel_curios|three forgotten things]]. You may take one. The others are gone when you look again, but the room can be found on other nights too.
+
+// ------------------------------------------------------------
+@@ hotel_room_breathing.title
+The Breathing Room
+
+@@ hotel_room_breathing.hint
+Cross the room whose walls breathe
+
+@@ hotel_room_breathing
+> Walls closing in: hold your breath.
+
+The room breathes in, and they come together until there is no space left between them. It breathes out, and they are where they were.
+
+@@ hotel_room_breathing.1
+Walk while it is quiet, and wait out the breath in a niche. You hear it before the walls move. From the end of one to the beginning of the next there are two and a half seconds.
+
+Whoever is squeezed the room breathes out to the door they came in by, two hearts the poorer.
+
+// ------------------------------------------------------------
+@@ hotel_room_mirror.title
+The Mirror Room
+
+@@ hotel_room_mirror.hint
+Get the key that only your reflection can reach
+
+@@ hotel_room_mirror
+> Somebody behind the glass: do not look away.
+
+Behind the glass is the same room the other way round, and in it somebody with your face. Your key lies on their table.
+
+@@ hotel_room_mirror.1
+While you look at it, it does what you do, only the other way round. Lead it up to the table. Some of the furniture stands on one side only. It takes the key by itself and hands it to you through the glass.
+
+Look away for more than a second, and it goes back to its own affairs. And do not lead it to its door: it will leave.
+
+// ------------------------------------------------------------
+@@ hotel_room_downpour.title
+The Rain that Has Stopped
+
+@@ hotel_room_downpour.hint
+Cross the yard over raindrops that hang still
+
+@@ hotel_room_downpour
+> Rain that does not fall: somebody's clock has stopped.
+
+It was raining in the yard when it did, and the rain stopped along with it. Every drop hangs where it was.
+
+@@ hotel_room_downpour.1
+The large drops bear you, step from one to another. There is water below: falling into it does not hurt, and a ladder by the entrance leads out.
+
+The drops lead to the clock and end there. Wind it. For five seconds the rain falls in earnest, and then the drops hang differently and lead to the door.
+
+// ------------------------------------------------------------
+@@ hotel_room_flip.title
+Where the Carpet Goes
+
+@@ hotel_room_flip.hint
+Leave the room by its ceiling
+
+@@ hotel_room_flip
+> A carpet on the wall: follow it.
+
+The door on is in the ceiling, and for a ceiling it hangs quite properly.
+
+@@ hotel_room_flip.1
+The carpet does not end at the wall, it goes up it. Walk on, straight into the wall, in the same place: the room turns over, and what was the ceiling is the floor under your feet. Back again in the same way.
+
+// ------------------------------------------------------------
+@@ hotel_room_painting.title
+Oil on Canvas
+
+@@ hotel_room_painting.hint
+Walk into a picture and out of it again
+
+@@ hotel_room_painting
+> To walk into a picture: do not linger.
+
+The corridor ends in a painting as large as the wall, and in the painting there is a corridor.
+
+@@ hotel_room_painting.1
+Walk into it. Inside everything is flat, and the paint is not dry: whoever stands for three seconds sticks for a while. The painted corridor leads to the door on.
+
+The gentlemen without faces are painted as well. When nobody looks at them they turn out to be a little nearer. They do nothing more than that.
+
+// ------------------------------------------------------------
+@@ hotel_room_door_tree.title
+A Door of One's Own Growing
+
+@@ hotel_room_door_tree.hint
+Grow a door and hang it in the doorway
+
+@@ hotel_room_door_tree
+> To pick a door from a branch: all in good time.
+
+There is a doorway, there is a number over it, and there is no door. Doors grow on the tree, and the numbers on them are too small as yet.
+
+@@ hotel_room_door_tree.1
+Water them. The can lies by the water. With each watering the number grows, on every door by its own measure: from one to four.
+
+You want the one that will come to exactly the number over the doorway. When it is ripe it falls. Pick it up and use it on the doorway. One that has gone past the number crumbles and grows anew.
+
+Water each of them once, and count.
+
+// ------------------------------------------------------------
+@@ hotel_room_giant.title
+The Giant's Room
+
+@@ hotel_room_giant.hint
+Cross the room of the sleeping giant
+
+@@ hotel_room_giant
+> A giant asleep: take the low road.
+
+A bed as high as a house, somebody asleep in it, and the door on behind it.
+
+@@ hotel_room_giant.1
+Go under the bed, crouching, or [[hotel_robe|in the hotel slippers]]. Steps are heard a little, running far more, a jump most of all. And go round the pale boards: they creak under anybody.
+
+If he has turned over and dust comes down, freeze. If he has woken, a hand the size of a wardrobe puts you back at the entrance, and that is three hearts gone.
+
+// ------------------------------------------------------------
+@@ hotel_room_own.title
+Just Like Home
+
+@@ hotel_room_own.hint
+Find what is wrong in your own bedroom
+
+@@ hotel_room_own
+> All in its place at home but for one thing: you are not at home.
+
+Behind the curtain is your own bedroom as it is today, and in the bed you lie asleep. Only there is no door.
+
+@@ hotel_room_own.1
+One thing here is not as it is at home: it is of another colour or another wood, it stands in place of something else, or is turned the wrong way. Find it and touch it, and a door appears. After four mistakes it begins to creak a little.
+
+The hotel does not look into chests, and at home nothing changes.
+
+// ------------------------------------------------------------
+@@ hotel_room_one_lamp.title
+One Lamp for All
+
+@@ hotel_room_one_lamp.hint
+Cross the hall that has light for one lamp only
+
+@@ hotel_room_one_lamp
+> One lamp in the whole hall: keep up with the light.
+
+Only the lamp by the door is burning, and where it is dark there is no floor either.
+
+@@ hotel_room_one_lamp.1
+Light the next one by hand. Boards come out of the dark around it, and the last one goes out, and its boards will not hold a second longer.
+
+Some of the lamps lead nowhere. Before you light one, find the next with your eyes.
+
+Falling is only frightening: you are by the first lamp again. And if there are several of you, as many lamps burn, so go one after another.
+
+// ------------------------------------------------------------
+@@ hotel_room_lights_out.title
+The Dormitory
+
+@@ hotel_room_lights_out.hint
+Get past the Matron on watch in the dormitory
+
+@@ hotel_room_lights_out
+> Many beds and none of them yours: tread softly.
+
+Two long rows of beds, and between them [[hotel_matron|the Matron]] walks up and down.
+
+@@ hotel_room_lights_out.1
+It is your own light that gives you away. At every lamp that comes on beside you she turns round, and then goes to look.
+
+Once past a lamp, away with you, behind a wardrobe or a screen. Or lie down in a free bed: she glances at a sleeper and walks on. And to a lamp that is burning already she will not come a second time.
+
+// ------------------------------------------------------------
+@@ hotel_room_cases.title
+A Room in a Suitcase
+
+@@ hotel_room_cases.hint
+Leave a room through a suitcase
+
+@@ hotel_room_cases
+> To leave through a suitcase: hasty packing.
+
+Suitcases as tall as you are stand open, with coats hanging in them. There is no other door.
+
+@@ hotel_room_cases.1
+Walk in between the coats and go on. You come out in somebody's room, or in a dead end with nothing but a shelf and a hat.
+
+Read the labels. The suitcase that leads on has the number of the next room. The others lead to where somebody might have forgotten something.
+
+// ------------------------------------------------------------
+@@ hotel_room_nested.title
+A Suitcase in a Suitcase
+
+@@ hotel_room_nested.hint
+Get to the door of the room that lies in a suitcase that lies in a suitcase
+
+@@ hotel_room_nested
+> A room in a suitcase, and in it a suitcase: you have grown smaller.
+
+The door on is there, and the number on it is right, only it is no higher than your knee.
+
+@@ hotel_room_nested.1
+Climb into the open suitcase on the carpet. In it is the very same room, but twice as large. The door now comes up to your chest.
+
+And once more.
+
+// ------------------------------------------------------------
+@@ hotel_room_watchers.title
+Luggage with Eyes
+
+@@ hotel_room_watchers.hint
+Cross the room where some of the luggage is watching
+
+@@ hotel_room_watchers
+> Luggage that looks after you: do not turn your back.
+
+Among the stacks of suitcases stand several [[hotel_bellhop|Bellhops]]. Their lids are shut, and none of them is on duty.
+
+@@ hotel_room_watchers.1
+A tie hangs out of a Bellhop. That is how you tell him from luggage.
+
+While you look at him he is luggage. Turn away, and locks begin to click: he is coming. When he is right behind you there is a loud snap, and a second left to turn round. Whoever is too slow loses something out of their pockets.
+
+Walk backwards, or keep your back to the wall. If there are several of you, share them out.
+
+If one of them carries your things already, or you are wearing the whole [[hotel_livery|livery]], the others will not touch you.
+
+// ------------------------------------------------------------
+@@ hotel_room_two_times.title
+Today and Yesterday
+
+@@ hotel_room_two_times.hint
+Get out of the room that stands in two days at once
+
+@@ hotel_room_two_times
+> To go back to yesterday: there was more room there.
+
+The way is shut: boards are nailed across, plaster lies on the floor, and where one ought to pass stands a wardrobe. There are clocks on the walls.
+
+@@ hotel_room_two_times.1
+Touch a clock, and it is yesterday. The room is the same, but the boards are not nailed up yet, and something else is in the way instead. Touch it again, and it is today once more.
+
+You stay where you are, only the day changes. Go round an obstacle in the day in which it is not there.
+
+// ------------------------------------------------------------
+@@ hotel_room_cords.title
+Two Cords
+
+@@ hotel_room_cords.hint
+Open the door with two bell cords
+
+@@ hotel_room_cords
+> Two things to do and one pair of hands: wait for yourself.
+
+There are two lamps over the door, and from each a wire runs along the wall to a cord at its own end of the room. The door opens if both are pulled less than a second apart.
+
+@@ hotel_room_cords.1
+With two of you it is easy.
+
+Alone, you have [[hotel_echo|an echo]] that does everything after you ten seconds later. Pull one cord, go over to the other and wait there. Do not walk in your own tracks. When the echo pulls the first, pull the second.
+
+// ------------------------------------------------------------
+@@ hotel_room_echo_hall.title
+Five Times You
+
+@@ hotel_room_echo_hall.hint
+Cross the hall where your own echoes walk to and fro
+
+@@ hotel_room_echo_hall
+> Five with your face: let them pass.
+
+You are in this hall already, and not once, but five times. They all walk about, each on a way of its own, and none of them looks where it is going.
+
+@@ hotel_room_echo_hall.1
+Look at the floor. Footprints light up three seconds before the step. Go where it is dark.
+
+If one of them is close already, freeze, and it goes right through you. Whoever runs into one is struck with their own weapon, so it is wiser to put that away first.
+
+// ------------------------------------------------------------
+@@ hotel_room_misplaced.title
+Not in Its Place
+
+@@ hotel_room_misplaced.hint
+Find a thing from your home in a room of the hotel
+
+@@ hotel_room_misplaced
+> A thing of yours in another's house: take it back.
+
+A room like many others, only the walls are half yours, and the door on is locked, and there is no key.
+
+@@ hotel_room_misplaced.1
+Somewhere stands a thing that has no business in a hotel: your workbench, your chest, your furnace. Look in the walls, on the wardrobes, under the ceiling, on the tables. Touch it, and it goes home, and the door opens.
+
+// ------------------------------------------------------------
+@@ hotel_room_selves.title
+One Too Many
+
+@@ hotel_room_selves.hint
+Cross the room where you are already sitting
+
+@@ hotel_room_selves
+> To come in and find yourself at home: one of you is too many.
+
+You are here already: in the armchair, by the window, near the shelf. They all have your face, and none of them pays you any attention. The door on is locked.
+
+@@ hotel_room_selves.1
+The one too many throws no shadow, and turns towards you while you are not looking. Touch him, and the door opens. Choose wrong, and for two seconds they will all be looking at you.
+
+// ------------------------------------------------------------
+@@ hotel_curios.title
+Three Forgotten Things
+
+@@ hotel_curios.hint
+Take an item from room 13
+
+@@ hotel_curios
+> To take what was forgotten: to forget something of your own.
+
+Three things were left by three guests whom nobody remembers. Each of them serves well, and each has something wrong with it.
+
+@@ hotel_curios.hotel_umbrella
+While it is in either hand you come down gently from any height; crouch to fall as usual. It works awake too.
+
+But there is no running with an open umbrella.
+
+@@ hotel_curios.hotel_lighter
+It lights fires, candles, campfires and TNT, and never runs dry.
+
+But whoever carries it, even at the bottom of a pocket, is noticed by creatures from twice as far.
+
+@@ hotel_curios.hotel_hairpin
+It opens iron doors and trapdoors without redstone, and takes the lock off a chest that somebody has locked. It is not used up.
+
+But the lock gives with a crack. Everybody asleep within sixteen blocks wakes, and whatever knows how to listen will hear.
+
+// ------------------------------------------------------------
+@@ hotel_bell.title
+The Desk Bell
+
+@@ hotel_bell.hint
+Obtain a desk bell
+
+@@ hotel_bell
+> To ring in an empty house: somebody will turn round.
+
+Set it down and ring it, or let redstone ring it. For four seconds all creatures within eight blocks forget whom they were after and turn to the sound. Only the toughest, those with more than seventy-five hearts, do not listen.
+
+@@ hotel_bell.1
+It also wakes everybody asleep within eight blocks: villagers, animals, players.
+
+The Porter sells it for eight tips, and by the drawing [[hotel_plan_service|"Reception"]] you can make one yourself.
+
+// ------------------------------------------------------------
+@@ hotel_sign.title
+A Sign for the Door
+
+@@ hotel_sign.hint
+Obtain a door sign
+
+@@ hotel_sign
+> To ask not to be disturbed: a quiet night.
+
+Hang it on any door, awake or in the hotel. Use it in the air to turn it over; use a hanging one to take it off.
+
+@@ hotel_sign.1
+**"Do not disturb"**, the red side. Hostile creatures do not break such a door down, and none outside looks for those in the room behind it, even if it was after them already. And in the hotel itself it turns back [[hotel_cart|the luggage cart]].
+
+**"Please make up the room"**, the green side. What has lain for two seconds on the floor of the room behind the door puts itself away into the nearest chest that has a place for it.
+
+A room is whatever is shut off behind the door on the side where the sign is not: by walls, panes, stone fences, other doors, open or shut. It can hold up to nine hundred blocks of air. If there is a hole to the outside it is no room, and the sign does nothing.
+
+// ------------------------------------------------------------
+@@ hotel_robe.title
+The Robe and Slippers
+
+@@ hotel_robe.hint
+Obtain a hotel robe or hotel slippers
+
+@@ hotel_robe
+> To receive guests in a robe: you are at home.
+
+They lie in wardrobes and suitcases. They protect from nothing, and yet one is calmer in them.
+
+@@ hotel_robe.1
+**In the robe** you do not grow hungry, in any dream, and you are a quarter braver [[hotel_tremble|in the hotel]].
+
+**In the slippers** your steps are not heard: they give off no vibrations, wake no sleepers, and creatures notice you from a fifth less far.
+
+Both can be enchanted, and they are mended with wool.
+
+// ------------------------------------------------------------
+@@ hotel_livery.title
+The Livery
+
+@@ hotel_livery.hint
+Obtain a piece of the livery
+
+@@ hotel_livery
+> To put on another's uniform: they will take you for one of theirs.
+
+It is what the staff wears. Its four pieces are left behind in wardrobes, each on a floor of its own: the higher the floor, the lower it is worn.
+
+@@ hotel_livery.1
+**The cap**, from No. 21 on. [[hotel_liftman|The Liftman]] takes no tips from his own: he goes where he is told, for nothing.
+
+**The coat**, from No. 41 on. [[hotel_matron|The Matron]] pays no attention to whoever stands still in it.
+
+?!hotel_night For the rest you will have to go higher.
+
+?hotel_night **The trousers**, from No. 61 on, and **the shoes**, from No. 81. By themselves they can do nothing.
+
+**All four at once**, and you belong to the house. The Matron walks past even if you are moving. [[hotel_bellhop|The Bellhop]] asks for nothing and carries your things as if tipped. Doors open before you without a sound, and at home too: nobody will hear you come and go.
+
+It protects from nothing, but it can be enchanted.
+
+// ------------------------------------------------------------
+@@ hotel_through_door.title
+Linked Doors
+
+@@ hotel_through_door.hint
+Obtain a linked door
+
+@@ hotel_through_door
+> To cross a threshold and be elsewhere: a housewarming.
+
+Two doors that are really one. They come in a pair and know each other.
+
+@@ hotel_through_door.1
+Hang them both, no more than a hundred and twenty-eight blocks apart, in one world. Open one, and the other opens too, and whoever walks in here walks out there. Animals, monsters and dropped things as well.
+
+In the open doorway you see doors behind doors; where it leads you will see when you walk in.
+
+A door whose fellow does not hang, or hangs too far away, is only a door.
+
+@@ hotel_through_door.2
+The drawing [[hotel_plan_doors|"Doors and Numbers"]]. They are also found in suitcases.
+
+// ------------------------------------------------------------
+@@ hotel_watering_can.title
+The Watering Can
+
+@@ hotel_watering_can.hint
+Obtain a watering can
+
+@@ hotel_watering_can
+> To water another's flowers: early shoots.
+
+Fill it at any source: the water lasts for three times. How much is left the blue bar shows.
+
+@@ hotel_watering_can.1
+Water a bed, and the soil is moist for three blocks by three, and whatever grows on it, crops, saplings, bushes, grows on a little.
+
+In the winter garden of the hotel [[hotel_room_door_tree|doors are watered]] with it.
+
+// ------------------------------------------------------------
+@@ hotel_phone.title
+The Telephone
+
+@@ hotel_phone.hint
+Obtain a telephone
+
+@@ hotel_phone
+> A telephone ringing in a dream: answer it, it is for you.
+
+Set down two of them, and you can talk across a whole world, or across several.
+
+@@ hotel_phone.1
+Give every set a number: use [[hotel_plan_doors|brass digits]] on it. No two are alike.
+
+To call, use a set and dial the number of another. It rings for twenty seconds wherever it stands, in any world.
+
+To answer, use the set that rings. From then on whatever the two of you write in the chat goes down the line, and nobody else hears it. Do not go farther than five blocks from the set. Use it once more to hang up.
+
+Long tones: it is ringing there. Short ones: engaged, or nobody has answered. If the tone dies away, there is no such number. And while a set rings it gives a redstone signal.
+
+// ------------------------------------------------------------
+@@ hotel_luggage_cart.title
+A Luggage Cart to Keep
+
+@@ hotel_luggage_cart.hint
+Obtain a luggage cart
+
+@@ hotel_luggage_cart
+> To push a load before you: downhill.
+
+It lies folded up in wardrobes and suitcases from No. 61 to No. 80, or stands there forgotten by a wall. Set it down and use it: it holds as much as two chests.
+
+@@ hotel_luggage_cart.1
+Crouch and use it to take it by the handle. It rolls before you wherever you go, up and down steps too. Crouch and use it again to let go.
+
+Run into it, and it rolls off by itself. On its way it picks up as many as three creatures and drops them where it stops: that hurts a little, and for a few seconds they are slow and weak. Those with more than seventy-five hearts it does not lift.
+
+Break it, and it folds up again, and the load spills out.
+
+// ------------------------------------------------------------
+@@ hotel_strange_key.title
+The Key to Another's Room
+
+@@ hotel_strange_key.hint
+Obtain a Key to Another's Room
+
+@@ hotel_strange_key
+> Another's key in your pocket: somebody has been checked in.
+
+A number from 1 to 13 is stamped on the key. Strike a creature with it, and a door slams behind it. Thirteen seconds later it is back in the same place, slow and weak.
+
+@@ hotel_strange_key.1
+One with more than seventy-five hearts cannot be kept for longer than three seconds.
+
+A player finds themselves in a corridor with thirteen doors. After thirteen seconds they are let out, or at once if they find the door with the number on the key. Nobody can harm them there.
+
+After each time the key rests for five seconds, and it lasts for nine in all. In the hotel itself it does nothing.
+
+Such keys are found from No. 71 to No. 90.
+
+?hotel_watch And one more is left behind by [[hotel_manager|the Manager]].
+
+// ------------------------------------------------------------
+@@ hotel_watch.title
+The Manager's Watch
+
+@@ hotel_watch.hint
+Obtain the Manager's Watch
+
+@@ hotel_watch
+> To put the clock back: to do it once more, but better.
+
+It is given to whoever has stopped [[hotel_manager|the Manager]], and only once. Use it, and you are where you stood five seconds ago, with the health you had then, if it was more.
+
+@@ hotel_watch.1
+An echo stays in your place. For five seconds it does again what you did, and strikes whomever you struck with three quarters of the force.
+
+Then the watch has to be wound: that takes five minutes, and the bar shows how much is left. And so that there is somewhere to go back to, it must have lain in your pocket for a few seconds at least.
+
+It works in any world and in any dream, but does not carry you from one world into another.
+
+// ------------------------------------------------------------
+@@ hotel_plan_doors.title
+Drawing: Doors and Numbers
+
+@@ hotel_plan_doors.hint
+Obtain the drawing "Doors and Numbers"
+
+@@ hotel_plan_doors
+> To write a number on a door: guests with suitcases.
+
+A drawing is put into the grid of the workbench in the place shown, and is not used up. Drawings are found in suitcases, wardrobes and drawers, or bought from the Porter for ten [[hotel_tips|tips]].
+
+@@ hotel_plan_doors.1
+Numbered doors come in four woods. Use brass digits on a door or on a plate, and write a number of up to four figures: each figure takes one digit. The door keeps its number if it is broken and set down again. The plate does the same on a wall.
+
+@@ hotel_plan_doors.2
+Mangrove planks give mahogany, spruce walnut, birch cream, warped planks midnight blue.
+
+// ------------------------------------------------------------
+@@ hotel_plan_walls.title
+Drawing: Walls and Floors
+
+@@ hotel_plan_walls.hint
+Obtain the drawing "Walls and Floors"
+
+@@ hotel_plan_walls
+> To hang wallpaper: new neighbours.
+
+Like the other drawings, it is put into the grid of the workbench in the place shown, and is not used up.
+
+@@ hotel_plan_walls.1
+Wallpaper comes in six patterns and sixteen colours. The dye gives the colour, the thing in the lowest row the pattern: a gold nugget damask, string stripes, a small flower sprigs, flint lozenges, a feather fans, dream pollen moths. Shears tear it, a sheet of paper mends it.
+
+A carpet runner joins the next one by itself, at corners and crossings too, and steps on it are not heard.
+
+And behind a rainy pane it is always raining.
+
+@@ hotel_plan_walls.2
+The same four woods as for [[hotel_plan_doors|the doors]].
+
+@@ hotel_plan_walls.3
+Straps and brass corners come by themselves wherever the leather has an edge. The dyes: brown, red, green, blue and black.
+
+// ------------------------------------------------------------
+@@ hotel_plan_lights.title
+Drawing: Light
+
+@@ hotel_plan_lights.hint
+Obtain the drawing "Light"
+
+@@ hotel_plan_lights
+> To light a lamp in another's corridor: to show yourself.
+
+Like the other drawings, it is put into the grid of the workbench in the place shown, and is not used up.
+
+@@ hotel_plan_lights.1
+Sconces and table lamps are turned on and off by hand, and the shade of a table lamp takes any dye.
+
+The lamp over a door comes on by itself while there is anybody behind the door, up to five blocks deep, and as long as it burns it gives a full redstone signal.
+
+The fire grate burns without going out and hurts nobody.
+
+// ------------------------------------------------------------
+@@ hotel_plan_furniture.title
+Drawing: Furniture
+
+@@ hotel_plan_furniture.hint
+Obtain the drawing "Furniture"
+
+@@ hotel_plan_furniture
+> To sit down in another's armchair: a long visit.
+
+Like the other drawings, it is put into the grid of the workbench in the place shown, and is not used up.
+
+@@ hotel_plan_furniture.1
+**To sit.** Armchairs and banquettes. A red carpet on an armchair turns into a blanket, and shears take it off again.
+
+**To keep things.** A nightstand and a small suitcase have nine places, a chest of drawers and a suitcase eighteen, a wardrobe, a large suitcase and a stack of suitcases twenty-seven. Hoppers work with all of them.
+
+**To hide.** Crouch and use a wardrobe with an empty hand. From inside you see through the slit, and nobody sees you. Through coats on hangers you can simply walk.
+
+**To play.** The piano has twenty-four keys, and it matters where you press.
+
+**To drink.** The tea service fills itself again in time.
+
+The bed, the armchair, the banquette, curtains, the portière and quilted cloth take any dye. Curtains are drawn by hand, a whole window at once.
+
+// ------------------------------------------------------------
+@@ hotel_plan_service.title
+Drawing: Reception
+
+@@ hotel_plan_service.hint
+Obtain the drawing "Reception"
+
+@@ hotel_plan_service
+> To stand behind a desk: guests will not keep you waiting.
+
+Like the other drawings, it is put into the grid of the workbench in the place shown, and is not used up.
+
+@@ hotel_plan_service.1
+**The key rack** has nine hooks for keys and small things, one to a hook, and all of it hangs in plain sight.
+
+**The drinks machine** pours a cup for a gold nugget: tea or cocoa, as it likes.
+
+**The wireless** tells how many minutes of clear sky, rain or storm are left.
+
+**The clock** has thirteen hours on it, but shows the right time. So does the grandfather clock, and it strikes when touched.
+
+**The guest book** and **the house rules** can be read at home too.
+
+**The bell cord** is a button: pull it, and it gives a redstone signal, and the desk bells within sixteen blocks ring. Wire runs from it up the wall and goes round corners. However long it is, a bell beside it rings, and a lamp over a door under its end lights for three seconds.
+
+@@ hotel_plan_service.2
+A desk in one of four woods; it can turn a corner.
+
+// ------------------------------------------------------------
+@@ hotel_plan_lift.title
+Drawing: Lift
+
+@@ hotel_plan_lift.hint
+Obtain the drawing "Lift"
+
+@@ hotel_plan_lift
+> To build a lift: neighbours from upstairs.
+
+This drawing turns up in hiding places from No. 21 on, and the Porter sells it from the landing after No. 30. Like the others, it is not used up.
+
+@@ hotel_plan_lift.1
+A cabin is any small room, up to twenty-five blocks of floor, with a lift panel on its wall and lift doors. Build another exactly above it or below it, so that panel is over panel and faces the same way, and you have a lift. There may be as many floors as you like.
+
+To ride, use the panel and choose a button, or press the digit on your keyboard. Everybody goes, and everything that is in the cabin. And to call it, use the shut doors from outside.
+
+[[hotel_plan_doors|A number plate]] in the cabin or by the doors gives a floor its name, and the dial over the doors shows where the lift is.
+
+// ------------------------------------------------------------
+@@ wing_postcards.title
+Postcards Never Sent
+
+@@ wing_postcards.hint
+Read a postcard found in the hotel
+
+@@ wing_postcards.1
+> Somebody's letter that was never sent: it was to you.
+
+Somebody wrote eleven postcards in this hotel and sent none of them. On each of the ten floors one lies in a drawer, a suitcase or a wardrobe, with whatever else has been left there. The last is not on any floor: it is in a room whose number the hotel does not have.
+
+Take a postcard in your hand to look at it, and turn it over with a click.
+
+You find the postcard of a floor only until you have read it. One that you have missed is hidden again the next night, in another room of the same floor.
+
+Read in the order of the floors, they tell who built the hotel and why it has no thirteenth room.
+
+// ------------------------------------------------------------
+@@ wing_door.title
+The Revolving Door
+
+@@ wing_door.hint
+Come upon the revolving door on a river of dreams
+
+@@ wing_door.1
+> A door in the middle of a river: no need to knock.
+
+On about one night in three, while you are on the [[plane|common plane]], a revolving door comes up out of a river of dreams near you. Light falls through its wings, and a waltz is heard from inside. It turns for a minute and a quarter and goes down again.
+
+Push a wing, and it takes you in: you are in [[hotel_lobby|the lobby of the hotel]], without a card or a deposit. The rest of the night is spent there.
+
+It takes nobody in by itself. One can always walk past.

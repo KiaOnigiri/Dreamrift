@@ -136,6 +136,26 @@ public class SleeplessModel extends EntityModel<SleeplessEntity> {
             this.head.pitch -= s * 0.18F;
             this.skirt.pitch -= s * 0.18F;
         }
+        int hands = entity.hands();
+        if (hands > 0) {
+            // it pulls: at the nail before its feet, or at the thread over its head, hand over hand, with all its weight on its heels
+            float tug = MathHelper.sin(t * 0.32F + entity.getId()), lean = 0.5F + 0.5F * tug;
+            boolean up = hands == 1;
+            this.body.pitch = up ? -0.10F - lean * 0.16F : 0.62F - lean * 0.34F;
+            this.head.pitch = up ? -0.75F + lean * 0.08F : -this.body.pitch + 0.55F;
+            this.skirt.pitch = -this.body.pitch;
+            this.rightArm.pitch = (up ? -2.55F : -0.95F) + (up ? tug * 0.34F : lean * 0.30F);
+            this.leftArm.pitch = (up ? -2.55F : -0.95F) - (up ? tug * 0.34F : -lean * 0.30F);
+            this.rightArm.roll = up ? 0.16F : 0.02F;
+            this.leftArm.roll = up ? -0.16F : -0.02F;
+            this.rightArm.yaw = up ? 0.0F : -0.34F;
+            this.leftArm.yaw = up ? 0.0F : 0.34F;
+            this.rightFore.pitch = up ? -0.30F - Math.max(0.0F, tug) * 0.5F : -0.12F - lean * 0.25F;
+            this.leftFore.pitch = up ? -0.30F - Math.max(0.0F, -tug) * 0.5F : -0.12F - lean * 0.25F;
+            this.rightHand.pitch = this.leftHand.pitch = -0.45F;
+            this.rightLeg.pitch = -0.28F;
+            this.leftLeg.pitch = 0.34F;
+        }
         // threads hang from the cuffs whatever the arms do, and those at the hem drag along the ground after it
         this.rightStrands.pitch = -this.rightArm.pitch - this.body.pitch + 0.10F + walk * 0.35F + MathHelper.sin(t * 0.08F) * 0.05F;
         this.leftStrands.pitch = -this.leftArm.pitch - this.body.pitch + 0.10F + walk * 0.35F + MathHelper.sin(t * 0.08F + 1.0F) * 0.05F;

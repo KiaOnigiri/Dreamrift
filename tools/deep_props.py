@@ -818,3 +818,4 @@ def her_umbrella_open():
 
 
 import deep2_props                                              # (those of the fourth and fifth layer; they put themselves into PROPS)
+import deep3_props                                              # (and those of the last two)

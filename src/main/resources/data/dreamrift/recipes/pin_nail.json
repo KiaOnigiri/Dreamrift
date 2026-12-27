@@ -1,0 +1,30 @@
+{
+  "type": "dreamrift:keeps_trophy",
+  "category": "misc",
+  "pattern": [
+    "VTV",
+    "RIR",
+    " O "
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:red_dye"
+    },
+    "I": {
+      "item": "minecraft:iron_block"
+    },
+    "O": {
+      "item": "dreamrift:reinforced_onirite"
+    },
+    "T": {
+      "tag": "dreamrift:trophies/pin"
+    },
+    "V": {
+      "item": "dreamrift:night_vial"
+    }
+  },
+  "result": {
+    "item": "dreamrift:pin_nail",
+    "count": 1
+  }
+}

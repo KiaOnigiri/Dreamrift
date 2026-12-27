@@ -1,0 +1,22 @@
+{
+  "parent": "dreamrift:block/deep_drift_layer_1",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.0,
+        4.07,
+        0
+      ],
+      "scale": [
+        0.672,
+        0.672,
+        0.672
+      ]
+    }
+  }
+}

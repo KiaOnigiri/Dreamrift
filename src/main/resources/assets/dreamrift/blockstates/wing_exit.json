@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dreamrift:block/wing_exit"
+    },
+    "facing=east": {
+      "model": "dreamrift:block/wing_exit",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dreamrift:block/wing_exit",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dreamrift:block/wing_exit",
+      "y": 270
+    }
+  }
+}

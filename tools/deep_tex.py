@@ -965,6 +965,7 @@ def camera_icon():
 
 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep2_tex.py'), encoding='utf-8').read())      # the fourth and the fifth layer
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep3_tex.py'), encoding='utf-8').read())      # the last two
 
 
 if __name__ == '__main__':

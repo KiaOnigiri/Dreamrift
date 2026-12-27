@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "dreamrift:own_window",
     "dreamrift:deep_glass",
     "dreamrift:deep_porthole",
     "dreamrift:deep_window"

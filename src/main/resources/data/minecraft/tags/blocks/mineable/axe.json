@@ -145,6 +145,15 @@
     "dreamrift:hotel_key_rack",
     "dreamrift:hotel_radio",
     "dreamrift:hotel_bed",
+    "dreamrift:hotel_leather_tan",
+    "dreamrift:hotel_leather_oxblood",
+    "dreamrift:hotel_leather_green",
+    "dreamrift:hotel_leather_navy",
+    "dreamrift:hotel_leather_black",
+    "dreamrift:hotel_luggage",
+    "dreamrift:hotel_shelf",
+    "dreamrift:hotel_boards",
+    "dreamrift:hotel_grand_clock",
     "dreamrift:hotel_suitcase_small",
     "dreamrift:hotel_suitcase_medium",
     "dreamrift:hotel_suitcase_large",
@@ -158,6 +167,8 @@
     "dreamrift:deep_ledger",
     "dreamrift:deep_phone",
     "dreamrift:nest_wattle",
-    "dreamrift:nest_twigs"
+    "dreamrift:nest_twigs",
+    "dreamrift:manager_trophy",
+    "dreamrift:bogey_trophy"
   ]
 }

@@ -56,7 +56,7 @@ import net.minecraft.world.World;
 /** The things of the deep that do something. */
 public final class DeepItems {
     /** What a screen is opened for on the game of whoever used a thing. */
-    public static final int OPEN_PHOTO = 0, OPEN_ALBUM = 1, OPEN_LETTER = 2, OPEN_TAG = 3;
+    public static final int OPEN_PHOTO = 0, OPEN_ALBUM = 1, OPEN_LETTER = 2, OPEN_TAG = 3, OPEN_ADDRESSED = 4;
 
     private DeepItems() {
     }
@@ -144,6 +144,11 @@ public final class DeepItems {
         @Override
         public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
             ItemStack stack = user.getStackInHand(hand);
+            if (user instanceof ServerPlayerEntity player && com.windykindy49.dreamrift.deep.vigil.Vigil.photo(player, stack)) {
+                // it was held out to somebody who would not sleep
+                user.getItemCooldownManager().set(this, 20);
+                return TypedActionResult.success(stack, world.isClient());
+            }
             if (user instanceof ServerPlayerEntity player) {
                 DeepNet.open(player, OPEN_PHOTO, hand);
                 Photos.gaze(player, stack);
@@ -672,6 +677,33 @@ public final class DeepItems {
                 world.playSound(null, player.getBlockPos(), DeepSounds.LETTER, SoundCategory.PLAYERS, 0.8F, 1.0F);
             }
             return TypedActionResult.success(user.getStackInHand(hand), world.isClient());
+        }
+    }
+
+    /** A letter off the white plain. It has no name on it, only something about somebody; and inside is what somebody would have told them. */
+    public static class Addressed extends Item {
+        public Addressed(Settings settings) {
+            super(settings);
+        }
+
+        @Override
+        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
+            if (user instanceof ServerPlayerEntity player) {
+                DeepNet.open(player, OPEN_ADDRESSED, hand);
+                world.playSound(null, player.getBlockPos(), DeepSounds.LETTER, SoundCategory.PLAYERS, 0.8F, 1.0F);
+                if (com.windykindy49.dreamrift.deep.Post.who(user.getStackInHand(hand)) == com.windykindy49.dreamrift.deep.Post.SELF) {
+                    com.windykindy49.dreamrift.deep.Post.read(player);
+                }
+            }
+            return TypedActionResult.success(user.getStackInHand(hand), world.isClient());
+        }
+
+        @Override
+        public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
+            int who = com.windykindy49.dreamrift.deep.Post.who(stack);
+            if (who >= 0) {
+                tooltip.add(Text.translatable("item.dreamrift.deep_addressed.to." + who).formatted(net.minecraft.util.Formatting.GRAY));
+            }
         }
     }
 

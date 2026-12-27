@@ -1,0 +1,71 @@
+{
+  "parent": "dreamrift:item/wing_postcard_1",
+  "overrides": [
+    {
+      "predicate": {
+        "dreamrift:card": 0.0625
+      },
+      "model": "dreamrift:item/wing_postcard_1"
+    },
+    {
+      "predicate": {
+        "dreamrift:card": 0.125
+      },
+      "model": "dreamrift:item/wing_postcard_2"
+    },
+    {
+      "predicate": {
+        "dreamrift:card": 0.1875
+      },
+      "model": "dreamrift:item/wing_postcard_3"
+    },
+    {
+      "predicate": {
+        "dreamrift:card": 0.25
+      },
+      "model": "dreamrift:item/wing_postcard_4"
+    },
+    {
+      "predicate": {
+        "dreamrift:card": 0.3125
+      },
+      "model": "dreamrift:item/wing_postcard_5"
+    },
+    {
+      "predicate": {
+        "dreamrift:card": 0.375
+      },
+      "model": "dreamrift:item/wing_postcard_6"
+    },
+    {
+      "predicate": {
+        "dreamrift:card": 0.4375
+      },
+      "model": "dreamrift:item/wing_postcard_7"
+    },
+    {
+      "predicate": {
+        "dreamrift:card": 0.5
+      },
+      "model": "dreamrift:item/wing_postcard_8"
+    },
+    {
+      "predicate": {
+        "dreamrift:card": 0.5625
+      },
+      "model": "dreamrift:item/wing_postcard_9"
+    },
+    {
+      "predicate": {
+        "dreamrift:card": 0.625
+      },
+      "model": "dreamrift:item/wing_postcard_10"
+    },
+    {
+      "predicate": {
+        "dreamrift:card": 0.6875
+      },
+      "model": "dreamrift:item/wing_postcard_11"
+    }
+  ]
+}

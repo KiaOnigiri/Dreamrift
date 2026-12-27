@@ -129,6 +129,7 @@ public final class Works {
             return;
         }
         boolean dark = dark(world, p.getBlockPos().up());
+        Named.broke(p, world, pos, state, tool, kind);
         switch (kind) {
             case PICKAXE -> {
                 if (state.isIn(BlockTags.PICKAXE_MINEABLE)) {
@@ -171,6 +172,7 @@ public final class Works {
                 BlockState again = ripe(state);
                 if (again != null) {
                     Things.lived(p, tool, "harvest", 1, 40);
+                    Named.reaped(p, world, pos, tool);
                     if (Wake.has(p, tool, "harvest") && world.getBlockState(pos).isAir() && again.canPlaceAt(world, pos)) {
                         world.setBlockState(pos, again);
                     }

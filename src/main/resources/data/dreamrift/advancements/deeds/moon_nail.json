@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:bad_nail"
+    },
+    "title": {
+      "translate": "sonnik.dreamrift.moon_nail.title"
+    },
+    "description": {
+      "translate": "book.dreamrift.moon_nail.hint"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deeds/night_vial"
+}

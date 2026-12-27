@@ -662,6 +662,7 @@ public final class DevDeep7 {
             deep.setBlockState(high, Blocks.AIR.getDefaultState());
             note("said meanwhile: " + DevDeepDoor.told(p));
         });
+        after(5, () -> DevWindows.afterwards(deep, ocean));
         // ---- the same as it goes in the world: reckoned out aside, and put there at the end of a tick
         after(5, () -> {
             net.minecraft.world.chunk.WorldChunk chunk = deep.getChunk((ocean.x() + 40) >> 4, (ocean.z() + 40) >> 4);

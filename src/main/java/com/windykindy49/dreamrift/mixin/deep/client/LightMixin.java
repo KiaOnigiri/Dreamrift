@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.mixin.deep.client;
 
 import com.windykindy49.dreamrift.deep.Deep;
 import com.windykindy49.dreamrift.deep.client.DeepSky;
+import com.windykindy49.dreamrift.deep.client.Warm;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.LightmapTextureManager;
@@ -79,6 +80,18 @@ public abstract class LightMixin {
         }
         for (int i = 0; i < 256; i++) {
             this.image.setColor(i >> 4, i & 15, dreamrift$KEEN[i]);
+        }
+    }
+
+    /** While the warm wind goes by it is late afternoon everywhere. */
+    @Inject(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/texture/NativeImageBackedTexture;upload()V"))
+    private void dreamrift$gilded(float delta, CallbackInfo ci) {
+        float gold = Warm.gilds();
+        if (gold <= 0.004F) {
+            return;
+        }
+        for (int i = 0; i < 256; i++) {
+            this.image.setColor(i >> 4, i & 15, Warm.gilded(this.image.getColor(i >> 4, i & 15), gold));
         }
     }
 

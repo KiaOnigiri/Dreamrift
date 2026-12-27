@@ -117,6 +117,10 @@ public final class DreamWorld {
     public record Built(Vec3d spawn, boolean stormy, int islands, int motes, int events) {
     }
 
+    /** For checks: to which piece of ground each block of a dream belongs, while somebody is looking, and how many have been laid over a block of another piece. */
+    public static java.util.Map<BlockPos, Integer> LAID;
+    public static int overlaid;
+
     static final class Plan {
         final ServerWorld world;
         final List<int[]> boxes = new ArrayList<>();
@@ -130,7 +134,31 @@ public final class DreamWorld {
         }
 
         void set(BlockPos pos, BlockState state) {
+            if (LAID != null) {
+                this.note(pos, state);
+            }
             this.world.setBlockState(pos, state, FLAGS);
+        }
+
+        private static int pieces;
+        private int piece;
+
+        /** From here on it is a piece of ground of its own that is laid, until {@link #laid()}. */
+        void begin() {
+            this.piece = ++pieces;
+        }
+
+        void laid() {
+            this.piece = 0;
+        }
+
+        private void note(BlockPos pos, BlockState state) {
+            if (this.piece > 0 && !state.isAir()) {
+                Integer was = LAID.put(pos.toImmutable(), this.piece);
+                if (was != null && was != this.piece) {
+                    overlaid++;
+                }
+            }
         }
 
         void box(BlockPos a, BlockPos b) {
@@ -157,6 +185,12 @@ public final class DreamWorld {
         List<BlockPos> centre = new ArrayList<>();
         if (d.bedroom != null) {
             island(plan, o, d.bedroom, 5, centre);
+            // under a roof one comes to oneself by the bed, and not on the roof
+            List<BlockPos> under = inside(plan, o, centre);
+            if (!under.isEmpty()) {
+                centre.clear();
+                centre.addAll(under);
+            }
         }
         if (centre.isEmpty()) {
             pad(plan, o.down(), 3, ModBlocks.DREAMSTONE.getDefaultState());
@@ -264,7 +298,7 @@ public final class DreamWorld {
                 BlockPos at = pick(plan, islandOrigins.isEmpty() ? centre : spotsNear(plan, islandOrigins.get(plan.random.nextInt(islandOrigins.size()))));
                 shade(plan, at, DayDiary.mob(event), true);
             } else if (type.equals(DayDiary.FALL) || type.equals(DayDiary.NEAR_DEATH)) {
-                BlockPos at = o.add((int)Math.round(Math.cos(free) * 17), 0, (int)Math.round(Math.sin(free) * 17));
+                BlockPos at = berth(plan, o, free, 17, 0, 5, 14, 3, true);
                 chasm(plan, at);
                 bridgeTo(plan, centre, o, at, 5);
                 free += 0.9;
@@ -296,7 +330,7 @@ public final class DreamWorld {
         if (d.essence != null) {
             EntityType<?> of = EntityType.get(d.essence).orElse(null);
             if (of != null) {
-                BlockPos at = o.add((int)Math.round(Math.cos(free) * 25), 2, (int)Math.round(Math.sin(free) * 25));
+                BlockPos at = berth(plan, o, free, 25, 2, 6, 9, 6, true);
                 List<BlockPos> spots = new ArrayList<>();
                 small(plan, at, MobDreams.of(of), 6, spots);
                 bridgeTo(plan, centre, spots);
@@ -341,7 +375,7 @@ public final class DreamWorld {
                 if (from.isEmpty()) {
                     from = centre;
                 }
-                BlockPos at = o.add((int)Math.round(Math.cos(a) * 44), n < placeSpots.size() ? (n % 3 - 1) * 3 : 0, (int)Math.round(Math.sin(a) * 44));
+                BlockPos at = berth(plan, o, a, 44, n < placeSpots.size() ? (n % 3 - 1) * 3 : 0, 5, 8, 8, false);
                 List<BlockPos> spots = new ArrayList<>();
                 if (n < theirs.size()) {
                     island(plan, at, theirs.get(n), 5, spots);
@@ -788,6 +822,7 @@ public final class DreamWorld {
 
     /** Puts a remembered place down as a floating island and lists the spots where one can stand on it. */
     static void island(Plan plan, BlockPos at, NbtCompound snapshot, int r, List<BlockPos> spots) {
+        plan.begin();
         int side = r * 2 + 1;
         int[] lowest = new int[side * side];
         java.util.Arrays.fill(lowest, Integer.MAX_VALUE);
@@ -853,6 +888,30 @@ public final class DreamWorld {
         }
     }
 
+    /** Of a bedroom whose bed has a ceiling over it: the places to stand on that are as high as the bed, or nearly; none if one sleeps under the sky. */
+    private static List<BlockPos> inside(Plan plan, BlockPos bed, List<BlockPos> found) {
+        List<BlockPos> out = new ArrayList<>();
+        boolean roof = false;
+        for (int dy = 2; dy <= 5 && !roof; dy++) {
+            roof = plan.world.getBlockState(bed.up(dy)).isSolidBlock(plan.world, bed.up(dy));
+        }
+        if (!roof) {
+            return out;
+        }
+        for (BlockPos top : found) {
+            for (int dy : new int[]{0, -1, 1}) {
+                BlockPos p = new BlockPos(top.getX(), bed.getY() + dy, top.getZ());
+                if (plan.world.getBlockState(p.down()).isSolidBlock(plan.world, p.down()) && plan.world.getBlockState(p).getCollisionShape(plan.world, p).isEmpty() && plan.world.getBlockState(p.up()).getCollisionShape(plan.world, p.up()).isEmpty()
+                    && plan.world.getFluidState(p).isEmpty()) {
+                    out.add(p);
+                    break;
+                }
+            }
+        }
+        // (a corner behind the bed is no room)
+        return out.size() < 3 ? List.of() : out;
+    }
+
     static void pad(Plan plan, BlockPos middle, int r, BlockState state) {
         for (int dz = -r; dz <= r; dz++) {
             for (int dx = -r; dx <= r; dx++) {
@@ -885,6 +944,7 @@ public final class DreamWorld {
      * {@code from} and {@code to} are the standable spots of the two islands. What stands in the way within the islands is opened two blocks high.
      */
     static void bridgeTo(Plan plan, List<BlockPos> from, List<BlockPos> to) {
+        plan.laid();
         if (from.isEmpty() || to.isEmpty()) {
             return;
         }
@@ -927,6 +987,7 @@ public final class DreamWorld {
         double ux = dx / len, uz = dz / len;
         int steps = (int)Math.ceil(len * 2.0);
         int lastY = a.getY() - 1;
+        BlockPos[] before = new BlockPos[2];
         for (int i = 0; i <= steps; i++) {
             double t = len * i / Math.max(steps, 1);
             int y = (int)Math.round(MathHelper.lerp(t / len, a.getY() - 1, b.getY() - 1));
@@ -934,24 +995,85 @@ public final class DreamWorld {
             y = MathHelper.clamp(y, lastY - 1, lastY + 1);
             lastY = y;
             for (int w = 0; w <= 1; w++) {
-                BlockPos p = BlockPos.ofFloored(a.getX() + 0.5 + ux * t - uz * w, y, a.getZ() + 0.5 + uz * t + ux * w);
-                BlockState there = plan.world.getBlockState(p);
-                if (there.getCollisionShape(plan.world, p).isEmpty() || !there.isFullCube(plan.world, p)) {
-                    // (its light runs away from the bed: a way leads one on)
-                    plan.set(p, com.windykindy49.dreamrift.block.PlaneBlocks.Glaze.towards(p.getX(), p.getZ(), ux, uz));
+                BlockPos p = BlockPos.ofFloored(a.getX() + 0.5 + ux * t - uz * w, y, a.getZ() + 0.5 + uz * t + ux * w), last = before[w];
+                if (last != null && last.getX() != p.getX() && last.getZ() != p.getZ()) {
+                    // (from corner to corner nobody walks: of the two blocks beside the step the one nearer the middle of the path is laid as well)
+                    BlockPos one = new BlockPos(p.getX(), y, last.getZ()), other = new BlockPos(last.getX(), y, p.getZ());
+                    glaze(plan, aside(one, a, ux, uz) <= aside(other, a, ux, uz) ? one : other, ux, uz);
                 }
-                for (int h = 1; h <= 2; h++) {
-                    BlockPos q = p.up(h);
-                    BlockState over = plan.world.getBlockState(q);
-                    if (!over.isAir() && !(over.getBlock() instanceof BedBlock)) {
-                        plan.set(q, Blocks.AIR.getDefaultState());
-                    }
-                }
+                before[w] = p;
+                glaze(plan, p, ux, uz);
             }
         }
         plan.box(new BlockPos(Math.min(a.getX(), b.getX()) - 2, Math.min(a.getY(), b.getY()) - 3, Math.min(a.getZ(), b.getZ()) - 2),
             new BlockPos(Math.max(a.getX(), b.getX()) + 2, Math.max(a.getY(), b.getY()) + 4, Math.max(a.getZ(), b.getZ()) + 2));
         LANDINGS.add(b.toImmutable());
+    }
+
+    /** One block of a path, and room for whoever walks on it. */
+    private static void glaze(Plan plan, BlockPos p, double ux, double uz) {
+        BlockState there = plan.world.getBlockState(p);
+        if (there.getCollisionShape(plan.world, p).isEmpty() || !there.isFullCube(plan.world, p)) {
+            // (its light runs away from the bed: a way leads one on)
+            plan.set(p, com.windykindy49.dreamrift.block.PlaneBlocks.Glaze.towards(p.getX(), p.getZ(), ux, uz));
+        }
+        for (int h = 1; h <= 2; h++) {
+            BlockPos q = p.up(h);
+            BlockState over = plan.world.getBlockState(q);
+            if (!over.isAir() && !(over.getBlock() instanceof BedBlock)) {
+                plan.set(q, Blocks.AIR.getDefaultState());
+            }
+        }
+    }
+
+    /** How far a block lies from the middle of a path two blocks wide that sets out from here in this direction. */
+    private static double aside(BlockPos p, BlockPos from, double ux, double uz) {
+        return Math.abs((p.getZ() - from.getZ()) * ux - (p.getX() - from.getX()) * uz - 0.5);
+    }
+
+    /**
+     * Where an islet of this reach may lie, so far out from the bed and as near as can be to the side it is wanted on: a place where there is nothing yet, from
+     * so far below its ground to so far above, and to which a path can be laid without cutting through what is there. If all is taken at that distance it lies
+     * farther out, and if there is no such place at all, where it is least in the way.
+     */
+    static BlockPos berth(Plan plan, BlockPos o, double angle, int out, int dy, int r, int below, int above, boolean way) {
+        BlockPos best = null;
+        int least = Integer.MAX_VALUE;
+        for (int far = out; least > 0 && (far == out || far + r < EDGE); far += 6) {
+            for (int k = 0; k < 28 && least > 0; k++) {
+                double a = angle + (k + 1) / 2 * (Math.PI / 14.0) * (k % 2 == 0 ? 1 : -1);
+                BlockPos at = o.add((int)Math.round(Math.cos(a) * far), dy, (int)Math.round(Math.sin(a) * far));
+                int n = crowd(plan, o, at, r + 1, below, above, way, least);
+                if (n < least) {
+                    least = n;
+                    best = at;
+                }
+            }
+        }
+        plan.begin();
+        return best;
+    }
+
+    /** How much stands where an islet would lie and where the path to it would go; counted no farther than to this many. */
+    private static int crowd(Plan plan, BlockPos o, BlockPos at, int r, int below, int above, boolean way, int enough) {
+        int n = 0;
+        for (BlockPos p : BlockPos.iterate(at.add(-r, -below, -r), at.add(r, above, r))) {
+            int dx = p.getX() - at.getX(), dz = p.getZ() - at.getZ();
+            if (dx * dx + dz * dz <= r * r && !plan.world.getBlockState(p).isAir() && ++n >= enough) {
+                return n;
+            }
+        }
+        double dx = at.getX() - o.getX(), dz = at.getZ() - o.getZ(), len = Math.sqrt(dx * dx + dz * dz);
+        // (near the room the paths all draw together, and there is nothing yet to cut through)
+        for (double t = 10.0; way && t < len - r; t += 1.0) {
+            BlockPos on = o.add((int)Math.round(dx / len * t), (int)Math.round((at.getY() - o.getY()) * t / len), (int)Math.round(dz / len * t));
+            for (BlockPos p : BlockPos.iterate(on.add(-1, -1, -1), on.add(1, 2, 1))) {
+                if (!plan.world.getBlockState(p).isAir() && ++n >= enough) {
+                    return n;
+                }
+            }
+        }
+        return n;
     }
 
     /** As above, towards something round and flat of radius {@code r} around {@code at}: the path comes ashore at its near rim. */

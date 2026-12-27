@@ -312,9 +312,9 @@ public final class Things {
             super(TERRY, type, settings);
         }
 
-        /** Whether this one walks in slippers. */
+        /** Whether this one walks in slippers; or in the livery from head to foot, for whom the boards of the house do not creak. */
         public static boolean quiet(Entity e) {
-            return e instanceof LivingEntity l && l.getEquippedStack(EquipmentSlot.FEET).isOf(HotelItems.SLIPPERS);
+            return e instanceof LivingEntity l && (l.getEquippedStack(EquipmentSlot.FEET).isOf(HotelItems.SLIPPERS) || com.windykindy49.dreamrift.hotel.waking.Livery.whole(l));
         }
 
         public static boolean robed(LivingEntity e) {
@@ -486,6 +486,142 @@ public final class Things {
         @Override
         public SoundEvent getEatSound() {
             return SoundEvents.ENTITY_GENERIC_EAT;
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ from the floors above the sixtieth number
+
+    /** The key to another's number. Whoever is struck with it is checked in for a while. */
+    public static class StrangeKey extends Item {
+        public StrangeKey(Settings settings) {
+            super(settings);
+        }
+
+        public static String number(ItemStack stack) {
+            return stack.hasNbt() ? stack.getNbt().getString("Number") : "";
+        }
+
+        @Override
+        public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+            if (attacker instanceof ServerPlayerEntity p && !p.getItemCooldownManager().isCoolingDown(this)) {
+                if (number(stack).isEmpty()) {
+                    stack.getOrCreateNbt().putString("Number", Integer.toString(1 + p.getRandom().nextInt(13)));
+                }
+                if (com.windykindy49.dreamrift.hotel.waking.Lodging.lodge(target, number(stack))) {
+                    p.getItemCooldownManager().set(this, com.windykindy49.dreamrift.hotel.waking.Lodging.RESTS);
+                    stack.damage(1, p, e -> e.sendToolBreakStatus(Hand.MAIN_HAND));
+                    Hotel.grant(p, "checked_in");
+                }
+            }
+            return true;
+        }
+
+        @Override
+        public void appendTooltip(ItemStack stack, World world, List<Text> lines, TooltipContext context) {
+            if (!number(stack).isEmpty()) {
+                lines.add(Text.translatable("tooltip.dreamrift.hotel_key", number(stack)).formatted(Formatting.GRAY));
+            }
+        }
+    }
+
+    /** The watch of the master: it is put back, and its owner with it. */
+    public static class PocketWatch extends Item {
+        private static final String USED = "Used";
+
+        public PocketWatch(Settings settings) {
+            super(settings);
+        }
+
+        /** Ticks till it can be wound again. */
+        public static long rests(ItemStack stack, World world) {
+            return !stack.hasNbt() || !stack.getNbt().contains(USED) ? 0L : Math.max(0L, Math.min(com.windykindy49.dreamrift.hotel.waking.PutBack.RESTS, stack.getNbt().getLong(USED) + com.windykindy49.dreamrift.hotel.waking.PutBack.RESTS - world.getTime()));
+        }
+
+        @Override
+        public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
+            ItemStack stack = user.getStackInHand(hand);
+            if (user instanceof ServerPlayerEntity p) {
+                if (rests(stack, world) > 0L || !com.windykindy49.dreamrift.hotel.waking.PutBack.use(p)) {
+                    p.playSound(HotelSounds.CLOCK_TICKS, SoundCategory.PLAYERS, 0.8F, 0.7F);
+                    return TypedActionResult.fail(stack);
+                }
+                stack.getOrCreateNbt().putLong(USED, world.getTime());
+            }
+            return TypedActionResult.success(stack, world.isClient());
+        }
+
+        @Override
+        public boolean isItemBarVisible(ItemStack stack) {
+            World world = CLOCK == null ? null : CLOCK.get();
+            return world != null && rests(stack, world) > 0L;
+        }
+
+        @Override
+        public int getItemBarStep(ItemStack stack) {
+            World world = CLOCK == null ? null : CLOCK.get();
+            return world == null ? 13 : Math.round(13.0F - 13.0F * rests(stack, world) / com.windykindy49.dreamrift.hotel.waking.PutBack.RESTS);
+        }
+
+        @Override
+        public int getItemBarColor(ItemStack stack) {
+            return 0xD9A441;
+        }
+
+        /** The world whose time a bar is drawn by; the eyes set it. */
+        public static java.util.function.Supplier<World> CLOCK;
+
+        @Override
+        public boolean allowNbtUpdateAnimation(PlayerEntity player, Hand hand, ItemStack oldStack, ItemStack newStack) {
+            return false;
+        }
+    }
+
+    /** A luggage cart, folded up. */
+    public static class LuggageCart extends Item {
+        public LuggageCart(Settings settings) {
+            super(settings);
+        }
+
+        @Override
+        public ActionResult useOnBlock(ItemUsageContext ctx) {
+            World world = ctx.getWorld();
+            BlockPos at = ctx.getBlockPos().offset(ctx.getSide());
+            if (Hotel.is(world) || !world.isSpaceEmpty(HotelEntities.LUGGAGE_CART.createSimpleBoundingBox(at.getX() + 0.5, at.getY(), at.getZ() + 0.5))) {
+                return ActionResult.FAIL;
+            }
+            if (world instanceof ServerWorld w) {
+                com.windykindy49.dreamrift.hotel.entity.LuggageCartEntity c = com.windykindy49.dreamrift.hotel.entity.LuggageCartEntity.still(w, Vec3d.ofBottomCenter(at), ctx.getPlayerYaw());
+                if (c != null && ctx.getStack().hasCustomName()) {
+                    c.setCustomName(ctx.getStack().getName());
+                }
+                world.playSound(null, at, HotelSounds.CART_ROLLS, SoundCategory.BLOCKS, 0.8F, 1.0F);
+                world.emitGameEvent(ctx.getPlayer(), net.minecraft.world.event.GameEvent.ENTITY_PLACE, at);
+                ctx.getStack().decrement(1);
+            }
+            return ActionResult.success(world.isClient());
+        }
+    }
+
+    /** A walking cane somebody has left in the stand of the ballroom. */
+    public static class Cane extends Item {
+        private final com.google.common.collect.Multimap<net.minecraft.entity.attribute.EntityAttribute, net.minecraft.entity.attribute.EntityAttributeModifier> held;
+
+        public Cane(Settings settings) {
+            super(settings);
+            this.held = com.google.common.collect.ImmutableMultimap.of(
+                net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE, new net.minecraft.entity.attribute.EntityAttributeModifier(ATTACK_DAMAGE_MODIFIER_ID, "Weapon modifier", 5.0, net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADDITION),
+                net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_SPEED, new net.minecraft.entity.attribute.EntityAttributeModifier(ATTACK_SPEED_MODIFIER_ID, "Weapon modifier", -2.2, net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADDITION));
+        }
+
+        @Override
+        public com.google.common.collect.Multimap<net.minecraft.entity.attribute.EntityAttribute, net.minecraft.entity.attribute.EntityAttributeModifier> getAttributeModifiers(EquipmentSlot slot) {
+            return slot == EquipmentSlot.MAINHAND ? this.held : super.getAttributeModifiers(slot);
+        }
+
+        @Override
+        public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+            stack.damage(1, attacker, e -> e.sendEquipmentBreakStatus(EquipmentSlot.MAINHAND));
+            return true;
         }
     }
 

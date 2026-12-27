@@ -1,0 +1,128 @@
+package com.windykindy49.dreamrift.guard;
+
+import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.bed.Rooms;
+import com.windykindy49.dreamrift.core.PlayerDreams;
+import com.windykindy49.dreamrift.core.Slumber;
+import com.windykindy49.dreamrift.entity.SleeplessEntity;
+import com.windykindy49.dreamrift.entity.WanderingNightmareEntity;
+import com.windykindy49.dreamrift.hotel.Hotel;
+import com.windykindy49.dreamrift.plane.Plane;
+import com.windykindy49.dreamrift.waking.WakingWorld;
+import java.util.Collections;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.WeakHashMap;
+import java.util.function.Predicate;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.Tameable;
+import net.minecraft.entity.mob.Monster;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.TagKey;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+
+/** Whom the things that stand guard take for an enemy, and which of them they see to first. One of them that has noticed somebody tells the others by marking them. */
+public final class Foes {
+    /** Who has been pointed out, and till what time of the world they are. */
+    private static final Map<Entity, Long> MARKED = Collections.synchronizedMap(new WeakHashMap<>());
+    /** The bosses of this mod, and whoever else a pack counts among them. */
+    public static final TagKey<EntityType<?>> BOSSES = TagKey.of(RegistryKeys.ENTITY_TYPE, Dreamrift.id("bosses"));
+    /** As near as this to one of them no guard stirs. */
+    public static final double HUSH = 64.0;
+    private static final Set<Entity> LOOMING = Collections.newSetFromMap(new WeakHashMap<>());
+
+    private Foes() {
+    }
+
+    public static void init() {
+        ServerEntityEvents.ENTITY_LOAD.register((e, world) -> {
+            if (e.getType().isIn(BOSSES) || e instanceof WanderingNightmareEntity) {
+                LOOMING.add(e);
+            }
+        });
+        ServerEntityEvents.ENTITY_UNLOAD.register((e, world) -> LOOMING.remove(e));
+    }
+
+    /** One of the great ones: those a dreamer has to stand up to in person. A nightmare that wanders is one of them once it has grown great. */
+    public static boolean boss(Entity e) {
+        return e.getType().isIn(BOSSES) || e instanceof WanderingNightmareEntity w && w.isGreat();
+    }
+
+    /**
+     * Whether every guard here stands as if it were not there: it strikes nobody, binds nobody, lights nobody up. Each of them asks this before it does anything at all. So it is while a
+     * boss is about, for neither he nor those he has brought along are any of its business; and in the places where one is to manage by oneself: the hotel, the plane, the room under the
+     * bed, and a morning that is not one.
+     */
+    public static boolean hushed(World world, Vec3d at) {
+        if (WakingWorld.is(world) || Hotel.is(world) || Plane.is(world) || Rooms.is(world)) {
+            return true;
+        }
+        double far = world.getRegistryKey() == World.OVERWORLD ? HUSH : HUSH * 2.5;
+        for (Entity e : LOOMING) {
+            if (e.getWorld() == world && !e.isRemoved() && (!(e instanceof LivingEntity l) || l.isAlive()) && boss(e) && e.getPos().isInRange(at, far)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Points somebody out to every guard about, for so many ticks. */
+    public static void mark(LivingEntity e, int ticks) {
+        MARKED.merge(e, e.getWorld().getTime() + ticks, Math::max);
+    }
+
+    public static boolean marked(Entity e) {
+        Long till = MARKED.get(e);
+        return till != null && till >= e.getWorld().getTime();
+    }
+
+    /** A monster that is up and about: not one that is asleep, nor one that has been tamed; and never a boss of this mod. */
+    public static boolean monster(LivingEntity e) {
+        return e instanceof Monster && !boss(e) && e.isAlive() && !e.isSpectator() && !Slumber.sleeps(e) && !(e instanceof Tameable t && t.getOwnerUuid() != null);
+    }
+
+    /** A player who is neither the one who has set the guard nor a friend of theirs. */
+    public static boolean stranger(LivingEntity e, UUID owner) {
+        if (!(e instanceof ServerPlayerEntity p) || !p.isAlive() || p.isSpectator() || p.getAbilities().creativeMode || p.getUuid().equals(owner)) {
+            return false;
+        }
+        ServerPlayerEntity host = owner == null ? null : p.getServer().getPlayerManager().getPlayer(owner);
+        return host == null || !p.isTeammate(host) && !PlayerDreams.friend(p, host);
+    }
+
+    public static boolean owner(PlayerEntity p, UUID owner) {
+        return owner != null && owner.equals(p.getUuid());
+    }
+
+    /** How pressing somebody is: whoever has a hand on the nail that holds the moon goes before whoever has been pointed out, and those before the rest. */
+    public static int pressing(LivingEntity e) {
+        return e instanceof SleeplessEntity s && s.pulls() ? 2 : marked(e) ? 1 : 0;
+    }
+
+    /** The one to see to: the most pressing of them, and of those the nearest. */
+    public static LivingEntity first(ServerWorld world, Vec3d from, double reach, Predicate<LivingEntity> who) {
+        LivingEntity best = null;
+        double least = Double.MAX_VALUE;
+        for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, Box.of(from, reach * 2.0, reach * 2.0, reach * 2.0), who)) {
+            double d = e.getPos().add(0.0, e.getHeight() * 0.5, 0.0).squaredDistanceTo(from);
+            if (d > reach * reach) {
+                continue;
+            }
+            d -= pressing(e) * 4.0 * reach * reach;
+            if (d < least) {
+                least = d;
+                best = e;
+            }
+        }
+        return best;
+    }
+}

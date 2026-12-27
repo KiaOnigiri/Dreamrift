@@ -117,12 +117,30 @@ public final class DeepSounds {
     public static final SoundEvent ANGLER_SNAP = add("entity.deep_angler.snap"), ANGLER_HURT = add("entity.deep_angler.hurt"), ANGLER_DEATH = add("entity.deep_angler.death");
     public static final SoundEvent PHONE_VOICE = add("block.deep_phone.voice"), PHONE_DOWN = add("block.deep_phone.down");
 
+    // ---- the sea under the sea
+    public static final SoundEvent AIR_WHITE = add("ambient.deep.white"), FAR_WHITE = add("ambient.deep.white.far"), MUSIC_WHITE = add("music.deep.white");
+    public static final SoundEvent MAILBOX = add("block.deep_mailbox.open"), STATUE_STEP = add("entity.deep_statue.step"), STATUE_NO = add("entity.deep_statue.no"), STATUE_TAKES = add("entity.deep_statue.takes"), STATUE_WAKES = add("entity.deep_statue.wakes");
+    public static final SoundEvent TRAIN_BREATH = add("entity.deep_train.breath"), TRAIN_DOOR = add("entity.deep_train.door"), TRAIN_GOES = add("entity.deep_train.goes");
+    // ---- the one who sleeps, and the one who does not
+    public static final SoundEvent AIR_BED = add("ambient.deep.bed"), FAR_BED = add("ambient.deep.bed.far"), MUSIC_BED = add("music.deep.bed");
+    public static final SoundEvent SLEEPER_IN = add("entity.deep_sleeper.in"), SLEEPER_OUT = add("entity.deep_sleeper.out"), SLEEPER_SIGH = add("entity.deep_sleeper.sigh"), SLEEPER_TURNS = add("entity.deep_sleeper.turns"),
+        SLEEPER_MUTTER = add("entity.deep_sleeper.mutter");
+    public static final SoundEvent LID_LIFT = add("entity.deep_lid.lift"), LID_OPEN = add("entity.deep_lid.open"), TEAR = add("entity.deep_tear.drink");
+    public static final SoundEvent INSOMNIA_AMBIENT = add("entity.deep_insomnia.ambient"), INSOMNIA_WING = add("entity.deep_insomnia.wing"), INSOMNIA_HURT = add("entity.deep_insomnia.hurt"), INSOMNIA_SHUT = add("entity.deep_insomnia.shut"),
+        INSOMNIA_STARTLED = add("entity.deep_insomnia.startled"), INSOMNIA_GUST = add("entity.deep_insomnia.gust"), INSOMNIA_DUST = add("entity.deep_insomnia.dust"), INSOMNIA_GAZE = add("entity.deep_insomnia.gaze"),
+        INSOMNIA_FLASH = add("entity.deep_insomnia.flash"), INSOMNIA_SLEEPS = add("entity.deep_insomnia.sleeps"), INSOMNIA_FOLDS = add("entity.deep_insomnia.folds"), THOUGHT = add("entity.deep_thought.mutter");
+    public static final SoundEvent LULLABY_BELL = add("block.deep_lullaby_bell.ring"), LULLABY_RIGHT = add("block.deep_lullaby_bell.right"), LULLABY_WRONG = add("block.deep_lullaby_bell.wrong"), LULLABY_WHOLE = add("block.deep_lullaby_bell.whole");
+    public static final SoundEvent FIGHT_LID = add("music.deep.insomnia.lid"), FIGHT_LASHES = add("music.deep.insomnia.lashes"), FIGHT_WITHIN = add("music.deep.insomnia.within");
+    public static final SoundEvent WARM_WIND = add("deep.warm_wind"), TIN_SPEAK = add("item.deep_tin.speak"), TIN_ANSWER = add("item.deep_tin.answer"), THING_NAMED = add("deep.thing_named");
+    /** What a thing with a name does is heard: a bolt that holds, a shield that gives back, a breastplate that does not let one go, a leap in the air. */
+    public static final SoundEvent NAMED_HOLDS = add("deep.named_holds"), NAMED_SHOVES = add("deep.named_shoves"), NAMED_SAVES = add("deep.named_saves"), NAMED_LEAPS = add("deep.named_leaps");
+
     // ---- what things say that remember
     public static final SoundEvent THING_WAKES = add("deep.thing_wakes"), THING_REMEMBERS = add("deep.thing_remembers"), THING_SLEEPS = add("deep.thing_sleeps"), THING_READY = add("deep.thing_ready"), THING_LOST = add("deep.thing_lost"), THING_WASHED = add("deep.thing_washed"), WHISPER = add("deep.whisper"), ARROW_BACK = add("deep.arrow_back"),
         WINGBEAT = add("deep.wingbeat");
 
     // ---- what the ground and the things down there sound of
-    public static final BlockSoundGroup SILT = group("silt"), SOD = group("sod"), SHELLS = group("shell"), LINKS = group("links"), CHINA = group("china");
+    public static final BlockSoundGroup SILT = group("silt"), SOD = group("sod"), SHELLS = group("shell"), LINKS = group("links"), CHINA = group("china"), PAPER = group("paper"), VELVET = group("velvet");
     /** The skin of the water. */
     public static final BlockSoundGroup SKIN = new BlockSoundGroup(0.7F, 1.0F, FILM, FILM, FILM, FILM, FILM);
 

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_glass_pane_side",
+  "textures": {
+    "pane": "dreamrift:block/own_window",
+    "edge": "dreamrift:block/own_window_top"
+  }
+}

@@ -259,6 +259,15 @@ public final class ClientDream {
                 }
             });
         });
+        ClientPlayNetworking.registerGlobalReceiver(Net.BOOK_NOTE, (client, handler, buf, sender) -> {
+            String chapter = buf.readString();
+            net.minecraft.text.Text text = buf.readText();
+            client.execute(() -> {
+                if (client.currentScreen instanceof com.windykindy49.dreamrift.client.book.BookScreen book) {
+                    book.note(chapter, text);
+                }
+            });
+        });
         ClientPlayNetworking.registerGlobalReceiver(Net.STARS, (client, handler, buf, sender) -> {
             int have = buf.readVarInt(), mask = buf.readVarInt();
             client.execute(() -> {

@@ -1,0 +1,24 @@
+{
+  "numbers": [1, 100],
+  "weight": 5,
+  "mood": "uneasy",
+  "args": {"part": "plain,key"},
+  "size": [5, 5, 6],
+  "palette": {
+    "#": "{floor}",
+    "w": "dreamrift:hotel_wallpaper_{paper}",
+    "=": "{ceiling}",
+    "|": "dreamrift:hotel_runner_{runner}",
+    "n": "dreamrift:hotel_nightstand[facing=west]",
+    "l": "dreamrift:hotel_table_lamp[facing=west,color={shade},lit=true]",
+    "s": "dreamrift:hotel_suitcase_large[facing=east]"
+  },
+  "spots": [["in", 2, 1, 0], ["out", 2, 1, 5]],
+  "layers": [
+    ["#####", "#####", "#####", "#####", "#####", "#####"],
+    ["ww ww", "w | w", "ws|nw", "w | w", "w | w", "ww ww"],
+    ["ww ww", "w   w", "w  lw", "w   w", "w   w", "ww ww"],
+    ["wwwww", "w   w", "w   w", "w   w", "w   w", "wwwww"],
+    ["=====", "=====", "=====", "=====", "=====", "====="]
+  ]
+}

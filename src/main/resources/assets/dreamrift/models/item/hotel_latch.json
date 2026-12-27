@@ -1,0 +1,141 @@
+{
+  "parent": "dreamrift:block/hotel_latch",
+  "display": {
+    "gui": {
+      "rotation": [
+        12,
+        205,
+        0
+      ],
+      "translation": [
+        3.774,
+        -1.683,
+        0
+      ],
+      "scale": [
+        1.1749,
+        1.1749,
+        1.1749
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3.0,
+        0
+      ],
+      "scale": [
+        0.3333,
+        0.3333,
+        0.3333
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        -12,
+        25,
+        0
+      ],
+      "translation": [
+        -3.095,
+        -1.38,
+        -9.524
+      ],
+      "scale": [
+        0.9634,
+        0.9634,
+        0.9634
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.3953,
+        0.3953,
+        0.3953
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.3953,
+        0.3953,
+        0.3953
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        0.0,
+        0
+      ],
+      "scale": [
+        0.4033,
+        0.4033,
+        0.4033
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0.0,
+        0
+      ],
+      "scale": [
+        0.4033,
+        0.4033,
+        0.4033
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        14,
+        0
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    }
+  }
+}

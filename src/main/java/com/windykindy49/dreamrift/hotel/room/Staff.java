@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.hotel.room;
 
+import com.windykindy49.dreamrift.hotel.Further;
 import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.hotel.HotelEntities;
 import com.windykindy49.dreamrift.hotel.HotelGuest;
@@ -29,6 +30,9 @@ public final class Staff {
     public static int CART_WARNS = 86;
     /** The same for the keys of the Matron before she is at the door. */
     public static int MATRON_WARNS = 118;
+
+    /** By how many ticks each of them comes later than whoever comes before them. */
+    private static final java.util.Map<String, Integer> LETS = java.util.Map.of("neighbour", MATRON_WARNS + 44, "cart", 56, "paperer", 10, "echo", 0);
 
     private Staff() {
     }
@@ -61,7 +65,13 @@ public final class Staff {
     /** Sends one of them into a room now. */
     public static void send(Room r, String who, boolean lesson) {
         if (r.run == null || r.run.over) {
-            r.run = new Run(who, lesson);
+            // (two who come together are written "one+other"; the second lets the first go before)
+            String[] both = who.split("\\+");
+            r.run = new Run(both[0], lesson);
+            if (both.length > 1) {
+                r.also = new Run(both[1], lesson);
+                r.also.t = -LETS.getOrDefault(both[1], 60);
+            }
             HotelCatEntity cat = HotelCatEntity.in(r);
             if (cat != null) {
                 cat.alarm();
@@ -81,17 +91,28 @@ public final class Staff {
                 send(r, who, false);
             }
         }
-        if (r.run != null && !r.run.over) {
-            switch (r.run.who) {
-                case "bellhop" -> bellhop(r, r.run);
-                case "cart" -> cart(r, r.run);
-                case "paperer" -> paperer(r, r.run);
-                case "matron" -> matron(r, r.run);
-                case "neighbour" -> neighbour(r, r.run);
-                default -> r.run.over = true;
-            }
-            r.run.t++;
+        // (beyond the hundredth number they are in more of a hurry than below)
+        for (int i = Further.steps(r, r.age); i > 0 && r.run != null && !r.run.over; i--) {
+            step(r, r.run);
         }
+        for (int i = Further.steps(r, r.age); i > 0 && r.also != null && !r.also.over; i--) {
+            step(r, r.also);
+        }
+    }
+
+    private static void step(Room r, Run run) {
+        if (run.t >= 0) {
+            switch (run.who) {
+                case "bellhop" -> bellhop(r, run);
+                case "cart" -> cart(r, run);
+                case "paperer" -> paperer(r, run);
+                case "matron" -> matron(r, run);
+                case "neighbour" -> neighbour(r, run);
+                case "echo" -> echo(r, run);
+                default -> run.over = true;
+            }
+        }
+        run.t++;
     }
 
     /** Whoever of the company is in the room and can be come up to. */
@@ -130,6 +151,10 @@ public final class Staff {
 
     private static void cart(Room r, Run run) {
         List<BlockPos> lamps = new ArrayList<>(r.lamps);
+        if (r.trail != null) {
+            // (after lights out only those can blink that burn at all)
+            lamps.removeIf(p -> !r.trail.burns(p));
+        }
         lamps.sort(Comparator.comparingInt(BlockPos::getZ));
         int n = lamps.size();
         for (int i = 0; i < n; i++) {
@@ -240,7 +265,7 @@ public final class Staff {
         int n = r.number;
         for (int far = 1; far <= 2; far++) {
             n = com.windykindy49.dreamrift.hotel.FloorPlan.after(n);
-            if ("matron".equals(r.lane.expects(n)) && r.exit != null) {
+            if (r.lane.expects(n).contains("matron") && r.exit != null) {
                 r.sound(r.exit.middle().add(0.0, 0.0, 2.0 + far * 3.0), HotelSounds.MATRON_KEYS_FAR, SoundCategory.HOSTILE, far == 1 ? 1.5F : 0.8F, far == 1 ? 1.0F : 0.94F);
                 return;
             }
@@ -347,6 +372,22 @@ public final class Staff {
         }
     }
 
+    // ------------------------------------------------------------------------------------------------ the echo: one's own steps, behind one; then oneself
+
+    private static void echo(Room r, Run run) {
+        if (run.t % 9 == 0 && run.t < 54) {
+            for (Lodger l : r.here()) {
+                Vec3d back = Vec3d.fromPolar(0.0F, l.player().getYaw()).multiply(-5.0 + run.t * 0.05);
+                l.player().networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket(net.minecraft.registry.Registries.SOUND_EVENT.getEntry(HotelSounds.ECHO_STEPS), SoundCategory.HOSTILE,
+                    l.player().getX() + back.x, l.player().getY(), l.player().getZ() + back.z, 0.7F, 1.0F, 0L));
+            }
+        }
+        if (run.t >= 54) {
+            run.over = true;
+            r.here().forEach(Echoes::follow);
+        }
+    }
+
     // ------------------------------------------------------------------------------------------------ first meetings
 
     /** A room where one of the staff is met for the first time, and a mistake costs a fright and nothing else. */
@@ -365,10 +406,10 @@ public final class Staff {
             }
         }
 
-        /** Whoever has got past one who sleeps has met him too. */
+        /** Whoever has got past one who sleeps, or has not turned back on themselves, has met them too. */
         @Override
         protected void left(Lodger l) {
-            if (this.who.equals("oversleeper") && l.player() != null && l.room != null && l.room.order > this.room.order) {
+            if ((this.who.equals("oversleeper") || this.who.equals("echo")) && l.player() != null && l.room != null && l.room.order > this.room.order) {
                 met(l.player(), this.who);
             }
         }

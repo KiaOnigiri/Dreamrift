@@ -32,6 +32,9 @@ public final class ModBlockEntities {
     public static final BlockEntityType<com.windykindy49.dreamrift.block.PlaceBlocks.LampEntity> LIGHTHOUSE_LAMP = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("lighthouse_lamp"),
         FabricBlockEntityTypeBuilder.create(com.windykindy49.dreamrift.block.PlaceBlocks.LampEntity::new, ModBlocks.LIGHTHOUSE_LAMP).build());
 
+    public static final BlockEntityType<com.windykindy49.dreamrift.block.Keepsakes.Swing> PENDULUM = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("manager_trophy"),
+        FabricBlockEntityTypeBuilder.create(com.windykindy49.dreamrift.block.Keepsakes.Swing::new, ModBlocks.MANAGER_TROPHY).build());
+
     private ModBlockEntities() {
     }
 

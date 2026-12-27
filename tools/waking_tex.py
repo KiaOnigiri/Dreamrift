@@ -733,7 +733,7 @@ def canvas():
     return canvas_with(lambda x, y: None)
 
 
-THREAD, DEEP = rgb('b9a988'), rgb('8d7a58')
+TACKS, DEEP = rgb('b9a988'), rgb('8d7a58')
 
 
 @pic('block/waking_blank_drawn')
@@ -743,11 +743,11 @@ def canvas_drawn():
         if (x, y) in ((1, 1), (2, 2), (1, 2), (2, 1)):
             return (DEEP, 0.85 if x == y else 0.55)
         if y == 0 and x % 5 not in (0,):
-            return (THREAD, 0.9 if x % 5 != 4 else 0.55)
+            return (TACKS, 0.9 if x % 5 != 4 else 0.55)
         if x == 0 and y % 5 not in (0,):
-            return (THREAD, 0.9 if y % 5 != 4 else 0.55)
+            return (TACKS, 0.9 if y % 5 != 4 else 0.55)
         if x + y == 17 and x % 3 != 0:
-            return (THREAD, 0.35)
+            return (TACKS, 0.35)
         return None
     return canvas_with(over)
 
@@ -757,7 +757,7 @@ def canvas_bed():
     """Hemmed all round, so that close by one can tell that something stands there."""
     def over(x, y):
         rim = min(x, y, 15 - x, 15 - y)
-        return (THREAD, 0.5 if (x + y) % 4 < 3 else 0.2) if rim == 0 else (THREAD, 0.10) if rim == 1 else None
+        return (TACKS, 0.5 if (x + y) % 4 < 3 else 0.2) if rim == 0 else (TACKS, 0.10) if rim == 1 else None
     return canvas_with(over)
 
 

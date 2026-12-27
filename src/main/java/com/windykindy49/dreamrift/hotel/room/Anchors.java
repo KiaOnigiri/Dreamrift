@@ -208,6 +208,9 @@ public final class Anchors {
             g.meet("lobby");
             porter.mood(PorterEntity.BOWS, 40);
             this.greeted.put(p.getUuid(), this.room.stay.ticks);
+            if (com.windykindy49.dreamrift.hotel.own.OwnDesk.spoken(p, porter)) {
+                return;
+            }
             HotelScreens.openDesk(p, this.room.number);
         }
 
@@ -352,10 +355,10 @@ public final class Anchors {
 
     // ------------------------------------------------------------------------------------------------ a landing
 
-    public static final class Landing extends Desk {
+    public static class Landing extends Desk {
         /** How much slower the box runs for every ten numbers. */
         public static final float SLOWS = 0.045F;
-        private final Map<UUID, Integer> hears = new HashMap<>();
+        protected final Map<UUID, Integer> hears = new HashMap<>();
 
         @Override
         protected void entered(Lodger l, boolean first) {

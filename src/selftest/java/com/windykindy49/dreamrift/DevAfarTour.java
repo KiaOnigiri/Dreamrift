@@ -7,8 +7,13 @@ import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.deep.Deep;
 import com.windykindy49.dreamrift.deep.DeepCommands;
+import com.windykindy49.dreamrift.deep.DevDeepAfar;
+import com.windykindy49.dreamrift.deep.vigil.Frame;
+import com.windykindy49.dreamrift.deep.vigil.Rig;
+import com.windykindy49.dreamrift.deep.vigil.Vigil;
 import com.windykindy49.dreamrift.entity.RiftEntity;
 import com.windykindy49.dreamrift.hotel.DevHotelTour;
+import com.windykindy49.dreamrift.hotel.own.OwnTour;
 import com.windykindy49.dreamrift.plane.Nest;
 import com.windykindy49.dreamrift.plane.NestRun;
 import com.windykindy49.dreamrift.plane.Plane;
@@ -18,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -106,6 +112,9 @@ final class DevAfarTour {
             Dreamer d = DreamerState.of(p);
             d.awakened = true;
             d.rank = Dreamer.RANK_WALKER;
+            // (something one knows and something one is under: whether the game still knows of them on the other side)
+            p.setExperienceLevel(12);
+            p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.LUCK, 200000, 0, true, false, true));
         }, null);
         if (all || what.contains("hotel")) {
             hotel();
@@ -139,7 +148,87 @@ final class DevAfarTour {
         }
     }
 
+    /** What there is beside the rooms (own: a number of one's own; desk: how one comes by it; things: what comes home from the wing; odd: what is untrue in its rooms; river: the door on the plane): named among the rooms, or else with the first of them. */
+    private static boolean asked(String what) {
+        String only = System.getProperty("dreamrift.afar.rooms", "");
+        return only.isEmpty() ? mine(0, 1) : List.of(only.split(",")).contains(what);
+    }
+
+    /** Through a door of the waking world into a number of one's own, and back: the game turns the key and walks, as a player would. */
+    private static void own() {
+        BiFunction<ServerPlayerEntity, ServerPlayerEntity, ServerPlayerEntity> first = (one, two) -> one, guest = (one, two) -> two;
+        add("own_doors", 1200, (one, two) -> OwnTour.doors(one, DevHome.HOME), (one, two) -> OwnTour.fitted(false));
+        // (own1, own2, own3: only that door, own4: only the visit, own5: only the ways of the staff; for machines on which a run may not be long)
+        for (int k = 0; k < OwnTour.DOORS; k++) {
+            if (asked("own") || asked("own" + (k + 1))) {
+                inwards("one", k + 1, first, k);
+                outwards("one", k + 1, first, k);
+            }
+        }
+        if (asked("own") || asked("own5")) {
+            // whoever may use the ways of the staff comes in by the first door and goes out by the second
+            add("own_staff", 10, (one, two) -> OwnTour.staff(one), null);
+            inwards("one", 6, first, 0);
+            add("own_one_faces6", 40, (one, two) -> OwnTour.face(one, 0), null);
+            add("own_one_ways6", 300, (one, two) -> { }, (one, two) -> !OwnTour.in(one));
+            add("own_one_after6", 60, (one, two) -> OwnTour.told(one, 1), null);
+        }
+        if (!asked("own") && !asked("own4")) {
+            return;
+        }
+        // Two comes to see One, who is at home; if there is no Two, One goes to see somebody else
+        String who = SOLO ? "one" : "two";
+        int door = SOLO ? OwnTour.DOORS : 0;
+        add("own_host", 1200, (one, two) -> OwnTour.host(one, SOLO ? null : two), (one, two) -> OwnTour.fitted(SOLO));
+        inwards(who, 4, guest, door);
+        outwards(who, 4, guest, door);
+        inwards(who, 5, guest, door);
+        // (whoever has strolled out meanwhile is let in once more: the morning is to find them there)
+        add("own_" + who + "_stays", 60, (one, two) -> OwnTour.face(guest.apply(one, two), door), null);
+        reload("own");
+        add("own_dawn", 200, (one, two) -> OwnTour.dawn(one), (one, two) -> !OwnTour.in(one) && !OwnTour.in(two));
+        add("own_morning", 60, (one, two) -> { }, null);
+        add("own_over", 20, (one, two) -> OwnTour.over(one), null);
+    }
+
+    private static void inwards(String who, int n, BiFunction<ServerPlayerEntity, ServerPlayerEntity, ServerPlayerEntity> p, int door) {
+        add("own_" + who + "_stands" + n, 40, (one, two) -> OwnTour.before(p.apply(one, two), door), null);
+        add("own_" + who + "_turns" + n, 260, (one, two) -> { }, (one, two) -> OwnTour.open(door));
+        add("own_" + who + "_in" + n, 160, (one, two) -> { }, (one, two) -> OwnTour.in(p.apply(one, two)));
+        add("own_" + who + "_there" + n, 160, (one, two) -> { }, null);
+    }
+
+    private static void outwards(String who, int n, BiFunction<ServerPlayerEntity, ServerPlayerEntity, ServerPlayerEntity> p, int door) {
+        add("own_" + who + "_faces" + n, 40, (one, two) -> OwnTour.face(p.apply(one, two), door), null);
+        add("own_" + who + "_out" + n, 260, (one, two) -> { }, (one, two) -> !OwnTour.in(p.apply(one, two)));
+        add("own_" + who + "_after" + n, 60, (one, two) -> { }, null);
+    }
+
+    /** The door that turns on a river of the plane takes in whoever pushes it. */
+    private static void river() {
+        add("wing_sleep", 400, (one, two) -> sleep(one), (one, two) -> SleepManager.isDreaming(one));
+        add("wing_plane", 400, (one, two) -> {
+            DevHotelTour.known(one);
+            Plane.enter(one, DreamerState.of(one));
+        }, (one, two) -> Plane.is(one.getWorld()));
+        add("wing_river", 200, (one, two) -> DevHotelTour.river(one), null);
+        add("wing_rises", 900, (one, two) -> { }, (one, two) -> DevHotelTour.risen(one));
+        add("wing_pushes", 300, (one, two) -> DevHotelTour.beside(one), (one, two) -> DevHotelTour.in(one));
+        add("wing_lobby", 100, (one, two) -> one.changeGameMode(GameMode.SURVIVAL), null);
+        each("wing_out", 200, DevAfarTour::wake, p -> !SleepManager.isAsleep(p));
+    }
+
     private static void hotel() {
+        if (asked("own") || asked("own1") || asked("own2") || asked("own3") || asked("own4") || asked("own5")) {
+            own();
+        }
+        if (asked("things")) {
+            add("wing_things", 260, (one, two) -> OwnTour.things(one, DevHome.HOME), null);
+            add("wing_things_gone", 20, (one, two) -> OwnTour.cleared(), null);
+        }
+        if (asked("river")) {
+            river();
+        }
         add("hotel_card", 700, (one, two) -> {
             Dreamrift.LOG.info("AFAR TOUR cards under the pillows: " + DevHotelTour.card(one, bed(one)) + " " + (SOLO || DevHotelTour.card(two, bed(two))));
             sleep(one);
@@ -148,6 +237,18 @@ final class DevAfarTour {
             add("hotel_second", 700, (one, two) -> sleep(two), (one, two) -> DevHotelTour.in(two));
         }
         add("hotel_lobby", 100, (one, two) -> Dreamrift.LOG.info("AFAR TOUR they are guests of one house: " + DevHotelTour.together(one, two)), null);
+        if (asked("desk")) {
+            // the Porter asks for a number, and the game types it in; then plate, second key and a larger room are ordered at the sheet
+            add("hotel_ask", 600, (one, two) -> DevHotelTour.speak(one), (one, two) -> OwnTour.named(one));
+            add("hotel_sheet", 160, (one, two) -> OwnTour.sheet(one), null);
+            add("hotel_ordered", 20, (one, two) -> OwnTour.ordered(one), null);
+            add("hotel_book", 80, (one, two) -> DevHotelTour.book(one), null);
+        }
+        if (asked("odd")) {
+            for (String odd : DevHotelTour.oddities()) {
+                add("hotel_odd_" + odd, 160, (one, two) -> DevHotelTour.odd(one, two, odd), null);
+            }
+        }
         String only = System.getProperty("dreamrift.afar.rooms", "");
         List<String> rooms = DevHotelTour.rooms();
         for (String room : rooms) {
@@ -217,15 +318,51 @@ final class DevAfarTour {
         }
     }
 
+    /** In four parts, each as long as a game may run where time is short: down to the Forest; the rest of the way, and the plain; she on his lid; and she wherever she goes after that. */
     private static void deep() {
-        each("deep_sleep", 400, DevAfarTour::sleep, SleepManager::isDreaming);
-        each("deep_pier", 200, p -> DeepCommands.set(p, -1), null);
-        for (int n = 0; n < Deep.LAYERS; n++) {
-            int layer = n;
-            each("deep_layer" + (n + 1), 260, p -> DeepCommands.set(p, layer), null);
+        for (int part = 0; part < 4; part++) {
+            if (!mine(part, 4)) {
+                continue;
+            }
+            String k = "deep" + (part + 1) + "_";
+            each(k + "sleep", 400, DevAfarTour::sleep, SleepManager::isDreaming);
+            if (part == 0) {
+                each(k + "pier", 200, p -> DeepCommands.set(p, -1), null);
+            }
+            for (int n = part == 0 ? 0 : 4; part < 2 && n < (part == 0 ? 4 : Deep.LAYERS); n++) {
+                int layer = n;
+                each(k + "layer" + (n + 1), 250, p -> DeepCommands.set(p, layer), null);
+            }
+            if (part == 1) {
+                each(k + "halt", 300, DevDeepAfar::halt, DevDeepAfar::wait);
+                each(k + "halt_there", 160, p -> { }, null);
+                each(k + "letters", 700, DevDeepAfar::letters, DevDeepAfar::gone);
+            }
+            if (part >= 2) {
+                each(k + "face", 300, DevDeepAfar::face, DevDeepAfar::there);
+                each(k + "she_begins", part == 2 ? 100 : 40, DevDeepAfar::begins, null);
+            }
+            // (all that is read from data may be read anew here too: among the animals, by the letters, and in the middle of her)
+            reload("deep" + (part + 1));
+            if (part == 2) {
+                for (int state : new int[]{Rig.GUST, Rig.DUST, Rig.GAZE, Rig.THINKS}) {
+                    each(k + "she_" + state, 120, p -> DevDeepAfar.attack(p, state), null);
+                }
+            }
+            if (part >= 2) {
+                each(k + "wall", 700, p -> { }, p -> DevDeepAfar.goes(p, Vigil.TURNS_AT, Frame.WALL));
+            }
+            if (part == 2) {
+                each(k + "wall_dust", 160, p -> DevDeepAfar.attack(p, Rig.DUST), null);
+            }
+            if (part == 3) {
+                each(k + "within", 700, p -> { }, p -> DevDeepAfar.goes(p, Vigil.ENTERS_AT, Frame.WITHIN));
+                each(k + "within_gaze", 160, p -> DevDeepAfar.attack(p, Rig.GAZE), null);
+                each(k + "she_folds", 700, p -> DevDeepAfar.does(p, Rig.FOLDS), DevDeepAfar::calm);
+                each(k + "words", 160, DevDeepAfar::words, null);
+            }
+            each(k + "out", 200, DevAfarTour::wake, p -> !SleepManager.isAsleep(p));
         }
-        reload("deep");
-        each("deep_out", 200, DevAfarTour::wake, p -> !SleepManager.isAsleep(p));
     }
 
     private static void nest() {
@@ -320,7 +457,7 @@ final class DevAfarTour {
     }
 
     private static String where(ServerPlayerEntity p) {
-        return String.format(Locale.ROOT, "%s %s in %s at %.1f %.1f %.1f", p.getEntityName(), SleepManager.isAsleep(p) ? SleepManager.isDreaming(p) ? "dreams" : "asleep" : "awake",
-            p.getWorld().getRegistryKey().getValue().getPath(), p.getX(), p.getY(), p.getZ());
+        return String.format(Locale.ROOT, "%s %s in %s at %.1f %.1f %.1f, level %d, under %s", p.getEntityName(), SleepManager.isAsleep(p) ? SleepManager.isDreaming(p) ? "dreams" : "asleep" : "awake",
+            p.getWorld().getRegistryKey().getValue().getPath(), p.getX(), p.getY(), p.getZ(), p.experienceLevel, p.getStatusEffects().stream().map(e -> e.getEffectType().getTranslationKey().replaceAll(".*\\.", "")).toList());
     }
 }

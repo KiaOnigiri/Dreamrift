@@ -48,7 +48,9 @@ public final class DevDeepShots {
 
     public static void init() {
         script = Path.of(System.getProperty("dreamrift.deep.shots"));
+        DeepChunkGenerator.bare = Boolean.getBoolean("dreamrift.deep.bare");
         ClientTickEvents.END_CLIENT_TICK.register(DevDeepShots::tick);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(DevDeepLast::tick);
     }
 
     /** What stands in the chat, line by line. */
@@ -67,7 +69,7 @@ public final class DevDeepShots {
         return all;
     }
 
-    private static void say(String words) {
+    static void say(String words) {
         Dreamrift.LOG.info("DEEPSHOT " + words);
     }
 
@@ -130,7 +132,7 @@ public final class DevDeepShots {
         }
     }
 
-    private static void server(MinecraftClient client, java.util.function.BiConsumer<MinecraftServer, ServerPlayerEntity> what) {
+    static void server(MinecraftClient client, java.util.function.BiConsumer<MinecraftServer, ServerPlayerEntity> what) {
         MinecraftServer server = client.getServer();
         server.execute(() -> {
             try {
@@ -467,6 +469,12 @@ public final class DevDeepShots {
                 }
                 p.getWorld().spawnEntity(e);
             });
+            // gc <name>: how much memory the game (and the server in it) holds here, when what nobody needs has been thrown away
+            case "gc" -> {
+                System.gc();
+                Runtime r = Runtime.getRuntime();
+                say("MEMORY " + a[1] + ": " + (r.totalMemory() - r.freeMemory() >> 20) + " MB");
+            }
             // adv: the tab of the deep's own advancements
             case "adv" -> {
                 net.minecraft.client.network.ClientAdvancementManager all = client.player.networkHandler.getAdvancementHandler();
@@ -731,7 +739,11 @@ public final class DevDeepShots {
                 s.getCommandManager().executeWithPrefix(p.getCommandSource().withLevel(4), c);
             });
             case "where" -> server(client, (s, p) -> say("at " + p.getPos() + " ocean " + ocean(p).x() + " " + ocean(p).z() + " seed " + ocean(p).seed + " umbrella " + java.util.Arrays.toString(DeepBuild.umbrella(ocean(p).seed)) + " divers " + java.util.Arrays.deepToString(DeepBuild.divers())));
-            default -> say("no such thing: " + a[0]);
+            default -> {
+                if (!DevDeepLast.act(client, a, whole)) {
+                    say("no such thing: " + a[0]);
+                }
+            }
         }
     }
 

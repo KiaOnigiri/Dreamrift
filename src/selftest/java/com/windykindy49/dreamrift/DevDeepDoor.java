@@ -89,6 +89,34 @@ public final class DevDeepDoor {
         return all;
     }
 
+    /** Nobody sits behind a player of the checks, so of the mod's own words to a client nothing is sent to them; of these they are told from now on all the same (as "packet dreamrift:<name>"). */
+    public static void listens(ServerPlayerEntity player, String... what) {
+        try {
+            Object addon = net.fabricmc.fabric.impl.networking.server.ServerNetworkingImpl.getAddon(player.networkHandler);
+            java.lang.reflect.Field ways = net.fabricmc.fabric.impl.networking.AbstractChanneledNetworkAddon.class.getDeclaredField("sendableChannels");
+            ways.setAccessible(true);
+            for (String one : what) {
+                @SuppressWarnings("unchecked")
+                java.util.Set<net.minecraft.util.Identifier> all = (java.util.Set<net.minecraft.util.Identifier>)ways.get(addon);
+                all.add(Dreamrift.id(one));
+            }
+        } catch (ReflectiveOperationException e) {
+            note("cannot listen: " + e);
+        }
+    }
+
+    /** What lies in somebody's pockets, for the log. */
+    public static String pockets(ServerPlayerEntity player) {
+        StringBuilder all = new StringBuilder();
+        for (int i = 0; i < player.getInventory().size(); i++) {
+            net.minecraft.item.ItemStack s = player.getInventory().getStack(i);
+            if (!s.isEmpty()) {
+                all.append(i).append(": ").append(s.getCount()).append(' ').append(net.minecraft.registry.Registries.ITEM.getId(s.getItem()).getPath()).append("; ");
+            }
+        }
+        return all.toString();
+    }
+
     /** Both at once; for each of the two asks for all there is. */
     public static void sent(ServerPlayerEntity player, java.util.List<String> said, java.util.List<String> heard) {
         try {
@@ -170,7 +198,7 @@ public final class DevDeepDoor {
     private static java.util.Map<Long, com.windykindy49.dreamrift.core.Visits.Place> lived;
 
     static void script(MinecraftServer server, Set<String> skip) {
-        boolean any = java.util.stream.Stream.of("d1", "d2", "d3", "d4", "d6", "d7", "d8").anyMatch(s -> !skip.contains(s));
+        boolean any = java.util.stream.Stream.of("d1", "d2", "d3", "d4", "d6", "d7", "d8", "d9", "d10", "d11").anyMatch(s -> !skip.contains(s));
         if (any) {
             // no nightmare comes of itself into what is watched here
             after(1, () -> {
@@ -201,6 +229,15 @@ public final class DevDeepDoor {
         if (!skip.contains("d8")) {
             com.windykindy49.dreamrift.deep.wakeful.DevDeep8.script(server);
         }
+        if (!skip.contains("d9")) {
+            com.windykindy49.dreamrift.deep.DevDeep9.script(server);
+        }
+        if (!skip.contains("d10")) {
+            com.windykindy49.dreamrift.deep.DevDeep10.script(server);
+        }
+        if (!skip.contains("d11")) {
+            com.windykindy49.dreamrift.deep.wakeful.DevDeep11.script(server);
+        }
         if (!skip.contains("d3")) {
             com.windykindy49.dreamrift.deep.DevDeep3.script(server);
         }
@@ -209,6 +246,9 @@ public final class DevDeepDoor {
         }
         if (only() && !skip.contains("d5")) {
             com.windykindy49.dreamrift.deep.DevDeep5.script(server);
+        }
+        if (only() && !skip.contains("d12")) {
+            com.windykindy49.dreamrift.deep.DevDeep12.script(server);
         }
         if (any) {
             after(1, () -> {
@@ -280,6 +320,10 @@ public final class DevDeepDoor {
             DevSelfTest.p.teleport(ow, 0.5, DevSelfTest.Y, 0.5, 0.0F, 0.0F);
         });
         script(server, Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
+        // (everything tried everywhere by a meddler, only where it is asked for: -Ddreamrift.trial=cbto)
+        if (System.getProperty("dreamrift.trial") != null) {
+            DevSelfTest5x.script(server);
+        }
         after(5, () -> {
             server.getWorlds().forEach(DevDeepDoor::free);
             DevSelfTest.finish();

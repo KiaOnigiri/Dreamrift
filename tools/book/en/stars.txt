@@ -1,0 +1,57 @@
+@@ section.stars.title
+The constellations
+
+@@ section.stars
+They are earned by deeds.
+
+// ------------------------------------------------------------
+@@ constellations.title
+Constellations
+
+@@ constellations.hint
+Earn your first star
+
+@@ constellations
+> To count the stars: no sleep till morning.
+
+Stars are given for deeds. For what you have seen for the first time. For what you have managed in a single night. For every place you have reached. For those you have beaten, and those you never hoped to beat.
+
+How many you have is written on the marker that sticks out over the top of the book. Press it, and light them.
+
+@@ constellations.1
+There are three constellations of five stars each, and they are lit in order. The first costs one star you have earned, the second two, the fifth five, fifteen in all for a constellation. One that is lit cannot be put out, so take your time choosing.
+
+## The Wanderer
+**A long flight.** In your own dream you fly twice as long.
+
+**Against the current.** The stream does not carry you off when you go against it.
+
+**A long thread.** A [[spool|bridge]] is woven twice as long, up to 32 blocks.
+
+**A light step.** On the plane you jump higher and farther.
+
+**The call of the whale.** Once a night crouch, touch a stream with an empty hand, and a [[whale|whale]] will carry you across.
+
+@@ constellations.2
+## The Interpreter
+**Generous lodes.** Each has a fifth more dreams in it.
+
+**A deep vial.** It holds 96 dreams instead of 64.
+
+**Two scraps.** Two are enough for the [[interpreter|interpreter's table]] instead of three.
+
+**The patience of a fisherman.** On the streams there is a [[fishing|bite]] twice as soon.
+
+**Sight through stone.** [[onirite|Onirite]] nearby shows through dreamstone.
+
+@@ constellations.3
+## The Guardian
+**Master of the dream.** In your own dream you strike harder.
+
+**A light sleeper.** A [[guests|stranger]] shows through the walls as soon as he has come in.
+
+**Half the loss.** Falling from the plane, or dying there, you lose only half of the night's dreams.
+
+**A quiet step.** A [[wanderers|wandering nightmare]] notices you from half as far.
+
+**A quick morning.** Being shaken after a bad waking passes twice as fast.

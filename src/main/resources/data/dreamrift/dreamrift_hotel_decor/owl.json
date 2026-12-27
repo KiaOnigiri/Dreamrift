@@ -1,0 +1,25 @@
+{
+ "values": {
+  "paper": "fan_brown",
+  "paper2": "lozenge_brown",
+  "wood": "walnut",
+  "door": "mahogany",
+  "floor": "dreamrift:hotel_parquet_dark",
+  "runner": "brown",
+  "cloth": "brown",
+  "drape": "green",
+  "shade": "yellow",
+  "ceiling": "dreamrift:hotel_plaster",
+  "tile": "dreamrift:hotel_tiles",
+  "linen": "brown",
+  "stairs": "minecraft:spruce_stairs",
+  "fence": "minecraft:spruce_fence",
+  "ballroom": "dreamrift:hotel_parquet_star",
+  "liftfloor": "dreamrift:hotel_parquet_star",
+  "sheet": "white"
+ },
+ "numbers": [
+  61,
+  70
+ ]
+}

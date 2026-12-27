@@ -469,6 +469,9 @@ final class Table extends Scene {
                         data.putBoolean("passed", true);
                         data.putInt("answered", this.right);
                     }
+                    if (com.windykindy49.dreamrift.block.Keepsakes.due(com.windykindy49.dreamrift.core.DreamerState.of(p), "double", p.getRandom())) {
+                        data.putBoolean("teaDue", true);
+                    }
                     WakingData.of(p).putInt("best", Math.max(WakingData.of(p).getInt("best"), this.right));
                     m.seenThrough(p);
                 }

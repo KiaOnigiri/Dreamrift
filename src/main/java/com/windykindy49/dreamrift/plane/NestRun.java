@@ -1181,7 +1181,14 @@ public final class NestRun {
         }
         LootTable table = world.getServer().getLootManager().getLootTable(LOOT);
         LootContextParameterSet params = new LootContextParameterSet.Builder(world).add(LootContextParameters.ORIGIN, at).add(LootContextParameters.THIS_ENTITY, player).build(LootContextTypes.GIFT);
+        if (d.count(Nest.WINS) == 0) {
+            // its head for certain the first time, and by chance after that
+            out.add(new ItemStack(ModItems.EATER_TROPHY));
+        }
         for (ItemStack stack : table.generateLoot(params)) {
+            if (d.count(Nest.WINS) == 0 && stack.isOf(ModItems.EATER_TROPHY)) {
+                continue;
+            }
             boolean thing = stack.isOf(ModItems.SLEEPWALKER_MASK) || stack.isOf(ModItems.WEAVER_MANTLE) || stack.isOf(ModItems.EATER_FANG);
             out.add(thing && owns(player, d, stack.getItem()) ? new ItemStack(ModItems.NIGHTMARE_TROPHY) : stack);
         }

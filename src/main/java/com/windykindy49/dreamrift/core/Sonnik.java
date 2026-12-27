@@ -19,7 +19,7 @@ import net.minecraft.text.Text;
 public final class Sonnik {
     /** Every entry in the order the book shows them. */
     public static final List<String> ENTRIES = List.of("sonnik", "moth", "lantern", "drowser", "sand", "core", "headboard", "first_dream", "dreams", "vial",
-        "body", "time", "long_night", "sleepless", "edge", "diary", "shade", "pillow", "hourglass", "alarm", "bell", "brew", "shrine",
+        "body", "time", "long_night", "night_vial", "moon_nail", "keepsakes", "sleepless", "edge", "diary", "shade", "pillow", "hourglass", "alarm", "bell", "brew", "shrine",
         "wonders", "creature_sleep", "spindle", "mob_dreams", "fragments", "token",
         "thread", "moon_water", "interpreter", "essence", "mobile", "potions", "lulling", "nightmare", "seed", "fears", "fear_chase", "fear_darkness", "fear_doors", "fear_falling",
         "fear_silence", "fear_lateness", "fear_double", "fear_mire", "fear_familiar", "lucid", "gifts", "seepage", "stains", "healing", "bedside",
@@ -42,9 +42,14 @@ public final class Sonnik {
         "hotel_bell", "hotel_sign", "hotel_robe", "hotel_plan_doors", "hotel_plan_walls", "hotel_plan_lights", "hotel_plan_furniture", "hotel_plan_service",
         "hotel_linen", "hotel_flood", "hotel_upside", "hotel_garden", "hotel_matron", "hotel_oversleeper", "hotel_neighbour", "hotel_room_breathing", "hotel_room_mirror", "hotel_room_downpour",
         "hotel_room_flip", "hotel_room_painting", "hotel_room_door_tree", "hotel_room_giant", "hotel_room_own", "hotel_through_door", "hotel_livery", "hotel_watering_can", "hotel_phone", "hotel_plan_lift",
+        "hotel_night", "hotel_fears", "hotel_luggage", "hotel_yesterday", "hotel_yours", "hotel_hall", "hotel_echo", "hotel_manager", "hotel_room_one_lamp", "hotel_room_lights_out", "hotel_room_cases",
+        "hotel_room_nested", "hotel_room_watchers", "hotel_room_two_times", "hotel_room_cords", "hotel_room_echo_hall", "hotel_room_misplaced", "hotel_room_selves", "hotel_luggage_cart", "hotel_strange_key",
+        "hotel_watch",
+        "own_key", "own_door", "own_room", "own_second", "wing_postcards", "wing_door", "wing_beyond", "wing_two", "wing_waltz", "wing_steps", "wing_clock", "wing_dark", "wing_feather", "wing_liar",
+        "wing_gifts", "wing_staff", "wing_thirteen", "wing_tag", "wing_cat",
         "waking_coin", "waking_mornings", "waking_plain", "waking_day_off", "waking_yesterday", "waking_inside_out", "waking_nobody", "waking_eyes", "waking_table",
         "waking_oddities", "waking_checks", "waking_lucid", "waking_double", "waking_guard", "waking_errands", "waking_together", "waking_face",
-        "deep_stream", "deep_ferry", "deep_bell", "deep_memory", "deep_photos", "deep_gifts", "deep_twilight", "deep_street", "deep_whales", "deep_anchors", "deep_silence", "deep_things", "deep_memories", "deep_dome", "deep_blocks",
+        "deep_stream", "deep_ferry", "deep_bell", "deep_memory", "deep_photos", "deep_gifts", "deep_twilight", "deep_street", "deep_whales", "deep_anchors", "deep_silence", "deep_white", "deep_sleeper", "deep_insomnia", "deep_things", "deep_memories", "deep_names", "deep_dome", "deep_blocks",
         "bed_light", "bed_room", "bed_night", "bed_child", "bed_shoebox", "bed_badges", "bed_carpet", "bed_town", "bed_desk", "bed_finds", "bed_mending", "bed_flashlight", "bed_yoyo", "bed_slingshot",
         "bed_water_pistol", "bed_top", "bed_paper_plane", "bed_car", "bed_bear", "bed_squad", "bed_captain", "bed_fort", "bed_bricks", "bed_defence", "bed_crayons", "bed_album", "bed_friend",
         "bed_dust", "bed_sock_snake", "bed_broken", "bed_branch", "bed_travel_fort", "bed_door", "bed_doll_house", "bed_doll", "bed_seamstress", "bed_rapier", "bed_wardrobe", "bed_moth", "bed_hamster",
@@ -55,7 +60,7 @@ public final class Sonnik {
     public static final java.util.Set<String> STORY = java.util.Set.of("page_1", "page_2", "page_3", "page_4", "page_5", "page_6", "page_7", "page_8", "page_9",
         "page_10", "page_11", "page_12", "last_pier", "first_island");
     /** The entries of chapters apart, which are no part of the whole book, and which no loose page tells of before their own door has been found. */
-    public static final java.util.function.Predicate<String> APART = e -> e.startsWith("hotel_") || e.startsWith("waking_") || e.startsWith("deep_") || e.startsWith("bed_");
+    public static final java.util.function.Predicate<String> APART = e -> e.startsWith("hotel_") || e.startsWith("own_") || e.startsWith("wing_") || e.startsWith("waking_") || e.startsWith("deep_") || e.startsWith("bed_");
     private static final Map<Item, String> BY_ITEM = new LinkedHashMap<>();
 
     private Sonnik() {
@@ -63,6 +68,13 @@ public final class Sonnik {
 
     public static void init() {
         BY_ITEM.put(ModItems.DREAM_POLLEN, "moth");
+        BY_ITEM.put(ModItems.NIGHT_VIAL, "night_vial");
+        for (Item nail : List.of(ModItems.BAD_NAIL, ModItems.MIDNIGHT_NAIL, ModItems.EATER_NAIL, ModItems.SLEEPLESS_NAIL, ModItems.PIN_NAIL, ModItems.DOUBLE_NAIL, ModItems.THIRTEENTH_NAIL)) {
+            BY_ITEM.put(nail, "moon_nail");
+        }
+        for (Item trophy : List.of(ModItems.TERROR_TROPHY, ModItems.EATER_TROPHY, ModItems.MANAGER_TROPHY, ModItems.BOGEY_TROPHY, ModItems.DOUBLE_TROPHY)) {
+            BY_ITEM.put(trophy, "keepsakes");
+        }
         BY_ITEM.put(ModItems.LETTER_BOTTLE, "bottles");
         BY_ITEM.put(ModItems.EATER_HEART, "eater_things");
         BY_ITEM.put(ModItems.DREAM_ANCHOR, "anchor");
@@ -231,10 +243,18 @@ public final class Sonnik {
     /** How many chapters a reader may keep a ribbon in. */
     public static final int MARKS = 8;
 
-    /** A chapter has been opened: it is new no longer. */
+    /** A chapter has been opened: it is new no longer. So is what has been added to it since another was opened: chapter+other. */
     public static void read(ServerPlayerEntity player, String chapter) {
-        if (chapter.matches("[a-z0-9_]{1,48}")) {
-            DreamerState.of(player).known.add("read." + chapter);
+        Dreamer d = DreamerState.of(player);
+        if (chapter.matches("[a-z0-9_]{1,48}(\\+[a-z0-9_]{1,48})?") && d.known.size() < 9999) {
+            d.known.add("read." + chapter);
+        }
+    }
+
+    /** Something the book tells of is to be done: "guard/..." calls one of the reader's guards home. */
+    public static void ask(ServerPlayerEntity player, String what) {
+        if (what.startsWith("guard/")) {
+            com.windykindy49.dreamrift.guard.Muster.ask(player, what.substring(6));
         }
     }
 
@@ -394,6 +414,9 @@ public final class Sonnik {
         com.windykindy49.dreamrift.waking.WakingBook.notes(d, notes);
         com.windykindy49.dreamrift.hotel.Hotel.notes(d, notes);
         com.windykindy49.dreamrift.deep.Lost.notes(d, notes);
+        if (knows(d, "guard_muster")) {
+            notes.put("guard_muster", com.windykindy49.dreamrift.guard.Muster.roll(player));
+        }
         List<String> read = new ArrayList<>();
         for (String k : d.known) {
             if (k.startsWith("read.")) {

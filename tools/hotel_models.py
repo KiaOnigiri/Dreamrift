@@ -16,6 +16,8 @@ HROT = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 _T = lambda n: f'{M}:block/hotel_{n}'
 
 def hmodel(name, obj):
+    # (the game throws a model away whole when one of its boxes reaches further than a block beyond its own)
+    assert all(-16 <= v <= 32 for e in obj.get('elements', ()) for v in e['from'] + e['to']), name
     w(f'{A}/models/block/hotel_{name}.json', obj)
 def hitem(name, obj):
     w(f'{A}/models/item/hotel_{name}.json', obj)

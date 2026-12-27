@@ -56,7 +56,7 @@ public final class HotelBlockRenderers {
     }
 
     static void register() {
-        ModelLoadingPlugin.register(context -> context.addModels(HOUR, MINUTE, SECOND, LIFT, HotelWorn.OPEN, HotelWorn.ROLLED));
+        ModelLoadingPlugin.register(context -> context.addModels(HOUR, MINUTE, SECOND, LIFT, Late.PENDULUM, HotelWorn.OPEN, HotelWorn.ROLLED));
         Assembled.register();
     }
 
@@ -76,12 +76,12 @@ public final class HotelBlockRenderers {
     }
 
     /** One corner of a flat picture. */
-    private static void corner(VertexConsumer buf, MatrixStack.Entry m, float x, float y, float z, float u, float v, int light, int overlay, float nx, float ny, float nz, float r, float g, float b, float a) {
+    static void corner(VertexConsumer buf, MatrixStack.Entry m, float x, float y, float z, float u, float v, int light, int overlay, float nx, float ny, float nz, float r, float g, float b, float a) {
         buf.vertex(m.getPositionMatrix(), x, y, z).color(r, g, b, a).texture(u, v).overlay(overlay).light(light).normal(m.getNormalMatrix(), nx, ny, nz).next();
     }
 
     /** An upright picture that looks north, from one corner to the other; seen from the north x runs to the left. */
-    private static void upright(VertexConsumer buf, MatrixStack.Entry m, float x0, float y0, float x1, float y1, float z, float u0, float v0, float u1, float v1, int light, int overlay) {
+    static void upright(VertexConsumer buf, MatrixStack.Entry m, float x0, float y0, float x1, float y1, float z, float u0, float v0, float u1, float v1, int light, int overlay) {
         corner(buf, m, x1, y0, z, u0, v1, light, overlay, 0.0F, 0.0F, -1.0F, 1.0F, 1.0F, 1.0F, 1.0F);
         corner(buf, m, x0, y0, z, u1, v1, light, overlay, 0.0F, 0.0F, -1.0F, 1.0F, 1.0F, 1.0F, 1.0F);
         corner(buf, m, x0, y1, z, u1, v0, light, overlay, 0.0F, 0.0F, -1.0F, 1.0F, 1.0F, 1.0F, 1.0F);
@@ -89,7 +89,7 @@ public final class HotelBlockRenderers {
     }
 
     /** Polished brass is never quite dark: a number has to be read by the light there is. */
-    private static int polished(int light) {
+    static int polished(int light) {
         return Math.max(light & 0xFFFF, 11 << 4) | light & 0xFFFF0000;
     }
 
@@ -110,6 +110,14 @@ public final class HotelBlockRenderers {
             float x1 = x + wide / 2.0F - i * 6 * px, x0 = x1 - 5 * px;
             upright(buf, m.peek(), x0, y - 4.5F * px, x1, y + 4.5F * px, z, (d * 8 + 1) / 128.0F, 10.0F / 32.0F, (d * 8 + 6) / 128.0F, 19.0F / 32.0F, light, overlay);
         }
+    }
+
+    /** The brass plate of a door and the number on it, on an upright face that looks north. */
+    static void plate(String number, MatrixStack m, VertexConsumerProvider consumers, int light, int overlay) {
+        VertexConsumer buf = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(PLATE));
+        int lit = polished(light);
+        upright(buf, m.peek(), 4.0F * P, 22.0F * P, 12.0F * P, 27.0F * P, -0.012F, 0.0F, 0.0F, 8.0F / 16.0F, 5.0F / 16.0F, lit, overlay);
+        number(number, 0.5F, 24.4F * P, -0.022F, 6.6F * P, m, consumers, lit, overlay);
     }
 
     // ------------------------------------------------------------------------------------------------ doors
@@ -174,10 +182,13 @@ public final class HotelBlockRenderers {
                 // the plate is on the side one comes from
                 m.push();
                 face(m, Direction.WEST);
-                VertexConsumer buf = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(PLATE));
-                int lit = polished(light);
-                upright(buf, m.peek(), 4.0F * P, 22.0F * P, 12.0F * P, 27.0F * P, -0.012F, 0.0F, 0.0F, 8.0F / 16.0F, 5.0F / 16.0F, lit, overlay);
-                number(e.number, 0.5F, 24.4F * P, -0.022F, 6.6F * P, m, consumers, lit, overlay);
+                plate(e.number, m, consumers, light, overlay);
+                m.pop();
+            }
+            if (e.fear > 0) {
+                m.push();
+                face(m, Direction.WEST);
+                Late.warning(e, delta, m, consumers, light, overlay);
                 m.pop();
             }
             if (e.eye > 0L && e.getWorld() != null) {
@@ -292,7 +303,10 @@ public final class HotelBlockRenderers {
             }
             m.push();
             face(m, st.get(Furniture.FACING));
-            if (st.isOf(HotelBlocks.PHONE)) {
+            if (st.isOf(HotelBlocks.SMALL_DOOR)) {
+                boolean half = st.get(com.windykindy49.dreamrift.hotel.block.Late.SmallDoor.HALF_SIZE);
+                number(e.number, 0.5F, (half ? 11.55F : 6.95F) * P, 15.05F * P - 0.006F, (half ? 3.4F : 2.0F) * P, m, consumers, polished(light), overlay);
+            } else if (st.isOf(HotelBlocks.PHONE)) {
                 // in the middle of the dial
                 m.translate(0.5F, 3.2F * P, 4.0F * P);
                 m.scale(0.36F, 0.36F, 0.36F);
@@ -344,7 +358,12 @@ public final class HotelBlockRenderers {
 
         @Override
         public boolean rendersOutsideBoundingBox(Fittings.Face e) {
-            return e.getCachedState().isOf(HotelBlocks.DOLLHOUSE);
+            return e.getCachedState().isOf(HotelBlocks.DOLLHOUSE) || e.getCachedState().isOf(HotelBlocks.GREAT_CLOCK);
+        }
+
+        @Override
+        public int getRenderDistance() {
+            return 96;
         }
 
         @Override
@@ -363,9 +382,16 @@ public final class HotelBlockRenderers {
                 }
                 return;
             }
+            if (st.isOf(HotelBlocks.GREAT_CLOCK)) {
+                Late.great(e, st, delta, m, consumers);
+                return;
+            }
             m.push();
             face(m, st.get(Furniture.FACING));
             float t = Math.floorMod(world.getTime(), 72000L) + delta;
+            if (st.isOf(HotelBlocks.GRAND_CLOCK)) {
+                Late.grand(e, st, world, t, m, consumers, light, overlay);
+            }
             if (st.isOf(HotelBlocks.CLOCK)) {
                 clock(st, world, t, m, consumers, light, overlay);
             } else if (st.isOf(HotelBlocks.LIFT_DIAL) && !Hotel.is(world)) {
@@ -386,7 +412,7 @@ public final class HotelBlockRenderers {
             return Math.floorMod(n * 7 + n * n * 3, 9) / 8.0F;
         }
 
-        private static void clock(BlockState st, World world, float t, MatrixStack m, VertexConsumerProvider consumers, int light, int overlay) {
+        static void clock(BlockState st, World world, float t, MatrixStack m, VertexConsumerProvider consumers, int light, int overlay) {
             float hour, minute, second;
             if (Hotel.is(world)) {
                 // it is always five to thirteen here, and the clock tries to get on and cannot
@@ -418,6 +444,88 @@ public final class HotelBlockRenderers {
             m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(degrees));
             m.translate(-0.5F, -y * P, 0.0F);
             part(st, id, m, consumers, light, overlay);
+            m.pop();
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ of the floors above the sixtieth
+
+    /** The black plate on a door behind which a rule out of the Book of fears holds; clocks as tall as a man; the great dial under the ceiling of the ballroom. */
+    private static final class Late {
+        static final Identifier PENDULUM = Dreamrift.id("block/hotel_pendulum");
+        private static final Identifier SIGNS = Dreamrift.id("textures/entity/hotel_fear_plates.png"), DIAL = Dreamrift.id("textures/entity/hotel_great_dial.png"), HANDS = Dreamrift.id("textures/entity/hotel_great_hands.png");
+
+        /** It hangs on the handle by a cord, with the sign of the fear on it, and swings when somebody comes near. */
+        static void warning(HotelDoorBlock.Entity e, float delta, MatrixStack m, VertexConsumerProvider consumers, int light, int overlay) {
+            int n = e.fear - 1;
+            float t = e.getWorld() == null ? 0.0F : Math.floorMod(e.getWorld().getTime(), 72000L) + delta;
+            m.translate(3.4F * P, 16.6F * P, -0.09F);
+            m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(4.0F * MathHelper.sin(t * 0.11F) + 1.6F * MathHelper.sin(t * 0.47F)));
+            VertexConsumer buf = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SIGNS));
+            float u = n % 5 * 16.0F / 80.0F, v = n / 5 * 24.0F / 48.0F;
+            upright(buf, m.peek(), -4.0F * P, -11.0F * P, 4.0F * P, 1.0F * P, 0.0F, u, v, u + 16.0F / 80.0F, v + 24.0F / 48.0F, polished(light), overlay);
+        }
+
+        static void grand(Fittings.Face e, BlockState st, World world, float t, MatrixStack m, VertexConsumerProvider consumers, int light, int overlay) {
+            if (st.get(Furniture.HALF) == DoubleBlockHalf.UPPER) {
+                // the hands of the clock on the wall, a little smaller, on its dial
+                m.push();
+                m.translate(0.5F, 7.8F * P, 4.0F * P);
+                m.scale(0.66F, 0.66F, 0.66F);
+                m.translate(-0.5F, -0.5F, -14.3F * P);
+                Faces.clock(st, world, Hotel.is(world) ? t + (e.getPos().asLong() * 31L & 1023L) : t, m, consumers, light, overlay);
+                m.pop();
+                return;
+            }
+            // (it goes once to and fro in two seconds, and no two of them together)
+            m.push();
+            m.translate(0.0F, 1.0F, 1.0F * P);
+            m.translate(0.5F, 8.0F * P - 0.42F, 0.0F);
+            m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(7.5F * MathHelper.sin(t * 0.157F + (e.getPos().asLong() & 7L))));
+            m.scale(0.86F, 0.86F, 0.86F);
+            m.translate(-0.5F, -8.0F * P, 0.0F);
+            part(st, PENDULUM, m, consumers, light, overlay);
+            m.pop();
+        }
+
+        /** A dial of twelve blocks across. While they fight under it its long hand goes round once from stroke to stroke, and stands still when time does; else it shows what every clock in the house shows. */
+        static void great(Fittings.Face e, BlockState st, float delta, MatrixStack m, VertexConsumerProvider consumers) {
+            World world = e.getWorld();
+            boolean over = st.get(com.windykindy49.dreamrift.hotel.block.Late.GreatClock.OVER);
+            float minute, hour;
+            if (e.data.length == 4) {
+                // (whether it goes; since when, or how far it had come; how long it goes round; which hour it is)
+                float k = e.data[0] == 1 ? ((int)(world.getTime() & 0x3FFFFFFFL) - e.data[1] + delta) / e.data[2] : e.data[1] / (float)e.data[2];
+                minute = 360.0F * MathHelper.clamp(k, 0.0F, 1.0F);
+                hour = e.data[3] * 360.0F / 13.0F;
+            } else {
+                float t = Math.floorMod(world.getTime(), 72000L) + delta, s = t / 20.0F;
+                minute = 330.0F - 1.6F * MathHelper.sin(MathHelper.clamp((s - MathHelper.floor(s)) * 7.0F, 0.0F, 1.0F) * 3.1415927F);
+                hour = 360.0F * (12.0F + 55.0F / 60.0F) / 13.0F;
+            }
+            m.push();
+            m.translate(0.5F, over ? 0.0F : 1.0F, 0.5F);
+            // on the floor one reads it from above; for the ceiling the same picture is turned over, about the line from the way in to the way out. Its thirteen is towards the way in both times
+            if (!over) {
+                m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
+            }
+            lies(m, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(DIAL)), 0.012F, 6.4F, 6.4F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F);
+            VertexConsumer buf = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(HANDS));
+            lies(m, buf, 0.07F, 0.9F, 4.6F, 0.0F, 0.0F, 0.5F, 1.0F, hour);
+            lies(m, buf, 0.13F, 0.9F, 6.0F, 0.5F, 0.0F, 1.0F, 1.0F, minute);
+            m.pop();
+        }
+
+        /** A picture that lies flat about the middle, so far to every side, turned clockwise for whoever looks down on it. The hands stand with their foot at the lower edge of their picture. */
+        private static void lies(MatrixStack m, VertexConsumer buf, float y, float w, float h, float u0, float v0, float u1, float v1, float degrees) {
+            m.push();
+            m.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(degrees));
+            MatrixStack.Entry p = m.peek();
+            float near = w == h ? h : 0.9F;
+            corner(buf, p, -w, y, near, u0, v1, 15728880, OverlayTexture.DEFAULT_UV, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F);
+            corner(buf, p, w, y, near, u1, v1, 15728880, OverlayTexture.DEFAULT_UV, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F);
+            corner(buf, p, w, y, -h, u1, v0, 15728880, OverlayTexture.DEFAULT_UV, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F);
+            corner(buf, p, -w, y, -h, u0, v0, 15728880, OverlayTexture.DEFAULT_UV, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F);
             m.pop();
         }
     }

@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:hotel_chandelier"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.hotel.own_penthouse.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.hotel.own_penthouse.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deeds/hotel/own_suite"
+}

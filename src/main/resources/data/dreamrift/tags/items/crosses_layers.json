@@ -29,6 +29,17 @@
     "dreamrift:hotel_umbrella",
     "dreamrift:hotel_lighter",
     "dreamrift:hotel_hairpin",
+    "dreamrift:hotel_watch",
+    "dreamrift:hotel_strange_key",
+    "dreamrift:hotel_livery_cap",
+    "dreamrift:hotel_livery_coat",
+    "dreamrift:hotel_livery_trousers",
+    "dreamrift:hotel_livery_shoes",
+    "dreamrift:own_key",
+    "dreamrift:own_key_second",
+    "dreamrift:own_plate",
+    "dreamrift:wing_postcard",
+    "dreamrift:wing_tag",
     "dreamrift:deep_camera",
     "dreamrift:deep_photo",
     "dreamrift:deep_album",
@@ -38,6 +49,8 @@
     "dreamrift:deep_suit_boots",
     "dreamrift:deep_whale_shell",
     "dreamrift:deep_harpoon",
-    "dreamrift:deep_sounder"
+    "dreamrift:deep_sounder",
+    "dreamrift:deep_tin",
+    "dreamrift:night_vial"
   ]
 }

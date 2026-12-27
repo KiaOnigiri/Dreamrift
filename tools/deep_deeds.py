@@ -44,7 +44,17 @@ def deep_deeds():
             ('speaks', 'knows_you', mc('amethyst_shard'), 'challenge', 'Did you say something?', 'Ты что-то сказал?', 'Choose a third memory for an item', 'Выберите вещи третье воспоминание'),
             ('washed', 'remembers', mc('water_bucket'), 'task', 'A clean slate', 'С чистого листа', 'Leave a woken item overnight in the water of the Forest of Anchors or deeper', 'Оставьте разбуженную вещь на ночь в воде Леса якорей или глубже'),
             ('found_again', 'awake', mc('chest'), 'goal', 'There you are', 'Вот ты где', 'Find a lost woken item on the floor of the Twilight', 'Найдите на дне Сумерек потерянную разбуженную вещь'),
-            ('chain_end', 'layer_4', 'deep_chain', 'goal', 'The chain goes on', 'Цепь идёт дальше', 'Take the bell to a depth of 750 blocks', 'Опустите колокол на глубину 750 блоков')]:
+            ('layer_5', 'gift_4', 'deep_drift', 'task', 'Nobody has walked here', 'Здесь никто не ходил', 'Reach the white plain under the Silence', 'Доберитесь до белой равнины под Безмолвием'),
+            ('letter', 'layer_5', 'deep_addressed', 'goal', 'Return to sender', 'Адресат найден', 'Give a letter without a name to the right one', 'Отдайте письмо без имени тому, кому оно написано'),
+            ('gift_5', 'letter', mc('rail'), 'challenge', 'All aboard', 'Провожающие', 'See off the train from the halt', 'Проводите поезд с полустанка'),
+            ('layer_6', 'gift_5', 'deep_skin', 'task', 'Shh', 'Тс-с', 'Swim into the sea under the sea', 'Войдите в море под морем'),
+            ('chain_end', 'layer_6', 'deep_chain', 'goal', 'The end of the chain', 'Конец цепи', 'Take the bell to a depth of 900 blocks', 'Опустите колокол на глубину 900 блоков'),
+            ('photo_shown', 'layer_6', 'deep_photo', 'goal', 'Look at this', 'Посмотри сюда', 'Show Insomnia a photograph', 'Покажите Бессоннице снимок'),
+            ('wide_awake', 'layer_6', mc('clock'), 'task', 'Wide awake', 'Сна ни в одном глазу', 'Let Insomnia open the eyelid all the way', 'Дайте Бессоннице открыть веко до конца'),
+            ('insomnia', 'layer_6', 'deep_lullaby_bell', 'challenge', 'Good night', 'Спокойной ночи', 'Put Insomnia to sleep', 'Усыпите Бессонницу'),
+            ('gift_6', 'insomnia', 'deep_folded', 'challenge', 'He sleeps soundly', 'Спит крепко', 'Let the Sleeper sleep on undisturbed', 'Верните Спящему крепкий сон'),
+            ('murmur', 'gift_6', 'deep_tin', 'goal', 'Is anyone there?', 'Меня слышно?', 'Tell the Sleeper what the world will dream of', 'Подскажите Спящему, что приснится миру'),
+            ('true_name', 'gift_6', mc('name_tag'), 'challenge', "So that's what you're called", 'Так вот как тебя зовут', 'Learn the true name of an item', 'Узнайте настоящее имя вещи')]:
         t(A_ + did + '.title', en, ru)
         t(A_ + did + '.desc', den, dru)
         d = {'display': {'icon': {'item': icon if ':' in icon else f'{M}:{icon}'}, 'title': {'translate': A_ + did + '.title'}, 'description': {'translate': A_ + did + '.desc'}, 'frame': frame,

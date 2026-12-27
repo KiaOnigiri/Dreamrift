@@ -5,6 +5,8 @@ t('advancement.dreamrift.root.title', 'Dreamrift', 'Разлом снов')
 t('advancement.dreamrift.root.desc', 'What a dreamer has seen and done. The dream book tells the rest', 'Что сновидец видел и сделал. Остальное расскажет сонник')
 t('advancement.dreamrift.all_fears.title', 'Nine fears', 'Девять страхов')
 t('advancement.dreamrift.all_fears.desc', 'Learn every one of the nine rules a nightmare can have', 'Узнай все девять правил, какие бывают у кошмара')
+t('advancement.dreamrift.moon_held.title', 'The Moon on a Thread', 'Луна на нитке')
+t('advancement.dreamrift.moon_held.desc', 'Hold the moon until the thread wears through by itself', 'Держите луну, пока нитка не перетрётся сама')
 t('advancement.dreamrift.whole_book.title', 'The book is written', 'Сонник дописан')
 t('advancement.dreamrift.whole_book.desc', 'Open every chapter of the dream book and read all twelve pages of the old story', 'Открой все главы сонника и прочти все двенадцать страниц старой истории')
 
@@ -48,6 +50,9 @@ _DEEDS = [
     ('loom', 'rank_4', 'loom', 'task'),
     ('trials', 'loom', 'trials', 'goal'),
     ('source', 'rank_4', 'source', 'goal'),
+    ('night_vial', 'rank_1', 'night_vial', 'task'),
+    ('moon_nail', 'night_vial', 'moon_nail', 'goal'),
+    ('moon_held', 'moon_nail', 'held', 'challenge'),
     ('whole_book', 'root', 'book', 'challenge'),
 ]
 def _deed(did, parent, icon, title, desc, frame, criteria):
@@ -69,6 +74,8 @@ for did, parent, what, frame in _DEEDS:
         _deed(did, parent, ch['icon'], f'sonnik.{M}.rank.{parts[1]}', f'book.{M}.{parts[2]}.hint', frame, never)
     elif what == 'fears':
         _deed(did, parent, f'{M}:nightmare_trophy', 'advancement.dreamrift.all_fears.title', 'advancement.dreamrift.all_fears.desc', frame, never)
+    elif what == 'held':
+        _deed(did, parent, f'{M}:eater_nail', 'advancement.dreamrift.moon_held.title', 'advancement.dreamrift.moon_held.desc', frame, never)
     elif what == 'book':
         _deed(did, parent, 'minecraft:writable_book', 'advancement.dreamrift.whole_book.title', 'advancement.dreamrift.whole_book.desc', frame, never)
     else:

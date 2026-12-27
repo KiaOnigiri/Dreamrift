@@ -131,6 +131,11 @@ public final class Gifts {
             // he has played at being large, and somebody has laughed him small: buttons for the seamstress, and a crayon for the one that is on his face now
             wait(d, new ItemStack(BedItems.BUTTON, Math.min(64, prize)), new ItemStack(BedItems.CRAYONS[player.getRandom().nextInt(BedItems.CRAYONS.length)]));
         }
+        if (d.memory.getBoolean("bogey_horns")) {
+            // (who has been there when he was laughed small has something to show for it)
+            d.memory.remove("bogey_horns");
+            wait(d, new ItemStack(com.windykindy49.dreamrift.registry.ModItems.BOGEY_TROPHY));
+        }
         if (n > 0) {
             wait(d, new ItemStack(BedItems.BADGES[n - 1]));
             BedLearn.grant(player, "bed_night_" + n);

@@ -146,3 +146,5 @@ for _k, _en, _ru in [
         ('deep_goldfish', 'Goldfish', 'Золотая рыбка'), ('deep_goldfish.note', 'In the Silence of the Deep Sleep, at depths from %s to %s', 'В Безмолвии Глубокого сна, на глубине от %s до %s'),
         ('deep_pearl_table.note', 'Wakes things only in the Deep Sleep, in a dry place under water', 'Будит вещи только в Глубоком сне, в сухом месте под водой')]:
     t(f'viewer.{M}.{_k}', _en, _ru)
+
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'deep3_lang.py'), encoding='utf-8').read())                       # the last stage

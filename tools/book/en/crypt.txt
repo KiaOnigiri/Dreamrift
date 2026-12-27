@@ -1,0 +1,155 @@
+@@ section.crypt.title
+The Black Crypt
+
+@@ section.crypt
+There is a house where any fire you bring goes out.
+
+// ------------------------------------------------------------
+@@ abode.title
+The abode of sleepwalkers
+
+@@ abode.hint
+Obtain a night candle
+
+@@ abode
+> A monk with his eyes shut: pass by quietly.
+
+An abandoned monastery: cells under steep roofs, an arcade around a yard, a bell over the chapel. Its keepers walk in their sleep and do not touch one who creeps. Run by, or come right up to one, and it wakes.
+
+In the chest of the chapel lie a [[candles|night candle]], tangled thread, and a page with a potion recipe.
+
+// ------------------------------------------------------------
+@@ sandman.title
+The Sandman
+
+@@ sandman.hint
+Speak to the Sandman
+
+@@ sandman
+> To meet the Sandman: yawning till morning.
+
+Now and then he comes into the waking world for one night. He takes [[moth|dream pollen]] and gives sleepy sand and pages for it, and in his sack lies a [[candles|night candle]], also for sale. Strike him, and he throws sand and is gone. At dawn he is gone in any case.
+
+Where he lives on the other nights he will not say. But if you ever meet him at home, the prices there are different.
+
+// ------------------------------------------------------------
+@@ candles.title
+Three night candles
+
+@@ candles.hint
+Carry the night candle out of a villager's dream
+
+@@ candles
+> A candle that burns downward: midnight.
+
+One lies in the chest of the [[abode|abode of sleepwalkers]]. Another the [[sandman|Sandman]] sells. The third burns in the dream of a [[villagers|villager]], and only one who is [[lucid|Lucid]] sees it there. No villager has two.
+
+@@ candles.night_candle
+Its flame reaches down. Three of these are wanted, and they are lit at midnight.
+
+// ------------------------------------------------------------
+@@ crypt_omen.title
+The omen of the crypt
+
+@@ crypt_omen.hint
+Receive an omen of the Black Crypt. Requires the Lucid rank
+
+@@ crypt_omen
+> A black house is dreamt by those who are expected there.
+
+The [[crypt|Black Crypt]] is on no map. It is shown in a dream, and only to the [[lucid|Lucid]]: an omen names the side and the distance from the bed. Those the crypt still calls are sent it more often, and one who falls asleep in a [[places|moon glade]] always.
+
+// ------------------------------------------------------------
+@@ crypt.title
+The Black Crypt
+
+@@ crypt.hint
+Go down into the Black Crypt, or open its sealed door
+
+@@ crypt
+> To go down a dark staircase: cold hands.
+
+A black house over a flight of stairs. Light you bring does not hold here: torches fall from the walls, and with every room the dark is thicker. At the bottom, before a sealed door, stands a guard. He cannot be killed.
+
+@@ crypt.1
+## The way there
+First become [[lucid|Lucid]]. Nobody else is shown the crypt, or sees the candle in a villager's dream.
+
+Then gather [[candles|three night candles]] and wait for an [[crypt_omen|omen]]. It will say on which side to look, and how far. If you tire of waiting, sleep in a [[places|moon glade]].
+
+You need not bring torches.
+
+@@ crypt.2
+## The guard at the door
+He has the key, only he keeps it in his dream. [[lulling|Put him to sleep]], go in to him with a [[spindle|spindle]], and take it.
+
+Behind the door stands the [[altar|black altar]]. Set the candles on it and light them at midnight.
+
+## What for
+They say the one who answers has a sting. And that something very sharp can be made of it.
+
+@@ crypt.crypt_key
+Lies in the guard's dream. Opens the sealed door.
+
+// ------------------------------------------------------------
+@@ altar.title
+The black altar
+
+@@ altar.hint
+Set a night candle on the black altar
+
+@@ altar
+> Three flames at midnight: do not look round.
+
+Set three [[candles|night candles]] on it, wait for midnight, and light them. [[terror|Somebody]] will answer. The candles burn up, however the meeting may end, and another will take three more.
+
+// ------------------------------------------------------------
+@@ terror.title
+The Night Terror
+
+@@ terror.hint
+Summon the Night Terror
+
+@@ terror
+> Those who dreamt of it wrote no books.
+
+It puts out the braziers of its hall, and in the dark nothing wounds it. Keep lighting them. Whoever stands in the dark it puts to sleep, and the sleeper comes to in its own nightmare, beside its shadow.
+
+While the shadow is being wounded, the body in the waking world can be hurt in any light. When the shadow falls, the body is down for a while. One alone has to go back and forth; two divide the worlds between them, one fighting awake, the other asleep.
+
+With each new fighter it is stronger. But then, each takes home a share of their own.
+
+// ------------------------------------------------------------
+@@ midnight.title
+Things of midnight
+
+@@ midnight.hint
+Defeat the Night Terror
+
+@@ midnight
+> Another's cloak fits: a walk by night.
+
+The sting is left every time. The cloak, the lantern and the dagger are a matter of luck, each by itself. What you have already does not come twice: a trophy of nightmare comes in its place.
+
+The level of these things is the number of your victories, up to three, and they all grow together.
+
+@@ midnight.midnight_cloak
+In the dark, creatures notice you from half as far, on the second level 2.4 times less far, on the third three times. Under it you wake no sleeper.
+
+Falls about one time in three.
+
+@@ midnight.nightmare_blade
+It was put into your hand. It will vanish together with the nightmare.
+
+@@ midnight.nightmare_dagger
+A blow on a sleeper brings a bad dream. In another's dream it strikes 4 harder, and 2 more with each level.
+
+Falls one time in five.
+
+@@ midnight.terror_trophy
+A head for the shelf. For the first victory it is always given, after that one time in ten. Use it while holding it, and it goes into your dream and stays there for good.
+
+@@ midnight.vigil_lantern
+While it burns in the hand, nobody within 8 blocks can be put to sleep, and 4 blocks further with each level. Use it to light it or put it out.
+
+Falls about one time in three.

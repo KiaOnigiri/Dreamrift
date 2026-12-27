@@ -46,6 +46,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -55,12 +56,16 @@ import net.minecraft.world.World;
  */
 public class BellhopEntity extends HotelStaff {
     /** What he is about: standing idle; running up to a guest; holding out a hand; carrying for a guest; pointing at a hiding place; running off with something; bowing before he goes; bringing something; standing before a door with it. */
-    public static final int IDLE = 0, COMES = 1, ASKS = 2, CARRIES = 3, POINTS = 4, RUNS = 5, BOWS = 6, SERVES = 7, WAITS = 8;
+    public static final int IDLE = 0, COMES = 1, ASKS = 2, CARRIES = 3, POINTS = 4, RUNS = 5, BOWS = 6, SERVES = 7, WAITS = 8, LURKS = 9, TRIPS = 10;
     /** How long he waits with his hand out, and how long he runs, in ticks. */
     public static int PATIENCE = 140, RUN = 400;
     private static final TrackedData<Integer> STATE = DataTracker.registerData(BellhopEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<ItemStack> HOLDS = DataTracker.registerData(BellhopEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
 
+    /** Whether one who passes for luggage has an eye open. */
+    private static final TrackedData<Boolean> PEEKS = DataTracker.registerData(BellhopEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private Room lair;
+    private int near;
     private UUID guest;
     private int since;
     private boolean lesson;
@@ -71,6 +76,8 @@ public class BellhopEntity extends HotelStaff {
     private final SimpleInventory bag = new SimpleInventory(9);
     /** For the eyes: ticks in the present state. */
     public int stateAge;
+    /** And how far he has got up from among the luggage: 0 stands on the floor and is shut, 1 is on his feet and looks out. */
+    public float stood = 1.0F, stoodBefore = 1.0F;
     private int stateSeen;
 
     public BellhopEntity(EntityType<? extends BellhopEntity> type, World world) {
@@ -83,6 +90,7 @@ public class BellhopEntity extends HotelStaff {
         super.initDataTracker();
         this.dataTracker.startTracking(STATE, IDLE);
         this.dataTracker.startTracking(HOLDS, ItemStack.EMPTY);
+        this.dataTracker.startTracking(PEEKS, true);
     }
 
     @Override
@@ -123,6 +131,93 @@ public class BellhopEntity extends HotelStaff {
         this.lesson = lesson;
         this.state(COMES);
         this.playSound(HotelSounds.BELLHOP_LOCKS, 1.0F, 1.0F);
+    }
+
+    /** Stands about in a room and passes for luggage. */
+    public void lurk(Room room) {
+        this.lair = room;
+        this.dataTracker.set(PEEKS, false);
+        this.state(LURKS);
+    }
+
+    /** The hall of the master, if he has rung for him. Whoever tips him there has somebody who knows where the key of that case is kept. */
+    private com.windykindy49.dreamrift.hotel.room.Fight hall;
+
+    public void hall(com.windykindy49.dreamrift.hotel.room.Fight hall) {
+        this.hall = hall;
+    }
+
+    private void trip() {
+        com.windykindy49.dreamrift.hotel.entity.ManagerEntity boss = this.hall == null ? null : this.hall.boss();
+        if (boss == null || this.since > 200) {
+            this.vanish();
+            return;
+        }
+        this.go(boss.getPos(), 1.7);
+        if (this.squaredDistanceTo(boss) < 6.5) {
+            this.playSound(HotelSounds.BELLHOP_GRABS, 1.4F, 1.0F);
+            this.hall.felled();
+            this.state(BOWS);
+        }
+    }
+
+    /** Whether his eyes are to be seen under the lid. */
+    public boolean peeks() {
+        return this.state() != LURKS || this.dataTracker.get(PEEKS);
+    }
+
+    /** Closer, while nobody looks; and when he is close enough, a hand. */
+    private void creep() {
+        if (this.lair == null || this.lair.closed()) {
+            this.discard();
+            return;
+        }
+        Lodger to = null;
+        boolean seen = false;
+        for (Lodger l : this.lair.here()) {
+            ServerPlayerEntity p = l.player();
+            if (l.crossing() || p.isSpectator() || p.isCreative()) {
+                continue;
+            }
+            seen |= com.windykindy49.dreamrift.hotel.Unseen.sees(p, this.getBoundingBox()) && p.canSee(this);
+            // (whoever has one of them carry for them is let be by the rest)
+            if (of(l).isEmpty() && !com.windykindy49.dreamrift.hotel.waking.Livery.whole(p) && (to == null || p.squaredDistanceTo(this) < to.player().squaredDistanceTo(this))) {
+                to = l;
+            }
+        }
+        if (seen || to == null || to.player().squaredDistanceTo(this) > 400.0) {
+            this.near = 0;
+            this.getNavigation().stop();
+            this.setVelocity(0.0, this.getVelocity().y, 0.0);
+            if (this.dataTracker.get(PEEKS)) {
+                this.dataTracker.set(PEEKS, false);
+                if (seen) {
+                    this.playSound(HotelSounds.SUITCASE_CLOSES, 0.35F, 1.5F);
+                }
+            }
+            return;
+        }
+        ServerPlayerEntity p = to.player();
+        this.dataTracker.set(PEEKS, true);
+        double d = this.squaredDistanceTo(p);
+        if (this.age % (d < 20.0 ? 16 : 34) == 0) {
+            this.playSound(HotelSounds.BELLHOP_LOCKS, d < 20.0 ? 0.8F : 0.35F, 1.1F);
+        }
+        if (d > 4.4 || !this.canSee(p)) {
+            this.near = 0;
+            this.go(p.getPos(), 0.62);
+            return;
+        }
+        this.getNavigation().stop();
+        this.face(p.getPos(), 20.0F);
+        if (++this.near == 1) {
+            // there is time to turn round
+            this.playSound(HotelSounds.BELLHOP_LOCKS, 1.0F, 0.8F);
+            Tremble.fright(to, 6.0F);
+        } else if (this.near > 26) {
+            this.guest = p.getUuid();
+            this.snatch(p);
+        }
     }
 
     /** Brings somebody a thing of their own out of the cloakroom, in whatever dream they are. */
@@ -176,6 +271,9 @@ public class BellhopEntity extends HotelStaff {
             } else {
                 this.stateAge++;
             }
+            // up on his feet with a look round, or down among the cases with his lid shut
+            this.stoodBefore = this.stood;
+            this.stood = MathHelper.clamp(this.stood + (this.peeks() ? 0.34F : -0.5F), 0.0F, 1.0F);
             return;
         }
         if (this.frozen()) {
@@ -186,6 +284,14 @@ public class BellhopEntity extends HotelStaff {
         this.since++;
         ServerPlayerEntity p = this.guest();
         int st = this.state();
+        if (st == LURKS) {
+            this.creep();
+            return;
+        }
+        if (st == TRIPS) {
+            this.trip();
+            return;
+        }
         if (st != IDLE && st != BOWS && (p == null || p.getWorld() != this.getWorld())) {
             // the one he was here for is gone
             this.vanish();
@@ -202,6 +308,13 @@ public class BellhopEntity extends HotelStaff {
                     this.state(ASKS);
                     this.playSound(HotelSounds.BELLHOP_LOCKS, 0.8F, 1.2F);
                     com.windykindy49.dreamrift.hotel.room.Staff.met(p, "bellhop");
+                    if (com.windykindy49.dreamrift.hotel.waking.Livery.whole(p)) {
+                        // of one of the house's own nothing is asked: he takes orders
+                        Hotel.grant(p, "one_of_us");
+                        this.playSound(HotelSounds.BELLHOP_PLEASED, 1.0F, 1.0F);
+                        this.shownIn = null;
+                        this.state(CARRIES);
+                    }
                 } else {
                     this.go(p.getPos(), 1.15);
                     if (this.since > 160) {
@@ -210,6 +323,7 @@ public class BellhopEntity extends HotelStaff {
                 }
             }
             case ASKS -> {
+                int patience = com.windykindy49.dreamrift.hotel.Further.patience(PATIENCE, this);
                 this.face(p.getPos(), 20.0F);
                 if (this.squaredDistanceTo(p) > 12.0) {
                     this.go(p.getPos(), 1.0);
@@ -217,10 +331,10 @@ public class BellhopEntity extends HotelStaff {
                     this.getNavigation().stop();
                 }
                 // he drums on his lid when he has waited for half his time, and louder just before he has had enough
-                if (this.since == PATIENCE / 2 || this.since == PATIENCE * 4 / 5) {
+                if (this.since == patience / 2 || this.since == patience * 4 / 5) {
                     this.playSound(HotelSounds.BELLHOP_LOCKS, 1.0F, 0.8F);
                 }
-                if (this.since > PATIENCE) {
+                if (this.since > patience) {
                     this.snatch(p);
                 }
             }
@@ -556,11 +670,11 @@ public class BellhopEntity extends HotelStaff {
         if (player instanceof ServerPlayerEntity p) {
             boolean his = p.getUuid().equals(this.guest);
             switch (this.state()) {
-                case COMES, ASKS -> {
+                case COMES, ASKS, LURKS -> {
                     if (this.onDuty() && HotelScreens.pay(p, 1)) {
                         this.guest = p.getUuid();
                         this.playSound(HotelSounds.BELLHOP_PLEASED, 1.0F, 1.0F);
-                        this.state(CARRIES);
+                        this.state(this.hall != null ? TRIPS : CARRIES);
                         this.shownIn = null;
                         Hotel.grant(p, "tipped");
                         Hotel.learn(p, "hotel_tips");

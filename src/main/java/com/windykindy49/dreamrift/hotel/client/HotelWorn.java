@@ -29,7 +29,7 @@ import net.minecraft.util.Identifier;
 public final class HotelWorn {
     static final Identifier OPEN = Dreamrift.id("item/hotel_umbrella_open"), ROLLED = Dreamrift.id("item/hotel_umbrella_rolled");
     private static final Identifier ROBE = Dreamrift.id("textures/entity/hotel_robe.png"), SLIPPERS = Dreamrift.id("textures/entity/hotel_slippers.png"), CAP = Dreamrift.id("textures/entity/hotel_livery_cap.png"),
-        COAT = Dreamrift.id("textures/entity/hotel_livery_coat.png");
+        COAT = Dreamrift.id("textures/entity/hotel_livery_coat.png"), TROUSERS = Dreamrift.id("textures/entity/hotel_livery_trousers.png"), SHOES = Dreamrift.id("textures/entity/hotel_livery_shoes.png");
 
     private HotelWorn() {
     }
@@ -139,7 +139,67 @@ public final class HotelWorn {
         }
     }
 
+    /** The trousers of the staff: a stripe down the outside of each leg, and a crease in front. They lie closer than the coat, which falls over their waist. */
+    public static final class Trousers extends BipedEntityModel<LivingEntity> {
+        public static final EntityModelLayer LAYER = new EntityModelLayer(Dreamrift.id("hotel_livery_trousers"), "main");
+
+        public Trousers(ModelPart root) {
+            super(root);
+        }
+
+        public static TexturedModelData texturedModelData() {
+            ModelData data = new ModelData();
+            for (String name : new String[]{"head", "hat", "right_arm", "left_arm"}) {
+                data.getRoot().addChild(name, ModelPartBuilder.create(), ModelTransform.NONE);
+            }
+            data.getRoot().addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, 8.0F, -2.0F, 8.0F, 4.0F, 4.0F, new Dilation(0.30F)), ModelTransform.NONE);
+            data.getRoot().addChild("right_leg", ModelPartBuilder.create().uv(0, 8).cuboid(-2.0F, -0.2F, -2.0F, 4.0F, 11.0F, 4.0F, new Dilation(0.28F)).uv(16, 8).cuboid(-2.0F, 9.0F, -2.0F, 4.0F, 2.0F, 4.0F, new Dilation(0.42F)), ModelTransform.pivot(-1.9F, 12.0F, 0.0F));
+            data.getRoot().addChild("left_leg", ModelPartBuilder.create().uv(0, 8).mirrored().cuboid(-2.0F, -0.2F, -2.0F, 4.0F, 11.0F, 4.0F, new Dilation(0.26F)).uv(16, 8).mirrored().cuboid(-2.0F, 9.0F, -2.0F, 4.0F, 2.0F, 4.0F, new Dilation(0.40F)), ModelTransform.pivot(1.9F, 12.0F, 0.0F));
+            return TexturedModelData.of(data, 32, 32);
+        }
+    }
+
+    /** The shoes of the staff: black, so clean that a lamp is to be seen in each, under white spats with three buttons. */
+    public static final class Shoes extends BipedEntityModel<LivingEntity> {
+        public static final EntityModelLayer LAYER = new EntityModelLayer(Dreamrift.id("hotel_livery_shoes"), "main");
+
+        public Shoes(ModelPart root) {
+            super(root);
+        }
+
+        public static TexturedModelData texturedModelData() {
+            ModelData data = new ModelData();
+            for (String name : new String[]{"head", "hat", "body", "right_arm", "left_arm"}) {
+                data.getRoot().addChild(name, ModelPartBuilder.create(), ModelTransform.NONE);
+            }
+            data.getRoot().addChild("right_leg", ModelPartBuilder.create().uv(0, 0).cuboid(-2.0F, 11.0F, -3.2F, 4.0F, 1.0F, 6.0F, new Dilation(0.34F)).uv(0, 7).cuboid(-2.0F, 9.7F, -3.0F, 4.0F, 1.0F, 3.0F, new Dilation(0.38F)).uv(0, 11).cuboid(-2.0F, 8.0F, -2.0F, 4.0F, 3.0F, 4.0F, new Dilation(0.52F)), ModelTransform.pivot(-1.9F, 12.0F, 0.0F));
+            data.getRoot().addChild("left_leg", ModelPartBuilder.create().uv(0, 0).mirrored().cuboid(-2.0F, 11.0F, -3.2F, 4.0F, 1.0F, 6.0F, new Dilation(0.32F)).uv(0, 7).mirrored().cuboid(-2.0F, 9.7F, -3.0F, 4.0F, 1.0F, 3.0F, new Dilation(0.36F)).uv(0, 11).mirrored().cuboid(-2.0F, 8.0F, -2.0F, 4.0F, 3.0F, 4.0F, new Dilation(0.50F)), ModelTransform.pivot(1.9F, 12.0F, 0.0F));
+            return TexturedModelData.of(data, 32, 32);
+        }
+    }
+
+    /** Whatever is worn as it is drawn, with nothing of its own to move. */
+    private static void worn(EntityModelLayer layer, java.util.function.Function<ModelPart, BipedEntityModel<LivingEntity>> of, Identifier skin, net.minecraft.item.Item item) {
+        ArmorRenderer.register(new ArmorRenderer() {
+            private BipedEntityModel<LivingEntity> model;
+
+            @Override
+            public void render(MatrixStack matrices, VertexConsumerProvider consumers, ItemStack stack, LivingEntity entity, EquipmentSlot slot, int light, BipedEntityModel<LivingEntity> like) {
+                if (this.model == null) {
+                    this.model = of.apply(MinecraftClient.getInstance().getEntityModelLoader().getModelPart(layer));
+                }
+                like.copyBipedStateTo(this.model);
+                this.model.setVisible(true);
+                ArmorRenderer.renderPart(matrices, consumers, light, stack, this.model, skin);
+            }
+        }, item);
+    }
+
     static void register() {
+        EntityModelLayerRegistry.registerModelLayer(Trousers.LAYER, Trousers::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(Shoes.LAYER, Shoes::texturedModelData);
+        worn(Trousers.LAYER, Trousers::new, TROUSERS, HotelItems.LIVERY_TROUSERS);
+        worn(Shoes.LAYER, Shoes::new, SHOES, HotelItems.LIVERY_SHOES);
         EntityModelLayerRegistry.registerModelLayer(Cap.LAYER, Cap::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(Coat.LAYER, Coat::texturedModelData);
         ArmorRenderer.register(new ArmorRenderer() {

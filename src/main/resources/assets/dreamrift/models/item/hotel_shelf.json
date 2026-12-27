@@ -1,0 +1,141 @@
+{
+  "parent": "dreamrift:block/hotel_shelf",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -4.366,
+        0
+      ],
+      "scale": [
+        0.6843,
+        0.6843,
+        0.6843
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0.677,
+        0
+      ],
+      "scale": [
+        0.323,
+        0.323,
+        0.323
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        -30,
+        45,
+        0
+      ],
+      "translation": [
+        0.0,
+        -3.58,
+        -4.14
+      ],
+      "scale": [
+        0.5611,
+        0.5611,
+        0.5611
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.2946,
+        0.2946,
+        0.2946
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.2946,
+        0.2946,
+        0.2946
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        -2.705,
+        0
+      ],
+      "scale": [
+        0.3006,
+        0.3006,
+        0.3006
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        -2.705,
+        0
+      ],
+      "scale": [
+        0.3006,
+        0.3006,
+        0.3006
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        14,
+        0
+      ],
+      "scale": [
+        0.4099,
+        0.4099,
+        0.4099
+      ]
+    }
+  }
+}

@@ -33,7 +33,7 @@ final class Sounded {
         Vec3d cam = context.camera().getPos(), mid = bell.getPos();
         float beat = (DeepClient.age + context.tickDelta()) % BellEntity.CALLS / BellEntity.CALLS;
         BufferBuilder buf = null;
-        for (int layer = 0; layer < Deep.LAYERS - 1; layer++) {
+        for (int layer = 0; layer < DeepBuild.FIND_LAYERS; layer++) {
             for (int i = 0; i < DeepBuild.FINDS; i++) {
                 int[] f = DeepBuild.find(DeepClient.seed, layer, i);
                 BlockPos p = new BlockPos(DeepClient.oceanX + f[0], f[2] + 1, 8 + f[1]);

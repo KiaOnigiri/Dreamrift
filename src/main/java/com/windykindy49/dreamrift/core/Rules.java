@@ -72,6 +72,8 @@ public final class Rules {
     public static boolean hideWorldWarning = true;
     /** Whether the hotel "The Thirteenth Hour" stands in dreams at all, and whether it is asked to frighten its guests less: no voices, no more than half the fright. */
     public static boolean hotel = true, hotelGentle;
+    /** Whether a guest of the hotel may have a number of their own, behind doors of the waking world. */
+    public static boolean ownRooms = true;
 
     /** Whether the plane shows the sleepers of this world. */
     public static boolean mirrors(String world) {
@@ -223,10 +225,11 @@ public final class Rules {
             Invasion.enabled = json == null || !json.has("invasion") || json.get("invasion").getAsBoolean();
             Seepage.enabled = json == null || !json.has("seepage") || json.get("seepage").getAsBoolean();
             Wonders.on = json == null || !json.has("wonders") || json.get("wonders").getAsBoolean();
-            boolean whole = json != null && json.has("night_skip") && json.has("mirrored_worlds") && json.has("claims_hide_chests") && json.has("claims_stop_gaze") && json.has("seepage") && json.has("wonders") && json.has("world_warning") && json.has("hotel") && json.has("false_awakening") && json.has("deep_sleep") && json.has("under_the_bed");
+            boolean whole = json != null && json.has("night_skip") && json.has("mirrored_worlds") && json.has("claims_hide_chests") && json.has("claims_stop_gaze") && json.has("seepage") && json.has("wonders") && json.has("world_warning") && json.has("hotel") && json.has("own_rooms") && json.has("false_awakening") && json.has("deep_sleep") && json.has("under_the_bed");
             String house = json == null || !json.has("hotel") ? "on" : json.get("hotel").getAsString().toLowerCase(Locale.ROOT);
             hotel = !house.equals("off");
             hotelGentle = house.equals("gentle");
+            ownRooms = json == null || !json.has("own_rooms") || json.get("own_rooms").getAsBoolean();
             nightSkipWhileDreaming = json == null || !json.has("night_skip") || !json.get("night_skip").getAsString().equalsIgnoreCase("never");
             if (json != null && json.has("mirrored_worlds") && json.get("mirrored_worlds").isJsonArray()) {
                 MIRRORED.clear();
@@ -271,6 +274,8 @@ public final class Rules {
         json.addProperty("wonders", Wonders.on);
         json.addProperty("_about_hotel", "hotel: whether the hotel 'The Thirteenth Hour' stands in dreams: on, gentle (no voices, half the fright) or off.");
         json.addProperty("hotel", !hotel ? "off" : hotelGentle ? "gentle" : "on");
+        json.addProperty("_about_own_rooms", "own_rooms: whether a guest who has reached the end of the hotel can have a number of their own behind the doors of their house. false: keys do not turn, and whoever is inside is put out; what stands in the rooms is kept.");
+        json.addProperty("own_rooms", ownRooms);
         json.addProperty("_about_false_awakening", "false_awakening: whether the side chapter of false awakenings is enabled. false: no coin after the Night Terror, no Double on the plane or in the fight with the Eater of Dreams, no missing dreams, no rewards.");
         json.addProperty("false_awakening", com.windykindy49.dreamrift.waking.Waking.ON != 0);
         json.addProperty("_about_deep_sleep", "deep_sleep: whether the side chapter of deep sleep is enabled. false: no stream of the plane runs down to the pier.");

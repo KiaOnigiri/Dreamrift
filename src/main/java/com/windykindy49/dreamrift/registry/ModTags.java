@@ -18,6 +18,9 @@ public final class ModTags {
     /** The only blocks that can be set down by hand on the common plane. */
     public static final TagKey<net.minecraft.block.Block> PLANE_PLACEABLE = TagKey.of(RegistryKeys.BLOCK, Dreamrift.id("plane_placeable"));
 
+    /** What is left of a boss. A nail for the moon is made after its likeness, and it stays with its owner. */
+    public static final TagKey<Item> TROPHIES = TagKey.of(RegistryKeys.ITEM, Dreamrift.id("trophies"));
+
     private ModTags() {
     }
 }

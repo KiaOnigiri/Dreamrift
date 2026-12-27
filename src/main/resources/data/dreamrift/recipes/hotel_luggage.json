@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S",
+    "M",
+    "L"
+  ],
+  "key": {
+    "S": {
+      "item": "dreamrift:hotel_suitcase_small"
+    },
+    "M": {
+      "item": "dreamrift:hotel_suitcase_medium"
+    },
+    "L": {
+      "item": "dreamrift:hotel_suitcase_large"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_luggage",
+    "count": 1
+  }
+}

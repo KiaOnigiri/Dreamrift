@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "dreamrift:block/wing_gift"
+    },
+    "open=true": {
+      "model": "dreamrift:block/wing_gift_open"
+    }
+  }
+}

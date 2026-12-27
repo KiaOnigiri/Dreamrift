@@ -50,6 +50,14 @@ public final class HotelItems {
         LIVERY_COAT = add("hotel_livery_coat", new Things.Worn(ArmorItem.Type.CHESTPLATE, new FabricItemSettings().maxCount(1).rarity(Rarity.UNCOMMON)));
     public static final Item CAN = add("hotel_watering_can", new Things.Can(new FabricItemSettings().maxCount(1)));
 
+    // ---- from the floors above the sixtieth
+    public static final Item LIVERY_TROUSERS = add("hotel_livery_trousers", new Things.Worn(ArmorItem.Type.LEGGINGS, new FabricItemSettings().maxCount(1).rarity(Rarity.UNCOMMON))),
+        LIVERY_SHOES = add("hotel_livery_shoes", new Things.Worn(ArmorItem.Type.BOOTS, new FabricItemSettings().maxCount(1).rarity(Rarity.UNCOMMON)));
+    public static final Item LUGGAGE_CART = add("hotel_luggage_cart", new Things.LuggageCart(new FabricItemSettings().maxCount(1).rarity(Rarity.RARE)));
+    public static final Item STRANGE_KEY = add("hotel_strange_key", new Things.StrangeKey(new FabricItemSettings().maxDamage(9).rarity(Rarity.RARE)));
+    public static final Item WATCH = add("hotel_watch", new Things.PocketWatch(new FabricItemSettings().maxCount(1).rarity(Rarity.EPIC)));
+    public static final Item CANE = add("hotel_cane", new Things.Cane(new FabricItemSettings().maxDamage(180).rarity(Rarity.UNCOMMON)));
+
     // ---- for builders
     public static final Item PLAN_DOORS = add("hotel_plan_doors", new Things.Plan(new FabricItemSettings().maxCount(1))), PLAN_WALLS = add("hotel_plan_walls", new Things.Plan(new FabricItemSettings().maxCount(1))),
         PLAN_LIGHTS = add("hotel_plan_lights", new Things.Plan(new FabricItemSettings().maxCount(1))), PLAN_FURNITURE = add("hotel_plan_furniture", new Things.Plan(new FabricItemSettings().maxCount(1))),
@@ -75,6 +83,11 @@ public final class HotelItems {
         TEACH.put(LIVERY_CAP, "hotel_livery");
         TEACH.put(LIVERY_COAT, "hotel_livery");
         TEACH.put(CAN, "hotel_watering_can");
+        TEACH.put(LIVERY_TROUSERS, "hotel_livery");
+        TEACH.put(LIVERY_SHOES, "hotel_livery");
+        TEACH.put(LUGGAGE_CART, "hotel_luggage_cart");
+        TEACH.put(STRANGE_KEY, "hotel_strange_key");
+        TEACH.put(WATCH, "hotel_watch");
         TEACH.put(HotelBlocks.THROUGH_DOOR.asItem(), "hotel_through_door");
         TEACH.put(HotelBlocks.PHONE.asItem(), "hotel_phone");
         TEACH.put(PLAN_DOORS, "hotel_plan_doors");
@@ -90,6 +103,7 @@ public final class HotelItems {
     public static final Item PAPERER_EGG = add("hotel_paperer_spawn_egg", new SpawnEggItem(HotelEntities.PAPERER, 0x7B2230, 0xE7C98A, new FabricItemSettings()));
     public static final Item MATRON_EGG = add("hotel_matron_spawn_egg", new SpawnEggItem(HotelEntities.MATRON, 0xD9D6DE, 0x6E7FA8, new FabricItemSettings()));
     public static final Item OVERSLEEPER_EGG = add("hotel_oversleeper_spawn_egg", new SpawnEggItem(HotelEntities.OVERSLEEPER, 0x7D93B8, 0x5A2430, new FabricItemSettings()));
+    public static final Item MANAGER_EGG = add("hotel_manager_spawn_egg", new SpawnEggItem(HotelEntities.MANAGER, 0x5A2A1C, 0xE8C25A, new FabricItemSettings()));
     public static final Item CAT_EGG = add("hotel_cat_spawn_egg", new SpawnEggItem(HotelEntities.CAT, 0x17151C, 0xD9A441, new FabricItemSettings()));
 
     public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, Dreamrift.id("part_1_hotel"), FabricItemGroup.builder()

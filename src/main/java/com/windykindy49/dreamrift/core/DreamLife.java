@@ -200,7 +200,7 @@ public final class DreamLife {
         ServerWorld world = plan.world;
         if (type.equals(DayDiary.TRADED)) {
             // the villager one traded with stands in the dream behind a stall, and gives a token once
-            BlockPos at = o.add((int)Math.round(Math.cos(free) * 20), 0, (int)Math.round(Math.sin(free) * 20));
+            BlockPos at = DreamWorld.berth(plan, o, free, 20, 0, 4, 3, 5, true);
             DreamWorld.pad(plan, at.down(), 4, Blocks.COBBLESTONE.getDefaultState());
             DreamWorld.pad(plan, at.down(2), 3, ModBlocks.DREAMSTONE.getDefaultState());
             DreamWorld.bridgeTo(plan, centre, o, at, 4);
@@ -210,7 +210,7 @@ public final class DreamLife {
         }
         if (type.equals(DayDiary.BUILT) && event.contains("snap")) {
             // a copy of what one built, unfinished and a little wrong
-            BlockPos at = o.add((int)Math.round(Math.cos(free) * 26), 1, (int)Math.round(Math.sin(free) * 26));
+            BlockPos at = DreamWorld.berth(plan, o, free, 26, 1, 5, 8, 8, true);
             List<BlockPos> spots = new ArrayList<>();
             DreamWorld.island(plan, at, event.getCompound("snap"), 5, spots);
             DreamWorld.bridgeTo(plan, centre, spots);
@@ -459,6 +459,9 @@ public final class DreamLife {
             case "raid" -> Blocks.BELL;
             case "dreamrift:night_terror" -> ModBlocks.TERROR_TROPHY;
             case "dreamrift:dream_eater" -> ModBlocks.EATER_TROPHY;
+            case "dreamrift:hotel_manager" -> ModBlocks.MANAGER_TROPHY;
+            case "dreamrift:bed_bogey" -> ModBlocks.BOGEY_TROPHY;
+            case "dreamrift:waking_double" -> ModBlocks.DOUBLE_TROPHY;
             default -> Blocks.GOLD_BLOCK;
         }).getDefaultState();
     }

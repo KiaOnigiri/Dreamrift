@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "dreamrift:hotel_plaster"
+    },
+    {
+      "item": "minecraft:gravel"
+    },
+    {
+      "item": "dreamrift:hotel_plan_walls"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:hotel_rubble",
+    "count": 4
+  }
+}

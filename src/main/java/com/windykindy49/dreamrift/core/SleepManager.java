@@ -156,7 +156,7 @@ public final class SleepManager {
             LYING.clear();
         });
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, from, to) -> {
-            if (!moving && isAsleep(player) && !DreamWorld.isDreamWorld(to) && !com.windykindy49.dreamrift.plane.Plane.is(to) && !com.windykindy49.dreamrift.deep.Deep.is(to) && !com.windykindy49.dreamrift.hotel.Hotel.is(to) && !com.windykindy49.dreamrift.bed.Rooms.is(to)) {
+            if (!moving && isAsleep(player) && !DreamWorld.isDreamWorld(to) && !com.windykindy49.dreamrift.plane.Plane.is(to) && !com.windykindy49.dreamrift.deep.Deep.is(to) && !com.windykindy49.dreamrift.hotel.Hotel.is(to) && !com.windykindy49.dreamrift.hotel.own.Own.is(to) && !com.windykindy49.dreamrift.bed.Rooms.is(to)) {
                 finish(player, DreamerState.of(player), Wake.LEFT, false);
             }
         });
@@ -199,6 +199,14 @@ public final class SleepManager {
             !DreamWorld.isDreamWorld(world) || player.isCreative() || state.isOf(ModBlocks.DREAM_LODE)
                 || player instanceof ServerPlayerEntity sp && lucid(sp, DreamerState.of(sp)) && !state.isOf(ModBlocks.DREAM_GAP));
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+            // what is kept in an End chest is the same everywhere, but it is of the waking world: in a dream one stands before it with other pockets, and it stays shut
+            if (player instanceof ServerPlayerEntity sp && !player.isCreative() && world.getBlockState(hit.getBlockPos()).isOf(net.minecraft.block.Blocks.ENDER_CHEST) && isDreaming(sp)) {
+                if (hand == net.minecraft.util.Hand.MAIN_HAND) {
+                    world.playSound(null, hit.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_CHEST_LOCKED, net.minecraft.sound.SoundCategory.BLOCKS, 0.7F, 1.0F);
+                    player.sendMessage(Text.translatable("message.dreamrift.ender_chest"), true);
+                }
+                return ActionResult.FAIL;
+            }
             if (world.isClient() || !DreamWorld.isDreamWorld(world) || !(player instanceof ServerPlayerEntity sp)) {
                 return ActionResult.PASS;
             }
@@ -256,7 +264,7 @@ public final class SleepManager {
     }
 
     public static boolean isDreaming(ServerPlayerEntity player) {
-        return (DreamWorld.isDreamWorld(player.getWorld()) || com.windykindy49.dreamrift.plane.Plane.is(player.getWorld()) || com.windykindy49.dreamrift.deep.Deep.is(player.getWorld()) || com.windykindy49.dreamrift.hotel.Hotel.is(player.getWorld()) || com.windykindy49.dreamrift.bed.Rooms.is(player.getWorld())) && isAsleep(player);
+        return (DreamWorld.isDreamWorld(player.getWorld()) || com.windykindy49.dreamrift.plane.Plane.is(player.getWorld()) || com.windykindy49.dreamrift.deep.Deep.is(player.getWorld()) || com.windykindy49.dreamrift.hotel.Hotel.is(player.getWorld()) || com.windykindy49.dreamrift.hotel.own.Own.is(player.getWorld()) || com.windykindy49.dreamrift.bed.Rooms.is(player.getWorld())) && isAsleep(player);
     }
 
     public static boolean isAwakened(ServerPlayerEntity player) {
@@ -301,7 +309,7 @@ public final class SleepManager {
             Dreamer d = DreamerState.of(player);
             long slept = server.getOverworld().getTime() - d.sleepStart;
             // (out of the room under the bed nobody falls, nor in the ocean, nor out of the hotel, which takes care of its guests itself)
-            if (!com.windykindy49.dreamrift.hotel.Hotel.is(player.getWorld()) && !com.windykindy49.dreamrift.deep.Deep.is(player.getWorld()) && !com.windykindy49.dreamrift.bed.Rooms.is(player.getWorld()) && player.getY() < (com.windykindy49.dreamrift.plane.PlaneField.relief && com.windykindy49.dreamrift.plane.Plane.is(player.getWorld()) ? com.windykindy49.dreamrift.plane.PlaneField.fallBelow(player.getBlockX(), player.getBlockZ()) + 4 : DreamWorld.FALL_BELOW)) {
+            if (!com.windykindy49.dreamrift.hotel.Hotel.is(player.getWorld()) && !com.windykindy49.dreamrift.hotel.own.Own.is(player.getWorld()) && !com.windykindy49.dreamrift.deep.Deep.is(player.getWorld()) && !com.windykindy49.dreamrift.bed.Rooms.is(player.getWorld()) && player.getY() < (com.windykindy49.dreamrift.plane.PlaneField.relief && com.windykindy49.dreamrift.plane.Plane.is(player.getWorld()) ? com.windykindy49.dreamrift.plane.PlaneField.fallBelow(player.getBlockX(), player.getBlockZ()) + 4 : DreamWorld.FALL_BELOW)) {
                 // the mantle of the weaver catches its wearer, on the plane, as often in a sleep as it has it in it
                 if (!Nightmares.onFall(player) && !com.windykindy49.dreamrift.item.EaterItems.caught(player, null)) {
                     wake(player, Wake.FALL, 0.0F, null);
@@ -438,7 +446,7 @@ public final class SleepManager {
         return false;
     }
 
-    /** Takes a sleeper from one layer of sleep to another without that counting as leaving sleep. */
+    /** Takes somebody from one world to another without that counting as leaving sleep: into a dream, from one layer of sleep to another, and back to their bed. Whoever goes from world to world goes this way. */
     public static void move(ServerPlayerEntity player, ServerWorld to, double x, double y, double z, float yaw, float pitch) {
         boolean over = player.getWorld() != to;
         // (what one has stood on stays behind: else it would be looked for in this world, at the place where it was in the other, and the whole server would wait till the ground there is made)
@@ -827,6 +835,7 @@ public final class SleepManager {
             built = DreamWorld.buildMobDream(server, d, seed, null, null, false, player);
         } else if (host == null) {
             built = DreamWorld.build(server, d, seed, bed, player);
+            com.windykindy49.dreamrift.hotel.own.Own.dreamt(player, d, DreamWorld.origin(d.plot));
             // and this may be a night the Uninvited comes
             Uninvited.onSleep(player, d);
         } else {
@@ -852,12 +861,7 @@ public final class SleepManager {
         BlockPos middle = DreamWorld.origin(plotOf(d));
         boolean same = bed != null && d.bedroom != null;
         Passage.ASLEEP.send(player, d.bedroom == null ? null : same ? Passage.pillow(middle) : Passage.ground(Vec3d.ofBottomCenter(middle)), 0);
-        moving = true;
-        try {
-            player.teleport(hotel ? com.windykindy49.dreamrift.hotel.Hotel.world(server) : DreamWorld.world(server), built.spawn().x, built.spawn().y, built.spawn().z, same ? Passage.look(bed) : yaw, 0.0F);
-        } finally {
-            moving = false;
-        }
+        move(player, hotel ? com.windykindy49.dreamrift.hotel.Hotel.world(server) : DreamWorld.world(server), built.spawn().x, built.spawn().y, built.spawn().z, same ? Passage.look(bed) : yaw, 0.0F);
         for (ItemStack stack : carried) {
             if (!stack.isEmpty()) {
                 player.dropItem(stack, false);
@@ -919,6 +923,22 @@ public final class SleepManager {
         BODIES.put(player.getUuid(), body);
     }
 
+    /** Carries whoever sleeps to another place, bed or no bed: their body, and with it where they are going to wake. */
+    public static void carry(ServerPlayerEntity player, ServerWorld to, Vec3d at, float yaw) {
+        Dreamer d = DreamerState.of(player);
+        SleepingBodyEntity lying = BODIES.remove(player.getUuid());
+        if (lying != null) {
+            lying.discard();
+        }
+        d.bodyWorld = to.getRegistryKey().getValue().toString();
+        d.bodyX = at.x;
+        d.bodyY = at.y;
+        d.bodyZ = at.z;
+        d.bodyYaw = yaw;
+        d.viaBed = false;
+        spawnBody(player.getServer(), player, d);
+    }
+
     /** How long the hourglass by the bed lets this sleep last, in ticks; 0 when there is none or it is not turned. */
     private static int hourglass(ServerWorld world, BlockPos bed) {
         for (BlockPos p : BlockPos.iterate(bed.add(-3, -1, -3), bed.add(3, 2, 3))) {
@@ -945,6 +965,10 @@ public final class SleepManager {
     }
 
     public static void onBodyHit(SleepingBodyEntity body, DamageSource source, float amount) {
+        // (behind the door of a permanent guest nobody gets at a sleeper)
+        if (com.windykindy49.dreamrift.hotel.own.Own.shields(body) && !source.isOf(net.minecraft.entity.damage.DamageTypes.GENERIC_KILL)) {
+            return;
+        }
         ServerPlayerEntity owner = body.getServer().getPlayerManager().getPlayer(body.getOwner());
         if (owner != null && isAsleep(owner)) {
             // one put to sleep by another a moment ago, where the server shields such sleepers, cannot be hurt yet
@@ -983,6 +1007,7 @@ public final class SleepManager {
         }
         // out of the room under the bed first, with one's own pockets again: whatever one wakes into, nothing of the room goes along
         com.windykindy49.dreamrift.bed.Rooms.beforeWake(player, d, reason);
+        com.windykindy49.dreamrift.hotel.own.Own.beforeWake(player, d);
         // with the coin under the pillow one may come to somewhere that is not the waking world, though it looks like it
         if (com.windykindy49.dreamrift.waking.Morning.instead(player, d, reason)) {
             return;
@@ -1025,12 +1050,7 @@ public final class SleepManager {
         if (reason != Wake.LEFT) {
             (reason.own ? Passage.AWAKE : reason == Wake.FALL ? Passage.FALL : Passage.START).send(player, pillow, 0);
         }
-        moving = true;
-        try {
-            player.teleport(to, at.x, at.y, at.z, look, 0.0F);
-        } finally {
-            moving = false;
-        }
+        move(player, to, at.x, at.y, at.z, look, 0.0F);
         player.fallDistance = 0.0F;
         player.setVelocity(Vec3d.ZERO);
         player.velocityModified = true;
@@ -1074,6 +1094,7 @@ public final class SleepManager {
         com.windykindy49.dreamrift.waking.Morning.onFinish(player, d);
         // (for those who do not come here by way of wake: who leave the game, or are taken elsewhere)
         com.windykindy49.dreamrift.bed.Rooms.beforeWake(player, d, reason);
+        com.windykindy49.dreamrift.hotel.own.Own.beforeWake(player, d);
         long slept = server.getOverworld().getTime() - d.sleepStart;
         boolean ownDream = d.hostType.isEmpty();
         boolean wasNightmare = !d.nightmare.isEmpty();

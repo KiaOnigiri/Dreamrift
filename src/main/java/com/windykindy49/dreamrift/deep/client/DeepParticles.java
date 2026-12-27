@@ -21,7 +21,7 @@ final class DeepParticles {
     }
 
     enum Habit {
-        MOTE, STEAM, SONG, TRAIL, MOTH
+        MOTE, STEAM, SONG, TRAIL, MOTH, SCRAP, WARM, DUST
     }
 
     static void init() {
@@ -30,13 +30,16 @@ final class DeepParticles {
         r.register(DeepThings.STEAM, s -> (type, world, x, y, z, vx, vy, vz) -> new Bit(world, x, y, z, vx, vy, vz, Habit.STEAM, s));
         r.register(DeepThings.SONG, s -> (type, world, x, y, z, vx, vy, vz) -> new Bit(world, x, y, z, vx, vy, vz, Habit.SONG, s));
         r.register(DeepThings.MOTH, s -> (type, world, x, y, z, vx, vy, vz) -> new Bit(world, x, y, z, vx, vy, vz, Habit.MOTH, s));
+        r.register(DeepThings.SCRAP_MOTE, s -> (type, world, x, y, z, vx, vy, vz) -> new Bit(world, x, y, z, vx, vy, vz, Habit.SCRAP, s));
+        r.register(DeepThings.WARM, s -> (type, world, x, y, z, vx, vy, vz) -> new Bit(world, x, y, z, vx, vy, vz, Habit.WARM, s));
+        r.register(DeepThings.DUST, s -> (type, world, x, y, z, vx, vy, vz) -> new Bit(world, x, y, z, vx, vy, vz, Habit.DUST, s));
         r.register(DeepThings.TRAIL, s -> (type, world, x, y, z, vx, vy, vz) -> new Bit(world, x, y, z, vx, vy, vz, Habit.TRAIL, s));
     }
 
     /** What sinks through the water about the one who looks: it is by this that one sees that one moves. */
     static void tick(MinecraftClient client) {
         ClientWorld world = client.world;
-        if (world == null || client.player == null || DeepClient.depth < 0.5F || client.options.getParticles().getValue() == ParticlesMode.MINIMAL) {
+        if (world == null || client.player == null || DeepClient.depth < 0.5F || com.windykindy49.dreamrift.deep.White.airy(client.gameRenderer.getCamera().getPos().y) || client.options.getParticles().getValue() == ParticlesMode.MINIMAL) {
             return;
         }
         Vec3d eye = client.gameRenderer.getCamera().getPos();
@@ -97,6 +100,23 @@ final class DeepParticles {
                     this.turns = (this.random.nextBoolean() ? 1.0 : -1.0) * (0.045 + this.random.nextDouble() * 0.05);
                     this.velocityX = this.velocityY = this.velocityZ = 0.0;
                 }
+                case SCRAP -> {
+                    this.maxAge = 110 + this.random.nextInt(70);
+                    this.size = 0.045F + this.random.nextFloat() * 0.055F;
+                    float v = 0.90F + this.random.nextFloat() * 0.10F;
+                    this.setColor(v, v * 0.99F, v * 0.96F);
+                }
+                case WARM -> {
+                    this.maxAge = 44 + this.random.nextInt(40);
+                    this.size = 0.03F + this.random.nextFloat() * this.random.nextFloat() * 0.07F;
+                    this.setColor(1.0F, 0.80F + this.random.nextFloat() * 0.14F, 0.46F + this.random.nextFloat() * 0.2F);
+                }
+                case DUST -> {
+                    this.maxAge = 26 + this.random.nextInt(26);
+                    this.size = 0.06F + this.random.nextFloat() * 0.07F;
+                    float v = 0.80F + this.random.nextFloat() * 0.20F;
+                    this.setColor(v, v * 0.90F, v * 0.98F);
+                }
                 default -> {
                     this.maxAge = 100 + this.random.nextInt(30);
                     this.size = 0.12F + this.random.nextFloat() * 0.05F;
@@ -104,6 +124,11 @@ final class DeepParticles {
             }
             this.scale = this.size;
             this.setSprite(sprites);
+            if (habit == Habit.SCRAP) {
+                // each is a scrap of another shape, and lies in the air another way
+                this.setSprite(sprites.getSprite(this.random.nextInt(4), 3));
+                this.angle = this.prevAngle = this.phase;
+            }
             if (habit == Habit.SONG || habit == Habit.STEAM) {
                 this.setSpriteForAge(sprites);
             }
@@ -147,6 +172,28 @@ final class DeepParticles {
                     double r = this.far + 0.22 * MathHelper.sin(this.age * 0.17F + this.phase * 2.0F);
                     this.setPos(this.midX + Math.cos(this.turn) * r, this.midY + 0.34 * MathHelper.sin(this.age * 0.09F + this.phase) + 0.05 * MathHelper.sin(this.age * 0.8F), this.midZ + Math.sin(this.turn) * r);
                 }
+                case SCRAP -> {
+                    this.alpha = in * out;
+                    this.prevAngle = this.angle;
+                    this.angle += 0.05F * MathHelper.sin(this.phase * 3.0F) + 0.03F * MathHelper.sin(this.age * 0.07F + this.phase);
+                    if (this.world.getBlockState(BlockPos.ofFloored(this.x, this.y - 0.05, this.z)).isAir() || this.velocityY > 0.0) {
+                        this.move(this.velocityX + MathHelper.sin(this.age * 0.05F + this.phase) * 0.016, this.velocityY + MathHelper.sin(this.age * 0.10F + this.phase) * 0.010, this.velocityZ + MathHelper.cos(this.age * 0.043F + this.phase) * 0.016);
+                    } else {
+                        this.age = Math.max(this.age, this.maxAge - 24);     // it has come down, and is one of the others now
+                    }
+                }
+                case WARM -> {
+                    this.alpha = in * out * (0.75F + 0.25F * MathHelper.sin(this.age * 0.22F + this.phase));
+                    this.move(this.velocityX + MathHelper.sin(this.age * 0.06F + this.phase) * 0.012, this.velocityY + MathHelper.sin(this.age * 0.08F + this.phase * 2.0F) * 0.010, this.velocityZ + MathHelper.cos(this.age * 0.05F + this.phase) * 0.012);
+                }
+                case DUST -> {
+                    this.setSprite(this.sprites.getSprite((this.age / 3 + (int)this.phase) % 3, 2));
+                    this.alpha = in * out * 0.95F;
+                    this.velocityX *= 0.90;
+                    this.velocityY = this.velocityY * 0.90 - 0.003;
+                    this.velocityZ *= 0.90;
+                    this.move(this.velocityX + MathHelper.sin(this.age * 0.2F + this.phase) * 0.006, this.velocityY, this.velocityZ + MathHelper.cos(this.age * 0.17F + this.phase) * 0.006);
+                }
                 default -> {
                     this.alpha = in * out * (0.7F + 0.3F * MathHelper.sin(this.age * 0.3F + this.phase));
                     this.move(this.velocityX, this.velocityY + MathHelper.sin(this.age * 0.1F + this.phase) * 0.003, this.velocityZ);
@@ -165,7 +212,7 @@ final class DeepParticles {
         @Override
         protected int getBrightness(float tint) {
             // motes take what light there is and a little of their own; the rest give light
-            if (this.habit == Habit.STEAM) {
+            if (this.habit == Habit.STEAM || this.habit == Habit.SCRAP) {
                 return super.getBrightness(tint);
             }
             if (this.habit == Habit.MOTE) {

@@ -1,0 +1,141 @@
+{
+  "parent": "dreamrift:block/hotel_cord_up",
+  "display": {
+    "gui": {
+      "rotation": [
+        12,
+        205,
+        0
+      ],
+      "translation": [
+        2.769,
+        -1.399,
+        0
+      ],
+      "scale": [
+        0.936,
+        0.936,
+        0.936
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.949,
+        0
+      ],
+      "scale": [
+        0.2564,
+        0.2564,
+        0.2564
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        -12,
+        25,
+        0
+      ],
+      "translation": [
+        -2.271,
+        -1.147,
+        -6.866
+      ],
+      "scale": [
+        0.7675,
+        0.7675,
+        0.7675
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.3041,
+        0.3041,
+        0.3041
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.3041,
+        0.3041,
+        0.3041
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        -0.062,
+        0
+      ],
+      "scale": [
+        0.3103,
+        0.3103,
+        0.3103
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        -0.062,
+        0
+      ],
+      "scale": [
+        0.3103,
+        0.3103,
+        0.3103
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        14,
+        0
+      ],
+      "scale": [
+        0.4231,
+        0.4231,
+        0.4231
+      ]
+    }
+  }
+}

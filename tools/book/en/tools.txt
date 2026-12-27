@@ -1,0 +1,134 @@
+@@ section.tools.title
+Things of the bedside
+
+@@ section.tools
+What is set by the bed or carried in a pocket: to sleep anywhere and for as long as you like, to wake in time, and to put others to sleep.
+
+// ------------------------------------------------------------
+@@ pillow.title
+The travel pillow
+
+@@ pillow.hint
+Obtain a travel pillow
+
+@@ pillow
+> A pillow in an open field: a long road.
+
+Whoever has dreamt at least once [[headboard|by a headboard]] can fall asleep with it on any firm ground, by night or by day. The body stays under the open sky. There will be no bed in the dream, so only the key will wake you.
+
+[[place_dreams|Within old walls]] the dream it brings is not your own.
+
+@@ pillow.travel_pillow
+Does not change your spawn point.
+
+// ------------------------------------------------------------
+@@ hourglass.title
+The hourglass of sleep
+
+@@ hourglass.hint
+Obtain an hourglass of sleep
+
+@@ hourglass
+> The sand has run out: time to wake.
+
+Stand it within three blocks of the bed and turn it before you sleep: for a third of the night, for half, or for all of it. When the sand has run through you wake by yourself, without waiting for the [[sleepless|Sleepless]]. The morning [[gifts|gift]] is still yours.
+
+// ------------------------------------------------------------
+@@ alarm.title
+The alarm clock
+
+@@ alarm.hint
+Obtain an alarm clock
+
+@@ alarm
+> An alarm clock in a dream bodes no good. Awake it is no better.
+
+It rings at a redstone signal, or when a stranger comes within four blocks of a sleeping body. It wakes everybody asleep within sixteen blocks, so warn the neighbours.
+
+// ------------------------------------------------------------
+@@ bell.title
+The hand bell
+
+@@ bell.hint
+Obtain a hand bell
+
+@@ bell
+> A ring at the door and nobody there: an uninvited guest.
+
+One tinkle, and the nearest sleeper within four blocks wakes up, be it a friend, a villager or a cow. The others do not so much as twitch an ear.
+
+// ------------------------------------------------------------
+@@ brew.title
+The invigorating brew
+
+@@ brew.hint
+Obtain an invigorating brew
+
+@@ brew
+> Cocoa before bed: a long evening.
+
+Sugar and cocoa in a bottle. For three minutes nothing puts you to sleep, neither sand nor anything else. But when it wears off, drowsiness comes over you for ten seconds.
+
+// ------------------------------------------------------------
+@@ bedside.title
+Things by the bed
+
+@@ bedside.hint
+Obtain a bed leash, a night light or wind chimes
+
+@@ bedside
+> Order by the bed: order in the dream.
+
+With a **night light** bad dreams come less often, and what somebody has [[seed|slipped into]] your dream does not take by it.
+
+**Wind chimes** ring and give a redstone signal when anybody within sixteen blocks falls asleep or wakes.
+
+**A bed leash** keeps the body where it is. One who is tied will not get up and wander in their sleep, whatever is thrown at them.
+
+// ------------------------------------------------------------
+@@ lulling.title
+Ways to lull
+
+@@ lulling.hint
+Obtain anything that puts others to sleep: a flute, a music box, a dart, tea, incense, a trap
+
+@@ lulling
+> When one yawns, all yawn.
+
+[[sand|Sand]] puts a creature down at once. The flute, the music box, the incense and the tea wear it out: the first time it only yawns, the second it sleeps. A dart sends sand a long way, a trap is left underfoot. And remember that any hurt will wake it.
+
+@@ lulling.lullaby_flute
+Play for three seconds without moving from the spot, and creatures within eight blocks begin to yawn.
+
+@@ lulling.sleepy_dart
+An arrow with sand in it. Puts to sleep from afar.
+
+@@ lulling.sleepy_tea
+It makes one sleepy. You can drink it yourself, or treat somebody.
+
+// ------------------------------------------------------------
+@@ creature_sleep.title
+Creatures sleep
+
+@@ creature_sleep.hint
+Go close to a creature that has fallen asleep by itself
+
+@@ creature_sleep
+> A sleeping sheep: go on counting.
+
+Animals sleep at night, the undead by day, where it is darker. A sleeper does not see you and does not hunt. A blow will wake it, or the tramp of feet close by. So if there is [[spindle|something you want from it]], go on tiptoe.
+
+// ------------------------------------------------------------
+@@ sleepless.title
+The Sleepless
+
+@@ sleepless.hint
+Obtain a tangled thread
+
+@@ sleepless
+> A lantern in the distance: do not call out.
+
+From afar it is a traveller with a lantern. Close by you see that the lantern is its eyes. At night it walks dark forests and swamps, wakes every sleeper near it and goes to them. It will also come to one who [[long_night|does not let the night go]]. By day there is no place for it.
+
+@@ sleepless.tangled_thread
+All that is left of one who could not sleep. Falls from every Sleepless. They say there is no lack of it in a certain old monastery either.
