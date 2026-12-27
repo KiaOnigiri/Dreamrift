@@ -16,6 +16,25 @@ t(f'entity.{M}.quiet_shadow', 'Shadow on the Chest', 'Тень на груди')
 t(f'entity.{M}.quiet_thought', 'Thought', 'Мысль')
 t(f'entity.{M}.quiet_alarm', 'Alarm Clock', 'Будильник')
 t(f'entity.{M}.quiet_cat', 'Cat at Four in the Morning', 'Кот в четыре утра')
+t(f'item.{M}.quiet_silver_hour', 'Silver Hour', 'Серебряный час')
+t(f'item.{M}.quiet_felt_soles', 'Felt Soles', 'Войлочные подошвы')
+t(f'item.{M}.quiet_felt_soles.under', 'On felt soles', 'На войлочных подошвах')
+t(f'item.{M}.quiet_owl_lens', "Owl's Lens", 'Линза для совы')
+t(f'item.{M}.quiet_moon_feed', 'Moonflower Feed', 'Удобрение для луноцвета')
+t(f'item.{M}.quiet_plan_thrower', 'Plan of a Pillow Thrower', 'Чертёж подушкомёта')
+t(f'item.{M}.quiet_plan_box', 'Plan of a Lullaby Box', 'Чертёж шкатулки-колыбельницы')
+t(f'item.{M}.quiet_earplugs', 'Earplugs', 'Беруши')
+t(f'item.{M}.quiet_earplugs.in', 'In the ears', 'В ушах')
+t(f'item.{M}.quiet_sleep_mask', 'Sleep Mask', 'Маска для сна')
+t(f'item.{M}.quiet_nightcap', 'Nightcap', 'Ночной колпак')
+t(f'item.{M}.quiet_rattle', 'Rattle', 'Погремушка')
+t(f'block.{M}.quiet_night_light', 'Night Light', 'Ночник')
+t(f'block.{M}.quiet_pillow_thrower', 'Pillow Thrower', 'Подушкомёт')
+t(f'block.{M}.quiet_lullaby_box', 'Lullaby Box', 'Шкатулка-колыбельница')
+t(f'block.{M}.quiet_cat_cushion', 'Cushion of a Cat on Duty', 'Подушечка дежурного кота')
+t(f'entity.{M}.quiet_watch_cat', 'Cat on Duty', 'Дежурный кот')
+t(f'entity.{M}.quiet_watchman', 'Night Watchman', 'Ночной смотритель')
+t(f'quiet.{M}.watchman.first', 'So it was you who sat up all night. What rings in your pocket are hours, honest silver ones. I take those, and nothing else', 'Так это вы досидели до утра. В кармане звенят часы, честные, серебряные. Их я и беру, а больше ничего')
 t(f'entity.{M}.quiet_cockerel', 'The First Cockerel', 'Первый петух')
 t(f'entity.{M}.quiet_pillow_shot', 'Pillow', 'Подушка')
 t(f'block.{M}.cockerel_trophy', 'Weathervane of the First Cockerel', 'Флюгер Первого петуха')
@@ -47,6 +66,10 @@ for _k, _en, _ru in (
         ('entity.quiet_alarm.tick', 'Alarm clock ticks', 'Тикает будильник'), ('entity.quiet_alarm.tock', 'Alarm clock ticks', 'Тикает будильник'), ('entity.quiet_alarm.ring', 'Alarm clock rings', 'Звенит будильник'),
         ('entity.quiet_alarm.spring', 'Alarm clock falls apart', 'Разваливается будильник'), ('entity.quiet_alarm.clatter', 'Something topples over', 'Что-то опрокинулось'), ('entity.quiet_alarm.smother', 'Alarm clock is muffled', 'Будильник накрыт подушкой'),
         ('entity.quiet_cat.gallop', 'Cat gallops', 'Носится кот'),
+        ('item.quiet_rattle.shake', 'Rattle shakes', 'Гремит погремушка'), ('item.quiet_silver_hour.clink', 'Silver clinks', 'Звенит серебро'), ('entity.quiet_watchman.clapper', 'Watchman strikes his clapper', 'Стучит колотушка'),
+        ('entity.quiet_watchman.cart', 'Cart creaks', 'Скрипит тележка'), ('entity.quiet_watchman.yes', 'Night Watchman agrees', 'Ночной смотритель соглашается'), ('entity.quiet_watchman.no', 'Night Watchman disagrees', 'Ночной смотритель не согласен'),
+        ('entity.quiet_watchman.ambient', 'Night Watchman mutters', 'Ночной смотритель бормочет'), ('block.quiet_pillow_thrower.shoot', 'Pillow thrower lets go', 'Стреляет подушкомёт'), ('block.quiet_lullaby_box.wind', 'Lullaby box is wound', 'Заводят шкатулку'),
+        ('block.quiet_lullaby_box.full', 'Spring is wound tight', 'Пружина заведена до упора'), ('block.quiet_lullaby_box.sing', 'Lullaby box sings', 'Поёт шкатулка'), ('block.quiet_lullaby_box.end', 'Lullaby box runs down', 'Кончился завод'),
         ('entity.quiet_pillow_shot.burst', 'Pillow bursts', 'Лопается подушка'), ('entity.quiet_pillow_shot.throw', 'Pillow is thrown', 'Летит подушка'), ('entity.quiet_pillow_shot.catch', 'Pillow is caught', 'Подушка поймана'),
         ('entity.quiet_cockerel.wings', 'Vast wings beat', 'Хлопают огромные крылья'), ('entity.quiet_cockerel.breath', 'Cockerel draws breath', 'Петух набирает воздух'), ('entity.quiet_cockerel.crow', 'First Cockerel crows', 'Кричит Первый петух'),
         ('entity.quiet_cockerel.land', 'Something heavy lands', 'Садится что-то тяжёлое'), ('entity.quiet_cockerel.fall', 'Cockerel crashes down', 'Петух рушится вниз'), ('entity.quiet_cockerel.ambient', 'Cockerel grumbles', 'Петух ворчит'),

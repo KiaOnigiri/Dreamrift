@@ -74,13 +74,14 @@ public class NightLightBlock extends Block {
     @Override
     public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
         // a spot of light on some wall or other, a little way off
-        if (random.nextInt(3) != 0) {
+        net.minecraft.entity.player.PlayerEntity who = random.nextInt(3) != 0 ? null : world.getClosestPlayer(pos.getX(), pos.getY(), pos.getZ(), 20.0, false);
+        if (who == null) {
             return;
         }
         double a = random.nextDouble() * Math.PI * 2.0, up = (random.nextDouble() - 0.35) * 1.4;
         net.minecraft.util.math.Vec3d from = net.minecraft.util.math.Vec3d.ofCenter(pos).add(0.0, -0.1, 0.0), way = new net.minecraft.util.math.Vec3d(Math.cos(a), up, Math.sin(a)).normalize();
         net.minecraft.util.hit.BlockHitResult hit = world.raycast(new net.minecraft.world.RaycastContext(from.add(way.multiply(0.6)), from.add(way.multiply(6.0)), net.minecraft.world.RaycastContext.ShapeType.COLLIDER,
-            net.minecraft.world.RaycastContext.FluidHandling.NONE, net.minecraft.client.MinecraftClient.getInstance().player));
+            net.minecraft.world.RaycastContext.FluidHandling.NONE, who));
         if (hit.getType() == net.minecraft.util.hit.HitResult.Type.BLOCK) {
             net.minecraft.util.math.Vec3d at = hit.getPos().add(net.minecraft.util.math.Vec3d.of(hit.getSide().getVector()).multiply(0.03));
             world.addParticle(QuietThings.SPOT, at.x, at.y, at.z, hit.getSide().getId(), state.get(SHADE), 0.0);

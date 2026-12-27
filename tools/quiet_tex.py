@@ -1047,6 +1047,263 @@ def rosy_villager():
     return img
 
 
+# ------------------------------------------------------------------------------------------------ what one is paid with, and what one can have for it
+SILVER = tones('2c3040', '565c72', '868fa8', 'b6bfd4', 'dfe6f2', 'ffffff', n=10)
+FELT_ = tones('34343c', '505059', '6f7079', '929299', 'b5b5bb', 'd2d2d6', n=8)
+PAPER = tones('7c6a4a', 'a8946c', 'cdbb92', 'e8dab6', 'f8f0d8', n=8)
+INK_ = rgb('221c2e')
+
+
+def outline(img, c=INK_):
+    """A dark rim about whatever is there, where nothing is."""
+    w, h = img.size; out = img.copy()
+    for y in range(h):
+        for x in range(w):
+            if img.getpixel((x, y))[3] == 0 and any(0 <= x + i < w and 0 <= y + j < h and img.getpixel((x + i, y + j))[3] > 0 for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                out.putpixel((x, y), c)
+    return out
+
+
+@pic('item/quiet_silver_hour')
+def silver_hour():
+    """A coin that is a clock with one hand: what it is worth, it says itself."""
+    img = new(16)
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5; d = math.hypot(dx, dy)
+            if d < 6.4:
+                t = 6.2 - (dx + dy) * 0.30
+                if d > 5.3: t = 7.4 - (dx + dy) * 0.42                         # a raised rim
+                elif d > 4.5: t = 3.4 - (dx + dy) * 0.12
+                img.putpixel((x, y), SILVER[int(clamp(round(t), 1, 9))])
+    for x, y in ((7, 3), (8, 3), (12, 7), (12, 8), (7, 12), (8, 12), (3, 7), (3, 8)):
+        img.putpixel((x, y), SILVER[2])
+    for x, y in ((7, 8), (8, 7), (8, 8), (9, 6), (10, 5)):                     # and its one hand
+        img.putpixel((x, y), rgb('2a3a72'))
+    img.putpixel((7, 7), rgb('5a78c0')); img.putpixel((10, 4), rgb('5a78c0')); img.putpixel((4, 4), SILVER[9]); img.putpixel((5, 3), SILVER[9])
+    return outline(img)
+
+
+@pic('item/quiet_felt_soles')
+def felt_soles():
+    """A pair of soles cut out of felt, sewn round the edge."""
+    img = new(16)
+    a = ["..xxx..", ".xxxxx.", ".xxxxx.", ".xxxxx.", "..xxxx.", "..xxx..", "..xxx..", ".xxxx..", ".xxxxx.", ".xxxxx.", "..xxx.."]
+    for ox, oy, lift in ((8, 1, 0.8), (1, 4, 0.0)):
+        for j, line in enumerate(a):
+            for i, ch in enumerate(line):
+                if ch == 'x':
+                    rim = any(not (0 <= j + dj < len(a) and 0 <= i + di < 7 and a[j + dj][i + di] == 'x') for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                    t = 4.4 + lift - (i - 3) * 0.35 - j * 0.10 + (_smooth(i + ox, j + oy, 5, 1.6) - 0.5) * 2.0
+                    c = FELT_[int(clamp(round(t), 0, 7))]
+                    if rim: c = rgb('b0506c') if (i + j) % 2 else FELT_[2]
+                    img.putpixel((ox + i, oy + j), c)
+    return outline(img)
+
+
+@pic('item/quiet_owl_lens')
+def owl_lens():
+    """A lens in a brass ring, ground for an eye that is larger than anybody's; there is an owl's pupil in it."""
+    img = new(16)
+    br = tones('5a3a10', '9a6c22', 'd0a040', 'f4dc8c', n=7)
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.0; d = math.hypot(dx, dy)
+            if d < 6.6:
+                if d > 5.2: c = br[int(clamp(round(3.4 - (dx + dy) * 0.36), 0, 6))]
+                elif d > 2.4: c = blend(rgb('f2b23a'), rgb('8a4a12'), clamp((d - 2.4) / 3.2 + (dx + dy) * 0.05))
+                else: c = rgb('08070c')
+                img.putpixel((x, y), c)
+    for x, y in ((5, 3), (4, 4), (5, 4), (4, 5)): img.putpixel((x, y), rgb('fff6d8', 230))
+    for x, y in ((10, 10), (11, 9)): img.putpixel((x, y), rgb('ffe2a0', 220))
+    for x in (7, 8): img.putpixel((x, 14), br[2]); img.putpixel((x, 13), br[4])
+    return outline(img)
+
+
+@pic('item/quiet_moon_feed')
+def moon_feed():
+    """A small sack, tied, and what comes out of it shines."""
+    img = new(16)
+    sack = tones('3a2c50', '57457a', '7a66a4', 'a08fc8', 'c8bce4', n=7)
+    shape = ["......xxxx......", ".....xxxxxx.....", "......xxxx......", ".....rrrrrr.....", "....xxxxxxxx....", "...xxxxxxxxxx...", "..xxxxxxxxxxxx..", "..xxxxxxxxxxxx..", "..xxxxxxxxxxxx..", "..xxxxxxxxxxxx..", "...xxxxxxxxxx...", "....xxxxxxxx...."]
+    for j, line in enumerate(shape):
+        for i, ch in enumerate(line):
+            if ch == 'x':
+                t = 3.6 - (i - 7.5) * 0.30 - (j - 6) * 0.18 + (_smooth(i, j, 8, 2) - 0.5) * 1.4
+                img.putpixel((i, j + 2), sack[int(clamp(round(t), 0, 6))])
+            elif ch == 'r':
+                img.putpixel((i, j + 2), rgb('e8d28a' if i % 2 else 'c2a052'))
+    for x, y in ((7, 9), (8, 9), (6, 10), (9, 8), (6, 8), (8, 11), (7, 11)):   # a crescent sewn on
+        img.putpixel((x, y), rgb('f4f0ff'))
+    for x, y in ((3, 2), (12, 1), (13, 4), (2, 5)): img.putpixel((x, y), rgb('dfe8ff')); 
+    img.putpixel((12, 2), rgb('9fb4ee')); img.putpixel((3, 3), rgb('9fb4ee'))
+    return outline(img)
+
+
+def plan(draw):
+    """A sheet that has been folded in four many times, blue as plans are, with something drawn on it in white."""
+    img = new(16)
+    blue = tones('142a56', '1f3f7a', '2f5a9e', '4a7cc0', '78a6dc', n=8)
+    for y in range(1, 15):
+        for x in range(1, 15):
+            t = 4.0 + (0.8 if (x in (1, 7) or y in (1, 7)) else 0) - (1.0 if x in (8, 14) or y in (8, 14) else 0) + (_smooth(x, y, 14, 3) - 0.5) * 1.0
+            img.putpixel((x, y), blue[int(clamp(round(t), 0, 7))])
+    for x, y in ((14, 1), (13, 1), (14, 2)): img.putpixel((x, y), CLEAR)
+    img.putpixel((13, 2), rgb('dfe8f8')); img.putpixel((12, 1), rgb('b8cce8')); img.putpixel((13, 3), blue[2])
+    for x, y in draw: img.putpixel((x, y), rgb('eef4ff'))
+    return outline(img)
+
+
+@pic('item/quiet_plan_thrower')
+def plan_thrower():
+    return plan([(4, 3), (10, 3), (4, 4), (10, 4), (5, 5), (9, 5), (5, 6), (9, 6), (6, 7), (8, 7), (7, 8), (7, 9), (7, 10), (5, 12), (6, 11), (8, 11), (9, 12), (6, 3), (7, 3), (8, 3), (12, 12), (12, 10)])
+
+
+@pic('item/quiet_plan_box')
+def plan_box():
+    return plan([(x, 6) for x in range(3, 11)] + [(x, 9) for x in range(3, 11)] + [(3, 7), (3, 8), (10, 7), (10, 8), (4, 5), (5, 4), (6, 3), (7, 3), (8, 3), (9, 3), (10, 4), (5, 10), (5, 11), (4, 12), (8, 10), (8, 11), (9, 12), (12, 7), (12, 11), (11, 7)])
+
+
+@pic('item/quiet_earplugs')
+def earplugs():
+    """Two plugs of wax, with a thread between them, so that one does not lose the one without the other."""
+    img = new(16)
+    wax = tones('7a5426', 'b0823e', 'e0b464', 'f8dc9c', n=6)
+    def plug(ox, oy):
+        for j, line in enumerate([".xxx.", "xxxxx", "xxxxx", ".xxx.", ".xxx.", ".xxx."]):
+            for i, ch in enumerate(line):
+                if ch == 'x': img.putpixel((ox + i, oy + j), wax[int(clamp(round(3.6 - (i - 2) * 0.8 - (j - 2) * 0.35), 0, 5))])
+    plug(2, 7); plug(9, 3)
+    for x, y in ((4, 13), (5, 14), (6, 14), (7, 14), (8, 13), (9, 12), (10, 11), (11, 10), (11, 9)):
+        img.putpixel((x, y), rgb('b0506c' if (x + y) % 2 else 'dc7a94'))
+    return outline(img)
+
+
+@pic('item/quiet_rattle')
+def rattle():
+    """Wood turned by hand, painted, with teeth marks on the ring."""
+    img = new(16)
+    wd = tones('5a3a22', '8a5e38', 'b98a58', 'e2ba84', n=6)
+    red, blu = tones('6e1c1c', 'a83430', 'da6450', 'f49c80', n=6), tones('1f3f6a', '3a6ea6', '6ea6d2', 'aed6ee', n=6)
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 10.0, y - 5.0; d = math.hypot(dx, dy)
+            if d < 4.6:
+                t = 3.4 - (dx + dy) * 0.42
+                band = (x - y) % 6
+                pal = red if band < 2 else wd if band < 4 else blu
+                img.putpixel((x, y), pal[int(clamp(round(t), 0, 5))])
+    for k in range(5): img.putpixel((6 - k // 1, 9 + k // 1), wd[3]); img.putpixel((5 - k if 5 - k > 0 else 0, 9 + k), wd[2])
+    for x, y in ((1, 13), (2, 12), (3, 13), (3, 14), (2, 15), (1, 15), (0, 14)): img.putpixel((x, y), wd[4 if y < 14 else 2])
+    img.putpixel((9, 3), rgb('ffffff', 220))
+    return outline(img)
+
+
+@pic('block/quiet_night_light')
+def night_light():
+    """The shade: oiled paper with holes pricked in it, and a brass foot."""
+    img = new(16)
+    warm_ = tones('a8682a', 'd4943e', 'f0bc62', 'fbdc92', 'fff2c4', n=9)
+    for y in range(8):
+        for x in range(8):
+            t = 5.6 - abs(x - 3.5) * 0.55 - abs(y - 4.2) * 0.35 + (0.5 if x in (0, 7) else 0)
+            if x in (0, 7) or y in (0, 7): t = 2.2
+            img.putpixel((x, y), warm_[int(clamp(round(t), 0, 8))])
+    star, moon_, fish = [(3, 1), (3, 2), (2, 3), (3, 3), (4, 3), (3, 4), (3, 5), (1, 3), (5, 3), (6, 6), (1, 6)], [(4, 1), (3, 2), (2, 3), (2, 4), (3, 5), (4, 6), (5, 6), (5, 1), (6, 3)], [(1, 3), (1, 5), (2, 4), (3, 3), (3, 4), (3, 5), (4, 3), (4, 4), (4, 5), (5, 4), (6, 1), (5, 2)]
+    for k, holes in enumerate((star, moon_, fish)):
+        for y in range(8):
+            for x in range(8):
+                img.putpixel(((8, 0, 8)[k] + x, (0, 8, 8)[k] + y), img.getpixel((x, y)) if k else img.getpixel((x, y)))
+        for x, y in holes: img.putpixel(((8, 0, 8)[k] + x, (0, 8, 8)[k] + y), rgb('fffdf0'))
+    br = tones('5a3a10', '9a6c22', 'd0a040', 'f4dc8c', n=7)
+    for y in range(8):
+        for x in range(8):
+            t = 3.6 - (x + y) * 0.22 + (1.4 if x == 0 or y == 0 else 0)
+            img.putpixel((x, y), br[int(clamp(round(t), 0, 6))])
+    return img
+
+
+@pic('block/quiet_cat_cushion')
+def cushion():
+    """Red velvet with a gold cord, and in the middle a hollow, just as large as a cat."""
+    img = new(16)
+    red = tones('4a1220', '741c2c', 'a02e3a', 'c64e50', 'e0807a', n=9)
+    gold = tones('8a6420', 'c99a3e', 'f0d078', n=4)
+    for y in range(12):
+        for x in range(12):
+            d = math.hypot((x - 5.5) / 6.0, (y - 5.5) / 6.0)
+            t = 5.4 - 2.6 * clamp(1.0 - d) ** 0.8 - (x + y - 11) * 0.10 + (_smooth(x, y, 9, 2.4) - 0.5) * 1.4
+            c = red[int(clamp(round(t), 0, 8))]
+            if x in (0, 11) or y in (0, 11): c = gold[(x + y) % 3 + (1 if x + y < 11 else 0) if (x + y) % 3 + (1 if x + y < 11 else 0) < 4 else 3]
+            img.putpixel((x, y), c)
+    for y in range(4):
+        for x in range(16):
+            t = 5.0 - y * 1.1 + (_smooth(x, y, 10, 2.4) - 0.5) * 1.4
+            img.putpixel((x, 12 + y), gold[(x + y) % 3] if y in (0, 3) else red[int(clamp(round(t), 0, 8))])
+    paw = [(5, 5), (6, 5), (5, 6), (6, 6), (3, 4), (4, 2), (7, 2), (8, 4)]
+    for x, y in paw: img.putpixel((x, y), gold[2])
+    return img
+
+
+@pic('particle/quiet_spot')
+def spots():
+    p = {'x': rgb('ffffff')}
+    return [rows("""
+...x....
+...x....
+.xxxxx..
+..xxx...
+..xxx...
+.xx.xx..
+.x...x..
+........""", p), rows("""
+..xxx...
+.xx.....
+xx......
+xx......
+xx....x.
+.xx..xx.
+..xxxx..
+........""", p), rows("""
+........
+x..xxx..
+xxxxx.x.
+.xxxxxxx
+xxxxxxx.
+x..xxx..
+........
+........""", p)]
+
+
+@pic('entity/quiet/band')
+def band():
+    """A pair of braces, striped, as grandfathers wear them."""
+    img = new(16, 3)
+    for x in range(16):
+        for y, c in enumerate(('cf5a4e', 'f4ead2', 'a83234')):
+            img.putpixel((x, y), blend(rgb(c), rgb('3a1418'), 0.18 * (x % 3 == 0)))
+    return img
+
+
+@pic('block/quiet_cap')
+def cap_cloth():
+    """Two cloths beside one another, for things that are worn on the head: striped flannel, and dark silk with shut eyes on it."""
+    img = new(16)
+    cream, blue = tones('b0a284', 'd8ccae', 'f4ead2', n=4), tones('33486e', '5474a6', '86a6cc', n=4)
+    for y in range(8):
+        for x in range(16):
+            pal = cream if y // 2 % 2 == 0 else blue
+            img.putpixel((x, y), pal[int(clamp(round(1.6 + (_smooth(x, y, 12, 2) - 0.5) * 2.0), 0, 3))])
+    silk = tones('1a1530', '2a2248', '3e3464', '5a4e88', n=6)
+    for y in range(8, 16):
+        for x in range(16):
+            img.putpixel((x, y), silk[int(clamp(round(3.4 - (y - 8) * 0.34 + (_smooth(x, y, 13, 3) - 0.5) * 1.6), 0, 5))])
+    gold = rgb('ecca78')
+    for x, y in ((1, 11), (2, 12), (3, 12), (4, 12), (5, 11), (10, 11), (11, 12), (12, 12), (13, 12), (14, 11), (2, 14), (4, 14), (11, 14), (13, 14)):
+        img.putpixel((x, y), gold)
+    return img
+
+
 def main(names):
     n = 0
     for path, f in PICS.items():

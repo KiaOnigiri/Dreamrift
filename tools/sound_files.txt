@@ -2397,15 +2397,18 @@ quiet_burst4
 quiet_bursts1
 quiet_bursts2
 quiet_bursts3
+quiet_cart1
 quiet_catch1
 quiet_catch2
 quiet_chink1
 quiet_chink2
 quiet_chink3
+quiet_clapper1
 quiet_clatter1
 quiet_clatter2
 quiet_clatter3
 quiet_clatter4
+quiet_coins1
 quiet_creak_hurt1
 quiet_creak_hurt2
 quiet_creak_hurt3
@@ -2446,6 +2449,9 @@ quiet_lull_clock
 quiet_lull_drum
 quiet_lull_harp
 quiet_lull_hum
+quiet_man_no1
+quiet_man_says1
+quiet_man_yes1
 quiet_melt1
 quiet_melt2
 quiet_melt3
@@ -2480,6 +2486,7 @@ quiet_puff6
 quiet_rattle1
 quiet_rattle2
 quiet_rattle3
+quiet_rattling1
 quiet_ring1
 quiet_ring2
 quiet_rock1
@@ -2494,6 +2501,7 @@ quiet_shrink1
 quiet_shrink2
 quiet_shrink3
 quiet_shrink4
+quiet_sings
 quiet_sit1
 quiet_sit2
 quiet_sit3
@@ -2525,6 +2533,7 @@ quiet_stirs5
 quiet_stroke1
 quiet_stroke2
 quiet_stroke3
+quiet_sung
 quiet_through1
 quiet_through2
 quiet_through3
@@ -2541,6 +2550,7 @@ quiet_tock3
 quiet_tuck1
 quiet_tuck2
 quiet_tuck3
+quiet_twang1
 quiet_undone1
 quiet_undone2
 quiet_unravel1
@@ -2565,6 +2575,8 @@ quiet_whisper6
 quiet_whistle1
 quiet_whistle2
 quiet_whistle3
+quiet_winds1
+quiet_wound
 raft_creak1
 raft_creak2
 raft_creak3

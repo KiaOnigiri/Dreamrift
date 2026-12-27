@@ -54,6 +54,7 @@
     "quiet.IslandChangesMixin",
     "quiet.IslandWaterMixin",
     "quiet.RestedPricesMixin",
+    "quiet.SoftStepMixin",
     "bed.FloatingAccessor",
     "bed.SmallMixin",
     "bed.ClimbMixin",

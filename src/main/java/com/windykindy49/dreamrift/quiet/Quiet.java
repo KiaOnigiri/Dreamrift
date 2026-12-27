@@ -252,6 +252,17 @@ public final class Quiet {
         return true;
     }
 
+    /** What the last cat of theirs looked like that has gone on duty: so looks the one that is dreamt of. */
+    public static void cat(ServerPlayerEntity player, NbtCompound looks) {
+        data(DreamerState.of(player)).put("cat", looks);
+        DreamerState.of(player.getServer()).markDirty();
+    }
+
+    public static NbtCompound cat(ServerPlayerEntity player) {
+        NbtCompound own = peek(DreamerState.of(player));
+        return own.contains("cat", NbtElement.COMPOUND_TYPE) ? own.getCompound("cat").copy() : new NbtCompound();
+    }
+
     /** Something is due to somebody who is still on the island: they have it in their hands when they have woken. */
     static void owes(ServerPlayerEntity player, ItemStack what) {
         NbtCompound own = data(DreamerState.of(player));

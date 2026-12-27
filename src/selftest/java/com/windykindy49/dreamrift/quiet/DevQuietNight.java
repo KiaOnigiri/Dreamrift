@@ -134,8 +134,16 @@ final class DevQuietNight {
             check("whoever leaves the game leaves with all that is theirs", !SleepManager.isAsleep(two) && pockets(two).equals(had[1]) && !in(two));
         });
         after(3, () -> check("and the watch goes on with whoever is left", first.phase == Duty.RUNS && first.inside().size() == 1 && first.watcher(two.getUuid()) == null));
-        until("and on to the morning", 7000, () -> {
+        until("and on to six in the morning, and he comes who ends the night", 7000, () -> {
             night(99);
+            return first.cock != null;
+        });
+        after(1, () -> check("on the highest there is", first.cock.isAlive() && Daybreak.perch(first).y > first.island.here.getY() + 3.5));
+        until("he crows, and comes down, and can be got the better of", 1500, () -> {
+            first.ward.beset(-2.0F);
+            if (first.cock.open()) {
+                first.cock.damage(one.getDamageSources().playerAttack(one), 1000.0F);
+            }
             return first.phase != Duty.RUNS;
         });
         after(1, () -> {
@@ -145,8 +153,22 @@ final class DevQuietNight {
             check("it is won", first.well && first.phase == Duty.ENDS);
             check("whoever was still about is gone", first.foes.isEmpty());
         });
-        until("one wakes on one's chair", 200, () -> !in(one));
+        until("one wakes on one's chair", 400, () -> !in(one));
         after(3, () -> {
+            int hours = one.getInventory().count(QuietGear.HOUR);
+            note("paid for it: " + hours + " hours; a trophy " + one.getInventory().count(QuietThings.TROPHY) + ", felt " + one.getInventory().count(QuietGear.FELT) + "; " + DreamerState.of(one).count(Quiet.WATCHES) + " watches, "
+                + DreamerState.of(one).count(Quiet.COCKERELS) + " cockerels");
+            check("every hour is paid for", hours == 8 || hours == 16);
+            check("he leaves something to remember him by, and the smith the felt off his boots", one.getInventory().count(QuietThings.TROPHY) == 1 && one.getInventory().count(QuietGear.FELT) == 1);
+            check("it is remembered of them", DreamerState.of(one).count(Quiet.WATCHES) == 1 && DreamerState.of(one).count(Quiet.COCKERELS) == 1);
+            check("the smith is rested", Restless.well(man) && !Restless.badly(man));
+            check("and the Night Watchman is there", !ow.getEntitiesByClass(com.windykindy49.dreamrift.quiet.entity.WatchmanEntity.class, new net.minecraft.util.math.Box(a).expand(40.0), e -> true).isEmpty());
+            for (int i = 0; i < one.getInventory().size(); i++) {
+                ItemStack s = one.getInventory().getStack(i);
+                if (s.isOf(QuietGear.HOUR) || s.isOf(QuietThings.TROPHY) || s.isOf(QuietGear.FELT)) {
+                    one.getInventory().setStack(i, ItemStack.EMPTY);
+                }
+            }
             check("in the morning, with all that is theirs", pockets(one).equals(had[0]) && one.getVehicle() instanceof com.windykindy49.dreamrift.quiet.entity.SeatEntity && Duty.all().isEmpty());
             check("the smith sleeps on", man.isSleeping() && !man.hasStatusEffect(ModEffects.SLEEP));
             note("a tick of it: " + Duty.spent / Math.max(1, Duty.counted) + " us on the whole, " + Duty.longest + " at the most, over " + Duty.counted + " ticks");
@@ -237,8 +259,10 @@ final class DevQuietNight {
             if (SEEN.add(e.getUuid())) {
                 CAME.computeIfAbsent(hour, h -> new TreeMap<>()).merge(e.getType().getUntranslatedName(), 1, Integer::sum);
             }
-            if (((NightComer)e).there()) {
-                e.damage(first.world.getDamageSources().generic(), 1000.0F);
+            if (e instanceof NightComer c && c.there() && !e.damage(first.world.getDamageSources().generic(), 1000.0F)) {
+                // (a shadow, or whatever else is not harmed by a blow)
+                first.gone(e);
+                e.discard();
             }
         }
         if (first.phase == Duty.RUNS) {

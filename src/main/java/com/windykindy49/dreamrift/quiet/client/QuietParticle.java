@@ -28,6 +28,7 @@ abstract class QuietParticle extends SpriteBillboardParticle {
         register(QuietThings.FLUFF, Fluff::new);
         register(QuietThings.SCRAP, Scrap::new);
         register(QuietThings.PLUME, Feather::large);
+        register(QuietThings.SPOT, Spot::new);
     }
 
     private interface Maker {
@@ -340,6 +341,55 @@ abstract class QuietParticle extends SpriteBillboardParticle {
                 this.velocityX = this.velocityZ = 0.0;
             }
             this.alpha = this.shown(0.04F, 0.25F);
+        }
+    }
+
+    /** A spot of light on a wall: a star, a moon, or a fish. It lies flat on whatever it falls on, and wanders. */
+    static final class Spot extends QuietParticle {
+        private final net.minecraft.util.math.Direction on;
+        private final float pace;
+
+        Spot(ClientWorld world, double x, double y, double z, double side, double shade, double none, FabricSpriteProvider sprites) {
+            super(world, x, y, z);
+            this.on = net.minecraft.util.math.Direction.byId((int)side);
+            this.maxAge = 70 + this.random.nextInt(50);
+            this.scale = 0.12F + this.random.nextFloat() * 0.06F;
+            this.pace = (this.random.nextFloat() - 0.5F) * 0.012F;
+            this.setSprite(sprites.getSprites().get(Math.floorMod((int)shade, sprites.getSprites().size())));
+            this.setColor(1.0F, 0.90F, 0.62F);
+            this.angle = this.prevAngle = (this.random.nextFloat() - 0.5F) * 0.7F;
+        }
+
+        @Override
+        void goes() {
+            net.minecraft.util.math.Direction way = this.on.getAxis().isVertical() ? net.minecraft.util.math.Direction.EAST : this.on.rotateYClockwise();
+            this.velocityX = way.getOffsetX() * this.pace;
+            this.velocityZ = way.getOffsetZ() * this.pace;
+            this.velocityY = this.on.getAxis().isVertical() ? 0.0 : Math.abs(this.pace) * 0.2;
+            this.angle += this.pace * 1.5F;
+            this.alpha = this.shown(0.25F, 0.35F) * 0.55F;
+        }
+
+        @Override
+        protected int getBrightness(float tint) {
+            return 0xF000F0;
+        }
+
+        @Override
+        public void buildGeometry(net.minecraft.client.render.VertexConsumer v, net.minecraft.client.render.Camera camera, float delta) {
+            net.minecraft.util.math.Vec3d eye = camera.getPos();
+            float x = (float)(MathHelper.lerp(delta, this.prevPosX, this.x) - eye.x), y = (float)(MathHelper.lerp(delta, this.prevPosY, this.y) - eye.y), z = (float)(MathHelper.lerp(delta, this.prevPosZ, this.z) - eye.z);
+            org.joml.Quaternionf q = this.on.getRotationQuaternion().rotateX(-MathHelper.HALF_PI).rotateZ(MathHelper.lerp(delta, this.prevAngle, this.angle));
+            float s = this.getSize(delta);
+            int light = this.getBrightness(delta);
+            float[][] at = {{-1.0F, -1.0F, this.getMaxU(), this.getMaxV()}, {-1.0F, 1.0F, this.getMaxU(), this.getMinV()}, {1.0F, 1.0F, this.getMinU(), this.getMinV()}, {1.0F, -1.0F, this.getMinU(), this.getMaxV()}};
+            for (int pass = 0; pass < 2; pass++) {
+                for (int k = 0; k < 4; k++) {
+                    float[] c = at[pass == 0 ? k : 3 - k];
+                    org.joml.Vector3f p = new org.joml.Vector3f(c[0], c[1], 0.0F).rotate(q).mul(s).add(x, y, z);
+                    v.vertex(p.x, p.y, p.z).texture(c[2], c[3]).color(this.red, this.green, this.blue, this.alpha).light(light).next();
+                }
+            }
         }
     }
 }

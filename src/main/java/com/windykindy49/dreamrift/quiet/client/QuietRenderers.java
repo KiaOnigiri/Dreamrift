@@ -46,7 +46,7 @@ import org.joml.Matrix4f;
 /** How those are drawn who come by night, and what is left of them. */
 final class QuietRenderers {
     static final EntityModelLayer MOSQUITO = layer("quiet_mosquito"), DROP = layer("quiet_drop"), QUILT = layer("quiet_quilt"), CREAK = layer("quiet_creak"), SHADOW = layer("quiet_shadow"),
-        DRAUGHT = layer("quiet_draught"), THOUGHT = layer("quiet_thought"), ALARM = layer("quiet_alarm"), COCKEREL = layer("quiet_cockerel");
+        DRAUGHT = layer("quiet_draught"), THOUGHT = layer("quiet_thought"), ALARM = layer("quiet_alarm"), COCKEREL = layer("quiet_cockerel"), WATCHMAN = layer("quiet_watchman"), THROWER = layer("quiet_thrower"), SINGER = layer("quiet_lullabox");
 
     private QuietRenderers() {
     }
@@ -70,6 +70,9 @@ final class QuietRenderers {
         EntityModelLayerRegistry.registerModelLayer(THOUGHT, QuietForms::thought);
         EntityModelLayerRegistry.registerModelLayer(ALARM, QuietForms::alarm);
         EntityModelLayerRegistry.registerModelLayer(COCKEREL, QuietForms::cockerel);
+        EntityModelLayerRegistry.registerModelLayer(WATCHMAN, QuietForms::watchman);
+        EntityModelLayerRegistry.registerModelLayer(THROWER, QuietForms::thrower);
+        EntityModelLayerRegistry.registerModelLayer(SINGER, QuietForms::lullabox);
         EntityRendererRegistry.register(QuietThings.SEAT, EmptyEntityRenderer::new);
         EntityRendererRegistry.register(QuietThings.WARD, WardRenderer::new);
         EntityRendererRegistry.register(QuietThings.LIGHT, Light::new);
@@ -84,6 +87,11 @@ final class QuietRenderers {
         EntityRendererRegistry.register(QuietThings.CAT, CatEntityRenderer::new);
         EntityRendererRegistry.register(QuietThings.COCKEREL, CockerelRenderer::new);
         EntityRendererRegistry.register(QuietThings.SHOT, Shot::new);
+        EntityRendererRegistry.register(QuietThings.WATCHMAN, WatchmanRenderer::new);
+        EntityRendererRegistry.register(QuietThings.WATCH_CAT, CatEntityRenderer::new);
+        BlockEntityRendererFactories.register(QuietThings.THROWER_IS, GuardRenderers.Thrower::new);
+        BlockEntityRendererFactories.register(QuietThings.SINGER_IS, GuardRenderers.Singer::new);
+        GuardRenderers.items();
         BlockEntityRendererFactories.register(QuietThings.SPENT_WAS, SpentLightRenderer::new);
         BlockEntityRendererFactories.register(QuietThings.VANE_TURNS, VaneRenderer::new);
         ModelLoadingPlugin.register(context -> context.addModels(VaneRenderer.TURNS));

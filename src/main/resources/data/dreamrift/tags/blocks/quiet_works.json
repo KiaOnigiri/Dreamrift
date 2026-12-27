@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "dreamrift:quiet_chair",
+    "dreamrift:quiet_pillow_thrower",
+    "dreamrift:quiet_lullaby_box",
+    "dreamrift:quiet_cat_cushion",
+    "dreamrift:quiet_night_light",
     {
       "id": "dreamrift:stone_owl",
       "required": false

@@ -21,6 +21,10 @@ import com.windykindy49.dreamrift.quiet.entity.SeatEntity;
 import com.windykindy49.dreamrift.quiet.entity.WardEntity;
 import com.windykindy49.dreamrift.quiet.entity.WatcherEntity;
 import com.windykindy49.dreamrift.quiet.entity.WatchmanEntity;
+import com.windykindy49.dreamrift.quiet.guards.CatPostBlock;
+import com.windykindy49.dreamrift.quiet.guards.SingerBlock;
+import com.windykindy49.dreamrift.quiet.guards.ThrowerBlock;
+import com.windykindy49.dreamrift.quiet.guards.WatchCatEntity;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
@@ -76,6 +80,17 @@ public final class QuietThings {
     public static final BlockEntityType<SpentLightBlock.Was> SPENT_WAS = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("quiet_spent_light"), FabricBlockEntityTypeBuilder.create(SpentLightBlock.Was::new, SPENT).build());
     public static final BlockEntityType<ChairBlock.Kept> CHAIR_KEPT = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("quiet_chair"), FabricBlockEntityTypeBuilder.create(ChairBlock.Kept::new, CHAIR).build());
 
+    /** The guards of this chapter: one that throws pillows, one that sings, and the cushion of a cat that is on duty. */
+    public static final Block THROWER = Registry.register(Registries.BLOCK, Dreamrift.id("quiet_pillow_thrower"),
+        new ThrowerBlock(FabricBlockSettings.create().mapColor(MapColor.OAK_TAN).strength(1.5F).sounds(BlockSoundGroup.WOOD).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
+    public static final Block SINGER = Registry.register(Registries.BLOCK, Dreamrift.id("quiet_lullaby_box"),
+        new SingerBlock(FabricBlockSettings.create().mapColor(MapColor.BLUE).strength(1.2F).sounds(BlockSoundGroup.WOOD).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
+    public static final Block CAT_POST = Registry.register(Registries.BLOCK, Dreamrift.id("quiet_cat_cushion"),
+        new CatPostBlock(FabricBlockSettings.create().mapColor(MapColor.RED).strength(0.6F).sounds(BlockSoundGroup.WOOL).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
+    public static final BlockEntityType<ThrowerBlock.Thrower> THROWER_IS = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("quiet_pillow_thrower"), FabricBlockEntityTypeBuilder.create(ThrowerBlock.Thrower::new, THROWER).build());
+    public static final BlockEntityType<SingerBlock.Singer> SINGER_IS = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("quiet_lullaby_box"), FabricBlockEntityTypeBuilder.create(SingerBlock.Singer::new, SINGER).build());
+    public static final BlockEntityType<CatPostBlock.Cushion> CAT_POST_IS = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("quiet_cat_cushion"), FabricBlockEntityTypeBuilder.create(CatPostBlock.Cushion::new, CAT_POST).build());
+
     /** What is kept of the First Cockerel: a weathervane. */
     public static final Block VANE = Registry.register(Registries.BLOCK, Dreamrift.id("cockerel_trophy"),
         new VaneBlock(FabricBlockSettings.create().mapColor(MapColor.GOLD).strength(1.2F).sounds(BlockSoundGroup.METAL).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
@@ -86,6 +101,8 @@ public final class QuietThings {
         new NightLightBlock(FabricBlockSettings.create().mapColor(MapColor.PALE_YELLOW).strength(0.3F).sounds(BlockSoundGroup.LANTERN).nonOpaque().luminance(s -> 9).pistonBehavior(PistonBehavior.DESTROY)));
 
     public static final Item CHAIR_ITEM = item("quiet_chair", new BlockItem(CHAIR, new FabricItemSettings()));
+    public static final Item THROWER_ITEM = item("quiet_pillow_thrower", new BlockItem(THROWER, new FabricItemSettings())), SINGER_ITEM = item("quiet_lullaby_box", new BlockItem(SINGER, new FabricItemSettings())),
+        CAT_POST_ITEM = item("quiet_cat_cushion", new BlockItem(CAT_POST, new FabricItemSettings()));
     public static final Item NIGHT_LIGHT_ITEM = item("quiet_night_light", new BlockItem(NIGHT_LIGHT, new FabricItemSettings()));
     public static final Item TROPHY = item("cockerel_trophy", new BlockItem(VANE, new FabricItemSettings().rarity(Rarity.RARE)));
     /** The pillow off the chair, and what the moon leaves of those who are driven off: they are only of the island, and nobody ever has them elsewhere. */
@@ -121,6 +138,8 @@ public final class QuietThings {
     /** He who ends the night. */
     public static final EntityType<CockerelEntity> COCKEREL = entity("quiet_cockerel",
         FabricEntityTypeBuilder.<CockerelEntity>create(SpawnGroup.MONSTER, CockerelEntity::new).dimensions(EntityDimensions.changing(2.0F, 4.3F)).trackRangeBlocks(128).trackedUpdateRate(1).disableSaving().fireImmune());
+    public static final EntityType<WatchCatEntity> WATCH_CAT = entity("quiet_watch_cat",
+        FabricEntityTypeBuilder.<WatchCatEntity>create(SpawnGroup.CREATURE, WatchCatEntity::new).dimensions(EntityDimensions.changing(0.6F, 0.7F)).trackRangeBlocks(64).trackedUpdateRate(2));
     public static final EntityType<WatchmanEntity> WATCHMAN = entity("quiet_watchman",
         FabricEntityTypeBuilder.<WatchmanEntity>create(SpawnGroup.CREATURE, WatchmanEntity::new).dimensions(EntityDimensions.changing(0.7F, 2.0F)).trackRangeBlocks(64).trackedUpdateRate(2));
     /** A pillow in the air. */
@@ -132,7 +151,7 @@ public final class QuietThings {
 
     /** The letters over a sleeper; the dark that comes up where they come from, and the stain where one of them goes into a wall; moonlight; a feather. */
     public static final DefaultParticleType LETTER = particle("quiet_letter"), MIST = particle("quiet_mist"), MOON = particle("quiet_moon"), FEATHER = particle("quiet_feather"), WET = particle("quiet_wet"),
-        STREAK = particle("quiet_streak"), FLUFF = particle("quiet_fluff"), SCRAP = particle("quiet_scrap"), PLUME = particle("quiet_plume");
+        STREAK = particle("quiet_streak"), FLUFF = particle("quiet_fluff"), SCRAP = particle("quiet_scrap"), PLUME = particle("quiet_plume"), SPOT = particle("quiet_spot");
 
     public static final SoundEvent NODS_OFF = sound("quiet.nods_off"), STROKE = sound("quiet.stroke"), GATE = sound("quiet.gate"), STIRS = sound("quiet.stirs"), MUMBLES = sound("quiet.mumbles"), TUCK = sound("quiet.tuck"),
         ROCK = sound("quiet.rock"), WHIMPER = sound("quiet.whimper"), WAKES = sound("quiet.wakes"), MORNING = sound("quiet.morning"), BREATH = sound("quiet.breath"), BREATH_OUT = sound("quiet.breath_out"), SNORE = sound("quiet.snore"), WHISTLE = sound("quiet.whistle"), MELT = sound("quiet.melt"),
@@ -145,7 +164,8 @@ public final class QuietThings {
         UNRAVELS = sound("entity.quiet_thought.unravel"), UNDONE = sound("entity.quiet_thought.undone"), BREAKS_UP = sound("entity.quiet_thought.break"), TICK = sound("entity.quiet_alarm.tick"),
         TOCK = sound("entity.quiet_alarm.tock"), RINGS = sound("entity.quiet_alarm.ring"), SPRING = sound("entity.quiet_alarm.spring"), CLATTER = sound("entity.quiet_alarm.clatter"),
         SMOTHERED = sound("entity.quiet_alarm.smother"), GALLOPS = sound("entity.quiet_cat.gallop");
-    public static final SoundEvent BURSTS = sound("entity.quiet_pillow_shot.burst"), RATTLING = sound("item.quiet_rattle.shake"), CLAPPER = sound("entity.quiet_watchman.clapper"), CART = sound("entity.quiet_watchman.cart"),
+    public static final SoundEvent BURSTS = sound("entity.quiet_pillow_shot.burst"), RATTLING = sound("item.quiet_rattle.shake"), TWANGS = sound("block.quiet_pillow_thrower.shoot"), SINGER_WINDS = sound("block.quiet_lullaby_box.wind"), SINGER_FULL = sound("block.quiet_lullaby_box.full"),
+        SINGER_SINGS = sound("block.quiet_lullaby_box.sing"), SINGER_ENDS = sound("block.quiet_lullaby_box.end"), CLAPPER = sound("entity.quiet_watchman.clapper"), CART = sound("entity.quiet_watchman.cart"),
         MAN_YES = sound("entity.quiet_watchman.yes"), MAN_NO = sound("entity.quiet_watchman.no"), MAN_SAYS = sound("entity.quiet_watchman.ambient"), COINS = sound("item.quiet_silver_hour.clink"), THROWN = sound("entity.quiet_pillow_shot.throw"), CATCHES = sound("entity.quiet_pillow_shot.catch"),
         COCK_WINGS = sound("entity.quiet_cockerel.wings"), COCK_BREATH = sound("entity.quiet_cockerel.breath"), COCK_CROWS = sound("entity.quiet_cockerel.crow"), COCK_LANDS = sound("entity.quiet_cockerel.land"),
         COCK_FALLS = sound("entity.quiet_cockerel.fall"), COCK_CLUCK = sound("entity.quiet_cockerel.ambient"), COCK_STEP = sound("entity.quiet_cockerel.step"), COCK_AIMS = sound("entity.quiet_cockerel.aim"),
@@ -191,6 +211,7 @@ public final class QuietThings {
         FabricDefaultAttributeRegistry.register(CAT, RushCatEntity.attributes());
         FabricDefaultAttributeRegistry.register(COCKEREL, CockerelEntity.attributes());
         FabricDefaultAttributeRegistry.register(WATCHMAN, WatchmanEntity.attributes());
+        FabricDefaultAttributeRegistry.register(WATCH_CAT, WatchCatEntity.attributes());
         QuietGear.init();
     }
 

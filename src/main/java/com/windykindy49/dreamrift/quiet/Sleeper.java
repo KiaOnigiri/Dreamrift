@@ -162,13 +162,13 @@ final class Sleeper extends Ward {
         }
     }
 
-    /** A child leaves its rattle, a smith the felt he stands on, a cat the badge of whoever is on duty: the first time always, and now and then again. */
+    /** A child leaves its rattle, a smith the felt he stands on, a cat the cushion of whoever is on duty: the first time always, and now and then again. */
     @Override
     void gives(ServerPlayerEntity to, com.windykindy49.dreamrift.core.Dreamer d) {
         net.minecraft.item.Item what = switch (this.kind) {
             case BABY -> QuietGear.RATTLE;
             case SMITH -> QuietGear.FELT;
-            case CAT -> QuietGear.BADGE;
+            case CAT -> QuietThings.CAT_POST_ITEM;
             default -> null;
         };
         if (what != null) {

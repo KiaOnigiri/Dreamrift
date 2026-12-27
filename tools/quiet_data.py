@@ -6,13 +6,14 @@ w(f'{D}/{M}/dimension/quiet.json', {'type': f'{M}:quiet', 'generator': {'type': 
 
 # ---------------------------------------------------------------- what stands guard: whoever makes one names it here; what is not there yet is passed over
 _may = lambda *names: [{'id': n if ':' in n else f'{M}:{n}', 'required': False} for n in names]
-tag('items', M, 'guards', _may('stone_owl', 'moonflower', 'sentinel_spindle', 'hollow_guard'))
-tag('entity_types', M, 'guards', _may('stone_owl', 'moonflower', 'sentinel_spindle', 'hollow_guard'))
-tag('items', M, 'quiet_brings', [f'{M}:sonnik', f'{M}:dream_thread'])
+tag('items', M, 'guards', [f'{M}:quiet_pillow_thrower', f'{M}:quiet_lullaby_box', f'{M}:quiet_cat_cushion'] + _may('stone_owl', 'moonflower', 'sentinel_spindle', 'hollow_guard'))
+_add_tag('blocks', M, 'guards', [f'{M}:quiet_pillow_thrower', f'{M}:quiet_lullaby_box', f'{M}:quiet_cat_cushion'])
+tag('entity_types', M, 'guards', [f'{M}:quiet_watch_cat'] + _may('stone_owl', 'moonflower', 'sentinel_spindle', 'hollow_guard'))
+tag('items', M, 'quiet_brings', [f'{M}:sonnik', f'{M}:dream_thread', f'{M}:quiet_rattle', f'{M}:quiet_felt_soles', f'{M}:quiet_night_light', f'{M}:quiet_earplugs', f'{M}:quiet_nightcap', f'{M}:quiet_moon_feed'])
 # what one throws about the neck of the First Cockerel, and what over his head
 tag('items', M, 'quiet_nooses', [f'{M}:dream_thread', 'minecraft:string', 'minecraft:lead'])
 tag('items', M, 'quiet_cloths', ['#minecraft:wool_carpets'])
-tag('blocks', M, 'quiet_works', [f'{M}:quiet_chair'] + _may('stone_owl', 'moonflower', 'sentinel_spindle', 'hollow_guard'))
+tag('blocks', M, 'quiet_works', [f'{M}:quiet_chair', f'{M}:quiet_pillow_thrower', f'{M}:quiet_lullaby_box', f'{M}:quiet_cat_cushion', f'{M}:quiet_night_light'] + _may('stone_owl', 'moonflower', 'sentinel_spindle', 'hollow_guard'))
 _add_tag('blocks', 'minecraft', 'mineable/axe', [f'{M}:quiet_chair'])
 # what burns with a flame, and can be blown out; and what flies about and stirs the air so that a draught is scattered by it
 tag('blocks', M, 'quiet_flames', ['minecraft:torch', 'minecraft:wall_torch', 'minecraft:soul_torch', 'minecraft:soul_wall_torch', 'minecraft:lantern', 'minecraft:soul_lantern', 'minecraft:campfire', 'minecraft:soul_campfire',
@@ -104,8 +105,71 @@ def _pillow():
             'fixed': {'rotation': [0, 180, 0], 'scale': [0.8] * 3}}}
 w(f'{A}/models/item/quiet_pillow.json', _pillow())
 
+# ---------------------------------------------------------------- what is paid for a watch, and what one can have for it
+for _n in ('quiet_silver_hour', 'quiet_felt_soles', 'quiet_owl_lens', 'quiet_moon_feed', 'quiet_plan_thrower', 'quiet_plan_box', 'quiet_earplugs', 'quiet_rattle'):
+    imodel(_n)
+# the night light: a brass foot, a shade of oiled paper, and the holes in it are stars, or moons, or fish
+def _light(k):
+    sh = {'uv': [(8, 0, 8)[k], (0, 8, 8)[k], (16, 8, 16)[k], (8, 16, 16)[k]], 'texture': '#t'}; br = lambda uv: {'uv': uv, 'texture': '#t'}
+    return {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': {'t': f'{M}:block/quiet_night_light', 'particle': f'{M}:block/quiet_night_light'}, 'elements': [
+        {'from': [5, 0, 5], 'to': [11, 1, 11], 'faces': {_s: br([0, 0, 6, 6 if _s in ('up', 'down') else 1]) for _s in ('up', 'down', 'north', 'south', 'west', 'east')}},
+        {'from': [7, 1, 7], 'to': [9, 2, 9], 'faces': {_s: br([2, 2, 4, 3]) for _s in ('north', 'south', 'west', 'east')}},
+        {'from': [4, 2, 4], 'to': [12, 10, 12], 'shade': False, 'faces': {_s: sh for _s in ('north', 'south', 'west', 'east', 'up', 'down')}},
+        {'from': [7.5, 10, 7.5], 'to': [8.5, 11, 8.5], 'faces': {_s: br([1, 1, 2, 2]) for _s in ('up', 'north', 'south', 'west', 'east')}}],
+        'display': {'gui': {'rotation': [30, 225, 0], 'translation': [0, 1.5, 0], 'scale': [0.95] * 3}, 'ground': {'translation': [0, 3, 0], 'scale': [0.4] * 3}, 'fixed': {'translation': [0, 2, 0], 'scale': [0.8] * 3},
+            'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 3, 0], 'scale': [0.5] * 3}, 'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 3, 0], 'scale': [0.5] * 3}}}
+for _k in range(3):
+    w(f'{A}/models/block/quiet_night_light_{_k}.json', _light(_k))
+w(f'{A}/models/item/quiet_night_light.json', {'parent': f'{M}:block/quiet_night_light_0'})
+w(f'{A}/blockstates/quiet_night_light.json', {'variants': {f'shade={_k}': {'model': f'{M}:block/quiet_night_light_{_k}'} for _k in range(3)}})
+block_self('quiet_night_light')
+# the cushion of a cat that is on duty: it gives in the middle
+w(f'{A}/models/block/quiet_cat_cushion.json', {'parent': 'minecraft:block/block', 'textures': {'t': f'{M}:block/quiet_cat_cushion', 'particle': f'{M}:block/quiet_cat_cushion'}, 'elements': [
+    {'from': [2, 0, 2], 'to': [14, 3, 14], 'faces': {'up': {'uv': [0, 0, 12, 12], 'texture': '#t'}, 'down': {'uv': [0, 0, 12, 12], 'texture': '#t'}, **{_s: {'uv': [0, 12, 12, 15], 'texture': '#t'} for _s in ('north', 'south', 'west', 'east')}}}]
+    + [{'from': list(_a), 'to': list(_b), 'faces': {'up': {'uv': [_a[0] - 2, _a[2] - 2, _b[0] - 2, _b[2] - 2], 'texture': '#t'}, **{_s: {'uv': [0, 12, (_b[0] - _a[0]) if _s in ('north', 'south') else (_b[2] - _a[2]), 13], 'texture': '#t'} for _s in ('north', 'south', 'west', 'east')}}}
+       for _a, _b in (((2, 3, 2), (14, 4, 4)), ((2, 3, 12), (14, 4, 14)), ((2, 3, 4), (4, 4, 12)), ((12, 3, 4), (14, 4, 12)))],
+    'display': {'gui': {'rotation': [32, 225, 0], 'translation': [0, 3, 0], 'scale': [0.72] * 3}, 'ground': {'translation': [0, 3, 0], 'scale': [0.3] * 3}, 'fixed': {'rotation': [-90, 0, 0], 'translation': [0, 0, -6], 'scale': [0.8] * 3},
+        'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 3, 0], 'scale': [0.4] * 3}, 'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 4, 0], 'scale': [0.42] * 3}}})
+w(f'{A}/models/item/quiet_cat_cushion.json', {'parent': f'{M}:block/quiet_cat_cushion'})
+w(f'{A}/blockstates/quiet_cat_cushion.json', {'variants': {f'facing={_d}': dict({'model': f'{M}:block/quiet_cat_cushion'}, **({'y': _y} if _y else {})) for _d, _y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
+block_self('quiet_cat_cushion')
+# two that are drawn by the game's own hand (quiet/client/GuardRenderers): here is only how they are held
+_HELD = {'gui': {'rotation': [25, 205, 0], 'translation': [0, -1.5, 0], 'scale': [0.62] * 3}, 'ground': {'translation': [0, 3, 0], 'scale': [0.34] * 3}, 'fixed': {'rotation': [0, 180, 0], 'translation': [0, -2, 0], 'scale': [0.6] * 3},
+    'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.38] * 3}, 'firstperson_righthand': {'rotation': [0, 135, 0], 'translation': [0, 1, 0], 'scale': [0.42] * 3}, 'firstperson_lefthand': {'rotation': [0, 135, 0], 'translation': [0, 1, 0], 'scale': [0.42] * 3}}
+for _n, _t in (('quiet_pillow_thrower', 'minecraft:block/spruce_planks'), ('quiet_lullaby_box', 'minecraft:block/blue_terracotta')):
+    w(f'{A}/models/block/{_n}.json', {'textures': {'particle': _t}, 'elements': []})
+    w(f'{A}/blockstates/{_n}.json', {'variants': {'': {'model': f'{M}:block/{_n}'}}})
+    w(f'{A}/models/item/{_n}.json', {'parent': 'minecraft:builtin/entity', 'textures': {'particle': _t}, 'display': dict(_HELD, **({'gui': {'rotation': [25, 205, 0], 'translation': [0, 0.8, 0], 'scale': [0.86] * 3}} if _n.endswith('box') else {}))})
+    block_self(_n)
+_add_tag('blocks', 'minecraft', 'mineable/axe', [f'{M}:quiet_pillow_thrower', f'{M}:quiet_lullaby_box'])
+# what is worn on the head: a cap that falls over to one side, with a tassel; a mask of silk, with somebody else's shut eyes on it
+def _cap():
+    f = lambda uv, t='#c': {'uv': uv, 'texture': t}; all_ = lambda uv: {_s: f(uv) for _s in ('north', 'south', 'west', 'east', 'up', 'down')}
+    return {'textures': {'c': f'{M}:block/quiet_cap', 'particle': f'{M}:block/quiet_cap'}, 'elements': [
+        {'from': [3.6, 6, 3.6], 'to': [12.4, 8.4, 12.4], 'faces': all_([0, 0, 9, 2])},
+        {'from': [4.2, 8.4, 4.2], 'to': [11.8, 11.4, 11.8], 'faces': all_([0, 2, 8, 6])},
+        {'from': [5, 11, 5], 'to': [11, 14, 11], 'rotation': {'angle': -22.5, 'axis': 'z', 'origin': [8, 11.2, 8]}, 'faces': all_([1, 0, 7, 4])},
+        {'from': [10.2, 11.6, 6], 'to': [15.2, 14.6, 10], 'rotation': {'angle': -22.5, 'axis': 'z', 'origin': [10.6, 13, 8]}, 'faces': all_([2, 2, 7, 6])},
+        {'from': [14, 8.4, 6.7], 'to': [16.6, 11.8, 9.3], 'rotation': {'angle': 0, 'axis': 'z', 'origin': [14.5, 11, 8]}, 'faces': all_([4, 0, 7, 2])}],
+        'display': {'head': {'translation': [0, 6.4, 0], 'scale': [1.02, 1.02, 1.02]}, 'gui': {'rotation': [22, 200, 0], 'translation': [1.2, -1.6, 0], 'scale': [0.98] * 3}, 'ground': {'translation': [0, 1, 0], 'scale': [0.5] * 3}, 'fixed': {'rotation': [0, 180, 0], 'translation': [0, -1.5, 0], 'scale': [0.9] * 3},
+            'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 0, 1], 'scale': [0.55] * 3}, 'firstperson_righthand': {'rotation': [0, 160, 0], 'translation': [1, 1.5, 0], 'scale': [0.6] * 3}}}
+def _mask():
+    f = lambda uv: {'uv': uv, 'texture': '#c'}
+    return {'textures': {'c': f'{M}:block/quiet_cap', 'particle': f'{M}:block/quiet_cap'}, 'elements': [
+        {'from': [3.6, 6.4, 3.3], 'to': [12.4, 10.4, 4.3], 'faces': {'north': f([0, 9, 16, 16]), 'south': f([0, 8, 16, 11]), 'up': f([0, 8, 16, 9]), 'down': f([0, 15, 16, 16]), 'west': f([0, 8, 1, 12]), 'east': f([0, 8, 1, 12])}},
+        {'from': [3.4, 7.6, 3.8], 'to': [12.6, 9.2, 12.6], 'faces': {'west': f([0, 8, 9, 10]), 'east': f([0, 8, 9, 10]), 'south': f([0, 8, 9, 10])}}],
+        'display': {'head': {'translation': [0, 6.4, 0], 'scale': [1.04, 1.04, 1.04]}, 'gui': {'rotation': [14, 196, 0], 'translation': [0, -0.6, 0], 'scale': [1.4] * 3}, 'ground': {'translation': [0, 1, 0], 'scale': [0.6] * 3}, 'fixed': {'rotation': [0, 180, 0], 'scale': [1.2] * 3},
+            'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 0, 1], 'scale': [0.6] * 3}, 'firstperson_righthand': {'rotation': [0, 170, 0], 'translation': [1, 2.5, 0], 'scale': [0.7] * 3}}}
+w(f'{A}/models/item/quiet_nightcap.json', _cap())
+w(f'{A}/models/item/quiet_sleep_mask.json', _mask())
+# two guards after his plans; the plan is used up, for he does not want it lying about
+shaped('quiet_pillow_thrower', ['F F', 'SWS', 'PXP'], {'F': '#minecraft:wooden_fences', 'S': 'minecraft:string', 'W': '#minecraft:wool', 'P': '#minecraft:planks', 'X': f'{M}:quiet_plan_thrower'}, 'quiet_pillow_thrower')
+shaped('quiet_lullaby_box', [' G ', 'PJP', 'BXB'], {'G': 'minecraft:gold_ingot', 'J': 'minecraft:note_block', 'P': '#minecraft:planks', 'B': 'minecraft:copper_ingot', 'X': f'{M}:quiet_plan_box'}, 'quiet_lullaby_box')
+# what a cat on duty sees to by itself
+tag('entity_types', M, 'quiet_cat_prey', [f'{M}:quiet_mosquito', 'minecraft:silverfish', 'minecraft:endermite', 'minecraft:phantom', 'minecraft:vex'] + _may('dream_mote'))
+
 # ---------------------------------------------------------------- what is seen in the air
-for _n, _k in (('quiet_letter', 4), ('quiet_mist', 4), ('quiet_moon', 3), ('quiet_feather', 3), ('quiet_wet', 2), ('quiet_streak', 4), ('quiet_fluff', 3), ('quiet_scrap', 6), ('quiet_plume', 4)):
+for _n, _k in (('quiet_letter', 4), ('quiet_mist', 4), ('quiet_moon', 3), ('quiet_feather', 3), ('quiet_wet', 2), ('quiet_streak', 4), ('quiet_fluff', 3), ('quiet_scrap', 6), ('quiet_plume', 4), ('quiet_spot', 3)):
     w(f'{A}/particles/{_n}.json', {'textures': [f'{M}:{_n}_{_i}' for _i in range(_k)]})
 
 # ---------------------------------------------------------------- sounds (one file of a family is named: tools/sound/quiet.py says how many takes there are)
@@ -120,6 +184,9 @@ _Q = {'quiet.nods_off': 'quiet_nods_off1', 'quiet.stroke': 'quiet_stroke1', 'qui
     'entity.quiet_thought.unravel': 'quiet_unravel1', 'entity.quiet_thought.undone': 'quiet_undone1', 'entity.quiet_thought.break': 'quiet_breaks1', 'entity.quiet_alarm.tick': 'quiet_tick1',
     'entity.quiet_alarm.tock': 'quiet_tock1', 'entity.quiet_alarm.ring': 'quiet_ring1', 'entity.quiet_alarm.spring': 'quiet_spring1', 'entity.quiet_alarm.clatter': 'quiet_clatter1',
     'entity.quiet_alarm.smother': 'quiet_smother1', 'entity.quiet_cat.gallop': 'quiet_gallop1',
+    'item.quiet_rattle.shake': 'quiet_rattling1', 'item.quiet_silver_hour.clink': 'quiet_coins1', 'entity.quiet_watchman.clapper': 'quiet_clapper1', 'entity.quiet_watchman.cart': 'quiet_cart1',
+    'entity.quiet_watchman.yes': 'quiet_man_yes1', 'entity.quiet_watchman.no': 'quiet_man_no1', 'entity.quiet_watchman.ambient': 'quiet_man_says1', 'block.quiet_pillow_thrower.shoot': 'quiet_twang1',
+    'block.quiet_lullaby_box.wind': 'quiet_winds1', 'block.quiet_lullaby_box.full': 'quiet_wound', 'block.quiet_lullaby_box.sing': 'quiet_sings', 'block.quiet_lullaby_box.end': 'quiet_sung',
     'entity.quiet_pillow_shot.burst': 'quiet_bursts1', 'entity.quiet_pillow_shot.throw': 'quiet_throw1', 'entity.quiet_pillow_shot.catch': 'quiet_catch1',
     **{f'entity.quiet_cockerel.{_v}': f'cock_{_f}' for _v, _f in (('wings', 'wings1'), ('breath', 'breath'), ('crow', 'crow'), ('land', 'land1'), ('fall', 'fall1'), ('ambient', 'cluck1'), ('step', 'step1'), ('aim', 'aim1'), ('peck', 'peck1'),
         ('choke', 'choke1'), ('drowse', 'drowse'), ('spit', 'spit1'), ('noose', 'noose'), ('ruffle', 'ruffle1'), ('hurt', 'hurt1'), ('death', 'beaten'), ('sun', 'sun'), ('own', 'own'))},

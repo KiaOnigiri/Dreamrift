@@ -5872,6 +5872,78 @@
       "dreamrift:quiet_gallop5"
     ]
   },
+  "item.quiet_rattle.shake": {
+    "subtitle": "subtitles.dreamrift.item.quiet_rattle.shake",
+    "sounds": [
+      "dreamrift:quiet_rattling1"
+    ]
+  },
+  "item.quiet_silver_hour.clink": {
+    "subtitle": "subtitles.dreamrift.item.quiet_silver_hour.clink",
+    "sounds": [
+      "dreamrift:quiet_coins1"
+    ]
+  },
+  "entity.quiet_watchman.clapper": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_watchman.clapper",
+    "sounds": [
+      "dreamrift:quiet_clapper1"
+    ]
+  },
+  "entity.quiet_watchman.cart": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_watchman.cart",
+    "sounds": [
+      "dreamrift:quiet_cart1"
+    ]
+  },
+  "entity.quiet_watchman.yes": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_watchman.yes",
+    "sounds": [
+      "dreamrift:quiet_man_yes1"
+    ]
+  },
+  "entity.quiet_watchman.no": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_watchman.no",
+    "sounds": [
+      "dreamrift:quiet_man_no1"
+    ]
+  },
+  "entity.quiet_watchman.ambient": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_watchman.ambient",
+    "sounds": [
+      "dreamrift:quiet_man_says1"
+    ]
+  },
+  "block.quiet_pillow_thrower.shoot": {
+    "subtitle": "subtitles.dreamrift.block.quiet_pillow_thrower.shoot",
+    "sounds": [
+      "dreamrift:quiet_twang1"
+    ]
+  },
+  "block.quiet_lullaby_box.wind": {
+    "subtitle": "subtitles.dreamrift.block.quiet_lullaby_box.wind",
+    "sounds": [
+      "dreamrift:quiet_winds1"
+    ]
+  },
+  "block.quiet_lullaby_box.full": {
+    "subtitle": "subtitles.dreamrift.block.quiet_lullaby_box.full",
+    "sounds": [
+      "dreamrift:quiet_wound"
+    ]
+  },
+  "block.quiet_lullaby_box.sing": {
+    "subtitle": "subtitles.dreamrift.block.quiet_lullaby_box.sing",
+    "sounds": [
+      "dreamrift:quiet_sings"
+    ]
+  },
+  "block.quiet_lullaby_box.end": {
+    "subtitle": "subtitles.dreamrift.block.quiet_lullaby_box.end",
+    "sounds": [
+      "dreamrift:quiet_sung"
+    ]
+  },
   "entity.quiet_pillow_shot.burst": {
     "subtitle": "subtitles.dreamrift.entity.quiet_pillow_shot.burst",
     "sounds": [

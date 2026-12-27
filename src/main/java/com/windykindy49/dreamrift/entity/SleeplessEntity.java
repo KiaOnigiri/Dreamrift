@@ -176,7 +176,7 @@ public class SleeplessEntity extends HostileEntity {
         this.goalSelector.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 12.0F));
         this.goalSelector.add(7, new LookAroundGoal(this));
         this.targetSelector.add(1, new RevengeGoal(this));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true) {
+        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, e -> !com.windykindy49.dreamrift.quiet.QuietGear.capped(e)) {
             @Override
             public boolean canStart() {
                 return !SleeplessEntity.this.pulls() && super.canStart();

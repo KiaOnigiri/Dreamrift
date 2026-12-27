@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "shade=0": {
+      "model": "dreamrift:block/quiet_night_light_0"
+    },
+    "shade=1": {
+      "model": "dreamrift:block/quiet_night_light_1"
+    },
+    "shade=2": {
+      "model": "dreamrift:block/quiet_night_light_2"
+    }
+  }
+}
