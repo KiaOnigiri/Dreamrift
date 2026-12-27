@@ -28,8 +28,9 @@ for _t in ('bypasses_armor', 'no_impact', 'no_anger'):
 # ---- the scarecrow: two poles, one across the other. Whoever hangs on them is drawn by a hand of their own (guard/strange/client/ScarecrowRenderer)
 def _pole(x0, y0, z0, x1, y1, z1, **no):
     _uv = {'up': [x0, z0, x1, z1], 'down': [x0, 16 - z1, x1, 16 - z0], 'north': [16 - x1, 16 - y1, 16 - x0, 16 - y0], 'south': [x0, 16 - y1, x1, 16 - y0], 'west': [z0, 16 - y1, z1, 16 - y0], 'east': [16 - z1, 16 - y1, 16 - z0, 16 - y0]}
-    # (what reaches out of the block takes its piece of the board from the other end of it)
-    _in = lambda q: [v - (min(q[0], q[2]) // 16) * 16 if k % 2 == 0 else v for k, v in enumerate(q)] if min(q[0], q[2]) < 0 or max(q[0], q[2]) > 16 else q
+    # (what reaches out of the block takes its piece of the board from the nearer end of it)
+    def _in(q):
+        s = max(0, -min(q[0], q[2])) - max(0, max(q[0], q[2]) - 16); return [q[0] + s, q[1], q[2] + s, q[3]]
     return {'from': [x0, y0, z0], 'to': [x1, y1, z1], 'faces': {k: {'texture': '#t', 'uv': _in(v), **({'cullface': k} if no.get(k) == 'cull' else {})} for k, v in _uv.items() if no.get(k) != 'none'}}
 _wood = {'t': 'minecraft:block/spruce_planks', 'particle': 'minecraft:block/spruce_planks'}
 w(f'{A}/models/block/scarecrow_lower.json', {'parent': 'minecraft:block/block', 'textures': _wood, 'elements': [_pole(6, 0, 6, 10, 16, 10, up='none', down='cull')]})
