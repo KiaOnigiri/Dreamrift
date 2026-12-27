@@ -37,12 +37,17 @@ final class NumbersTable {
         Numbers.expose("nail.eater_notch", com.windykindy49.dreamrift.core.BorrowedNight.class, "EATER_NOTCH", "One pair of hands draws an Eater's nail out by a notch in so many ticks.");
         Numbers.expose("nail.sleepless_notch", com.windykindy49.dreamrift.core.BorrowedNight.class, "SLEEPLESS_NOTCH", "One pair of hands draws a sleepless nail out by a notch in so many ticks.");
         Numbers.expose("nail.from_afar", com.windykindy49.dreamrift.core.BorrowedNight.class, "FROM_AFAR", "Pulling at the thread from afar takes so many times as long, and so does the nail to work itself loose when nobody watches by it.", 1.0, 40.0);
+        Numbers.expose("nail.from_the_moon", com.windykindy49.dreamrift.core.BorrowedNight.class, "FROM_THE_MOON", "And one who found nowhere to stand down here, and pulls at the other end of the thread, so many times as long.", 1.0, 40.0);
         Numbers.expose("nail.first_come", com.windykindy49.dreamrift.core.BorrowedNight.class, "FIRST_COME", "The first of the Sleepless come for a nail so many ticks after the last blow.");
         Numbers.expose("nail.come_every", com.windykindy49.dreamrift.core.BorrowedNight.class, "COME_EVERY", "And more of them every so many ticks.");
         Numbers.expose("nail.come_most", com.windykindy49.dreamrift.core.BorrowedNight.class, "COME_MOST", "And never more than so many at a time.", 1.0, 24.0);
         Numbers.expose("nail.watch", com.windykindy49.dreamrift.core.BorrowedNight.class, "WATCH", "Somebody who is awake has to be this near a nail, in blocks.", 4.0, 128.0);
         Numbers.expose("nail.wrist", com.windykindy49.dreamrift.core.BorrowedNight.class, "WRIST", "Or somebody asleep as near as this.", 1.0, 32.0);
         Numbers.expose("nail.owed", com.windykindy49.dreamrift.core.BorrowedNight.class, "OWED", "How much of the night that has been held is owed: 1 for all of it, 0 for none.", 0.0, 4.0);
+        Numbers.expose("guard.most_here", com.windykindy49.dreamrift.guard.Muster.class, "MOST_HERE", "So many guards may stand in one place, whoever has set them.", 0.0, 200.0);
+        Numbers.expose("guard.most_of_one", com.windykindy49.dreamrift.guard.Muster.class, "MOST_OF_ONE", "So many guards one player may have in all.", 0.0, 400.0);
+        Numbers.expose("guard.here", com.windykindy49.dreamrift.guard.Muster.class, "HERE", "How wide a place is, when the guards of one place are counted, in blocks each way.", 8.0, 256.0);
+        Numbers.expose("guard.near", com.windykindy49.dreamrift.guard.Muster.class, "NEAR", "A guard dozes unless its owner or a friend of theirs is as near as this, awake or asleep, in blocks.", 8.0, 100000.0);
         Numbers.expose("night.sleepless_wake_radius", com.windykindy49.dreamrift.entity.SleeplessEntity.class, "WAKE_RADIUS", "How far about itself a Sleepless wakes sleepers, in blocks.", 1.0, 64.0);
         Numbers.expose("seepage.sleeps_light", com.windykindy49.dreamrift.core.Seepage.class, "LIGHT", "Sleeps by one headboard before the place about it begins to change.");
         Numbers.expose("seepage.sleeps_marked", com.windykindy49.dreamrift.core.Seepage.class, "MARKED", "Sleeps before it is marked by dreams.");

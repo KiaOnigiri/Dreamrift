@@ -7,6 +7,7 @@ import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.entity.SleepingBodyEntity;
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.registry.ModItems;
 import com.windykindy49.dreamrift.registry.ModParticles;
 import java.util.EnumMap;
@@ -120,7 +121,9 @@ public class HollowGuardEntity extends PathAwareEntity {
     private int full = BURNS;
     private int since, strikesIn, coolsIn, guardIn, stuck, onRound, waits, glance, away, heardIn;
     private float glanceYaw;
-    private boolean struck, over, loaded;
+    private boolean struck, over, loaded, alone;
+    /** Where it stands on the roll of the guards. */
+    private BlockPos post;
     private BlockPos light;
     private final Map<UUID, Integer> beyond = new HashMap<>();
     // ---- on the side of whoever looks at it
@@ -281,7 +284,7 @@ public class HollowGuardEntity extends PathAwareEntity {
             return false;
         }
         HollowGuardEntity g = Watch.HOLLOW_GUARD.create(world);
-        if (g == null) {
+        if (g == null || !Muster.room(p, stand.getBlockPos())) {
             return false;
         }
         g.stand = was;
@@ -301,6 +304,7 @@ public class HollowGuardEntity extends PathAwareEntity {
         g.home = stand.getPos();
         g.homeYaw = stand.getYaw();
         g.light(world);
+        g.enroll(world);
         g.refreshPositionAndAngles(stand.getX(), stand.getY(), stand.getZ(), stand.getYaw(), 0.0F);
         g.setBodyYaw(stand.getYaw());
         g.setHeadYaw(stand.getYaw());
@@ -309,6 +313,7 @@ public class HollowGuardEntity extends PathAwareEntity {
         g.setCustomNameVisible(stand.isCustomNameVisible());
         g.setHealth(g.getMaxHealth());
         if (!world.spawnEntity(g)) {
+            Muster.leave(world, g.post);
             return false;
         }
         stand.discard();
@@ -320,8 +325,19 @@ public class HollowGuardEntity extends PathAwareEntity {
         world.playSound(null, eyes.x, eyes.y, eyes.z, Watch.GUARD_RISES, SoundCategory.NEUTRAL, 1.0F, 0.97F + world.random.nextFloat() * 0.06F);
         world.spawnParticles(ModParticles.DREAM_DUST, g.getX(), g.getBodyY(0.5), g.getZ(), 18, 0.25, 0.6, 0.25, 0.01);
         Sonnik.learn(p, "guard_hollow");
+        Sonnik.learn(p, "guard_muster");
         Deeds.grant(p, "hollow_guard");
         return true;
+    }
+
+    /** Has itself put down on the roll of those who stand guard: here is its post, and till then its candle burns, unless the night is held up. */
+    private void enroll(ServerWorld world) {
+        BlockPos at = BlockPos.ofFloored(this.home);
+        if (this.post != null && !this.post.equals(at)) {
+            Muster.leave(world, this.post);
+        }
+        this.post = at;
+        Muster.enter(world, at, this.owner, "entity.dreamrift.hollow_guard", world.getServer().getOverworld().getTime() + this.left(world) + 1200L);
     }
 
     /** The candle is a new one from now on. */
@@ -498,6 +514,9 @@ public class HollowGuardEntity extends PathAwareEntity {
     private void settleHere() {
         this.home = this.getPos();
         this.homeYaw = this.getYaw();
+        if (this.getWorld() instanceof ServerWorld world) {
+            this.enroll(world);
+        }
     }
 
     private void snuff() {
@@ -599,6 +618,9 @@ public class HollowGuardEntity extends PathAwareEntity {
             }
             return;
         }
+        if (this.age % 600 == 0 || this.post == null) {
+            this.enroll(world);
+        }
         if (this.age % 20 == 0) {
             int left = this.left(world);
             this.dataTracker.set(WAX, (byte)MathHelper.clamp(MathHelper.ceil(15.0F * left / this.full), left > 0 ? 1 : 0, 15));
@@ -607,8 +629,11 @@ public class HollowGuardEntity extends PathAwareEntity {
                 return;
             }
         }
-        if (hushed) {
-            // a boss is about, and he and all he has brought along are none of its business: it lets its arms hang and stands where it is, and only the candle burns on
+        if (this.age % 10 == 0) {
+            this.alone = !Muster.attended(world, this.getPos(), this.owner);
+        }
+        if (hushed || this.alone && !(this.follows() && this.leader(world) != null)) {
+            // a boss is about, and he and all he has brought along are none of its business; or there is nobody here to guard. It lets its arms hang and stands where it is, and only the candle burns on
             this.setTarget(null);
             this.clearActiveItem();
             this.hold(this.getYaw());
@@ -1039,6 +1064,9 @@ public class HollowGuardEntity extends PathAwareEntity {
         this.over = true;
         BURNING.remove(this.candle, this);
         LaidDown.of(world.getServer()).add(this.candle);
+        if (this.post != null) {
+            Muster.leave(world, this.post);
+        }
         this.dim(world);
         Vec3d at = this.follows() ? this.safe(world) : this.home;
         if (!world.isChunkLoaded(BlockPos.ofFloored(at))) {

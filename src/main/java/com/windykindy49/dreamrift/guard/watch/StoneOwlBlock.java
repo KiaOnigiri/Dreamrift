@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.guard.watch;
 
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Muster;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
@@ -82,9 +83,16 @@ public class StoneOwlBlock extends BlockWithEntity implements Waterloggable {
 
     @Override
     public BlockState getPlacementState(ItemPlacementContext ctx) {
-        if (ctx.getPlayer() instanceof ServerPlayerEntity p && ctx.getWorld() instanceof ServerWorld world && !Owls.allowed(p, world, ctx.getBlockPos())) {
-            p.sendMessage(Text.translatable("message.dreamrift.stone_owl.elsewhere"), true);
-            return null;
+        if (ctx.getPlayer() instanceof ServerPlayerEntity p && ctx.getWorld() instanceof ServerWorld world) {
+            boolean allowed = Owls.allowed(p, world, ctx.getBlockPos());
+            if (!allowed) {
+                p.sendMessage(Text.translatable("message.dreamrift.stone_owl.elsewhere"), true);
+            }
+            if (!allowed || !Muster.room(p, ctx.getBlockPos())) {
+                // (their own game has taken it out of their hand already)
+                p.currentScreenHandler.syncState();
+                return null;
+            }
         }
         return this.getDefaultState().with(ROTATION, RotationPropertyHelper.fromYaw(ctx.getPlayerYaw() + 180.0F)).with(Properties.WATERLOGGED, ctx.getWorld().getFluidState(ctx.getBlockPos()).getFluid() == Fluids.WATER);
     }
@@ -100,6 +108,15 @@ public class StoneOwlBlock extends BlockWithEntity implements Waterloggable {
             world.scheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
         }
         return direction == Direction.DOWN && !this.canPlaceAt(state, world, pos) ? Blocks.AIR.getDefaultState() : super.getStateForNeighborUpdate(state, direction, neighbour, world, pos, from);
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState now, boolean moved) {
+        if (world instanceof ServerWorld here && !now.isOf(this)) {
+            Muster.leave(here, pos);
+        }
+        super.onStateReplaced(state, world, pos, now, moved);
     }
 
     @Override
@@ -156,6 +173,7 @@ public class StoneOwlBlock extends BlockWithEntity implements Waterloggable {
         }
         if (placer instanceof ServerPlayerEntity p) {
             Sonnik.learn(p, "guard_owl");
+            Sonnik.learn(p, "guard_muster");
         }
     }
 

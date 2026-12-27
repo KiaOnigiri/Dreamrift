@@ -353,8 +353,14 @@ final class WonderWorks {
                 }
             }
             case WAVE_SELF -> {
-                double a = angle[0] + 0.4;
-                at = o.add((int)Math.round(Math.cos(a) * 47.0), 1, (int)Math.round(Math.sin(a) * 47.0));
+                // (its shore is only seen, not built: it lies where nothing that is built stands)
+                for (int k = 0; k < 40; k++) {
+                    double a = angle[0] + 0.4 + k * 0.42, out = 47.0 + k / 15 * 9.0;
+                    at = o.add((int)Math.round(Math.cos(a) * out), 1, (int)Math.round(Math.sin(a) * out));
+                    if (clear(plan, at, 7)) {
+                        break;
+                    }
+                }
             }
             default -> {
             }
@@ -376,8 +382,9 @@ final class WonderWorks {
             }
         }
         if (at == null) {
-            at = o.add((int)Math.round(Math.cos(angle[0]) * far), 14, (int)Math.round(Math.sin(angle[0]) * far));
-            angle[0] += 0.75;
+            // (the ring is taken: farther out, wherever nothing is yet)
+            at = DreamWorld.berth(plan, o, angle[0], far, 0, r + 1, 5, 7, joined);
+            angle[0] = Math.atan2(at.getZ() - o.getZ(), at.getX() - o.getX()) + 0.75;
         }
         List<BlockPos> spots = new ArrayList<>();
         ground(plan, at, r, top, spots);
@@ -390,6 +397,7 @@ final class WonderWorks {
 
     /** A round of ground with the roots of an island under it; {@code at} is where one stands in its middle. */
     private static void ground(DreamWorld.Plan plan, BlockPos at, int r, BlockState top, List<BlockPos> spots) {
+        plan.begin();
         spots.add(at);
         int low = 0;
         for (int dz = -r; dz <= r; dz++) {

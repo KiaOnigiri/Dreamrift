@@ -109,7 +109,7 @@ public final class TimeRules {
         if (com.windykindy49.dreamrift.hotel.own.Own.is(body.getWorld())) {
             return null;                                                     // round a number of somebody's own there is nothing they could come out of
         }
-        SleeplessEntity s = summon((ServerWorld)body.getWorld(), body.getPos());
+        SleeplessEntity s = summon((ServerWorld)body.getWorld(), body.getPos(), 12);
         if (s != null) {
             s.setQuarry(body.getBlockPos());
         }
@@ -117,8 +117,8 @@ public final class TimeRules {
     }
 
     /** One of the Sleepless comes out of the dark some twenty blocks from here. */
-    static SleeplessEntity summon(ServerWorld world, net.minecraft.util.math.Vec3d to) {
-        for (int tries = 0; tries < 12; tries++) {
+    static SleeplessEntity summon(ServerWorld world, net.minecraft.util.math.Vec3d to, int often) {
+        for (int tries = 0; tries < often; tries++) {
             double a = world.random.nextDouble() * Math.PI * 2.0;
             double dist = 18.0 + world.random.nextDouble() * 8.0;
             BlockPos column = BlockPos.ofFloored(to.x + Math.cos(a) * dist, to.y, to.z + Math.sin(a) * dist);

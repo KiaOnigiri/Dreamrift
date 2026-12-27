@@ -1601,6 +1601,7 @@ guard_ambient1
 guard_ambient2
 guard_ambient3
 guard_death
+guard_home
 guard_hurt1
 guard_hurt2
 guard_hurt3
@@ -2208,6 +2209,8 @@ nail_hum1
 nail_hum2
 nail_hum3
 nail_torn
+nail_tug1
+nail_tug2
 nail_worn
 nest_crumbles1
 nest_crumbles2

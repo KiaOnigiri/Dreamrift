@@ -11,6 +11,7 @@ w(f'{A}/models/item/stone_owl.json', {'parent': 'minecraft:builtin/entity', 'gui
 imodel('watch_candle', parent='minecraft:item/handheld')
 block_self('stone_owl')
 tag_add('blocks', 'minecraft', 'mineable/pickaxe', [f'{M}:stone_owl'])
+tag_add('blocks', M, 'guards', [f'{M}:stone_owl'])                                       # (the blocks that are on the roll: guard/Muster.java)
 shaped('stone_owl', ['G G', 'DFD', 'DDD'], {'G': f'{M}:moon_glass', 'D': f'{M}:dreamstone', 'F': 'minecraft:feather'}, 'stone_owl')
 shaped('watch_candle', ['T', 'H', 'P'], {'T': f'{M}:dream_thread', 'H': 'minecraft:honeycomb', 'P': f'{M}:dream_pollen'}, 'watch_candle', 2)
 

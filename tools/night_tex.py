@@ -218,8 +218,59 @@ def nail_cracks():
     return img
 
 
+def moon_pullers():
+    """One of those who found nowhere to stand down here, and took the thread by its other end: from the side, in three moments of a pull. Seen against the moon, and so there is little of it but its shape."""
+    k, v, h, y, w = (rgb(c) for c in ('0d0a16', '1c1630', '34294f', 'f2b84a', 'fff0b8'))
+    frames = ("""
+......hkk...
+.....kkkkkv.
+.....kkkkkkk
+......kkkkv.
+.......kk...
+kkkkkkkkkk..
+..kkkkkkkv..
+.......kkk..
+.......kkkw.
+......kkk.y.
+.....kk.kk..
+....kk...kk.
+""", """
+.......hkk..
+......kkkkkv
+......kkkkkk
+.......kkkv.
+.......kkk..
+.kkkkkkkkk..
+...kkkkkkv..
+.......kk...
+......kkk.w.
+.....kkkk.y.
+....kk.kk...
+..kkk..kkk..
+""", """
+........hkk.
+.......kkkkv
+.......kkkkk
+........kkkv
+.......kkk..
+..kkkkkkkk..
+....kkkkkv..
+......kkk...
+.....kkk..w.
+....kkkk..y.
+..kkk.kk....
+.kk...kkk...
+""")
+
+    img = Image.new('RGBA', (36, 12), CLEAR)
+    for i, f in enumerate(frames):
+        img.paste(rows(f, {'k': k, 'v': v, 'h': h, 'y': y, 'w': w}, 12, 12), (12 * i, 0))
+    return img
+
+
 if __name__ == '__main__':
     save(night_vial(), 'item/night_vial.png')
+    save(moon_pullers(), 'environment/moon_pullers.png')
     for g in METAL:
         save(nail_item(g), f'item/{g}_nail.png')
         save(nail(g), f'block/nail_{g}.png')

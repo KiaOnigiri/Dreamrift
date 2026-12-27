@@ -4,6 +4,7 @@ import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Muster;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -59,8 +60,8 @@ public class StoneOwlBlockEntity extends BlockEntity {
     private long hootAt;
     /** The one it keeps an eye on, for whoever looks at it; 0 for nobody. */
     private int foe;
-    /** It is no more than the stone it is made of: so it is while a boss is about, in a nightmare, and wherever it has only been dreamt along with something else. */
-    private boolean sleeps;
+    /** It is no more than the stone it is made of: so it is while a boss is about, while there is nobody near for it to guard, in a nightmare, and wherever it has only been dreamt along with something else. */
+    private boolean sleeps, dozes, rolled;
     // ---- how it is seen: the head turned about, bent and tilted; the lids; the ears, the wings, the light in its eyes
     private float yaw, wasYaw, pitch, wasPitch, roll, wasRoll, ears, wasEars, wings, wasWings, glow, wasGlow;
     private float fromYaw, fromPitch, fromRoll, toYaw, toPitch, toRoll;
@@ -81,6 +82,7 @@ public class StoneOwlBlockEntity extends BlockEntity {
 
     public void setOwner(UUID owner) {
         this.owner = owner;
+        this.rolled = false;
         this.markDirty();
     }
 
@@ -135,19 +137,25 @@ public class StoneOwlBlockEntity extends BlockEntity {
     }
 
     /**
-     * Whether it does anything at all now. Near a boss it does not. In the dream of whoever has one at home there is one too, and it serves whoever dreams it; but it has no eyes for a nightmare, nor does
-     * it wake in a dream that is not one's own.
+     * Whether it does anything at all now. Near a boss it does not, nor where there is nobody for it to guard. In the dream of whoever has one at home there is one too, and it serves whoever dreams it; but
+     * it has no eyes for a nightmare, nor does it wake in a dream that is not one's own.
      */
     private boolean stirs(ServerWorld world, BlockState state, boolean dream, boolean asks) {
-        boolean sleeps = Foes.hushed(world, this.eyes());
-        if (!sleeps && dream) {
-            if (!asks) {
-                return !this.sleeps;
+        boolean hushed = Foes.hushed(world, this.eyes());
+        if (!hushed && asks) {
+            if (dream) {
+                ServerPlayerEntity host = Owls.dreamer(world, this.pos);
+                this.owner = host == null ? null : host.getUuid();
+                this.dozes = host == null || !DreamerState.of(host).nightmare.isEmpty();
+            } else {
+                if (!this.rolled) {
+                    this.rolled = true;
+                    Muster.enter(world, this.pos, this.owner, "block.dreamrift.stone_owl");
+                }
+                this.dozes = !Muster.attended(world, this.eyes(), this.owner);
             }
-            ServerPlayerEntity host = Owls.dreamer(world, this.pos);
-            this.owner = host == null ? null : host.getUuid();
-            sleeps = host == null || !DreamerState.of(host).nightmare.isEmpty();
         }
+        boolean sleeps = hushed || this.dozes;
         if (sleeps != this.sleeps) {
             this.sleeps = sleeps;
             this.seen.clear();

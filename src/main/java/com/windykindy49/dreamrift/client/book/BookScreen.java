@@ -311,7 +311,7 @@ public class BookScreen extends Screen {
     /** Clicks the first way to another chapter that was drawn on the open pages; says where it led, or null if there was none. */
     public String followFirstLink() {
         for (Spot spot : new ArrayList<>(this.spots)) {
-            if (spot.chapter != null && !spot.chapter.startsWith("#") && spot.stack.isEmpty() && spot.w < 120 && this.view.kind == CHAPTER && !spot.chapter.equals(this.view.id)) {
+            if (spot.chapter != null && !spot.chapter.startsWith("#") && !spot.chapter.startsWith("!") && spot.stack.isEmpty() && spot.w < 120 && this.view.kind == CHAPTER && !spot.chapter.equals(this.view.id)) {
                 this.mouseClicked(spot.x + 1, spot.y + 1, 0);
                 return spot.chapter;
             }
@@ -328,6 +328,14 @@ public class BookScreen extends Screen {
             }
         }
         return null;
+    }
+
+    /** What stands under a chapter has changed: if it is the one that is open, it is set anew, and the reader stays where they are. */
+    public void note(String chapter, Text text) {
+        this.notes.put(chapter, text);
+        if (this.view.kind == CHAPTER && this.view.id.equals(chapter)) {
+            this.sheets = this.sheets(this.data.chapters.get(chapter));
+        }
     }
 
     /** Where the book lies open, in a word: for whoever tries its buttons without a hand. */
@@ -902,7 +910,8 @@ public class BookScreen extends Screen {
                 int sw = BookText.width(this.textRenderer, seg.text(), seg.bold());
                 boolean over = mouseX >= sx && mouseX < sx + sw && mouseY >= py && mouseY < py + BookText.LINE;
                 BookData.Chapter c = this.data.chapters.get(seg.link());
-                boolean open = c != null && this.has(c);
+                // (some words are no way to another chapter, but ask for something to be done)
+                boolean open = seg.link().startsWith("!") || c != null && this.has(c);
                 this.hand(context, seg.text(), sx, py, !open ? FAINT : over ? LINK_HOT : LINK, seg.bold());
                 // (one line under all the words of a way, the spaces between them too)
                 int next = line.segs().indexOf(seg) + 1, to = next < line.segs().size() && seg.link().equals(line.segs().get(next).link()) ? px + line.segs().get(next).x() : sx + sw;
@@ -1244,6 +1253,13 @@ public class BookScreen extends Screen {
             if (spot.chapter != null && mouseX >= spot.x && mouseX < spot.x + spot.w && mouseY >= spot.y && mouseY < spot.y + spot.h) {
                 if (spot.chapter.startsWith("#")) {
                     this.go(new View(CATEGORY, spot.chapter.substring(1), 0));
+                    return true;
+                }
+                if (spot.chapter.startsWith("!")) {
+                    PacketByteBuf buf = PacketByteBufs.create();
+                    buf.writeString(spot.chapter.substring(1));
+                    ClientPlayNetworking.send(Net.BOOK_ASK, buf);
+                    this.client.getSoundManager().play(PositionedSoundInstance.master(ModSounds.PAGE_TURN, 1.3F, 0.35F));
                     return true;
                 }
                 if (!(this.view.kind == CHAPTER && this.view.id.equals(spot.chapter)) && this.open(spot.chapter)) {

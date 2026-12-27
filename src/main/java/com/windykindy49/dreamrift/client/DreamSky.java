@@ -407,7 +407,7 @@ public final class DreamSky {
         matrices.pop();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         if (kind == PERSONAL) {
-            MoonThread.inDream(base, moonAngle, R, ticks % 24000.0F);
+            MoonThread.inDream(base, moonAngle, R, moonSize * 0.8F, ticks % 24000.0F);
             RenderSystem.blendFuncSeparate(770, 1, 1, 0);
         }
 

@@ -66,6 +66,8 @@ NEW = {
     'block.moon_nail.creak': ('nail_creak', 'Гвоздь подаётся', 'A nail gives'),
     'block.moon_nail.torn': ('nail_torn', 'Гвоздь вырван', 'A nail is torn out'),
     'block.moon_nail.worn': ('nail_worn', 'Нитка перетёрлась', 'A thread has worn through'),
+    'block.guard.home': ('guard_home', 'Страж пришёл домой', 'A guard has come home'),
+    'block.moon_nail.tug': ('nail_tug', 'За нитку берутся с другого конца', 'The thread is taken by its other end'),
     'item.sonnik.open': ('book_open', 'Открывается сонник', 'Dream book opens'),
     'item.sonnik.close': ('book_close', 'Закрывается сонник', 'Dream book closes'),
     'block.oniric_forge.work': ('forge_work', 'Дышит кузня', 'Forge breathes'),

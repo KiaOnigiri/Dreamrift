@@ -40,7 +40,7 @@ import net.minecraft.util.math.Box;
 public final class DevSelfTest5y {
     private static ServerPlayerEntity p;
     private static MinecraftServer server;
-    private static final BlockPos AT = new BlockPos(24, Y, 24);
+    private static final BlockPos AT = new BlockPos(24, Y, 24), HIGH = AT.up(40);
     private static long was;
     private static int debt, one, two, before;
     private static float grown;
@@ -253,7 +253,7 @@ public final class DevSelfTest5y {
             }
             BorrowedNight.hurry = true;
         });
-        after(260, () -> {
+        after(420, () -> {
             List<SleeplessEntity> all = pullers();
             Dreamrift.LOG.info("SELFTEST note: the night: behind walls: " + all.stream().map(e -> e.hands() + " at " + Math.round(Math.sqrt(e.squaredDistanceTo(AT.toCenterPos())))).toList() + ", nail " + in() + ", held " + BorrowedNight.nailed(server));
             check("behind a wall they pull at the thread from where they stand", all.stream().anyMatch(e -> e.hands() == 1) || !BorrowedNight.nailed(server));
@@ -389,6 +389,50 @@ public final class DevSelfTest5y {
         after(5, () -> {
             check("whoever may set the clock may set it over any nail", !BorrowedNight.nailed(server) && tod() >= 1000L && tod() < 1020L);
             ow.setBlockState(AT, Blocks.AIR.getDefaultState());
+            // ---- a tower with nothing about it but air: nobody can come up, and somebody pulls all the same
+            forgive();
+            hour(16000L);
+            for (int y = 0; y < 40; y++) {
+                ow.setBlockState(AT.up(y), Blocks.STONE_BRICKS.getDefaultState(), 2);
+            }
+            for (BlockPos q : BlockPos.iterate(HIGH.add(-1, -1, -1), HIGH.add(1, -1, 1))) {
+                ow.setBlockState(q, Blocks.STONE_BRICKS.getDefaultState(), 2);
+            }
+            ow.setBlockState(HIGH, ModBlocks.MIDNIGHT_NAIL.getDefaultState());
+            p.teleport(ow, HIGH.getX() + 1.5, HIGH.getY(), HIGH.getZ() + 0.5, 90.0F, 0.0F);
+            BorrowedNight.strike(ow, HIGH, ow.getBlockState(HIGH), p);
+        });
+        after(10, () -> BorrowedNight.strike(ow, HIGH, ow.getBlockState(HIGH), p));
+        after(10, () -> {
+            BorrowedNight.strike(ow, HIGH, ow.getBlockState(HIGH), p);
+            BorrowedNight.MIDNIGHT_NOTCH = 40;
+            check("a nail goes in on a tower as well", BorrowedNight.nailed(server) && night().beyond() == 0);
+            BorrowedNight.hurry = true;
+        });
+        after(20, () -> {
+            check("where there is no ground for them nobody comes up, and they take the thread by its other end", pullers().isEmpty() && night().beyond() == 2 && night().writeNbt(new NbtCompound()).getInt("beyond") == 2);
+        });
+        after(45, () -> {
+            two = night().notches();
+            Dreamrift.LOG.info("SELFTEST note: the night: on the tower, pulled from the moon by " + night().beyond() + ": notches " + two);
+            check("two of them up there draw it as fast as one down here", two < 3 && two >= 1);
+            BorrowedNight.strike(ow, HIGH, ow.getBlockState(HIGH), p);
+            check("a blow drives it in again, and does not drive them off", night().notches() == two + 1 && night().beyond() == 2);
+            BorrowedNight.hurry = true;
+        });
+        after(10, () -> {
+            check("and there are more of them every time", night().beyond() == 5);
+            BorrowedNight.broken(ow, HIGH);
+            check("they are gone with the nail", !BorrowedNight.nailed(server));
+            for (int y = 0; y < 41; y++) {
+                ow.setBlockState(AT.up(y), Blocks.AIR.getDefaultState(), 2);
+            }
+            for (BlockPos q : BlockPos.iterate(HIGH.add(-1, -1, -1), HIGH.add(1, 0, 1))) {
+                ow.setBlockState(q, Blocks.AIR.getDefaultState(), 2);
+            }
+            p.teleport(ow, AT.getX() + 3.5, Y, AT.getZ() + 0.5, 90.0F, 0.0F);
+            p.fallDistance = 0.0F;
+            forgive();
             BorrowedNight.BAD_HOLDS = numbers[0];
             BorrowedNight.MIDNIGHT_HOLDS = numbers[1];
             BorrowedNight.BAD_NOTCH = numbers[2];
@@ -398,7 +442,7 @@ public final class DevSelfTest5y {
             BorrowedNight.SLEEPLESS_NOTCH = numbers[6];
             BorrowedNight.EATER_NOTCH = numbers[7];
         });
-        if (Boolean.getBoolean("dreamrift.nail.siege")) {
+        if (System.getProperty("dreamrift.nail.siege") != null) {
             siege();
         }
         DevSelfTest.until("the last debt is paid", 2400, () -> {
@@ -417,25 +461,43 @@ public final class DevSelfTest5y {
         });
     }
 
-    private static int golems, run;
-    private static final int[] GUARDS = {0, 2, 4, 6};
+    private static int fightAt, blows, killed;
 
-    /** Not a check but a measure: how long an Eater's nail stands with so many golems about it while its owner sleeps. */
+    /** What is owed is forgotten: a measure has no time for it. */
+    private static void forgive() {
+        try {
+            java.lang.reflect.Field f = BorrowedNight.class.getDeclaredField("debt");
+            f.setAccessible(true);
+            f.setInt(night(), 0);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * Not a check but a measure: how long a nail stands. -Ddreamrift.nail.siege=grade:who:golems,...: the grade of the nail; asleep, idle (awake, but does nothing) or fights (has an iron sword
+     * and is as quick with it as anybody, and drives the nail in again); and how many iron golems stand about it.
+     */
     private static void siege() {
-        for (int g : GUARDS) {
-            DevSelfTest.until("the debt before a siege is paid", 24000, () -> {
-                if (tod() > 21000L || tod() < 13000L) {
-                    hour(14000L);
-                }
-                return BorrowedNight.owed(server) == 0;
-            });
+        for (String one : System.getProperty("dreamrift.nail.siege").split(",")) {
+            String[] how = one.split(":");
+            int g = Integer.parseInt(how[2]);
+            Block nail = switch (how[0]) {
+                case "bad" -> ModBlocks.BAD_NAIL;
+                case "midnight" -> ModBlocks.MIDNIGHT_NAIL;
+                case "sleepless" -> ModBlocks.SLEEPLESS_NAIL;
+                default -> ModBlocks.EATER_NAIL;
+            };
             after(2, () -> {
-                hour(16000L);
+                forgive();
                 away();
+                hour(16000L);
                 ow.getEntitiesByClass(IronGolemEntity.class, new Box(AT).expand(96.0), e -> true).forEach(net.minecraft.entity.Entity::discard);
+                p.setHealth(20.0F);
                 p.teleport(ow, AT.getX() + 3.5, Y, AT.getZ() + 0.5, 90.0F, 0.0F);
                 p.removeStatusEffect(ModEffects.WEARINESS);
-                set(ModBlocks.EATER_NAIL);
+                p.getHungerManager().setFoodLevel(20);
+                set(nail);
                 strike();
             });
             after(10, DevSelfTest5y::strike);
@@ -448,16 +510,74 @@ public final class DevSelfTest5y {
                     e.refreshPositionAndAngles(AT.getX() + 0.5 + Math.cos(a) * 4.0, Y, AT.getZ() + 0.5 + Math.sin(a) * 4.0, 0.0F, 0.0F);
                     ow.spawnEntity(e);
                 }
-                SleepManager.fallAsleep(p, false);
+                if (how[1].equals("asleep")) {
+                    SleepManager.fallAsleep(p, false);
+                }
+                fightAt = blows = killed = 0;
             });
-            DevSelfTest.until("the siege with " + g + " golems is over", 13000, () -> !BorrowedNight.nailed(server));
+            DevSelfTest.until("the siege " + one + " is over", 20000, () -> {
+                if (how[1].equals("fights")) {
+                    fight();
+                }
+                if (BorrowedNight.nailed(server) && night().held() % 400 == 0) {
+                    StringBuilder b = new StringBuilder();
+                    for (SleeplessEntity s : pullers()) {
+                        b.append(' ').append((int)s.getPos().distanceTo(AT.toCenterPos())).append(s.hands() == 0 ? "" : s.hands() == 1 ? "~" : "!").append(s.getTarget() == null ? "" : "x");
+                    }
+                    int busy = 0, near = 0;
+                    for (IronGolemEntity e : ow.getEntitiesByClass(IronGolemEntity.class, new Box(AT).expand(96.0), e -> e.isAlive())) {
+                        busy += e.getTarget() == null ? 0 : 1;
+                        near += e.getPos().distanceTo(AT.toCenterPos()) < 12.0 ? 1 : 0;
+                    }
+                    Dreamrift.LOG.info("SELFTEST note: siege " + one + " at " + night().held() / 20 + " s: in " + in() + ", wave " + night().waves() + ", pullers" + b + "; golems near " + near + " busy " + busy
+                        + (SleepManager.isAsleep(p) ? ", asleep" : ", awake") + " hp " + p.getHealth());
+                }
+                return !BorrowedNight.nailed(server);
+            });
             after(1, () -> {
-                Dreamrift.LOG.info("SELFTEST note: siege: asleep, golems " + g + ": the nail stood " + BorrowedNight.owed(server) / 20 + " s, waves " + night().waves() + ", golems left "
-                    + ow.getEntitiesByClass(IronGolemEntity.class, new Box(AT).expand(96.0), e -> e.isAlive()).size() + ", the sleeper " + (SleepManager.isAsleep(p) ? "sleeps" : "is awake"));
+                Dreamrift.LOG.info("SELFTEST note: siege " + one + " OVER: the nail stood " + BorrowedNight.owed(server) / 20 + " s, waves " + night().waves() + ", golems left "
+                    + ow.getEntitiesByClass(IronGolemEntity.class, new Box(AT).expand(96.0), e -> e.isAlive()).size() + ", the sleeper " + (SleepManager.isAsleep(p) ? "sleeps" : "is awake") + ", struck down " + killed);
+                away();
+                forgive();
+                p.setHealth(20.0F);
                 if (SleepManager.isAsleep(p)) {
                     SleepManager.wake(p, SleepManager.Wake.WOKEN, 0.0F, null);
                 }
             });
+        }
+        after(2, () -> {
+            away();
+            ow.getEntitiesByClass(IronGolemEntity.class, new Box(AT).expand(96.0), e -> true).forEach(net.minecraft.entity.Entity::discard);
+        });
+    }
+
+    /** Somebody with an iron sword who knows what they are doing, and nothing more than that. */
+    private static void fight() {
+        if (--fightAt > 0 || !p.isAlive() || !BorrowedNight.nailed(server)) {
+            return;
+        }
+        SleeplessEntity near = null;
+        for (SleeplessEntity s : pullers()) {
+            if (near == null || s.squaredDistanceTo(p) < near.squaredDistanceTo(p)) {
+                near = s;
+            }
+        }
+        if (near != null && near.squaredDistanceTo(p) > 9.0 && near.squaredDistanceTo(AT.toCenterPos()) < 16.0 * 16.0) {
+            // (a run at them: five and a half blocks a second)
+            net.minecraft.util.math.Vec3d to = near.getPos().subtract(p.getPos()).multiply(1.0, 0.0, 1.0).normalize().multiply(0.28);
+            p.teleport(ow, p.getX() + to.x, p.getY(), p.getZ() + to.z, p.getYaw(), 0.0F);
+            return;
+        }
+        if (near != null && near.squaredDistanceTo(p) <= 9.0) {
+            near.damage(ow.getDamageSources().playerAttack(p), 6.0F);
+            killed += near.isAlive() ? 0 : 1;
+            fightAt = 13;
+        } else if (in() < 3 && p.squaredDistanceTo(AT.toCenterPos()) < 20.0) {
+            strike();
+            fightAt = 9;
+        } else if (p.squaredDistanceTo(AT.toCenterPos()) > 12.0) {
+            net.minecraft.util.math.Vec3d to = AT.toCenterPos().subtract(p.getPos()).multiply(1.0, 0.0, 1.0).normalize().multiply(0.28);
+            p.teleport(ow, p.getX() + to.x, p.getY(), p.getZ() + to.z, p.getYaw(), 0.0F);
         }
     }
 }

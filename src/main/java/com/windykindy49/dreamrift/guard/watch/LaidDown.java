@@ -24,7 +24,7 @@ final class LaidDown extends PersistentState {
     }
 
     static LaidDown of(MinecraftServer server) {
-        return server.getOverworld().getPersistentStateManager().getOrCreate(LaidDown::read, LaidDown::new, "dreamrift_guards");
+        return server.getOverworld().getPersistentStateManager().getOrCreate(LaidDown::read, LaidDown::new, "dreamrift_candles");
     }
 
     boolean has(UUID candle) {
