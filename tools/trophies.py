@@ -1,5 +1,5 @@
-"""What is kept of the last ones of the chapters beside the way, built of boxes (hotel_kit.Piece): the case with the pendulum of the manager of the hotel, the horns of the Bogey on their board, and the
-cup one did not finish. Each looks north. python3 tools/trophies.py paints them; night_data.py writes their models out of the same pieces, so the two agree."""
+"""What is kept of the last ones of the chapters beside the way, built of boxes (hotel_kit.Piece): the case with the pendulum of the manager of the hotel, the horns of the Bogey on their board, the cup one
+did not finish, and Insomnia, asleep on the wall. Each looks north. python3 tools/trophies.py paints them; night_data.py and deep3_data.py write their models out of the same pieces, so the two agree."""
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hotel_kit import *
@@ -298,18 +298,81 @@ def double():
     return p, {}
 
 
-MAKE = {'manager_trophy': manager, 'bogey_trophy': bogey, 'double_trophy': double}
-# how each is shown in the pockets and in the hand: (gui: turn, shift, size), (in the hand: size)
-SHOWN = {'manager_trophy': (([22, 212, 0], [0, -0.8, 0], 0.72), 0.44), 'bogey_trophy': (([22, 208, 0], [0, -0.6, 0], 0.76), 0.46), 'double_trophy': (([30, 215, 0], [0, 3.0, 0], 1.0), 0.55)}
+# ------------------------------------------------------------------------------------------------ the sleepless one, asleep
+_FUR, _PLUM, _GOLD, _LAMP = (_C(*a) for a in (('6a647c', '938da6', 'bab4c4', 'dcd6dc', 'f5f0ea'), ('1c1226', '2e1e3c', '432d55', '5b4070', '775a8c', '9a7dac'), ('7a4a12', 'b87a1c', 'e6ae34', 'ffdc6a'), ('d68a1a', 'f8c33a', 'ffe873', 'fffbd0')))
+_INKS = {'f': _FUR[2], 'F': _FUR[3], 'W': _FUR[4], 's': _FUR[1], 'v': _PLUM[3], 'V': _PLUM[4], 'u': _PLUM[2], 'd': _PLUM[1], 'k': _PLUM[0], 'L': _PLUM[5], 'g': _GOLD[2], 'G': _GOLD[3], 'a': _GOLD[1], 'b': _GOLD[0], '-': (0, 0, 0, 0)}
+# a wing from the ridge outwards, and from above: its pale fore edge, an eye that is shut, the hem cut into scallops
+_WING = """
+uvvvF---
+uvVvvF--
+uvvvvvF-
+uvgggvvF
+ugLLLgvF
+ugVLLgvf
+ugkkkgvF
+vkVkVkvf
+udvvdvf-
+-dsd-d--""".split()
+_FEATHER = '----aG --aGgb -aGgba --gba- -gba-- -b----'.split()
+
+
+def _drawn(rows, mirrored=False):
+    def f(img, x, y, w, h):
+        for j in range(h):
+            for i in range(w):
+                put(img, x + i, y + j, _INKS[rows[j][w - 1 - i if mirrored else i]])
+    return f
+
+
+def _plain(top, side, under):
+    return Mat(lambda img, x, y, w, h, face, seed: [put(img, x + i, y + j, top if face == 'up' else under if face == 'down' else side) for i in range(w) for j in range(h)], (top, side, under))
+
+
+def _cut(rows, left):
+    """A box one unit thick with a picture on it: along its edges it has the colours of the picture's own edge, and is not there where that is cut out."""
+    def f(img, x, y, w, h, face, seed):
+        for j in range(h):
+            for i in range(w):
+                r = {'up': 0, 'down': -1}.get(face, j)
+                c = -1 if face == ('east' if left else 'west') else 0 if face in ('east', 'west') else w - 1 - i if (face == 'north') == left else i
+                put(img, x + i, y + j, _INKS[rows[r][c]])
+    return Mat(f, (tuple(rows), left))
+
+
+def sleepless():
+    """Insomnia as she hangs by day: her wings laid together like a roof, on each an eye, shut; a white ruff, a white face with heavy lids and a yellow beak, two feathers; and under the hem her lamp, not quite out."""
+    p = Piece('deep_folded', 64, 1331, cutout=True)
+    fur = _plain(_FUR[4], _FUR[3], _FUR[1])
+    p.box((6, 0, 11), (10, 2, 14), _plain(_LAMP[2], _LAMP[1], _LAMP[2]), over={'north': lambda img, x, y, w, h: [put(img, x + i, y + j, _LAMP[(1 if i in (0, 3) else 2) + j]) for i in range(w) for j in range(h)]}, shade=False)
+    for left in (True, False):
+        side = lambda a, b: ((16 - b[0], a[1], a[2]), (16 - a[0], b[1], b[2])) if left else (a, b)
+        s = -1 if left else 1
+        turn = ((8, 0, 12), 'y', 22.5 * s)
+        p.box(*side((2, 8, 12), (8, 10, 13)), _cut([r[:6] for r in _WING[:2]], left), turn=turn)
+        p.box(*side((0, 0, 12), (8, 8, 13)), _cut(_WING[2:], left), turn=turn)
+        # a feather, a tuft, a lid
+        p.sheet(*side((0, 12, 12.5), (6, 18, 12.5)), _drawn(_FEATHER, left), ('north', 'south'))
+        p.box(*side((3, 14, 11), (5, 16, 12)), fur, over={'north': _drawn('vW Wf'.split(), left)})
+        p.box(*side((4, 10, 9), (7, 13, 10)), _plain(_PLUM[5], _PLUM[3], _PLUM[0]), over={'north': _drawn('VVV LVv kkk'.split(), left)}, skip=('south',))
+    p.box((3, 7, 11), (13, 10, 14), fur, over={'north': _drawn('fFFssssFFf FWFfFFfFWF -Ff-FF-fF-'.split())})
+    p.box((4, 9, 10), (12, 15, 14), fur, over={'north': _drawn('FWWFFWWF WWWWWWWW FFFWWFFF FFFWWFFF FFFWWFFF fWFFFFWf'.split())})
+    p.box((7, 9, 8), (9, 12, 10), _plain(_GOLD[3], _GOLD[2], _GOLD[0]), over={'north': _drawn('GG gg aa'.split())}, skip=('south',))
+    return p, {}
+
+
+MAKE = {'manager_trophy': manager, 'bogey_trophy': bogey, 'double_trophy': double, 'deep_folded': sleepless}
+# how each is shown in the pockets and in the hand: (gui: turn, shift, size), in the hand: size and, where it is not one, how far up
+SHOWN = {'manager_trophy': (([22, 212, 0], [0, -0.8, 0], 0.72), 0.44), 'bogey_trophy': (([22, 208, 0], [0, -0.6, 0], 0.76), 0.46), 'double_trophy': (([30, 215, 0], [0, 3.0, 0], 1.0), 0.55), 'deep_folded': (([12, 196, 0], [0, -0.8, 0], 0.86), 0.42, 2.4)}
 
 
 def _display(name):
-    (turn, shift, size), hand = SHOWN[name]
+    (turn, shift, size), hand, *up = SHOWN[name]
+    up = up[0] if up else 1
     three = lambda v: [v, v, v]
     return {'gui': {'rotation': turn, 'translation': shift, 'scale': three(size)}, 'ground': {'rotation': [0, 0, 0], 'translation': [0, 3, 0], 'scale': three(0.32)},
             'fixed': {'rotation': [0, 180, 0], 'translation': [0, 0, -4] if name != 'double_trophy' else [0, 2, 0], 'scale': three(0.72)}, 'head': {'rotation': [0, 180, 0], 'translation': [0, 13, 0], 'scale': three(0.8)},
-            'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': three(0.375)}, 'firstperson_righthand': {'rotation': [0, 135, 0], 'translation': [0, 1, 0], 'scale': three(hand)},
-            'firstperson_lefthand': {'rotation': [0, 225, 0], 'translation': [0, 1, 0], 'scale': three(hand)}}
+            'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': three(0.375)}, 'firstperson_righthand': {'rotation': [0, 135, 0], 'translation': [0, up, 0], 'scale': three(hand)},
+            'firstperson_lefthand': {'rotation': [0, 225, 0], 'translation': [0, up, 0], 'scale': three(hand)}}
 
 
 _MADE = {}
@@ -338,5 +401,5 @@ def kept(name):
 
 
 if __name__ == '__main__':
-    for n in KEPT:
+    for n in MAKE:
         save(made(n)[0].img, f'block/{n}.png')

@@ -961,7 +961,7 @@ def panes():
     return im
 
 
-EVERY = {'passing': lambda: passing().save('passing'), 'windows': panes, 'angler': lambda: angler().save('angler'), 'whale': fallen_whale}
+EVERY = {'whale': fallen_whale}
 
 
 def every(want=()):
