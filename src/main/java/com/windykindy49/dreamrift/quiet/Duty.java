@@ -1090,11 +1090,12 @@ public final class Duty {
         }
     }
 
-    /** A door that is shut rattles in its frame. */
+    /** A door that is shut rattles in its frame, and cloth that hangs there flaps. */
     public void rattles(BlockPos near) {
-        for (BlockPos p : BlockPos.iterate(near.add(-1, -1, -1), near.add(1, 1, 1))) {
-            if (this.world.getBlockState(p).getBlock() instanceof net.minecraft.block.DoorBlock) {
-                this.world.playSound(null, p, QuietThings.RATTLES, SoundCategory.BLOCKS, 0.7F, 0.9F + this.world.random.nextFloat() * 0.2F);
+        for (BlockPos p : BlockPos.iterate(near.add(-1, -1, -1), near.add(1, 2, 1))) {
+            BlockState s = this.world.getBlockState(p);
+            if (s.getBlock() instanceof net.minecraft.block.DoorBlock || s.isIn(Field.DRAPES)) {
+                this.world.playSound(null, p, s.isIn(Field.DRAPES) ? com.windykindy49.dreamrift.hotel.HotelSounds.CURTAIN : QuietThings.RATTLES, SoundCategory.BLOCKS, 0.7F, 0.9F + this.world.random.nextFloat() * 0.2F);
                 return;
             }
         }
