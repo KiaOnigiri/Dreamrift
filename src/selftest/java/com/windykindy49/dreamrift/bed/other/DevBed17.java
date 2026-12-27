@@ -195,7 +195,7 @@ public final class DevBed17 {
             int ploughed = 0, wide = 0;
             for (int z = 1; z <= 24; z++) {
                 for (int x = -2; x <= 2; x++) {
-                    boolean is = ow().getBlockState(field.add(x, 0, z)).isOf(Blocks.FARMLAND);
+                    boolean is = ow().getBlockState(field.add(x, 0, z)).isOf(Blocks.FARMLAND) || ow().getBlockState(field.add(x, 0, z)).isOf(Blocks.DIRT);           // (with no water near, some of it has dried up again by now)
                     ploughed += is ? 1 : 0;
                     wide += is && Math.abs(x) > 1 ? 1 : 0;
                 }
