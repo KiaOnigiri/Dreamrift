@@ -123,7 +123,7 @@ public class SleeplessEntity extends HostileEntity {
     }
 
     /** One that has come for the nail is out of reach of everything that is only there: lava, a fall, water, an anvil, powder, a trap that shoots by itself. Only somebody's hand reaches it, and a guard. */
-    private static boolean byHand(DamageSource source) {
+    public static boolean byHand(DamageSource source) {
         return source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY) || !source.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_EXPLOSION) && (source.getAttacker() instanceof LivingEntity
             || source.getTypeRegistryEntry().getKey().map(k -> k.getValue().getNamespace().equals(com.windykindy49.dreamrift.Dreamrift.ID)).orElse(false));
     }
@@ -349,7 +349,7 @@ public class SleeplessEntity extends HostileEntity {
             this.discard();
             return;
         }
-        if (this.age % 40 == 0) {
+        if (this.age % 40 == 0 && this.wakes()) {
             boolean woke = false;
             for (Entity e : world.getOtherEntities(this, this.getBoundingBox().expand(WAKE_RADIUS), e -> Slumber.sleeps(e) && !(e instanceof SleepingBodyEntity))) {
                 woke |= Slumber.rouse(e);
@@ -358,6 +358,11 @@ public class SleeplessEntity extends HostileEntity {
                 world.playSound(null, this.getBlockPos(), ModSounds.SLEEPLESS_WAKE, SoundCategory.HOSTILE, 1.0F, 1.0F);
             }
         }
+    }
+
+    /** Whether it wakes whoever sleeps about it. */
+    protected boolean wakes() {
+        return true;
     }
 
     /** It goes into a wall, or comes out of it: something dark is left on it for a moment. */

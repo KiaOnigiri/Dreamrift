@@ -477,7 +477,7 @@ public final class BorrowedNight extends PersistentState {
 
     /** All of them that have come for the nail, or for the one that looks like it. */
     private List<SleeplessEntity> about(ServerWorld world) {
-        return world.getEntitiesByClass(SleeplessEntity.class, new Box(this.nail).expand(40.0), e -> e.isAlive() && e.pulls());
+        return world.getEntitiesByClass(SleeplessEntity.class, new Box(this.nail).expand(40.0), e -> e.isAlive() && (e.pullsAt(this.nail) || e.pullsAt(this.decoy)));
     }
 
     /** It has been torn out; and a moment later it has not: the last five seconds have not been yet. Everybody stands where they stood then. */

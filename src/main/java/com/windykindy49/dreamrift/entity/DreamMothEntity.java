@@ -32,6 +32,12 @@ public class DreamMothEntity extends AmbientEntity {
         return MobEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 4.0);
     }
 
+    /** Something draws it that it has not found by itself, till it is told otherwise (null). */
+    public void lured(BlockPos to) {
+        this.lure = to;
+        this.lureCheck = to == null ? 0 : 200;
+    }
+
     public static boolean isLure(World world, BlockPos pos) {
         BlockState st = world.getBlockState(pos);
         return st.isIn(BlockTags.FLOWERS) || st.getLuminance() >= 10;

@@ -222,6 +222,9 @@ public final class Nightmares {
 
     /** Decides whether the dream someone is falling into is a nightmare, and by which rules. "" for a calm dream. */
     public static String decide(ServerPlayerEntity player, Dreamer d, ServerWorld bedWorld, BlockPos bed) {
+        if (com.windykindy49.dreamrift.guard.kept.FlowerItems.calms(d)) {
+            return "";
+        }
         net.minecraft.util.math.random.Random r = player.getRandom();
         boolean light = SleepBlocks.NightLight.near(bedWorld, bed);
         boolean bad = d.badDream;
