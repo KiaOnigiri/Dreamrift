@@ -209,6 +209,7 @@ public final class QuietClient {
             }
             depth += (is - depth) * 0.14F;
         }
+        BothHands.tick(client);
         start *= 0.94F;
         // (the light of the island goes by the clock over it)
         world.setTimeOfDay(-Math.max(1L, time()));

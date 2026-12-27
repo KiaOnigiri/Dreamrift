@@ -47,13 +47,15 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
 
     /**
      * Where the five lengths of the quilt lie, from the chin to the feet, for each of the four ways it can be: drawn up, slid to the waist, down to the knees and over the edge, on the floor. For each: how far to the
-     * side, how high over the mattress, how far along from where it begins, how it leans along, and how across; all in dots and degrees.
+     * side, how high over whoever lies under it (of the last: over the mattress), how far along from where it begins, how it leans along, and how across; all in dots and degrees.
      */
     private static final float[][][] LIES = {
-        {{0.0F, 5.6F, 0.0F, -5.0F, 0.0F}, {0.0F, 6.0F, 5.0F, 1.0F, 0.0F}, {0.0F, 5.4F, 10.0F, 6.0F, 0.0F}, {0.0F, 4.8F, 15.0F, 2.0F, 0.0F}, {0.0F, 4.6F, 20.0F, 6.0F, 0.0F}},
-        {{0.4F, 6.6F, 8.0F, 24.0F, 2.0F}, {0.8F, 6.9F, 11.0F, -20.0F, -2.0F}, {0.5F, 6.2F, 14.4F, 17.0F, 2.0F}, {0.3F, 5.2F, 18.0F, -9.0F, 0.0F}, {0.0F, 4.8F, 21.6F, 8.0F, 0.0F}},
-        {{4.6F, 5.6F, 15.0F, 26.0F, 16.0F}, {4.0F, 6.5F, 17.0F, -24.0F, 12.0F}, {3.0F, 6.7F, 19.2F, 20.0F, 9.0F}, {2.0F, 5.6F, 21.2F, -14.0F, 7.0F}, {1.4F, 4.8F, 23.4F, 10.0F, 5.0F}},
+        {{0.0F, 0.0F, 0.0F, -4.0F, 0.0F}, {0.0F, 0.1F, 5.0F, 2.0F, 0.0F}, {0.0F, 0.0F, 10.0F, 4.0F, 0.0F}, {0.0F, 0.1F, 15.0F, 1.0F, 0.0F}, {0.0F, 0.0F, 20.0F, 5.0F, 0.0F}},
+        {{0.4F, 1.1F, 8.0F, 24.0F, 2.0F}, {0.8F, 1.6F, 11.0F, -20.0F, -2.0F}, {0.5F, 1.0F, 14.4F, 17.0F, 2.0F}, {0.3F, 0.5F, 18.0F, -9.0F, 0.0F}, {0.0F, 0.2F, 21.6F, 8.0F, 0.0F}},
+        {{4.6F, 0.6F, 15.0F, 26.0F, 16.0F}, {4.0F, 1.6F, 17.0F, -24.0F, 12.0F}, {3.0F, 1.9F, 19.2F, 20.0F, 9.0F}, {2.0F, 0.9F, 21.2F, -14.0F, 7.0F}, {1.4F, 0.2F, 23.4F, 10.0F, 5.0F}},
         {{17.6F, -7.6F, 10.0F, 7.0F, 3.0F}, {16.6F, -6.0F, 12.6F, -10.0F, -5.0F}, {17.8F, -5.0F, 14.6F, 12.0F, 6.0F}, {16.4F, -4.4F, 17.4F, -8.0F, -4.0F}, {17.4F, -6.6F, 20.6F, 9.0F, 3.0F}}};
+    /** How high whoever lies there is, so far from the middle of the bed towards its foot (the quilt being two dots thick, its middle is one above them): a grown one, and a child. */
+    private static final float[][] GROWN = {{-8.0F, 8.7F}, {-1.0F, 8.5F}, {4.0F, 7.6F}, {14.0F, 7.3F}, {17.0F, 6.6F}}, CHILD = {{-10.0F, 6.2F}, {-4.0F, 6.0F}, {4.6F, 5.3F}, {8.4F, 1.5F}, {17.0F, 1.2F}};
     /** How the hems hang on each: down the sides of the bed, half lifted, or flat on the floor. */
     private static final float[] HANGS = {82.0F, 58.0F, 40.0F, 9.0F};
 
@@ -280,6 +282,14 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
         return MathHelper.lerp(f, LIES[a][seg][what], LIES[a + 1][seg][what]);
     }
 
+    private static float over(float[][] whom, float along) {
+        int k = 0;
+        while (k < whom.length - 2 && along > whom[k + 1][0]) {
+            k++;
+        }
+        return MathHelper.lerp(MathHelper.clamp((along - whom[k][0]) / (whom[k + 1][0] - whom[k][0]), 0.0F, 1.0F), whom[k][1], whom[k + 1][1]);
+    }
+
     private void quilt(WardEntity w, float bare, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
         boolean baby = w.kind() == WardEntity.BABY;
         float breath = w.breath(delta), turn = MathHelper.lerp(delta, w.turnBefore, w.turn), up = MathHelper.lerp(delta, w.upBefore, w.up);
@@ -294,9 +304,7 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
         float hang = MathHelper.lerp(MathHelper.clamp(bare - a, 0.0F, 1.0F), HANGS[a], HANGS[a + 1]);
         for (int i = 0; i < 5; i++) {
             ModelPart p = this.seg[i];
-            float along = begins + between(bare, i, 2), high = between(bare, i, 1), on = MathHelper.clamp(1.0F - Math.max(0.0F, bare - 1.6F) / 0.9F, 0.0F, 1.0F);
-            float body = baby ? (along < 4.0F ? 3.4F : along < 7.0F ? 2.3F : 1.4F) / 5.6F : 1.0F;
-            high = MathHelper.lerp(on, high, high * body);
+            float along = begins + between(bare, i, 2), on = MathHelper.clamp(3.0F - bare, 0.0F, 1.0F), high = between(bare, i, 1) + on * over(baby ? CHILD : GROWN, along);
             if (i < 2) {
                 high += breath * 0.34F * on * (baby ? 0.7F : 1.0F);
             }

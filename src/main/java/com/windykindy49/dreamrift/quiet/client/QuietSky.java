@@ -331,12 +331,16 @@ final class QuietSky {
         if (light <= 0.01F) {
             return;
         }
-        RenderSystem.defaultBlendFunc();
+        if (open > 0.0F) {
+            RenderSystem.defaultBlendFunc();
+        } else {
+            RenderSystem.blendFuncSeparate(770, 1, 1, 0);
+        }
         RenderSystem.setShader(GameRenderer::getPositionColorProgram);
         BufferBuilder buf = Tessellator.getInstance().getBuffer();
         buf.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
         float[] c = mix(LAMP, DAY, open);
-        float[] at = {-1.75F, -0.75F, 0.75F, 1.75F}, a = {0.0F, light, light, 0.0F};
+        float[] at = open > 0.0F ? new float[]{-1.75F, -0.75F, 0.75F, 1.75F} : new float[]{-4.2F, -0.45F, 0.45F, 4.2F}, a = {0.0F, light, light, 0.0F};
         for (int s = 0; s < 48; s++) {
             float a0 = s * 7.5F, a1 = a0 + 7.5F;
             for (int k = 0; k < 3; k++) {

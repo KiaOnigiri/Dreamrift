@@ -62,7 +62,7 @@ def _pillow():
         {'from': [2, 1, 5.5], 'to': [14, 15, 10.5], 'faces': {'north': p([0, 0, 6, 7]), 'south': p([6, 0, 12, 7]), 'west': p([12, 0, 14.5, 7]), 'east': p([14.5, 0, 12, 7]), 'up': p([0, 8, 6, 10.5]), 'down': p([6, 8, 12, 10.5])}},
         {'from': [1, 0, 7], 'to': [15, 16, 9], 'faces': {s: rim for s in ('north', 'south', 'west', 'east', 'up', 'down')}}],
         'display': {'thirdperson_righthand': {'rotation': [0, -90, 55], 'translation': [0, 4.5, 0.5], 'scale': [0.9] * 3}, 'thirdperson_lefthand': {'rotation': [0, 90, -55], 'translation': [0, 4.5, 0.5], 'scale': [0.9] * 3},
-            'firstperson_righthand': {'rotation': [4, -72, 28], 'translation': [2.2, 2.2, -1.5], 'scale': [0.5] * 3}, 'firstperson_lefthand': {'rotation': [4, 108, -28], 'translation': [2.2, 2.2, -1.5], 'scale': [0.5] * 3},
+            'firstperson_righthand': {'rotation': [6, -66, 24], 'translation': [2.4, 1.6, -1.0], 'scale': [0.42] * 3}, 'firstperson_lefthand': {'rotation': [6, 114, -24], 'translation': [2.4, 1.6, -1.0], 'scale': [0.42] * 3},
             'ground': {'translation': [0, 2, 0], 'scale': [0.5] * 3}, 'gui': {'rotation': [16, 158, 18], 'translation': [0, 0, 0], 'scale': [0.88] * 3}, 'head': {'rotation': [90, 0, 0], 'translation': [0, 7, 0], 'scale': [0.9] * 3},
             'fixed': {'rotation': [0, 180, 0], 'scale': [0.8] * 3}}}
 w(f'{A}/models/item/quiet_pillow.json', _pillow())

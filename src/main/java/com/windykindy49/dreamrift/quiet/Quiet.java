@@ -47,8 +47,8 @@ public final class Quiet {
     public static int ON = 1;
     /** What is kept of a player for this chapter, among what the mod remembers of them. */
     private static final String DATA = "quiet";
-    /** How often they have seen a child through the night, and anybody at all. */
-    static final String CRADLES = "cradles", WATCHES = "watches";
+    /** How often they have seen a child through the night; and, among what the mod counts of every dreamer, how many watches they have stood to the end: by that the room for guards grows as well. */
+    static final String CRADLES = "cradles", WATCHES = "quiet_watches";
     /** After so many watches one may sit even by the Warden. */
     public static int OLD_HAND = 10;
 
@@ -82,7 +82,7 @@ public final class Quiet {
             case 1 -> peek(d).getInt(CRADLES) > 0;
             case 2 -> peek(d).getInt(CRADLES) > 0 && d.count(MidnightItems.WINS) > 0;
             case 3 -> peek(d).getInt(CRADLES) > 0 && d.count(Nest.WINS) > 0;
-            default -> peek(d).getInt(WATCHES) >= OLD_HAND;
+            default -> d.count(WATCHES) >= OLD_HAND;
         };
     }
 
@@ -213,6 +213,16 @@ public final class Quiet {
     /** Somebody keeps a watch for the first time, or again. */
     static void first(ServerPlayerEntity player) {
         data(DreamerState.of(player)).putInt("begun", data(DreamerState.of(player)).getInt("begun") + 1);
+    }
+
+    /** Somebody has stood a watch to its end. */
+    static void stood(ServerPlayerEntity player, Ward ward) {
+        Dreamer d = DreamerState.of(player);
+        d.bump(WATCHES, 1);
+        if (ward.cradle()) {
+            data(d).putInt(CRADLES, data(d).getInt(CRADLES) + 1);
+        }
+        DreamerState.of(player.getServer()).markDirty();
     }
 
     /** The first thing in every waking: what was put by for a watch is given back. Called before the pockets of the dream are written down. */

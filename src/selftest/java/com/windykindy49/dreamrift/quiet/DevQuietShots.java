@@ -113,7 +113,11 @@ public final class DevQuietShots {
     private static void there() {
         step("on the island", c -> { }, () -> in(me()), 700, 0, null);
         settled(30);
-        server("whose watch it is", 1, p -> duty = Duty.of(p.getUuid()));
+        server("whose watch it is", 1, p -> {
+            duty = Duty.of(p.getUuid());
+            p.getAbilities().invulnerable = true;
+        });
+        find();
     }
 
     /** The clock is put forward; {@code far} is minutes after ten. */
@@ -143,6 +147,61 @@ public final class DevQuietShots {
     private static MobEntity foe(Hours.Who who, double x, double y, double z) {
         Vec3d at = Vec3d.ofBottomCenter(duty.island.here).add(x, y, z);
         return duty.send(who, new Duty.Gate(0, at), 0);
+    }
+
+    /** A level piece of ground out of doors, as seen from the bed: there is room there for whatever is to be looked at. */
+    private static Vec3d lawn = Vec3d.ZERO;
+
+    private static int top(int x, int z) {
+        for (int y = 9; y > -9; y--) {
+            BlockPos p = duty.island.here.add(x, y, z);
+            if (!duty.world.getBlockState(p).isAir()) {
+                return duty.world.getBlockState(p).isOf(Blocks.GRASS_BLOCK) ? y + 1 : 99;
+            }
+        }
+        return 99;
+    }
+
+    private static void find() {
+        server("a lawn", 1, p -> {
+            double least = 1.0E9;
+            for (int x = -22; x <= 22; x++) {
+                for (int z = -22; z <= 22; z++) {
+                    int y = top(x, z);
+                    double score = x * x + z * z;
+                    if (y == 99 || score > 22 * 22 || score < 81 || score >= least) {
+                        continue;
+                    }
+                    int off = 0;
+                    for (int i = -4; i <= 4; i++) {
+                        for (int j = -4; j <= 4; j++) {
+                            int k = top(x + i, z + j);
+                            off += k == y ? 0 : Math.abs(k - y) <= 1 ? 1 : 9;
+                        }
+                    }
+                    if (off < 7) {
+                        least = score;
+                        lawn = new Vec3d(x, y, z);
+                    }
+                }
+            }
+            Dreamrift.LOG.info("WAKINGSHOT the lawn is at " + lawn);
+        });
+    }
+
+    private static MobEntity out(Hours.Who who, double x, double z) {
+        return foe(who, lawn.x + x, lawn.y, lawn.z + z);
+    }
+
+    private static void look(double x, double y, double z, double tx, double ty, double tz, int wait, String name) {
+        boolean[] done = new boolean[1];
+        step("look " + name, c -> c.getServer().execute(() -> {
+            ServerPlayerEntity p = player(c);
+            p.stopRiding();
+            Vec3d o = Vec3d.ofBottomCenter(duty.island.here).add(lawn);
+            place(p, o.add(x, y, z), o.add(tx, ty, tz));
+            done[0] = true;
+        }), () -> done[0], 200, wait, name);
     }
 
     public static void all(List<String> what) {
@@ -201,7 +260,9 @@ public final class DevQuietShots {
             for (int k = 0; k < 9; k++) {
                 server("rocks", 2, p -> duty.tends(p));
             }
-            shot("q_rocks", 0);
+            step("both hands", c -> com.windykindy49.dreamrift.quiet.client.BothHands.staged = 2, null, 0, 24, "q_hands_rock");
+            step("both hands", c -> com.windykindy49.dreamrift.quiet.client.BothHands.staged = 1, null, 0, 14, "q_hands_quilt");
+            step("both hands", c -> com.windykindy49.dreamrift.quiet.client.BothHands.staged = 0, null, 0, 10, null);
             ward(s -> s.depth = 11.0F, 50);
             see(1.6, 1.9, 1.7, 0.0, 0.8, 0.3, 4, "q_light_sleep");
             see(0.0, 14.0, -6.0, 0.0, 17.0, 4.0, 6, "q_lids");
@@ -211,27 +272,23 @@ public final class DevQuietShots {
             late(130.0F);
             server("they come", 1, p -> {
                 duty.beat = duty.ticks + 30;
-                foe(Hours.Who.SLEEPLESS, 2.0, 0.0, 9.0);
-                foe(Hours.Who.DROP, -1.0, 0.0, 9.5);
-                foe(Hours.Who.MOSQUITO, 0.5, 0.5, 8.0);
+                out(Hours.Who.SLEEPLESS, 1.6, 0.0);
+                out(Hours.Who.DROP, -0.4, 0.6);
+                out(Hours.Who.MOSQUITO, -2.0, 0.0);
             });
-            see(1.0, 1.6, 5.4, 0.7, 0.9, 9.5, 14, "q_foes");
-            server("they are held", 1, p -> duty.foes.values().forEach(e -> com.windykindy49.dreamrift.guard.Mind.of(e).hold(400)));
-            shot("q_foes_held", 20);
-            for (int i = 0; i < 4; i++) {
-                shot("q_foes_on_" + i, 7);
+            server("they are held", 20, p -> duty.foes.values().forEach(e -> com.windykindy49.dreamrift.guard.Mind.of(e).hold(e instanceof MosquitoEntity ? 3000 : 900)));
+            server("they look this way", 1, p -> duty.foes.values().forEach(e -> {
+                e.setYaw(180.0F);
+                e.bodyYaw = e.headYaw = 180.0F;
+            }));
+            look(-0.2, 2.0, -4.6, -0.1, 1.1, 0.0, 10, "q_foes");
+            look(-3.4, 1.4, -2.2, -2.0, 1.6, 0.0, 6, "q_mosquito");
+            look(-2.0, 1.1, -1.2, -0.4, 0.5, 0.6, 6, "q_drop");
+            look(3.2, 1.7, -1.9, 1.6, 1.3, 0.0, 6, "q_sleepless");
+            server("let go", 1, p -> duty.foes.values().forEach(e -> com.windykindy49.dreamrift.guard.Mind.of(e).release()));
+            for (int i = 0; i < 5; i++) {
+                look(5.0, 3.0, -6.0, 0.0, 1.0, 0.0, 6, "q_on_" + i);
             }
-            server("gone", 2, p -> duty.foes.values().forEach(Entity::discard));
-            server("each by itself", 30, p -> {
-                foe(Hours.Who.MOSQUITO, 0.0, 0.0, 10.0);
-                duty.foes.values().forEach(e -> com.windykindy49.dreamrift.guard.Mind.of(e).hold(900));
-            });
-            server("near it", 1, p -> near(p, 1.5, 0.35));
-            shot("q_mosquito", 3);
-            server("gone", 2, p -> duty.foes.values().forEach(Entity::discard));
-            server("a drop", 24, p -> foe(Hours.Who.DROP, 0.0, 0.0, 10.0));
-            server("near it", 1, p -> near(p, 1.9, 0.5));
-            shot("q_drop", 3);
             server("gone", 2, p -> duty.foes.values().forEach(Entity::discard));
             // by the bed
             server("by the bed", 1, p -> {
@@ -246,31 +303,34 @@ public final class DevQuietShots {
         if (what.contains("gate")) {
             late(56.0F);
             server("a gate", 1, p -> {
-                duty.gates = List.of(new Duty.Gate(0, Vec3d.ofBottomCenter(duty.island.here).add(3.0, 0.0, 15.0)), new Duty.Gate(0, Vec3d.ofBottomCenter(duty.island.here).add(-9.0, 0.0, 13.0)));
+                duty.gates = List.of(new Duty.Gate(0, Vec3d.ofBottomCenter(duty.island.here).add(lawn)), new Duty.Gate(0, Vec3d.ofBottomCenter(duty.island.here).add(lawn).add(3.0, 0.0, 3.0)));
                 QuietNet.gates(p, duty);
             });
-            see(0.0, 2.0, 7.0, 1.0, 1.0, 15.0, 110, "q_gate");
+            look(-1.0, 1.9, -7.0, 0.5, 1.0, 0.0, 110, "q_gate");
         }
         if (what.contains("wall")) {
             // a wall across the way, and one of them in it
             server("a wall", 5, p -> {
-                BlockPos o = duty.island.here.add(0, 0, 10);
+                BlockPos o = duty.island.here.add((int)lawn.x, (int)lawn.y, (int)lawn.z);
                 for (int x = -3; x <= 3; x++) {
                     for (int y = 0; y < 3; y++) {
                         duty.world.setBlockState(o.add(x, y, 0), Blocks.WHITE_TERRACOTTA.getDefaultState());
                     }
                 }
-                MobEntity m = foe(Hours.Who.SLEEPLESS, 0.0, 0.0, 10.0);
-                com.windykindy49.dreamrift.guard.Mind.of(m).hold(600);
+                MobEntity m = out(Hours.Who.SLEEPLESS, 0.0, 0.0);
+                m.setPosition(Vec3d.ofBottomCenter(o));
             });
-            see(2.0, 1.9, 13.0, 0.0, 1.0, 10.0, 14, "q_wall");
+            for (int i = 0; i < 6; i++) {
+                look(2.4, 1.9, i < 3 ? -3.4 : 3.4, 0.0, 1.0, 0.0, 7, "q_wall_" + i);
+            }
+            server("gone", 2, p -> duty.foes.values().forEach(Entity::discard));
         }
         if (what.contains("light")) {
             server("moonlight", 40, p -> {
-                Vec3d at = Vec3d.ofBottomCenter(duty.island.here).add(0.0, 0.4, 12.0);
+                Vec3d at = Vec3d.ofBottomCenter(duty.island.here).add(lawn).add(0.0, 0.4, 2.0);
                 com.windykindy49.dreamrift.quiet.entity.LightEntity.scatter(duty.world, at, 5);
             });
-            see(0.0, 1.8, 17.5, 0.0, 0.2, 12.0, 3, "q_moonlight");
+            look(0.0, 1.8, -3.0, 0.0, 0.2, 2.0, 3, "q_moonlight");
             server("things in hand", 6, p -> {
                 p.getInventory().setStack(p.getInventory().selectedSlot, new ItemStack(QuietThings.PILLOW));
                 p.getInventory().setStack(p.getInventory().selectedSlot + 1, new ItemStack(QuietThings.MOONLIGHT, 12));
@@ -300,17 +360,5 @@ public final class DevQuietShots {
                 sleeper.discard();
             }
         });
-    }
-
-    /** The camera close to the first of them. */
-    private static void near(ServerPlayerEntity p, double far, double up) {
-        for (MobEntity e : duty.foes.values()) {
-            if (e.isAlive()) {
-                Vec3d at = e.getPos().add(0.0, e instanceof MosquitoEntity ? 0.35 : e.getHeight() * 0.5, 0.0), front = Vec3d.fromPolar(0.0F, e.getYaw() + 32.0F).multiply(far);
-                p.stopRiding();
-                place(p, at.add(front).add(0.0, up, 0.0), at);
-                return;
-            }
-        }
     }
 }

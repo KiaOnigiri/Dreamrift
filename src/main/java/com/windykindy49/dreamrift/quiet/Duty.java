@@ -58,6 +58,8 @@ public final class Duty {
     public static int LIGHT = 12;
     /** How many more come for each who watches besides the first, as a part of the whole. */
     public static double COMPANY = 0.4;
+    /** What part of a night one has to have been there for it to be called one's own. */
+    public static double STOOD = 0.5;
     /** So many of them at a time and no more. */
     public static int CROWD = 40;
 
@@ -79,6 +81,8 @@ public final class Duty {
         final BlockPos chair;
         final float yaw;
         int state = NODDING, nod, rest, tend, tends, asked = -1000;
+        /** For how many ticks they have been there. */
+        int stood;
 
         Watcher(UUID id, BlockPos chair, float yaw) {
             this.id = id;
@@ -494,6 +498,7 @@ public final class Duty {
             if (p == null) {
                 continue;
             }
+            w.stood++;
             if (p.getY() < this.island.here.getY() - Island.DOWN - 6) {
                 this.out(w, SleepManager.Wake.WOKEN, true);
                 continue;
@@ -850,6 +855,11 @@ public final class Duty {
         this.phase = OVER;
         for (Watcher w : new ArrayList<>(this.watchers)) {
             if (w.state == Watcher.IN) {
+                ServerPlayerEntity by = this.player(w);
+                // (whoever has only looked in towards the end has not stood it)
+                if (this.well && by != null && w.stood >= this.ticks * STOOD) {
+                    Quiet.stood(by, this.ward);
+                }
                 this.out(w, this.well ? SleepManager.Wake.SELF : SleepManager.Wake.WOKEN, false);
             } else if (w.state != Watcher.GONE) {
                 ServerPlayerEntity p = this.player(w);
