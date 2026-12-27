@@ -40,6 +40,8 @@ final class SeedRenderer extends EntityRenderer<MoonSeedEntity> {
         matrices.push();
         matrices.translate(0.0, seed.getHeight() * 0.5, 0.0);
         FlowerRenderer.shine(matrices, to, Vec3d.ZERO, 0.42F + 0.05F * MathHelper.sin(t * 0.9F), 0.62F, 0.70F, 0.84F, 1.0F, this.dispatcher.getRotation());
+        // (all of it is light: whichever way a leaf of it is turned just now, it is lit from above)
+        Matrix3f k = new Matrix3f(matrices.peek().getNormalMatrix());
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MathHelper.lerpAngleDegrees(delta, seed.prevYaw, seed.getYaw())));
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-MathHelper.lerp(delta, seed.prevPitch, seed.getPitch())));
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(t * 24.0F));
@@ -49,7 +51,6 @@ final class SeedRenderer extends EntityRenderer<MoonSeedEntity> {
             matrices.push();
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(i * 60.0F));
             Matrix4f m = matrices.peek().getPositionMatrix();
-            Matrix3f k = matrices.peek().getNormalMatrix();
             float half = 3.5F / 16.0F, back = -9.0F / 16.0F, fore = 3.0F / 16.0F;
             corner(buf, m, k, -half, back, 0.0F, 0.0F);
             corner(buf, m, k, half, back, 0.0F, 7.0F / 16.0F);
