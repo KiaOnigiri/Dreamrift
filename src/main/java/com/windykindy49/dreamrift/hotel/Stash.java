@@ -54,7 +54,7 @@ public final class Stash {
 
     private String table() {
         Block b = thing(this.room.world().getBlockState(this.pos));
-        return b instanceof Furniture.Wardrobe ? "wardrobe" : b == HotelBlocks.SUITCASE_SMALL || b == HotelBlocks.SUITCASE_MEDIUM || b == HotelBlocks.SUITCASE_LARGE ? "suitcase" : "drawer";
+        return b instanceof Furniture.Wardrobe ? "wardrobe" : b == HotelBlocks.SUITCASE_SMALL || b == HotelBlocks.SUITCASE_MEDIUM || b == HotelBlocks.SUITCASE_LARGE || b == HotelBlocks.LUGGAGE ? "suitcase" : "drawer";
     }
 
     /** Puts something, or nothing, into everything in the room that can hold anything. */
@@ -78,8 +78,8 @@ public final class Stash {
         LootContextParameterSet ctx = new LootContextParameterSet.Builder(room.world()).add(LootContextParameters.ORIGIN, Vec3d.ofCenter(room.at)).build(LootContextTypes.CHEST);
         List<ItemStack> out = new ArrayList<>();
         for (ItemStack stack : t.generateLoot(ctx, room.random.nextLong())) {
-            // (of the doors that lead to each other there are always two)
-            out.add(Found.mark(stack.isOf(HotelBlocks.THROUGH_DOOR.asItem()) ? Things.PairedDoor.both() : stack, room.stay));
+            // (of the doors that lead to each other there are always two; and on the key to another's number there is a number)
+            out.add(Found.mark(stack.isOf(HotelBlocks.THROUGH_DOOR.asItem()) ? Things.PairedDoor.both() : stack.isOf(HotelItems.STRANGE_KEY) ? com.windykindy49.dreamrift.hotel.waking.Lodging.key(room.random) : stack, room.stay));
         }
         return out;
     }
@@ -108,6 +108,10 @@ public final class Stash {
             return false;
         }
         this.opened = true;
+        Lodger by = Stay.lodger(player);
+        if (by != null) {
+            by.trace.opened(this.room, this.pos);
+        }
         BlockState st = this.room.world().getBlockState(this.pos);
         if (st.getBlock() instanceof Furniture.Wardrobe) {
             Furniture.Wardrobe.open(this.room.world(), this.pos, true);
@@ -133,6 +137,20 @@ public final class Stash {
         }
         this.items.clear();
         return true;
+    }
+
+    /** Stands open, and has been looked through: somebody was here before. */
+    public void emptied() {
+        this.opened = true;
+        this.items.clear();
+        BlockState st = this.room.world().getBlockState(this.pos);
+        if (st.getBlock() instanceof Furniture.Wardrobe) {
+            Furniture.Wardrobe.open(this.room.world(), this.pos, true);
+        } else if (thing(st) instanceof Furniture.Wardrobe) {
+            this.swing(st, true);
+        } else if (st.contains(Furniture.OPEN)) {
+            this.room.world().setBlockState(this.pos, st.with(Furniture.OPEN, true), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        }
     }
 
     /** Shuts it again, empty. */

@@ -5,6 +5,29 @@ What changed from version to version, the newest first. The in-game book says ho
 
 ## Next
 
+**The Thirteenth Hour, to the top of the house.** Behind the landing after No. 60 the door opens now, and there are forty numbers more. The last of them is No. 100, and in No. 100 stands a clock.
+
+- **After lights out, No. 61 to 70.** The lamps come on where somebody goes by, and go on burning where they have been. The cart takes them along again.
+- **The left luggage, No. 71 to 80.** Streets of suitcases, some of them as tall as a house. One can go into the large ones, and there is a room inside; and not everything that stands about with its lid shut is luggage.
+- **Yesterday, No. 81 to 90.** The rooms you went through the last night, dressed as they were, with the drawers open that you opened; and through them goes whoever opened them.
+- **Your own floor, No. 91 to 99.** It has less and less wallpaper and more and more of what your bedroom is made of. In each number one thing from home stands where nobody would have put it.
+- **Ten more rooms that cannot be:** a hall with light for one lamp only, a dormitory with somebody on watch in it, a room behind the coats in a suitcase, a room in a suitcase in a room, luggage that comes nearer when
+  you turn round, a hall that is there today and last night, a door with two cords, a hall in which you walk about five times over, a thing out of place, and a room in which you are sitting already.
+- **The Echo** is you, ten seconds ago, with what you had in your hand. Your own steps are heard behind you, and the prints of your feet go on shining till it has trodden in them. Stand still, and it is let in again.
+- **The house has read your Book of fears.** Above No. 60 a rule out of it may hold behind a door, but only one you have worked out yourself, and never without its sign on a black plate. What helped then helps now.
+- **Mr Thirteen, the Manager.** Lay a hand on the clock in the ballroom, and he bows. He is a grandfather clock in a tailcoat, and can be hurt only in the pendulum, behind a door that opens to three knocks within a second.
+  One hand is too slow. But he winds his watch, and the last five seconds go by again, and where you stood stands your echo and knocks when you knocked. Every thirteen seconds the clock strikes and the hall is another:
+  under water, dark, twice there, on its head. He rings for his staff, and any of them can be turned against him. In the last hour the floor goes, one division of the dial with every count. One guest can stop him;
+  with more of you he has more life. If you lose, you have lost a night.
+- **What comes home.** His watch, which puts you back five seconds. A key to another's number: whoever is struck with it is checked in for thirteen seconds, and a player finds themselves in a corridor with thirteen doors.
+  A luggage cart that holds as much as a double chest, goes before you when you take it by the handle, and gives a ride to whatever stands in its way when you run into it. Trousers and shoes to the livery: in all four pieces the staff takes
+  you for one of its own. The black card for No. 80, which calls the staff's own door into any dream, and the card of a permanent guest for whoever has stopped the clock.
+- Marble, columns, crystal, balustrades, leather in five colours, quilted cloth in sixteen, brass, suitcases to stack, shelves, latches, a clock as tall as a man and a row of coats: all of it can be made at home.
+  A cord to pull, too, and wire that goes from it along the walls and round the corners: however long it is, the lamp and the bells at its other end answer.
+- In the cosy rooms up there a card lies on the table, in the Porter's own hand.
+- "Do not disturb" on a door works the moment it is hung, and whoever was after you loses you within half a second.
+- 91 new sounds, among them six pieces of music and five airs; 31 deeds, 21 chapters, 31 numbers for a server to set.
+
 **Under the bed, behind the back of the wardrobe.** With seven nights behind one, the chapter goes on, and with this it is whole.
 
 - **The rooms of other children.** In the back of the wardrobe there are doors somebody has drawn in chalk. One leads to a child one does not know, and each night it is another room: five kinds of them, a pirates' room, one in space,

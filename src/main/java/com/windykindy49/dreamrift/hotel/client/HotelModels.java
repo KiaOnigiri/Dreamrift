@@ -378,7 +378,9 @@ public final class HotelModels {
             int state = e == null ? BellhopEntity.IDLE : e.state();
             float t = e == null ? 0.0F : e.stateAge + (age - MathHelper.floor(age));
             float walk = MathHelper.clamp(limbDistance, 0.0F, 1.0F), step = limbAngle * 1.05F;
+            this.cap.visible = this.sleeve.visible = true;
             for (int s = 0; s < 2; s++) {
+                this.arm[s].visible = this.leg[s].visible = true;
                 float a = MathHelper.cos(step + s * PI);
                 this.leg[s].pitch = a * 1.05F * walk;
                 this.shin[s].pitch = Math.max(0.0F, -MathHelper.sin(step + s * PI)) * 1.15F * walk;
@@ -484,10 +486,23 @@ public final class HotelModels {
                     this.tie.pitch -= k * 0.75F;
                     lids *= 1.0F - k * 0.7F;
                 }
+                case BellhopEntity.LURKS -> {
+                    // he passes for luggage: arms, legs and cap are packed away, and he stands on the floor. Only the tie hangs out of the lid, and by that one knows him
+                    float up = MathHelper.lerp(age - MathHelper.floor(age), e.stoodBefore, e.stood);
+                    this.low.pivotY += 7.6F * (1.0F - up);
+                    this.cap.visible = this.sleeve.visible = false;
+                    for (int s = 0; s < 2; s++) {
+                        this.arm[s].visible = up > 0.5F;
+                        this.leg[s].visible = up > 0.05F;
+                        this.leg[s].pivotY += 7.6F * (1.0F - up);
+                        this.leg[s].yScale = Math.max(0.05F, up);
+                    }
+                    lids = up * (0.20F + 0.05F * MathHelper.sin(age * 0.13F));
+                }
                 default -> {
                 }
             }
-            if (blink < 5.0F) {
+            if (blink < 5.0F && state != BellhopEntity.LURKS) {
                 lids *= Math.abs(blink - 2.5F) / 2.5F;
             }
             this.lid.pitch = -Math.max(0.0F, lids);

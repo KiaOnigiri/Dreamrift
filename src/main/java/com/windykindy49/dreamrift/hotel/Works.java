@@ -129,6 +129,11 @@ public final class Works {
         JOBS.add(job);
     }
 
+    /** Has whatever stands in this box taken away, by and by. */
+    public static void clear(int[] box) {
+        add(new Clear(box));
+    }
+
     /** Builds go before clearing. */
     static void addFirst(Job job) {
         JOBS.addFirst(job);

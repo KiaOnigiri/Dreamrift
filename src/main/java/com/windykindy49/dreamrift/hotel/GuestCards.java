@@ -23,7 +23,7 @@ public final class GuestCards {
     }
 
     /** The landing after a twentieth number has been reached. */
-    static void earned(ServerPlayerEntity p, HotelGuest g, int step) {
+    public static void earned(ServerPlayerEntity p, HotelGuest g, int step) {
         if (step < 1 || step > PERMANENT || g.card() >= step) {
             return;
         }
@@ -45,13 +45,17 @@ public final class GuestCards {
     }
 
     /** The number of this night, for things that are done once a night. */
-    static long night(ServerPlayerEntity p) {
+    public static long night(ServerPlayerEntity p) {
         return (p.getServer().getOverworld().getTimeOfDay() + 6000L) / 24000L;
     }
 
     /** The card is shown in a dream: a bellhop can be sent for. Returns whether anything came of it. */
     static boolean show(ServerPlayerEntity p) {
         HotelGuest g = HotelGuest.of(p);
+        if (p.isSneaking() && g.card() >= BLACK && SleepManager.isDreaming(p)) {
+            // held up crouching, the black one calls a door of the staff
+            return com.windykindy49.dreamrift.hotel.waking.ServiceDoor.call(p);
+        }
         if (!SleepManager.isDreaming(p) || !Hotel.enabled(p.getServer())) {
             p.sendMessage(Text.translatable("message.dreamrift.hotel.card_awake"), true);
             return false;

@@ -205,7 +205,7 @@ public final class Stay {
     }
 
     /** What stands on the door that leads on from this room. */
-    String says(Room r) {
+    public String says(Room r) {
         if (r.lane != null && r.number % 10 == 0) {
             return "*";
         }
@@ -248,6 +248,24 @@ public final class Stay {
         l.room = null;
         return l;
     }
+
+    private HomeLook home;
+
+    /** What the home of the first of the company looks like. */
+    HomeLook home() {
+        if (this.home == null) {
+            for (Lodger l : this.lodgers.values()) {
+                if (l.player() != null) {
+                    this.home = HomeLook.of(com.windykindy49.dreamrift.core.DreamerState.of(l.player()));
+                    break;
+                }
+            }
+        }
+        return this.home;
+    }
+
+    /** The places of the waking world that have been rooms tonight. */
+    public final java.util.Set<Long> places = new java.util.HashSet<>();
 
     public boolean lucid() {
         return this.world.getServer().getOverworld().getTime() < this.lucidUntil;
@@ -294,7 +312,11 @@ public final class Stay {
         this.ticks++;
         this.lodgers.values().removeIf(l -> {
             ServerPlayerEntity p = l.player();
-            return p == null || !Hotel.is(p.getWorld()) || !SleepManager.isAsleep(p);
+            boolean gone = p == null || !Hotel.is(p.getWorld()) || !SleepManager.isAsleep(p);
+            if (gone) {
+                this.remembered(l);
+            }
+            return gone;
         });
         if (this.lodgers.isEmpty()) {
             // (a lobby made ready for somebody who is falling asleep, or stands before the lone door, waits for them a little)
@@ -346,6 +368,9 @@ public final class Stay {
                 }
             }
             Tremble.tick(l, p);
+            l.trace.note(p, l.room);
+            l.trace.follow(l.room, p);
+            com.windykindy49.dreamrift.hotel.room.Echoes.tick(l, p);
         }
         boolean lucid = this.lucid();
         for (Room r : this.standing()) {
@@ -366,6 +391,8 @@ public final class Stay {
                 if (anybody && r.lane != null) {
                     com.windykindy49.dreamrift.hotel.room.Staff.tick(r);
                     com.windykindy49.dreamrift.hotel.room.Scares.tick(r);
+                    com.windykindy49.dreamrift.hotel.room.Yesterday.tick(r);
+                    com.windykindy49.dreamrift.hotel.room.Fears.tick(r);
                     RoomService.tick(r);
                 }
             }
@@ -558,8 +585,8 @@ public final class Stay {
                 Hotel.reached(p, r.number);
             }
             // the landing at the end is put up while there is still a floor to go
-            if (r.number % 10 >= 8 || next == null) {
-                Room landing = this.anchor((r.number + 9) / 10 * 10);
+            if (r.number % 10 >= (r.number / 10 == 9 ? 6 : 8) || next == null) {
+                Room landing = this.anchor(FloorPlan.landingAfter(r.number));
                 Works.hold(this.world, landing.box());
             }
         } else {
@@ -586,7 +613,7 @@ public final class Stay {
         boolean news = g.landing() < landing.number;
         g.reach(landing.number);
         Found.landed(p.getInventory());
-        if (landing.number % 20 == 0) {
+        if (landing.number % 20 == 0 && landing.number < 100) {
             GuestCards.earned(p, g, landing.number / 20);
         }
         Hotel.landed(p, landing.number, news);
@@ -618,6 +645,9 @@ public final class Stay {
             return;
         }
         if (r.closed) {
+            if (com.windykindy49.dreamrift.hotel.room.Fears.back(l)) {
+                return;
+            }
             // nothing is behind it any more: the number has been made up
             d.rattle();
             return;
@@ -640,7 +670,7 @@ public final class Stay {
             d.locked = false;
             d.sound(HotelSounds.KEY_TURNS, 1.0F, 1.0F);
         }
-        if (!r.kind.opens(l, d)) {
+        if (!com.windykindy49.dreamrift.hotel.room.Fears.opens(l, d) || !r.kind.opens(l, d)) {
             return;
         }
         if (this.leadsNowhere(d)) {
@@ -659,6 +689,7 @@ public final class Stay {
     }
 
     private void open(Lodger l, RoomDoor d) {
+        d.hush = com.windykindy49.dreamrift.hotel.waking.Livery.whole(l.player());
         d.open();
         if (d.role != RoomDoor.Role.ON) {
             d.room.kind.opened(l, d);
@@ -739,7 +770,20 @@ public final class Stay {
 
     // ------------------------------------------------------------------------------------------------ the end
 
+    /** What a guest has gone through tonight goes into their record. */
+    private void remembered(Lodger l) {
+        com.windykindy49.dreamrift.core.Dreamer d = com.windykindy49.dreamrift.core.DreamerState.peek(this.world.getServer(), l.id);
+        if (d != null && HotelGuest.written(d)) {
+            l.trace.keep(HotelGuest.of(d));
+            com.windykindy49.dreamrift.core.DreamerState.of(this.world.getServer()).markDirty();
+        }
+    }
+
     void leave(UUID who) {
+        Lodger l = this.lodgers.get(who);
+        if (l != null) {
+            this.remembered(l);
+        }
         this.lodgers.remove(who);
         if (this.lodgers.isEmpty()) {
             this.end();

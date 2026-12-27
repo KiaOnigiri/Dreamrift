@@ -2607,6 +2607,256 @@
       "dreamrift:hotel_oversleeper_death2"
     ]
   },
+  "entity.hotel_echo.step": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_echo.step",
+    "sounds": [
+      "dreamrift:hotel_echo_step1",
+      "dreamrift:hotel_echo_step2",
+      "dreamrift:hotel_echo_step3",
+      "dreamrift:hotel_echo_step4",
+      "dreamrift:hotel_echo_step5"
+    ]
+  },
+  "entity.hotel_echo.come": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_echo.come",
+    "sounds": [
+      "dreamrift:hotel_echo_come1",
+      "dreamrift:hotel_echo_come2"
+    ]
+  },
+  "entity.hotel_echo.return": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_echo.return",
+    "sounds": [
+      "dreamrift:hotel_echo_return1",
+      "dreamrift:hotel_echo_return2"
+    ]
+  },
+  "entity.hotel_echo.strike": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_echo.strike",
+    "sounds": [
+      "dreamrift:hotel_echo_strike1",
+      "dreamrift:hotel_echo_strike2"
+    ]
+  },
+  "block.hotel_coats.rustle": {
+    "subtitle": "subtitles.dreamrift.block.hotel_coats.rustle",
+    "sounds": [
+      "dreamrift:hotel_coats1",
+      "dreamrift:hotel_coats2",
+      "dreamrift:hotel_coats3"
+    ]
+  },
+  "block.hotel_cord.pull": {
+    "subtitle": "subtitles.dreamrift.block.hotel_cord.pull",
+    "sounds": [
+      "dreamrift:hotel_cord1",
+      "dreamrift:hotel_cord2"
+    ]
+  },
+  "ambient.hotel.calls": {
+    "subtitle": "subtitles.dreamrift.ambient.hotel.calls",
+    "sounds": [
+      "dreamrift:hotel_calls1",
+      "dreamrift:hotel_calls2",
+      "dreamrift:hotel_calls3"
+    ]
+  },
+  "entity.hotel_manager.wake": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_manager.wake",
+    "sounds": [
+      "dreamrift:hotel_manager_wake1",
+      "dreamrift:hotel_manager_wake2"
+    ]
+  },
+  "entity.hotel_manager.step": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_manager.step",
+    "sounds": [
+      "dreamrift:hotel_manager_step1",
+      "dreamrift:hotel_manager_step2",
+      "dreamrift:hotel_manager_step3",
+      "dreamrift:hotel_manager_step4"
+    ]
+  },
+  "entity.hotel_manager.sweep": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_manager.sweep",
+    "sounds": [
+      "dreamrift:hotel_manager_sweep1",
+      "dreamrift:hotel_manager_sweep2",
+      "dreamrift:hotel_manager_sweep3"
+    ]
+  },
+  "entity.hotel_manager.raise": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_manager.raise",
+    "sounds": [
+      "dreamrift:hotel_manager_raise1",
+      "dreamrift:hotel_manager_raise2",
+      "dreamrift:hotel_manager_raise3"
+    ]
+  },
+  "entity.hotel_manager.stamp": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_manager.stamp",
+    "sounds": [
+      "dreamrift:hotel_manager_stamp1",
+      "dreamrift:hotel_manager_stamp2"
+    ]
+  },
+  "entity.hotel_manager.ring": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_manager.ring",
+    "sounds": [
+      "dreamrift:hotel_manager_ring1",
+      "dreamrift:hotel_manager_ring2",
+      "dreamrift:hotel_manager_ring3"
+    ]
+  },
+  "entity.hotel_manager.wind": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_manager.wind",
+    "sounds": [
+      "dreamrift:hotel_manager_wind1",
+      "dreamrift:hotel_manager_wind2"
+    ]
+  },
+  "entity.hotel_manager.turn_back": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_manager.turn_back",
+    "sounds": [
+      "dreamrift:hotel_manager_turn_back1",
+      "dreamrift:hotel_manager_turn_back2"
+    ]
+  },
+  "entity.hotel_manager.knock": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_manager.knock",
+    "sounds": [
+      "dreamrift:hotel_manager_knock1",
+      "dreamrift:hotel_manager_knock2",
+      "dreamrift:hotel_manager_knock3",
+      "dreamrift:hotel_manager_knock4"
+    ]
+  },
+  "entity.hotel_manager.open": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_manager.open",
+    "sounds": [
+      "dreamrift:hotel_manager_open1",
+      "dreamrift:hotel_manager_open2"
+    ]
+  },
+  "entity.hotel_manager.shut": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_manager.shut",
+    "sounds": [
+      "dreamrift:hotel_manager_shut1",
+      "dreamrift:hotel_manager_shut2"
+    ]
+  },
+  "entity.hotel_manager.hurt": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_manager.hurt",
+    "sounds": [
+      "dreamrift:hotel_manager_hurt1",
+      "dreamrift:hotel_manager_hurt2",
+      "dreamrift:hotel_manager_hurt3"
+    ]
+  },
+  "entity.hotel_manager.strike": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_manager.strike",
+    "sounds": [
+      "dreamrift:hotel_manager_strike1",
+      "dreamrift:hotel_manager_strike2"
+    ]
+  },
+  "entity.hotel_manager.count": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_manager.count",
+    "sounds": [
+      "dreamrift:hotel_manager_count1",
+      "dreamrift:hotel_manager_count2"
+    ]
+  },
+  "entity.hotel_manager.stop": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_manager.stop",
+    "sounds": [
+      "dreamrift:hotel_manager_stop"
+    ]
+  },
+  "entity.hotel_manager.bill": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_manager.bill",
+    "sounds": [
+      "dreamrift:hotel_manager_bill1",
+      "dreamrift:hotel_manager_bill2",
+      "dreamrift:hotel_manager_bill3"
+    ]
+  },
+  "entity.hotel_manager.bill_cut": {
+    "subtitle": "subtitles.dreamrift.entity.hotel_manager.bill_cut",
+    "sounds": [
+      "dreamrift:hotel_manager_bill_cut1",
+      "dreamrift:hotel_manager_bill_cut2",
+      "dreamrift:hotel_manager_bill_cut3"
+    ]
+  },
+  "ambient.hotel.hall.sway": {
+    "subtitle": "subtitles.dreamrift.ambient.hotel.hall.sway",
+    "sounds": [
+      "dreamrift:hotel_hall_sway1",
+      "dreamrift:hotel_hall_sway2"
+    ]
+  },
+  "ambient.hotel.hall.turn": {
+    "subtitle": "subtitles.dreamrift.ambient.hotel.hall.turn",
+    "sounds": [
+      "dreamrift:hotel_hall_turn1",
+      "dreamrift:hotel_hall_turn2"
+    ]
+  },
+  "ambient.hotel.hall.flicker": {
+    "subtitle": "subtitles.dreamrift.ambient.hotel.hall.flicker",
+    "sounds": [
+      "dreamrift:hotel_hall_flicker1",
+      "dreamrift:hotel_hall_flicker2"
+    ]
+  },
+  "ambient.hotel.hall.pipes": {
+    "subtitle": "subtitles.dreamrift.ambient.hotel.hall.pipes",
+    "sounds": [
+      "dreamrift:hotel_hall_pipes1",
+      "dreamrift:hotel_hall_pipes2"
+    ]
+  },
+  "ambient.hotel.hall.fill": {
+    "subtitle": "subtitles.dreamrift.ambient.hotel.hall.fill",
+    "sounds": [
+      "dreamrift:hotel_hall_fill"
+    ]
+  },
+  "ambient.hotel.hall.glass": {
+    "subtitle": "subtitles.dreamrift.ambient.hotel.hall.glass",
+    "sounds": [
+      "dreamrift:hotel_hall_glass1",
+      "dreamrift:hotel_hall_glass2"
+    ]
+  },
+  "ambient.hotel.hall.crack": {
+    "subtitle": "subtitles.dreamrift.ambient.hotel.hall.crack",
+    "sounds": [
+      "dreamrift:hotel_hall_crack1",
+      "dreamrift:hotel_hall_crack2"
+    ]
+  },
+  "ambient.hotel.hall.fall": {
+    "subtitle": "subtitles.dreamrift.ambient.hotel.hall.fall",
+    "sounds": [
+      "dreamrift:hotel_hall_fall1",
+      "dreamrift:hotel_hall_fall2"
+    ]
+  },
+  "ambient.hotel.hall.return": {
+    "subtitle": "subtitles.dreamrift.ambient.hotel.hall.return",
+    "sounds": [
+      "dreamrift:hotel_hall_return1",
+      "dreamrift:hotel_hall_return2"
+    ]
+  },
+  "ambient.hotel.hall.applause": {
+    "subtitle": "subtitles.dreamrift.ambient.hotel.hall.applause",
+    "sounds": [
+      "dreamrift:hotel_hall_applause"
+    ]
+  },
   "music.hotel.lobby": {
     "subtitle": "subtitles.dreamrift.music.hotel.lobby",
     "sounds": [
@@ -6460,6 +6710,46 @@
       }
     ]
   },
+  "ambient.hotel.air.night": {
+    "sounds": [
+      {
+        "name": "dreamrift:air_hotel_night",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.hotel.air.luggage": {
+    "sounds": [
+      {
+        "name": "dreamrift:air_hotel_luggage",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.hotel.air.yesterday": {
+    "sounds": [
+      {
+        "name": "dreamrift:air_hotel_yesterday",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.hotel.air.home": {
+    "sounds": [
+      {
+        "name": "dreamrift:air_hotel_home",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.hotel.air.hall": {
+    "sounds": [
+      {
+        "name": "dreamrift:air_hotel_hall",
+        "stream": true
+      }
+    ]
+  },
   "music.hotel.runner": {
     "sounds": [
       {
@@ -6496,6 +6786,54 @@
     "sounds": [
       {
         "name": "dreamrift:mus_hotel_cat",
+        "stream": true
+      }
+    ]
+  },
+  "music.hotel.yesterday": {
+    "sounds": [
+      {
+        "name": "dreamrift:mus_hotel_yesterday",
+        "stream": true
+      }
+    ]
+  },
+  "music.hotel.home": {
+    "sounds": [
+      {
+        "name": "dreamrift:mus_hotel_home",
+        "stream": true
+      }
+    ]
+  },
+  "music.hotel.waltz_hall": {
+    "sounds": [
+      {
+        "name": "dreamrift:mus_hotel_waltz_hall",
+        "stream": true
+      }
+    ]
+  },
+  "music.hotel.manager.reception": {
+    "sounds": [
+      {
+        "name": "dreamrift:mus_hotel_manager_reception",
+        "stream": true
+      }
+    ]
+  },
+  "music.hotel.manager.reckoning": {
+    "sounds": [
+      {
+        "name": "dreamrift:mus_hotel_manager_reckoning",
+        "stream": true
+      }
+    ]
+  },
+  "music.hotel.manager.checkout": {
+    "sounds": [
+      {
+        "name": "dreamrift:mus_hotel_manager_checkout",
         "stream": true
       }
     ]

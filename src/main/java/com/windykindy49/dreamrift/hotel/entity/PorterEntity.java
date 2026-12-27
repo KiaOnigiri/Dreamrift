@@ -25,6 +25,8 @@ public class PorterEntity extends HotelStaff {
     /** How he holds himself: at ease; bowing; a finger raised; affronted, with his back turned; handing something over. */
     public static final int CALM = 0, BOWS = 1, WARNS = 2, AFFRONTED = 3, HANDS = 4;
     private static final TrackedData<Integer> MOOD = DataTracker.registerData(PorterEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    /** One who only looks like him, and casts no shadow. */
+    private static final TrackedData<Boolean> BARE = DataTracker.registerData(PorterEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private int moodFor;
     /** For the eyes: how long he has been holding himself so. */
     public int moodAge;
@@ -38,11 +40,20 @@ public class PorterEntity extends HotelStaff {
     protected void initDataTracker() {
         super.initDataTracker();
         this.dataTracker.startTracking(MOOD, CALM);
+        this.dataTracker.startTracking(BARE, false);
     }
 
     @Override
     protected void initGoals() {
         this.goalSelector.add(1, new LookAtEntityGoal(this, PlayerEntity.class, 10.0F, 1.0F));
+    }
+
+    public boolean bare() {
+        return this.dataTracker.get(BARE);
+    }
+
+    public void bare(boolean on) {
+        this.dataTracker.set(BARE, on);
     }
 
     public int mood() {
@@ -85,6 +96,9 @@ public class PorterEntity extends HotelStaff {
         }
         if (player instanceof ServerPlayerEntity p) {
             Room r = this.room();
+            if (com.windykindy49.dreamrift.hotel.room.Fears.touched(p, this)) {
+                return ActionResult.SUCCESS;
+            }
             if (r != null && r.kind instanceof Anchors.Desk desk) {
                 desk.speak(p, this);
             } else {
@@ -93,6 +107,11 @@ public class PorterEntity extends HotelStaff {
             }
         }
         return ActionResult.success(this.getWorld().isClient());
+    }
+
+    @Override
+    public boolean handleAttack(net.minecraft.entity.Entity attacker) {
+        return attacker instanceof ServerPlayerEntity p && com.windykindy49.dreamrift.hotel.room.Fears.touched(p, this) || super.handleAttack(attacker);
     }
 
     @Override

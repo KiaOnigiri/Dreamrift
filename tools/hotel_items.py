@@ -621,6 +621,7 @@ def effect():
     return img
 
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_items2.py'), encoding='utf-8').read(), 'hotel_items2.py', 'exec'))
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_items3.py'), encoding='utf-8').read(), 'hotel_items3.py', 'exec'))
 
 if __name__ == '__main__':
     for n, f in MADE.items():

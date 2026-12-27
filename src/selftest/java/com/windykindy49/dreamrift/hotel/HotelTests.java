@@ -84,6 +84,14 @@ public final class HotelTests {
         run(skip, "h10", HotelTest10::script);
         run(skip, "h11", HotelTest11::script);
         run(skip, "h12", HotelTest12::script);
+        run(skip, "h13", HotelTest13::script);
+        run(skip, "h14", HotelTest14::script);
+        run(skip, "h15", HotelTest15::script);
+        run(skip, "h16", HotelTest16::script);
+        String walk = System.getProperty("dreamrift.hotel.walk", "");
+        if (!walk.isEmpty()) {
+            run(skip, "hx", () -> HotelTest15.walk(walk));
+        }
     }
 
     private static final java.util.concurrent.ConcurrentLinkedQueue<String> SEEN = new java.util.concurrent.ConcurrentLinkedQueue<>();
@@ -331,7 +339,13 @@ public final class HotelTests {
 
     /** Waits till the bot has done all it was told, and says what troubled it. */
     static void done(Supplier<HotelBot> who, String what, int most) {
-        until(what, most, () -> who.get().idle());
+        int[] left = {most};
+        until(what, most, () -> {
+            if (--left[0] == 2) {
+                who.get().tell();
+            }
+            return who.get().idle();
+        });
         after(1, () -> {
             HotelBot b = who.get();
             for (String t : b.trouble) {
@@ -349,17 +363,29 @@ public final class HotelTests {
     }
 
     static Room put(HotelBot b, String plan, String visitor) {
+        return put(b, plan, 1, c -> c.visitor = visitor);
+    }
+
+    /** The number after which a plan is at home: a room of the upper floors is what it is only there. */
+    static int floor(String plan) {
+        RoomPlan p = RoomPlans.plan(plan);
+        return p != null && p.from > 20 ? FloorPlan.first(p.from) : 1;
+    }
+
+    /** The same on another floor: the plan stands behind the number after this one. */
+    static Room put(HotelBot b, String plan, int from, java.util.function.Consumer<FloorPlan.Choice> how) {
         Lodger l = b.lodger();
-        Lane lane = l.stay.lane(1, true);
-        FloorPlan.Choice c = new FloorPlan.Choice(2, RoomPlans.plan(plan));
+        Lane lane = l.stay.lane(from, true);
+        int number = FloorPlan.after(from);
+        FloorPlan.Choice c = new FloorPlan.Choice(number, RoomPlans.plan(plan));
         if (c.plan == null) {
             throw new IllegalStateException("no plan " + plan);
         }
         java.util.Random random = new java.util.Random(plan.hashCode());
-        c.decor = c.plan.decor.isEmpty() ? RoomPlans.decorFor(2, random, null) : RoomPlans.decor(c.plan.decor);
+        c.decor = c.plan.decor.isEmpty() ? RoomPlans.decorFor(number, random, null) : RoomPlans.decor(c.plan.decor);
         c.seed = random.nextLong();
-        c.visitor = visitor;
-        lane.floor.choices.put(2, c);
+        how.accept(c);
+        lane.floor.choices.put(number, c);
         Room first = lane.room(1);
         first.build(true);
         Room r = lane.after(first);
@@ -367,7 +393,7 @@ public final class HotelTests {
         lane.next(r);
         l.room = null;
         l.crossing = null;
-        l.number = 1;
+        l.number = from;
         l.tremble = 0.0F;
         b.stop();
         DevHotelShots.strangers(r);

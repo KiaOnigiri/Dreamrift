@@ -1349,3 +1349,7 @@ def umbrella_open(name):
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_pieces2.py'), encoding='utf-8') as _f:           # the floors from the twenty-first number on
     exec(compile(_f.read(), 'hotel_pieces2.py', 'exec'), {**globals(), '__name__': 'hotel_pieces2'})
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hotel_pieces3.py'), encoding='utf-8') as _f:           # the floors from the sixty-first number on
+    _late = {**globals(), '__name__': 'hotel_pieces3'}
+    exec(compile(_f.read(), 'hotel_pieces3.py', 'exec'), _late)
+HIDE, STRAP, SEAM, BALL, NIGHT, hide_at = (_late[k] for k in ('HIDE', 'STRAP', 'SEAM', 'BALL', 'NIGHT', 'hide_at'))

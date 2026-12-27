@@ -1,0 +1,200 @@
+{
+  "variants": {
+    "facing=north,half=lower": [
+      {
+        "model": "dreamrift:block/hotel_coats_lower_a"
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_a",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_b"
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_b",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_c"
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_c",
+        "y": 180
+      }
+    ],
+    "facing=north,half=upper": [
+      {
+        "model": "dreamrift:block/hotel_coats_upper_a"
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_a",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_b"
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_b",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_c"
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_c",
+        "y": 180
+      }
+    ],
+    "facing=east,half=lower": [
+      {
+        "model": "dreamrift:block/hotel_coats_lower_a",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_a",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_b",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_b",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_c",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_c",
+        "y": 270
+      }
+    ],
+    "facing=east,half=upper": [
+      {
+        "model": "dreamrift:block/hotel_coats_upper_a",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_a",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_b",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_b",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_c",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_c",
+        "y": 270
+      }
+    ],
+    "facing=south,half=lower": [
+      {
+        "model": "dreamrift:block/hotel_coats_lower_a",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_a"
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_b",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_b"
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_c",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_c"
+      }
+    ],
+    "facing=south,half=upper": [
+      {
+        "model": "dreamrift:block/hotel_coats_upper_a",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_a"
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_b",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_b"
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_c",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_c"
+      }
+    ],
+    "facing=west,half=lower": [
+      {
+        "model": "dreamrift:block/hotel_coats_lower_a",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_a",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_b",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_b",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_c",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_lower_c",
+        "y": 90
+      }
+    ],
+    "facing=west,half=upper": [
+      {
+        "model": "dreamrift:block/hotel_coats_upper_a",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_a",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_b",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_b",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_c",
+        "y": 270
+      },
+      {
+        "model": "dreamrift:block/hotel_coats_upper_c",
+        "y": 90
+      }
+    ]
+  }
+}

@@ -78,7 +78,7 @@ final class HotelWays {
             return false;
         }
         ServerWorld w = b.p.getServerWorld();
-        if (!r.plan.kind.equals("ward")) {
+        if (!r.plan.kind.equals("ward") && !r.plan.kind.equals("lights_out")) {
             boolean she = !w.getEntitiesByClass(MatronEntity.class, r.space().expand(3.0), e -> e.isAlive()).isEmpty();
             if (she || Staff.coming(r).equals("matron")) {
                 b.minded++;
@@ -119,7 +119,7 @@ final class HotelWays {
     record Bed(Room room, BlockPos pos, Vec3d beside) {
     }
 
-    private static Bed bed(HotelBot b, Room r) {
+    static Bed bed(HotelBot b, Room r) {
         ServerWorld w = b.p.getServerWorld();
         List<BlockPos> all = new ArrayList<>();
         for (BlockPos p : BlockPos.iterate(r.at, r.at.add(r.plan.sx - 1, r.plan.sy - 1, r.plan.sz - 1))) {
@@ -653,7 +653,8 @@ final class HotelWays {
                 }
                 return false;
             }
-            Vec3d to = Vec3d.ofBottomCenter(d.pos).subtract(b.p.getPos()).multiply(1.0, 0.0, 1.0);
+            // (it may stand a step higher or lower than they do)
+            Vec3d all = Vec3d.ofBottomCenter(d.pos).subtract(b.p.getPos()), to = all.multiply(1.0, all.horizontalLength() < 1.2 ? 1.0 : 0.0, 1.0);
             b.moveTo(b.p.getPos().add(to.length() > 0.12 ? to.normalize().multiply(0.12) : to), MathHelper.wrapDegrees(b.p.getYaw()), 0.0F);
             return false;
         });

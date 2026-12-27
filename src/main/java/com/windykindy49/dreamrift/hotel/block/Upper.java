@@ -209,7 +209,8 @@ public final class Upper {
 
         @Override
         public boolean canPathfindThrough(BlockState state, BlockView world, BlockPos pos, NavigationType type) {
-            return type != NavigationType.LAND;
+            // (nobody walks up into water that hangs in the air; through what lies on a floor they wade)
+            return type != NavigationType.LAND || !world.getBlockState(pos.down()).getCollisionShape(world, pos.down()).isEmpty();
         }
 
         @Override

@@ -155,6 +155,22 @@ as_block('phone', 'phone', PIECES['phone'].els); as_block('lift_panel', 'lift_pa
 shows('lift_door', [('lift_door_lower_left', (0, -8, 0), None), ('lift_door_upper_left', (0, 8, 0), None)], wall=True)
 shows('lift_dial', [('lift_dial', (0, 0, 0), None), ('hand_lift', (0, 0, 0), None)], wall=True)
 
+# ---- of the floors above the sixtieth
+for _c in _LEATHERS:
+    as_block(f'leather_{_c}', f'leather_{_c}_whole', PIECES[f'leather_{_c}_whole'].els)
+as_block('lining'); as_block('marble', 'marble_a'); as_block('marble_dark', 'marble_dark_a'); as_block('marble_column')
+as_block('luggage', 'luggage_0', PIECES['luggage_0'].els)
+shows('coats', [('coats_lower_a', (0, -8, 0), None), ('coats_upper_a', (0, 8, 0), None)])
+as_block('latch', 'latch', PIECES['latch'].els, wall=True); as_block('shelf', 'shelf', PIECES['shelf'].els); as_block('cord', 'cord_up', PIECES['cord_up'].els, wall=True); as_block('rubble', 'rubble_a', PIECES['rubble_a'].els)
+dyed('quilted', lambda n, d: as_block(n, f'quilted_{d}')); as_block('brass')
+shows('wire', [('wire_west', (0, 0, 0), None), ('wire_hold', (0, 0, 0), None), ('wire_crank', (0, 0, 0), None), ('wire_down', (0, 0, 0), None)], wall=True)
+shows('boards', [('boards_lower', (0, -8, 0), None), ('boards_upper', (0, 8, 0), None)], wall=True)
+shows('grand_clock', [('grand_clock_lower', (0, -8, 0), None), ('grand_clock_upper', (0, 8, 0), None), ('pendulum', (0, 0, 0), None)])
+_bel, _btx = whole([('balustrade_side', (0, 0, 0), None)])
+hitem('balustrade', {'gui_light': 'side', 'textures': _btx, 'display': shown(PIECES['balustrade_post'].els), 'elements': _bel + [
+    {**e, 'faces': {('south' if k == 'north' else 'north' if k == 'south' else k): f for k, f in e['faces'].items()}, 'from': [e['from'][0], e['from'][1], 16 - e['to'][2]], 'to': [e['to'][0], e['to'][1], 16 - e['from'][2]]} for e in _bel]})
+as_block('crystal', 'crystal_a', PIECES['crystal_a'].els)
+
 # ------------------------------------------------------------------------------------------------ things
 def flat(name, tex=None, **kw):
     hitem(name, {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{M}:item/hotel_{tex or name}'}, **kw})
@@ -169,7 +185,10 @@ for k in range(2, 6):
     flat(f'guest_card_{k}')
 for _n in ('mint', 'livery_cap', 'livery_coat', 'watering_can', 'plan_lift', 'through_door', 'ivy'):
     flat(_n)
-for _n in ('porter', 'bellhop', 'paperer', 'cat', 'matron', 'oversleeper'):
+for _n in ('livery_trousers', 'livery_shoes', 'luggage_cart', 'strange_key', 'watch'):
+    flat(_n)
+hitem('cane', {'parent': 'minecraft:item/handheld', 'textures': {'layer0': f'{M}:item/hotel_cane'}})
+for _n in ('porter', 'bellhop', 'paperer', 'cat', 'matron', 'oversleeper', 'manager'):
     hitem(_n + '_spawn_egg', {'parent': 'minecraft:item/template_spawn_egg'})
 
 # the umbrella is rolled up in a pocket and open in the hand: the game asks a drawer of ours which it is (client: HotelWorn)

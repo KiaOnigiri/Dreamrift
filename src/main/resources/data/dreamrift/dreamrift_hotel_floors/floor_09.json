@@ -1,0 +1,62 @@
+{
+ "numbers": [
+  81,
+  90
+ ],
+ "staff": 74,
+ "fears": 26,
+ "who": [
+  "echo",
+  "cart",
+  "bellhop",
+  "matron",
+  "neighbour",
+  "paperer"
+ ],
+ "places": [
+  [
+   "yesterday"
+  ],
+  [
+   "lesson_echo|plain"
+  ],
+  [
+   "yesterday"
+  ],
+  [
+   "odd"
+  ],
+  [
+   "yesterday"
+  ],
+  [
+   "cozy"
+  ],
+  [
+   "odd"
+  ],
+  [
+   "yesterday"
+  ],
+  [
+   "dread"
+  ],
+  [
+   "yesterday"
+  ]
+ ],
+ "shuffle": [
+  [
+   3,
+   4
+  ],
+  [
+   7,
+   8
+  ],
+  [
+   9,
+   10
+  ]
+ ]
+}

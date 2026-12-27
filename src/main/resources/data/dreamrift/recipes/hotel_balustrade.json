@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MMM",
+    "MDM"
+  ],
+  "key": {
+    "M": {
+      "item": "dreamrift:hotel_marble"
+    },
+    "D": {
+      "item": "dreamrift:hotel_plan_walls"
+    }
+  },
+  "result": {
+    "item": "dreamrift:hotel_balustrade",
+    "count": 6
+  }
+}

@@ -18,7 +18,11 @@ public final class Waking {
     }
 
     public static void init() {
+        PutBack.init();
+        Lodging.init();
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            PutBack.tick(server);
+            Lodging.tick(server);
             Bell.tick();
             QuietRooms.tick(server);
             Lifts.tick();
@@ -40,6 +44,8 @@ public final class Waking {
             Lifts.clear();
             Phones.clear();
             Watch.clear();
+            PutBack.clear();
+            Lodging.clear();
         });
         // whoever has a handset at their ear is heard at the other end and by nobody else
         ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) -> !Phones.said(sender, message.getContent().getString()));

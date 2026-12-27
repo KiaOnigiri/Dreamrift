@@ -203,6 +203,7 @@ public final class DevHotelShots {
         hud = v.hud || Boolean.getBoolean("dreamrift.gallery.hud");
         settle = 2;
         patience = v.settle;
+        Dreamrift.LOG.info("GALLERY taken from {} {} of {}", viewer.getPos(), viewer.getYaw(), viewer.interactionManager.getGameMode());
         want = v.name;
     }
 
@@ -274,7 +275,9 @@ public final class DevHotelShots {
             String kind = plan.from > 20 ? "u_" : "r_";
             add(kind + n + "_1", 120, () -> {
                 viewer.changeGameMode(GameMode.SPECTATOR);
-                room = HotelTests.put(eye, n);
+                // (on its own floor, and dressed as it is there)
+                room = HotelTests.put(eye, n, HotelTests.floor(n), c -> {
+                });
                 Vec3d from = Vec3d.ofBottomCenter(room.entrance()).add(0.0, 1.62, -0.35);
                 look(room.world(), from, new Vec3d(room.space().getCenter().x, room.at.getY() + 1.9, room.at.getZ() + room.plan.sz - 1.0));
             });
@@ -347,10 +350,13 @@ public final class DevHotelShots {
         words();
         events();
         DevHotelHigh.happens();
+        DevHotelUpper.happens();
         // (whoever leaves the hotel for the waking world is a guest no more: these come last)
         staff();
         DevHotelHigh.people();
+        DevHotelUpper.people();
         DevHotelHigh.home();
+        DevHotelUpper.home();
         waking();
     }
 
@@ -594,6 +600,15 @@ public final class DevHotelShots {
 
         static void shut() {
             onClient(() -> net.minecraft.client.MinecraftClient.getInstance().setScreen(null));
+        }
+
+        /** Presses a key of the screen that is open. */
+        static void key(int key) {
+            onClient(() -> {
+                if (net.minecraft.client.MinecraftClient.getInstance().currentScreen != null) {
+                    net.minecraft.client.MinecraftClient.getInstance().currentScreen.keyPressed(key, 0, 0);
+                }
+            });
         }
 
         /** The book, with everything in it told, open at a chapter. */
