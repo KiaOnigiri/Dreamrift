@@ -157,6 +157,57 @@ def shine(g, inks, much=0.62):
     return on
 
 
+def line(x0, y0, x1, y1):
+    """The texels of a line from one to the other, one after another."""
+    x0, y0, x1, y1 = (int(round(q)) for q in (x0, y0, x1, y1)); n = max(abs(x1 - x0), abs(y1 - y0), 1)
+    return [(int(math.floor(x0 + (x1 - x0) * i / n + 0.5)), int(math.floor(y0 + (y1 - y0) * i / n + 0.5))) for i in range(n + 1)]
+
+
+def _within(x, y, poly):
+    """Whether a spot lies in a polygon."""
+    n, c = len(poly), False
+    for i in range(n):
+        (a, b), (p, q) = poly[i], poly[i - 1]
+        if (b > y) != (q > y) and x < (p - a) * (y - b) / (q - b) + a:
+            c = not c
+    return c
+
+
+def webbed(root, tips, dip=0.22, bone=None):
+    """A fin: rays that go out from one spot (or each from its own), clean lines of one texel, and between them a skin whose edge is drawn in. Gives {(across, along): what}: 'ray', 'bone' for the one that is
+    of bone, 'edge', 'skin'. root: a spot, or a list of as many as there are tips. dip: how deep the skin is drawn in between two."""
+    roots = root if isinstance(root[0], (tuple, list)) else [root] * len(tips)
+    got = {}
+    for i in range(len(tips) - 1):
+        r0, r1, a, b = roots[i], roots[i + 1], tips[i], tips[i + 1]
+        mid = tuple(((a[k] + b[k]) / 2) * (1 - dip) + ((r0[k] + r1[k]) / 2) * dip for k in (0, 1))
+        poly = [r0, a, mid, b, r1] if r0 != r1 else [r0, a, mid, b]
+        xs, ys = [q[0] for q in poly], [q[1] for q in poly]
+        for y in range(int(min(ys)) - 1, int(max(ys)) + 2):
+            for x in range(int(min(xs)) - 1, int(max(xs)) + 2):
+                if _within(x + 0.5, y + 0.5, [(p + 0.5, q + 0.5) for p, q in poly]):
+                    got[x, y] = 'skin'
+    all_ = {q for i, (r, t) in enumerate(zip(roots, tips)) for q in line(*r, *t)} | set(got)
+    cx, cy = (sum(r[k] for r in roots) / len(roots) for k in (0, 1))
+    for (x, y) in list(got):
+        d = math.hypot(x - cx, y - cy) or 1.0
+        n = (x + int(round((x - cx) / d)), y + int(round((y - cy) / d)))
+        if n not in all_:
+            got[x, y] = 'edge'
+    for i, (r, t) in enumerate(zip(roots, tips)):
+        for q in line(*r, *t):
+            got[q] = 'bone' if i == bone else 'ray'
+    return got
+
+
+def laid(got, inks, across, along):
+    """What webbed() gave, laid on a sheet: across and along say which texel of it one stands on (t -> number)."""
+    def f(t):
+        q = got.get((int(math.floor(across(t))), int(math.floor(along(t)))))
+        return 'clear' if q is None else inks[q]
+    return f
+
+
 def mottled(name, tones, base=1, much=0.2, cell=2, up=1, down=-1):
     """One tone, and blots of the ones next to it, so many texels wide; lighter above and darker below."""
     n = _own(name)
