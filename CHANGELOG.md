@@ -28,6 +28,18 @@ What changed from version to version, the newest first. The in-game book says ho
 - The door out of your own bedroom, in the hotel, could hang on the other side of a wall. It is always somewhere you can walk to now.
 - 91 new sounds, among them six pieces of music and five airs; 31 deeds, 21 chapters, 31 numbers for a server to set.
 
+## 1.3.1
+
+Nothing new, only what was wrong. Whoever plays an earlier version should take this one.
+
+- **Leaving the game in the middle of a dream could cost all that lay beside the bed.** It was put back a moment too late, after the game had written the player down, and whoever came in again stood in the dream awake, with
+  nothing to wake them. The world also took long to close. Now one wakes first and is written down after that, alone, as the guest of somebody else's game, and on a server.
+- Whom an earlier version has left awake in a dream, that one wakes beside their bed when they come in. What was lost in it does not come back.
+- On a server one could be set back by a step on the way from one world to another.
+- Whoever was shaken awake and lay down again at once saw the whole next night darker than it is.
+- A piece of the world with a shard of memory in it could now and then fail to be saved.
+- A child's drawing called up by command ended the game. Every creature, block and thing of the mod has since been called up, laid and used in every world there is, and nothing else does.
+
 ## 1.3.0
 
 The four side chapters go on, all at once, and the Eater of Dreams has a nest worth the name. Worlds, oceans, hotels and rooms begun in 1.2 go on as they are.

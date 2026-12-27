@@ -137,6 +137,7 @@ final class DevLeave {
                 if (ticks < BACK) {
                     return;
                 }
+                say("comes in: " + server(client, p -> p.getWorld().getRegistryKey().getValue() + " at " + p.getPos() + ", asleep " + SleepManager.isAsleep(p) + ", has " + p.getInventory().writeNbt(new NbtList()) + ", in the dream " + DreamerState.of(p).dreamInventory));
                 next(client);
                 return;
             }
@@ -276,11 +277,11 @@ final class DevLeave {
         bed = Vec3d.ofBottomCenter(DevHome.HOME);
     }
 
-    /** The flask of the hotel's fee is the only thing a night may change: it is left out. */
+    /** The flask of the hotel's fee, and the card that comes back from under the pillow, are the only things a night may change: they are left out. */
     private static NbtList known(NbtList all) {
         NbtList some = new NbtList();
         for (NbtElement e : all) {
-            if (!((NbtCompound)e).getString("id").equals("dreamrift:dream_vial")) {
+            if (!List.of("dreamrift:dream_vial", "dreamrift:hotel_card").contains(((NbtCompound)e).getString("id"))) {
                 some.add(e);
             }
         }
@@ -337,6 +338,7 @@ final class DevLeave {
             check("beside the bed", () -> p.getPos().distanceTo(bed) < 3.5);
             check("on their feet, and not in a wall", () -> p.isOnGround() && p.getServerWorld().isSpaceEmpty(p));
             check("everything that lay beside the bed is in its place", () -> same(known(p.getInventory().writeNbt(new NbtList()))));
+            check("and there is one flask at most, and one card of the hotel", () -> p.getInventory().count(com.windykindy49.dreamrift.hotel.HotelItems.CARD) <= 1 && p.getInventory().count(com.windykindy49.dreamrift.registry.ModItems.DREAM_VIAL) <= 1);
             check("as well as they were", () -> p.getHealth() >= health - 0.01F);
             check("no body of theirs lies about", () -> SleepManager.body(p.getUuid()) == null && p.getServerWorld().getEntitiesByClass(SleepingBodyEntity.class, new Box(DevHome.HOME).expand(40.0), b -> true).isEmpty());
             check("nothing has been dropped", () -> p.getServerWorld().getEntitiesByClass(ItemEntity.class, new Box(DevHome.HOME).expand(40.0), b -> true).isEmpty());
