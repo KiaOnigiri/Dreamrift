@@ -55,6 +55,8 @@ public final class BorrowedNight extends PersistentState {
     public static int PIN_HOLDS = 8400;
     public static int DOUBLE_HOLDS = 12000;
     public static int THIRTEENTH_HOLDS = 15600;
+    /** And the one that is made after the weathervane of the First Cockerel. */
+    public static int COCKEREL_HOLDS = 14400;
     /** One of the Sleepless who has a hand on it draws each of them out by a notch, of three, in so many ticks. */
     public static int BAD_NOTCH = 60;
     public static int MIDNIGHT_NOTCH = 100;
@@ -63,6 +65,9 @@ public final class BorrowedNight extends PersistentState {
     public static int PIN_NOTCH = 140;
     public static int DOUBLE_NOTCH = 160;
     public static int THIRTEENTH_NOTCH = 180;
+    public static int COCKEREL_NOTCH = 150;
+    /** How often that one crows in a night: nearly drawn, it does, and whoever has come for it is gone. With the last of them it is morning. */
+    public static int CROWS = 3;
     /** As near as this to a drawing pin whoever has come for it is no larger than a toy, and pulls so many times as long. */
     public static double PIN_REACH = 10.0;
     public static int PIN_WEAK = 2;
@@ -105,6 +110,8 @@ public final class BorrowedNight extends PersistentState {
     private float decoyGrip;
     /** Whether the nail out of the hotel has gone back into the ground already; and where everybody has been in the last five seconds. */
     private boolean rewound;
+    /** How often the nail of the third cocks has crowed tonight. */
+    private int crowed;
     private final java.util.Map<SleeplessEntity, java.util.ArrayDeque<Vec3d>> trail = new java.util.WeakHashMap<>();
     /** For checks: the Sleepless come at once. */
     public static boolean hurry;
@@ -135,6 +142,7 @@ public final class BorrowedNight extends PersistentState {
         b.decoyIn = n.getInt("decoyIn");
         b.decoyDue = n.getInt("decoyDue");
         b.rewound = n.getBoolean("rewound");
+        b.crowed = n.getInt("crowed");
         return b;
     }
 
@@ -163,6 +171,7 @@ public final class BorrowedNight extends PersistentState {
         n.putInt("decoyIn", this.decoyIn);
         n.putInt("decoyDue", this.decoyDue);
         n.putBoolean("rewound", this.rewound);
+        n.putInt("crowed", this.crowed);
         return n;
     }
 
@@ -343,6 +352,7 @@ public final class BorrowedNight extends PersistentState {
         this.waves = 0;
         this.beyond = 0;
         this.rewound = false;
+        this.crowed = 0;
         this.trail.clear();
         this.decoy = null;
         this.decoyDue = grade == MoonNailBlock.Grade.DOUBLE ? 5 : 0;
@@ -478,6 +488,37 @@ public final class BorrowedNight extends PersistentState {
     /** All of them that have come for the nail, or for the one that looks like it. */
     private List<SleeplessEntity> about(ServerWorld world) {
         return world.getEntitiesByClass(SleeplessEntity.class, new Box(this.nail).expand(40.0), e -> e.isAlive() && e.pulls());
+    }
+
+    /** Nearly drawn, it crows. At the first cock and at the second whoever has come is gone, and it stays in the ground by its last notch; at the third it is morning. */
+    private void crow(ServerWorld world, Vec3d at) {
+        this.crowed++;
+        float pitch = 0.92F + 0.08F * this.crowed;
+        world.playSound(null, this.nail, ModSounds.NAIL_CROW, SoundCategory.BLOCKS, 4.0F, pitch);
+        // whoever sleeps with the thread about their wrist hears it in the dream
+        for (SleepingBodyEntity body : world.getEntitiesByClass(SleepingBodyEntity.class, new Box(this.nail).expand(WRIST), e -> !e.isRemoved())) {
+            ServerPlayerEntity p = body.getOwner() == null ? null : world.getServer().getPlayerManager().getPlayer(body.getOwner());
+            if (p != null && p.getWorld() != world) {
+                p.playSound(ModSounds.NAIL_CROW, SoundCategory.AMBIENT, 1.0F, pitch * 0.9F);
+            }
+        }
+        // the cock has crowed, and there is no place for them any more: on the ground or up there on the moon
+        for (SleeplessEntity s : world.getEntitiesByClass(SleeplessEntity.class, new Box(this.nail).expand(64.0), e -> e.isAlive() && e.pulls())) {
+            world.spawnParticles(ParticleTypes.LARGE_SMOKE, s.getX(), s.getBodyY(0.5), s.getZ(), 20, 0.3, 0.6, 0.3, 0.01);
+            s.discard();
+        }
+        this.beyond = 0;
+        if (this.crowed >= CROWS) {
+            this.out(world, true);
+            return;
+        }
+        // it sits in the ground by its last notch
+        this.notches = 1;
+        this.grip = 0.0F;
+        world.setBlockState(this.nail, world.getBlockState(this.nail).with(MoonNailBlock.DRIVEN, 1), 3);
+        world.spawnParticles(ParticleTypes.END_ROD, at.x, this.nail.getY() + 1.0, at.z, 24, 0.2, 0.3, 0.2, 0.08);
+        this.markDirty();
+        this.tell(world);
     }
 
     /** It has been torn out; and a moment later it has not: the last five seconds have not been yet. Everybody stands where they stood then. */
@@ -643,6 +684,8 @@ public final class BorrowedNight extends PersistentState {
         this.notches--;
         if (this.notches <= 0 && here && this.grade == MoonNailBlock.Grade.THIRTEENTH && !this.rewound) {
             this.again(world, at);
+        } else if (this.notches <= 0 && here && this.grade == MoonNailBlock.Grade.COCKEREL && this.crowed < CROWS) {
+            this.crow(world, at);
         } else if (this.notches <= 0) {
             this.out(world, true);
         } else if (here) {

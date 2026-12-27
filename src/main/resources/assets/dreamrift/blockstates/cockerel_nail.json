@@ -1,0 +1,140 @@
+{
+  "variants": {
+    "driven=0,holds=false": [
+      {
+        "model": "dreamrift:block/nail_cockerel_0"
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_0",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_0",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_0",
+        "y": 270
+      }
+    ],
+    "driven=0,holds=true": [
+      {
+        "model": "dreamrift:block/nail_cockerel_0"
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_0",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_0",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_0",
+        "y": 270
+      }
+    ],
+    "driven=1,holds=false": [
+      {
+        "model": "dreamrift:block/nail_cockerel_1"
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_1",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_1",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_1",
+        "y": 270
+      }
+    ],
+    "driven=1,holds=true": [
+      {
+        "model": "dreamrift:block/nail_cockerel_1_holds"
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_1_holds",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_1_holds",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_1_holds",
+        "y": 270
+      }
+    ],
+    "driven=2,holds=false": [
+      {
+        "model": "dreamrift:block/nail_cockerel_2"
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_2",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_2",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_2",
+        "y": 270
+      }
+    ],
+    "driven=2,holds=true": [
+      {
+        "model": "dreamrift:block/nail_cockerel_2_holds"
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_2_holds",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_2_holds",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_2_holds",
+        "y": 270
+      }
+    ],
+    "driven=3,holds=false": [
+      {
+        "model": "dreamrift:block/nail_cockerel_3"
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_3",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_3",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_3",
+        "y": 270
+      }
+    ],
+    "driven=3,holds=true": [
+      {
+        "model": "dreamrift:block/nail_cockerel_3_holds"
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_3_holds",
+        "y": 90
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_3_holds",
+        "y": 180
+      },
+      {
+        "model": "dreamrift:block/nail_cockerel_3_holds",
+        "y": 270
+      }
+    ]
+  }
+}

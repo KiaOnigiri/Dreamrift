@@ -936,6 +936,41 @@
         },
         {
           "k": "",
+          "if": "quiet_cockerel",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            {
+              "item": "dreamrift:night_vial"
+            },
+            {
+              "tag": "dreamrift:trophies/cockerel"
+            },
+            {
+              "item": "dreamrift:night_vial"
+            },
+            {
+              "item": "dreamrift:reinforced_onirite"
+            },
+            {
+              "item": "minecraft:copper_block"
+            },
+            {
+              "item": "dreamrift:reinforced_onirite"
+            },
+            null,
+            {
+              "item": "dreamrift:night_vial"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:cockerel_nail",
+            "count": 1
+          }
+        },
+        {
+          "k": "",
           "if": "hotel_manager",
           "t": "craft",
           "wide": 3,
@@ -1014,7 +1049,8 @@
         "dreamrift:eater_nail",
         "dreamrift:double_nail",
         "dreamrift:thirteenth_nail",
-        "dreamrift:sleepless_nail"
+        "dreamrift:sleepless_nail",
+        "dreamrift:cockerel_nail"
       ],
       "grows": [
         "bed_bogey_after",
@@ -1022,6 +1058,7 @@
         "eater",
         "hotel_manager",
         "midnight",
+        "quiet_cockerel",
         "waking_table"
       ]
     },
