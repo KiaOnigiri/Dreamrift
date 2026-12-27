@@ -226,6 +226,7 @@ public final class DevNightGuards {
                 pockets.add(p.getInventory().getStack(i).copy());
             }
             p.getInventory().clear();
+            slot = p.getInventory().selectedSlot;
             p.getInventory().selectedSlot = 0;
             Dreamer d = DreamerState.of(p);
             won = new int[]{d.count(com.windykindy49.dreamrift.item.MidnightItems.WINS), d.count(com.windykindy49.dreamrift.plane.Nest.WINS)};
@@ -263,6 +264,7 @@ public final class DevNightGuards {
             for (int i = 0; i < pockets.size(); i++) {
                 p.getInventory().setStack(i, pockets.get(i));
             }
+            p.getInventory().selectedSlot = slot;
             // whom they had got the better of before, they have again
             Dreamer d = DreamerState.of(p);
             d.bump(com.windykindy49.dreamrift.item.MidnightItems.WINS, won[0] - d.count(com.windykindy49.dreamrift.item.MidnightItems.WINS));
@@ -273,6 +275,7 @@ public final class DevNightGuards {
         });
     }
 
+    private static int slot;
     private static int[] won;
     private static String bogey = "";
 
@@ -1117,8 +1120,9 @@ public final class DevNightGuards {
         });
         after(40, () -> {
             check("where there are two each has one", spindle(at).state() == SpindleEntity.HELD && spindle(at.add(0, 0, 3)).state() == SpindleEntity.HELD && spindle(at).target() != spindle(at.add(0, 0, 3)).target());
-            // ---- a herd
+            // ---- a herd (by day: at night a cow lies down and sleeps, and whoever sleeps is let be)
             clear(26);
+            hour(6000L);
             SpindleEntity e = set(at, SpindleEntity.MOON);
             e.turnBead(1);
             one = stand(EntityType.COW, 3.0, 0.0, false);
@@ -1141,6 +1145,7 @@ public final class DevNightGuards {
             check("a signal makes it let go, and keeps it still", spindle(at).still() && spindle(at).state() == SpindleEntity.REELING && !one.hasStatusEffect(NightGuards.TIED));
             // ---- one who has the nail in their hands
             clear(26);
+            hour(15000L);
             one = stand(ModEntities.SLEEPLESS, 2.0, 0.0, true);
             ((SleeplessEntity)one).pullAt(at);
             set(at.add(-1, 0, 0), SpindleEntity.MOON);
