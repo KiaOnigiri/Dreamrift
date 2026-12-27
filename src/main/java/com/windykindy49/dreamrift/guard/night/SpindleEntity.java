@@ -189,6 +189,11 @@ public class SpindleEntity extends BlockEntity {
     void belongs(PlayerEntity p) {
         this.owner = p.getUuid();
         this.markDirty();
+        this.stands();
+    }
+
+    private void stands() {
+        Grounds.stands(this.world, this.pos, this.owner, NightGuards.SPINDLE);
     }
 
     UUID owner() {
@@ -362,8 +367,11 @@ public class SpindleEntity extends BlockEntity {
         boolean hushed = Foes.hushed(world, Vec3d.ofCenter(this.pos));
         long now = world.getTime() + Grounds.turn(this.pos);
         this.since++;
+        if (now % 200L == 0L) {
+            this.stands();
+        }
         if (now % 4L == 0L || hushed && !this.still) {
-            boolean quiet = hushed || world.isReceivingRedstonePower(this.pos) || Grounds.nightmare(world, this.pos);
+            boolean quiet = hushed || Grounds.alone(world, this.pos, this.owner) || world.isReceivingRedstonePower(this.pos) || Grounds.nightmare(world, this.pos);
             if (quiet != this.still) {
                 this.still = quiet;
                 if (quiet && (this.state == WINDS || this.state == THROWS || this.state == HELD)) {

@@ -58,7 +58,7 @@ public class MoonflowerEntity extends BlockEntity {
     // ---- of this moment, not kept
     private LivingEntity target;
     private int next = AIMS + 8, moves, about = 1;
-    private boolean asleep, stood;
+    private boolean asleep, stood, alone;
     /** Whom whoever looks at it sees it aim at. */
     private int seenTarget = -1;
     public FlowerMotion motion;
@@ -131,6 +131,11 @@ public class MoonflowerEntity extends BlockEntity {
     void belongs(PlayerEntity p) {
         this.owner = p.getUuid();
         this.markDirty();
+        this.stands();
+    }
+
+    private void stands() {
+        Grounds.stands(this.world, this.pos, this.owner, NightGuards.MOONFLOWER);
     }
 
     public boolean watered() {
@@ -213,10 +218,14 @@ public class MoonflowerEntity extends BlockEntity {
         boolean hushed = Foes.hushed(world, Vec3d.ofCenter(pos));
         long now = world.getTime() + Grounds.turn(pos);
         if (now % 10L == 0L) {
+            this.alone = Grounds.alone(world, pos, this.owner);
             this.seeToSky(world, pos);
         }
+        if (now % 200L == 0L) {
+            this.stands();
+        }
         BlockState up = world.getBlockState(pos.up());
-        if (hushed || !Moonflower.blooms(up)) {
+        if (hushed || this.alone || !Moonflower.blooms(up)) {
             if (this.target != null) {
                 this.target = null;
                 this.tell();

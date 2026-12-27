@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.guard.night;
 
+import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.registry.ModItems;
 import java.util.List;
 import net.minecraft.block.Block;
@@ -166,6 +167,14 @@ public class Moonflower extends BlockWithEntity {
             return NightGuards.MOON_TUB.getDefaultState();
         }
         return state;
+    }
+
+    @Override
+    public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState now, boolean moved) {
+        if (!now.isOf(this) && state.get(HALF) == DoubleBlockHalf.LOWER && world instanceof ServerWorld w) {
+            Muster.leave(w, pos);
+        }
+        super.onStateReplaced(state, world, pos, now, moved);
     }
 
     /** What one has of it when it is dug up: the whole flower, or, while it has not flowered, its bulb. */

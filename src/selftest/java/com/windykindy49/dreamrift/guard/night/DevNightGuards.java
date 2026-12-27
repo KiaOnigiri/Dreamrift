@@ -21,6 +21,7 @@ import com.windykindy49.dreamrift.entity.ShadeEntity;
 import com.windykindy49.dreamrift.entity.SleeplessEntity;
 import com.windykindy49.dreamrift.entity.UninvitedEntity;
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.plane.Plane;
 import com.windykindy49.dreamrift.registry.ModBlocks;
 import com.windykindy49.dreamrift.registry.ModEffects;
@@ -553,6 +554,7 @@ public final class DevNightGuards {
             check("a nightmare that has grown great is one of them", one.getHealth() == one.getMaxHealth());
             clear(40);
         });
+        roll(false);
         dream(false);
     }
 
@@ -560,6 +562,87 @@ public final class DevNightGuards {
 
     private static void boss(EntityType<? extends MobEntity> type, double dx) {
         boss = stand(type, dx, 0.0, false);
+    }
+
+    // ------------------------------------------------------------------------------------------------ the roll
+    private static MobEntity stands(boolean spindle, BlockPos where) {
+        if (spindle) {
+            set(where, SpindleEntity.DREAM);
+        } else {
+            bloom(where, true);
+        }
+        return stand(EntityType.HUSK, 7.0, 2.0, false);
+    }
+
+    /** So many in one place and no more; dozing where there is nobody to guard; and called home. */
+    private static void roll(boolean spindle) {
+        Item item = spindle ? NightGuards.SPINDLE_ITEM : NightGuards.BULB;
+        after(5, () -> {
+            clear(40);
+            drops();
+            hour(15000L);
+            p.getInventory().clear();
+            check("whatever is gone is on the roll no more", Muster.of(server, p.getUuid()) == 0 && Muster.here(ow, at) == 0);
+            check("one that has been set down is on the roll", () -> use(new ItemStack(item), at.down()).isAccepted() && Muster.of(server, p.getUuid()) == 1 && Muster.here(ow, at.add(5, 0, 0)) == 1);
+            ow.breakBlock(at, false, p);
+            check("and taken up again it is not", Muster.of(server, p.getUuid()) == 0);
+            for (int i = 0; i < Muster.MOST_HERE; i++) {
+                if (spindle) {
+                    set(at.add(i - 6, 0, 5), -1);
+                } else {
+                    Moonflower.set(ow, at.add(i - 6, 0, 5), 0, false);
+                    flower(at.add(i - 6, 0, 5)).belongs(p);
+                }
+            }
+            DevDeepDoor.told(p);
+            ItemStack more = new ItemStack(item, 3);
+            boolean set = use(more, at.down()).isAccepted();
+            List<String> said = DevDeepDoor.told(p);
+            note("the guards: the thirteenth of them is told " + said);
+            check("twelve stand in one place, and not one more; one is told of it once", !set && low(at, ow).isAir() && low(at.up(), ow).isAir() && more.getCount() == 3 && said.size() == 1);
+            if (!spindle) {
+                ow.setBlockState(at, NightGuards.MOON_TUB.getDefaultState());
+                check("nor in a tub", !use(new ItemStack(item, 3), at).isAccepted() && low(at, ow).isOf(NightGuards.MOON_TUB));
+                ow.breakBlock(at, false, p);
+                check("an empty tub is no guard, and may be set all the same", use(new ItemStack(NightGuards.TUB_ITEM), at.down()).isAccepted() && low(at, ow).isOf(NightGuards.MOON_TUB));
+            }
+            ow.breakBlock(at.add(0, 0, 5), false, p);
+            ow.breakBlock(at, false, p);
+            check("where one of them has gone there is room for another", use(new ItemStack(item), at.down()).isAccepted());
+            // ---- nobody to guard
+            clear(40);
+            drops();
+            p.teleport(ow, at.getX() + 0.5, Y, at.getZ() + Muster.NEAR + 30.0, 180.0F, 0.0F);
+            one(stands(spindle, at));
+        });
+        after(100, () -> {
+            check("where there is nobody to guard it dozes", spindle ? spindle(at).still() && spindle(at).state() == SpindleEntity.RESTS : one.getHealth() == one.getMaxHealth() && Moonflower.blooms(head(at)));
+            p.teleport(ow, at.getX() + 0.5, Y, at.getZ() + 30.5, 180.0F, 0.0F);
+        });
+        after(70, () -> {
+            check("and when somebody is there again it wakes", spindle ? spindle(at).state() == SpindleEntity.HELD : one.getHealth() < one.getMaxHealth());
+            // ---- called home
+            one.discard();
+            drops();
+            p.getInventory().clear();
+            Muster.ask(p, "minecraft:overworld/" + at.asLong());
+            hour(23500L);
+        });
+        after(110, () -> {
+            check("called home it stays where it is till the morning", !low(at, ow).isAir());
+            hour(500L);
+        });
+        after(110, () -> {
+            check("and then it lies by its owner, all of it", low(at, ow).isAir() && low(at.up(), ow).isAir() && Muster.of(server, p.getUuid()) == 0 && (spindle
+                ? dropped(NightGuards.SPINDLE_ITEM) == 1 && ow.getEntitiesByClass(ItemEntity.class, p.getBoundingBox().expand(4.0), e -> e.getStack().isOf(NightGuards.SPINDLE_ITEM) && e.getStack().hasNbt()).size() == 1
+                : dropped(NightGuards.MOONFLOWER_ITEM) == 1 && dropped(NightGuards.TUB_ITEM) == 1 && ow.getEntitiesByClass(ItemEntity.class, p.getBoundingBox().expand(4.0), e -> true).size() == 2));
+            drops();
+            clear(40);
+        });
+    }
+
+    private static void one(MobEntity e) {
+        one = e;
     }
 
     // ------------------------------------------------------------------------------------------------ in a dream
@@ -900,6 +983,7 @@ public final class DevNightGuards {
         });
         until("when he has gone it goes on", 100, () -> spindle(at).state() == SpindleEntity.HELD);
         after(2, () -> clear(40));
+        roll(true);
         dream(true);
     }
 

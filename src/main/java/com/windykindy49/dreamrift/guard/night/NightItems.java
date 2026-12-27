@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.guard.night;
 
+import com.windykindy49.dreamrift.guard.Muster;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -42,7 +43,7 @@ final class NightItems {
 
         @Override
         public ActionResult place(ItemPlacementContext ctx) {
-            return Grounds.refused(ctx.getWorld(), ctx.getBlockPos(), ctx.getPlayer()) ? ActionResult.FAIL : super.place(ctx);
+            return ctx.canPlace() && this.getPlacementState(ctx) != null && refused(ctx, true) ? ActionResult.FAIL : super.place(ctx);
         }
 
         int age() {
@@ -58,8 +59,13 @@ final class NightItems {
 
         @Override
         public ActionResult place(ItemPlacementContext ctx) {
-            return Grounds.refused(ctx.getWorld(), ctx.getBlockPos(), ctx.getPlayer()) ? ActionResult.FAIL : super.place(ctx);
+            return ctx.canPlace() && this.getPlacementState(ctx) != null && refused(ctx, this.getBlock().getDefaultState().isIn(Muster.GUARDS)) ? ActionResult.FAIL : super.place(ctx);
         }
+    }
+
+    /** Whether nothing may be set here, or not one guard more. (A tub is no guard as long as nothing grows in it.) */
+    private static boolean refused(ItemPlacementContext ctx, boolean guard) {
+        return Grounds.refused(ctx.getWorld(), ctx.getBlockPos(), ctx.getPlayer()) || guard && Grounds.full(ctx.getPlayer(), ctx.getBlockPos());
     }
 
     /** Drunk, it gives the eyes of the moon until the morning. */

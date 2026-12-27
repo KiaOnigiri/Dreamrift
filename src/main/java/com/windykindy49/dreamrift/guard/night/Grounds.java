@@ -8,9 +8,11 @@ import com.windykindy49.dreamrift.core.Nightmares;
 import com.windykindy49.dreamrift.core.Onirite;
 import com.windykindy49.dreamrift.core.Rules;
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Muster;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
+import net.minecraft.block.Block;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.mob.Monster;
@@ -21,6 +23,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 /**
@@ -58,6 +61,27 @@ final class Grounds {
             p.currentScreenHandler.syncState();
         }
         return true;
+    }
+
+    /** Whether there are as many guards in this place, or as many of this player's, as there may be. That is said too, by the roll itself; whoever only looks on leaves it to the one who knows. */
+    static boolean full(PlayerEntity player, BlockPos pos) {
+        if (!(player instanceof ServerPlayerEntity p) || Muster.room(p, pos)) {
+            return false;
+        }
+        p.currentScreenHandler.syncState();
+        return true;
+    }
+
+    /** It stands here, and is on the roll by the name of its block. (Said again of one that is on it already it changes nothing.) */
+    static void stands(World world, BlockPos pos, UUID owner, Block what) {
+        if (world instanceof ServerWorld w) {
+            Muster.enter(w, pos, owner, what.getTranslationKey());
+        }
+    }
+
+    /** Whether there is nobody about whom it could guard. It dozes then. */
+    static boolean alone(ServerWorld world, BlockPos pos, UUID owner) {
+        return !Muster.attended(world, Vec3d.ofCenter(pos), owner);
     }
 
     /** Whether this is only dreamt: it stands in a dream, and nobody has set it there. */

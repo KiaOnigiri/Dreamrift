@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.guard.night;
 
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.registry.ModItems;
 import java.util.List;
 import net.minecraft.block.Block;
@@ -113,6 +114,14 @@ public class Spindle extends BlockWithEntity {
         if (placer instanceof PlayerEntity p && world.getBlockEntity(pos) instanceof SpindleEntity e) {
             e.belongs(p);
         }
+    }
+
+    @Override
+    public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState now, boolean moved) {
+        if (!now.isOf(this) && world instanceof ServerWorld w) {
+            Muster.leave(w, pos);
+        }
+        super.onStateReplaced(state, world, pos, now, moved);
     }
 
     @Override

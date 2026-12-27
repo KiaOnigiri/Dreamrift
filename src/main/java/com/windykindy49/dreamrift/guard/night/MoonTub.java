@@ -55,7 +55,7 @@ public class MoonTub extends Block {
         if (!(held.getItem() instanceof NightItems.Planted planted) || !Moonflower.room(world, pos, planted.age())) {
             return ActionResult.PASS;
         }
-        if (Grounds.refused(world, pos, player)) {
+        if (Grounds.refused(world, pos, player) || Grounds.full(player, pos)) {
             return ActionResult.FAIL;
         }
         if (!world.isClient()) {

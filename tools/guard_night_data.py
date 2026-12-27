@@ -32,6 +32,8 @@ tag('items', M, 'bulb_flowers', [mc(_i) for _i in ('red_tulip', 'orange_tulip', 
 _add_tag('blocks', 'minecraft', 'mineable/axe', [f'{M}:moon_tub'])
 _add_tag('blocks', 'minecraft', 'mineable/pickaxe', [f'{M}:sentinel_spindle'])
 _add_tag('blocks', 'minecraft', 'sword_efficient', [f'{M}:moonflower'])
+# (whoever stands guard, for the roll of them: guard/Muster.java)
+_add_tag('blocks', M, 'guards', [f'{M}:moonflower', f'{M}:sentinel_spindle'])
 _LASTS = [{'condition': 'minecraft:survives_explosion'}]
 _is = lambda b, **p: {'condition': 'minecraft:block_state_property', 'block': f'{M}:{b}', 'properties': p}
 w(f'{D}/{M}/loot_tables/blocks/moonflower.json', {'type': 'minecraft:block', 'pools': [
