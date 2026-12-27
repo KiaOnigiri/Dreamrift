@@ -87,7 +87,7 @@ public class HollowGuardEntity extends PathAwareEntity {
     public static final int RISES = 0, STANDS = 1, GOES = 2, SINKS = 3;
     /** How long it takes to get up, and to come to rest. */
     public static final int RISE = 44, SINK = 26;
-    private static final int STRANGERS = 1, FOLLOWS = 2, SMALL = 4;
+    private static final int STRANGERS = 1, FOLLOWS = 2, SMALL = 4, ARMS = 8, PLATE = 16, WOOD = 32;
 
     private static final TrackedData<Byte> STATE = DataTracker.registerData(HollowGuardEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final TrackedData<Byte> FLAGS = DataTracker.registerData(HollowGuardEntity.class, TrackedDataHandlerRegistry.BYTE);
@@ -117,7 +117,7 @@ public class HollowGuardEntity extends PathAwareEntity {
     private BlockPos light;
     private final Map<UUID, Integer> beyond = new HashMap<>();
     // ---- on the side of whoever looks at it
-    private float rest, wasRest;
+    private float rest, wasRest, cold, wasCold;
     private int shown;
 
     public HollowGuardEntity(EntityType<? extends HollowGuardEntity> type, World world) {
@@ -211,7 +211,25 @@ public class HollowGuardEntity extends PathAwareEntity {
 
     /** How much it holds itself as the stand did, 0 to 1, for whoever draws it. */
     public float rest(float delta) {
-        return MathHelper.lerp(delta, this.wasRest, this.rest);
+        return this.age == 0 ? this.still() : MathHelper.lerp(delta, this.wasRest, this.rest);
+    }
+
+    /** How cold its flame is, 0 to 1: it burns blue when it minds strangers too. */
+    public float cold(float delta) {
+        return MathHelper.lerp(delta, this.wasCold, this.cold);
+    }
+
+    /** Whether there is wood to be seen as it gets up and as it comes to rest; and of what sort the stand is. */
+    public boolean wood() {
+        return this.flag(WOOD);
+    }
+
+    public boolean woodenArms() {
+        return this.flag(ARMS);
+    }
+
+    public boolean woodenPlate() {
+        return this.flag(PLATE);
     }
 
     /** Ticks since it began to do what it does, for whoever draws it. */
@@ -253,6 +271,9 @@ public class HollowGuardEntity extends PathAwareEntity {
             g.truth.put(slot, stand.getEquippedStack(slot).copy());
         }
         g.flag(SMALL, stand.isSmall());
+        g.flag(ARMS, stand.shouldShowArms());
+        g.flag(PLATE, !stand.shouldHideBasePlate());
+        g.flag(WOOD, !stand.isInvisible());
         g.dress();
         EulerAngle[] pose = {stand.getHeadRotation(), stand.getBodyRotation(), stand.getLeftArmRotation(), stand.getRightArmRotation(), stand.getLeftLegRotation(), stand.getRightLegRotation()};
         for (int i = 0; i < pose.length; i++) {
@@ -444,8 +465,13 @@ public class HollowGuardEntity extends PathAwareEntity {
         this.clearActiveItem();
         this.setTarget(null);
         this.getNavigation().stop();
-        this.flag(FOLLOWS, this.follows());
+        this.flag(ARMS, this.arms());
         this.state(SINKS);
+    }
+
+    /** Whether the stand it will be has arms: what it was given to hold has to be taken out of somebody's hands. */
+    private boolean arms() {
+        return this.stand.getBoolean("ShowArms") || !this.has(EquipmentSlot.MAINHAND).isEmpty() || !this.has(EquipmentSlot.OFFHAND).isEmpty();
     }
 
     // ------------------------------------------------------------------------------------------------ every tick
@@ -468,15 +494,22 @@ public class HollowGuardEntity extends PathAwareEntity {
         }
     }
 
+    private float still() {
+        int s = this.state();
+        return s == STANDS || s == SINKS || s == RISES && this.shown < 16 ? 1.0F : 0.0F;
+    }
+
     /** What is to be seen of it besides itself: how it comes to stand, and now and then a spark out of the visor. */
     private void flicker() {
         this.shown++;
         this.wasRest = this.rest;
+        this.wasCold = this.cold;
         int s = this.state();
-        float to = s == STANDS || s == SINKS || s == RISES && this.shown < 16 ? 1.0F : 0.0F;
-        this.rest += MathHelper.clamp(to - this.rest, -0.09F, 0.09F);
-        if (this.age == 1 && s == RISES) {
-            this.rest = this.wasRest = 1.0F;
+        this.rest += MathHelper.clamp(this.still() - this.rest, -0.09F, 0.09F);
+        this.cold += MathHelper.clamp((this.minds() ? 1.0F : 0.0F) - this.cold, -0.09F, 0.09F);
+        if (this.age <= 1) {
+            this.rest = this.wasRest = this.still();
+            this.cold = this.wasCold = this.minds() ? 1.0F : 0.0F;
         }
         if (this.random.nextInt(s == GOES ? 10 : 26) == 0 && (s != RISES || this.shown > 8)) {
             Vec3d f = Vec3d.fromPolar(this.getPitch(), this.headYaw).multiply(0.3);
@@ -944,8 +977,7 @@ public class HollowGuardEntity extends PathAwareEntity {
         n.put("Motion", new NbtList());
         n.put("ArmorItems", worn);
         n.put("HandItems", held);
-        // (what it was given to hold can be taken out of its hands: so it has to have arms now)
-        n.putBoolean("ShowArms", n.getBoolean("ShowArms") || !this.has(EquipmentSlot.MAINHAND).isEmpty() || !this.has(EquipmentSlot.OFFHAND).isEmpty());
+        n.putBoolean("ShowArms", this.arms());
         n.remove("Fire");
         n.remove("FallDistance");
         if (this.hasCustomName()) {

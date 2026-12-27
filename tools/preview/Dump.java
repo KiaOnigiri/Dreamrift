@@ -105,6 +105,7 @@ public class Dump {
      * args: modelClass dataMethod|- entityClass|- then samples "limbAngle,limbDistance,progress,headYaw,headPitch,handSwing[;call=arg;field:=value...]"
      * modelClass may be "player" or "player_slim" for the vanilla player model data. "asleep" among the calls puts the entity to sleep.
      * A sample "sit:age,turn,nod,alone" is for a model that is seated by its renderer through sit(float, float, float, boolean).
+     * A sample "pose:a,b,c..." is for a model that belongs to no creature (entityClass "-") and is set by its own pose(...) method.
      */
     public static void main(String[] a) throws Exception {
         java.io.PrintStream stdout = System.out;
@@ -132,7 +133,25 @@ public class Dump {
         out.append("{\"model\":");
         part("root", root, true);
         out.append(",\"poses\":[");
-        if (a.length > 3 && mc != null && !a[2].equals("-")) {
+        if (a.length > 3 && mc != null && a[3].startsWith("pose:")) {
+            Object model = null;
+            for (Constructor<?> c : mc.getDeclaredConstructors()) {
+                if (c.getParameterCount() == 1 && c.getParameterTypes()[0] == ModelPart.class) { c.setAccessible(true); model = c.newInstance(root); }
+            }
+            for (int i = 3; i < a.length; i++) {
+                String[] v = a[i].substring(5).split(",");
+                root.traverse().forEach(ModelPart::resetTransform);
+                for (Method m : mc.getMethods()) {
+                    if (m.getName().equals("pose") && m.getParameterCount() == v.length) {
+                        Object[] given = new Object[v.length];
+                        for (int k = 0; k < v.length; k++) given[k] = conv(m.getParameterTypes()[k], v[k]);
+                        m.invoke(model, given);
+                    }
+                }
+                if (i > 3) out.append(',');
+                part("root", root, false);
+            }
+        } else if (a.length > 3 && mc != null && !a[2].equals("-")) {
             Object model = null;
             for (Constructor<?> c : mc.getDeclaredConstructors()) {
                 if (c.getParameterCount() == 1 && c.getParameterTypes()[0] == ModelPart.class) { c.setAccessible(true); model = c.newInstance(root); }
