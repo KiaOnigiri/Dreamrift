@@ -118,6 +118,7 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
 
 **Looks.** Whatever was drawn finer than the game draws its own has been made anew: the staff of the hotel and Mr Thirteen, the bogeyman and everybody else under the bed, what other children are afraid of, the great ones of the deep,
 one's double, the mouse and the Wing's things. Few boxes, few tones, pixels as large as those of the game's own creatures, and larger ones on giants. They move and behave as before.
+The blocks and the furniture of the hotel and of the deep, and what one carries from there, are laid in four or five tones to a stuff and in patches, as planks and wool are; an umbrella somebody let fall lies open.
 
 **The dream book is another book.**
 
