@@ -503,8 +503,8 @@ public class HollowGuardEntity extends PathAwareEntity {
         if (!Foes.owner(p, this.owner)) {
             p.sendMessage(Text.translatable("message.dreamrift.hollow_guard.not_yours", Foes.name(p.getServer(), this.owner)), true);
         } else if (held.isOf(Watch.WATCH_CANDLE) && !p.isSneaking()) {
-            // (one that is no longer than what is burning there stays in the hand)
-            if (WatchCandleItem.wax(held) > this.left(p.getServerWorld()) + 200) {
+            // (one that is hardly longer than what is burning there stays in the hand)
+            if (WatchCandleItem.wax(held) > this.left(p.getServerWorld()) + BURNS / 10) {
                 this.light(p.getServerWorld(), WatchCandleItem.wax(held));
                 if (!p.getAbilities().creativeMode) {
                     held.decrement(1);

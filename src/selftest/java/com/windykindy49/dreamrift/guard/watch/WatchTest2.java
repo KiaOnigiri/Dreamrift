@@ -129,6 +129,13 @@ public final class WatchTest2 {
         return ow.getEntitiesByClass(HollowGuardEntity.class, new Box(x - 1.0, Y - 1, z - 1.0, x + 1.0, Y + 3, z + 1.0), e -> !e.isRemoved()).stream().findFirst().orElse(null);
     }
 
+    /** As if its candle had been burning for so much longer. */
+    private static void burn(int ticks) {
+        NbtCompound n = g.writeNbt(new NbtCompound());
+        n.putLong("Lit", n.getLong("Lit") - ticks);
+        g.readNbt(n);
+    }
+
     /** A guard put out by hand: crouching, with something in the hand. */
     private static void out(ServerPlayerEntity p) {
         hold(p, new ItemStack(Items.STICK));
@@ -549,7 +556,11 @@ public final class WatchTest2 {
             anna.teleport(ow, 0.5, Y, 0.5, 0.0F, 0.0F);
             WatchTest1.unground(AT, 40);
         });
-        until("the guard is put away with its piece of the world", 1200, () -> g.isRemoved());
+        until("the guard is put away with its piece of the world", 1200, () -> {
+            // (a server that has no time left puts nothing away)
+            ow.getChunkManager().tick(() -> true, false);
+            return g.isRemoved();
+        });
         after(20, () -> {
             note("put away: " + g.getRemovalReason());
             check("put away with its piece of the world, it does not leave a stand", g.getRemovalReason() != null && g.getRemovalReason().shouldSave());
@@ -591,6 +602,7 @@ public final class WatchTest2 {
         });
         after(60, () -> {
             check("and the coming of day does not put it out before that", g.state() == HollowGuardEntity.STANDS && g.wax() > 0.9F);
+            burn(HollowGuardEntity.BURNS - 500);
             HollowGuardEntity.BURNS = 200;
         });
         until("it goes out by itself", 400, () -> g.isRemoved());
@@ -714,11 +726,8 @@ public final class WatchTest2 {
             DreamerState.of(anna).memory.putString("bogey", "guards");
         });
         after(60, () -> touch(anna, g));
-        // (five minutes of a candle are too long to wait for: it is as if it had been burning for as long)
         after(5, () -> {
-            NbtCompound n = g.writeNbt(new NbtCompound());
-            n.putLong("Lit", n.getLong("Lit") - 6000L);
-            g.readNbt(n);
+            burn(6000);
             DevSelfTest.day();
         });
         after(45, () -> {
@@ -746,7 +755,6 @@ public final class WatchTest2 {
             ItemStack stub = anna.getInventory().main.stream().filter(q -> q.isOf(Watch.WATCH_CANDLE)).findFirst().orElse(ItemStack.EMPTY);
             check("lit by mistake, the same stub comes back, and not a whole one", WatchCandleItem.wax(stub) > 5000 && WatchCandleItem.wax(stub) < 6000);
             anna.getInventory().clear();
-            HollowGuardEntity.BURNS = 12000;
         });
         after(HollowGuardEntity.SINK + 4, () -> {
             // (a stub that burns out in the middle of the night)
