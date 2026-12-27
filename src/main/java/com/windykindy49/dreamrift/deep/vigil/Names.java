@@ -23,6 +23,9 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
+import net.minecraft.particle.ParticleEffect;
+import net.minecraft.registry.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -31,6 +34,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 /**
@@ -41,6 +45,8 @@ public final class Names {
     /** How long it lies in the hand, in ticks. */
     public static int LASTS = 130;
     private static final int SPEAKS_AT = 72;
+    /** The word needs so long from his lips to his hand, and then stands there so long; and from no farther off than so many blocks one hears him mutter, wherever one is by his hand. */
+    private static final int COMES = 46, STANDS = 110, HEARD = 40;
     /** By this the letters over his lips are known again, should the server stop while they stand there. */
     private static final String LETTERS = "dreamrift_deep_letters";
 
@@ -145,8 +151,14 @@ public final class Names {
 
     private static void tick(MinecraftServer server) {
         SAID.removeIf(s -> {
-            s.letters.setPosition(s.letters.getX(), s.letters.getY() + 0.02, s.letters.getZ());
-            if (s.letters.getWorld().getTime() >= s.till && !s.letters.isRemoved()) {
+            s.t++;
+            double k = MathHelper.clamp(s.t / (double)COMES, 0.0, 1.0), on = k * k * (3.0 - 2.0 * k);
+            Vec3d at = s.from.lerp(s.to, on).add(0.0, Math.sin(on * Math.PI) * 9.0 + Math.max(0, s.t - COMES) * 0.008, 0.0);
+            s.letters.setPosition(at);
+            if (k < 1.0 && s.letters.getWorld() instanceof ServerWorld deep) {
+                far(deep, DeepThings.SONG, at, 0.5);
+            }
+            if (s.t >= COMES + STANDS && !s.letters.isRemoved()) {
                 s.letters.discard();
             }
             return s.letters.isRemoved();
@@ -168,10 +180,10 @@ public final class Names {
             a.lies.setVelocity(Vec3d.ZERO);
             Vec3d lips = lips(a.ocean);
             if (a.t == 12 || a.t == 40 || a.t == 58) {
-                deep.playSound(null, lips.x, lips.y, lips.z, DeepSounds.SLEEPER_MUTTER, SoundCategory.NEUTRAL, 5.0F, 0.92F + deep.getRandom().nextFloat() * 0.16F);
+                mutters(deep, lips, 0.92F + deep.getRandom().nextFloat() * 0.16F);
             }
             if (a.t > 12 && a.t < SPEAKS_AT && a.t % 3 == 0) {
-                deep.spawnParticles(DeepThings.SONG, lips.x + (deep.getRandom().nextDouble() - 0.5) * 16.0, lips.y + 0.5, lips.z + (deep.getRandom().nextDouble() - 0.5) * 2.0, 1, 0.3, 0.2, 0.3, 0.02);
+                far(deep, DeepThings.SONG, lips.add((deep.getRandom().nextDouble() - 0.5) * 16.0, 0.5, (deep.getRandom().nextDouble() - 0.5) * 2.0), 0.3);
             }
             ServerPlayerEntity who = server.getPlayerManager().getPlayer(a.who);
             if (a.t == SPEAKS_AT && who != null) {
@@ -179,7 +191,7 @@ public final class Names {
                 if (a.name != null) {
                     // (the entity shows a copy: it is told that there is something new to see)
                     a.lies.setStack(a.lies.getStack().copy());
-                    says(deep, lips, a.name);
+                    says(deep, within(deep, a.at, lips), a.at, a.name);
                     deep.playSound(null, a.at.x, a.at.y, a.at.z, DeepSounds.THING_NAMED, SoundCategory.PLAYERS, 1.4F, 1.0F);
                 }
             }
@@ -203,8 +215,32 @@ public final class Names {
         }
     }
 
-    /** What he says stands over his lips for a while, so large that one can read it from his hand. */
-    private static void says(ServerWorld deep, Vec3d lips, Memories name) {
+    /** On the way from somebody to something far off: the farthest spot of it that whoever stands there is still shown. */
+    private static Vec3d within(ServerWorld deep, Vec3d from, Vec3d far) {
+        double most = Math.max(24.0, (deep.getServer().getPlayerManager().getViewDistance() - 2) * 16.0), is = Math.hypot(far.x - from.x, far.z - from.z);
+        return is <= most ? far : from.lerp(far, most / is);
+    }
+
+    /** His lips are a hundred blocks from his hand: whoever stands there hears him from that side, and as if he were not so far away. */
+    private static void mutters(ServerWorld deep, Vec3d lips, float pitch) {
+        for (ServerPlayerEntity p : deep.getPlayers()) {
+            double is = p.getEyePos().distanceTo(lips);
+            if (is < 160.0) {
+                Vec3d at = is <= HEARD ? lips : p.getEyePos().lerp(lips, HEARD / is);
+                p.networkHandler.sendPacket(new PlaySoundS2CPacket(Registries.SOUND_EVENT.getEntry(DeepSounds.SLEEPER_MUTTER), SoundCategory.NEUTRAL, at.x, at.y, at.z, 5.0F, pitch, deep.getRandom().nextLong()));
+            }
+        }
+    }
+
+    /** Something small in the air that is seen from far away as well. */
+    private static void far(ServerWorld deep, ParticleEffect what, Vec3d at, double wide) {
+        for (ServerPlayerEntity p : deep.getPlayers()) {
+            deep.spawnParticles(p, what, true, at.x, at.y, at.z, 1, wide, wide * 0.6, wide, 0.02);
+        }
+    }
+
+    /** What he says comes out of his lips, goes over to his hand, and stands there for a while over the thing whose name it is. */
+    private static void says(ServerWorld deep, Vec3d lips, Vec3d hand, Memories name) {
         Entity e = EntityType.TEXT_DISPLAY.create(deep);
         if (e == null) {
             return;
@@ -217,15 +253,27 @@ public final class Names {
         n.putBoolean("shadow", true);
         n.putFloat("view_range", 4.0F);
         n.put("brightness", brightness());
-        n.put("transformation", stands(9.0F));
+        n.put("transformation", stands(3.0F));
         e.readNbt(n);
-        e.refreshPositionAndAngles(lips.x, lips.y + 7.0, lips.z + 3.0, 0.0F, 0.0F);
+        // (it stands on that side of the thing where he lies, a little over it)
+        Vec3d way = lips.subtract(hand).multiply(1.0, 0.0, 1.0).normalize(), to = hand.add(way.multiply(5.0)).add(0.0, 4.5, 0.0);
+        e.refreshPositionAndAngles(lips.x, lips.y + 1.0, lips.z, 0.0F, 0.0F);
         e.addCommandTag(LETTERS);
-        SAID.add(new Said(e, deep.getTime() + 120L));
+        SAID.add(new Said(e, e.getPos(), to));
         deep.spawnEntity(e);
     }
 
-    private record Said(Entity letters, long till) {
+    /** A word on its way, and then where it was to go. */
+    private static final class Said {
+        final Entity letters;
+        final Vec3d from, to;
+        int t;
+
+        Said(Entity letters, Vec3d from, Vec3d to) {
+            this.letters = letters;
+            this.from = from;
+            this.to = to;
+        }
     }
 
     private static final List<Said> SAID = new ArrayList<>();

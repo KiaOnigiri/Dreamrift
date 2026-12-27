@@ -253,6 +253,13 @@ public final class DevDeep11 {
             check("laid in his hand it hovers there", () -> p.getMainHandStack().isEmpty() && Names.busy());
         });
         until("out of his lips come letters", 120, () -> !deep.getEntitiesByType(EntityType.TEXT_DISPLAY, e -> true).isEmpty());
+        after(1, () -> {
+            check("one hears him mutter from his hand, though his lips are a hundred blocks off", () -> DevDeepDoor.heard(p).contains("dreamrift:entity.deep_sleeper.mutter"));
+            net.minecraft.entity.Entity e = deep.getEntitiesByType(EntityType.TEXT_DISPLAY, l -> true).get(0);
+            note("the word sets out " + Math.round(Math.sqrt(e.squaredDistanceTo(p))) + " blocks away");
+            check("they come from his side, and from no farther off than one is shown anything", () -> e.getX() < p.getX() - 24.0 && p.getX() - e.getX() < deep.getServer().getPlayerManager().getViewDistance() * 16);
+        });
+        until("they stand together over his hand", 60, () -> deep.getEntitiesByType(EntityType.TEXT_DISPLAY, e -> e.squaredDistanceTo(Vec3d.ofCenter(Names.hollow(ocean))) < 14.0 * 14.0).size() == 1);
         until("and it is given back", 120, () -> !Names.busy());
         after(1, () -> {
             ItemEntity i = deep.getEntitiesByClass(ItemEntity.class, new Box(p.getPos(), p.getPos()).expand(60.0), e -> e.getStack().isOf(Items.IRON_SWORD)).stream().findFirst().orElseThrow();

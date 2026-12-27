@@ -1,7 +1,7 @@
 # True names and a word in his ear. Run from deep_book.py after what things remember.
 _log('deep_names', 'deep_tin', 'What he says in his sleep', 'Что он говорит во сне', 'Put Insomnia to sleep', 'Усыпите Бессонницу', 'tin')
 tx('''## 900 m
-I laid my sword in his hand. He muttered something. It stood over his lips for a moment, and the sword heard it too.
+I laid my sword in his hand. He muttered something. It stood over the hand for a moment, and the sword heard it too.
 
 ## True names
 As long as he sleeps soundly, his open hand can be asked. **Lay a woken thing with three memories in it** ([[deep_things]]): use it on the palm. It hovers there, he mutters, and out come letters. That is what the thing is called. Then it floats back to you.
@@ -10,7 +10,7 @@ The name goes by what it has lived through most. There are as many as there are 
 
 **With a name it does one thing more**, for you alone, and nothing else in the world does that thing. Which, goes by what sort of thing it is. Whoever does not want it just now crouches, where it is a tool.''',
    '''## 900 м
-Мой меч лежит у него в ладони. Он что-то пробормотал. Слово постояло над губами, и меч его тоже услышал.
+Мой меч лежит у него в ладони. Он что-то пробормотал. Слово постояло над ладонью, и меч его тоже услышал.
 
 ## Настоящие имена
 Пока он спит крепко, у раскрытой ладони можно спросить. **Положи в неё разбуженную вещь с тремя воспоминаниями** ([[deep_things]]): примени её к ладони. Она повиснет над ней, он пробормочет, и из губ выйдут буквы. Так эту вещь и зовут. Потом она вернётся к тебе.
