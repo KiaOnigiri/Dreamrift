@@ -12,6 +12,8 @@ Nothing new, only what was wrong. Whoever plays an earlier version should take t
 - Whom an earlier version has left awake in a dream, that one wakes beside their bed when they come in. What was lost in it does not come back.
 - **An ocean of the deep that was begun in 1.2 could make the server stand still for good** as somebody came to its pier, while it was given the layers it lacked underneath. They are made ready aside now and put there
   bit by bit; what somebody has set down there in the meantime stays.
+- **Every way from one world into another made the game stand still for a moment, and a server with everybody on it.** What one had stood on was looked for in the new world, at the place where it had been in the old one, and
+  the ground there was made first, though nobody had ever been there.
 - Asleep, and awake again after that, one's experience was shown as nothing and one's effects not at all until the next change of them. They had been there all along.
 - On a server one could be set back by a step on the way from one world to another.
 - Whoever was shaken awake and lay down again at once saw the whole next night darker than it is.
