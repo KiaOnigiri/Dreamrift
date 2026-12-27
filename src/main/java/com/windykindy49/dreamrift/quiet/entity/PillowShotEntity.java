@@ -53,7 +53,8 @@ public class PillowShotEntity extends Entity {
         PillowShotEntity e = new PillowShotEntity(QuietThings.SHOT, by.getWorld());
         e.by = by;
         e.pillow = pillow.copy();
-        Vec3d look = by.getRotationVec(1.0F), at = by.getEyePos().add(look.multiply(0.5)).add(0.0, -0.18, 0.0);
+        // (the way they look now: their head as the world has it is a tick behind)
+        Vec3d look = Vec3d.fromPolar(by.getPitch(), by.getYaw()), at = by.getEyePos().add(look.multiply(0.5)).add(0.0, -0.18, 0.0);
         e.refreshPositionAndAngles(at.x, at.y, at.z, by.getYaw(), by.getPitch());
         e.setVelocity(look.multiply(1.25).add(0.0, 0.10, 0.0));
         by.getWorld().spawnEntity(e);

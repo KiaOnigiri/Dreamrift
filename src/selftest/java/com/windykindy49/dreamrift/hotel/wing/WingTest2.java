@@ -261,7 +261,12 @@ public final class WingTest2 {
         });
         // (how dark it is outside is reckoned once a tick, and at nightfall it is not dark enough yet)
         after(4, () -> {
-            BlockPos near = cat.getBlockPos().add(9, 0, 3), far = cat.getBlockPos().add(60, 0, 3);
+            BlockPos near = cat.getBlockPos().add(9, 0, 3), there = cat.getBlockPos().add(60, 0, 3);
+            // (not where the lamps of an earlier check still burn)
+            for (int k = 0; k < 8 && ow.getLightLevel(net.minecraft.world.LightType.BLOCK, there) > 0; k++) {
+                there = there.add(6, 0, 0);
+            }
+            BlockPos far = there;
             for (BlockPos p : new BlockPos[]{near, far}) {
                 ow.setBlockState(p.down(), Blocks.STONE.getDefaultState());
                 ow.setBlockState(p, Blocks.AIR.getDefaultState());
