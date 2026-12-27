@@ -71,7 +71,7 @@ public final class BorrowedNight extends PersistentState {
     /** The first of the Sleepless come so many ticks after the third blow, and more of them every so many ticks: two of them, then one more each time, and never more at once than this. */
     public static int FIRST_COME = 300;
     public static int COME_EVERY = 1200;
-    public static int COME_MOST = 8;
+    public static int COME_MOST = 12;
     /** One who pulls at the thread from afar takes so many times as long, and so does the nail to work itself loose when nobody watches by it. */
     public static int FROM_AFAR = 4;
     /** And one who has found nowhere to stand down here, and pulls at the other end of the thread, so many times as long. */
@@ -678,11 +678,11 @@ public final class BorrowedNight extends PersistentState {
     }
 
     /**
-     * They come out of the dark, two of them and then one more every time; one less while nobody is up to hold them off, for they are in no hurry then.
+     * They come out of the dark, two of them and then one more every time, and from the sixth time on two more; one less while nobody is up to hold them off, for they are in no hurry then.
      * Where there is no ground for them to stand on, on a tower or an islet, they take the thread by its other end.
      */
     private void come(ServerWorld world, Vec3d at, boolean up) {
-        int n = Math.min(COME_MOST, (up ? 2 : 1) + this.waves);
+        int n = Math.min(COME_MOST, (up ? 2 : 1) + this.waves + Math.max(0, this.waves - 4));
         this.waves++;
         List<SleeplessEntity> come = new ArrayList<>();
         for (int i = 0; i < n; i++) {

@@ -68,27 +68,25 @@ w(f'{D}/{M}/loot_tables/blocks/wing_exit.json', {'type': 'minecraft:block', 'poo
 # (a landing has one parcel, and nobody takes that along)
 w(f'{D}/{M}/loot_tables/blocks/wing_gift.json', {'type': 'minecraft:block', 'pools': []})
 
-# ---- the parcel: a box ten wide and seven high with a lid that is a little wider, and a bow on it; opened, the lid leans against its side
+# ---- the parcel: a box ten wide and seven high with a lid that is a little wider, and a bow on it; opened, the lid is thrown back
 _T_ = lambda n: f'{M}:block/{n}'
 def _box(a, b, faces):
     return {'from': list(a), 'to': list(b), 'faces': {s_: {'uv': uv, 'texture': '#' + t_} for s_, (uv, t_) in faces.items()}}
 def _walls(a, b, v0, v1, t_='side'):
     return {s_: ([a, v0, b, v1], t_) for s_ in ('north', 'south', 'west', 'east')}
-_BODY = _box((3, 0, 3), (13, 7, 13), {**_walls(3, 13, 8, 15), 'down': ([3, 3, 13, 13], 'top')})
-_LID = _box((2.5, 6, 2.5), (13.5, 8.5, 13.5), {**_walls(2.5, 13.5, 0, 2.5), 'up': ([2.5, 2.5, 13.5, 13.5], 'top'), 'down': ([2.5, 2.5, 13.5, 13.5], 'top')})
-_BOW = [{'from': [0, 8.5, 8], 'to': [16, 16.5, 8], 'rotation': {'origin': [8, 8.5, 8], 'axis': 'y', 'angle': a_}, 'shade': False, 'faces': {'north': {'uv': [0, 8, 16, 16], 'texture': '#bow'}, 'south': {'uv': [0, 8, 16, 16], 'texture': '#bow'}}} for a_ in (45, -45)]
-_GTEX = {'side': _T_('wing_gift_side'), 'top': _T_('wing_gift_top'), 'bow': _T_('wing_gift_bow'), 'in': _T_('wing_gift_in'), 'particle': _T_('wing_gift_side')}
+_BODY = _box((3, 0, 3), (13, 7, 13), {**_walls(3, 13, 9, 16), 'up': ([3, 3, 13, 13], 'in'), 'down': ([3, 3, 13, 13], 'top')})
+_LID = _box((2, 7, 2), (14, 10, 14), {**_walls(2, 14, 0, 3), 'up': ([2, 2, 14, 14], 'top'), 'down': ([2, 2, 14, 14], 'lid')})
+_BOW = [{'from': [0, 10, 8], 'to': [16, 18, 8], 'rotation': {'origin': [8, 10, 8], 'axis': 'y', 'angle': a_}, 'shade': False, 'faces': {'north': {'uv': [0, 8, 16, 16], 'texture': '#bow'}, 'south': {'uv': [0, 8, 16, 16], 'texture': '#bow'}}} for a_ in (45, -45)]
+_GTEX = {'side': _T_('wing_gift_side'), 'top': _T_('wing_gift_top'), 'bow': _T_('wing_gift_bow'), 'in': _T_('wing_gift_in'), 'lid': _T_('wing_gift_lid'), 'particle': _T_('wing_gift_side')}
 w(f'{A}/models/block/wing_gift.json', {'textures': _GTEX, 'elements': [_BODY, _LID] + _BOW})
-w(f'{A}/models/block/wing_gift_open.json', {'textures': _GTEX, 'elements': [_BODY, _box((4, 5.5, 4), (12, 5.6, 12), {'up': ([4, 4, 12, 12], 'in')}),
-    {'from': [13, 0, 2.5], 'to': [15.5, 11, 13.5], 'rotation': {'origin': [13, 0, 8], 'axis': 'z', 'angle': 22.5}, 'faces': {'east': {'uv': [2.5, 2.5, 13.5, 13.5], 'texture': '#top'}, 'west': {'uv': [2.5, 2.5, 13.5, 13.5], 'texture': '#in'}, 'up': {'uv': [2.5, 0, 13.5, 2.5], 'texture': '#side', 'rotation': 90},
-        'north': {'uv': [0, 2.5, 2.5, 13.5], 'texture': '#side'}, 'south': {'uv': [0, 2.5, 2.5, 13.5], 'texture': '#side'}}}]})
+w(f'{A}/models/block/wing_gift_open.json', {'textures': _GTEX, 'elements': [_BODY, {**_LID, 'rotation': {'origin': [3, 7, 8], 'axis': 'z', 'angle': 45}}]})
 w(f'{A}/blockstates/wing_gift.json', {'variants': {'open=false': {'model': f'{M}:block/wing_gift'}, 'open=true': {'model': f'{M}:block/wing_gift_open'}}})
 
 # ---- the sign over the way out: a flat case of brass on the wall with a lit face
 _EX = lambda faces: {s_: {'uv': uv, 'texture': '#t'} for s_, uv in faces.items()}
 w(f'{A}/models/block/wing_exit.json', {'textures': {'t': _T_('wing_exit'), 'particle': _T_('wing_exit')}, 'elements': [
-    {'from': [0, 4, 14.5], 'to': [16, 12, 16], 'faces': _EX({'up': [0, 8, 16, 9], 'down': [0, 14, 16, 15], 'west': [0, 8, 1.5, 16], 'east': [0, 8, 1.5, 16], 'south': [0, 8, 16, 16]})},
-    {'from': [0, 4, 14.5], 'to': [16, 12, 14.5], 'shade': False, 'faces': _EX({'north': [0, 0, 16, 8]})}]})
+    {'from': [0, 4, 14], 'to': [16, 12, 16], 'faces': _EX({'up': [0, 8, 16, 10], 'down': [0, 14, 16, 16], 'west': [0, 8, 2, 16], 'east': [0, 8, 2, 16], 'south': [0, 8, 16, 16]})},
+    {'from': [0, 4, 14], 'to': [16, 12, 14], 'shade': False, 'faces': _EX({'north': [0, 0, 16, 8]})}]})
 w(f'{A}/blockstates/wing_exit.json', {'variants': {f'facing={d_}': dict({'model': f'{M}:block/wing_exit'}, **({'y': y_} if y_ else {})) for d_, y_ in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
 
 for _n in ('wing_case', 'wing_view', 'wing_chain', 'wing_exit', 'wing_tag'):
