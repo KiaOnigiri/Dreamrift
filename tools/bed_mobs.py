@@ -18,172 +18,61 @@ JAVA = os.path.join(HERE, '..', 'src', 'main', 'java', 'com', 'windykindy49', 'd
 # ================================================================== dust
 # grey is never one grey: what lies under a bed is of wool, of paper, of skin and of soot
 DUST = cols('57515f', '6c6673', '837d88', '9a949d', 'b0abb1', 'c6c2c4')
-WARM, COOL = cols('5a5257', '706969', '887f7f', '9f9695', 'b5adaa', 'cbc4bf'), cols('525360', '676a76', '7e838e', '9599a1', 'acafb5', 'c3c5c9')
-m = Model('dust', 128, 64)
+m = Model('dust', 64, 64)
 m.part('body', None, (0, 24, 0))
-# the lump itself: a flat front, for the face that comes with the dark, and behind it boxes turned against each other, so that no side of it is one plane and no corner stands above another
-m.box('body', 'core', (-4, -7.8, -4), (8, 7, 5), DUST, lint(0.10), round=0.10)
-m.part('ball', 'body', (0, 0, 1.3), (0, 45, 0))
-m.box('ball', 'ball', (-3.5, -7.3, -3.5), (7, 6, 7), DUST, lint(0.10), light=-0.01, round=0.14)
-m.part('belly', 'body', (0, 0, 0.9), (0, 20, 0))
-m.box('belly', 'belly', (-5, -5.9, -2.8), (10, 4, 6), DUST, lint(0.10), light=-0.03, round=0.12)
-m.part('crown', 'body', (-0.4, 0, 0.3), (0, 33, 0))
-m.box('crown', 'crown', (-2.5, -9.0, -2.5), (5, 2, 5), DUST, lint(0.10), light=-0.02, round=0.06)
-m.part('foot', 'body', (0, 0, 0.6), (0, 45, 0))
-m.box('foot', 'foot', (-3, -1.5, -3), (6, 1, 6), DUST, lint(0.10), light=-0.16)
-# two smaller lumps have rolled into it, and lie askew
-m.part('lump_a', 'body', (3.5, -2.9, 2.0), (18, 34, 12))
-m.box('lump_a', 'lump_a', (-2.5, -2, -2.5), (5, 4, 5), WARM, lint(0.10), light=0.0, round=0.16)
-m.part('lump_b', 'body', (-3.0, -6.6, 1.8), (-14, 24, 24))
-m.box('lump_b', 'lump_b', (-2, -2, -2), (4, 4, 4), COOL, lint(0.10), light=0.0, round=0.16)
-# fluff that stands off it on every side, tuft beside tuft, each of two sheets set crosswise and lying a little aslant. What grows before the face is a part of its own: it is there while the lump lies, and
-# parts when it opens its eyes
-def tuft(k, name, on, at, to):
-    # (a part is turned about z after x: so its sheet, which grows upward, comes to stand along `to`)
-    far = math.sqrt(sum(c * c for c in to)); x, h, z = (c / far for c in to)
-    m.part(name, on, at, (math.degrees(-math.asin(z)), 0, math.degrees(math.atan2(x, h))))
-    for i, cross in enumerate((name, name + 'x')):
-        if i:
-            m.part(cross, name, (0, 0, 0), (0, 90, 0))
-        sheet = 'fluff_%d' % ((k + i) % 3)
-        if sheet in m.at:
-            m.box(cross, cross, (-3.5, -4, 0), (7, 5, 0), like=sheet, mirror=(k + i) % 2 == 1)
-        else:
-            m.box(cross, sheet, (-3.5, -4, 0), (7, 5, 0), DUST, plain)
-
-
-for k in range(30):
-    h = 0.97 - 1.66 * (k + 0.5) / 30
-    turn = k * 2.399963 + 0.4
-    r = math.sqrt(1.0 - h * h)
-    x, z = r * math.sin(turn), r * math.cos(turn)
-    if z < -0.22 and abs(x) < 0.84 and -0.5 < h < 0.74:
-        continue
-    a = 6.2832 * _hash(k, 1, 71)
-    tuft(k, 'tuft_%d' % k, 'body', (x * 3.7, -4.3 - h * 3.5, 0.7 + z * 3.9), (x + 0.55 * math.cos(a), h + 0.55 * math.sin(a), max(z, -0.2) + 0.25))
+m.box('body', 'core', (-5, -9, -5), (10, 9, 10))
+m.box('body', 'crown', (-3, -11, -3), (6, 3, 6))
+# fluff that hangs down over its face, and parts when it opens its eyes
 m.part('veil', 'body', (0, 0, 0))
-for k, (x, y, dx, dy) in enumerate(((-2.4, -5.0, -0.8, 0.7), (0.2, -5.4, 0.15, 1.0), (2.6, -4.7, 0.9, 0.5), (-2.8, -2.8, -1.0, -0.2), (0.4, -3.6, -0.3, -0.8), (2.4, -2.6, 0.7, -0.6), (-0.9, -2.0, -0.2, -1.0))):
-    tuft(k, 'veil_%d' % k, 'veil', (x, y, -3.8), (dx, dy, -0.62))
-# two long hairs, and what else has been caught in it: a red thread that hangs out in a loop, a crumb
-m.part('slant_a', 'body', (0, -6, 0), (8, 40, 0))
-m.box('slant_a', 'haze_a', (-9, -6, 0), (18, 12, 0), DUST, plain, light=0.10)
-m.part('thread', 'body', (3.4, -5.4, -4.4), (0, -48, 14))
-m.box('thread', 'thread', (-1, -3, 0), (8, 6, 0), DUST, plain)
-m.part('crumb', 'body', (1.3, -9.4, -1.0), (10, 26, -8))
-m.box('crumb', 'crumb', (-1, -0.4, -1), (2, 1, 2), cols('7a4c22', '9c6630', 'c08a48', 'dcae6c'), plain, light=0.02)
-m.part('ear_l', 'body', (2.2, -9.0, 0), (-10, 0, 16))
-m.box('ear_l', 'ear', (-1.5, -8, -1), (3, 9, 2), DUST, lint(0.07), light=0.05)
-m.box('ear_l', 'ear_haze', (-3.5, -11, 0), (7, 12, 0), DUST, plain, light=0.10)
-m.part('ear_r', 'body', (-2.2, -9.0, 0), (-16, 0, -20))
-m.box('ear_r', 'ear_', (-1.5, -8, -1), (3, 9, 2), like='ear', mirror=True)
-m.box('ear_r', 'ear_haze_', (-3.5, -11, 0), (7, 12, 0), like='ear_haze', mirror=True)
-
-SIDES = ('right', 'front', 'left', 'back', 'top', 'bottom')
+m.box('veil', 'veil', (-5, -9, -5.4), (10, 8, 0))
+# a red thread that hangs out of it in a loop, and a crumb
+m.part('thread', 'body', (5, -6, 0), (0, 90, 8))
+m.box('thread', 'thread', (-3, 0, 0), (5, 5, 0))
+m.part('crumb', 'body', (1, -11, -1), (0, 26, 0))
+m.box('crumb', 'crumb', (-1, -1, -1), (2, 1, 2))
+m.part('ear_l', 'body', (2.5, -10, 0), (-10, 0, 16))
+m.box('ear_l', 'ear', (-1.5, -9, -1), (3, 9, 2))
+m.part('ear_r', 'body', (-2.5, -10, 0), (-16, 0, -20))
+m.box('ear_r', 'ear_', (-1.5, -9, -1), (3, 9, 2), like='ear', mirror=True)
 
 
-@m.paint
-def _(s, v):
-    clear = (0, 0, 0, 0)
-
-    def other(x, y, seed):
-        q = _smooth(x, y, seed, 3.4)
-        return WARM if q > 0.60 else COOL if q < 0.38 else DUST
-    # the body: clumps of other greys, and no corners. (What looks up is not painted lighter: the game does that by itself)
-    for n in ('core', 'ball', 'belly', 'crown', 'foot', 'lump_a', 'lump_b'):
-        for k, f in enumerate(SIDES):
-            fx, fy, fw, fh = s.faces(n)[f]
-            for y in range(fh):
-                for x in range(fw):
-                    c = s.px[fx + x, fy + y]
-                    if not c[3]:
-                        continue
-                    lum = (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11 - 84) / 110.0
-                    if f == 'top':
-                        lum = 0.40 + (lum - 0.62) * 0.6
-                    if n.startswith('lump'):
-                        lum = max(0.30, lum)                               # (they lie askew: their undersides are seen)
-                    s.px[fx + x, fy + y] = s.shade(other(x + k * 9, y + len(n) * 5, 41), lum, x, y)
-                    if n != 'foot' and min(x, fw - 1 - x) + min(y, fh - 1 - y) < 1:
-                        s.px[fx + x, fy + y] = clear
-    # tufts: a few short hairs from one root, no two alike, lighter to the ends
-    for n in ('fluff_0', 'fluff_1', 'fluff_2', 'haze_a', 'ear_haze'):
-        ear, long, seed = n == 'ear_haze', n == 'haze_a', len(n) + ord(n[-1])
-        for f in ('front', 'back'):
-            fx, fy, fw, fh = s.faces(n)[f]
-            keep = {}
-            many = 14 if ear else 5 if long else 6
-            for k in range(many):
-                q, q2 = _hash(k, 3, seed), _hash(k, 8, seed)
-                if ear or long:
-                    a = 2 * math.pi * (k + 0.6 * q) / many
-                    x, y = (fw - 1) / 2, (fh - 1) / 2 + (1.5 if ear else 0.5)
-                    steps, bend = int((5.5 if ear else fw / 2) * (0.78 + 0.34 * q2)), 0.34 if ear else 0.46
-                else:
-                    a = -math.pi / 2 + (k - (many - 1) / 2) * 0.36 + (q - 0.5) * 0.24
-                    x, y = (fw - 1) / 2 + (k - (many - 1) / 2) * 0.7, fh - 1.0
-                    steps, bend = 1 + int(3.9 * q2 * (1.0 - abs(k - (many - 1) / 2) * 0.12)), 0.6
-                for i in range(steps + 1):
-                    if 0 <= int(round(x)) < fw and 0 <= int(round(y)) < fh:
-                        # (not before the body itself: there one would see the sheet they are drawn on)
-                        if not long or math.hypot(x - (fw - 1) / 2, (y - (fh - 1) / 2) * 1.2) > 4.8:
-                            keep[(int(round(x)), int(round(y)))] = (k, 0.34 + 0.30 * i / max(1, steps))
-                    a += (q - 0.5) * bend
-                    x += math.cos(a); y += math.sin(a) * (fh / fw if long else 1.0)
-            if not ear and not long:
-                for x in range(1, fw - 1):
-                    keep.setdefault((x, fh - 1), (x // 2 + ord(n[-1]), 0.36))
-                    if 1 < x < fw - 2:
-                        keep.setdefault((x, fh - 2), (x // 2 + ord(n[-1]), 0.42))
-            for y in range(fh):
-                for x in range(fw):
-                    if (x, y) in keep:
-                        k, lum = keep[(x, y)]
-                        s.px[fx + x, fy + y] = s.shade((DUST, WARM, COOL, DUST)[k % 4], lum, x, y)
-                    else:
-                        s.px[fx + x, fy + y] = clear
-    # somebody's hair, dark and long, over the crown and down behind
-    for n, f, spots in (('ball', 'top', ((0, 5), (1, 4), (2, 4), (3, 3), (4, 2), (5, 2), (6, 1))), ('ball', 'left', ((1, 1), (2, 2), (2, 3), (3, 4))), ('belly', 'back', ((3, 0), (4, 1), (5, 1), (6, 2), (7, 2)))):
-        for x, y in spots:
-            s.put(n, f, x, y, rgb('5c4c50'))
-    # the thread: a loop, and its end
-    red = D('red')
-    fx, fy, fw, fh = s.faces('thread')['front']
-    bx = s.faces('thread')['back'][0]
-    for y in range(fh):
-        for x in range(fw):
-            s.px[fx + x, fy + y] = clear; s.px[bx + x, fy + y] = clear
-    for i, (x, y) in enumerate(((0, 1), (1, 1), (2, 1), (3, 2), (4, 3), (5, 3), (6, 2), (6, 1), (5, 0), (4, 1), (4, 2), (3, 4), (3, 5))):
-        s.px[fx + x, fy + y] = red[2 + (i // 4) % 2]; s.px[bx + fw - 1 - x, fy + y] = red[2 + (i // 4) % 2]
-    # and a shred of blue wool that has been felted in
-    for x, y in ((3, 3), (4, 3), (4, 4), (5, 4), (6, 4)):
-        s.put('ball', 'back', x, y, D('blue')[2 + (x + y) % 2])
+@m.body
+def _(f, g, v):
+    f.over(shaggy('dust', DUST, 3, low=2.2, rise=0.4), ['core'])
+    f.over(shaggy('crown', DUST, 2, low=2.8, rise=0.4), ['crown'])
+    f.over(lambda t: shaggy('veil', DUST, 4, low=2.4, rise=0.8)(t) if t.face == 'front' else 'clear', ['veil'])
+    f.over(lambda t: DUST[4 if t.fy < 2 or t.face == 'top' else 3 if t.fx % 2 == 0 or t.face not in ('front', 'back') else 2], ['ear'])
+    f.over(lambda t: cols('9a5c66', 'c08088')[t.fy % 3 == 0] if t.face == 'front' and t.fx == 1 and 1 < t.fy < 8 else None, ['ear'])
+    f.over(lambda t: cols('7a4c22', '9c6630', 'c08a48')[2 if t.face == 'top' else 1], ['crumb'])
+    # the thread; a shred of blue wool that has been felted in; and somebody's hair, dark and long
+    red, blue = D('red'), D('blue')
+    loop = ('xx...', '..x..', '..xx.', '.x..x', '.xxx.')
+    f.over(lambda t: red[3 if t.fy < 3 else 2] if t.face == 'front' and loop[t.fy][t.fx] == 'x' or t.face == 'back' and loop[t.fy][4 - t.fx] == 'x' else 'clear', ['thread'])
+    f.over(lambda t: blue[2 + (t.fx + t.fy) % 2] if t.face == 'back' and (t.fx, t.fy) in ((3, 3), (4, 3), (4, 4), (5, 4), (6, 4)) else rgb('4a3c42') if t.face == 'left' and (t.fx, t.fy) in ((1, 1), (2, 1), (3, 2), (4, 2), (5, 3)) else None, ['core'])
     # where the face will be there is nothing by day but fluff that lies a little hollow
-    for x, y in ((1, 3), (2, 3), (5, 3), (6, 3), (4, 5)):
-        s.put('core', 'front', x, y, DUST[1])
+    f.over(lambda t: DUST[1] if t.face == 'front' and (t.fx, t.fy) in ((2, 3), (3, 3), (6, 3), (7, 3), (4, 6), (5, 6)) else None, ['core'])
+    g.boxes = dict(f.boxes)
+    for x, ix in ((2, 3), (6, 6)):
+        for dx in range(2):
+            g.put('core', 'front', x + dx, 2, rgb('fff2c8')); g.put('core', 'front', x + dx, 3, rgb('ffd98a')); g.put('core', 'front', x + dx, 4, rgb('d99a50'))
+        g.put('core', 'front', ix, 3, rgb('4a3020'))
 
 
 def dust_face(sk):
     """The hollows its eyes shine from (what shines is on the layer that shines), and a small mouth: not there by day."""
     g = Skin(sk.w, sk.h); g.boxes = dict(sk.boxes)
-    for x in (1, 5):
-        g.rect('core', 'front', x, 2, 2, 3, cols('1c1822', '28222e'))
-    for x, y in ((2, 6), (3, 5), (4, 5), (5, 6)):
+    for x in (2, 3, 6, 7):
+        for y in (2, 3, 4):
+            g.put('core', 'front', x, y, rgb('1c1822'))
+    for x, y in ((3, 6), (4, 5), (5, 5), (6, 6)):
         g.put('core', 'front', x, y, rgb('2e2834'))
-    g.put('core', 'front', 3, 6, rgb('f0ece6')); g.put('core', 'front', 4, 6, rgb('d8d2cc'))
+    g.put('core', 'front', 4, 6, rgb('f0ece6')); g.put('core', 'front', 5, 6, rgb('d8d2cc'))
     return g
 
 
-def dust_glow(sk):
-    g = Skin(sk.w, sk.h); g.boxes = dict(sk.boxes)
-    for x, ix in ((1, 2), (5, 5)):
-        for dx in range(2):
-            g.put('core', 'front', x + dx, 2, rgb('fff2c8')); g.put('core', 'front', x + dx, 3, rgb('ffd98a')); g.put('core', 'front', x + dx, 4, rgb('d99a50'))
-        g.put('core', 'front', ix, 3, rgb('4a3020'))
-    return g
-
-
-m.glow = dust_glow
 m.more = {'face': dust_face}
+POSES['dust'] = [{}, {'veil': H}]
+SCALE['dust'] = 14
 
 # ================================================================== the snake of socks: its head, one length of it, its tail; and what it is by day, a rolled-up pair
 SOCKS = [('red', 'white'), ('blue', 'yellow'), ('purple', 'yellow'), ('green', 'white'), ('light_blue', 'white'), ('pink', 'red')]

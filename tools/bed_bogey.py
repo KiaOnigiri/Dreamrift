@@ -25,38 +25,15 @@ BLUE = T('23507c', '3a78b0')
 GOLD = T('8a5a14', 'c8922a', 'f0c850')
 GREY = T('3e434b', '555b64', '6f767f', '8d949b')
 CHALK_ = T('cfd5df', 'ffffff')
-AROUND = {'right': 0, 'front': 100, 'left': 200, 'back': 300}
 
 
-def coat(name, fringe, low=1.0, rise=2.2, short=3):
-    """Hair that hangs: dark where it comes out from under what is above it, paler down to its ends, which are of every length."""
-    n = sum(ord(c) * (i + 3) for i, c in enumerate(name))
-
-    def f(t):
-        if t.face == 'bottom':
-            return 'clear'
-        if t.face == 'top':
-            h = _hash(t.fx, t.fy // 3 + (t.fx % 2), n + 1)
-            return FUR[3 if h > 0.74 else 1 if h < 0.22 else 2]
-        c = t.fx + AROUND[t.face]
-        cut = int(fringe * (0.55 * _hash(c // 2, 3, n) + 0.55 * _hash(c, 4, n)))
-        if t.fy >= t.fh - cut:
-            return 'clear'
-        lock = _hash(c, (t.fy + int(4 * _hash(c, 5, n))) // short, n + 7)
-        v = low + rise * t.fy / max(1, t.fh - 1) + (1.0 if lock > 0.72 else -1.0 if lock < 0.30 else 0.0)
-        return FUR[max(0, min(5, int(round(v))))]
-    return f
+def fur(name, fringe, **kw):
+    return shaggy(name, FUR, fringe, **kw)
 
 
 def hide(name, base=1):
-    """Bare skin, on his face, his hands and his feet: flat, with a few spots of another tone."""
-    n = sum(ord(c) * (i + 5) for i, c in enumerate(name))
-
-    def f(t):
-        h = _hash(t.fx // 2, t.fy // 2, n)
-        v = base + (1 if h > 0.80 else -1 if h < 0.18 else 0) + (1 if t.face == 'top' else -1 if t.face == 'bottom' else 0)
-        return HIDE[max(0, min(4, v))]
-    return f
+    """Bare skin, on his face, his hands and his feet."""
+    return spotted(name, HIDE, base)
 
 
 def card(rows, inks, face='front', x0=0, y0=0):
@@ -188,10 +165,10 @@ for n, x, y, z, w, h in (('moustache', -10, -1, -5.6, 20, 5), ('glasses', -12, -
 def _(f, g, v):
     f.over(lambda t: FUR[0], ['core'])
     for i, fringe in enumerate((4, 5, 5, 5, 4)):
-        f.over(coat(f'fur{i}', fringe, low=(0.6, 0.8, 1.0, 1.2, 1.8)[i]), [f'fur{i}'])
-    f.over(coat('sleeve', 5, low=1.0), ['sleeve'])
-    f.over(coat('reach', 4, low=0.8), ['reach'])
-    f.over(only('front', coat('beard', 5, low=1.2)), ['beard'])
+        f.over(fur(f'fur{i}', fringe, low=(0.6, 0.8, 1.0, 1.2, 1.8)[i]), [f'fur{i}'])
+    f.over(fur('sleeve', 5, low=1.0), ['sleeve'])
+    f.over(fur('reach', 4, low=0.8), ['reach'])
+    f.over(only('front', fur('beard', 5, low=1.2)), ['beard'])
     for n, base in (('mask', 1), ('lid', 1), ('chin', 1), ('paw', 1), ('fist', 1), ('finger0', 2), ('shut_a', 2), ('shut_b', 2), ('shut_c', 2)):
         f.over(hide(n, base), [n])
     f.over(lambda t: VOID[0], ['maw'])
@@ -330,8 +307,8 @@ EYE4 = ('dyyd',
 @m.body
 def _(f, g, v):
     for i, fringe in enumerate((4, 4, 3)):
-        f.over(coat(f'little{i}', fringe, low=(0.8, 1.0, 1.6)[i], short=2), [f'fur{i}'])
-    f.over(coat('sleeve', 3, low=1.0, short=2), ['sleeve'])
+        f.over(fur(f'little{i}', fringe, low=(0.8, 1.0, 1.6)[i], short=2), [f'fur{i}'])
+    f.over(fur('sleeve', 3, low=1.0, short=2), ['sleeve'])
     for n, base in (('mask', 1), ('lid', 2), ('chin', 1), ('paw', 1), ('shut_a', 2), ('shut_b', 2), ('shut_c', 2)):
         f.over(hide('little' + n, base), [n])
     f.over(lambda t: VOID[1] if t.face == 'front' and t.fy >= 7 and 1 <= t.fx <= 8 else None, ['mask'])

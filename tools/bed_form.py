@@ -219,3 +219,59 @@ def on_slab(s, name, r, f, faces=('top',)):
 
 def on_wheel(s, name, r, f):
     on_slab(s, name, r, f, ('left', 'right'))
+
+
+# ---- as the game itself paints it: a few tones, laid by the pixel
+AROUND = {'right': 0, 'front': 100, 'left': 200, 'back': 300}
+
+
+def _own(name):
+    return sum(ord(c) * (i + 3) for i, c in enumerate(name))
+
+
+def shaggy(name, tones, fringe, low=1.0, rise=2.2, short=3):
+    """Hair that hangs: dark where it comes out from under what is above it, paler down to its ends, which are of every length."""
+    n, top = _own(name), len(tones) - 1
+
+    def f(t):
+        if t.face == 'bottom':
+            return 'clear'
+        if t.face == 'top':
+            h = _hash(t.fx, t.fy // 3 + (t.fx % 2), n + 1)
+            return tones[min(top, 3 if h > 0.74 else 1 if h < 0.22 else 2)]
+        c = t.fx + AROUND[t.face]
+        cut = int(fringe * (0.55 * _hash(c // 2, 3, n) + 0.55 * _hash(c, 4, n)))
+        if t.fy >= t.fh - cut:
+            return 'clear'
+        lock = _hash(c, (t.fy + int(4 * _hash(c, 5, n))) // short, n + 7)
+        v = low + rise * t.fy / max(1, t.fh - 1) + (1.0 if lock > 0.72 else -1.0 if lock < 0.30 else 0.0)
+        return tones[max(0, min(top, int(round(v))))]
+    return f
+
+
+def sleeve(name, tones, fringe, z0, deep, low=1.0, rise=2.2, short=3):
+    """The same on something that lies: the hair points ahead, to where z is least, and ends there. z0, deep: where the box begins, and how long it is."""
+    n, top = _own(name), len(tones) - 1
+
+    def f(t):
+        if t.face in ('front', 'back'):
+            return tones[0]
+        ahead = int(t.lz - z0)                                            # 0 at its front end
+        c = int(math.floor(t.lx if t.face in ('top', 'bottom') else t.ly)) + {'top': 0, 'left': 100, 'bottom': 200, 'right': 300}[t.face]
+        if ahead < int(fringe * (0.55 * _hash(c // 2, 3, n) + 0.55 * _hash(c, 4, n))):
+            return 'clear'
+        lock = _hash(c, (ahead + int(4 * _hash(c, 5, n))) // short, n + 7)
+        v = low + rise * (1.0 - ahead / max(1, deep - 1)) + (1.0 if lock > 0.72 else -1.0 if lock < 0.30 else 0.0)
+        return tones[max(0, min(top, int(round(v))))]
+    return f
+
+
+def spotted(name, tones, base=1, cell=2):
+    """Something plain: one tone, with a few spots of the next ones; lighter above and darker below."""
+    n = sum(ord(c) * (i + 5) for i, c in enumerate(name))
+
+    def f(t):
+        h = _hash(t.fx // cell, t.fy // cell, n)
+        v = base + (1 if h > 0.80 else -1 if h < 0.18 else 0) + (1 if t.face == 'top' else -1 if t.face == 'bottom' else 0)
+        return tones[max(0, min(len(tones) - 1, v))]
+    return f
