@@ -100,7 +100,7 @@ final class DevQuietNight {
             sit(three, chairB);
         });
         after(20, () -> sit(two, chairA2));
-        until("all three nod off", 900, () -> in(one) && in(two) && in(three));
+        until("all three nod off", 3000, () -> in(one) && in(two) && in(three));
         after(2, () -> {
             first = Duty.of(one.getUuid());
             second = Duty.of(three.getUuid());

@@ -88,6 +88,10 @@ public abstract class Ward {
     void soothed(float much) {
     }
 
+    /** The First Cockerel has crowed over it, for the so-many-eth time out of so many. */
+    void crowed(int time, int of) {
+    }
+
     /** What covers it is pulled off by so much. */
     void bare(int by) {
     }

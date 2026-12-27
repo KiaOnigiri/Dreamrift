@@ -7,6 +7,7 @@ import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Slumber;
 import com.windykindy49.dreamrift.item.MidnightItems;
 import com.windykindy49.dreamrift.plane.Nest;
+import com.windykindy49.dreamrift.quiet.entity.CockerelEntity;
 import com.windykindy49.dreamrift.quiet.entity.WardEntity;
 import com.windykindy49.dreamrift.waking.Stash;
 import java.util.UUID;
@@ -24,12 +25,17 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageTypes;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -37,6 +43,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 /**
  * The quiet hour: a side chapter of the mod. Whoever sets a chair by the bed of one who sleeps, and sits down on it by night, nods off and watches over them from within: against everything
@@ -49,6 +56,10 @@ public final class Quiet {
     private static final String DATA = "quiet";
     /** How often they have seen a child through the night; and, among what the mod counts of every dreamer, how many watches they have stood to the end: by that the room for guards grows as well. */
     static final String CRADLES = "cradles", WATCHES = "quiet_watches";
+    /** How often they have got the better of the First Cockerel. */
+    static final String COCKERELS = "wins.first_cockerel";
+    /** What one can throw about his neck, and what over his head. */
+    private static final TagKey<Item> NOOSES = TagKey.of(RegistryKeys.ITEM, Dreamrift.id("quiet_nooses")), CLOTHS = TagKey.of(RegistryKeys.ITEM, Dreamrift.id("quiet_cloths"));
     /** After so many watches one may sit even by the Warden. */
     public static int OLD_HAND = 10;
 
@@ -89,6 +100,7 @@ public final class Quiet {
     public static void init() {
         Registry.register(Registries.CHUNK_GENERATOR, Dreamrift.id("quiet"), QuietGenerator.CODEC);
         QuietThings.init();
+        Restless.init();
         ServerTickEvents.END_SERVER_TICK.register(Duty::tick);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> Duty.stop());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> QuietWorld.forget());
@@ -148,7 +160,13 @@ public final class Quiet {
         });
         UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack held = player.getStackInHand(hand);
-            return QuietWorld.is(world) && player instanceof ServerPlayerEntity sp && Duty.busy(sp) ? TypedActionResult.fail(held) : TypedActionResult.pass(held);
+            if (!QuietWorld.is(world) || player.isSpectator()) {
+                return TypedActionResult.pass(held);
+            }
+            if (throwsAt(player, held)) {
+                return TypedActionResult.success(held);
+            }
+            return player instanceof ServerPlayerEntity sp && Duty.busy(sp) ? TypedActionResult.fail(held) : TypedActionResult.pass(held);
         });
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (player.isSpectator()) {
@@ -167,6 +185,9 @@ public final class Quiet {
         });
         // a drop of moonlight held out to a guard that lives: it is mended by it
         UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (QuietWorld.is(world) && !player.isSpectator() && entity instanceof CockerelEntity && throwsAt(player, player.getStackInHand(hand))) {
+                return ActionResult.SUCCESS;
+            }
             if (!QuietWorld.is(world) || player.isSpectator() || !player.getStackInHand(hand).isOf(QuietThings.MOONLIGHT) || !(entity instanceof LivingEntity guard) || !Guards.is(guard)) {
                 return ActionResult.PASS;
             }
@@ -195,6 +216,49 @@ public final class Quiet {
         if (!on) {
             Duty.stop();
         }
+    }
+
+    /** Somebody has a thread in their hand, or a cloth, and looks at the First Cockerel, who is about to crow: over his head with it. A thread that is about his neck already is pulled. */
+    private static boolean throwsAt(PlayerEntity player, ItemStack held) {
+        boolean thread = held.isIn(NOOSES), cloth = held.isIn(CLOTHS);
+        CockerelEntity cock = null;
+        for (CockerelEntity c : player.getWorld().getEntitiesByClass(CockerelEntity.class, player.getBoundingBox().expand(24.0), e -> e.isAlive())) {
+            cock = c;
+        }
+        if (cock == null) {
+            return false;
+        }
+        if (cock.puller() == player) {
+            if (player instanceof ServerPlayerEntity p) {
+                cock.pulls(p);
+            }
+            return true;
+        }
+        if (!thread && !cloth || !cock.crowing()) {
+            return false;
+        }
+        // (it need not be thrown to a hair)
+        Vec3d off = cock.getPos().add(0.0, 3.4, 0.0).subtract(player.getEyePos()), look = player.getRotationVec(1.0F);
+        double far = off.length();
+        if (far > (cloth ? 7.0 : 19.0) || far > 3.0 && off.normalize().dotProduct(look) < (cloth ? 0.6 : Math.cos(Math.atan2(2.4, far)))) {
+            return false;
+        }
+        if (player instanceof ServerPlayerEntity p) {
+            boolean there = cloth ? cock.covers(p, held.getItem() instanceof BlockItem b && b.getBlock() instanceof net.minecraft.block.DyedCarpetBlock d ? d.getDyeColor().getId() : 0) : cock.noose(p);
+            if (there && !p.getAbilities().creativeMode) {
+                held.decrement(1);
+            }
+        }
+        return true;
+    }
+
+    /** Something is due to somebody who is still on the island: they have it in their hands when they have woken. */
+    static void owes(ServerPlayerEntity player, ItemStack what) {
+        NbtCompound own = data(DreamerState.of(player));
+        NbtList all = own.getList("owed", NbtElement.COMPOUND_TYPE);
+        all.add(what.writeNbt(new NbtCompound()));
+        own.put("owed", all);
+        DreamerState.of(player.getServer()).markDirty();
     }
 
     private static boolean own(BlockState state) {
@@ -239,6 +303,14 @@ public final class Quiet {
         player.stopRiding();
         Stash.give(player, own.getCompound("stash"));
         own.remove("stash");
+        // what is due to them they have now; and what does not go into their pockets lies at their feet
+        for (NbtElement e : own.getList("owed", NbtElement.COMPOUND_TYPE)) {
+            ItemStack due = ItemStack.fromNbt((NbtCompound)e);
+            if (!player.getInventory().insertStack(due) || !due.isEmpty()) {
+                Slumber.later(() -> player.getInventory().offerOrDrop(due));
+            }
+        }
+        own.remove("owed");
         // (whoever has kept a watch has not slept, and their dreams are as they left them)
         d.realInventory = player.getInventory().writeNbt(new NbtList());
         player.getInventory().clear();

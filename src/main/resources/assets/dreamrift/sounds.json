@@ -5872,6 +5872,144 @@
       "dreamrift:quiet_gallop5"
     ]
   },
+  "entity.quiet_pillow_shot.burst": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_pillow_shot.burst",
+    "sounds": [
+      "dreamrift:quiet_bursts1"
+    ]
+  },
+  "entity.quiet_pillow_shot.throw": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_pillow_shot.throw",
+    "sounds": [
+      "dreamrift:quiet_throw1"
+    ]
+  },
+  "entity.quiet_pillow_shot.catch": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_pillow_shot.catch",
+    "sounds": [
+      "dreamrift:quiet_catch1"
+    ]
+  },
+  "entity.quiet_cockerel.wings": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.wings",
+    "sounds": [
+      "dreamrift:cock_wings1"
+    ]
+  },
+  "entity.quiet_cockerel.breath": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.breath",
+    "sounds": [
+      "dreamrift:cock_breath"
+    ]
+  },
+  "entity.quiet_cockerel.crow": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.crow",
+    "sounds": [
+      "dreamrift:cock_crow"
+    ]
+  },
+  "entity.quiet_cockerel.land": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.land",
+    "sounds": [
+      "dreamrift:cock_land1"
+    ]
+  },
+  "entity.quiet_cockerel.fall": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.fall",
+    "sounds": [
+      "dreamrift:cock_fall1"
+    ]
+  },
+  "entity.quiet_cockerel.ambient": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.ambient",
+    "sounds": [
+      "dreamrift:cock_cluck1"
+    ]
+  },
+  "entity.quiet_cockerel.step": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.step",
+    "sounds": [
+      "dreamrift:cock_step1"
+    ]
+  },
+  "entity.quiet_cockerel.aim": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.aim",
+    "sounds": [
+      "dreamrift:cock_aim1"
+    ]
+  },
+  "entity.quiet_cockerel.peck": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.peck",
+    "sounds": [
+      "dreamrift:cock_peck1"
+    ]
+  },
+  "entity.quiet_cockerel.choke": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.choke",
+    "sounds": [
+      "dreamrift:cock_choke1"
+    ]
+  },
+  "entity.quiet_cockerel.drowse": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.drowse",
+    "sounds": [
+      "dreamrift:cock_drowse"
+    ]
+  },
+  "entity.quiet_cockerel.spit": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.spit",
+    "sounds": [
+      "dreamrift:cock_spit1"
+    ]
+  },
+  "entity.quiet_cockerel.noose": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.noose",
+    "sounds": [
+      "dreamrift:cock_noose"
+    ]
+  },
+  "entity.quiet_cockerel.ruffle": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.ruffle",
+    "sounds": [
+      "dreamrift:cock_ruffle1"
+    ]
+  },
+  "entity.quiet_cockerel.hurt": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.hurt",
+    "sounds": [
+      "dreamrift:cock_hurt1"
+    ]
+  },
+  "entity.quiet_cockerel.death": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.death",
+    "sounds": [
+      "dreamrift:cock_beaten"
+    ]
+  },
+  "entity.quiet_cockerel.sun": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.sun",
+    "sounds": [
+      "dreamrift:cock_sun"
+    ]
+  },
+  "entity.quiet_cockerel.own": {
+    "subtitle": "subtitles.dreamrift.entity.quiet_cockerel.own",
+    "sounds": [
+      "dreamrift:cock_own"
+    ]
+  },
+  "block.cockerel_trophy.crow": {
+    "subtitle": "subtitles.dreamrift.block.cockerel_trophy.crow",
+    "sounds": [
+      "dreamrift:cock_vane"
+    ]
+  },
+  "block.cockerel_trophy.turn": {
+    "subtitle": "subtitles.dreamrift.block.cockerel_trophy.turn",
+    "sounds": [
+      "dreamrift:cock_turn1"
+    ]
+  },
   "quiet.lullaby.box": {
     "subtitle": "subtitles.dreamrift.quiet.lullaby.box",
     "sounds": [
@@ -5906,6 +6044,12 @@
     "subtitle": "subtitles.dreamrift.quiet.lullaby.clock",
     "sounds": [
       "dreamrift:quiet_lull_clock"
+    ]
+  },
+  "quiet.lullaby.drum": {
+    "subtitle": "subtitles.dreamrift.quiet.lullaby.drum",
+    "sounds": [
+      "dreamrift:quiet_lull_drum"
     ]
   },
   "quiet.air": {

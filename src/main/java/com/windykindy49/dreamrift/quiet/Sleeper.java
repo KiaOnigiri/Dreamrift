@@ -151,7 +151,9 @@ final class Sleeper extends Ward {
         if (from.getEntity(this.id) instanceof MobEntity m) {
             m.removeStatusEffect(ModEffects.DEEP_SLEEP);
             m.removeStatusEffect(ModEffects.SLEEP);
-            if (!well) {
+            if (well && this.duty.well) {
+                Restless.rests(m);
+            } else if (!well) {
                 Slumber.rouse(m);
                 if (m instanceof CatEntity c) {
                     c.setInSleepingPose(false);
@@ -277,6 +279,17 @@ final class Sleeper extends Ward {
     @Override
     public void struck() {
         this.hears(18.0F, this.head());
+    }
+
+    /** Nobody sleeps as deep after that as they did before. */
+    @Override
+    void crowed(int time, int of) {
+        this.calm = 0;
+        this.depth = time >= of ? 0.0F : Math.min(this.depth - 18.0F, 100.0F * (of - time) / of - 6.0F);
+        this.depth = MathHelper.clamp(this.depth, time >= of ? 0.0F : 5.0F, 100.0F);
+        this.shown.stir();
+        this.bare(1);
+        this.duty.world.playSound(null, this.shown.getBlockPos(), QuietThings.STIRS, SoundCategory.NEUTRAL, 0.8F, this.voice());
     }
 
     /** Takes the blanket down by so much, if there is one. */

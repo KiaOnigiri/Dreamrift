@@ -29,7 +29,7 @@ import net.minecraft.world.World;
  */
 public class DraughtEntity extends NightEntity {
     /** How far off it blows out a light; how long it takes over a blanket, in ticks; how much of the depth of a sleep the cold of it takes in a second; and for how long it whistles before a door that is shut. */
-    public static double BLOWS = 3.6, CHILLS = 0.6;
+    public static double BLOWS = 4.4, CHILLS = 0.6;
     public static int PULLS = 55, WHISTLES = 420;
     private static final TrackedData<Byte> PUFFS = DataTracker.registerData(DraughtEntity.class, TrackedDataHandlerRegistry.BYTE);
     private int puffed, waits, pulls;
@@ -109,7 +109,7 @@ public class DraughtEntity extends NightEntity {
         int r = MathHelper.ceil(BLOWS);
         for (BlockPos p : BlockPos.iterate(at.add(-r, -2, -r), at.add(r, 3, r))) {
             double d = p.getSquaredDistance(this.getX(), this.getY() + 0.5, this.getZ());
-            if (d < least && SpentLightBlock.burns(world.getBlockState(p))) {
+            if (d < least && SpentLightBlock.burns(world.getBlockState(p)) && this.gets(world, p)) {
                 least = d;
                 best = p.toImmutable();
             }
@@ -122,6 +122,13 @@ public class DraughtEntity extends NightEntity {
             Vec3d to = Vec3d.ofCenter(best).subtract(this.getPos()).normalize();
             world.spawnParticles(QuietThings.STREAK, this.getX() + to.x * 0.4, this.getY() + 0.6, this.getZ() + to.z * 0.4, 0, to.x, to.y, to.z, 0.35);
         }
+    }
+
+    /** Whether there is nothing between it and that spot: it does not blow through a wall. */
+    private boolean gets(ServerWorld world, BlockPos p) {
+        net.minecraft.util.hit.BlockHitResult hit = world.raycast(new net.minecraft.world.RaycastContext(this.getPos().add(0.0, 0.5, 0.0), Vec3d.ofCenter(p), net.minecraft.world.RaycastContext.ShapeType.COLLIDER,
+            net.minecraft.world.RaycastContext.FluidHandling.NONE, this));
+        return hit.getType() == net.minecraft.util.hit.HitResult.Type.MISS || hit.getBlockPos().equals(p);
     }
 
     /** By the bed: it has hold of the blanket, and pulls. */

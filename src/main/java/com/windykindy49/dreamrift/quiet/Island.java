@@ -99,6 +99,8 @@ public final class Island {
     private final List<NbtCompound> hung = new ArrayList<>();
     private int waited;
     private boolean looking, laid;
+    /** Whether it lies deep in the rock: then it is a hollow stone, and there is no sky in it. */
+    volatile boolean under;
 
     // ---- what comes of it, and is never changed again
     private char[] cell;
@@ -381,7 +383,7 @@ public final class Island {
                 top = j - DOWN;
             }
         }
-        boolean under = top >= 26;
+        boolean under = this.under = top >= 26;
         this.shape = new boolean[N * N];
         this.low = new int[N * N];
         int[] cut = new int[N * N], bed = new int[N * N];

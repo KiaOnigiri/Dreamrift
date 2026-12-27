@@ -16,6 +16,9 @@ t(f'entity.{M}.quiet_shadow', 'Shadow on the Chest', 'Тень на груди')
 t(f'entity.{M}.quiet_thought', 'Thought', 'Мысль')
 t(f'entity.{M}.quiet_alarm', 'Alarm Clock', 'Будильник')
 t(f'entity.{M}.quiet_cat', 'Cat at Four in the Morning', 'Кот в четыре утра')
+t(f'entity.{M}.quiet_cockerel', 'The First Cockerel', 'Первый петух')
+t(f'entity.{M}.quiet_pillow_shot', 'Pillow', 'Подушка')
+t(f'block.{M}.cockerel_trophy', 'Weathervane of the First Cockerel', 'Флюгер Первого петуха')
 t(f'block.{M}.quiet_spent_light', 'Light Blown Out', 'Задутый огонёк')
 # what one lies awake over: the thoughts have these about them
 for _k, (_en, _ru) in enumerate((('what if', 'а вдруг'), ('tomorrow', 'завтра'), ('I should have said', 'надо было сказать'), ('did I lock it', 'я закрыл дверь?'), ('and then', 'и тогда'), ('why did I', 'ну зачем я'), ('what time is it', 'который час'), ('don\'t forget', 'не забыть'),
@@ -44,6 +47,14 @@ for _k, _en, _ru in (
         ('entity.quiet_alarm.tick', 'Alarm clock ticks', 'Тикает будильник'), ('entity.quiet_alarm.tock', 'Alarm clock ticks', 'Тикает будильник'), ('entity.quiet_alarm.ring', 'Alarm clock rings', 'Звенит будильник'),
         ('entity.quiet_alarm.spring', 'Alarm clock falls apart', 'Разваливается будильник'), ('entity.quiet_alarm.clatter', 'Something topples over', 'Что-то опрокинулось'), ('entity.quiet_alarm.smother', 'Alarm clock is muffled', 'Будильник накрыт подушкой'),
         ('entity.quiet_cat.gallop', 'Cat gallops', 'Носится кот'),
+        ('entity.quiet_pillow_shot.burst', 'Pillow bursts', 'Лопается подушка'), ('entity.quiet_pillow_shot.throw', 'Pillow is thrown', 'Летит подушка'), ('entity.quiet_pillow_shot.catch', 'Pillow is caught', 'Подушка поймана'),
+        ('entity.quiet_cockerel.wings', 'Vast wings beat', 'Хлопают огромные крылья'), ('entity.quiet_cockerel.breath', 'Cockerel draws breath', 'Петух набирает воздух'), ('entity.quiet_cockerel.crow', 'First Cockerel crows', 'Кричит Первый петух'),
+        ('entity.quiet_cockerel.land', 'Something heavy lands', 'Садится что-то тяжёлое'), ('entity.quiet_cockerel.fall', 'Cockerel crashes down', 'Петух рушится вниз'), ('entity.quiet_cockerel.ambient', 'Cockerel grumbles', 'Петух ворчит'),
+        ('entity.quiet_cockerel.step', 'Claws scrape', 'Скребут когти'), ('entity.quiet_cockerel.aim', 'Cockerel takes aim', 'Петух прицеливается'), ('entity.quiet_cockerel.peck', 'Cockerel pecks', 'Петух клюёт'),
+        ('entity.quiet_cockerel.choke', 'Crow sticks in his throat', 'Крик застревает в горле'), ('entity.quiet_cockerel.drowse', 'Cockerel drowses', 'Петух задрёмывает'), ('entity.quiet_cockerel.spit', 'Cockerel spits', 'Петух отплёвывается'),
+        ('entity.quiet_cockerel.noose', 'Thread tightens', 'Затягивается нить'), ('entity.quiet_cockerel.ruffle', 'Feathers ruffle', 'Шуршат перья'), ('entity.quiet_cockerel.hurt', 'Cockerel hurts', 'Петуху больно'),
+        ('entity.quiet_cockerel.death', 'Cockerel hiccups', 'Петух икает'), ('entity.quiet_cockerel.sun', 'The sun rises', 'Встаёт солнце'), ('entity.quiet_cockerel.own', 'A cock crows', 'Кукарекает петух'),
+        ('block.cockerel_trophy.crow', 'Weathervane crows', 'Кукарекает флюгер'), ('block.cockerel_trophy.turn', 'Weathervane turns', 'Поворачивается флюгер'), ('quiet.lullaby.drum', 'A drum beats', 'Бьёт барабан'),
         ('quiet.lullaby.box', 'Lullaby', 'Колыбельная'), ('quiet.lullaby.harp', 'Lullaby', 'Колыбельная'), ('quiet.lullaby.bow', 'Lullaby', 'Колыбельная'), ('quiet.lullaby.hum', 'Lullaby', 'Колыбельная'),
         ('quiet.lullaby.bells', 'Lullaby', 'Колыбельная'), ('quiet.lullaby.clock', 'A clock ticks', 'Тикают часы'), ('quiet.air', 'Night', 'Ночь')):
     t(f'subtitles.{M}.{_k}', _en, _ru)

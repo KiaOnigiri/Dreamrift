@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "dreamrift:sonnik"
+    "dreamrift:sonnik",
+    "dreamrift:dream_thread"
   ]
 }

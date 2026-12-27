@@ -29,7 +29,7 @@ import net.minecraft.world.World;
  */
 public class ThoughtEntity extends NightEntity {
     /** How large one is when it sets out, how large it may grow, and by how much with every block it rolls; and at what size nothing is left to go to pieces. */
-    public static double BEGINS = 0.55, MOST = 1.7, GROWS = 0.05, CRUMB = 0.62;
+    public static double BEGINS = 0.55, MOST = 1.7, GROWS = 0.04, CRUMB = 0.62;
     /** How much of the depth of a sleep it takes in a second, for each block of its size; and how much of its size is pulled out of it in a second. */
     public static double TURNS_OVER = 1.5, UNRAVELS = 0.42;
     private static final TrackedData<Float> SIZE = DataTracker.registerData(ThoughtEntity.class, TrackedDataHandlerRegistry.FLOAT);
@@ -37,6 +37,7 @@ public class ThoughtEntity extends NightEntity {
     private int pulled;
     private float around;
     private boolean undone;
+    private Vec3d was;
     /** On the side of whoever looks: how far it has rolled, and which way. */
     public float rolled, rolledBefore, way, big = 0.55F, bigBefore = 0.55F;
 
@@ -89,10 +90,11 @@ public class ThoughtEntity extends NightEntity {
         if (this.unravels(duty)) {
             return;
         }
-        Vec3d was = this.getPos();
         boolean there = this.stride.tick(duty, 0.85 + 0.3 * this.size());
         this.there(there);
-        this.size(this.size() + Math.min(0.4, this.getPos().distanceTo(was)) * GROWS + (there ? 0.0012 : Math.min(0.02, this.getVelocity().horizontalLength() * GROWS * 0.5)));
+        // (as long as it goes it grows, and where it goes round and round it grows still)
+        this.size(this.size() + (there ? 0.0012 : this.was == null ? 0.0 : Math.min(0.5, this.getPos().distanceTo(this.was)) * GROWS));
+        this.was = this.getPos();
         if (there) {
             // round and round the bed, for there is no sleeping through that
             this.around += 0.035F;

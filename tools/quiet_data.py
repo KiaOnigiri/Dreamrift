@@ -8,7 +8,10 @@ w(f'{D}/{M}/dimension/quiet.json', {'type': f'{M}:quiet', 'generator': {'type': 
 _may = lambda *names: [{'id': n if ':' in n else f'{M}:{n}', 'required': False} for n in names]
 tag('items', M, 'guards', _may('stone_owl', 'moonflower', 'spindle_sentry', 'hollow_knight'))
 tag('entity_types', M, 'guards', _may('stone_owl', 'moonflower', 'spindle_sentry', 'hollow_knight'))
-tag('items', M, 'quiet_brings', [f'{M}:sonnik'])
+tag('items', M, 'quiet_brings', [f'{M}:sonnik', f'{M}:dream_thread'])
+# what one throws about the neck of the First Cockerel, and what over his head
+tag('items', M, 'quiet_nooses', [f'{M}:dream_thread', 'minecraft:string', 'minecraft:lead'])
+tag('items', M, 'quiet_cloths', ['#minecraft:wool_carpets'])
 tag('blocks', M, 'quiet_works', [f'{M}:quiet_chair'] + _may('stone_owl', 'moonflower', 'spindle_sentry', 'hollow_knight'))
 _add_tag('blocks', 'minecraft', 'mineable/axe', [f'{M}:quiet_chair'])
 # what burns with a flame, and can be blown out; and what flies about and stirs the air so that a draught is scattered by it
@@ -63,6 +66,30 @@ block_self('quiet_chair')
 # planks, wool, a bottle of night and two threads of dream: nobody gets round a first night by a headboard
 shaped('quiet_chair', ['P V', 'TWT', 'P P'], {'P': '#minecraft:planks', 'W': '#minecraft:wool', 'V': f'{M}:night_vial', 'T': f'{M}:dream_thread'}, 'quiet_chair')
 
+# ---------------------------------------------------------------- what is kept of the First Cockerel: a weathervane. The foot is a block like any other; what turns is drawn by itself, from the second model
+def _vane(foot):
+    f = lambda uv, t='#v': {'uv': uv, 'texture': t}
+    els = []
+    if foot:
+        els += [{'from': [5, 0, 5], 'to': [11, 1, 11], 'faces': {'up': f([0, 0, 6, 6]), 'down': f([0, 0, 6, 6]), **{_s: f([0, 6, 6, 7]) for _s in ('north', 'south', 'west', 'east')}}},
+                {'from': [6, 1, 6], 'to': [10, 2, 10], 'faces': {'up': f([1, 1, 5, 5]), **{_s: f([0, 7, 4, 8]) for _s in ('north', 'south', 'west', 'east')}}},
+                {'from': [7.25, 2, 7.25], 'to': [8.75, 9, 8.75], 'faces': {_s: f([6, 0, 7.5, 7]) for _s in ('north', 'south', 'west', 'east')}},
+                {'from': [6.5, 4, 6.5], 'to': [9.5, 5.5, 9.5], 'faces': {'up': f([8, 0, 11, 3]), 'down': f([8, 0, 11, 3]), **{_s: f([8, 3, 11, 4.5]) for _s in ('north', 'south', 'west', 'east')}}}]
+    if foot != 'only':
+        # the arrow lies along the way it points, which is north; on it he stands
+        els += [{'from': [7.5, 9, 0.5], 'to': [8.5, 10, 15.5], 'faces': {'up': f([15, 0, 16, 15]), 'down': f([15, 0, 16, 15]), 'west': f([0, 8, 15, 9]), 'east': f([15, 8, 0, 9]), 'north': f([15, 0, 16, 1]), 'south': f([15, 14, 16, 15])}},
+                {'from': [8, 7, 0], 'to': [8, 12, 4], 'faces': {'west': f([0, 9, 4, 14]), 'east': f([4, 9, 0, 14])}},
+                {'from': [8, 7, 12], 'to': [8, 12, 16], 'faces': {'west': f([4, 9, 8, 14]), 'east': f([8, 9, 4, 14])}},
+                {'from': [7.6, 10, 2], 'to': [8.4, 22, 14], 'faces': {'west': f([0, 0, 12, 12], '#c'), 'east': f([12, 0, 0, 12], '#c')}}]
+    return {'parent': 'minecraft:block/block', 'textures': {'v': f'{M}:block/cockerel_vane', 'c': f'{M}:block/cockerel_vane_bird', 'particle': f'{M}:block/cockerel_vane'}, 'elements': els, 'display': {
+        'gui': {'rotation': [20, 60, 0], 'translation': [0, -2.2, 0], 'scale': [0.62] * 3}, 'ground': {'translation': [0, 2, 0], 'scale': [0.32] * 3}, 'fixed': {'rotation': [0, 90, 0], 'translation': [0, -3, 0], 'scale': [0.7] * 3},
+        'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2, 0], 'scale': [0.375] * 3}, 'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 0, 0], 'scale': [0.4] * 3}}}
+w(f'{A}/models/block/cockerel_trophy.json', _vane('only'))
+w(f'{A}/models/block/cockerel_vane_turns.json', _vane(False))
+w(f'{A}/models/item/cockerel_trophy.json', _vane(True))
+w(f'{A}/blockstates/cockerel_trophy.json', {'variants': {'': {'model': f'{M}:block/cockerel_trophy'}}})
+block_self('cockerel_trophy')
+
 imodel('quiet_moonlight')
 # the pillow is a thing one can take hold of: linen over down, thinner towards its seam. It is held by a corner
 def _pillow():
@@ -78,7 +105,7 @@ def _pillow():
 w(f'{A}/models/item/quiet_pillow.json', _pillow())
 
 # ---------------------------------------------------------------- what is seen in the air
-for _n, _k in (('quiet_letter', 4), ('quiet_mist', 4), ('quiet_moon', 3), ('quiet_feather', 3), ('quiet_wet', 2), ('quiet_streak', 4), ('quiet_fluff', 3), ('quiet_scrap', 6)):
+for _n, _k in (('quiet_letter', 4), ('quiet_mist', 4), ('quiet_moon', 3), ('quiet_feather', 3), ('quiet_wet', 2), ('quiet_streak', 4), ('quiet_fluff', 3), ('quiet_scrap', 6), ('quiet_plume', 4)):
     w(f'{A}/particles/{_n}.json', {'textures': [f'{M}:{_n}_{_i}' for _i in range(_k)]})
 
 # ---------------------------------------------------------------- sounds (one file of a family is named: tools/sound/quiet.py says how many takes there are)
@@ -93,6 +120,10 @@ _Q = {'quiet.nods_off': 'quiet_nods_off1', 'quiet.stroke': 'quiet_stroke1', 'qui
     'entity.quiet_thought.unravel': 'quiet_unravel1', 'entity.quiet_thought.undone': 'quiet_undone1', 'entity.quiet_thought.break': 'quiet_breaks1', 'entity.quiet_alarm.tick': 'quiet_tick1',
     'entity.quiet_alarm.tock': 'quiet_tock1', 'entity.quiet_alarm.ring': 'quiet_ring1', 'entity.quiet_alarm.spring': 'quiet_spring1', 'entity.quiet_alarm.clatter': 'quiet_clatter1',
     'entity.quiet_alarm.smother': 'quiet_smother1', 'entity.quiet_cat.gallop': 'quiet_gallop1',
-    **{f'quiet.lullaby.{_v}': f'quiet_lull_{_v}' for _v in ('box', 'harp', 'bow', 'hum', 'bells', 'clock')}}
+    'entity.quiet_pillow_shot.burst': 'quiet_bursts1', 'entity.quiet_pillow_shot.throw': 'quiet_throw1', 'entity.quiet_pillow_shot.catch': 'quiet_catch1',
+    **{f'entity.quiet_cockerel.{_v}': f'cock_{_f}' for _v, _f in (('wings', 'wings1'), ('breath', 'breath'), ('crow', 'crow'), ('land', 'land1'), ('fall', 'fall1'), ('ambient', 'cluck1'), ('step', 'step1'), ('aim', 'aim1'), ('peck', 'peck1'),
+        ('choke', 'choke1'), ('drowse', 'drowse'), ('spit', 'spit1'), ('noose', 'noose'), ('ruffle', 'ruffle1'), ('hurt', 'hurt1'), ('death', 'beaten'), ('sun', 'sun'), ('own', 'own'))},
+    'block.cockerel_trophy.crow': 'cock_vane', 'block.cockerel_trophy.turn': 'cock_turn1',
+    **{f'quiet.lullaby.{_v}': f'quiet_lull_{_v}' for _v in ('box', 'harp', 'bow', 'hum', 'bells', 'clock', 'drum')}}
 SOUNDS.update({k: ([v], False) for k, v in _Q.items()})
 SOUNDS['quiet.air'] = (['air_quiet'], True)

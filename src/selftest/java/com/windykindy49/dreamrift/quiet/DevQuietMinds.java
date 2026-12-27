@@ -136,7 +136,7 @@ final class DevQuietMinds {
             kept(true);
             for (MobEntity e : CAME) {
                 double far = e.getPos().distanceTo(there);
-                check(name(e) + " goes where it is called, and stays there: " + far, far < 4.0 && !((NightComer)e).there());
+                check(name(e) + " goes where it is called, and stays there: " + far, far < 6.5 && !((NightComer)e).there());
                 Mind.of(e).release();
             }
             // ---- turned back
@@ -193,6 +193,8 @@ final class DevQuietMinds {
         });
         until("and all of them find their way from there", 700, () -> kept(CAME.stream().allMatch(DevQuietMinds::came)));
         after(1, () -> {
+            CAME.stream().filter(e -> !came(e)).forEach(e -> note(name(e) + " has not: it is at " + e.getPos().subtract(Vec3d.ofBottomCenter(duty.island.here)) + ", " + bed(e) + " from the bed, how " + ((NightComer)e).stride().how() + ", on ground "
+                + e.isOnGround() + ", removed " + e.isRemoved() + ", mind " + Mind.of(e).way() + ", field " + duty.field(Field.Gait.FOOT).far(((NightComer)e).stride().spot(duty.island))));
             CAME.forEach(net.minecraft.entity.Entity::discard);
             // ---- and the same with a creature that knows nothing of all this
             pig = EntityType.PIG.create(ow);

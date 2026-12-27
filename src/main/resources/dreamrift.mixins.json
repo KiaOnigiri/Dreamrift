@@ -53,6 +53,7 @@
     "waking.BeastLeapMixin",
     "quiet.IslandChangesMixin",
     "quiet.IslandWaterMixin",
+    "quiet.RestedPricesMixin",
     "bed.FloatingAccessor",
     "bed.SmallMixin",
     "bed.ClimbMixin",

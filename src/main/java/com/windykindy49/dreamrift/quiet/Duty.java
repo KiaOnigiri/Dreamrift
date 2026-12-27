@@ -115,12 +115,16 @@ public final class Duty {
     /** The beat all drops fall to: when the last one was, and when the next is. */
     int beat, beatLast;
 
+    /** He who comes at the end of a whole night. */
+    com.windykindy49.dreamrift.quiet.entity.CockerelEntity cock;
+
     /** Whoever sits on the one who sleeps, and when they last did. */
     private MobEntity sitter;
     private int sat;
 
     /** How many hours this night has. */
     final int hours;
+    private final long begun = Util.getMeasuringTimeMs();
 
     private Duty(Ward ward, Island island, ServerWorld world) {
         this.ward = ward;
@@ -289,7 +293,8 @@ public final class Duty {
         } else if (w.nod == NODS) {
             // (the lids stay shut till it is there)
             Passage.DROWSY.send(player, null, -1);
-        } else if (w.nod > NODS + 280) {
+        } else if (w.nod > NODS + 280 && Util.getMeasuringTimeMs() - this.begun > 25000L) {
+            // (it is made beside the game, by the clock on the wall and not by the game's own: where the game is in a hurry one waits all the same)
             Passage.DROWSY.send(player, null, 0);
             w.state = Watcher.GONE;
             seat.spent = true;
@@ -537,8 +542,20 @@ public final class Duty {
         if (this.alone > ALONE || this.watchers.isEmpty() && !probes && this.alone > 100 || this.ward.left() <= 0.0F) {
             this.end(false);
         } else if (this.ticks >= this.start(this.hours) && !probes) {
-            this.end(true);
+            if (this.ward.cradle()) {
+                this.end(true);
+            } else if (this.cock == null) {
+                Daybreak.comes(this);
+            } else if (this.cock.isRemoved()) {
+                // (somebody has sent him away)
+                this.end(true);
+            }
         }
+    }
+
+    /** The sun is up. */
+    public void dawns() {
+        this.end(true);
     }
 
     // ------------------------------------------------------------------------------------------------ by the clock
@@ -949,6 +966,9 @@ public final class Duty {
             e.discard();
         }
         this.foes.clear();
+        if (this.cock != null && !well) {
+            this.cock.discard();
+        }
         for (ServerPlayerEntity p : this.inside()) {
             QuietNet.clock(p, this);
             this.fromSky(p, well ? QuietThings.MORNING : QuietThings.WAKES, 1.0F, 1.0F);

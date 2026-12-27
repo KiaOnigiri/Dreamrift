@@ -72,7 +72,7 @@ public final class Guards {
     }
 
     /** Whether one that lives is one of them: whatever has the name of a thing that is. */
-    static boolean is(Entity e) {
+    public static boolean is(Entity e) {
         return e instanceof LivingEntity && Registries.ITEM.getOrEmpty(Registries.ENTITY_TYPE.getId(e.getType())).map(i -> new ItemStack(i).isIn(QuietThings.GUARDS)).orElse(false) || e.getType().isIn(QuietThings.GUARD_FOLK);
     }
 
