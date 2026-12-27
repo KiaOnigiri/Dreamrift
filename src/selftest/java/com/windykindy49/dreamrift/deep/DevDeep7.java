@@ -656,5 +656,6 @@ public final class DevDeep7 {
             deep.setBlockState(high, Blocks.AIR.getDefaultState());
             note("said meanwhile: " + DevDeepDoor.told(p));
         });
+        after(5, () -> DevWindows.afterwards(deep, ocean));
     }
 }

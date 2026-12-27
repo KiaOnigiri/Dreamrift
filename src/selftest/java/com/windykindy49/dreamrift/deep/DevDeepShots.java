@@ -48,6 +48,7 @@ public final class DevDeepShots {
 
     public static void init() {
         script = Path.of(System.getProperty("dreamrift.deep.shots"));
+        DeepChunkGenerator.bare = Boolean.getBoolean("dreamrift.deep.bare");
         ClientTickEvents.END_CLIENT_TICK.register(DevDeepShots::tick);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(DevDeepLast::tick);
     }

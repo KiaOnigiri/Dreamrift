@@ -266,6 +266,7 @@ public final class DevDeep1 {
             check("no block of the deep sounds of the game's own", DevDeep1::voiced);
             check("in two hundred oceans nothing that is built stands on anything else that is", DevDeep1::apart);
             check("nothing is built beyond the box of its piece", DevDeep1::within);
+            DevWindows.onPaper();
             sleep(p);
             check("one is asleep", () -> SleepManager.isAsleep(p));
             check("the way down is shut to one who has not beaten the Eater", () -> !Deep.open(p));

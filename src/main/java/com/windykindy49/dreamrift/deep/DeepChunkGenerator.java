@@ -281,8 +281,11 @@ public class DeepChunkGenerator extends ChunkGenerator {
         pieces(canvas, ocean, x0, z0);
     }
 
+    /** For the pictures of the checks: houses as they were laid at first, with nothing about their windows. */
+    static boolean bare;
+
     private static void pieces(DeepBuild.Canvas canvas, Ocean ocean, int x0, int z0) {
-        pieces(canvas, ocean, x0, z0, false);
+        pieces(canvas, ocean, x0, z0, bare);
     }
 
     private static void pieces(DeepBuild.Canvas canvas, Ocean ocean, int x0, int z0, boolean bare) {
