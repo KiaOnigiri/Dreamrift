@@ -178,7 +178,15 @@ public final class DevGuardShots {
                     }
                 }
             });
-            case "gblock" -> server(client, (s, p) -> where(s, p).setBlockState(at(a, 1), Registries.BLOCK.get(new Identifier(a[4].contains(":") ? a[4] : "dreamrift:" + a[4])).getDefaultState()));
+            // gblock dx dy dz <what>: a plant that is two blocks tall comes whole
+            case "gblock" -> server(client, (s, p) -> {
+                BlockState b = Registries.BLOCK.get(new Identifier(a[4].contains(":") ? a[4] : "dreamrift:" + a[4])).getDefaultState();
+                if (b.getBlock() instanceof net.minecraft.block.TallPlantBlock) {
+                    net.minecraft.block.TallPlantBlock.placeAt(where(s, p), b, at(a, 1), Block.NOTIFY_ALL);
+                } else {
+                    where(s, p).setBlockState(at(a, 1), b);
+                }
+            });
             // gmob <type> dx dy dz yaw [ai]
             case "gmob" -> server(client, (s, p) -> {
                 ServerWorld w = where(s, p);
