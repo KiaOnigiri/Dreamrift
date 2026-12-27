@@ -1306,6 +1306,58 @@ ddddddd
         s.put('claws', face, col(0), 0, BONE[4]); s.put('claws', face, col(1), 0, BONE[2])
     s.save('entity/wandering_nightmare.png'); glow.save('entity/wandering_nightmare_eyes.png')
 
+CUB = dict(body=(0, 0, 5, 4, 8), skull=(26, 0, 6, 5, 5), ear=(48, 0, 2, 2, 4), snout=(26, 10, 4, 2, 3), tail_tip=(40, 10, 2, 2, 3), plate=(50, 10, 1, 3, 2), leg=(0, 12, 2, 5, 2), tail=(8, 12, 2, 2, 4), collar=(26, 16, 6, 5, 1))
+
+@creature
+def nightmareling():
+    """Its cub, no larger than a cat, in flat tones and pixels of the common size: two eyes, three ribs with the fire between them, the end of the tail a coal."""
+    s, glow = Skin(64, 32), Skin(64, 32)
+    back, hide, low, dark = [rgb(c) for c in ('3a2a58', '2b1e46', '1d1532', '120d1e')]
+    horn = [rgb(c) for c in ('372e4e', '6a6080', 'a59cae')]
+    bone, fire, ember, coal = rgb('b6b0be'), rgb('ffd27a'), rgb('ea642e'), rgb('8a2320')
+    for name, (u, v, w, h, d) in CUB.items():
+        s.box(name, u, v, w, h, d, [hide], plain, edges=0)
+        for face, (_, _, fw, fh) in s.faces(name).items():
+            for y in range(fh):
+                for x in range(fw):
+                    behind = x if face == 'left' else fw - 1 - x if face == 'right' else fh - 1 - y if face in ('top', 'bottom') else d - 1 if face == 'back' else 0      # how far from its front
+                    if name == 'ear':
+                        c = horn[min(2, behind * 3 // d)]                                 # horn, paler towards the end
+                    elif name == 'plate':
+                        c = horn[2 if face == 'top' else 0 if face == 'bottom' else max(0, h - 1 - y)]
+                    elif name == 'leg':
+                        c = (bone if face == 'front' else horn[1]) if y == h - 1 and face not in ('top', 'bottom') else low if y < 2 or face in ('top', 'bottom') else horn[0]
+                    elif name == 'collar':
+                        shine(s, glow, name, face, x, y, rgb('4fd8c4') if (x + y) % 3 else rgb('c8fff4'), day=0.6, night=0.4)
+                        continue
+                    elif name == 'tail_tip':
+                        shine(s, glow, name, face, x, y, (coal, ember, fire)[behind])      # it glows at the end, and less towards the root
+                        continue
+                    else:
+                        c = back if face == 'top' else dark if face == 'bottom' else back if y == 0 and name != 'snout' else low if y == fh - 1 else hide
+                    s.put(name, face, x, y, c)
+    for face, col, fw in flanks(s, 'body'):                                              # three ribs, and the fire seen between them
+        for i in range(2, 7):
+            for y in (1, 2):
+                if i % 2 == 0:
+                    s.put('body', face, col(i), y, bone)
+                else:
+                    shine(s, glow, 'body', face, col(i), y, fire if y == 1 else ember)
+    w = CUB['skull'][2]
+    for y in (1, 2):                                                                     # an eye to a side, on the face alone, as round as a cub's are
+        for x, c in ((0, rgb('ffe08a')), (1, rgb('f0803a'))):
+            shine(s, glow, 'skull', 'front', x, y, c, day=0.45, night=0.85); shine(s, glow, 'skull', 'front', w - 1 - x, y, c, day=0.45, night=0.85)
+        for x in range(2, w - 2):
+            s.put('skull', 'front', x, y, low)
+    w = CUB['snout'][2]
+    for x in range(w):                                                                   # nostrils, and two teeth that do not fit in
+        s.put('snout', 'front', x, 0, K if x in (0, w - 1) else hide); s.put('snout', 'front', x, 1, bone if x in (0, w - 1) else dark)
+    for face, col, fw in flanks(s, 'snout'):
+        for i in range(fw):
+            s.put('snout', face, col(i), 1, bone if i == 0 else dark)
+    glow.boxes = s.boxes
+    s.save('entity/nightmareling.png'); glow.save('entity/nightmareling_eyes.png')
+
 # ------------------------------------------------------------------ the sky whale and the island on its back
 def _whale(withered):
     import numpy as np
