@@ -178,6 +178,19 @@ public final class DevSelfTest5u {
                 boolean ok = DevSelfTest3b.walkable(dw, p.getBlockPos(), landing);
                 if (!ok) {
                     Dreamrift.LOG.error("SELFTEST note: no way on foot from " + p.getBlockPos() + " to " + landing);
+                    if (all) {
+                        DevSelfTest3b.map(dw, p.getBlockPos(), 90, 30);
+                    }
+                    BlockPos near = new BlockPos(3, 100, 11);
+                    for (int y = 98; y <= 102; y++) {
+                        for (int z = 8; z <= 15; z++) {
+                            StringBuilder line = new StringBuilder();
+                            for (int x = -2; x <= 8; x++) {
+                                line.append(net.minecraft.registry.Registries.BLOCK.getId(dw.getBlockState(new BlockPos(x, y, z)).getBlock()).getPath()).append(' ');
+                            }
+                            Dreamrift.LOG.info("SELFTEST blocks y " + y + " z " + z + " from x -2: " + line);
+                        }
+                    }
                 }
                 all &= ok;
                 double far = Math.sqrt(landing.getSquaredDistance(o.getX(), landing.getY(), o.getZ()));

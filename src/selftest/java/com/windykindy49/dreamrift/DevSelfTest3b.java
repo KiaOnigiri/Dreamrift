@@ -125,6 +125,49 @@ final class DevSelfTest3b {
         return false;
     }
 
+    /** What of a place can be stood on and what is reached from a spot, for the log: for each column the height one stands at (0 = {@code low}, then 1..9, a..z), in capitals or with a bar if it is reached. */
+    static void map(ServerWorld w, BlockPos from, int low, int r) {
+        Set<BlockPos> got = new HashSet<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        for (int dy = 1; dy >= -3; dy--) {
+            if (stand(w, from.up(dy))) {
+                queue.add(from.up(dy));
+                got.add(from.up(dy));
+                break;
+            }
+        }
+        while (!queue.isEmpty() && got.size() < 40000) {
+            BlockPos at = queue.poll();
+            for (Direction dir : Direction.Type.HORIZONTAL) {
+                for (int dy = 1; dy >= -3; dy--) {
+                    BlockPos next = at.offset(dir).up(dy);
+                    if (stand(w, next) && (dy != 1 || open(w, at.up(2))) && (dy >= 0 || open(w, at.offset(dir)) && open(w, at.offset(dir).up()))) {
+                        if (got.add(next)) {
+                            queue.add(next);
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        for (int z = from.getZ() - r; z <= from.getZ() + r; z++) {
+            StringBuilder line = new StringBuilder();
+            for (int x = from.getX() - r; x <= from.getX() + r; x++) {
+                char c = ' ';
+                boolean mine = false;
+                for (int y = low; y < low + 30; y++) {
+                    BlockPos p = new BlockPos(x, y, z);
+                    if (stand(w, p) && (c == ' ' || !mine && got.contains(p))) {
+                        c = Character.forDigit(Math.min(y - low, 35), 36);
+                        mine = got.contains(p);
+                    }
+                }
+                line.append(c == ' ' && !w.getBlockState(new BlockPos(x, from.getY(), z)).isAir() ? '#' : c).append(mine ? '\'' : ' ');
+            }
+            com.windykindy49.dreamrift.Dreamrift.LOG.info("SELFTEST map z " + String.format("%4d", z) + " |" + line);
+        }
+    }
+
     private static void aim(Vec3d target) {
         Vec3d e = p.getEyePos();
         double dx = target.x - e.x, dy = target.y - e.y, dz = target.z - e.z;
