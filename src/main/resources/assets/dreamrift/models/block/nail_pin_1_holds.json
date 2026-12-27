@@ -1,0 +1,281 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "nail": "dreamrift:block/nail_pin",
+    "particle": "dreamrift:block/nail_pin",
+    "thread": "dreamrift:block/nail_thread",
+    "cracks": "dreamrift:block/nail_cracks"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        7.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#nail",
+          "uv": [
+            0.0,
+            4.25,
+            1.0,
+            8.0
+          ]
+        },
+        "south": {
+          "texture": "#nail",
+          "uv": [
+            0.0,
+            4.25,
+            1.0,
+            8.0
+          ]
+        },
+        "east": {
+          "texture": "#nail",
+          "uv": [
+            0.0,
+            4.25,
+            1.0,
+            8.0
+          ]
+        },
+        "west": {
+          "texture": "#nail",
+          "uv": [
+            0.0,
+            4.25,
+            1.0,
+            8.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        7.5,
+        2
+      ],
+      "to": [
+        14,
+        9.0,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            11.0,
+            8.0,
+            11.75
+          ]
+        },
+        "south": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            11.0,
+            8.0,
+            11.75
+          ]
+        },
+        "east": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            11.0,
+            8.0,
+            11.75
+          ]
+        },
+        "west": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            11.0,
+            8.0,
+            11.75
+          ]
+        },
+        "up": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            0.0,
+            8.0,
+            6.0
+          ]
+        },
+        "down": {
+          "texture": "#nail",
+          "uv": [
+            8.0,
+            0.0,
+            14.0,
+            6.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        9.0,
+        4
+      ],
+      "to": [
+        12,
+        10.5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            12.5,
+            6.0,
+            13.25
+          ]
+        },
+        "south": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            12.5,
+            6.0,
+            13.25
+          ]
+        },
+        "east": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            12.5,
+            6.0,
+            13.25
+          ]
+        },
+        "west": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            12.5,
+            6.0,
+            13.25
+          ]
+        },
+        "up": {
+          "texture": "#nail",
+          "uv": [
+            2.0,
+            6.5,
+            6.0,
+            10.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.4,
+        5.9,
+        6.4
+      ],
+      "to": [
+        9.6,
+        7.5,
+        9.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#thread",
+          "uv": [
+            0,
+            0,
+            5,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#thread",
+          "uv": [
+            0,
+            0,
+            5,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#thread",
+          "uv": [
+            0,
+            0,
+            5,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#thread",
+          "uv": [
+            0,
+            0,
+            5,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#thread",
+          "uv": [
+            0,
+            0,
+            5,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#thread",
+          "uv": [
+            0,
+            0,
+            5,
+            2
+          ]
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        0,
+        0.02,
+        0
+      ],
+      "to": [
+        16,
+        0.02,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cracks",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "shade": false
+    }
+  ]
+}

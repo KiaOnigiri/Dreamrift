@@ -36,7 +36,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 
-/** Night that is taken from one place and put in another: a bottle held up to the sky; the four nails and what each is made after; who comes for them, who watches by them, and what is owed. */
+/** Night that is taken from one place and put in another: a bottle held up to the sky; the nails and what each is made after; who comes for them, who watches by them, and what is owed. */
 public final class DevSelfTest5y {
     private static ServerPlayerEntity p;
     private static MinecraftServer server;
@@ -104,6 +104,8 @@ public final class DevSelfTest5y {
                     case 'I' -> Items.IRON_INGOT;
                     case 'B' -> Items.IRON_BLOCK;
                     case 'D' -> Items.DIAMOND;
+                    case 'R' -> Items.RED_DYE;
+                    case 'G' -> Items.GOLD_BLOCK;
                     case 'O' -> nail == ModItems.BAD_NAIL ? ModItems.MATURE_ONIRITE : ModItems.REINFORCED_ONIRITE;
                     default -> Items.AIR;
                 };
@@ -139,12 +141,14 @@ public final class DevSelfTest5y {
             hour(14000L);
             p.teleport(ow, AT.getX() + 6.5, Y, AT.getZ() + 0.5, 90.0F, 0.0F);
             set(Blocks.AIR);
-            numbers = new int[]{BorrowedNight.BAD_HOLDS, BorrowedNight.MIDNIGHT_HOLDS, BorrowedNight.BAD_NOTCH, BorrowedNight.MIDNIGHT_NOTCH, BorrowedNight.FROM_AFAR, BorrowedNight.FIRST_COME, BorrowedNight.SLEEPLESS_NOTCH, BorrowedNight.EATER_NOTCH};
+            numbers = new int[]{BorrowedNight.BAD_HOLDS, BorrowedNight.MIDNIGHT_HOLDS, BorrowedNight.BAD_NOTCH, BorrowedNight.MIDNIGHT_NOTCH, BorrowedNight.FROM_AFAR, BorrowedNight.FIRST_COME, BorrowedNight.SLEEPLESS_NOTCH, BorrowedNight.EATER_NOTCH,
+                BorrowedNight.PIN_NOTCH, BorrowedNight.DOUBLE_NOTCH, BorrowedNight.THIRTEENTH_NOTCH};
             // ---- what they are made after
             check("a bad dream's nail is made after the trophy of a nightmare, and the trophy stays", makes(ModItems.BAD_NAIL, ModItems.NIGHTMARE_TROPHY, " T ", "VIO"));
             check("a midnight nail after the head of the Night Terror, and the head stays", makes(ModItems.MIDNIGHT_NAIL, ModItems.TERROR_TROPHY, "VTV", " B ", " O "));
-            check("an Eater's nail after the head of the Eater of Dreams, or after the watch of the master of the hotel", makes(ModItems.EATER_NAIL, ModItems.EATER_TROPHY, "VTV", "OBO", " V ")
-                && makes(ModItems.EATER_NAIL, com.windykindy49.dreamrift.hotel.HotelItems.WATCH, "VTV", "OBO", " V "));
+            check("an Eater's nail after the head of the Eater of Dreams", makes(ModItems.EATER_NAIL, ModItems.EATER_TROPHY, "VTV", "OBO", " V "));
+            check("the three from the chapters after the horns, the cup and the pendulum, and those stay as well", makes(ModItems.PIN_NAIL, ModItems.BOGEY_TROPHY, "VTV", "RBR", " O ")
+                && makes(ModItems.DOUBLE_NAIL, ModItems.DOUBLE_TROPHY, "VTV", "BOB", " V ") && makes(ModItems.THIRTEENTH_NAIL, ModItems.MANAGER_TROPHY, "VTV", "OGO", " V "));
             Item folded = net.minecraft.registry.Registries.ITEM.get(Dreamrift.id("deep_folded"));
             check("a sleepless nail after Insomnia, folded up", makes(ModItems.SLEEPLESS_NAIL, folded, "VTV", "ODO", "V V"));
             check("a lesser trophy does not make a greater nail", !makes(ModItems.EATER_NAIL, ModItems.NIGHTMARE_TROPHY, "VTV", "OBO", " V "));
@@ -442,6 +446,7 @@ public final class DevSelfTest5y {
             BorrowedNight.SLEEPLESS_NOTCH = numbers[6];
             BorrowedNight.EATER_NOTCH = numbers[7];
         });
+        ways();
         if (System.getProperty("dreamrift.nail.siege") != null) {
             siege();
         }
@@ -459,6 +464,171 @@ public final class DevSelfTest5y {
             ow.setChunkForced(AT.getX() >> 4, AT.getZ() >> 4, false);
             DevSelfTest.day();
         });
+    }
+
+    private static BlockPos other;
+    private static net.minecraft.util.math.Vec3d stood;
+
+    /** A nail of this grade is driven in by three blows, with nothing owed and nobody about; what comes after is told in {@code then}. */
+    private static void nails(Block nail, int notch, Runnable then) {
+        after(5, () -> {
+            forgive();
+            away();
+            hour(16000L);
+            BorrowedNight.FIRST_COME = 100000;
+            BorrowedNight.PIN_NOTCH = BorrowedNight.DOUBLE_NOTCH = BorrowedNight.THIRTEENTH_NOTCH = notch;
+            p.teleport(ow, AT.getX() + 3.5, Y, AT.getZ() + 0.5, 90.0F, 0.0F);
+            set(nail);
+            strike();
+        });
+        after(10, DevSelfTest5y::strike);
+        after(10, () -> {
+            strike();
+            then.run();
+        });
+    }
+
+    private static SleeplessEntity comes(double x, double z, BlockPos to) {
+        SleeplessEntity e = com.windykindy49.dreamrift.registry.ModEntities.SLEEPLESS.create(ow);
+        e.refreshPositionAndAngles(AT.getX() + 0.5 + x, Y, AT.getZ() + 0.5 + z, 0.0F, 0.0F);
+        e.pullAt(to);
+        ow.spawnEntity(e);
+        return e;
+    }
+
+    /** What the three from the chapters beside the way can do and the others can't. */
+    private static void ways() {
+        // ---- the drawing pin: about it they are toys
+        nails(ModBlocks.PIN_NAIL, 60, () -> check("a giant drawing pin holds the moon", BorrowedNight.nailed(server)));
+        after(2, () -> {
+            comes(1.4, 0.0, AT);
+            comes(0.0, 24.0, AT).setAiDisabled(true);
+        });
+        after(20, () -> {
+            List<SleeplessEntity> all = pullers();
+            SleeplessEntity near = all.stream().min(java.util.Comparator.comparingDouble(e -> e.squaredDistanceTo(AT.toCenterPos()))).orElseThrow(), far = all.stream().max(java.util.Comparator.comparingDouble(e -> e.squaredDistanceTo(AT.toCenterPos()))).orElseThrow();
+            check("whoever is near it is no larger than a toy, and whoever is far off is", all.size() == 2 && near.small() && !far.small() && near.getHeight() < far.getHeight() * 0.6F);
+            two = night().notches();
+        });
+        after(50, () -> {
+            check("and it takes a toy twice as long", night().notches() == 3);
+        });
+        after(75, () -> {
+            check("but in the end it comes out by a notch all the same", night().notches() == 2);
+            SleeplessEntity near = pullers().stream().filter(SleeplessEntity::small).findFirst().orElseThrow();
+            float hp = near.getHealth();
+            near.damage(ow.getDamageSources().playerAttack(p), 2.0F);
+            check("a toy is hurt three times as much", !near.isAlive() || near.getHealth() <= hp - 5.5F);
+            BorrowedNight.broken(ow, AT);
+        });
+        // ---- the one with two heads
+        nails(ModBlocks.DOUBLE_NAIL, 40, () -> check("a nail with two heads holds the moon", BorrowedNight.nailed(server)));
+        after(20, () -> {
+            other = BorrowedNight.falseOne(server);
+            check("and there is another just like it not far off", other != null && ow.getBlockState(other).isOf(ModBlocks.DOUBLE_NAIL) && ow.getBlockState(other).get(MoonNailBlock.HOLDS) && !other.isWithinDistance(AT, 6.0) && other.isWithinDistance(AT, 24.0));
+            BorrowedNight.hurry = true;
+        });
+        after(10, () -> {
+            List<SleeplessEntity> all = pullers();
+            check("every other one of them goes for the wrong one", all.size() == 2 && other != null && all.stream().filter(e -> e.pullsAt(other)).count() == 1);
+            for (SleeplessEntity e : all) {
+                BlockPos to = e.pullsAt(other) ? other : AT.add(30, 0, 0);
+                e.refreshPositionAndAngles(to.getX() + 1.9, to.getY(), to.getZ() + 0.5, 0.0F, 0.0F);
+                if (!e.pullsAt(other)) {
+                    e.discard();
+                }
+            }
+        });
+        after(100, () -> {
+            int is = other != null && ow.getBlockState(other).getBlock() instanceof MoonNailBlock ? ow.getBlockState(other).get(MoonNailBlock.DRIVEN) : 0;
+            Dreamrift.LOG.info("SELFTEST note: the night: the false one is in by " + is + ", the right one by " + night().notches());
+            check("the wrong one comes out, and the right one does not stir", is < 3 && night().notches() == 3 && BorrowedNight.nailed(server));
+            if (BorrowedNight.falseOne(server) != null) {
+                BlockPos q = BorrowedNight.falseOne(server);
+                BorrowedNight.strike(ow, q, ow.getBlockState(q), p);
+            }
+            check("struck, it is in pieces, and whoever pulled at it sees the right one", BorrowedNight.falseOne(server) == null && ow.getBlockState(other).isAir() && BorrowedNight.nailed(server) && pullers().stream().allMatch(e -> e.pullsAt(AT)));
+            away();
+        });
+        after(BorrowedNight.DECOY_AGAIN + 20, () -> {
+            check("after a while there is one again", BorrowedNight.falseOne(server) != null);
+            other = BorrowedNight.falseOne(server);
+            BorrowedNight.broken(ow, AT);
+            check("and it goes when the right one goes", BorrowedNight.falseOne(server) == null && (other == null || ow.getBlockState(other).isAir()));
+        });
+        // ---- the thirteenth
+        nails(ModBlocks.THIRTEENTH_NAIL, 20, () -> {
+            check("the thirteenth holds the moon", BorrowedNight.nailed(server));
+            SleeplessEntity e = comes(1.4, 0.0, AT);
+            stood = e.getPos();
+        });
+        DevSelfTest.until("the thirteenth has been torn out once", 400, () -> night().writeNbt(new NbtCompound()).getBoolean("rewound") || !BorrowedNight.nailed(server));
+        after(1, () -> {
+            List<SleeplessEntity> all = pullers();
+            Dreamrift.LOG.info("SELFTEST note: the night: the thirteenth goes back; one stands " + all.stream().map(e -> Math.round(Math.sqrt(e.squaredDistanceTo(AT.toCenterPos())))).toList() + " off");
+            check("torn out, it is in the ground again, and whoever tore it out is where it was before", BorrowedNight.nailed(server) && in() == 3 && night().notches() == 3 && all.stream().allMatch(e -> e.squaredDistanceTo(AT.toCenterPos()) > 25.0));
+            for (SleeplessEntity e : all) {
+                e.refreshPositionAndAngles(stood.x, stood.y, stood.z, 0.0F, 0.0F);
+            }
+        });
+        DevSelfTest.until("the thirteenth has been torn out twice", 600, () -> !BorrowedNight.nailed(server));
+        after(2, () -> {
+            check("but once a night only", ow.getBlockState(AT).isAir());
+            away();
+            forgive();
+            BorrowedNight.PIN_NOTCH = numbers[8];
+            BorrowedNight.DOUBLE_NOTCH = numbers[9];
+            BorrowedNight.THIRTEENTH_NOTCH = numbers[10];
+            BorrowedNight.FIRST_COME = numbers[5];
+        });
+        keepsakes();
+    }
+
+    /** What is kept of the last ones: each does its small thing. */
+    private static void keepsakes() {
+        after(5, () -> {
+            set(Blocks.AIR);
+            hour(16000L);
+            p.teleport(ow, AT.getX() + 3.5, Y, AT.getZ() + 0.5, 90.0F, 0.0F);
+            ow.setBlockState(AT, ModBlocks.MANAGER_TROPHY.getDefaultState());
+            ow.setBlockState(AT.north(2), ModBlocks.BOGEY_TROPHY.getDefaultState());
+            ow.setBlockState(AT.south(2), ModBlocks.DOUBLE_TROPHY.getDefaultState());
+        });
+        after(25, () -> {
+            check("the pendulum goes as long as nobody is about", !ow.getBlockState(AT).get(com.windykindy49.dreamrift.block.Keepsakes.Pendulum.STILL));
+            net.minecraft.entity.mob.ZombieEntity z = net.minecraft.entity.EntityType.ZOMBIE.create(ow);
+            z.refreshPositionAndAngles(AT.getX() - 4.5, Y, AT.getZ() + 0.5, 0.0F, 0.0F);
+            z.setPersistent();
+            z.setTarget(p);
+            ow.spawnEntity(z);
+        });
+        after(25, () -> {
+            check("and stands still when a monster is near, and a comparator can tell", ow.getBlockState(AT).get(com.windykindy49.dreamrift.block.Keepsakes.Pendulum.STILL) && ow.getBlockState(AT).getComparatorOutput(ow, AT) == 15);
+            net.minecraft.entity.mob.ZombieEntity z = ow.getEntitiesByClass(net.minecraft.entity.mob.ZombieEntity.class, new Box(AT).expand(24.0), e -> true).get(0);
+            z.refreshPositionAndAngles(AT.getX() - 1.5, Y, AT.getZ() - 1.5, 0.0F, 0.0F);
+            use(AT.north(2));
+            check("the horns say it once, and are out of breath", !ow.getBlockState(AT.north(2)).get(com.windykindy49.dreamrift.block.Keepsakes.Horns.READY) && com.windykindy49.dreamrift.core.Fright.has(z));
+        });
+        after(60, () -> {
+            net.minecraft.entity.mob.ZombieEntity z = ow.getEntitiesByClass(net.minecraft.entity.mob.ZombieEntity.class, new Box(AT).expand(40.0), e -> true).get(0);
+            Dreamrift.LOG.info("SELFTEST note: the night: the zombie is " + Math.round(Math.sqrt(z.squaredDistanceTo(AT.north(2).toCenterPos()))) + " blocks off the horns, after " + z.getTarget());
+            check("whoever has heard them runs, and forgets whom it was after", z.getTarget() == null && z.squaredDistanceTo(AT.north(2).toCenterPos()) > 36.0);
+            z.discard();
+            p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(ModEffects.WEARINESS, 2000));
+            use(AT.south(2));
+            check("a sip of the tea, and one is not tired any more", !p.hasStatusEffect(ModEffects.WEARINESS));
+            p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(ModEffects.WEARINESS, 2000));
+            use(AT.south(2));
+            check("but one a day is enough", p.hasStatusEffect(ModEffects.WEARINESS));
+            p.removeStatusEffect(ModEffects.WEARINESS);
+            for (BlockPos q : new BlockPos[]{AT, AT.north(2), AT.south(2)}) {
+                ow.setBlockState(q, Blocks.AIR.getDefaultState());
+            }
+        });
+    }
+
+    private static void use(BlockPos at) {
+        ow.getBlockState(at).onUse(ow, p, Hand.MAIN_HAND, new net.minecraft.util.hit.BlockHitResult(at.toCenterPos(), net.minecraft.util.math.Direction.UP, at, false));
     }
 
     private static int fightAt, blows, killed;
@@ -486,6 +656,9 @@ public final class DevSelfTest5y {
                 case "bad" -> ModBlocks.BAD_NAIL;
                 case "midnight" -> ModBlocks.MIDNIGHT_NAIL;
                 case "sleepless" -> ModBlocks.SLEEPLESS_NAIL;
+                case "pin" -> ModBlocks.PIN_NAIL;
+                case "double" -> ModBlocks.DOUBLE_NAIL;
+                case "thirteenth" -> ModBlocks.THIRTEENTH_NAIL;
                 default -> ModBlocks.EATER_NAIL;
             };
             after(2, () -> {

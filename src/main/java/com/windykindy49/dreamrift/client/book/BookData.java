@@ -39,9 +39,10 @@ public final class BookData {
      * A block of a chapter. "text" is words only; the others stand at the top of a page of their own with words under them: "craft"
      * (a crafting grid: {@code grid} of nine or four parts, {@code out}), "station" (a recipe of one of the mod's stations: parts in a
      * row, the station, the time), "item" (things shown large), "mob" (a creature), "draw" (a picture as wide as the page and so {@code high}).
+     * One that {@code waits} for a chapter is not there till that chapter is open.
      */
     public record Block(String type, String key, List<Part> grid, int wide, ItemStack out, String station, int ticks, List<ItemStack> items, Identifier entity, float scale, int variant,
-                        boolean shapeless, Identifier picture, int high) {
+                        boolean shapeless, Identifier picture, int high, String waits) {
     }
 
     /** A chapter. Some of its words may wait for others to be open: {@code grows} are those chapters. */
@@ -98,7 +99,7 @@ public final class BookData {
         }
         return new Block(type, key, grid, JsonHelper.getInt(o, "wide", 3), out, JsonHelper.getString(o, "station", ""), JsonHelper.getInt(o, "ticks", 0), items,
             o.has("e") ? new Identifier(o.get("e").getAsString()) : null, JsonHelper.getFloat(o, "s", 30.0F), JsonHelper.getInt(o, "v", -1), JsonHelper.getBoolean(o, "shapeless", false),
-            o.has("img") ? new Identifier(o.get("img").getAsString()) : null, JsonHelper.getInt(o, "h", 64));
+            o.has("img") ? new Identifier(o.get("img").getAsString()) : null, JsonHelper.getInt(o, "h", 64), JsonHelper.getString(o, "if", ""));
     }
 
     public static BookData load() {

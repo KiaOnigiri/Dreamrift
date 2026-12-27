@@ -459,6 +459,9 @@ public final class DreamLife {
             case "raid" -> Blocks.BELL;
             case "dreamrift:night_terror" -> ModBlocks.TERROR_TROPHY;
             case "dreamrift:dream_eater" -> ModBlocks.EATER_TROPHY;
+            case "dreamrift:hotel_manager" -> ModBlocks.MANAGER_TROPHY;
+            case "dreamrift:bed_bogey" -> ModBlocks.BOGEY_TROPHY;
+            case "dreamrift:waking_double" -> ModBlocks.DOUBLE_TROPHY;
             default -> Blocks.GOLD_BLOCK;
         }).getDefaultState();
     }

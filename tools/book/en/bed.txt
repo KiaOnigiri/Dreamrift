@@ -1122,6 +1122,8 @@ Make the bogeyman laugh
 
 Something black and soft, and afraid of the dark itself. You will be asked what to do with it.
 
+It has no more use for its [[keepsakes|horns]]. They will be in the parcel in the morning.
+
 @@ bed_bogey_after.2
 ## Take him along
 He becomes your [[companions|companion]], only he needs no collar: he goes with you in dreams, and at night in the waking world. By day he sleeps as a spark at your shoulder.

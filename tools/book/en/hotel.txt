@@ -713,7 +713,7 @@ Lose, and nothing but this night is lost. He can be called on another.
 
 ?!hotel_watch And what happens if he stops, the house rules do not say.
 
-?hotel_watch When he stops, the hall applauds, the dancers go home, and the door at the far end is unlocked. Everybody who fought him gets [[hotel_watch|his watch]], [[hotel_strange_key|a key to another's room]], thirteen tips, thirteen dreams and [[hotel_guest_card|the card of a permanent guest]].
+?hotel_watch When he stops, the hall applauds, the dancers go home, and the door at the far end is unlocked. Everybody who fought him gets [[hotel_watch|his watch]], [[keepsakes|his pendulum]], [[hotel_strange_key|a key to another's room]], thirteen tips, thirteen dreams and [[hotel_guest_card|the card of a permanent guest]].
 
 // ------------------------------------------------------------
 @@ hotel_room_long.title
