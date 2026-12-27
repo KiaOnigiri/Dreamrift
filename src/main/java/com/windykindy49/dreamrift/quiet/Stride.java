@@ -33,6 +33,16 @@ public final class Stride {
         return new Stride(who, Field.Gait.FOOT);
     }
 
+    /** For whoever is heard on boards, and cannot set a foot on what is soft. */
+    public static Stride onBoards(MobEntity who) {
+        return new Stride(who, Field.Gait.BOARDS);
+    }
+
+    /** For whoever is only moving air, and is stopped by whatever stops air. */
+    public static Stride inAir(MobEntity who) {
+        return new Stride(who, Field.Gait.AIR);
+    }
+
     Stride(MobEntity who, Field.Gait gait) {
         this.who = who;
         this.gait = gait;
@@ -153,6 +163,14 @@ public final class Stride {
         }
         int way = field.way(at), next = Field.go(at, way);
         Vec3d here = this.who.getPos();
+        if (this.gait == Field.Gait.BOARDS && field.soft(next) && !field.soft(at)) {
+            // here it goes no farther
+            this.how(WALKS);
+            this.still = 0;
+            this.was = here;
+            this.stays();
+            return false;
+        }
         // ---- whoever gets nowhere goes through what is in the way
         if (this.who.age % 10 == 0) {
             boolean stands = here.squaredDistanceTo(this.was) < 0.12 * 0.12;
@@ -223,6 +241,13 @@ public final class Stride {
 
     private int here(Island land, Field field) {
         int at = this.spot(land);
+        if (this.gait == Field.Gait.AIR) {
+            // (it hangs a little over the way)
+            for (int n = 0; n < 4 && at >= Field.LAYER && field.far(at) == Field.NO; n++) {
+                at -= Field.LAYER;
+            }
+            return at;
+        }
         return at >= 0 && field.solid(at) && !field.solid(at + Field.LAYER) ? at + Field.LAYER : at;
     }
 
@@ -262,6 +287,28 @@ public final class Stride {
             }
         }
         return best < 0 ? null : this.middle(land, best).add(this.ox * 0.7, 0.0, this.oz * 0.7);
+    }
+
+    /** For whoever drifts: where to, some way on. Null if it is there; and if what is next is shut to it, or there is no way at all. */
+    public Vec3d drifts(Duty duty) {
+        Island land = duty.island;
+        Field field = duty.field(this.gait);
+        int at = this.here(land, field), on = at;
+        for (int n = 0; field.ready() && n < 3; n++) {
+            int way = field.way(on);
+            if (way < 0) {
+                break;
+            }
+            int next = Field.go(on, way);
+            if ((field.ground(next) & Field.PASS) == 0) {
+                break;
+            }
+            on = next;
+            if (way > 7) {
+                break;
+            }
+        }
+        return on == at ? null : this.middle(land, on).add(0.0, 0.35, 0.0);
     }
 
     /** The floor by this spot, no higher than a step up and no further than a fall one gets up from; null if there is none, or something is in the way. */
@@ -328,7 +375,7 @@ public final class Stride {
             // (as wide as their shoulders)
             for (int q = 0; q < 4; q++) {
                 int c = land.index(MathHelper.floor(x + ((q & 1) == 0 ? 0.3 : -0.3)), y, MathHelper.floor(z + ((q & 2) == 0 ? 0.3 : -0.3)));
-                if (c < 0 || (field.ground(c) & Field.PASS) == 0 || !field.held(c)) {
+                if (c < 0 || (field.ground(c) & Field.PASS) == 0 || !field.held(c) || this.gait == Field.Gait.BOARDS && field.soft(c)) {
                     return false;
                 }
             }

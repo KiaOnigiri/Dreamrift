@@ -165,6 +165,11 @@ final class Field {
         return (this.ground(index) & (PASS | DOOR)) == 0;
     }
 
+    /** Whether whoever is there stands on something soft. */
+    boolean soft(int index) {
+        return (this.ground(index) & SOFT) != 0 || (this.ground(index) & SELF) == 0 && (this.ground(index - LAYER) & SOFT) != 0;
+    }
+
     /** Whether somebody who is there has something under their feet, or about them, that holds them. */
     boolean held(int index) {
         return (this.ground(index) & (SELF | WET | CLIMB)) != 0 || (this.ground(index - LAYER) & TOP) != 0;

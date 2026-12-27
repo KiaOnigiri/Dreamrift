@@ -80,7 +80,7 @@ public final class Duty {
         final UUID id;
         final BlockPos chair;
         final float yaw;
-        int state = NODDING, nod, rest, tend, tends, asked = -1000;
+        int state = NODDING, nod, rest, tend, tends, hands, asked = -1000;
         /** For how many ticks they have been there. */
         int stood;
 
@@ -114,6 +114,10 @@ public final class Duty {
     private int gatesFor = -1;
     /** The beat all drops fall to: when the last one was, and when the next is. */
     int beat, beatLast;
+
+    /** Whoever sits on the one who sleeps, and when they last did. */
+    private MobEntity sitter;
+    private int sat;
 
     /** How many hours this night has. */
     final int hours;
@@ -503,6 +507,7 @@ public final class Duty {
                 this.out(w, SleepManager.Wake.WOKEN, true);
                 continue;
             }
+            w.hands = Math.max(0, w.hands - 1);
             if (w.tend > 0) {
                 w.tend--;
                 w.tends++;
@@ -705,6 +710,12 @@ public final class Duty {
             case SLEEPLESS -> QuietThings.SLEEPLESS;
             case MOSQUITO -> QuietThings.MOSQUITO;
             case DROP -> QuietThings.DROP;
+            case CREAK -> QuietThings.CREAK;
+            case DRAUGHT -> QuietThings.DRAUGHT;
+            case SHADOW -> QuietThings.SHADOW;
+            case THOUGHT -> QuietThings.THOUGHT;
+            case ALARM -> QuietThings.ALARM;
+            case CAT -> QuietThings.CAT;
         };
         MobEntity e = type.create(this.world);
         if (e == null) {
@@ -751,7 +762,7 @@ public final class Duty {
 
     // ------------------------------------------------------------------------------------------------ what goes on about the bed
 
-    void heard(float loud, Vec3d at, Entity who) {
+    public void heard(float loud, Vec3d at, Entity who) {
         if (this.phase == RUNS) {
             this.ward.hears(loud, at);
         }
@@ -796,11 +807,115 @@ public final class Duty {
         }
     }
 
+    /** Somebody has both hands full with something else than the bed. */
+    public void hands(ServerPlayerEntity player) {
+        Watcher w = this.watcher(player.getUuid());
+        if (w != null) {
+            w.hands = 7;
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ what those who come ask of it
+
+    /** One more of them has come about by itself; false if there are too many already. */
+    public boolean joins(MobEntity who) {
+        if (this.phase != RUNS || this.foes.size() >= CROWD + 8) {
+            return false;
+        }
+        this.foes.put(who.getUuid(), who);
+        return true;
+    }
+
+    /** One of them is no more, and nothing is left of it. */
+    public void gone(MobEntity who) {
+        this.foes.remove(who.getUuid());
+    }
+
+    /** A spot beside the bed to walk to, away from where this one is, and of such ground as it likes; null if there is none. */
+    public Vec3d besideBed(MobEntity who, java.util.function.Predicate<BlockState> ground) {
+        Field field = this.field(Field.Gait.FOOT);
+        List<Vec3d> all = new ArrayList<>();
+        for (int goal : this.goals) {
+            if (field.ready() && field.far(goal) == 0 && (field.ground(goal) & Field.PASS) != 0 && field.held(goal)) {
+                BlockPos at = this.island.at(goal);
+                BlockState in = this.world.getBlockState(at), on = in.isAir() ? this.world.getBlockState(at.down()) : in;
+                Vec3d p = Vec3d.ofBottomCenter(at);
+                if (ground.test(on) && p.squaredDistanceTo(who.getPos()) > 1.2) {
+                    all.add(p);
+                }
+            }
+        }
+        return all.isEmpty() ? null : all.get(this.world.random.nextInt(all.size()));
+    }
+
+    /** Somewhere on the island, not too far from the bed, where one can stand; null if there is no such place. */
+    public Vec3d somewhere(double most) {
+        Field field = this.field(Field.Gait.FOOT);
+        for (int n = 0; field.ready() && n < 40; n++) {
+            int i = (int)Math.round((this.world.random.nextDouble() * 2.0 - 1.0) * most), k = (int)Math.round((this.world.random.nextDouble() * 2.0 - 1.0) * most);
+            for (int j = 6; j > -6; j--) {
+                int at = this.island.index(this.island.here.add(i, j, k));
+                if (at >= 0 && field.far(at) != Field.NO && (field.ground(at) & Field.PASS) != 0 && field.held(at)) {
+                    return Vec3d.ofBottomCenter(this.island.at(at));
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Something does whoever sleeps good. */
+    public void soothes(float much) {
+        if (this.phase == RUNS && !this.pressed()) {
+            this.ward.soothed(much);
+        }
+    }
+
+    /** Whether some other shadow sits on whoever sleeps already. */
+    public boolean weighed(MobEntity who) {
+        return this.sitter != null && this.sitter != who && this.sitter.isAlive() && !this.sitter.isRemoved() && this.ticks - this.sat < 5;
+    }
+
+    public void weighs(MobEntity who) {
+        this.sitter = who;
+        this.sat = this.ticks;
+    }
+
+    /** Whether something lies so heavily on whoever sleeps that nothing one does for them is of any use. */
+    boolean pressed() {
+        return this.sitter != null && this.sitter.isAlive() && !this.sitter.isRemoved() && this.ticks - this.sat < 5;
+    }
+
+    /** Where the breast is of whoever sleeps, and which way they lie. */
+    public Vec3d chest() {
+        return this.ward.chest();
+    }
+
+    public float along() {
+        return this.ward.shown == null ? 0.0F : this.ward.shown.facing().asRotation();
+    }
+
+    /** The blanket is pulled off a little farther. */
+    public void bares() {
+        if (this.phase == RUNS) {
+            this.ward.bare(1);
+        }
+    }
+
+    /** A door that is shut rattles in its frame. */
+    public void rattles(BlockPos near) {
+        for (BlockPos p : BlockPos.iterate(near.add(-1, -1, -1), near.add(1, 1, 1))) {
+            if (this.world.getBlockState(p).getBlock() instanceof net.minecraft.block.DoorBlock) {
+                this.world.playSound(null, p, QuietThings.RATTLES, SoundCategory.BLOCKS, 0.7F, 0.9F + this.world.random.nextFloat() * 0.2F);
+                return;
+            }
+        }
+    }
+
     /** Whether this one has both hands full. */
     public static boolean busy(ServerPlayerEntity player) {
         Duty d = of(player.getUuid());
         Watcher w = d == null ? null : d.watcher(player.getUuid());
-        return w != null && w.tend > 0;
+        return w != null && (w.tend > 0 || w.hands > 0);
     }
 
     /** Something has been built or broken. */

@@ -167,6 +167,9 @@ final class Hearing implements GameEventListener {
             ItemStack feet = p.getEquippedStack(EquipmentSlot.FEET);
             return feet.isEmpty() ? 0.35 : 1.0;
         }
+        if (who instanceof com.windykindy49.dreamrift.quiet.entity.CreakEntity) {
+            return com.windykindy49.dreamrift.quiet.entity.CreakEntity.TREADS;
+        }
         return who instanceof LivingEntity ? 0.6 : 1.0;
     }
 

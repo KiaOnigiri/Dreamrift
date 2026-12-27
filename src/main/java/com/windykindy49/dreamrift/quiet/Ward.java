@@ -84,12 +84,25 @@ public abstract class Ward {
     public void beset(float harm) {
     }
 
+    /** Something does it good, by so much. */
+    void soothed(float much) {
+    }
+
+    /** What covers it is pulled off by so much. */
+    void bare(int by) {
+    }
+
     /** Somebody has struck it, of all things. */
     public void struck() {
     }
 
     /** What is left of it to lose, from 1 to 0: at nought the watch is lost. */
     abstract float left();
+
+    /** Where something would sit on it. */
+    Vec3d chest() {
+        return this.head();
+    }
 
     /** Where its head is, on the island. */
     public Vec3d head() {

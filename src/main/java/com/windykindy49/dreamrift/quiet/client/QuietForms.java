@@ -51,12 +51,12 @@ final class QuietForms {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
         ModelPartData p_body = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-4F, -1F, -4F, 8.0F, 1.0F, 8.0F).uv(32, 0).cuboid(-5F, -9F, -6F, 10.0F, 8.0F, 12.0F).uv(76, 0).cuboid(-6F, -9F, -5F, 12.0F, 8.0F, 10.0F), ModelTransform.of(0F, 24F, 0F, 0F, 0F, 0F));
-        ModelPartData p_neck = p_body.addChild("neck", ModelPartBuilder.create().uv(0, 9).cuboid(-4F, -2F, -4F, 8.0F, 2.0F, 8.0F), ModelTransform.of(0F, -9F, 0F, 0F, 0F, 0F));
-        ModelPartData p_throat = p_neck.addChild("throat", ModelPartBuilder.create().uv(76, 18).cuboid(-2.5F, -2F, -2.5F, 5.0F, 2.0F, 5.0F), ModelTransform.of(0F, -2F, 0F, 0F, 0F, 0F));
-        p_throat.addChild("tip", ModelPartBuilder.create().uv(120, 0).cuboid(-1F, -3F, -1F, 2.0F, 3.0F, 2.0F), ModelTransform.of(0F, -2F, 0F, 0F, 0F, 0.122173F));
-        p_body.addChild("room", ModelPartBuilder.create().uv(96, 18).cuboid(-3.5F, -3F, -3.5F, 7.0F, 6.0F, 7.0F), ModelTransform.of(0F, -4.8F, 0F, 0F, 0F, 0F));
-        p_body.addChild("eye_l", ModelPartBuilder.create().uv(120, 5).cuboid(-1F, -1.5F, 0F, 2.0F, 3.0F, 1.0F), ModelTransform.of(2.5F, -4.6F, -6.04F, 0F, 0F, 0F));
-        p_body.addChild("eye_r", ModelPartBuilder.create().uv(120, 5).mirrored().cuboid(-1F, -1.5F, 0F, 2.0F, 3.0F, 1.0F).mirrored(false), ModelTransform.of(-2.5F, -4.6F, -6.04F, 0F, 0F, 0F));
+        ModelPartData p_neck = p_body.addChild("neck", ModelPartBuilder.create().uv(76, 18).cuboid(-4.5F, -1F, -4.5F, 9.0F, 1.0F, 9.0F).uv(0, 9).cuboid(-3F, -2F, -3F, 6.0F, 1.0F, 6.0F), ModelTransform.of(0F, -9F, 0F, 0F, 0F, 0F));
+        ModelPartData p_throat = p_neck.addChild("throat", ModelPartBuilder.create().uv(0, 16).cuboid(-1.5F, -1.6F, -1.5F, 3.0F, 2.0F, 3.0F), ModelTransform.of(0F, -2F, 0F, 0F, 0F, 0.0872665F));
+        p_throat.addChild("tip", ModelPartBuilder.create().uv(120, 0).cuboid(-0.5F, -2.2F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(0F, -1.6F, 0F, 0F, 0F, 0.279253F));
+        p_body.addChild("room", ModelPartBuilder.create().uv(12, 20).cuboid(-3.5F, -3F, -3.5F, 7.0F, 6.0F, 7.0F), ModelTransform.of(0F, -4.8F, 0F, 0F, 0F, 0F));
+        p_body.addChild("eye_l", ModelPartBuilder.create().uv(120, 4).cuboid(-1F, -1.5F, 0F, 2.0F, 3.0F, 1.0F), ModelTransform.of(2.5F, -4.6F, -6.04F, 0F, 0F, 0F));
+        p_body.addChild("eye_r", ModelPartBuilder.create().uv(120, 4).mirrored().cuboid(-1F, -1.5F, 0F, 2.0F, 3.0F, 1.0F).mirrored(false), ModelTransform.of(-2.5F, -4.6F, -6.04F, 0F, 0F, 0F));
         return TexturedModelData.of(data, 128, 64);
     }
 
@@ -79,6 +79,88 @@ final class QuietForms {
         ModelPartData p_seg4 = p_all.addChild("seg4", ModelPartBuilder.create().uv(0, 28).cuboid(-9F, -1F, -2.5F, 18.0F, 2.0F, 5.0F), ModelTransform.of(0F, 0F, 20F, 0F, 0F, 0F));
         p_seg4.addChild("hem4_l", ModelPartBuilder.create().uv(46, 0).cuboid(0F, -0.5F, -2.5F, 4.0F, 1.0F, 5.0F), ModelTransform.of(8.6F, -0.4F, 0F, 0F, 0F, 0F));
         p_seg4.addChild("hem4_r", ModelPartBuilder.create().uv(46, 0).mirrored().cuboid(-4F, -0.5F, -2.5F, 4.0F, 1.0F, 5.0F).mirrored(false), ModelTransform.of(-8.6F, -0.4F, 0F, 0F, 0F, 0F));
+        return TexturedModelData.of(data, 64, 64);
+    }
+
+    static TexturedModelData creak() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        ModelPartData p_hips = root.addChild("hips", ModelPartBuilder.create(), ModelTransform.of(0F, 11F, 0F, 0F, 0F, 0F));
+        ModelPartData p_body = p_hips.addChild("body", ModelPartBuilder.create().uv(30, 0).cuboid(-4.5F, -9F, 0.9F, 9.0F, 2.0F, 1.0F), ModelTransform.of(0F, 0F, 0F, 0.10472F, 0F, 0F));
+        p_body.addChild("board0", ModelPartBuilder.create().uv(0, 0).cuboid(-1.5F, -11F, 0F, 3.0F, 11.0F, 2.0F), ModelTransform.of(-2.7F, 0F, -0.9F, 0F, 0F, 0.0523599F));
+        p_body.addChild("board1", ModelPartBuilder.create().uv(10, 0).cuboid(-1.5F, -12F, 0F, 3.0F, 12.0F, 2.0F), ModelTransform.of(0.1F, 0F, -1.3F, 0F, 0F, -0.0349066F));
+        p_body.addChild("board2", ModelPartBuilder.create().uv(20, 0).cuboid(-1.5F, -11F, 0F, 3.0F, 11.0F, 2.0F), ModelTransform.of(3F, 0F, -0.8F, 0F, 0F, 0.0349066F));
+        p_body.addChild("head", ModelPartBuilder.create().uv(50, 0).cuboid(-1F, -2F, -0.5F, 2.0F, 3.0F, 1.0F).uv(30, 3).cuboid(-3.5F, -7.5F, -1.2F, 7.0F, 6.0F, 2.0F), ModelTransform.of(0.3F, -11.6F, -0.4F, 0F, 0F, 0.0872665F));
+        ModelPartData p_arm_l = p_body.addChild("arm_l", ModelPartBuilder.create().uv(56, 0).cuboid(-1F, -0.5F, -0.5F, 2.0F, 9.0F, 1.0F), ModelTransform.of(4.4F, -10.4F, 0F, 0.0698132F, 0F, -0.122173F));
+        p_arm_l.addChild("fore_l", ModelPartBuilder.create().uv(48, 4).cuboid(-1F, 0F, -0.6F, 2.0F, 9.0F, 1.0F).uv(54, 10).cuboid(-1F, 8.6F, -0.1F, 2.0F, 4.0F, 0.0F), ModelTransform.of(0F, 8F, 0F, -0.279253F, 0F, 0.0523599F));
+        ModelPartData p_leg_l = p_hips.addChild("leg_l", ModelPartBuilder.create().uv(30, 11).cuboid(-1F, 0F, -1F, 2.0F, 7.0F, 2.0F), ModelTransform.of(2F, -0.5F, 0F, 0F, 0F, -0.0349066F));
+        ModelPartData p_shin_l = p_leg_l.addChild("shin_l", ModelPartBuilder.create().uv(58, 10).cuboid(-1F, 0F, -0.6F, 2.0F, 6.0F, 1.0F), ModelTransform.of(0F, 6.6F, 0F, 0.0523599F, 0F, 0.0349066F));
+        p_shin_l.addChild("foot_l", ModelPartBuilder.create().uv(0, 14).cuboid(-1.5F, 0F, -5F, 3.0F, 1.0F, 7.0F), ModelTransform.of(0F, 5.9F, 0F, -0.0523599F, -0.139626F, 0F));
+        ModelPartData p_arm_r = p_body.addChild("arm_r", ModelPartBuilder.create().uv(56, 0).mirrored().cuboid(-1F, -0.5F, -0.5F, 2.0F, 9.0F, 1.0F).mirrored(false), ModelTransform.of(-4.4F, -10.4F, 0F, 0.0698132F, 0F, 0.122173F));
+        p_arm_r.addChild("fore_r", ModelPartBuilder.create().uv(48, 4).mirrored().cuboid(-1F, 0F, -0.6F, 2.0F, 9.0F, 1.0F).mirrored(false).uv(54, 10).mirrored().cuboid(-1F, 8.6F, -0.1F, 2.0F, 4.0F, 0.0F).mirrored(false), ModelTransform.of(0F, 8F, 0F, -0.279253F, 0F, -0.0523599F));
+        ModelPartData p_leg_r = p_hips.addChild("leg_r", ModelPartBuilder.create().uv(30, 11).mirrored().cuboid(-1F, 0F, -1F, 2.0F, 7.0F, 2.0F).mirrored(false), ModelTransform.of(-2F, -0.5F, 0F, 0F, 0F, 0.0349066F));
+        ModelPartData p_shin_r = p_leg_r.addChild("shin_r", ModelPartBuilder.create().uv(58, 10).mirrored().cuboid(-1F, 0F, -0.6F, 2.0F, 6.0F, 1.0F).mirrored(false), ModelTransform.of(0F, 6.6F, 0F, 0.0523599F, 0F, -0.0349066F));
+        p_shin_r.addChild("foot_r", ModelPartBuilder.create().uv(0, 14).mirrored().cuboid(-1.5F, 0F, -5F, 3.0F, 1.0F, 7.0F).mirrored(false), ModelTransform.of(0F, 5.9F, 0F, -0.0523599F, 0.139626F, 0F));
+        return TexturedModelData.of(data, 64, 64);
+    }
+
+    static TexturedModelData thought() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        root.addChild("heart", ModelPartBuilder.create().uv(0, 0).cuboid(-3.5F, -3.5F, -3.5F, 7.0F, 7.0F, 7.0F), ModelTransform.of(0F, 16F, 0F, 0.314159F, 0.523599F, 0.20944F));
+        root.addChild("cage", ModelPartBuilder.create().uv(28, 0).cuboid(-5F, -5F, -5F, 10.0F, 10.0F, 10.0F), ModelTransform.of(0F, 16F, 0F, -0.418879F, 0.244346F, 0.663225F));
+        root.addChild("loop0", ModelPartBuilder.create().uv(68, 0).cuboid(-8F, -8F, 0F, 16.0F, 16.0F, 0.0F), ModelTransform.of(0F, 16F, 0F, 0F, 0F, 0F));
+        root.addChild("loop1", ModelPartBuilder.create().uv(68, 16).cuboid(-8F, -8F, 0F, 16.0F, 16.0F, 0.0F), ModelTransform.of(0F, 16F, 0F, 0F, 1.5708F, 0F));
+        root.addChild("loop2", ModelPartBuilder.create().uv(0, 20).cuboid(-8F, -8F, 0F, 16.0F, 16.0F, 0.0F), ModelTransform.of(0F, 16F, 0F, 1.5708F, 0F, 0F));
+        return TexturedModelData.of(data, 128, 64);
+    }
+
+    static TexturedModelData alarm() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        ModelPartData p_body = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-5F, -2F, -2F, 10.0F, 4.0F, 4.0F).uv(28, 0).cuboid(-4F, -4F, -2F, 8.0F, 8.0F, 4.0F, new Dilation(0.012F)).uv(0, 8).cuboid(-2F, -5F, -2F, 4.0F, 10.0F, 4.0F, new Dilation(0.024F)), ModelTransform.of(0F, 15.2F, 0F, 0F, 0F, 0F));
+        p_body.addChild("dial", ModelPartBuilder.create().uv(16, 12).cuboid(-4F, -4F, 0F, 8.0F, 8.0F, 0.0F), ModelTransform.of(0F, 0F, -2.06F, 0F, 0F, 0F));
+        p_body.addChild("hour", ModelPartBuilder.create().uv(52, 0).cuboid(-0.5F, -2.4F, 0F, 1.0F, 3.0F, 0.0F), ModelTransform.of(0F, 0.3F, -2.12F, 0F, 0F, 0F));
+        p_body.addChild("minute", ModelPartBuilder.create().uv(54, 0).cuboid(-0.5F, -3.4F, 0F, 1.0F, 4.0F, 0.0F), ModelTransform.of(0F, 0.3F, -2.16F, 0F, 0F, 0F));
+        p_body.addChild("bell_l", ModelPartBuilder.create().uv(56, 0).cuboid(-0.5F, -1F, -0.5F, 1.0F, 1.0F, 1.0F).uv(32, 12).cuboid(-2F, -2.6F, -2F, 4.0F, 2.0F, 4.0F).uv(56, 2).cuboid(-1F, -3.5F, -1F, 2.0F, 1.0F, 2.0F), ModelTransform.of(2.9F, -4.3F, 0F, 0F, 0F, 0.471239F));
+        root.addChild("leg_l", ModelPartBuilder.create().uv(52, 4).cuboid(-0.5F, 0F, -0.5F, 1.0F, 4.0F, 1.0F).uv(48, 12).cuboid(-1.5F, 3F, -2.5F, 3.0F, 2.0F, 4.0F), ModelTransform.of(2.1F, 19.2F, 0.2F, 0F, 0F, 0F));
+        p_body.addChild("bell_r", ModelPartBuilder.create().uv(56, 0).mirrored().cuboid(-0.5F, -1F, -0.5F, 1.0F, 1.0F, 1.0F).mirrored(false).uv(32, 12).mirrored().cuboid(-2F, -2.6F, -2F, 4.0F, 2.0F, 4.0F).mirrored(false).uv(56, 2).mirrored().cuboid(-1F, -3.5F, -1F, 2.0F, 1.0F, 2.0F).mirrored(false), ModelTransform.of(-2.9F, -4.3F, 0F, 0F, 0F, -0.471239F));
+        root.addChild("leg_r", ModelPartBuilder.create().uv(52, 4).mirrored().cuboid(-0.5F, 0F, -0.5F, 1.0F, 4.0F, 1.0F).mirrored(false).uv(48, 12).mirrored().cuboid(-1.5F, 3F, -2.5F, 3.0F, 2.0F, 4.0F).mirrored(false), ModelTransform.of(-2.1F, 19.2F, 0.2F, 0F, 0F, 0F));
+        p_body.addChild("hammer", ModelPartBuilder.create().uv(56, 5).cuboid(-0.5F, -2.4F, -0.5F, 1.0F, 3.0F, 1.0F, new Dilation(-0.15F)).uv(16, 8).cuboid(-1F, -3.6F, -0.5F, 2.0F, 1.0F, 1.0F), ModelTransform.of(0F, -4.8F, 0F, 0F, 0F, 0F));
+        p_body.addChild("handle", ModelPartBuilder.create().uv(32, 18).cuboid(-3F, -5.4F, 0F, 6.0F, 5.0F, 0.0F), ModelTransform.of(0F, -5.2F, 0F, 0F, 0F, 0F));
+        p_body.addChild("key", ModelPartBuilder.create().uv(60, 0).cuboid(-0.5F, -0.5F, 0F, 1.0F, 1.0F, 1.0F).uv(52, 9).cuboid(-2.5F, -1F, 0.9F, 5.0F, 2.0F, 1.0F), ModelTransform.of(0F, 0.6F, 2F, 0F, 0F, 0F));
+        return TexturedModelData.of(data, 64, 64);
+    }
+
+    static TexturedModelData shadow() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        ModelPartData p_body = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-5F, -3F, -4F, 10.0F, 3.0F, 8.0F), ModelTransform.of(0F, 24F, 0F, 0F, 0F, 0F));
+        ModelPartData p_back = p_body.addChild("back", ModelPartBuilder.create().uv(36, 0).cuboid(-4F, -7F, -2F, 8.0F, 7.0F, 4.0F), ModelTransform.of(0F, -2.6F, 1.6F, 0.593412F, 0F, 0F));
+        p_back.addChild("head", ModelPartBuilder.create().uv(0, 11).cuboid(-2.5F, -5F, -2.5F, 5.0F, 5.0F, 5.0F), ModelTransform.of(0F, -6.4F, -0.6F, 0.767945F, 0F, 0F));
+        ModelPartData p_arm_l = p_back.addChild("arm_l", ModelPartBuilder.create().uv(20, 11).cuboid(-1F, -1F, -1F, 2.0F, 10.0F, 2.0F), ModelTransform.of(4F, -5.8F, -0.6F, -1.0821F, 0F, -0.174533F));
+        p_arm_l.addChild("hand_l", ModelPartBuilder.create().uv(28, 11).cuboid(-2F, 0F, -0.5F, 4.0F, 6.0F, 1.0F), ModelTransform.of(0F, 8.6F, 0F, 0.907571F, 0F, 0F));
+        p_body.addChild("knee_l", ModelPartBuilder.create().uv(38, 11).cuboid(-1.5F, -1.5F, -7F, 3.0F, 3.0F, 8.0F), ModelTransform.of(3.6F, -1.6F, -2.6F, -0.349066F, -0.453786F, 0F));
+        ModelPartData p_arm_r = p_back.addChild("arm_r", ModelPartBuilder.create().uv(20, 11).mirrored().cuboid(-1F, -1F, -1F, 2.0F, 10.0F, 2.0F).mirrored(false), ModelTransform.of(-4F, -5.8F, -0.6F, -1.0821F, 0F, 0.174533F));
+        p_arm_r.addChild("hand_r", ModelPartBuilder.create().uv(28, 11).mirrored().cuboid(-2F, 0F, -0.5F, 4.0F, 6.0F, 1.0F).mirrored(false), ModelTransform.of(0F, 8.6F, 0F, 0.907571F, 0F, 0F));
+        p_body.addChild("knee_r", ModelPartBuilder.create().uv(38, 11).mirrored().cuboid(-1.5F, -1.5F, -7F, 3.0F, 3.0F, 8.0F).mirrored(false), ModelTransform.of(-3.6F, -1.6F, -2.6F, -0.349066F, 0.453786F, 0F));
+        return TexturedModelData.of(data, 64, 64);
+    }
+
+    static TexturedModelData draught() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        ModelPartData p_head = root.addChild("head", ModelPartBuilder.create().uv(0, 0).cuboid(-3.5F, -4F, -2.5F, 7.0F, 8.0F, 5.0F), ModelTransform.of(0F, 14F, 0F, 0F, 0F, 0F));
+        p_head.addChild("brow", ModelPartBuilder.create().uv(24, 0).cuboid(-3F, -1F, 0F, 6.0F, 2.0F, 1.0F), ModelTransform.of(0F, -2.6F, -2.7F, 0F, 0F, 0F));
+        p_head.addChild("cheek_l", ModelPartBuilder.create().uv(38, 0).cuboid(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F), ModelTransform.of(2.5F, 1.1F, -2.2F, 0F, 0F, 0F));
+        p_head.addChild("lock_l", ModelPartBuilder.create().uv(50, 0).cuboid(0F, -3F, 0F, 6.0F, 7.0F, 0.0F), ModelTransform.of(3.4F, -2.6F, 0.6F, 0F, -0.314159F, 0F));
+        p_head.addChild("cheek_r", ModelPartBuilder.create().uv(38, 0).mirrored().cuboid(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F).mirrored(false), ModelTransform.of(-2.5F, 1.1F, -2.2F, 0F, 0F, 0F));
+        p_head.addChild("lock_r", ModelPartBuilder.create().uv(50, 0).mirrored().cuboid(-6F, -3F, 0F, 6.0F, 7.0F, 0.0F).mirrored(false), ModelTransform.of(-3.4F, -2.6F, 0.6F, 0F, 0.314159F, 0F));
+        p_head.addChild("lips", ModelPartBuilder.create().uv(24, 3).cuboid(-1F, -1F, -1F, 2.0F, 2.0F, 1.0F), ModelTransform.of(0F, 2.2F, -2.8F, 0F, 0F, 0F));
+        p_head.addChild("crest", ModelPartBuilder.create().uv(24, 6).cuboid(-3.5F, -4F, 0F, 7.0F, 5.0F, 0.0F), ModelTransform.of(0F, -4F, 0.4F, -0.418879F, 0F, 0F));
+        p_head.addChild("tail0", ModelPartBuilder.create().uv(24, 11).cuboid(0F, -2F, 0F, 0.0F, 4.0F, 16.0F), ModelTransform.of(0F, -2F, 2.2F, 0.139626F, -0.279253F, 0F));
+        p_head.addChild("tail1", ModelPartBuilder.create().uv(24, 11).cuboid(0F, -2F, 0F, 0.0F, 4.0F, 16.0F), ModelTransform.of(0F, 0.6F, 2.2F, -0.0698132F, 0.174533F, 0F));
+        p_head.addChild("tail2", ModelPartBuilder.create().uv(24, 11).cuboid(0F, -2F, 0F, 0.0F, 4.0F, 16.0F), ModelTransform.of(0F, 2.6F, 2.2F, -0.244346F, -0.0698132F, 0F));
         return TexturedModelData.of(data, 64, 64);
     }
 }

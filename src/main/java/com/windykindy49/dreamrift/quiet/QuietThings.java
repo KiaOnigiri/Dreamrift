@@ -3,6 +3,13 @@ package com.windykindy49.dreamrift.quiet;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.quiet.block.ChairBlock;
 import com.windykindy49.dreamrift.quiet.block.RockingBedBlock;
+import com.windykindy49.dreamrift.quiet.block.SpentLightBlock;
+import com.windykindy49.dreamrift.quiet.entity.AlarmEntity;
+import com.windykindy49.dreamrift.quiet.entity.CreakEntity;
+import com.windykindy49.dreamrift.quiet.entity.DraughtEntity;
+import com.windykindy49.dreamrift.quiet.entity.RushCatEntity;
+import com.windykindy49.dreamrift.quiet.entity.ShadowEntity;
+import com.windykindy49.dreamrift.quiet.entity.ThoughtEntity;
 import com.windykindy49.dreamrift.quiet.entity.DropEntity;
 import com.windykindy49.dreamrift.quiet.entity.LightEntity;
 import com.windykindy49.dreamrift.quiet.entity.MosquitoEntity;
@@ -49,12 +56,19 @@ public final class QuietThings {
     /** What stands guard, in one's hand and on its feet; what else of the mod comes along to the island; and which of its blocks work there. */
     public static final TagKey<Item> GUARDS = TagKey.of(RegistryKeys.ITEM, Dreamrift.id("guards")), BRINGS = TagKey.of(RegistryKeys.ITEM, Dreamrift.id("quiet_brings"));
     public static final TagKey<EntityType<?>> GUARD_FOLK = TagKey.of(RegistryKeys.ENTITY_TYPE, Dreamrift.id("guards"));
+    /** What burns with a flame that can be blown out; and whatever flies and stirs the air so that a draught is scattered by it. */
+    public static final TagKey<Block> FLAMES = TagKey.of(RegistryKeys.BLOCK, Dreamrift.id("quiet_flames"));
+    public static final TagKey<EntityType<?>> STIRS_AIR = TagKey.of(RegistryKeys.ENTITY_TYPE, Dreamrift.id("quiet_stirs_air"));
     public static final TagKey<Block> WORKS = TagKey.of(RegistryKeys.BLOCK, Dreamrift.id("quiet_works"));
 
     public static final Block CHAIR = Registry.register(Registries.BLOCK, Dreamrift.id("quiet_chair"),
         new ChairBlock(FabricBlockSettings.create().mapColor(MapColor.OAK_TAN).strength(1.2F).sounds(BlockSoundGroup.WOOD).nonOpaque().burnable().pistonBehavior(PistonBehavior.DESTROY)));
     public static final Block BED = Registry.register(Registries.BLOCK, Dreamrift.id("quiet_bed"),
         new RockingBedBlock(FabricBlockSettings.create().strength(-1.0F, 3600000.0F).sounds(BlockSoundGroup.WOOD).nonOpaque().dropsNothing().pistonBehavior(PistonBehavior.BLOCK)));
+    /** A light that has been blown out: it is only of the island. */
+    public static final Block SPENT = Registry.register(Registries.BLOCK, Dreamrift.id("quiet_spent_light"),
+        new SpentLightBlock(FabricBlockSettings.create().strength(0.1F).sounds(BlockSoundGroup.WOOD).nonOpaque().noCollision().dropsNothing().pistonBehavior(PistonBehavior.DESTROY)));
+    public static final BlockEntityType<SpentLightBlock.Was> SPENT_WAS = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("quiet_spent_light"), FabricBlockEntityTypeBuilder.create(SpentLightBlock.Was::new, SPENT).build());
     public static final BlockEntityType<ChairBlock.Kept> CHAIR_KEPT = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("quiet_chair"), FabricBlockEntityTypeBuilder.create(ChairBlock.Kept::new, CHAIR).build());
 
     public static final Item CHAIR_ITEM = item("quiet_chair", new BlockItem(CHAIR, new FabricItemSettings()));
@@ -78,14 +92,35 @@ public final class QuietThings {
     public static final EntityType<DropEntity> DROP = entity("quiet_drop",
         FabricEntityTypeBuilder.<DropEntity>create(SpawnGroup.MONSTER, DropEntity::new).dimensions(EntityDimensions.changing(0.7F, 0.8F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving());
 
+    public static final EntityType<CreakEntity> CREAK = entity("quiet_creak",
+        FabricEntityTypeBuilder.<CreakEntity>create(SpawnGroup.MONSTER, CreakEntity::new).dimensions(EntityDimensions.changing(0.6F, 1.9F)).trackRangeBlocks(80).trackedUpdateRate(2).disableSaving());
+    public static final EntityType<DraughtEntity> DRAUGHT = entity("quiet_draught",
+        FabricEntityTypeBuilder.<DraughtEntity>create(SpawnGroup.MONSTER, DraughtEntity::new).dimensions(EntityDimensions.changing(0.7F, 0.9F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving());
+    public static final EntityType<ShadowEntity> SHADOW = entity("quiet_shadow",
+        FabricEntityTypeBuilder.<ShadowEntity>create(SpawnGroup.MONSTER, ShadowEntity::new).dimensions(EntityDimensions.changing(0.9F, 0.5F)).trackRangeBlocks(80).trackedUpdateRate(2).disableSaving());
+    public static final EntityType<ThoughtEntity> THOUGHT = entity("quiet_thought",
+        FabricEntityTypeBuilder.<ThoughtEntity>create(SpawnGroup.MONSTER, ThoughtEntity::new).dimensions(EntityDimensions.changing(0.5F, 0.5F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving());
+    public static final EntityType<AlarmEntity> ALARM = entity("quiet_alarm",
+        FabricEntityTypeBuilder.<AlarmEntity>create(SpawnGroup.MONSTER, AlarmEntity::new).dimensions(EntityDimensions.changing(0.6F, 0.85F)).trackRangeBlocks(80).trackedUpdateRate(1).disableSaving());
+    /** And one who comes for nobody, but at four in the morning. */
+    public static final EntityType<RushCatEntity> CAT = entity("quiet_cat",
+        FabricEntityTypeBuilder.<RushCatEntity>create(SpawnGroup.CREATURE, RushCatEntity::new).dimensions(EntityDimensions.changing(0.6F, 0.7F)).trackRangeBlocks(80).trackedUpdateRate(2).disableSaving());
+
     /** The letters over a sleeper; the dark that comes up where they come from, and the stain where one of them goes into a wall; moonlight; a feather. */
-    public static final DefaultParticleType LETTER = particle("quiet_letter"), MIST = particle("quiet_mist"), MOON = particle("quiet_moon"), FEATHER = particle("quiet_feather"), WET = particle("quiet_wet");
+    public static final DefaultParticleType LETTER = particle("quiet_letter"), MIST = particle("quiet_mist"), MOON = particle("quiet_moon"), FEATHER = particle("quiet_feather"), WET = particle("quiet_wet"),
+        STREAK = particle("quiet_streak"), FLUFF = particle("quiet_fluff"), SCRAP = particle("quiet_scrap");
 
     public static final SoundEvent NODS_OFF = sound("quiet.nods_off"), STROKE = sound("quiet.stroke"), GATE = sound("quiet.gate"), STIRS = sound("quiet.stirs"), MUMBLES = sound("quiet.mumbles"), TUCK = sound("quiet.tuck"),
         ROCK = sound("quiet.rock"), WHIMPER = sound("quiet.whimper"), WAKES = sound("quiet.wakes"), MORNING = sound("quiet.morning"), BREATH = sound("quiet.breath"), BREATH_OUT = sound("quiet.breath_out"), SNORE = sound("quiet.snore"), WHISTLE = sound("quiet.whistle"), MELT = sound("quiet.melt"),
         SEEP = sound("quiet.seep"), LIT = sound("quiet.lit"), DIM = sound("quiet.dim"), LIGHT_TAKEN = sound("quiet.light"), PUFF = sound("item.quiet_pillow.puff"), SITS = sound("block.quiet_chair.sit");
     public static final SoundEvent WHISPER = sound("entity.quiet_sleepless.whisper"), WHINE = sound("entity.quiet_mosquito.whine"), BITE = sound("entity.quiet_mosquito.bite"), SQUASHED = sound("entity.quiet_mosquito.death"),
-        PLIP = sound("entity.quiet_drop.plip"), BURST = sound("entity.quiet_drop.death");
+        PLIP = sound("entity.quiet_drop.plip"), BURST = sound("entity.quiet_drop.death"),
+        CREAKS = sound("entity.quiet_creak.step"), CRACKS = sound("entity.quiet_creak.hurt"), SOUGHS = sound("entity.quiet_draught.sough"), WHISTLES = sound("entity.quiet_draught.whistle"),
+        BLOWS_OUT = sound("entity.quiet_draught.blow"), SLAMS = sound("entity.quiet_draught.slam"), RATTLES = sound("entity.quiet_draught.rattle"), WEIGHS_DOWN = sound("entity.quiet_shadow.sit"),
+        BREATHES_HEAVILY = sound("entity.quiet_shadow.breath"), SHRINKS = sound("entity.quiet_shadow.shrink"), THROUGH = sound("entity.quiet_shadow.through"), THINKS = sound("entity.quiet_thought.mutter"),
+        UNRAVELS = sound("entity.quiet_thought.unravel"), UNDONE = sound("entity.quiet_thought.undone"), BREAKS_UP = sound("entity.quiet_thought.break"), TICK = sound("entity.quiet_alarm.tick"),
+        TOCK = sound("entity.quiet_alarm.tock"), RINGS = sound("entity.quiet_alarm.ring"), SPRING = sound("entity.quiet_alarm.spring"), CLATTER = sound("entity.quiet_alarm.clatter"),
+        SMOTHERED = sound("entity.quiet_alarm.smother"), GALLOPS = sound("entity.quiet_cat.gallop");
     /** The lullaby: all of it is played at once, each by somebody else, and who is heard says how deep the sleep is. The last is only the clock. */
     public static final SoundEvent[] LULLABY = {sound("quiet.lullaby.box"), sound("quiet.lullaby.harp"), sound("quiet.lullaby.bow"), sound("quiet.lullaby.hum"), sound("quiet.lullaby.bells"), sound("quiet.lullaby.clock")};
     public static final SoundEvent AIR = sound("quiet.air");
@@ -117,6 +152,18 @@ public final class QuietThings {
         FabricDefaultAttributeRegistry.register(SLEEPLESS, WatcherEntity.attributes());
         FabricDefaultAttributeRegistry.register(MOSQUITO, MosquitoEntity.attributes());
         FabricDefaultAttributeRegistry.register(DROP, DropEntity.attributes());
+        FabricDefaultAttributeRegistry.register(CREAK, CreakEntity.attributes());
+        FabricDefaultAttributeRegistry.register(DRAUGHT, DraughtEntity.attributes());
+        FabricDefaultAttributeRegistry.register(SHADOW, ShadowEntity.attributes());
+        FabricDefaultAttributeRegistry.register(THOUGHT, ThoughtEntity.attributes());
+        FabricDefaultAttributeRegistry.register(ALARM, AlarmEntity.attributes());
+        FabricDefaultAttributeRegistry.register(CAT, RushCatEntity.attributes());
+    }
+
+    /** A draught is gone: a few streaks of it, and what it carried comes down. */
+    public static void wisps(ServerWorld world, Entity e) {
+        world.spawnParticles(FLUFF, e.getX(), e.getBodyY(0.5), e.getZ(), 10, 0.4, 0.3, 0.4, 0.05);
+        world.spawnParticles(SCRAP, e.getX(), e.getBodyY(0.5), e.getZ(), 6, 0.4, 0.3, 0.4, 0.05);
     }
 
     /** One of them is no more: what was dark goes up like mist. */

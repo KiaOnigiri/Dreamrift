@@ -264,6 +264,11 @@ final class Sleeper extends Ward {
     }
 
     @Override
+    void soothed(float much) {
+        this.lose(-much);
+    }
+
+    @Override
     public void beset(float harm) {
         this.calm = 0;
         this.lose(harm);
@@ -275,12 +280,23 @@ final class Sleeper extends Ward {
     }
 
     /** Takes the blanket down by so much, if there is one. */
+    @Override
     void bare(int by) {
         this.cover = MathHelper.clamp(this.cover + by, 0, this.colour < 0 ? 0 : 3);
     }
 
     @Override
+    Vec3d chest() {
+        Vec3d at = this.shown.getPos();
+        return this.colour < 0 ? at.add(0.0, 0.32, 0.0) : at.add(this.facing.getOffsetX() * (this.kind == Kind.BABY ? 0.36 : 0.22), this.kind == Kind.BABY ? 0.36 : 0.52, this.facing.getOffsetZ() * (this.kind == Kind.BABY ? 0.36 : 0.22));
+    }
+
+    @Override
     void tended(ServerPlayerEntity by, int ticks) {
+        if (this.duty.pressed()) {
+            // (there is something on top of them)
+            return;
+        }
         if (this.cover > 0 && this.colour >= 0) {
             this.shown.tend(1);
             if (this.tuck == 0) {
@@ -309,7 +325,7 @@ final class Sleeper extends Ward {
     void tick() {
         Random random = this.duty.world.random;
         this.calm++;
-        if (this.calm > CALM) {
+        if (this.calm > CALM && !this.duty.pressed()) {
             this.lose(-MENDS / 20.0 * (this.cover == 0 ? 1.0 : 0.4));
         }
         if (this.cover >= 2) {

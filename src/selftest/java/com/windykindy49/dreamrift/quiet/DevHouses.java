@@ -86,6 +86,9 @@ final class DevHouses {
             v.setExperience(1);
         }
         w.spawnEntity(v);
+        // (it is their own bed, and it is time for bed: else they get up again at once)
+        v.getBrain().remember(net.minecraft.entity.ai.brain.MemoryModuleType.HOME, net.minecraft.util.math.GlobalPos.create(w.getRegistryKey(), head));
+        v.getBrain().doExclusively(net.minecraft.entity.ai.brain.Activity.REST);
         v.sleep(head);
         return v;
     }

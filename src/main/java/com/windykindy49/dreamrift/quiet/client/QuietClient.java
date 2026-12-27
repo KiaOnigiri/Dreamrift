@@ -236,10 +236,10 @@ public final class QuietClient {
             if (g.squaredDistanceTo(eye) > 60.0 * 60.0) {
                 continue;
             }
-            float many = dark * 2.6F;
+            float many = dark * 4.2F;
             for (int n = (int)many + (r.nextFloat() < many % 1.0F ? 1 : 0); n > 0; n--) {
-                double a = r.nextDouble() * Math.PI * 2.0, far = Math.sqrt(r.nextDouble()) * 1.7 * dark;
-                world.addParticle(QuietThings.MIST, g.x + Math.cos(a) * far, g.y + 0.05 + r.nextDouble() * 0.4, g.z + Math.sin(a) * far, -Math.sin(a) * 0.012, 0.018 + r.nextDouble() * 0.03 * dark, Math.cos(a) * 0.012);
+                double a = r.nextDouble() * Math.PI * 2.0, far = Math.sqrt(r.nextDouble()) * 1.45 * dark;
+                world.addParticle(QuietThings.MIST, g.x + Math.cos(a) * far, g.y + 0.05 + r.nextDouble() * 0.4, g.z + Math.sin(a) * far, -Math.sin(a) * 0.012, 0.022 + r.nextDouble() * 0.05 * dark, Math.cos(a) * 0.012);
             }
         }
     }

@@ -136,6 +136,10 @@ public final class Quiet {
             if (player instanceof ServerPlayerEntity sp && Duty.busy(sp)) {
                 return ActionResult.FAIL;
             }
+            // a light that has been blown out is lit again by a touch
+            if (hand == net.minecraft.util.Hand.MAIN_HAND && !player.isSneaking() && state.isIn(QuietThings.FLAMES) && state.contains(net.minecraft.state.property.Properties.LIT) && !state.get(net.minecraft.state.property.Properties.LIT)) {
+                return world instanceof net.minecraft.server.world.ServerWorld w ? com.windykindy49.dreamrift.quiet.block.SpentLightBlock.lights(w, hit.getBlockPos()) ? ActionResult.SUCCESS : ActionResult.PASS : ActionResult.SUCCESS;
+            }
             // what is kept in an End chest is the same everywhere, and what the mod's own things do is done for good, wherever they are
             if (state.isOf(Blocks.ENDER_CHEST) || own(state) && !state.isIn(QuietThings.WORKS)) {
                 return player.isSneaking() && !player.getStackInHand(hand).isEmpty() ? ActionResult.PASS : ActionResult.SUCCESS;

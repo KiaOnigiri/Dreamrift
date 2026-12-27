@@ -109,13 +109,13 @@ abstract class QuietParticle extends SpriteBillboardParticle {
             this.velocityY = vy;
             this.velocityZ = vz;
             this.maxAge = 34 + this.random.nextInt(26);
-            this.size = 0.30F + this.random.nextFloat() * 0.34F;
+            this.size = 0.34F + this.random.nextFloat() * 0.42F;
             this.spin = (this.random.nextFloat() - 0.5F) * 0.05F;
             this.angle = this.prevAngle = this.random.nextInt(4) * MathHelper.HALF_PI;
-            this.thick = 0.62F + this.random.nextFloat() * 0.3F;
+            this.thick = 0.70F + this.random.nextFloat() * 0.3F;
             this.setSprite(sprites);
             float c = 0.8F + this.random.nextFloat() * 0.4F;
-            this.setColor(0.085F * c, 0.065F * c, 0.15F * c);
+            this.setColor(0.070F * c, 0.052F * c, 0.125F * c);
             this.alpha = 0.0F;
             this.scale = this.size * 0.4F;
         }

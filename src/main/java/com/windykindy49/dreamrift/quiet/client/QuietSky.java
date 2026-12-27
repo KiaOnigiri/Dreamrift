@@ -121,7 +121,7 @@ final class QuietSky {
 
     /** How dark it is: 1 at night, 0 by day. */
     private static float night(float late) {
-        return 1.0F - MathHelper.clamp((late - 425.0F) / 70.0F, 0.0F, 1.0F);
+        return 1.0F - MathHelper.clamp((late - 405.0F) / 66.0F, 0.0F, 1.0F);
     }
 
     /** How far the lids are open, 0 to 1. */
@@ -173,8 +173,8 @@ final class QuietSky {
             // where the sun comes up
             RenderSystem.blendFuncSeparate(770, 1, 1, 0);
             begin(HALO);
-            hang(m, 90.0F, -9.0F + day * 11.0F, 66.0F, 44.0F, 0.0F, 1.0F, 0.74F, 0.46F, day * 0.62F, 0.0F, 0.0F, 1.0F, 1.0F);
-            hang(m, 90.0F, -9.0F + day * 11.0F, 22.0F, 22.0F, 0.0F, 1.0F, 0.94F, 0.76F, day, 0.0F, 0.0F, 1.0F, 1.0F);
+            hang(m, 90.0F, -9.0F + day * 11.0F, 60.0F, 38.0F, 0.0F, 1.0F, 0.70F, 0.40F, day * 0.42F, 0.0F, 0.0F, 1.0F, 1.0F);
+            hang(m, 90.0F, -9.0F + day * 11.0F, 15.0F, 15.0F, 0.0F, 1.0F, 0.90F, 0.66F, day * 0.8F, 0.0F, 0.0F, 1.0F, 1.0F);
             end();
         }
         moon(m, late, night, ticks, delta);

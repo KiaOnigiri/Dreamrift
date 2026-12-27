@@ -115,7 +115,7 @@ final class QuietRenderers {
 
         @Override
         protected int getBlockLight(DropEntity e, BlockPos pos) {
-            return Math.max(6, super.getBlockLight(e, pos));
+            return Math.max(9, super.getBlockLight(e, pos));
         }
     }
 
