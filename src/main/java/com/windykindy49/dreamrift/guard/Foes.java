@@ -50,6 +50,15 @@ public final class Foes {
         return host == null || !p.isTeammate(host) && !PlayerDreams.friend(p, host);
     }
 
+    /** Whether this player is the one who has set the guard, or a friend of theirs: what the guard has noticed is shown to them. */
+    public static boolean friend(ServerPlayerEntity p, UUID owner) {
+        if (owner == null || owner(p, owner)) {
+            return owner != null;
+        }
+        ServerPlayerEntity host = p.getServer().getPlayerManager().getPlayer(owner);
+        return host != null && (p.isTeammate(host) || PlayerDreams.friend(p, host));
+    }
+
     public static boolean owner(PlayerEntity p, UUID owner) {
         return owner != null && owner.equals(p.getUuid());
     }
