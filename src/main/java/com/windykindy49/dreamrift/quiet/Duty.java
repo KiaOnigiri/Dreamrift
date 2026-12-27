@@ -472,6 +472,7 @@ public final class Duty {
         this.island.furnish(this.world);
         this.phase = READY;
         this.fields.values().forEach(f -> f.tick(waits));
+        this.holds(this.from());
     }
 
     /** Sees to it that they are left to sleep in the waking world. False if they have been woken there. */

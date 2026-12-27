@@ -37,6 +37,7 @@ final class DevQuietIn {
     static String had;
     static float depth;
     static Duty duty;
+    static MobEntity foe;
 
     private DevQuietIn() {
     }
@@ -141,37 +142,32 @@ final class DevQuietIn {
             check("a block that is set down is heard from farther off, and from beyond that nothing is", set > 0.0F && beyond == 0.0F);
         });
         after(2, () -> {
-            // the pillow makes no noise, a sword does
-            MobEntity foe = duty.send(Hours.Who.SLEEPLESS, new Duty.Gate(0, Vec3d.ofBottomCenter(duty.island.dreamt(at.add(0, 0, 1)))), 0);
+            foe = duty.send(Hours.Who.SLEEPLESS, new Duty.Gate(0, Vec3d.ofBottomCenter(duty.island.dreamt(at.add(0, 0, 1)))), 0);
             foe.setAiDisabled(true);
-            float was = duty.ward.left(), health = foe.getHealth();
-            p.getInventory().selectedSlot = p.getInventory().indexOf(p.getInventory().main.stream().filter(s -> s.isOf(QuietThings.PILLOW)).findFirst().orElse(ItemStack.EMPTY));
-            for (int i = 0; i < 40; i++) {
-                p.resetLastAttackedTicks();
+            p.getInventory().selectedSlot = p.getInventory().main.indexOf(p.getInventory().main.stream().filter(s -> s.isOf(QuietThings.PILLOW)).findFirst().orElse(ItemStack.EMPTY));
+        });
+        after(24, () -> {
+            // the pillow makes no noise, a sword does
+            // (nobody ticks a player whose game is not there)
+            for (int i = 0; i < 24; i++) {
+                p.playerTick();
             }
+            float was = duty.ward.left(), health = foe.getHealth();
             PillowItem.strike(p, foe);
-            check("a blow with the pillow hurts and is not heard", foe.getHealth() < health || foe.hurtTime > 0 ? duty.ward.left() == was : false);
+            note("the pillow takes " + (health - foe.getHealth()) + " and throws at " + foe.getVelocity());
+            check("a blow with the pillow hurts, throws, and is not heard", foe.getHealth() < health && foe.getVelocity().horizontalLength() > 0.4 && duty.ward.left() == was);
             foe.timeUntilRegen = 0;
             was = duty.ward.left();
             foe.damage(p.getDamageSources().playerAttack(p), 5.0F);
             check("any other blow is heard", duty.ward.left() < was);
-            was = duty.ward.left();
             foe.timeUntilRegen = 0;
-            int lights = duty.world.getEntitiesByType(net.minecraft.util.TypeFilter.instanceOf(com.windykindy49.dreamrift.quiet.entity.LightEntity.class), e -> true).size();
             foe.damage(p.getDamageSources().playerAttack(p), 100.0F);
-            check("whoever is driven off leaves moonlight", duty.foes.isEmpty() || !duty.foes.containsKey(foe.getUuid()));
-            note("drops of light " + lights + " -> " + duty.world.getEntitiesByType(net.minecraft.util.TypeFilter.instanceOf(com.windykindy49.dreamrift.quiet.entity.LightEntity.class), e -> true).size());
+            check("whoever is driven off is gone", !duty.foes.containsKey(foe.getUuid()));
         });
-        after(40, () -> check("which goes to whoever is near", p.getInventory().count(QuietThings.MOONLIGHT) == Duty.LIGHT + 2));
+        after(50, () -> check("and what the moon leaves of them goes to whoever is near", p.getInventory().count(QuietThings.MOONLIGHT) == Duty.LIGHT + 2));
         // ---- hands on the bed
         after(1, () -> {
             depth = duty.ward.left();
-            for (int i = 0; i < 40; i++) {
-                int n = i;
-                if (n % 4 == 0) {
-                    DevSelfTest.after(0, () -> { });
-                }
-            }
             duty.ward.shown.interact(p, net.minecraft.util.Hand.MAIN_HAND);
             check("with both hands on the bed one strikes nobody", Duty.busy(p));
         });

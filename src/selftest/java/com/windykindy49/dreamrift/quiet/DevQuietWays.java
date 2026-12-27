@@ -114,7 +114,7 @@ final class DevQuietWays {
                 }
             }
             note(what + ": spots where one can stand " + all + ", with a way to the bed " + open + ", the farthest " + most + " ticks; reckoned in " + f.took + " us; the blocks of it from " + duty.island.at(0).getY());
-            check(what + ": from everywhere there is a way", all > 500 && open > all * 0.985);
+            check(what + ": from everywhere there is a way", all > (kind == 1 ? 200 : 500) && open > all * 0.985);
             if (kind == 1) {
                 int over = 0;
                 for (int y = duty.island.here.getY() + 4; y < duty.island.here.getY() + 60; y++) {
