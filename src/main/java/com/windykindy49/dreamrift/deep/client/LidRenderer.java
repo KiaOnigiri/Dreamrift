@@ -213,8 +213,8 @@ final class LidRenderer extends EntityRenderer<LidEntity> {
                     if (low >= h - 0.004F) {
                         continue;
                     }
-                    // (where one column stands only a hair over the next, its side is no darker than its top: else the lid is full of cracks)
-                    float d = Math.min(1.0F, h - low), shade = MathHelper.lerp(MathHelper.clamp((h - low) / 0.22F, 0.0F, 1.0F), c, pen.lit(di, 0.0F, dk));
+                    // (the less one column stands over the next, the more its side is as light as its top: else the lid is full of cracks, or of bright threads where he lies on his side)
+                    float d = Math.min(1.0F, h - low), shade = MathHelper.lerp(MathHelper.clamp((h - low - 0.10F) / 0.90F, 0.0F, 1.0F), c, pen.lit(di, 0.0F, dk));
                     float ax = side == 0 ? x0 : side == 1 ? x1 : side == 2 ? x1 : x0, az = side == 0 ? z0 : side == 1 ? z1 : side == 2 ? z0 : z1, bx = side == 0 ? x0 : side == 1 ? x1 : side == 2 ? x0 : x1, bz = side == 0 ? z1 : side == 1 ? z0 : side == 2 ? z0 : z1;
                     pen.at(ax, h, az, 0.0F, 0.0F, shade);
                     pen.at(ax, low, az, 0.0F, d, shade);
