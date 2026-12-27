@@ -336,7 +336,7 @@ def pollen():
 
 def bloom(parts='full'):
     """The model of it while it is open: a foot of leaves, and over that three rings of petals: four lie flat and look between the others, four are lifted a little, four stand. parts: which of the twelve are there."""
-    there = {'full': 'nesw nesw nesw', 'half': 'nesw ns es', 'poor': 'nesw w n'}[parts].split()
+    there = {'full': ('nesw', 'nesw', 'nesw'), 'half': ('nesw', 'nesw', ''), 'poor': ('nesw', 'w', '')}[parts]     # (the innermost are gone first)
     T = '#bloom'
     e = [{'from': [0.8, 0, 8], 'to': [15.2, 16, 8], 'rotation': {'origin': [8, 8, 8], 'axis': 'y', 'angle': 45, 'rescale': True}, 'shade': False, 'faces': {f: {'uv': [0, 0, 16, 16], 'texture': '#foot'} for f in ('north', 'south')}},
          {'from': [8, 0, 0.8], 'to': [8, 16, 15.2], 'rotation': {'origin': [8, 8, 8], 'axis': 'y', 'angle': 45, 'rescale': True}, 'shade': False, 'faces': {f: {'uv': [0, 0, 16, 16], 'texture': '#foot'} for f in ('west', 'east')}}]
