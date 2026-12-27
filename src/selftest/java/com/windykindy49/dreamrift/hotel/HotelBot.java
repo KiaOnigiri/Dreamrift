@@ -596,8 +596,12 @@ public final class HotelBot {
 
     /** Takes up whatever lies about within two blocks. */
     public int gather() {
+        return this.gather(2.5, 1.5);
+    }
+
+    private int gather(double about, double above) {
         int n = 0;
-        for (ItemEntity e : this.p.getWorld().getEntitiesByClass(ItemEntity.class, this.p.getBoundingBox().expand(2.5, 1.5, 2.5), x -> true)) {
+        for (ItemEntity e : this.p.getWorld().getEntitiesByClass(ItemEntity.class, this.p.getBoundingBox().expand(about, above, about), x -> true)) {
             e.setPickupDelay(0);
             e.onPlayerCollision(this.p);
             n++;
@@ -737,7 +741,8 @@ public final class HotelBot {
         this.now("opens " + what, () -> this.use(s.pos));
         // (what falls out of a drawer on the ceiling falls to whoever has opened it, and that takes its time)
         this.then("waits for what was in " + what, 40, () -> this.inStep > 38 || this.inStep > 8 && this.p.getWorld().getEntitiesByClass(ItemEntity.class, this.p.getBoundingBox().expand(5.0, 5.0, 5.0), e -> !e.isOnGround() && !e.isTouchingWater()).isEmpty());
-        this.now("takes what was in " + what, this::gather);
+        // (it is thrown to whoever has opened it, and who does not reach out for it as it goes by finds it some steps behind)
+        this.now("takes what was in " + what, () -> this.gather(5.0, 1.5));
         return this.then("down again", 200, () -> {
             if (dive[0] == null) {
                 return true;
