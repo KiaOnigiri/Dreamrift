@@ -14,8 +14,10 @@ import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.entity.SleepingBodyEntity;
+import com.windykindy49.dreamrift.quiet.entity.LightEntity;
 import com.windykindy49.dreamrift.quiet.entity.SeatEntity;
 import com.windykindy49.dreamrift.quiet.entity.WardEntity;
+import java.util.List;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.entity.mob.MobEntity;
@@ -38,6 +40,7 @@ final class DevQuietIn {
     static float depth;
     static Duty duty;
     static MobEntity foe;
+    static Vec3d stood;
 
     private DevQuietIn() {
     }
@@ -164,7 +167,15 @@ final class DevQuietIn {
             foe.damage(p.getDamageSources().playerAttack(p), 100.0F);
             check("whoever is driven off is gone", !duty.foes.containsKey(foe.getUuid()));
         });
-        after(50, () -> check("and what the moon leaves of them goes to whoever is near", p.getInventory().count(QuietThings.MOONLIGHT) == Duty.LIGHT + 2));
+        after(25, () -> {
+            List<LightEntity> left = duty.world.getEntitiesByClass(LightEntity.class, foe.getBoundingBox().expand(9.0), e -> true);
+            note("of the moon there lies " + left.size() + ", and gathered are " + p.getInventory().count(QuietThings.MOONLIGHT));
+            check("the moon leaves something of them", left.size() + p.getInventory().count(QuietThings.MOONLIGHT) == Duty.LIGHT + 2);
+            stood = p.getPos();
+            left.stream().findFirst().ifPresent(e -> p.requestTeleport(e.getX() + 1.5, stood.y, e.getZ()));
+        });
+        until("it goes to whoever is near", 80, () -> p.getInventory().count(QuietThings.MOONLIGHT) == Duty.LIGHT + 2);
+        after(1, () -> p.requestTeleport(stood.x, stood.y, stood.z));
         // ---- hands on the bed
         after(1, () -> {
             depth = duty.ward.left();

@@ -24,6 +24,9 @@ abstract class QuietParticle extends SpriteBillboardParticle {
         register(QuietThings.MOON, Moon::new);
         register(QuietThings.FEATHER, Feather::new);
         register(QuietThings.WET, Wet::new);
+        register(QuietThings.STREAK, Streak::new);
+        register(QuietThings.FLUFF, Fluff::new);
+        register(QuietThings.SCRAP, Scrap::new);
     }
 
     private interface Maker {
@@ -232,6 +235,103 @@ abstract class QuietParticle extends SpriteBillboardParticle {
                 this.markDead();
             }
             this.alpha = this.shown(0.01F, 0.3F) * 0.85F;
+        }
+    }
+
+    /** A breath of wind that can be seen: a curl that shoots along, uncoils, and is gone. */
+    static final class Streak extends QuietParticle {
+        private final FabricSpriteProvider sprites;
+
+        Streak(ClientWorld world, double x, double y, double z, double vx, double vy, double vz, FabricSpriteProvider sprites) {
+            super(world, x, y, z);
+            this.sprites = sprites;
+            this.velocityX = vx;
+            this.velocityY = vy;
+            this.velocityZ = vz;
+            this.maxAge = 12;
+            this.scale = 0.30F;
+            this.setColor(0.93F, 0.97F, 1.0F);
+            this.setSprite(sprites.getSprites().get(0));
+            // (it is laid along its way as whoever looks at it sees that way)
+            net.minecraft.client.render.Camera c = net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera();
+            org.joml.Vector3f way = new org.joml.Vector3f((float)vx, (float)vy, (float)vz).rotate(new org.joml.Quaternionf(c.getRotation()).conjugate());
+            this.angle = this.prevAngle = (float)MathHelper.atan2(way.y, way.x);
+        }
+
+        @Override
+        void goes() {
+            this.velocityX *= 0.86;
+            this.velocityY *= 0.86;
+            this.velocityZ *= 0.86;
+            float f = (float)this.age / this.maxAge;
+            this.setSprite(this.sprites.getSprites().get(Math.min(this.sprites.getSprites().size() - 1, (int)(f * this.sprites.getSprites().size()))));
+            this.scale = 0.30F + 0.22F * f;
+            this.alpha = this.shown(0.06F, 0.6F) * 0.85F;
+        }
+    }
+
+    /** Dust from under the bed, in one piece. */
+    static final class Fluff extends QuietParticle {
+        private final float spin, sway;
+
+        Fluff(ClientWorld world, double x, double y, double z, double vx, double vy, double vz, FabricSpriteProvider sprites) {
+            super(world, x, y, z);
+            this.velocityX = vx + (this.random.nextDouble() - 0.5) * 0.03;
+            this.velocityY = vy + this.random.nextDouble() * 0.02;
+            this.velocityZ = vz + (this.random.nextDouble() - 0.5) * 0.03;
+            this.maxAge = 34 + this.random.nextInt(26);
+            this.scale = 0.05F + this.random.nextFloat() * 0.045F;
+            this.spin = (this.random.nextFloat() - 0.5F) * 0.16F;
+            this.sway = this.random.nextFloat() * 6.28F;
+            this.setSprite(sprites);
+            this.angle = this.prevAngle = this.random.nextFloat() * 6.28F;
+        }
+
+        @Override
+        void goes() {
+            this.velocityX = this.velocityX * 0.93 + MathHelper.cos(this.age * 0.2F + this.sway) * 0.0016;
+            this.velocityY = this.velocityY * 0.92 - 0.0014;
+            this.velocityZ = this.velocityZ * 0.93 + MathHelper.sin(this.age * 0.17F + this.sway) * 0.0016;
+            this.angle += this.spin;
+            this.alpha = this.shown(0.08F, 0.4F) * 0.9F;
+        }
+    }
+
+    /** A scrap of paper, or a leaf from last year: it shows now its face and now its edge. */
+    static final class Scrap extends QuietParticle {
+        private final FabricSpriteProvider sprites;
+        private final int kind;
+        private final float turns;
+
+        Scrap(ClientWorld world, double x, double y, double z, double vx, double vy, double vz, FabricSpriteProvider sprites) {
+            super(world, x, y, z);
+            this.sprites = sprites;
+            this.velocityX = vx * 1.2 + (this.random.nextDouble() - 0.5) * 0.04;
+            this.velocityY = vy + 0.015 + this.random.nextDouble() * 0.03;
+            this.velocityZ = vz * 1.2 + (this.random.nextDouble() - 0.5) * 0.04;
+            this.collidesWithWorld = true;
+            this.setBoundingBoxSpacing(0.05F, 0.05F);
+            this.maxAge = 40 + this.random.nextInt(34);
+            this.scale = 0.07F + this.random.nextFloat() * 0.035F;
+            this.kind = this.random.nextInt(2);
+            this.turns = 0.24F + this.random.nextFloat() * 0.3F;
+            this.setSprite(sprites.getSprites().get(this.kind * 3));
+            this.angle = this.prevAngle = this.random.nextFloat() * 6.28F;
+        }
+
+        @Override
+        void goes() {
+            this.velocityX *= 0.95;
+            this.velocityZ *= 0.95;
+            this.velocityY = this.velocityY * 0.93 - 0.0036;
+            if (!this.onGround) {
+                this.angle += 0.09F;
+                int k = (int)(this.age * this.turns) % 4;
+                this.setSprite(this.sprites.getSprites().get(this.kind * 3 + (k == 3 ? 1 : k)));
+            } else {
+                this.velocityX = this.velocityZ = 0.0;
+            }
+            this.alpha = this.shown(0.04F, 0.25F);
         }
     }
 }

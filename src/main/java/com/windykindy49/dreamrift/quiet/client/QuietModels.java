@@ -2,8 +2,12 @@ package com.windykindy49.dreamrift.quiet.client;
 
 import com.windykindy49.dreamrift.client.model.SleeplessModel;
 import com.windykindy49.dreamrift.entity.SleeplessEntity;
+import com.windykindy49.dreamrift.quiet.entity.AlarmEntity;
+import com.windykindy49.dreamrift.quiet.entity.CreakEntity;
+import com.windykindy49.dreamrift.quiet.entity.DraughtEntity;
 import com.windykindy49.dreamrift.quiet.entity.DropEntity;
 import com.windykindy49.dreamrift.quiet.entity.MosquitoEntity;
+import com.windykindy49.dreamrift.quiet.entity.ShadowEntity;
 import com.windykindy49.dreamrift.quiet.entity.WatcherEntity;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.RenderLayer;
@@ -257,6 +261,326 @@ final class QuietModels {
         @Override
         public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float r, float g, float b, float a) {
             super.render(matrices, vertices, light, overlay, r * this.shade, g * this.shade, b * this.shade, a);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ the creak
+
+    private static void rest(ModelPart root) {
+        root.traverse().forEach(ModelPart::resetTransform);
+    }
+
+    /** Somebody made of floorboards. As it shows itself the boards come together to a man, and as it goes they are boards again. */
+    static final class Creak extends EntityModel<CreakEntity> {
+        private final ModelPart root, hips, body, head;
+        private final ModelPart[] boards = new ModelPart[3], arm = new ModelPart[2], fore = new ModelPart[2], leg = new ModelPart[2], shin = new ModelPart[2], foot = new ModelPart[2];
+        private float delta;
+        float seen;
+
+        Creak(ModelPart root) {
+            super(RenderLayer::getEntityTranslucent);
+            this.root = root;
+            this.hips = root.getChild("hips");
+            this.body = this.hips.getChild("body");
+            this.head = this.body.getChild("head");
+            for (int k = 0; k < 3; k++) {
+                this.boards[k] = this.body.getChild("board" + k);
+            }
+            for (int k = 0; k < 2; k++) {
+                String side = k == 0 ? "_l" : "_r";
+                this.arm[k] = this.body.getChild("arm" + side);
+                this.fore[k] = this.arm[k].getChild("fore" + side);
+                this.leg[k] = this.hips.getChild("leg" + side);
+                this.shin[k] = this.leg[k].getChild("shin" + side);
+                this.foot[k] = this.shin[k].getChild("foot" + side);
+            }
+        }
+
+        @Override
+        public void animateModel(CreakEntity e, float limbAngle, float limbDistance, float tickDelta) {
+            this.delta = tickDelta;
+        }
+
+        @Override
+        public void setAngles(CreakEntity e, float limbAngle, float limbDistance, float t, float headYaw, float headPitch) {
+            rest(this.root);
+            this.seen = MathHelper.clamp(MathHelper.lerp(this.delta, e.shownBefore, e.shown), 0.0F, 1.0F);
+            float fall = MathHelper.clamp((e.deathTime + (e.deathTime > 0 ? this.delta : 0.0F)) / 11.0F, 0.0F, 1.0F), apart = (1.0F - this.seen) * (1.0F - this.seen), a = limbAngle * 0.78F, w = Math.min(1.0F, limbDistance * 1.6F);
+            // it walks as a ladder would: from one stiff leg to the other, and all of it goes along
+            float step = MathHelper.sin(a), rattle = e.hurtTime > 0 ? MathHelper.sin(t * 2.6F) * 0.09F * e.hurtTime / 10.0F : 0.0F;
+            this.hips.roll = step * 0.09F * w + MathHelper.sin(t * 0.07F) * 0.025F;
+            this.hips.pivotY += Math.abs(step) * -0.7F * w + apart * 9.0F;
+            this.body.pitch += 0.05F + rattle;
+            this.body.roll = -this.hips.roll * 1.5F;
+            this.head.yaw = headYaw * DEG * 0.6F + MathHelper.sin(t * 0.09F) * 0.10F;
+            this.head.pitch += headPitch * DEG * 0.6F + rattle;
+            this.head.roll += MathHelper.sin(a + 0.6F) * 0.08F * w;
+            for (int k = 0; k < 2; k++) {
+                float s = k == 0 ? 1.0F : -1.0F, swing = MathHelper.sin(a + (k == 0 ? 0.0F : MathHelper.PI));
+                this.leg[k].pitch += swing * 0.62F * w;
+                this.shin[k].pitch += Math.max(0.0F, -swing) * 0.45F * w;
+                this.foot[k].pitch += Math.max(0.0F, swing) * -0.35F * w;
+                this.arm[k].pitch += -swing * 0.42F * w + rattle * 2.0F * s;
+                this.arm[k].roll += -s * (0.03F + MathHelper.sin(t * 0.08F + k) * 0.03F);
+                this.fore[k].pitch += -Math.max(0.0F, -swing) * 0.3F * w;
+            }
+            for (int k = 0; k < 3; k++) {
+                this.boards[k].pivotY += MathHelper.sin(a * 2.0F + k * 2.1F) * 0.25F * w;
+                this.boards[k].roll += (k - 1) * rattle + MathHelper.sin(a + k) * 0.02F * w;
+            }
+            float loose = Math.max(apart, fall);
+            if (loose > 0.002F) {
+                float down = fall * fall;
+                this.hips.pivotY += down * 11.0F;
+                this.body.pitch += down * 1.35F;
+                this.head.pitch += down * 0.5F;
+                this.head.pivotZ -= loose * 3.0F;
+                this.head.roll += loose * 0.9F;
+                for (int k = 0; k < 3; k++) {
+                    this.boards[k].pivotX += (k - 1) * loose * 5.0F;
+                    this.boards[k].roll += (k - 1) * loose * 0.55F;
+                    this.boards[k].pivotZ += (k == 1 ? 1.6F : -1.2F) * loose;
+                }
+                for (int k = 0; k < 2; k++) {
+                    float s = k == 0 ? 1.0F : -1.0F;
+                    this.arm[k].roll -= s * loose * 1.1F;
+                    this.fore[k].roll -= s * loose * 0.4F;
+                    this.leg[k].roll -= s * down * 1.25F;
+                    this.shin[k].roll -= s * down * 0.2F;
+                }
+            }
+        }
+
+        @Override
+        public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float r, float g, float b, float a) {
+            this.root.render(matrices, vertices, light, overlay, r, g, b, a * this.seen);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ the alarm clock
+
+    static final class Alarm extends EntityModel<AlarmEntity> {
+        private final ModelPart root, body, hour, minute, hammer, key;
+        private final ModelPart[] bell = new ModelPart[2], leg = new ModelPart[2];
+        private float delta;
+
+        Alarm(ModelPart root) {
+            super(RenderLayer::getEntityCutoutNoCull);
+            this.root = root;
+            this.body = root.getChild("body");
+            this.hour = this.body.getChild("hour");
+            this.minute = this.body.getChild("minute");
+            this.hammer = this.body.getChild("hammer");
+            this.key = this.body.getChild("key");
+            this.bell[0] = this.body.getChild("bell_l");
+            this.bell[1] = this.body.getChild("bell_r");
+            this.leg[0] = root.getChild("leg_l");
+            this.leg[1] = root.getChild("leg_r");
+        }
+
+        @Override
+        public void animateModel(AlarmEntity e, float limbAngle, float limbDistance, float tickDelta) {
+            this.delta = tickDelta;
+        }
+
+        @Override
+        public void setAngles(AlarmEntity e, float limbAngle, float limbDistance, float t, float headYaw, float headPitch) {
+            rest(this.root);
+            float over = MathHelper.lerp(this.delta, e.overBefore, e.over), rings = MathHelper.lerp(this.delta, e.ringsBefore, e.rings), w = Math.min(1.0F, limbDistance * 1.3F) * (1.0F - over) * (1.0F - rings);
+            float a = limbAngle * 1.35F, kick = over * (1.0F - rings);
+            // it runs with its whole body, and wags from side to side as it runs
+            this.body.roll = MathHelper.sin(a) * 0.20F * w + rings * MathHelper.sin(t * 5.3F) * 0.16F + kick * MathHelper.sin(t * 0.8F) * 0.07F;
+            this.body.pitch = 0.20F * w;
+            this.body.pivotY += -Math.abs(MathHelper.cos(a)) * 1.3F * w + rings * MathHelper.sin(t * 4.1F) * 0.4F;
+            this.body.pivotX += rings * MathHelper.sin(t * 6.7F) * 0.35F;
+            for (int k = 0; k < 2; k++) {
+                float s = k == 0 ? 1.0F : -1.0F, swing = MathHelper.sin(a + (k == 0 ? 0.0F : MathHelper.PI));
+                this.leg[k].pitch = swing * 1.15F * w + kick * MathHelper.sin(t * 0.95F + k * MathHelper.PI) * 0.95F;
+                this.leg[k].pivotY += -Math.max(0.0F, MathHelper.cos(a + (k == 0 ? 0.0F : MathHelper.PI))) * 1.2F * w;
+                this.leg[k].roll = rings * s * -0.28F;
+                this.bell[k].roll += rings * MathHelper.sin(t * 5.9F + k * 2.0F) * 0.16F + w * swing * 0.05F;
+                this.bell[k].pivotY += rings * MathHelper.sin(t * 4.7F + k) * 0.35F;
+            }
+            this.hammer.roll = rings * (MathHelper.sin(t * 3.9F) > 0.0F ? 0.62F : -0.62F) + w * MathHelper.sin(a * 2.0F) * 0.08F;
+            // it is five, or a hair before; and while it rings its hands run away with it
+            this.hour.roll = 150.0F * DEG + rings * t * 0.05F;
+            this.minute.roll = (356.0F + MathHelper.clamp(e.age * 0.02F, 0.0F, 3.0F)) * DEG + rings * t * 0.9F;
+            this.key.roll = -(rings > 0.02F ? t * 0.85F : t * 0.045F);
+            if (over > 0.001F) {
+                this.root.pitch = -over * 1.5708F;
+                this.root.pivotY = over * 21.0F;
+                this.root.pivotZ = over * 17.0F;
+                this.root.roll = kick * MathHelper.sin(t * 0.8F + 1.0F) * 0.05F;
+            }
+        }
+
+        @Override
+        public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float r, float g, float b, float a) {
+            this.root.render(matrices, vertices, light, overlay, r, g, b, a);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ the shadow, sitting
+
+    /** On somebody's chest it is a weight, and has a shape: it squats there with its knees drawn up, bent over whoever lies under it. */
+    static final class Shadow extends EntityModel<ShadowEntity> {
+        private final ModelPart root, body, back, head;
+        private final ModelPart[] arm = new ModelPart[2], hand = new ModelPart[2], knee = new ModelPart[2];
+        private float delta, thick;
+
+        Shadow(ModelPart root) {
+            super(RenderLayer::getEntityTranslucent);
+            this.root = root;
+            this.body = root.getChild("body");
+            this.back = this.body.getChild("back");
+            this.head = this.back.getChild("head");
+            for (int k = 0; k < 2; k++) {
+                String side = k == 0 ? "_l" : "_r";
+                this.arm[k] = this.back.getChild("arm" + side);
+                this.hand[k] = this.arm[k].getChild("hand" + side);
+                this.knee[k] = this.body.getChild("knee" + side);
+            }
+        }
+
+        @Override
+        public void animateModel(ShadowEntity e, float limbAngle, float limbDistance, float tickDelta) {
+            this.delta = tickDelta;
+        }
+
+        @Override
+        public void setAngles(ShadowEntity e, float limbAngle, float limbDistance, float t, float headYaw, float headPitch) {
+            rest(this.root);
+            float sits = MathHelper.lerp(this.delta, e.sitsBefore, e.sits), lit = MathHelper.lerp(this.delta, e.litBefore, e.lit), air = MathHelper.sin(t * 0.101F);
+            this.thick = Math.min(1.0F, sits * 1.3F) * (1.0F - lit * 0.45F);
+            // it grows up out of the blanket, and is the heavier the longer it sits there
+            this.body.yScale = Math.max(0.03F, sits) * (1.0F + air * 0.03F) * (1.0F - lit * 0.25F);
+            this.body.xScale = this.body.zScale = 1.0F + (1.0F - sits) * 0.35F - lit * 0.18F;
+            this.back.pitch += air * 0.05F + lit * 0.35F;
+            this.head.pitch += air * -0.07F + lit * 0.5F;
+            this.head.yaw = MathHelper.sin(t * 0.043F) * 0.34F;
+            this.head.roll = MathHelper.sin(t * 0.031F + 1.0F) * 0.22F;
+            for (int k = 0; k < 2; k++) {
+                float s = k == 0 ? 1.0F : -1.0F;
+                this.arm[k].pitch += air * -0.05F - lit * 1.1F;
+                this.arm[k].roll += s * lit * 0.35F;
+                this.hand[k].pitch += MathHelper.sin(t * 0.17F + k * 1.7F) * 0.10F;
+                this.knee[k].yaw += s * air * -0.03F;
+            }
+        }
+
+        @Override
+        public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float r, float g, float b, float a) {
+            this.root.render(matrices, vertices, light, overlay, r, g, b, a * this.thick);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ the draught
+
+    /** The wind as it is drawn in the corners of old charts. */
+    static final class Draught extends EntityModel<DraughtEntity> {
+        private final ModelPart root, head, brow, lips, crest;
+        private final ModelPart[] cheek = new ModelPart[2], lock = new ModelPart[2], tail = new ModelPart[3];
+        private float delta, thin = 1.0F;
+
+        Draught(ModelPart root) {
+            super(RenderLayer::getEntityTranslucent);
+            this.root = root;
+            this.head = root.getChild("head");
+            this.brow = this.head.getChild("brow");
+            this.lips = this.head.getChild("lips");
+            this.crest = this.head.getChild("crest");
+            for (int k = 0; k < 3; k++) {
+                this.tail[k] = this.head.getChild("tail" + k);
+            }
+            for (int k = 0; k < 2; k++) {
+                this.cheek[k] = this.head.getChild(k == 0 ? "cheek_l" : "cheek_r");
+                this.lock[k] = this.head.getChild(k == 0 ? "lock_l" : "lock_r");
+            }
+        }
+
+        @Override
+        public void animateModel(DraughtEntity e, float limbAngle, float limbDistance, float tickDelta) {
+            this.delta = tickDelta;
+        }
+
+        @Override
+        public void setAngles(DraughtEntity e, float limbAngle, float limbDistance, float t, float headYaw, float headPitch) {
+            rest(this.root);
+            float blows = MathHelper.lerp(this.delta, e.cheeksBefore, e.cheeks), turns = MathHelper.lerp(this.delta, e.turnsBefore, e.turns), gone = e.deathTime > 0 ? MathHelper.clamp((e.deathTime + this.delta) / 6.0F, 0.0F, 1.0F) : 0.0F;
+            double dx = e.getX() - e.prevX, dz = e.getZ() - e.prevZ;
+            float pace = (float)Math.min(1.0, Math.sqrt(dx * dx + dz * dz) * 5.0);
+            this.thin = (0.80F + MathHelper.sin(t * 0.13F) * 0.10F) * (1.0F - gone);
+            this.head.pivotY += MathHelper.sin(turns * 0.8F) * 0.8F;
+            this.head.pitch = 0.10F + pace * 0.18F - blows * 0.12F;
+            this.head.roll = MathHelper.sin(turns * 0.55F) * 0.12F;
+            // between two puffs it only fills its cheeks a little; when it blows they are round as apples, and its mouth is a small hole
+            float air = 0.10F + 0.08F * MathHelper.sin(t * 0.16F), full = MathHelper.lerp(blows, air, 0.62F + MathHelper.sin(t * 2.2F) * 0.05F);
+            for (ModelPart c : this.cheek) {
+                c.xScale = c.yScale = c.zScale = 1.0F + full;
+            }
+            this.lips.zScale = 1.0F + blows * 0.9F;
+            this.lips.xScale = this.lips.yScale = 1.0F - blows * 0.22F + (1.0F - blows) * MathHelper.sin(t * 0.11F) * 0.10F;
+            this.brow.pivotY += blows * 0.7F;
+            this.brow.pitch = blows * 0.14F;
+            for (int k = 0; k < 2; k++) {
+                float s = k == 0 ? 1.0F : -1.0F;
+                this.lock[k].yaw += -s * (0.35F * pace + 0.25F * blows) + s * MathHelper.sin(t * 0.33F + k) * 0.14F;
+                this.lock[k].roll = MathHelper.sin(t * 0.27F + k * 2.0F) * 0.10F;
+            }
+            this.crest.pitch += -0.45F * pace - 0.3F * blows + MathHelper.sin(t * 0.41F) * 0.09F;
+            for (int k = 0; k < 3; k++) {
+                this.tail[k].yaw += MathHelper.sin(t * 0.29F + k * 2.1F) * 0.22F;
+                this.tail[k].pitch += MathHelper.sin(t * 0.23F + k * 1.3F) * 0.12F;
+                this.tail[k].zScale = 0.55F + 0.55F * pace + 0.10F * MathHelper.sin(t * 0.37F + k);
+            }
+            if (gone > 0.0F) {
+                this.head.xScale = this.head.yScale = 1.0F + gone * 0.8F;
+                this.head.zScale = 1.0F - gone * 0.7F;
+            }
+        }
+
+        @Override
+        public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float r, float g, float b, float a) {
+            this.root.render(matrices, vertices, light, overlay, r, g, b, a * this.thin);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ the thought
+
+    /** A tangle: it is drawn anew eight times a second, and never twice alike. */
+    static final class Thought {
+        private final ModelPart root, heart, cage;
+        private final ModelPart[] loop = new ModelPart[3];
+
+        Thought(ModelPart root) {
+            this.root = root;
+            this.heart = root.getChild("heart");
+            this.cage = root.getChild("cage");
+            for (int k = 0; k < 3; k++) {
+                this.loop[k] = root.getChild("loop" + k);
+            }
+        }
+
+        private static float odd(int a, int b) {
+            int h = a * 374761393 + b * 668265263;
+            h = (h ^ h >>> 13) * 1274126177;
+            return ((h ^ h >>> 16) & 1023) / 511.5F - 1.0F;
+        }
+
+        void render(MatrixStack matrices, VertexConsumer vertices, int light, float t, int id, float swell) {
+            rest(this.root);
+            int now = (int)(t / 2.6F) + id * 31;
+            this.heart.pitch += odd(now, 1) * 0.12F;
+            this.heart.yaw += odd(now, 2) * 0.12F;
+            this.cage.pitch += odd(now, 3) * 0.24F;
+            this.cage.roll += odd(now, 4) * 0.24F;
+            for (int k = 0; k < 3; k++) {
+                this.loop[k].pitch += odd(now, 5 + k) * 0.30F;
+                this.loop[k].yaw += odd(now, 8 + k) * 0.30F;
+                this.loop[k].roll += odd(now, 11 + k) * 0.30F + k * 0.6F;
+                this.loop[k].xScale = this.loop[k].yScale = 1.0F + odd(now, 14 + k) * 0.05F + swell * 0.10F;
+            }
+            this.root.render(matrices, vertices, light, net.minecraft.client.render.OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
         }
     }
 }

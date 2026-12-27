@@ -529,6 +529,8 @@ public final class Duty {
         }
         if (!probes) {
             this.clock();
+        } else {
+            this.beats(0, HOUR / 2);
         }
         this.ward.tick();
         this.alone = this.inside().isEmpty() && !probes ? this.alone + 1 : 0;

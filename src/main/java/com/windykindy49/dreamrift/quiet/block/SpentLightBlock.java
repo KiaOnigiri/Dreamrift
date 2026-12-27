@@ -7,6 +7,8 @@ import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ShapeContext;
+import net.minecraft.block.TorchBlock;
+import net.minecraft.block.WallTorchBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -20,21 +22,55 @@ import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.DirectionProperty;
+import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import java.util.Locale;
 
 /** A light that has been blown out: whatever it was, it stands there as it did, and is dark. A touch lights it again. It is only of the islands: in the waking world nothing of the kind is ever left. */
 public class SpentLightBlock extends Block implements BlockEntityProvider {
+    /** What is to be seen of it: whatever it was, or a torch with a black head, on the floor or on a wall. */
+    public enum Looks implements StringIdentifiable {
+        AS_IT_WAS, TORCH, WALL;
+
+        @Override
+        public String asString() {
+            return this.name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    public static final EnumProperty<Looks> LOOKS = EnumProperty.of("looks", Looks.class);
+    public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
+
     public SpentLightBlock(Settings settings) {
         super(settings);
+        this.setDefaultState(this.getDefaultState().with(LOOKS, Looks.AS_IT_WAS).with(FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+        builder.add(LOOKS, FACING);
+    }
+
+    /** What there is to be seen of something that burnt. */
+    public static BlockState of(BlockState was) {
+        BlockState s = QuietThings.SPENT.getDefaultState();
+        if (was.getBlock() instanceof WallTorchBlock) {
+            return s.with(LOOKS, Looks.WALL).with(FACING, was.get(WallTorchBlock.FACING));
+        }
+        return was.getBlock() instanceof TorchBlock ? s.with(LOOKS, Looks.TORCH) : s;
     }
 
     /** Whether this is something that can be blown out, and burns. */
@@ -51,7 +87,7 @@ public class SpentLightBlock extends Block implements BlockEntityProvider {
         if (s.contains(Properties.LIT)) {
             world.setBlockState(at, s.with(Properties.LIT, false), Block.NOTIFY_ALL);
         } else {
-            world.setBlockState(at, QuietThings.SPENT.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
+            world.setBlockState(at, of(s), Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
             if (world.getBlockEntity(at) instanceof Was w) {
                 w.was = s;
                 w.markDirty();

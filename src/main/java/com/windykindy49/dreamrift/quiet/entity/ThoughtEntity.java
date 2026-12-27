@@ -59,7 +59,8 @@ public class ThoughtEntity extends NightEntity {
         return this.dataTracker.get(SIZE);
     }
 
-    private void size(double now) {
+    /** (It is given a size of its own when it sets out; here only so that one can look at a large one.) */
+    public void size(double now) {
         this.dataTracker.set(SIZE, (float)MathHelper.clamp(now, 0.2, MOST));
     }
 

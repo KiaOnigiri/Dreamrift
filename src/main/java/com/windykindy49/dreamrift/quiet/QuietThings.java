@@ -67,7 +67,7 @@ public final class QuietThings {
         new RockingBedBlock(FabricBlockSettings.create().strength(-1.0F, 3600000.0F).sounds(BlockSoundGroup.WOOD).nonOpaque().dropsNothing().pistonBehavior(PistonBehavior.BLOCK)));
     /** A light that has been blown out: it is only of the island. */
     public static final Block SPENT = Registry.register(Registries.BLOCK, Dreamrift.id("quiet_spent_light"),
-        new SpentLightBlock(FabricBlockSettings.create().strength(0.1F).sounds(BlockSoundGroup.WOOD).nonOpaque().noCollision().dropsNothing().pistonBehavior(PistonBehavior.DESTROY)));
+        new SpentLightBlock(FabricBlockSettings.create().strength(0.1F).sounds(BlockSoundGroup.WOOD).nonOpaque().noCollision().dynamicBounds().dropsNothing().pistonBehavior(PistonBehavior.DESTROY)));
     public static final BlockEntityType<SpentLightBlock.Was> SPENT_WAS = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("quiet_spent_light"), FabricBlockEntityTypeBuilder.create(SpentLightBlock.Was::new, SPENT).build());
     public static final BlockEntityType<ChairBlock.Kept> CHAIR_KEPT = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("quiet_chair"), FabricBlockEntityTypeBuilder.create(ChairBlock.Kept::new, CHAIR).build());
 

@@ -671,6 +671,213 @@ def lids_cat():
     return img
 
 
+# ------------------------------------------------------------------------------------------------ what the rest of them need besides a skin
+@pic('block/quiet_torch_spent')
+def torch_spent():
+    """A torch that has been blown out: the head of it is coal, and in the coal there is one spark that will be gone in a moment."""
+    img = new(16)
+    wood = [('8a6640', '63452a'), ('9a7449', '6d4d2f'), ('8a6640', '5c4027'), ('a27c50', '6d4d2f'), ('93703f', '5f4228'), ('8a6640', '63452a'), ('7a5836', '4c3420')]
+    for k, (l, r) in enumerate(wood):
+        img.putpixel((7, 9 + k), rgb(l)); img.putpixel((8, 9 + k), rgb(r))
+    for x, y, c in ((7, 6, '3a3437'), (8, 6, '232024'), (7, 7, '1b181b'), (8, 7, '7a3a1c'), (7, 8, '2c211c'), (8, 8, '1d1613')):
+        img.putpixel((x, y), rgb(c))
+    return img
+
+
+SHADE = {'w': 22, 'h': 44}
+HAND = """
+.x...x..
+.x.x.x.x
+.x.x.x.x
+..xx.xx.
+x.xxxxx.
+.xxxxx..
+..xxx..."""
+
+
+@pic('entity/quiet/shadow_flat')
+def shadow_flat():
+    """Somebody's shadow, as a low lamp throws it on a floor: drawn out and thin, and before it goes a hand with fingers that are too long; the other drags behind. Four pictures, in which it creeps."""
+    w, h = SHADE['w'], SHADE['h']
+    img = new(w * 4, h)
+    spans = {8: (9, 12), 9: (8, 13), 10: (8, 13), 11: (8, 13), 12: (8, 13), 13: (9, 12), 14: (9, 12), 15: (10, 11), 16: (9, 12), 17: (7, 14), 18: (6, 15), 19: (6, 15), 20: (7, 14), 21: (7, 14), 22: (8, 13), 23: (8, 13), 24: (8, 13),
+             25: (9, 12), 26: (9, 12), 27: (8, 13), 28: (8, 13), 29: (8, 13)}
+    hand = [q for q in HAND.strip('\n').split('\n')]
+    def limb(got, points, thick):
+        for (x0, y0), (x1, y1) in zip(points, points[1:]):
+            n = max(abs(x1 - x0), abs(y1 - y0), 1)
+            for k in range(n + 1):
+                x, y = round(x0 + (x1 - x0) * k / n), round(y0 + (y1 - y0) * k / n)
+                for j in range(thick):
+                    got.add((x + j, y) if abs(y1 - y0) >= abs(x1 - x0) else (x, y + j))
+    def palm(got, x, y, up):
+        for j, line in enumerate(hand if up else hand[::-1]):
+            for i, ch in enumerate(line):
+                if ch == 'x':
+                    got.add((x + i, y + j))
+    for f in range(4):
+        got = {(x, y) for y, (l, r) in spans.items() for x in range(l, r + 1)}
+        if f % 2 == 0:
+            # the one hand far out, and the other left behind; one knee under it
+            limb(got, ((6, 18), (3, 14), (4, 7)), 2); palm(got, 1, 0, True)
+            limb(got, ((15, 18), (18, 22), (17, 28)), 2); palm(got, 14, 28, False)
+            limb(got, ((8, 29), (6, 35), (8, 43)), 2); limb(got, ((12, 29), (13, 36), (12, 40)), 2)
+        else:
+            # they pass one another
+            limb(got, ((6, 18), (2, 17), (2, 11)), 2); palm(got, 0, 4, True)
+            limb(got, ((15, 18), (19, 18), (18, 24)), 2); palm(got, 14, 24, False)
+            limb(got, ((8, 29), (8, 36), (8, 43)), 2); limb(got, ((12, 29), (12, 36), (12, 43)), 2)
+        rim = {(x + i, y + j) for x, y in got for i, j in ((1, 0), (0, 1), (-1, 0))} - got
+        for (x, y), v in [(q, 1) for q in got] + [(q, 0) for q in rim]:
+            if f >= 2:
+                x = w - 1 - x
+            if 0 <= x < w and 0 <= y < h:
+                # its feet belong to nobody: it thins out towards them
+                out = 1.0 - 0.70 * clamp((y - 29) / 14)
+                c = rgb('07060d' if _smooth(x, y, 5 + f, 3) > 0.42 else '0d0a18')
+                img.putpixel((f * w + x, y), c[:3] + (int((250 if v else 74) * out),))
+    return img
+
+
+@pic('entity/quiet/breeze')
+def breeze():
+    """One long streak of wind: thin at both ends, and worn through here and there."""
+    img = new(32, 2)
+    for x in range(32):
+        k = math.sin(math.pi * (x + 0.5) / 32) ** 0.7
+        for y in range(2):
+            v = k * (0.55 + 0.45 * _smooth(x, y * 5, 12, 4)) * (1.0 if y == 0 else 0.55)
+            if _hash(x // 2, y, 3) > 0.16:
+                img.putpixel((x, y), blend(rgb('a9c4ea'), rgb('ffffff'), clamp(v * 1.1))[:3] + (int(clamp(v) * 235),))
+    return img
+
+
+@pic('entity/quiet/thread')
+def thread():
+    """The end of a thought: ink, and paler the nearer it is to its end, so that one sees where to take hold of it."""
+    img = new(16, 2)
+    top = tones('2a2642', '3a3560', '5a5288', '8f86c4', 'd6cff6', n=16)
+    low = tones('100e1c', '1b182c', '2a2642', '4a4376', '8f86c4', n=16)
+    for x in range(16):
+        k = int(clamp(x / 15) ** 1.6 * 15)
+        img.putpixel((x, 0), top[k]); img.putpixel((x, 1), low[k])
+    return img
+
+
+@pic('particle/quiet_streak')
+def streaks():
+    """A puff that can be seen: it shoots out, coils up at its end, and comes apart."""
+    path = []
+    for k in range(60):
+        path.append((0.5 + k * 0.165, 9.2 - 0.25 * math.sin(k * 0.11)))
+    x0, y0 = path[-1]
+    for k in range(1, 70):
+        a = k / 69 * 4.9; r = 3.6 * (1 - k / 69 * 0.62)
+        path.append((x0 + r * math.sin(a), y0 - 3.6 + r * math.cos(a)))
+    out = []
+    for a, b, gap in ((0.0, 0.42, 0), (0.12, 0.78, 0), (0.38, 1.0, 3), (0.62, 1.0, 2)):
+        img = new(16)
+        n = len(path)
+        for i in range(int(a * n), min(n, int(b * n))):
+            if gap and (i // 5) % (gap + 1) == 0:
+                continue
+            x, y = int(path[i][0]), int(path[i][1])
+            t = (i / n - a) / (b - a)
+            if 0 <= x < 16 and 0 <= y < 16:
+                c = 'ffffff' if t > 0.6 else 'dfeafa' if t > 0.3 else 'b4c9ea'
+                img.putpixel((x, y), rgb(c, int(110 + 140 * t)))
+                if y + 1 < 16 and img.getpixel((x, y + 1))[3] == 0 and t > 0.5:
+                    img.putpixel((x, y + 1), rgb('a9c0e6', 90))
+        out.append(img)
+    return out
+
+
+@pic('particle/quiet_fluff')
+def fluff():
+    """Dust from under a bed: grey, soft, and a hair in it."""
+    p = {'a': rgb('d9d5e2', 235), 'b': rgb('b2adc0', 225), 'c': rgb('8781a0', 200), 'h': rgb('5d5876', 190)}
+    return [rows("""
+........
+...cb...
+..baab.h
+.cbaabh.
+..bbahc.
+..hcbb..
+.h..c...
+........""", p), rows("""
+........
+.h.cbc..
+..hbaab.
+..baabc.
+.cbaahb.
+..cbb.h.
+...c...h
+........""", p), rows("""
+........
+........
+..bab.h.
+.cbabbh.
+h.cbabc.
+.hhcb...
+........
+........""", p)]
+
+
+@pic('particle/quiet_scrap')
+def scraps():
+    """A scrap of paper with half a word on it, and a leaf of last year's: each from three sides."""
+    p = {'w': rgb('fbf6e6'), 'l': rgb('e6ddc4'), 'g': rgb('b9ac8c'), 'i': rgb('4b4658'), 'o': rgb('b9763a'), 'r': rgb('8a4d26'), 'y': rgb('dca55a'), 'd': rgb('5c3219')}
+    return [rows("""
+........
+.wwww...
+.wiiwww.
+.wwwiiw.
+.lwwwww.
+..liilw.
+...gllg.
+........""", p), rows("""
+........
+........
+..wwww..
+.wwiiww.
+.lliilg.
+..gggg..
+........
+........""", p), rows("""
+........
+........
+........
+.gwwwwl.
+..llggg.
+........
+........
+........""", p), rows("""
+........
+...yy...
+..yoroy.
+.yorroo.
+.oorooy.
+..oroo..
+...rd...
+....d...""", p), rows("""
+........
+........
+..yyo...
+.yorroo.
+..oorrd.
+.....d..
+........
+........""", p), rows("""
+........
+........
+........
+.yooorrd
+..rrdd..
+........
+........
+........""", p)]
+
+
 def main(names):
     n = 0
     for path, f in PICS.items():

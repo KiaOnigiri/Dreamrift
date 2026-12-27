@@ -32,7 +32,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.VillagerProfession;
 
-/** The quiet hour as the game draws it: quiet:way+sky+sleep+foes+wall+light+end+woken, and grown, smith or cat for whoever sleeps. */
+/** The quiet hour as the game draws it: quiet:way+sky+sleep+foes+late+gate+wall+light+end+woken, and grown, smith or cat for whoever sleeps. */
 public final class DevQuietShots {
     private static BlockPos chair;
     private static Duty duty;
@@ -298,6 +298,142 @@ public final class DevQuietShots {
             });
             see(2.4, 2.3, 2.6, 0.3, 0.8, 0.0, 110, "q_whispers");
             see(-1.3, 1.5, 1.2, 0.0, 0.8, 0.0, 170, "q_drinks");
+            server("gone", 2, p -> duty.foes.values().forEach(Entity::discard));
+        }
+        if (what.contains("late")) {
+            late(190.0F);
+            // ---- boards underfoot, and nobody on them
+            server("boards", 5, p -> {
+                BlockPos o = duty.island.here.add((int)lawn.x, (int)lawn.y, (int)lawn.z);
+                for (int x = -4; x <= 4; x++) {
+                    for (int z = -4; z <= 4; z++) {
+                        duty.world.setBlockState(o.add(x, -1, z), Blocks.SPRUCE_PLANKS.getDefaultState());
+                        for (int y = 0; y < 3; y++) {
+                            duty.world.setBlockState(o.add(x, y, z), Blocks.AIR.getDefaultState());
+                        }
+                    }
+                }
+            });
+            MobEntity[] who = new MobEntity[1];
+            server("a creak", 14, p -> {
+                who[0] = out(Hours.Who.CREAK, -3.0, 0.0);
+                com.windykindy49.dreamrift.guard.Mind.of(who[0]).call(Vec3d.ofBottomCenter(duty.island.here).add(lawn).add(3.0, 0.0, 0.4), 400);
+            });
+            for (int i = 0; i < 4; i++) {
+                look(0.4, 1.5, -3.0, 0.0, 0.1, 0.4, 5, "q_creak_step_" + i);
+            }
+            server("a creak is seen", 9, p -> ((com.windykindy49.dreamrift.quiet.entity.CreakEntity)who[0]).shows(300));
+            look(1.4, 1.5, -2.6, 1.6, 1.0, 0.3, 5, "q_creak_seen");
+            server("a creak stands", 10, p -> {
+                com.windykindy49.dreamrift.guard.Mind.of(who[0]).release();
+                com.windykindy49.dreamrift.guard.Mind.of(who[0]).hold(400);
+                who[0].setPosition(Vec3d.ofBottomCenter(duty.island.here).add(lawn));
+                who[0].setYaw(180.0F);
+                who[0].bodyYaw = who[0].headYaw = 180.0F;
+            });
+            look(0.5, 1.5, -2.6, 0.0, 1.0, 0.0, 12, "q_creak_face");
+            server("a creak falls apart", 1, p -> who[0].damage(p.getDamageSources().generic(), 100.0F));
+            shot("q_creak_apart_a", 4);
+            shot("q_creak_apart_b", 5);
+            // ---- a shadow, over a step and up a wall
+            server("a step and a wall", 4, p -> {
+                duty.foes.values().forEach(Entity::discard);
+                BlockPos o = duty.island.here.add((int)lawn.x, (int)lawn.y, (int)lawn.z);
+                for (int x = -4; x <= 4; x++) {
+                    duty.world.setBlockState(o.add(x, 0, 1), Blocks.SPRUCE_SLAB.getDefaultState());
+                    duty.world.setBlockState(o.add(x, 0, 2), Blocks.SPRUCE_PLANKS.getDefaultState());
+                }
+            });
+            server("a shadow", 16, p -> {
+                who[0] = out(Hours.Who.SHADOW, 0.0, -3.0);
+                com.windykindy49.dreamrift.guard.Mind.of(who[0]).call(Vec3d.ofBottomCenter(duty.island.here).add(lawn).add(0.0, 1.0, 3.6), 600);
+            });
+            for (int i = 0; i < 5; i++) {
+                look(2.4, 2.6, -3.6, 0.0, 0.0, -0.4 + i * 0.4, 8, "q_shadow_" + i);
+            }
+            server("a shadow on the chest", 80, p -> {
+                duty.foes.values().forEach(Entity::discard);
+                who[0] = foe(Hours.Who.SHADOW, 1.0, 0.0, 0.0);
+            });
+            see(1.9, 1.9, 2.2, 0.0, 0.7, 0.4, 24, "q_chest_a");
+            see(-1.6, 1.4, 1.5, 0.0, 0.8, 0.4, 8, "q_chest_b");
+            server("a lamp", 24, p -> duty.world.setBlockState(duty.island.here.add(1, 0, 1), Blocks.TORCH.getDefaultState()));
+            see(1.9, 1.9, 2.2, 0.0, 0.7, 0.4, 4, "q_chest_lit");
+            // ---- a draught, and lamps
+            server("lamps", 6, p -> {
+                duty.foes.values().forEach(Entity::discard);
+                duty.world.setBlockState(duty.island.here.add(1, 0, 1), Blocks.AIR.getDefaultState());
+                BlockPos o = duty.island.here.add((int)lawn.x, (int)lawn.y, (int)lawn.z);
+                duty.world.setBlockState(o.add(-2, 1, 2), Blocks.TORCH.getDefaultState());
+                duty.world.setBlockState(o.add(-1, 1, 2), Blocks.LANTERN.getDefaultState());
+                duty.world.setBlockState(o.add(0, 1, 2), Blocks.JACK_O_LANTERN.getDefaultState());
+                duty.world.setBlockState(o.add(1, 1, 2), Blocks.CAMPFIRE.getDefaultState());
+                duty.world.setBlockState(o.add(2, 1, 2), Blocks.CANDLE.getDefaultState().with(net.minecraft.block.CandleBlock.CANDLES, 3).with(net.minecraft.state.property.Properties.LIT, true));
+                duty.world.setBlockState(o.add(0, 0, 1), Blocks.SPRUCE_PLANKS.getDefaultState());
+                duty.world.setBlockState(o.add(0, 0, 0).down(), Blocks.SPRUCE_PLANKS.getDefaultState());
+                duty.world.setBlockState(o.add(1, 1, 3), Blocks.STONE.getDefaultState());
+                duty.world.setBlockState(o.add(1, 2, 2).north().up(9), Blocks.AIR.getDefaultState());
+            });
+            look(0.6, 2.2, -2.4, 0.0, 1.0, 2.0, 6, "q_lamps_lit");
+            server("a draught", 18, p -> {
+                who[0] = out(Hours.Who.DRAUGHT, 0.0, -0.6);
+                who[0].setPosition(who[0].getPos().add(0.0, 0.8, 0.0));
+                com.windykindy49.dreamrift.guard.Mind.of(who[0]).call(Vec3d.ofBottomCenter(duty.island.here).add(lawn).add(0.0, 1.0, 0.4), 60);
+            });
+            for (int i = 0; i < 6; i++) {
+                look(1.6, 1.9, -2.2, 0.0, 1.0, 0.8, 14, "q_draught_" + i);
+            }
+            look(0.6, 2.2, -1.0, 0.0, 1.0, 2.0, 40, "q_lamps_out");
+            // ---- thoughts: small, large, and one that is pulled out
+            server("thoughts", 24, p -> {
+                duty.foes.values().forEach(Entity::discard);
+                for (int i = 0; i < 3; i++) {
+                    com.windykindy49.dreamrift.quiet.entity.ThoughtEntity t = (com.windykindy49.dreamrift.quiet.entity.ThoughtEntity)out(Hours.Who.THOUGHT, -2.0 + i * 1.9, -1.4);
+                    t.size(0.55 + i * 0.5);
+                    com.windykindy49.dreamrift.guard.Mind.of(t).hold(900);
+                    who[0] = t;
+                }
+            });
+            for (int i = 0; i < 4; i++) {
+                look(0.0, 1.7, -4.6, 0.0, 0.5, -1.4, 13, "q_thoughts_" + i);
+            }
+            look(1.2, 1.62, -3.4, 1.8, 0.6, -1.4, 4, null);
+            for (int k = 0; k < 6; k++) {
+                server("pulls", 5, p -> ((com.windykindy49.dreamrift.quiet.entity.ThoughtEntity)who[0]).interactMob(p, net.minecraft.util.Hand.MAIN_HAND));
+                if (k % 2 == 1) {
+                    shot("q_pulls_" + k / 2, 2);
+                }
+            }
+            // ---- alarm clocks
+            server("alarm clocks", 9, p -> {
+                duty.foes.values().forEach(Entity::discard);
+                who[0] = out(Hours.Who.ALARM, -3.0, -2.0);
+                com.windykindy49.dreamrift.guard.Mind.of(who[0]).call(Vec3d.ofBottomCenter(duty.island.here).add(lawn).add(3.0, 0.0, -1.6), 400);
+            });
+            look(0.6, 1.3, -4.4, -0.6, 0.4, -1.8, 2, "q_alarm_run_a");
+            shot("q_alarm_run_b", 4);
+            server("face to face", 8, p -> {
+                com.windykindy49.dreamrift.guard.Mind.of(who[0]).release();
+                com.windykindy49.dreamrift.guard.Mind.of(who[0]).hold(400);
+                who[0].setPosition(Vec3d.ofBottomCenter(duty.island.here).add(lawn).add(0.0, 0.0, -2.0));
+                who[0].setYaw(180.0F);
+                who[0].bodyYaw = who[0].headYaw = 180.0F;
+            });
+            look(0.5, 1.2, -3.9, 0.0, 0.5, -2.0, 6, "q_alarm_face");
+            server("it is knocked over", 14, p -> ((com.windykindy49.dreamrift.quiet.entity.AlarmEntity)who[0]).topples());
+            look(0.7, 1.4, -3.9, 0.0, 0.2, -2.0, 3, "q_alarm_over");
+            server("it rings", 6, p -> {
+                com.windykindy49.dreamrift.guard.Mind.of(who[0]).release();
+                who[0].damage(p.getDamageSources().generic(), 100.0F);
+            });
+            shot("q_alarm_ring_a", 3);
+            shot("q_alarm_ring_b", 4);
+            // ---- and the cat
+            server("a cat", 30, p -> {
+                duty.foes.values().forEach(Entity::discard);
+                who[0] = out(Hours.Who.CAT, 0.0, -2.0);
+            });
+            look(3.0, 2.4, -5.0, 0.0, 0.3, 0.0, 6, "q_cat");
             server("gone", 2, p -> duty.foes.values().forEach(Entity::discard));
         }
         if (what.contains("gate")) {

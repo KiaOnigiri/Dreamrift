@@ -141,7 +141,7 @@ final class DevQuietNight {
         after(1, () -> {
             note("who came by the hour: " + CAME + "; at the most " + most + " at a time");
             check("at every hour somebody came", CAME.size() == 8 && CAME.values().stream().allMatch(m -> m.values().stream().mapToInt(Integer::intValue).sum() >= 4));
-            check("all three kinds of them", CAME.values().stream().flatMap(m -> m.keySet().stream()).distinct().count() == 3);
+            check("all nine kinds of them", CAME.values().stream().flatMap(m -> m.keySet().stream()).distinct().count() == Hours.Who.values().length);
             check("it is won", first.well && first.phase == Duty.ENDS);
             check("whoever was still about is gone", first.foes.isEmpty());
         });

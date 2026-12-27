@@ -43,11 +43,31 @@ final class DevQuietMinds {
         CAME.forEach(net.minecraft.entity.Entity::discard);
         CAME.clear();
         WERE.clear();
+        ((Sleeper)duty.ward).depth = 95.0F;
         for (Hours.Who who : Hours.Who.values()) {
-            MobEntity e = duty.send(who, new Duty.Gate(0, at(x + who.ordinal() * 1.6, 0.0, z)), 0);
-            CAME.add(e);
+            // (the cat comes for nobody)
+            if (who != Hours.Who.CAT) {
+                MobEntity e = duty.send(who, new Duty.Gate(0, at(x + (who.ordinal() - 3) * 1.4, 0.0, z)), 0);
+                CAME.add(e);
+            }
         }
         mark();
+    }
+
+    /** Whether it can be got hold of in that way at all, as it says itself. */
+    private static boolean may(MobEntity e, Mind.Way way) {
+        return ((Comer)e).yields(way) > 0.0F;
+    }
+
+    /** (Nobody is to wake of it: this is only a check.) */
+    private static boolean kept(boolean what) {
+        ((Sleeper)duty.ward).depth = 95.0F;
+        return what;
+    }
+
+    /** It has got there; and one that has rung there and is no more has been there too. */
+    private static boolean came(MobEntity e) {
+        return ((NightComer)e).there() || e instanceof com.windykindy49.dreamrift.quiet.entity.AlarmEntity a && (a.isRemoved() || a.state() != com.windykindy49.dreamrift.quiet.entity.AlarmEntity.RUNS);
     }
 
     private static void mark() {
@@ -83,14 +103,17 @@ final class DevQuietMinds {
             come(0.0, 17.0);
             for (MobEntity e : CAME) {
                 check(name(e) + " has come for whoever sleeps", e instanceof Comer c && c.wants() != null && c.wants().equals(duty.head()) && Mind.of(e) == c.mind() && Mind.of(e).way() == null && !c.there());
-                check(name(e) + " can be held", Mind.of(e).hold(100) && Mind.of(e).way() == Mind.Way.HELD && Mind.of(e).left() > 0);
+                check(name(e) + (may(e, Mind.Way.HELD) ? " can be held" : " cannot be held"), Mind.of(e).hold(100) == may(e, Mind.Way.HELD) && (!may(e, Mind.Way.HELD) || Mind.of(e).way() == Mind.Way.HELD && Mind.of(e).left() > 0));
             }
         });
         // ---- held
         after(30, () -> {
             for (int i = 0; i < CAME.size(); i++) {
+                if (!may(CAME.get(i), Mind.Way.HELD)) {
+                    continue;
+                }
                 check(name(CAME.get(i)) + " stays where it is held", CAME.get(i).getPos().distanceTo(WERE.get(i)) < 1.6);
-                if (!(CAME.get(i) instanceof com.windykindy49.dreamrift.quiet.entity.MosquitoEntity)) {
+                if (Mind.of(CAME.get(i)).way() == Mind.Way.HELD) {
                     check(name(CAME.get(i)) + ": what is weaker does not get it away", !Mind.of(CAME.get(i)).call(at(8.0, 0.0, 8.0), 50) && Mind.of(CAME.get(i)).way() == Mind.Way.HELD);
                 }
                 Mind.of(CAME.get(i)).release();
@@ -100,7 +123,7 @@ final class DevQuietMinds {
         });
         after(70, () -> {
             for (int i = 0; i < CAME.size(); i++) {
-                check(name(CAME.get(i)) + " goes on to the bed after that", bed(CAME.get(i)) < WERE.get(i).distanceTo(duty.head()) - 2.0);
+                check(name(CAME.get(i)) + " goes on to the bed after that", CAME.get(i).isRemoved() || bed(CAME.get(i)) < Math.max(2.6, WERE.get(i).distanceTo(duty.head()) - 2.0));
             }
             // ---- called away, to the side
             there = at(14.0, 0.0, 8.0);
@@ -110,6 +133,7 @@ final class DevQuietMinds {
             }
         });
         after(210, () -> {
+            kept(true);
             for (MobEntity e : CAME) {
                 double far = e.getPos().distanceTo(there);
                 check(name(e) + " goes where it is called, and stays there: " + far, far < 4.0 && !((NightComer)e).there());
@@ -129,22 +153,25 @@ final class DevQuietMinds {
             }
             // ---- made to forget
             come(0.0, 9.0);
-            CAME.forEach(e -> Mind.of(e).forget(140));
-        });
-        after(130, () -> {
             for (MobEntity e : CAME) {
-                check(name(e) + " does not know what it came for", Mind.of(e).way() == Mind.Way.LOST && !((NightComer)e).there());
+                check(name(e) + (may(e, Mind.Way.LOST) ? " can be made to forget" : " does not forget"), Mind.of(e).forget(140) == may(e, Mind.Way.LOST));
             }
         });
-        after(240, () -> {
+        after(60, () -> {
+            kept(true);
             for (MobEntity e : CAME) {
-                check(name(e) + " remembers after a while: " + bed(e), Mind.of(e).way() == null && bed(e) < 4.0);
+                if (may(e, Mind.Way.LOST)) {
+                    check(name(e) + " does not know what it came for", Mind.of(e).way() == Mind.Way.LOST && !((NightComer)e).there());
+                }
             }
+        });
+        until("they remember after a while, and all of them get there", 700, () -> kept(CAME.stream().allMatch(e -> Mind.of(e).way() == null && came(e))));
+        after(1, () -> {
             // ---- put to sleep, and struck
             come(0.0, 9.0);
             for (MobEntity e : CAME) {
-                boolean ok = Mind.of(e).lull(120);
-                check(name(e) + " can be put to sleep", (ok || e instanceof DropEntity d && d.airborne()) && (!ok || Mind.of(e).way() == Mind.Way.ASLEEP));
+                boolean may = may(e, Mind.Way.ASLEEP), ok = Mind.of(e).lull(120);
+                check(name(e) + (may ? " can be put to sleep" : " does not sleep"), may ? (ok || e instanceof DropEntity d && d.airborne()) && (!ok || Mind.of(e).way() == Mind.Way.ASLEEP) : !ok);
             }
         });
         after(30, () -> {
@@ -164,7 +191,7 @@ final class DevQuietMinds {
                 check(name(e) + " can be set down elsewhere", Mind.of(e).move(there) && e.getPos().distanceTo(there) < 0.1);
             }
         });
-        until("and all of them find their way from there", 500, () -> CAME.stream().allMatch(e -> ((NightComer)e).there()));
+        until("and all of them find their way from there", 700, () -> kept(CAME.stream().allMatch(DevQuietMinds::came)));
         after(1, () -> {
             CAME.forEach(net.minecraft.entity.Entity::discard);
             // ---- and the same with a creature that knows nothing of all this

@@ -10,6 +10,17 @@ t(f'entity.{M}.quiet_light', 'Drop of Moonlight', 'Капля лунного с�
 t(f'entity.{M}.quiet_sleepless', 'Sleepless', 'Бессонный')
 t(f'entity.{M}.quiet_mosquito', 'Mosquito', 'Комар')
 t(f'entity.{M}.quiet_drop', 'Drop', 'Капля')
+t(f'entity.{M}.quiet_creak', 'Creak', 'Скрип')
+t(f'entity.{M}.quiet_draught', 'Draught', 'Сквозняк')
+t(f'entity.{M}.quiet_shadow', 'Shadow on the Chest', 'Тень на груди')
+t(f'entity.{M}.quiet_thought', 'Thought', 'Мысль')
+t(f'entity.{M}.quiet_alarm', 'Alarm Clock', 'Будильник')
+t(f'entity.{M}.quiet_cat', 'Cat at Four in the Morning', 'Кот в четыре утра')
+t(f'block.{M}.quiet_spent_light', 'Light Blown Out', 'Задутый огонёк')
+# what one lies awake over: the thoughts have these about them
+for _k, (_en, _ru) in enumerate((('what if', 'а вдруг'), ('tomorrow', 'завтра'), ('I should have said', 'надо было сказать'), ('did I lock it', 'я закрыл дверь?'), ('and then', 'и тогда'), ('why did I', 'ну зачем я'), ('what time is it', 'который час'), ('don\'t forget', 'не забыть'),
+        ('ten years ago', 'десять лет назад'), ('what did they mean', 'что он имел в виду'), ('again', 'опять'), ('the money', 'деньги'), ('everyone saw', 'все видели'), ('it\'s too late', 'уже поздно'), ('four hours left', 'осталось четыре часа'), ('sleep, sleep', 'спи, спи'))):
+    t(f'quiet.{M}.thought.{_k}', _en, _ru)
 t(f'message.{M}.quiet.leaves', 'The sleeper will be left alone. Press again to wake up', 'Спящий останется один. Нажмите ещё раз, чтобы проснуться')
 t(f'command.{M}.quiet.on', 'The Quiet Hour is enabled', 'Тихий час включён')
 t(f'command.{M}.quiet.off', 'The Quiet Hour is disabled', 'Тихий час отключён')
@@ -25,6 +36,14 @@ for _k, _en, _ru in (
         ('item.quiet_pillow.puff', 'Pillow strikes', 'Удар подушкой'), ('block.quiet_chair.sit', 'Chair creaks', 'Скрипит стул'), ('entity.quiet_sleepless.whisper', 'Sleepless whispers', 'Шепчет Бессонный'),
         ('entity.quiet_mosquito.whine', 'Mosquito rings', 'Звенит комар'), ('entity.quiet_mosquito.bite', 'Mosquito stings', 'Комар кусает'), ('entity.quiet_mosquito.death', 'Mosquito is slapped', 'Комар прихлопнут'),
         ('entity.quiet_drop.plip', 'Something drips', 'Капает'), ('entity.quiet_drop.death', 'Drop bursts', 'Капля лопается'),
+        ('entity.quiet_creak.step', 'Floorboard creaks', 'Скрипит половица'), ('entity.quiet_creak.hurt', 'Floorboard cracks', 'Трещит половица'), ('entity.quiet_draught.sough', 'Draught blows', 'Дует сквозняк'),
+        ('entity.quiet_draught.whistle', 'Something whistles at the door', 'Свистит в щели'), ('entity.quiet_draught.blow', 'Light is blown out', 'Гаснет огонёк'), ('entity.quiet_draught.slam', 'Door slams', 'Хлопает дверь'),
+        ('entity.quiet_draught.rattle', 'Door rattles', 'Дребезжит дверь'), ('entity.quiet_shadow.sit', 'Shadow sits down', 'Садится тень'), ('entity.quiet_shadow.breath', 'Sleeper gasps for air', 'Спящий тяжело дышит'),
+        ('entity.quiet_shadow.shrink', 'Shadow shrinks', 'Съёживается тень'), ('entity.quiet_shadow.through', 'Blow goes through', 'Удар проходит насквозь'), ('entity.quiet_thought.mutter', 'Thought mutters', 'Бормочет мысль'),
+        ('entity.quiet_thought.unravel', 'Thought unravels', 'Разматывается мысль'), ('entity.quiet_thought.undone', 'Thought comes to nothing', 'Мысль размотана'), ('entity.quiet_thought.break', 'Thought breaks up', 'Мысль распадается'),
+        ('entity.quiet_alarm.tick', 'Alarm clock ticks', 'Тикает будильник'), ('entity.quiet_alarm.tock', 'Alarm clock ticks', 'Тикает будильник'), ('entity.quiet_alarm.ring', 'Alarm clock rings', 'Звенит будильник'),
+        ('entity.quiet_alarm.spring', 'Alarm clock falls apart', 'Разваливается будильник'), ('entity.quiet_alarm.clatter', 'Something topples over', 'Что-то опрокинулось'), ('entity.quiet_alarm.smother', 'Alarm clock is muffled', 'Будильник накрыт подушкой'),
+        ('entity.quiet_cat.gallop', 'Cat gallops', 'Носится кот'),
         ('quiet.lullaby.box', 'Lullaby', 'Колыбельная'), ('quiet.lullaby.harp', 'Lullaby', 'Колыбельная'), ('quiet.lullaby.bow', 'Lullaby', 'Колыбельная'), ('quiet.lullaby.hum', 'Lullaby', 'Колыбельная'),
         ('quiet.lullaby.bells', 'Lullaby', 'Колыбельная'), ('quiet.lullaby.clock', 'A clock ticks', 'Тикают часы'), ('quiet.air', 'Night', 'Ночь')):
     t(f'subtitles.{M}.{_k}', _en, _ru)

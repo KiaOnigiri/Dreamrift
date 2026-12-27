@@ -11,6 +11,16 @@ tag('entity_types', M, 'guards', _may('stone_owl', 'moonflower', 'spindle_sentry
 tag('items', M, 'quiet_brings', [f'{M}:sonnik'])
 tag('blocks', M, 'quiet_works', [f'{M}:quiet_chair'] + _may('stone_owl', 'moonflower', 'spindle_sentry', 'hollow_knight'))
 _add_tag('blocks', 'minecraft', 'mineable/axe', [f'{M}:quiet_chair'])
+# what burns with a flame, and can be blown out; and what flies about and stirs the air so that a draught is scattered by it
+tag('blocks', M, 'quiet_flames', ['minecraft:torch', 'minecraft:wall_torch', 'minecraft:soul_torch', 'minecraft:soul_wall_torch', 'minecraft:lantern', 'minecraft:soul_lantern', 'minecraft:campfire', 'minecraft:soul_campfire',
+    'minecraft:jack_o_lantern', '#minecraft:candles', '#minecraft:candle_cakes'] + _may('night_candle', 'sleep_incense'))
+tag('entity_types', M, 'quiet_stirs_air', _may('quiet_feathers'))
+# a light that has been blown out: what it was is drawn from what it was, but for a torch, which has a black head now
+w(f'{A}/models/block/quiet_spent_light.json', {'textures': {'particle': f'{M}:block/quiet_torch_spent'}, 'elements': []})
+w(f'{A}/models/block/quiet_torch_spent.json', {'parent': 'minecraft:block/template_torch', 'textures': {'torch': f'{M}:block/quiet_torch_spent'}})
+w(f'{A}/models/block/quiet_torch_spent_wall.json', {'parent': 'minecraft:block/template_torch_wall', 'textures': {'torch': f'{M}:block/quiet_torch_spent'}})
+w(f'{A}/blockstates/quiet_spent_light.json', {'variants': {f'facing={_d},looks={_l}': dict({'model': f'{M}:block/' + {'as_it_was': 'quiet_spent_light', 'torch': 'quiet_torch_spent', 'wall': 'quiet_torch_spent_wall'}[_l]},
+    **({'y': _y} if _l == 'wall' and _y else {})) for _d, _y in (('east', 0), ('south', 90), ('west', 180), ('north', 270)) for _l in ('as_it_was', 'torch', 'wall')}})
 
 # ---------------------------------------------------------------- the watchman's chair: a high back with a moon let into it, and the pillow on it
 _CH = {'wood': f'{M}:block/quiet_chair', 'back': f'{M}:block/quiet_chair_back', 'pillow': f'{M}:block/quiet_pillow', 'particle': f'{M}:block/quiet_chair'}
@@ -68,7 +78,7 @@ def _pillow():
 w(f'{A}/models/item/quiet_pillow.json', _pillow())
 
 # ---------------------------------------------------------------- what is seen in the air
-for _n, _k in (('quiet_letter', 4), ('quiet_mist', 4), ('quiet_moon', 3), ('quiet_feather', 3), ('quiet_wet', 2)):
+for _n, _k in (('quiet_letter', 4), ('quiet_mist', 4), ('quiet_moon', 3), ('quiet_feather', 3), ('quiet_wet', 2), ('quiet_streak', 4), ('quiet_fluff', 3), ('quiet_scrap', 6)):
     w(f'{A}/particles/{_n}.json', {'textures': [f'{M}:{_n}_{_i}' for _i in range(_k)]})
 
 # ---------------------------------------------------------------- sounds (one file of a family is named: tools/sound/quiet.py says how many takes there are)
@@ -77,6 +87,12 @@ _Q = {'quiet.nods_off': 'quiet_nods_off1', 'quiet.stroke': 'quiet_stroke1', 'qui
     'quiet.lit': 'quiet_lit1', 'quiet.dim': 'quiet_dim1', 'quiet.light': 'quiet_light1', 'item.quiet_pillow.puff': 'quiet_puff1', 'block.quiet_chair.sit': 'quiet_sit1',
     'entity.quiet_sleepless.whisper': 'quiet_whisper1', 'entity.quiet_mosquito.whine': 'quiet_whine', 'entity.quiet_mosquito.bite': 'quiet_bite1', 'entity.quiet_mosquito.death': 'quiet_squashed1',
     'entity.quiet_drop.plip': 'quiet_plip1', 'entity.quiet_drop.death': 'quiet_burst1',
+    'entity.quiet_creak.step': 'quiet_creak_step1', 'entity.quiet_creak.hurt': 'quiet_creak_hurt1', 'entity.quiet_draught.sough': 'quiet_sough1', 'entity.quiet_draught.whistle': 'quiet_chink1',
+    'entity.quiet_draught.blow': 'quiet_blow1', 'entity.quiet_draught.slam': 'quiet_slam1', 'entity.quiet_draught.rattle': 'quiet_rattle1', 'entity.quiet_shadow.sit': 'quiet_weighs1',
+    'entity.quiet_shadow.breath': 'quiet_heavy1', 'entity.quiet_shadow.shrink': 'quiet_shrink1', 'entity.quiet_shadow.through': 'quiet_through1', 'entity.quiet_thought.mutter': 'quiet_mutter1',
+    'entity.quiet_thought.unravel': 'quiet_unravel1', 'entity.quiet_thought.undone': 'quiet_undone1', 'entity.quiet_thought.break': 'quiet_breaks1', 'entity.quiet_alarm.tick': 'quiet_tick1',
+    'entity.quiet_alarm.tock': 'quiet_tock1', 'entity.quiet_alarm.ring': 'quiet_ring1', 'entity.quiet_alarm.spring': 'quiet_spring1', 'entity.quiet_alarm.clatter': 'quiet_clatter1',
+    'entity.quiet_alarm.smother': 'quiet_smother1', 'entity.quiet_cat.gallop': 'quiet_gallop1',
     **{f'quiet.lullaby.{_v}': f'quiet_lull_{_v}' for _v in ('box', 'harp', 'bow', 'hum', 'bells', 'clock')}}
 SOUNDS.update({k: ([v], False) for k, v in _Q.items()})
 SOUNDS['quiet.air'] = (['air_quiet'], True)

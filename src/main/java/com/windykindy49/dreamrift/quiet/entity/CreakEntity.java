@@ -141,7 +141,12 @@ public class CreakEntity extends NightEntity {
         // every board has its own voice, and keeps it
         long own = MathHelper.hashCode(on);
         float pitch = 0.78F + (own & 15L) / 15.0F * 0.5F;
-        world.playSound(null, this.getX(), this.getY(), this.getZ(), QuietThings.CREAKS, SoundCategory.HOSTILE, 0.55F + 0.4F * loud, pitch);
+        if (state.isIn(BlockTags.AXE_MINEABLE)) {
+            world.playSound(null, this.getX(), this.getY(), this.getZ(), QuietThings.CREAKS, SoundCategory.HOSTILE, 0.55F + 0.4F * loud, pitch);
+        } else {
+            // (out of doors, or on stone, there is only a step, as of somebody heavy)
+            world.playSound(null, this.getX(), this.getY(), this.getZ(), state.getSoundGroup().getStepSound(), SoundCategory.HOSTILE, 0.3F + 0.4F * loud, pitch * 0.72F);
+        }
         world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, state), this.getX(), this.getY() + 0.05, this.getZ(), 4, 0.2, 0.02, 0.2, 0.02);
         world.spawnParticles(ParticleTypes.ASH, this.getX(), this.getY() + 0.12, this.getZ(), 5, 0.3, 0.05, 0.3, 0.0);
         world.emitGameEvent(GameEvent.STEP, this.getPos(), GameEvent.Emitter.of(this, state));
