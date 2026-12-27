@@ -129,7 +129,7 @@ public final class Gifts {
         int prize = run.bogeyman.prize();
         if (prize > 0) {
             // he has played at being large, and somebody has laughed him small: buttons for the seamstress, and a crayon for the one that is on his face now
-            wait(d, new ItemStack(BedItems.BUTTON, prize), new ItemStack(BedItems.CRAYONS[player.getRandom().nextInt(BedItems.CRAYONS.length)]));
+            wait(d, new ItemStack(BedItems.BUTTON, Math.min(64, prize)), new ItemStack(BedItems.CRAYONS[player.getRandom().nextInt(BedItems.CRAYONS.length)]));
         }
         if (n > 0) {
             wait(d, new ItemStack(BedItems.BADGES[n - 1]));

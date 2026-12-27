@@ -366,6 +366,7 @@ In your room under the bed you can ask him again, any night: use him where he li
 
 ## Если передумаешь
 В своей комнате под кроватью его можно спросить ещё раз, в любую ночь: используй его там, где он лежит, или когда он ходит с тобой. Если надеть ошейник на другого спутника, он сам уйдёт обратно под кровать и будет сторожить оттуда.''')
+draw('bogey_again', 84, 'We played at being scared. I won.', 'Мы играли в страшное. Я победил.')
 tx('''## Let it be large again
 He misses how large he was. When you ask him in your own room, in the evening or in the dark, there is a **third drawing**: for tonight he is as large as the child is afraid, and it is a game. As soon as it is dark he claps his hands, and all is as it was in the seventh night: the four lights, the drawing on his face, the face you make at him ([[bed_bogey]]). Nobody else comes that night.
 

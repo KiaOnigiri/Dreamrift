@@ -12269,8 +12269,14 @@
           "k": "book.dreamrift.bed_bogey_after.3"
         },
         {
-          "t": "text",
+          "t": "draw",
+          "img": "dreamrift:textures/gui/bed/bogey_again.png",
+          "h": 84,
           "k": "book.dreamrift.bed_bogey_after.4"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.bed_bogey_after.5"
         }
       ],
       "items": []
