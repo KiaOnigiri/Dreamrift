@@ -311,7 +311,7 @@ public class SleeplessEntity extends HostileEntity {
         this.goalSelector.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 12.0F));
         this.goalSelector.add(7, new LookAroundGoal(this));
         this.targetSelector.add(1, new RevengeGoal(this));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true) {
+        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, e -> !com.windykindy49.dreamrift.quiet.QuietGear.capped(e)) {
             @Override
             public boolean canStart() {
                 return !SleeplessEntity.this.pulls() && super.canStart();
@@ -451,7 +451,7 @@ public class SleeplessEntity extends HostileEntity {
             if (SleeplessEntity.this.getTarget() != null || SleeplessEntity.this.pulls() || !SleeplessEntity.this.wakes()) {
                 return false;
             }
-            List<SleepingBodyEntity> near = SleeplessEntity.this.getWorld().getEntitiesByClass(SleepingBodyEntity.class, SleeplessEntity.this.getBoundingBox().expand(24.0), e -> !e.isRemoved());
+            List<SleepingBodyEntity> near = SleeplessEntity.this.getWorld().getEntitiesByClass(SleepingBodyEntity.class, SleeplessEntity.this.getBoundingBox().expand(24.0), e -> !e.isRemoved() && !com.windykindy49.dreamrift.quiet.Quiet.shunned(e.getServer(), e.getOwner()));
             this.body = near.isEmpty() ? null : near.get(0);
             for (SleepingBodyEntity b : near) {
                 if (b.squaredDistanceTo(SleeplessEntity.this) < this.body.squaredDistanceTo(SleeplessEntity.this)) {

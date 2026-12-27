@@ -38,6 +38,15 @@ public final class Still {
     public interface Keeper {
         /** Null where everything can be done as ever; else the words of a refusal. {@code what} is what would be broken, or, if {@code set}, what stands where something would be set. */
         String keeps(World world, BlockPos pos, BlockState what, boolean set);
+
+        /** The same, where it is known what somebody would set there; for a place in which some things can be set and others cannot. */
+        default String keeps(World world, BlockPos pos, BlockState what, boolean set, ItemStack with) {
+            return this.keeps(world, pos, what, set);
+        }
+
+        /** Somebody has been refused here: for a place that has more to show for it than words. On either side, as often as they try. */
+        default void refused(PlayerEntity player, World world, BlockPos pos, boolean set) {
+        }
     }
 
     private static final List<Keeper> KEEPERS = new CopyOnWriteArrayList<>();
@@ -67,9 +76,16 @@ public final class Still {
 
     /** What keeps a place from being changed, in words; null if nothing does. */
     public static String why(World world, BlockPos pos, BlockState what, boolean set) {
+        return why(world, pos, what, set, null, null);
+    }
+
+    private static String why(World world, BlockPos pos, BlockState what, boolean set, ItemStack with, PlayerEntity asks) {
         for (Keeper k : KEEPERS) {
-            String no = k.keeps(world, pos, what, set);
+            String no = with == null ? k.keeps(world, pos, what, set) : k.keeps(world, pos, what, set, with);
             if (no != null) {
+                if (asks != null) {
+                    k.refused(asks, world, pos, set);
+                }
                 return no;
             }
         }
@@ -83,7 +99,11 @@ public final class Still {
 
     /** Whether somebody who would break something here, or set it down, is refused; they are told in a few words, for else it would look as if something were broken. */
     public static boolean refuses(PlayerEntity player, World world, BlockPos pos, boolean set) {
-        String no = KEEPERS.isEmpty() ? null : why(world, pos, world.getBlockState(pos), set);
+        return refuses(player, world, pos, set, null);
+    }
+
+    private static boolean refuses(PlayerEntity player, World world, BlockPos pos, boolean set, ItemStack with) {
+        String no = KEEPERS.isEmpty() ? null : why(world, pos, world.getBlockState(pos), set, with, player);
         if (no == null) {
             return false;
         }
@@ -102,6 +122,6 @@ public final class Still {
         Item with = use.getStack().getItem();
         BlockPos at = with instanceof BlockItem ? new ItemPlacementContext(use).getBlockPos() : use.getBlockPos();
         return (with instanceof BlockItem || with instanceof FlintAndSteelItem || with instanceof FireChargeItem || with instanceof BoneMealItem || with instanceof HoeItem || with instanceof ShovelItem
-            || with instanceof AxeItem || with instanceof EndCrystalItem || with instanceof HoneycombItem) && refuses(use.getPlayer(), use.getWorld(), at, true);
+            || with instanceof AxeItem || with instanceof EndCrystalItem || with instanceof HoneycombItem) && refuses(use.getPlayer(), use.getWorld(), at, true, use.getStack());
     }
 }

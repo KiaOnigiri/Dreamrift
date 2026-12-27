@@ -1,0 +1,696 @@
+@@ section.quiet.title
+The Quiet Hour
+
+@@ section.quiet
+Somebody sleeps badly, and there is a chair from which that can be mended. One watches from within: you fall asleep beside them, and are in another's night.
+
+// ------------------------------------------------------------ how one comes there
+@@ quiet_restless.title
+Who Sleeps Badly
+
+@@ quiet_restless.hint
+Look in on the villagers by night, or get hold of a bottle of night
+
+@@ quiet_restless
+> A neighbour tosses in bed: no sleep for you either.
+
+Look into a village by night. Some sleep like stones, and some toss about and mumble: about one grown villager in five, and two children in five.
+
+@@ quiet_restless.1
+In the morning they have rings under their eyes, and whatever they sell costs a third more.
+
+If somebody **sits by them the whole night**, they are rested for a week. Their cheeks are pink, their prices drop, and they find one thing to sell that they never sold before.
+
+For that you need [[quiet_chair|a watchman's chair]]. If all you want is peace, put [[quiet_watchman|a night light]] by the bed: nobody has a bad night near one.
+
+// ------------------------------------------------------------
+@@ quiet_chair.title
+The Watchman's Chair
+
+@@ quiet_chair.hint
+Look in on the villagers by night, or get hold of a bottle of night
+
+@@ quiet_chair
+> A chair by another's bed: you are asked to stay.
+
+Set it no farther than three blocks from whoever sleeps, and sit down by night. Your head will sink by itself.
+
+@@ quiet_chair.1
+## Whom one can watch over
+At first only **a child**. Its night is short, from ten till three, and one [[quiet_pillow|pillow]] will do.
+
+Once you have stayed to the end, you may sit by grown people, by a smith and by [[quiet_sleepers|a sleeping cat]]. And by [[quiet_things|things]] that need a quiet night. Those watches last till six, and at six [[quiet_cockerel|somebody large]] comes flying.
+
+## In company
+There is room for four chairs. Whoever's night is open to the one who set the chair is open to all who sit down with them.
+
+Whoever has never slept by [[headboard|a headboard]] does not nod off on the chair: the head simply does not sink.
+
+@@ quiet_chair.2
+Planks, wool, a bottle of night and two threads of dream.
+
+// ------------------------------------------------------------
+@@ quiet_island.title
+The Island
+
+@@ quiet_island.hint
+Fall asleep on the watchman's chair
+
+@@ quiet_island
+> Your own house in the middle of nothing: you fear for what is another's.
+
+It is the very same place, cut out of the world with the house, the doors and the carpets. There is nothing round it.
+
+@@ quiet_island.1
+Whatever you have built awake stands here as well. So **one gets ready by day**: lay a carpet, hang a door, light the lamps.
+
+Nothing can be broken here, and nothing taken away. In your pockets is only the likeness of your things. The real ones come back, however the night ends.
+
+**Before the clock strikes first** you can set down what you have brought along: guards, carpets and lamps. Later, in the quiet between the hours, guards only. If all is ready, sit down on the chair, and the clock strikes at once.
+
+## If you fall, or are struck down
+You wake on your chair, and in ten seconds you begin to nod again. If everybody is gone for longer than half a minute, the sleeper wakes by themselves.
+
+## How to leave
+Press the key you wake by. If you are the last one there, you will be asked once more.
+
+// ------------------------------------------------------------
+@@ quiet_sleep.title
+How Deep the Sleep Is
+
+@@ quiet_sleep.hint
+Fall asleep on the watchman's chair
+
+@@ quiet_sleep
+> To count another's breaths is to guard their peace.
+
+There is only one way to lose: they open their eyes. Nowhere is it written how much is left, but one sees it, and hears it.
+
+@@ quiet_sleep.1
+**The letters** over them are large and slow while the sleep is deep. Small and few when it is about to end.
+
+**Their breath** too: the quicker, the worse.
+
+**The lullaby** says it best. While all is well everybody plays: the box, the harp, the bow, somebody's voice, the bells. The sleep grows lighter, and one after another falls silent. When only the clock is left, they are about to wake.
+
+## What mends it
+Quiet. A few seconds without a noise, and the sleep grows deeper again. Sooner, if you [[quiet_hands|lend a hand]].
+
+// ------------------------------------------------------------
+@@ quiet_noise.title
+Hush!
+
+@@ quiet_noise.hint
+Fall asleep on the watchman's chair
+
+@@ quiet_noise
+> A board creaked: you have been heard already.
+
+A sleeper hears as sculk does. Nearer than eight blocks every step is heard, farther off only what is louder than a step, and beyond sixteen nothing.
+
+@@ quiet_noise.1
+**Loud:** slamming a door, striking with a sword, opening a chest, setting something down on the floor.
+
+**Quiet:** sneaking, going barefoot, striking with [[quiet_pillow|a pillow]].
+
+**Wool and carpets** deaden whatever walks on them, and whatever is behind them. Lay them by day, and the night is half as hard.
+
+[[quiet_watchman|Felt soles]] make any boots silent.
+
+// ------------------------------------------------------------
+@@ quiet_hands.title
+Blanket and Rocking
+
+@@ quiet_hands.hint
+Fall asleep on the watchman's chair
+
+@@ quiet_hands
+> To draw up a blanket is to forgive whoever sleeps.
+
+Go up to the sleeper and hold the right button. Both your hands are busy: there is no fighting meanwhile.
+
+@@ quiet_hands.1
+If the blanket has slipped, you **draw it up**. Whoever lies bare is cold, and their sleep melts away by itself.
+
+If the blanket is where it should be, you **rock them**. The sleep grows deeper for as long as you hold on.
+
+Once an hour a child begins to whimper. Rock it till it is quiet.
+
+// ------------------------------------------------------------
+@@ quiet_pillow.title
+The Pillow
+
+@@ quiet_pillow.hint
+Fall asleep on the watchman's chair
+
+@@ quiet_pillow
+> A pillow fight: friends again by morning.
+
+It lies on the chair, and on the island it is in your hands at once. It strikes weakly, throws them far, and is not heard at all.
+
+@@ quiet_pillow.1
+With the right button a pillow can be **thrown**. It comes back to you.
+
+Against some it is better than a sword. It scatters a draught, it smothers an alarm clock, and it stops [[quiet_cockerel|a cockerel's]] beak.
+
+// ------------------------------------------------------------
+@@ quiet_light.title
+Moonlight
+
+@@ quiet_light.hint
+Fall asleep on the watchman's chair
+
+@@ quiet_light
+> The moon in your palm: enough for one good deed.
+
+It is left by everyone who is driven off: a drop, or two, or three. What is not gathered by morning melts.
+
+@@ quiet_light.1
+## Guards
+Any guard you have brought along stands up on the island for **eight drops**. What you are given in the evening is enough for the first.
+
+A guard that has been knocked about is mended with a drop: use one on it.
+
+In the morning all your guards are with you again, and whole. But while [[quiet_cockerel|the cockerel]] is there, none of them stirs.
+
+// ------------------------------------------------------------
+@@ quiet_clock.title
+The Night by the Clock
+
+@@ quiet_clock.hint
+Stand the first hour
+
+@@ quiet_clock
+> You hear a clock strike: somebody has set out already.
+
+An hour lasts a minute, and between hours there is half a minute of quiet. Before each the clock strikes, and where they are going to come from a dark mist goes up.
+
+@@ quiet_clock.1
+**22:00.** The Sleepless, by twos.
+**23:00.** Mosquitoes.
+**0:00.** Drops.
+**1:00.** Somebody walks about the house.
+**2:00.** A draught, and shadows.
+**3:00.** Thoughts.
+**4:00.** The cat.
+**5:00.** Alarm clocks.
+**6:00.** The cockerel.
+
+By things the night goes otherwise: each has visitors of its own.
+
+## Walls
+Walls are nothing to them, be they planks or obsidian. A dark stain comes up on the wall, and they step out on your side of it. A house helps in other ways: by a door against the draught, by a carpet against steps, by a lamp against shadows.
+
+// ------------------------------------------------------------ who comes
+@@ quiet_sleepless.title
+The Sleepless by the Bed
+
+@@ quiet_sleepless.hint
+Meet one of the Sleepless on the island
+
+@@ quiet_sleepless
+> A whisper at the headboard: another's insomnia looks for a master.
+
+They come by twos and threes. They have no business with you: they stand by the bed, bend down and whisper till the sleep is over.
+
+@@ quiet_sleepless.1
+Strike with anything. A pillow is quieter, a sword is quicker.
+
+After ten watches they will remember you too: awake, they [[quiet_service|give your bed a wide berth]].
+
+// ------------------------------------------------------------
+@@ quiet_mosquito.title
+The Mosquito
+
+@@ quiet_mosquito.hint
+Meet a mosquito on the island
+
+@@ quiet_mosquito
+> A ringing by your ear: somebody speaks of you.
+
+It flies straight to the ear, and no wall is in its way. It settles and drinks sleep, and its belly shines brighter and brighter.
+
+@@ quiet_mosquito.1
+Listen from which side it rings. One slap is enough.
+
+It is hard to hit on the wing, and easy when it sits.
+
+// ------------------------------------------------------------
+@@ quiet_drop.title
+The Drop
+
+@@ quiet_drop.hint
+Meet a drop on the island
+
+@@ quiet_drop
+> A tap left open: you forgot to say what matters.
+
+Plip. Plip. They all leap together, on one and the same beat, and the nearer the end of the hour the quicker it goes.
+
+@@ quiet_drop.1
+It is not the drop that is loud but its fall. **On a carpet it falls in silence.**
+
+In the air there is no catching it. Wait till it sits and trembles, and strike.
+
+// ------------------------------------------------------------
+@@ quiet_creak.title
+The Creak
+
+@@ quiet_creak.hint
+Hear somebody walk about the house
+
+@@ quiet_creak
+> Steps, and nobody there: the house remembers you.
+
+One does not see it. A board gives, then the next one, and each creaks in a voice of its own.
+
+@@ quiet_creak.1
+**It cannot set a foot on anything soft.** A carpet across the room, and it goes no farther.
+
+A blow shows it for a moment. It is shown for longest by the guard that can see what is not to be seen.
+
+// ------------------------------------------------------------
+@@ quiet_draught.title
+The Draught
+
+@@ quiet_draught.hint
+Meet a draught on the island
+
+@@ quiet_draught
+> A door slammed by itself: a guest has left without a greeting.
+
+A ripple in the air, with scraps of paper and fluff flying in it. It puts out lights, pulls off blankets, and slams the door behind it.
+
+@@ quiet_draught.1
+**Shut the doors.** Where there is no door, hang a portière or a banner. Through a chink it only whistles, and then goes away with nothing.
+
+A sword goes through it. A pillow does not: that is what scatters it.
+
+A light that has gone out can be lit again: touch it. A night light, and a candle that [[quiet_candle|has been watched till morning]], need not fear a draught.
+
+// ------------------------------------------------------------
+@@ quiet_shadow.title
+The Shadow on the Chest
+
+@@ quiet_shadow.hint
+Meet a shadow on the island
+
+@@ quiet_shadow
+> No breath and no waking: somebody sits on your chest.
+
+It crawls along the floor, flat and without a face. It sits down on the sleeper, and they can neither sleep nor wake. While it is there, neither blanket nor rocking helps.
+
+@@ quiet_shadow.1
+It cannot be struck. It **fears the light**: by a lamp it melts by itself, and it is enough to come near with a torch in your hand.
+
+The draught comes at the same hour and puts out the lamps. That is no chance.
+
+// ------------------------------------------------------------
+@@ quiet_thought.title
+The Thought
+
+@@ quiet_thought.hint
+Meet a thought on the island
+
+@@ quiet_thought
+> What if? And no eye is shut till morning.
+
+A black tangle of scrawl. It rolls, and mutters, and grows as it rolls, and within it one catches bits of words.
+
+@@ quiet_thought.1
+**Do not strike it.** It goes to pieces, and each of them grows by itself.
+
+Catch hold of the end of its thread and keep the right button down: the tangle comes undone, and nothing is left of it.
+
+// ------------------------------------------------------------
+@@ quiet_alarm.title
+The Alarm Clock
+
+@@ quiet_alarm.hint
+Meet an alarm clock on the island
+
+@@ quiet_alarm
+> Awake a minute before it rings: nobody will catch up with you.
+
+Five in the morning. They run for the bed on their two feet from every side, and in a moment they will ring.
+
+@@ quiet_alarm.1
+Where one gets to the bed, it rings. Where you break one, it rings as well.
+
+**Knock it over well away from the bed, and smother it with the pillow** while it lies on its back.
+
+// ------------------------------------------------------------
+@@ quiet_cat.title
+The Cat at Four in the Morning
+
+@@ quiet_cat.hint
+Stay till four in the morning
+
+@@ quiet_cat
+> Galloping in an empty passage: the cat has remembered something.
+
+It is nobody's foe. It only has to be at the other end of the house at once, and back, and over the bed. Guards that stand in its way go over.
+
+@@ quiet_cat.1
+Catch it and stroke it three times. It will lie down by the bed and purr, and till morning it will catch whatever flies.
+
+// ------------------------------------------------------------ the cockerel
+@@ quiet_cockerel.title
+The First Cockerel
+
+@@ quiet_cockerel.hint
+Stay till six in the morning
+
+@@ quiet_cockerel
+> A cock on the roof: what is hidden will not be hidden long.
+
+He is vast, with the sun in his throat. He sits down on the roof, draws breath, and crows. **After the third crow everybody wakes.**
+
+@@ quiet_cockerel.1
+While he draws breath and crows nothing harms him. But a crow can be **stopped**:
+
+**With a pillow in his beak.** Throw it while that is open.
+
+**With a thread about his neck.** Use a thread of dream, a string or a lead while you look at him, and pull by using it again.
+
+**With a cloth over his head.** Climb the roof and throw a carpet over him. He will think it is night already.
+
+@@ quiet_cockerel.2
+A crow that is stopped brings him down, and for a few seconds he lies there. Strike then.
+
+The same thing twice running helps less: he is a bird, but no fool.
+
+## Down there
+He pecks whoever stands near, stamps on whoever stands farther off, and beats his wings so that people are blown away and lamps go out. Crouch, and you are blown away less.
+
+**Guards are no help against him.** While he is there the dawn goes up, and they fall asleep. This is for you to do, and not for them.
+
+@@ quiet_cockerel.cockerel_trophy
+The weathervane of the First Cockerel. By day it shows the wind. By night it looks to any foe that is stealing up, and if there is none, to whoever sleeps badly near by. At first light it crows with a voice of tin, and the undead and the Sleepless run from it. A comparator hears the crow.
+
+// ------------------------------------------------------------ whose sleep
+@@ quiet_sleepers.title
+As the Sleeper, So the Night
+
+@@ quiet_sleepers.hint
+Stay till morning
+
+@@ quiet_sleepers
+> A gift from one who sleeps: they will not remember giving it.
+
+For a night you have stood to the end, whoever slept leaves you something to remember them by. The first time always, and after that with luck.
+
+@@ quiet_sleepers.1
+**A child** sleeps soundly but whimpers. It leaves [[quiet_gear|a rattle]].
+
+**A smith** snores. While he does one may be loud, but in the quiet between two snores he hears everything. He gives felt for one's soles.
+
+**A cat** sleeps lightly, by fits and starts, and hears better than people do. It leaves [[quiet_watch_cat|a cushion for whoever is on duty]].
+
+A beast that has slept well is stronger, quicker and hardier for a week.
+
+// ------------------------------------------------------------ things
+@@ quiet_things.title
+One Can Watch Over Things as Well
+
+@@ quiet_things.hint
+Watch by a child to the end
+
+@@ quiet_things
+> To mind a fire in another's house: they will come back with a gift.
+
+Some things need a quiet night too. Set the chair beside [[quiet_candle|a candle that burns]], [[quiet_garden|a bed of plants]] or [[quiet_egg|an egg out of a dream]].
+
+@@ quiet_things.1
+They do not mind a noise: tread as you like. But each can be lost in its own way, and others come for them.
+
+If there is both a sleeper and a thing near by, you fall asleep by the sleeper. Only an egg that lies nearer goes before them.
+
+If you lose, nothing bad happens to the real thing. You light the candle again, the egg waits for another night, the bed of plants is as it was.
+
+// ------------------------------------------------------------
+@@ quiet_candle.title
+A Candle till Morning
+
+@@ quiet_candle.hint
+Watch by a child to the end
+
+@@ quiet_candle
+> The candle went out by itself: it was not you who blew.
+
+An ordinary candle that burns, of any colour. It has to be brought through till morning, and that is all.
+
+@@ quiet_candle.1
+Those come who put things out: [[quiet_draught|draughts]] and [[quiet_shadow|shadows]]. And drops, if they fall right into the flame.
+
+**Hold your hands about the flame:** keep the right button down. Behind two hands a gust is hardly felt.
+
+Once an hour the wick grows long, and the candle smokes. Trim it: those are the same hands.
+
+@@ quiet_candle.quiet_unfading_candle
+The Unfading Candle. Neither water nor wind puts it out, and nightmares do not come into its light: phantoms and the Sleepless turn back at the rim of it. When a boss is about it only gives light, and it does not stop those either who have come for a nail.
+
+// ------------------------------------------------------------
+@@ quiet_egg.title
+An Egg out of a Dream
+
+@@ quiet_egg.hint
+Find what the First Cockerel has left behind
+
+@@ quiet_egg
+> A cock's egg: there is no such thing, and there it lies.
+
+They say a cock lays an egg once in his life. This one does it now and then. There is a tapping inside.
+
+@@ quiet_egg.1
+Set it on the floor, a chair beside it, and sit down by night. An egg needs **warmth**: a fire or a bright lamp close by, or better, your hands.
+
+[[quiet_chill|The Chill]] comes for that warmth. And the Sleepless come simply to break it.
+
+If it grows cold, no harm is done: it waits for another night.
+
+@@ quiet_egg.2
+## Who comes out of it
+A chick of the dawn, with a very small sun in its throat, and a piece of shell for a nightcap. It never grows up.
+
+It goes where the one goes who has sat by it. Sneak and use your hand on it, and it sits down on your head.
+
+It **peeps** when somebody comes who means harm, and looks that way. Phantoms keep off from it. And at sunrise it crows as well as it can, and the undead near by catch fire.
+
+If something happens to it, it is an egg again.
+
+// ------------------------------------------------------------
+@@ quiet_garden.title
+A Bed of Plants That Dreams
+
+@@ quiet_garden.hint
+Watch by a child to the end
+
+@@ quiet_garden
+> A harvest in a dream: count what is left of it.
+
+Wheat, carrots, potatoes, beetroot or nether wart, up to twenty-four plants. In the dream all of it is ripe already, and so the hungry come here.
+
+@@ quiet_garden.1
+[[quiet_moth|Moths]] and [[quiet_snail|snails]] eat one plant after another, in three mouthfuls each. **What is left is yours:** in the morning every one of them grows to twice its size, and bears twice as much.
+
+A plant that has been nibbled can be nursed: crouch down to it and keep the right button down. Bone meal helps at once.
+
+At midnight [[quiet_drop|drops]] come. Do not drive them off: a drop that falls on the bed waters it.
+
+// ------------------------------------------------------------
+@@ quiet_chill.title
+The Chill
+
+@@ quiet_chill.hint
+Meet the Chill on the island
+
+@@ quiet_chill
+> Teeth chatter in the dark: somebody is worse off than you.
+
+He means no harm. He is frozen to the bone, and an egg is warm. He goes down on his knees by it, takes it in his arms and warms himself, and the egg grows cold.
+
+@@ quiet_chill.1
+One can strike him, but it freezes one's fingers. A torch is better: he melts.
+
+**Light a campfire on his way**, and he will sit down by that.
+
+Better still, **put a carpet about his shoulders**. He stands up straight for the first time, sighs, and goes by himself. One like that leaves more moonlight.
+
+// ------------------------------------------------------------
+@@ quiet_moth.title
+The Hungry Moth
+
+@@ quiet_moth.hint
+Meet a moth on the island
+
+@@ quiet_moth
+> A moth in a napkin: a guest who means to stay.
+
+Its napkin is tied, and its appetite is good. The more it has eaten, the lower it flies.
+
+@@ quiet_moth.1
+**Hang a lamp somewhat aside from the bed.** It cannot fly past a light, and goes round it for a long while.
+
+A pillow lays it on its back, and then it is easy to hit.
+
+// ------------------------------------------------------------
+@@ quiet_snail.title
+The Snail with a Cottage
+
+@@ quiet_snail.hint
+Meet a snail on the island
+
+@@ quiet_snail
+> A house on one's back: they have brought everything along.
+
+Tiles, a chimney, a lamp in the window. It is in no hurry. Struck, it goes in and closes the shutters, and then you may knock as long as you like.
+
+@@ quiet_snail.1
+**A pillow turns it over**, and while it lies there it can be struck.
+
+Or take it up in both arms with an empty hand, and carry it off, house and all. Use your hand again, and it flies. There is a rim to the island.
+
+// ------------------------------------------------------------ what is paid
+@@ quiet_pay.title
+What Is Paid
+
+@@ quiet_pay.hint
+Be paid a silver hour
+
+@@ quiet_pay
+> A coin without a price: time that does not come back.
+
+Nobody keeps a watch for nothing. For every hour you have stood you are given **a silver hour**, and it is yours even if all is lost towards morning.
+
+@@ quiet_pay.1
+If in the whole night the sleeper has never once been near to waking, you are paid **twice**.
+
+They are spent with [[quiet_watchman|the Night Watchman]]. Nobody else takes them.
+
+// ------------------------------------------------------------
+@@ quiet_watchman.title
+The Night Watchman
+
+@@ quiet_watchman.hint
+Meet whoever comes to the chair in the morning
+
+@@ quiet_watchman
+> The knock of a clapper: all is well, sleep on.
+
+On the morning after a watch he comes to the chair with his cart. He takes silver hours, and nothing else.
+
+@@ quiet_watchman.1
+**Carpets** and **threads of dream**, to save you the errand.
+
+**A night light.** Near it one sleeps in peace, and no draught blows it out. Touch it, and there are stars on the walls, or moons, or fish.
+
+**Felt soles.** Use them in your hand, and your boots are silent. A guard that walks can have them as well.
+
+**Moonflower feed** makes anything else grow too, and at once.
+
+**Plans** of [[quiet_thrower|a pillow thrower]] and of [[quiet_box|a lullaby box]].
+
+The longer you have been at it, the more there is on his cart.
+
+// ------------------------------------------------------------
+@@ quiet_gear.title
+A Watchman's Things
+
+@@ quiet_gear.hint
+Come by something that is of use on a watch
+
+@@ quiet_gear
+> Another's cap on your head: they will take you for one of theirs.
+
+Some are given by those who sleep, and some are sold by [[quiet_watchman|the watchman]].
+
+@@ quiet_gear.quiet_rattle
+A rattle. Shake it, and everybody near by goes to see what that is. It lasts for a few seconds.
+
+@@ quiet_gear.quiet_nightcap
+A nightcap. The Sleepless take you for one of their own, and do not touch you first.
+
+@@ quiet_gear.quiet_earplugs
+Earplugs. Use them to put them in. The world grows quieter, and your steps are heard less often: the Warden too hears you worse.
+
+@@ quiet_gear.quiet_sleep_mask
+A sleep mask. With it on you can go to bed in the middle of the day.
+
+// ------------------------------------------------------------
+@@ quiet_service.title
+Years of Service
+
+@@ quiet_service.hint
+Stay till morning
+
+@@ quiet_service
+> An old watchman sleeps with his eyes open.
+
+Every night that is stood to the end counts.
+
+@@ quiet_service.1
+**Ten.** The Sleepless give your bed a wide berth. While you sleep they do not come for your body any more.
+
+**Thirty.** One more guard serves beside you.
+
+**A hundred.** The chair folds. Sneak, use an empty hand on it, and it is in your pocket. You can sit down on it wherever you are, and when you get up it folds by itself.
+
+// ------------------------------------------------------------ the guards of this chapter
+@@ quiet_thrower.title
+The Pillow Thrower
+
+@@ quiet_thrower.hint
+Buy a plan from the Night Watchman
+
+@@ quiet_thrower
+> A slingshot under the bed: childhood will come in useful yet.
+
+Two bedposts, a pair of braces, and a spoon between them. It lays a pillow in by itself, takes aim by itself, and lets go.
+
+@@ quiet_thrower.1
+A pillow bursts where it comes down: it throws back everybody about it, and the feathers bring down whatever flies. It is no louder than a pillow.
+
+Stand on top of it and use an empty hand, and it **throws you on to the roof**.
+
+@@ quiet_thrower.2
+The plan is used up.
+
+// ------------------------------------------------------------
+@@ quiet_box.title
+The Lullaby Box
+
+@@ quiet_box.hint
+Buy a plan from the Night Watchman
+
+@@ quiet_box
+> A tune without a master: somebody will finish the song for you.
+
+It stands on the feet of a bird and keeps time with them. While it is wound, foes fall asleep near it, and whoever sleeps, sleeps the deeper.
+
+@@ quiet_box.1
+**Wind it** by using your hand on it. Wound to the full it runs for a little over two minutes, and sings slower and slower towards the end.
+
+Its song is no noise. Awake, beasts and monsters fall asleep to it as well.
+
+@@ quiet_box.2
+The plan is used up.
+
+// ------------------------------------------------------------
+@@ quiet_watch_cat.title
+The Cat on Duty
+
+@@ quiet_watch_cat.hint
+Be given the cushion of a cat on duty
+
+@@ quiet_watch_cat
+> The cat stares at an empty corner: the corner is empty no more.
+
+Set the cushion down and show it to a cat of yours. By night it sits bolt upright on it, its tail about its paws.
+
+@@ quiet_watch_cat.1
+With one leap it catches whatever is small and flies or creeps. Creepers keep away from it. Sit near it for a while, and its purring closes your wounds.
+
+At four in the morning it forgets for a while that it is on duty.
+
+Take the cushion away, and it is simply your cat again.

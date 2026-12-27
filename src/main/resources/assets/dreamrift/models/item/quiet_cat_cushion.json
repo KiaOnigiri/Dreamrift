@@ -1,0 +1,22 @@
+{
+  "parent": "dreamrift:block/quiet_cat_cushion",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.0,
+        4.65,
+        0
+      ],
+      "scale": [
+        0.896,
+        0.896,
+        0.896
+      ]
+    }
+  }
+}

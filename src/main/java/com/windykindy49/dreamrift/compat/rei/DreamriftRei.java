@@ -36,7 +36,7 @@ public class DreamriftRei implements REIClientPlugin {
     @Override
     public void registerItemComparators(ItemComparatorRegistry registry) {
         // an essence of a cow's dream is not an essence of a spider's
-        registry.registerNbt(ModItems.DREAM_ESSENCE, ModItems.DREAM_FRAGMENT, com.windykindy49.dreamrift.bed.item.BedItems.SOCK, com.windykindy49.dreamrift.bed.item.BedItems.STICKER);
+        registry.registerNbt(ModItems.DREAM_ESSENCE, ModItems.DREAM_FRAGMENT, com.windykindy49.dreamrift.bed.item.BedItems.SOCK, com.windykindy49.dreamrift.bed.item.BedItems.STICKER, com.windykindy49.dreamrift.quiet.QuietThings.UNFADING_ITEM);
     }
 
     @Override

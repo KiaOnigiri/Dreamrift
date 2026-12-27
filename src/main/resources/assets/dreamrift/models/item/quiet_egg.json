@@ -1,0 +1,22 @@
+{
+  "parent": "dreamrift:block/quiet_egg",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.0,
+        1.7,
+        0
+      ],
+      "scale": [
+        1.027,
+        1.027,
+        1.027
+      ]
+    }
+  }
+}

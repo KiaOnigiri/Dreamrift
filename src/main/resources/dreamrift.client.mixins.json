@@ -78,7 +78,9 @@
     "deep.client.SpecksMixin",
     "deep.client.TurnMixin",
     "deep.client.UnderMixin",
-    "deep.client.WaterWordsMixin"
+    "deep.client.WaterWordsMixin",
+    "quiet.client.BothHandsMixin",
+    "quiet.client.FirmGuessMixin"
   ],
   "injectors": {
     "defaultRequire": 0

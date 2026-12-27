@@ -29,6 +29,16 @@ public final class WakingWorld {
         return world != null && world.getRegistryKey() == WORLD;
     }
 
+    /** A world that stands for as long as somebody dreams it: this one, or the island of a watch by night. Nothing of either is written down, no gate leads out of them, nothing done there counts, and their weather and time are their own. */
+    public static boolean passing(World world) {
+        return is(world) || com.windykindy49.dreamrift.quiet.QuietWorld.is(world);
+    }
+
+    /** What time of day the creatures of such a world take it to be. */
+    public static long hour(World world) {
+        return is(world) ? time : com.windykindy49.dreamrift.quiet.QuietWorld.MIDNIGHT;
+    }
+
     public static ServerWorld world(MinecraftServer server) {
         return server.getWorld(WORLD);
     }

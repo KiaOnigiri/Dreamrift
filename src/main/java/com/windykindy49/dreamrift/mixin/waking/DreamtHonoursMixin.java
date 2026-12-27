@@ -19,7 +19,7 @@ public abstract class DreamtHonoursMixin {
 
     @Inject(method = "grantCriterion", at = @At("HEAD"), cancellable = true)
     private void dreamrift$notWon(Advancement advancement, String criterionName, CallbackInfoReturnable<Boolean> cir) {
-        if (this.owner != null && WakingWorld.is(this.owner.getWorld()) && !advancement.getId().getNamespace().equals(Dreamrift.ID)) {
+        if (this.owner != null && WakingWorld.passing(this.owner.getWorld()) && !advancement.getId().getNamespace().equals(Dreamrift.ID)) {
             cir.setReturnValue(false);
         }
     }

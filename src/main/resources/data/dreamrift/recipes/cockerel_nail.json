@@ -1,0 +1,27 @@
+{
+  "type": "dreamrift:keeps_trophy",
+  "category": "misc",
+  "pattern": [
+    "VTV",
+    "OCO",
+    " V "
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_block"
+    },
+    "O": {
+      "item": "dreamrift:reinforced_onirite"
+    },
+    "T": {
+      "tag": "dreamrift:trophies/cockerel"
+    },
+    "V": {
+      "item": "dreamrift:night_vial"
+    }
+  },
+  "result": {
+    "item": "dreamrift:cockerel_nail",
+    "count": 1
+  }
+}

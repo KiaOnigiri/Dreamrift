@@ -316,7 +316,7 @@ public final class Seam {
                     }
                     break;
                 }
-                boolean lies = client.player != null && (client.player.isSleeping() || down && client.player.isUsingItem());
+                boolean lies = client.player != null && (client.player.isSleeping() || down && client.player.isUsingItem() || client.player.getVehicle() instanceof com.windykindy49.dreamrift.quiet.entity.SeatEntity);
                 sink = down ? to(sink, 1.0F, 2.4F / heavyFor) : 0.0F;
                 lay |= lies;
                 // (that one lies is told a moment after; and once the lids are down they stay so while the dream is being laid out)

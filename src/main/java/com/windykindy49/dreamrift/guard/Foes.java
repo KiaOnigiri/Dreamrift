@@ -13,6 +13,7 @@ import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.plane.Plane;
 import com.windykindy49.dreamrift.waking.WakingWorld;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -31,6 +32,7 @@ import net.minecraft.scoreboard.AbstractTeam;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -68,7 +70,7 @@ public final class Foes {
      * bed, and a morning that is not one.
      */
     public static boolean hushed(World world, Vec3d at) {
-        if (WakingWorld.is(world) || Hotel.is(world) || Plane.is(world) || Rooms.is(world)) {
+        if (WakingWorld.is(world) || Hotel.is(world) || Plane.is(world) || Rooms.is(world) || down(world, BlockPos.ofFloored(at)) || down(world, BlockPos.ofFloored(at).down())) {
             return true;
         }
         double far = world.getRegistryKey() == World.OVERWORLD ? HUSH : HUSH * 2.5;
@@ -78,6 +80,24 @@ public final class Foes {
             }
         }
         return false;
+    }
+
+    /** What has been knocked over: where it stands, and till what time of its world it lies there. */
+    private static final Map<World, Map<BlockPos, Long>> DOWN = Collections.synchronizedMap(new WeakHashMap<>());
+
+    /** Whatever stands guard here has been knocked over, and does nothing for so many ticks: to itself it is as if it were hushed. */
+    public static void knock(World world, BlockPos at, int ticks) {
+        DOWN.computeIfAbsent(world, w -> new HashMap<>()).put(at.toImmutable(), world.getTime() + ticks);
+    }
+
+    public static boolean down(World world, BlockPos at) {
+        Map<BlockPos, Long> there = DOWN.isEmpty() ? null : DOWN.get(world);
+        Long till = there == null ? null : there.get(at);
+        if (till != null && till < world.getTime()) {
+            there.remove(at);
+            return false;
+        }
+        return till != null;
     }
 
     /** Points somebody out to every guard about, for so many ticks. */

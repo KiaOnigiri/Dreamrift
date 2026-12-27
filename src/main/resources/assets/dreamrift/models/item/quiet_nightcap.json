@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dreamrift:item/quiet_nightcap"
+  },
+  "display": {
+    "head": {
+      "scale": [
+        0.001,
+        0.001,
+        0.001
+      ]
+    }
+  }
+}

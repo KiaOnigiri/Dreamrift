@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,pillow=true": {
+      "model": "dreamrift:block/quiet_chair"
+    },
+    "facing=north,pillow=false": {
+      "model": "dreamrift:block/quiet_chair_bare"
+    },
+    "facing=east,pillow=true": {
+      "model": "dreamrift:block/quiet_chair",
+      "y": 90
+    },
+    "facing=east,pillow=false": {
+      "model": "dreamrift:block/quiet_chair_bare",
+      "y": 90
+    },
+    "facing=south,pillow=true": {
+      "model": "dreamrift:block/quiet_chair",
+      "y": 180
+    },
+    "facing=south,pillow=false": {
+      "model": "dreamrift:block/quiet_chair_bare",
+      "y": 180
+    },
+    "facing=west,pillow=true": {
+      "model": "dreamrift:block/quiet_chair",
+      "y": 270
+    },
+    "facing=west,pillow=false": {
+      "model": "dreamrift:block/quiet_chair_bare",
+      "y": 270
+    }
+  }
+}

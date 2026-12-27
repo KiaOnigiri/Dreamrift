@@ -56,12 +56,15 @@ public final class Sonnik {
         "bed_dust", "bed_sock_snake", "bed_broken", "bed_branch", "bed_travel_fort", "bed_door", "bed_doll_house", "bed_doll", "bed_seamstress", "bed_rapier", "bed_wardrobe", "bed_moth", "bed_hamster",
         "bed_grapple", "bed_sitter", "bed_hand", "bed_vial", "bed_below", "bed_bogey", "bed_bogey_after", "bed_star_lamp",
         "bed_others", "bed_others_pirates", "bed_others_space", "bed_others_castle", "bed_others_dinos", "bed_others_dacha", "bed_dread_height", "bed_dread_water", "bed_dread_storm", "bed_dread_silence",
-        "bed_gift_pirates", "bed_gift_space", "bed_gift_castle", "bed_gift_dinos", "bed_gift_dacha", "bed_books", "bed_book_1", "bed_book_2", "bed_book_3", "bed_pages", "bed_stickers");
+        "bed_gift_pirates", "bed_gift_space", "bed_gift_castle", "bed_gift_dinos", "bed_gift_dacha", "bed_books", "bed_book_1", "bed_book_2", "bed_book_3", "bed_pages", "bed_stickers",
+        "quiet_restless", "quiet_chair", "quiet_island", "quiet_sleep", "quiet_noise", "quiet_hands", "quiet_pillow", "quiet_light", "quiet_clock", "quiet_sleepless", "quiet_mosquito", "quiet_drop",
+        "quiet_creak", "quiet_draught", "quiet_shadow", "quiet_thought", "quiet_alarm", "quiet_cat", "quiet_cockerel", "quiet_sleepers", "quiet_things", "quiet_candle", "quiet_egg", "quiet_garden",
+        "quiet_chill", "quiet_moth", "quiet_snail", "quiet_pay", "quiet_watchman", "quiet_gear", "quiet_service", "quiet_thrower", "quiet_box", "quiet_watch_cat");
     /** The entries of the story of the First Dreamer: these are found where they lie and nowhere else, and a loose page never holds one. */
     public static final java.util.Set<String> STORY = java.util.Set.of("page_1", "page_2", "page_3", "page_4", "page_5", "page_6", "page_7", "page_8", "page_9",
         "page_10", "page_11", "page_12", "last_pier", "first_island");
     /** The entries of chapters apart, which are no part of the whole book, and which no loose page tells of before their own door has been found. */
-    public static final java.util.function.Predicate<String> APART = e -> e.startsWith("hotel_") || e.startsWith("own_") || e.startsWith("wing_") || e.startsWith("waking_") || e.startsWith("deep_") || e.startsWith("bed_");
+    public static final java.util.function.Predicate<String> APART = e -> e.startsWith("hotel_") || e.startsWith("own_") || e.startsWith("wing_") || e.startsWith("waking_") || e.startsWith("deep_") || e.startsWith("bed_") || e.startsWith("quiet_");
     private static final Map<Item, String> BY_ITEM = new LinkedHashMap<>();
 
     private Sonnik() {
@@ -80,7 +83,7 @@ public final class Sonnik {
         BY_ITEM.put(com.windykindy49.dreamrift.guard.kept.KeptThings.SPLINTER_ITEM, "guard_star");
         BY_ITEM.put(com.windykindy49.dreamrift.guard.kept.KeptThings.SEED, "guard_flower");
         BY_ITEM.put(com.windykindy49.dreamrift.guard.kept.KeptThings.NECTAR, "guard_flower");
-        for (Item nail : List.of(ModItems.BAD_NAIL, ModItems.MIDNIGHT_NAIL, ModItems.EATER_NAIL, ModItems.SLEEPLESS_NAIL, ModItems.PIN_NAIL, ModItems.DOUBLE_NAIL, ModItems.THIRTEENTH_NAIL)) {
+        for (Item nail : List.of(ModItems.BAD_NAIL, ModItems.MIDNIGHT_NAIL, ModItems.EATER_NAIL, ModItems.SLEEPLESS_NAIL, ModItems.PIN_NAIL, ModItems.DOUBLE_NAIL, ModItems.THIRTEENTH_NAIL, ModItems.COCKEREL_NAIL)) {
             BY_ITEM.put(nail, "moon_nail");
         }
         BY_ITEM.put(com.windykindy49.dreamrift.guard.watch.Watch.STONE_OWL_ITEM, "guard_owl");

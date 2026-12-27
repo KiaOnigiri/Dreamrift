@@ -3,7 +3,27 @@
 What changed from version to version, the newest first. The in-game book says how each thing works; this says only what is new.
 (Versions before 0.28.0 are not listed here.)
 
-## Next
+## After 1.4.0
+
+**A chapter beside the way: The Quiet Hour.** Somebody sleeps badly, and there is a chair from which that can be mended. It stands open early, before the first boss, to whoever has slept by a headboard once.
+
+- **One villager in five has bad nights**, and two children in five. They toss about and mumble, in the morning they have rings under their eyes, and what they sell is dearer. Whoever sits by them a whole night has them rested for a week:
+  cheaper, and with one thing to sell that they never sold before.
+- **The watchman's chair**, of planks, wool, a bottle of night and two threads of dream, is set beside whoever sleeps, and one nods off on it by night. Up to four may watch together. What one comes to is the very same place cut out of the
+  world, with one's walls and doors and carpets, as an island with nothing round it. Nothing can be broken or built there, and nothing is lost: what one has in one's pockets is only its likeness. Before the clock strikes ten there is time to
+  set down guards, carpets and lamps.
+- **There is one way only to lose: they open their eyes.** They hear as sculk does. How deep they sleep is written nowhere: one sees it by their breath and by the letters over them, and hears it by the lullaby, out of which one after
+  another falls silent. A blanket can be drawn up, and a bed rocked.
+- **The night goes by the clock**, which is the moon. From ten till six every hour brings others: the Sleepless, mosquitoes, drops that leap all to one beat, somebody who is not to be seen but for the boards that give, draughts that put
+  out the lamps and shadows that sit down on one's chest, thoughts that grow as they roll, a cat at four in the morning, alarm clocks on two feet. Walls are nothing to them, and no slower a way than a meadow; what a
+  house is good for is its doors against the draught, its carpets against steps and its lamps against shadows.
+- **At six the First Cockerel comes**, vast, with the sun in his throat. He crows three times, and then everybody is awake. A crow can be stopped: with a pillow in his beak, a thread about his neck, a carpet over his head.
+  What he leaves is a weathervane: by night its beak turns to whatever steals up on one, and its crow at first light sends the undead running.
+- **Things need a quiet night as well.** A candle that burns through one goes out no more, and nightmares keep off from its light. A bed of plants grows to twice its size, as far as moths and snails have left it alone. And the cockerel lays
+  an egg now and then: out of that comes somebody who is nowhere else to be found.
+- **It is paid.** For every hour a silver one, twice as many for a night without a stir, and in the morning the Night Watchman comes to the chair with his cart: felt soles, a night light, earplugs, a nightcap, and the plans of two guards,
+  one that throws pillows and one that sings. A cat of one's own can go on duty. After ten watches the Sleepless give one's bed a wide berth, after thirty one more guard serves beside one, and after a hundred the chair folds up.
+- 34 chapters in the dream book, 34 deeds in a tab of their own, more than 300 sounds, 116 numbers for a server to set; `/dreamrift quiet [on|off]`, and `quiet_hours` in `dreamrift.json`.
 
 **Two stranger ones on the watch, and two nights to sit up for.**
 

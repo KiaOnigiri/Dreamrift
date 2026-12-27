@@ -21,7 +21,7 @@ public abstract class FolkUnwrittenMixin {
 
     @Inject(method = "writeChunkData(Lnet/minecraft/world/storage/ChunkDataList;)V", at = @At("HEAD"), cancellable = true)
     private void dreamrift$unwritten(ChunkDataList<Entity> dataList, CallbackInfo ci) {
-        if (WakingWorld.is(this.world)) {
+        if (WakingWorld.passing(this.world)) {
             ci.cancel();
         }
     }

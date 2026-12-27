@@ -109,9 +109,12 @@ OWN = {
     'BorrowedNight.PIN_HOLDS': (None, 'The longest a giant drawing pin holds the moon, in ticks; 0 and it never does.'),
     'BorrowedNight.DOUBLE_HOLDS': (None, 'The longest a nail with two heads holds it.'),
     'BorrowedNight.THIRTEENTH_HOLDS': (None, 'The longest the thirteenth nail holds it.'),
+    'BorrowedNight.COCKEREL_HOLDS': (None, 'The longest the nail of the third cocks holds it.'),
     'BorrowedNight.PIN_NOTCH': (None, 'One pair of hands draws a giant drawing pin out by a notch in so many ticks.'),
     'BorrowedNight.DOUBLE_NOTCH': (None, 'One pair of hands draws a nail with two heads out by a notch in so many ticks.'),
     'BorrowedNight.THIRTEENTH_NOTCH': (None, 'One pair of hands draws the thirteenth nail out by a notch in so many ticks.'),
+    'BorrowedNight.COCKEREL_NOTCH': (None, 'One pair of hands draws the nail of the third cocks out by a notch in so many ticks.'),
+    'BorrowedNight.CROWS': ('nail.crows', 'How often in a night the nail of the third cocks crows when it is nearly drawn, and frightens off whoever has come for it; with the last of them it is morning.'),
     'BorrowedNight.PIN_REACH': (None, 'As near as this to a giant drawing pin the Sleepless are no larger than toys, in blocks.'),
     'BorrowedNight.PIN_WEAK': (None, 'And pull so many times as long.'),
     'BorrowedNight.DECOY_AGAIN': (None, 'So long, in ticks, till there is a false one again, once the false one of a nail with two heads has come out.'),
@@ -337,6 +340,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guard_night_
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guard_strange_numbers.py'), encoding='utf-8').read())    # and those of the guards that are found
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guard_shade_numbers.py'), encoding='utf-8').read())      # of one's own shadow and of the storyteller
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guard_kept_numbers.py'), encoding='utf-8').read())      # and of what has to be kept for one night
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'quiet_numbers.py'), encoding='utf-8').read())      # the numbers of the quiet hour
 
 def clean(comment):
     text = re.sub(r'^\s*/\*\*?', '', comment.strip())

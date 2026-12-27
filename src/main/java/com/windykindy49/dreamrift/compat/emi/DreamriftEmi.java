@@ -32,6 +32,7 @@ public class DreamriftEmi implements EmiPlugin {
         registry.setDefaultComparison(ModItems.DREAM_FRAGMENT, Comparison.compareNbt());
         registry.setDefaultComparison(com.windykindy49.dreamrift.bed.item.BedItems.SOCK, Comparison.compareNbt());
         registry.setDefaultComparison(com.windykindy49.dreamrift.bed.item.BedItems.STICKER, Comparison.compareNbt());
+        registry.setDefaultComparison(com.windykindy49.dreamrift.quiet.QuietThings.UNFADING_ITEM, Comparison.compareNbt());
         CATEGORIES.clear();
         for (Views.Kind kind : Views.Kind.values()) {
             EmiRecipeCategory category = new EmiRecipeCategory(kind.id(), EmiStack.of(kind.icon())) {

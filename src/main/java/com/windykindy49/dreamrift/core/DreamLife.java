@@ -462,6 +462,7 @@ public final class DreamLife {
             case "dreamrift:hotel_manager" -> ModBlocks.MANAGER_TROPHY;
             case "dreamrift:bed_bogey" -> ModBlocks.BOGEY_TROPHY;
             case "dreamrift:waking_double" -> ModBlocks.DOUBLE_TROPHY;
+            case "dreamrift:first_cockerel" -> com.windykindy49.dreamrift.quiet.QuietThings.VANE;
             default -> Blocks.GOLD_BLOCK;
         }).getDefaultState();
     }

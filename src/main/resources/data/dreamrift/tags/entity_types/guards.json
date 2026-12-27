@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "dreamrift:quiet_watch_cat",
+    {
+      "id": "dreamrift:stone_owl",
+      "required": false
+    },
+    {
+      "id": "dreamrift:moonflower",
+      "required": false
+    },
+    {
+      "id": "dreamrift:sentinel_spindle",
+      "required": false
+    },
+    {
+      "id": "dreamrift:hollow_guard",
+      "required": false
+    }
+  ]
+}

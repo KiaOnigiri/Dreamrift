@@ -36,6 +36,14 @@ public abstract class MuffleMixin {
         }
     }
 
+    /** (Whoever has plugs in their ears hears less of everything but their own dreams.) */
+    @Inject(method = "getAdjustedVolume(FLnet/minecraft/sound/SoundCategory;)F", at = @At("RETURN"), cancellable = true)
+    private void dreamrift$plugged(float volume, SoundCategory category, CallbackInfoReturnable<Float> cir) {
+        if (dreamrift$worldly(category) && com.windykindy49.dreamrift.quiet.client.QuietClient.plugged()) {
+            cir.setReturnValue(cir.getReturnValueF() * 0.4F);
+        }
+    }
+
     @Inject(method = "getAdjustedPitch", at = @At("RETURN"), cancellable = true)
     private void dreamrift$lower(SoundInstance sound, CallbackInfoReturnable<Float> cir) {
         if (dreamrift$worldly(sound.getCategory()) && ClientDream.muffled()) {

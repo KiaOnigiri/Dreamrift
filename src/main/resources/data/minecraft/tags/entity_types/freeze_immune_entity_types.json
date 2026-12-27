@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "dreamrift:quiet_sleepless",
+    "dreamrift:quiet_mosquito",
+    "dreamrift:quiet_drop",
+    "dreamrift:quiet_creak",
+    "dreamrift:quiet_draught",
+    "dreamrift:quiet_shadow",
+    "dreamrift:quiet_thought",
+    "dreamrift:quiet_alarm",
+    "dreamrift:quiet_cat",
+    "dreamrift:quiet_chill",
+    "dreamrift:quiet_moth",
+    "dreamrift:quiet_snail",
+    "dreamrift:quiet_cockerel"
+  ]
+}
