@@ -115,6 +115,7 @@ public final class Quiet {
         Registry.register(Registries.CHUNK_GENERATOR, Dreamrift.id("quiet"), QuietGenerator.CODEC);
         QuietThings.init();
         Restless.init();
+        QuietLearn.init();
         ServerTickEvents.END_SERVER_TICK.register(Duty::tick);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> Duty.stop());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> QuietWorld.forget());
@@ -326,18 +327,20 @@ public final class Quiet {
     }
 
     /** Somebody keeps a watch for the first time, or again. */
-    static void first(ServerPlayerEntity player) {
+    static void first(ServerPlayerEntity player, Duty duty) {
+        QuietLearn.entered(player, duty);
         data(DreamerState.of(player)).putInt("begun", data(DreamerState.of(player)).getInt("begun") + 1);
     }
 
     /** Somebody has stood a watch to its end. */
-    static void stood(ServerPlayerEntity player, Ward ward) {
+    static void stood(ServerPlayerEntity player, Ward ward, boolean calm) {
         Dreamer d = DreamerState.of(player);
         d.bump(WATCHES, 1);
         if (ward.cradle()) {
             data(d).putInt(CRADLES, data(d).getInt(CRADLES) + 1);
         }
         ward.gives(player, d);
+        QuietLearn.stood(player, d, ward, calm);
         DreamerState.of(player.getServer()).markDirty();
     }
 

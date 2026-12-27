@@ -584,6 +584,7 @@ public class CockerelEntity extends HostileEntity {
         this.row = by == this.last ? this.row + 1 : 1;
         this.last = by;
         this.fought.add(p.getUuid());
+        com.windykindy49.dreamrift.quiet.QuietLearn.grant(p, by == By.PILLOW ? "cock_pillow" : by == By.THREAD ? "cock_thread" : "cock_cloth");
         this.dazed = (int)(DAZED * switch (by) {
             case PILLOW -> 1.0;
             case THREAD -> 1.2;

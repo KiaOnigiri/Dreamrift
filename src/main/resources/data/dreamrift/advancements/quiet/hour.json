@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:quiet_silver_hour"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.quiet.hour.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.quiet.hour.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:quiet/root"
+}

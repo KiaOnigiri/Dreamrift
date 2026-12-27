@@ -165,6 +165,9 @@ final class Sleeper extends Ward {
     /** A child leaves its rattle, a smith the felt he stands on, a cat the cushion of whoever is on duty: the first time always, and now and then again. */
     @Override
     void gives(ServerPlayerEntity to, com.windykindy49.dreamrift.core.Dreamer d) {
+        if (this.duty.from() != null && this.duty.from().getEntity(this.id) instanceof VillagerEntity v && Restless.badly(v)) {
+            QuietLearn.grant(to, "rested");
+        }
         net.minecraft.item.Item what = switch (this.kind) {
             case BABY -> QuietGear.RATTLE;
             case SMITH -> QuietGear.FELT;
@@ -338,6 +341,7 @@ final class Sleeper extends Ward {
                 this.tuck = 0;
                 this.cover = 0;
                 this.lose(-TUCKED);
+                QuietLearn.grant(by, "tucked");
             }
             return;
         }

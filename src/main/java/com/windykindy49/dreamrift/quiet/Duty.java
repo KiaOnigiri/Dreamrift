@@ -355,7 +355,7 @@ public final class Duty {
         this.alone = 0;
         QuietNet.clock(player, this);
         this.world.playSound(null, BlockPos.ofFloored(to), com.windykindy49.dreamrift.registry.ModSounds.FALL_ASLEEP, SoundCategory.PLAYERS, 0.5F, 1.0F);
-        Quiet.first(player);
+        Quiet.first(player, this);
     }
 
     /** Somebody leaves the island, as we have it: they wake on their chair, and nod off again if {@code again}. */
@@ -569,6 +569,7 @@ public final class Duty {
             if (p != null && w.state == Watcher.IN && w.now >= (HOUR + LULL) * Payday.PAID) {
                 w.paid++;
                 Quiet.owes(p, new ItemStack(QuietGear.HOUR));
+                QuietLearn.hour(p);
             }
             w.now = 0;
         }
@@ -1056,7 +1057,7 @@ public final class Duty {
                 ServerPlayerEntity by = this.player(w);
                 // (whoever has only looked in towards the end has not stood it)
                 if (this.well && by != null && w.stood >= this.ticks * STOOD) {
-                    Quiet.stood(by, this.ward);
+                    Quiet.stood(by, this.ward, this.least >= Payday.CALM);
                     if (this.least >= Payday.CALM && w.paid > 0) {
                         // not once have they opened an eye: that is paid double
                         Quiet.owes(by, new ItemStack(QuietGear.HOUR, w.paid));

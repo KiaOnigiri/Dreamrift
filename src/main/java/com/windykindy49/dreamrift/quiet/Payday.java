@@ -71,6 +71,7 @@ public final class Payday {
         man.playSound(QuietThings.MAN_SAYS, 1.0F, 1.0F);
         if (!Quiet.data(d).getBoolean("met")) {
             Quiet.data(d).putBoolean("met", true);
+            QuietLearn.learn(p, "watchman");
             DreamerState.of(p.getServer()).markDirty();
             p.sendMessage(Text.translatable("chat.type.text", man.getDisplayName(), Text.translatable("quiet.dreamrift.watchman.first")), false);
         }

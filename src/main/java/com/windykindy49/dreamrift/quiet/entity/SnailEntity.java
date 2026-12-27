@@ -40,6 +40,7 @@ public class SnailEntity extends NightEntity {
     private static final TrackedData<Byte> STATE = DataTracker.registerData(SnailEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final TrackedData<Integer> BY = DataTracker.registerData(SnailEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private int indoors, turned, chewed, flown;
+    private PlayerEntity threw;
     /** On the side of whoever looks: how far it has gone in, how far it is turned over, how far its head is down at what it eats; and how far it has crept. */
     public float in, inBefore, over, overBefore, eats, eatsBefore, crept, creptBefore;
 
@@ -87,6 +88,7 @@ public class SnailEntity extends NightEntity {
             return;
         }
         this.dataTracker.set(BY, 0);
+        this.threw = by;
         this.state(THROWN);
         this.flown = 0;
         Vec3d look = by.getRotationVec(1.0F);
@@ -158,6 +160,7 @@ public class SnailEntity extends NightEntity {
                 this.stride.moved();
             } else if (duty != null && this.getY() < duty.head().y - 26.0) {
                 // over the rim, house and all
+                com.windykindy49.dreamrift.quiet.QuietLearn.by(this.threw, "snail");
                 duty.fell(this);
                 this.discard();
             }

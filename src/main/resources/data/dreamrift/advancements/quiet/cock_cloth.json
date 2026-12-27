@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:red_carpet"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.quiet.cock_cloth.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.quiet.cock_cloth.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:quiet/cockerel"
+}

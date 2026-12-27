@@ -273,6 +273,10 @@ public final class Daybreak {
             }
             Dreamer d = DreamerState.of(p);
             d.bump(Quiet.COCKERELS, 1);
+            QuietLearn.grant(p, "cockerel");
+            if (cock.crowed() == 0) {
+                QuietLearn.grant(p, "silent");
+            }
             if (Keepsakes.due(d, "cockerel", p.getRandom())) {
                 Quiet.owes(p, new ItemStack(QuietThings.TROPHY));
             }

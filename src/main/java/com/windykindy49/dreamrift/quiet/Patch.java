@@ -338,6 +338,11 @@ final class Patch extends Thing {
         return this.plants.stream().mapToInt(p -> p.left).sum() / (float)(MOUTHFULS * this.plants.size());
     }
 
+    /** Whether nobody has had so much as a mouthful of any. */
+    boolean whole() {
+        return this.plants.stream().allMatch(p -> p.left == MOUTHFULS);
+    }
+
     /** How many of them there are yet. */
     int plants() {
         return (int)this.plants.stream().filter(p -> p.left > 0).count();

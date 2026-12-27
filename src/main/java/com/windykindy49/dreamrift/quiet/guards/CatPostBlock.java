@@ -97,6 +97,7 @@ public class CatPostBlock extends GuardBlock {
         }
 
         private void takes(ServerWorld world, CatEntity who, PlayerEntity by) {
+            com.windykindy49.dreamrift.quiet.QuietLearn.by(by, "watch_cat");
             NbtCompound n = new NbtCompound();
             who.detachLeash(true, true);
             who.stopRiding();

@@ -128,6 +128,7 @@ public class ThoughtEntity extends NightEntity {
         }
         if (this.size() <= 0.3F) {
             this.undone = true;
+            com.windykindy49.dreamrift.quiet.QuietLearn.by(this.getWorld().getEntityById(this.dataTracker.get(BY) - 1), "unravel");
             ServerWorld world = (ServerWorld)this.getWorld();
             world.playSound(null, this.getX(), this.getY(), this.getZ(), QuietThings.UNDONE, SoundCategory.HOSTILE, 0.8F, 1.0F);
             world.spawnParticles(QuietThings.MIST, this.getX(), this.getBodyY(0.5), this.getZ(), 6, 0.15, 0.15, 0.15, 0.01);

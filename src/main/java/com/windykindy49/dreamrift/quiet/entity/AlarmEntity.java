@@ -143,6 +143,7 @@ public class AlarmEntity extends NightEntity {
         if (player instanceof ServerPlayerEntity && this.getWorld() instanceof ServerWorld world) {
             Duty duty = Duty.of(this);
             world.playSound(null, this.getX(), this.getY(), this.getZ(), QuietThings.SMOTHERED, SoundCategory.PLAYERS, 0.9F, 1.0F);
+            com.windykindy49.dreamrift.quiet.QuietLearn.by(player, "smother");
             world.spawnParticles(QuietThings.FEATHER, this.getX(), this.getBodyY(0.6), this.getZ(), 6, 0.2, 0.1, 0.2, 0.03);
             if (duty != null) {
                 duty.fell(this);

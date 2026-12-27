@@ -1304,6 +1304,24 @@ def cap_cloth():
     return img
 
 
+@pic('misc/quiet_tab')
+def tab():
+    """What the deeds of the chapter hang on: night-blue linen, quilted in lozenges, with a star sewn on here and there."""
+    pal = tones('141832', '1c2244', '262f5a', '334072', '46558c', n=8)
+    img = new(32)
+    for y in range(32):
+        for x in range(32):
+            a, b = (x + y) % 16, (x - y) % 16
+            seam = a == 0 or b == 0
+            hill = min(min(a, 16 - a), min(b, 16 - b)) / 8.0
+            t = 2.0 + hill * 2.6 - (1.8 if seam else 0) + (0.6 if (x + y * 2) % 4 == 0 else 0)
+            img.putpixel((x, y), pal[int(clamp(round(t), 0, 7))])
+    for cx, cy, big in ((8, 0, 1), (24, 16, 1), (0, 24, 0), (16, 8, 0)):
+        for dx, dy in ((0, 0),) + (((1, 0), (-1, 0), (0, 1), (0, -1)) if big else ()):
+            img.putpixel(((cx + dx) % 32, (cy + dy) % 32), rgb('ecdca0' if (dx, dy) == (0, 0) else 'a89a72'))
+    return img
+
+
 @pic('item/quiet_folding_chair')
 def folding_chair():
     """The same chair, laid flat: the back with its moon, the seat folded up against it, a strap to carry it by."""

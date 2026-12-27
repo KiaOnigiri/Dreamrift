@@ -168,6 +168,8 @@ public class SingerBlock extends GuardBlock {
                     t += 26;
                     if (t >= NODS && Mind.of(m).lull(SLEEPS)) {
                         t = -(SLEEPS + ENOUGH);
+                        PlayerEntity by = world.getClosestPlayer(mid.x, mid.y, mid.z, 16.0, false);
+                        com.windykindy49.dreamrift.quiet.QuietLearn.by(by, "box");
                     }
                     this.hear.put(m.getId(), t);
                 } else if (m instanceof AnimalEntity a && !QuietWorld.is(world)) {

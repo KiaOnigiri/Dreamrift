@@ -188,6 +188,7 @@ public class ChillEntity extends NightEntity {
                 held.decrement(1);
             }
             this.mind.release();
+            com.windykindy49.dreamrift.quiet.QuietLearn.by(player, "chill");
             this.playSound(QuietThings.TUCK, 0.9F, 0.9F);
             this.playSound(QuietThings.SIGHS, 0.9F, 1.0F);
         }

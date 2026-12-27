@@ -221,6 +221,7 @@ public class WatchmanEntity extends MerchantEntity {
 
     @Override
     protected void afterUsing(TradeOffer offer) {
+        com.windykindy49.dreamrift.quiet.QuietLearn.by(this.getCustomer(), "watchman");
         this.getWorld().playSound(null, this.getX(), this.getBodyY(0.6), this.getZ(), QuietThings.COINS, SoundCategory.NEUTRAL, 0.8F, 0.95F + this.random.nextFloat() * 0.1F);
     }
 

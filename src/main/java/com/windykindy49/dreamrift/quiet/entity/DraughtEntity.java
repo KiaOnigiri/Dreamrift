@@ -83,6 +83,7 @@ public class DraughtEntity extends NightEntity {
             }
             if (this.waits > WHISTLES) {
                 duty.gone(this);
+                com.windykindy49.dreamrift.quiet.QuietLearn.all(duty, "shut");
                 QuietThings.wisps((ServerWorld)this.getWorld(), this);
                 this.discard();
                 return;

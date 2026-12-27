@@ -159,6 +159,7 @@ public class ThrowerBlock extends GuardBlock {
             Vec3d at = this.muzzle();
             p.teleport(at.x, at.y - 0.2, at.z);
             p.setVelocity(-MathHelper.sin(yaw) * 0.62, 1.18, MathHelper.cos(yaw) * 0.62);
+            com.windykindy49.dreamrift.quiet.QuietLearn.by(p, "roof");
             p.velocityModified = true;
             p.fallDistance = 0.0F;
             p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 90, 0, false, false, false));

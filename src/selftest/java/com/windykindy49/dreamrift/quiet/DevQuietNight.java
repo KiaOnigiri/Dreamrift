@@ -131,7 +131,10 @@ final class DevQuietNight {
         until("the night goes by to its fifth hour", 6000, () -> night(4));
         after(1, () -> {
             two.networkHandler.onDisconnected(Text.literal("left"));
-            check("whoever leaves the game leaves with all that is theirs", !SleepManager.isAsleep(two) && pockets(two).equals(had[1]) && !in(two));
+            // (and with what they have earned by then)
+            int hours = two.getInventory().count(QuietGear.HOUR);
+            two.getInventory().remove(s -> s.isOf(QuietGear.HOUR), 99, two.playerScreenHandler.getCraftingInput());
+            check("whoever leaves the game leaves with all that is theirs, and is paid till then: " + hours, !SleepManager.isAsleep(two) && pockets(two).equals(had[1]) && !in(two) && hours == 4);
         });
         after(3, () -> check("and the watch goes on with whoever is left", first.phase == Duty.RUNS && first.inside().size() == 1 && first.watcher(two.getUuid()) == null));
         until("and on to six in the morning, and he comes who ends the night", 7000, () -> {

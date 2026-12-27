@@ -160,6 +160,7 @@ public class RushCatEntity extends CatEntity {
             this.playSound(this.strokes >= STROKES ? SoundEvents.ENTITY_CAT_PURR : SoundEvents.ENTITY_CAT_PURREOW, 0.8F, 1.0F);
             if (this.strokes >= STROKES) {
                 this.ours = true;
+                com.windykindy49.dreamrift.quiet.QuietLearn.by(player, "cat");
                 this.getWorld().sendEntityStatus(this, (byte)7);
             }
         }
