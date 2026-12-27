@@ -32,7 +32,9 @@ public final class Smile {
                     for (int i = 0; i < A_TICK && n < all; i++, n++) {
                         // from the middle outwards, to both sides at once
                         int k = n / (TO - FROM + 1), u = (k + 1) / 2 * (k % 2 == 0 ? 1 : -1);
-                        Bed.anew(deep, ocean, u, FROM + n % (TO - FROM + 1));
+                        if (!Bed.anew(deep, ocean, u, FROM + n % (TO - FROM + 1))) {
+                            break;
+                        }
                     }
                     e.setValue(n);
                     return n >= all;
