@@ -115,8 +115,8 @@ final class Sleeper extends Ward {
     }
 
     @Override
-    boolean cradle() {
-        return this.kind == Kind.BABY;
+    Hours.Night night() {
+        return this.kind == Kind.BABY ? Hours.Night.CRADLE : Hours.Night.SLEEPER;
     }
 
     @Override

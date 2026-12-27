@@ -181,6 +181,10 @@ final class WardRenderer extends EntityRenderer<WardEntity> {
 
     @Override
     public void render(WardEntity w, float yaw, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+        if (w.kind() >= WardEntity.CANDLE) {
+            ThingRenderer.render(w, delta, matrices, consumers, light);
+            return;
+        }
         LivingEntity like = this.like(w);
         float t = w.age + delta, rocks = MathHelper.lerp(delta, w.rocksBefore, w.rocks), bare = MathHelper.lerp(delta, w.bareBefore, w.bare);
         matrices.push();

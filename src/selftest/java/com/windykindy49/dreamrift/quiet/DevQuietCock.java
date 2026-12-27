@@ -64,7 +64,7 @@ final class DevQuietCock {
             cock = duty.cock;
             times = 0;
         });
-        until(what + ": he sits down on the roof", 140, () -> keep(cock.state() == CockerelEntity.PERCHES));
+        until(what + ": he sits down on the roof", 260, () -> keep(cock.state() == CockerelEntity.PERCHES || cock.state() == CockerelEntity.BREATHES));
     }
 
     static void script(MinecraftServer server) {
@@ -95,7 +95,7 @@ final class DevQuietCock {
             check("nothing harms him now", !cock.damage(p.getDamageSources().playerAttack(p), 20.0F) && cock.getHealth() == health);
             near(5.0);
         });
-        until("he crows", 140, () -> keep(cock.crowed() == 1));
+        until("he crows", 140, () -> cock.crowed() == 1 || !keep(true));
         after(1, () -> {
             check("they sleep the less for it: " + duty.ward.left(), duty.ward.left() <= 0.62F && duty.phase == Duty.RUNS);
             check("and the lamps about the house have gone out", !duty.world.getBlockState(duty.island.dreamt(b.add(5, 0, 5))).isOf(Blocks.TORCH));
@@ -121,7 +121,7 @@ final class DevQuietCock {
         });
         after(1, () -> note("what he has done by then: " + times + ", he is " + cock.state() + ", has crowed " + cock.crowed()));
         // ---- a pillow
-        until("he is on the roof again", 900, () -> keep(cock.state() == CockerelEntity.BREATHES && cock.since > 12));
+        until("he is on the roof again", 1400, () -> keep(cock.state() == CockerelEntity.BREATHES && cock.since > 12));
         after(1, () -> {
             near(6.0);
             PillowShotEntity.thrown(p, new ItemStack(QuietThings.PILLOW));
@@ -137,7 +137,7 @@ final class DevQuietCock {
         });
         until("the pillow comes back into one's hands", 160, () -> keep(p.getInventory().count(QuietThings.PILLOW) >= 2));
         // ---- a thread: he has learnt about pillows
-        until("and up again", 900, () -> keep(cock.state() == CockerelEntity.BREATHES && cock.since > 12));
+        until("and up again", 1400, () -> keep(cock.state() == CockerelEntity.BREATHES && cock.since > 12));
         after(1, () -> {
             near(7.0);
             check("a second pillow he spits out", !cock.stuff(p, cock.beak()) && cock.state() == CockerelEntity.BREATHES);
@@ -148,7 +148,7 @@ final class DevQuietCock {
             return keep(cock.state() == CockerelEntity.LIES);
         });
         // ---- a cloth
-        until("once more", 900, () -> keep(cock.state() == CockerelEntity.BREATHES && cock.since > 12));
+        until("once more", 1400, () -> keep(cock.state() == CockerelEntity.BREATHES && cock.since > 12));
         after(1, () -> {
             check("from down there it cannot be thrown over his head", p.squaredDistanceTo(cock) < 60.0 || !cock.covers(p, 14));
             p.teleport(duty.world, cock.getX() + 1.5, cock.getY(), cock.getZ(), 90.0F, -20.0F);
@@ -175,6 +175,7 @@ final class DevQuietCock {
             p.setHealth(p.getMaxHealth());
             return duty.phase != Duty.RUNS;
         });
+        after(1, () -> note("he is " + cock.state() + ", has crowed " + cock.crowed() + ", the phase is " + duty.phase + (duty.well ? ", well" : ", not well") + ", left " + duty.ward.left()));
         after(1, () -> check("that was that", !duty.well && cock.crowed() == CockerelEntity.THIRD && duty.ward.left() <= 0.0F));
         until("one is awake as well", 300, () -> !in(p));
         after(2, () -> p.stopRiding());

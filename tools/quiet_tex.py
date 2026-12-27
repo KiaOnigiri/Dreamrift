@@ -1304,6 +1304,226 @@ def cap_cloth():
     return img
 
 
+# ================================================================== things that need a quiet night, and what becomes of them
+SHELLY = tones('6b6486', '938cae', 'bcb4cc', 'ded8e2', 'f3efee', 'fffdf6', n=10)
+RIM = ((0, 5, 11), (1, 4, 12), (2, 4, 12), (3, 3, 13), (4, 3, 13), (5, 3, 13), (6, 3, 13), (7, 3, 13), (8, 4, 12), (9, 4, 12), (10, 5, 11), (11, 5, 11), (12, 6, 10))
+STARS_ = ((5, 4), (9, 3), (7, 6), (11, 7), (4, 8), (8, 9), (10, 11), (6, 11), (12, 9), (7, 13), (9, 14))
+
+
+def _egg(paint):
+    """The egg seen from the side, where it stands in its block: dot for dot what the model takes from it. paint(x, y, from the left edge, from the right, how high 0 to 1)."""
+    img = new(16)
+    for low, a, b in RIM:
+        y = 15 - low
+        for x in range(a, b):
+            c = paint(x, y, x - a, b - 1 - x, low / 12.0)
+            if c is not None:
+                img.putpixel((x, y), c)
+    return img
+
+
+@pic('block/quiet_egg')
+def egg_side():
+    """Chalk with the night on it: specks as in the sky, and where two of them stand close there is a line between."""
+    def f(x, y, l, r, up):
+        t = 5.2 + (up - 0.45) * 3.4 - (1.4 if r == 0 else 0.5 if r == 1 else 0) + (0.7 if l == 1 else 0) + (_smooth(x, y, 91, 2.6) - 0.5) * 1.4
+        return SHELLY[int(clamp(round(t), 0, 9))]
+    img = _egg(f)
+    dark, mid = rgb('39407c'), rgb('7f86bb')
+    for x, y in STARS_:
+        if img.getpixel((x, y))[3]: img.putpixel((x, y), dark)
+    for x, y in ((6, 5), (10, 5), (5, 6), (9, 8), (9, 10), (11, 10), (7, 12), (4, 11)):
+        if img.getpixel((x, y))[3]: img.putpixel((x, y), mid)
+    return img
+
+
+@pic('block/quiet_egg_top')
+def egg_top():
+    img = new(16)
+    for y in range(3, 13):
+        for x in range(3, 13):
+            d = max(abs(x - 7.5), abs(y - 7.5))
+            t = 9.0 - max(0.0, d - 1.5) * 0.9 + (_smooth(x, y, 92, 2.4) - 0.5) * 1.2
+            img.putpixel((x, y), SHELLY[int(clamp(round(t), 0, 9))])
+    for x, y in ((6, 6), (9, 8), (4, 9), (11, 5), (8, 11), (5, 4)): img.putpixel((x, y), rgb('39407c'))
+    for x, y in ((8, 5), (10, 10), (3, 6)): img.putpixel((x, y), rgb('8f96c6'))
+    return img
+
+
+@pic('block/quiet_egg_shine')
+def egg_shine():
+    """What shines through it from within; and dark before the light, curled up, whoever is in there: a round head, a beak, a stub of a wing."""
+    glow = tones('000000', '4a1c06', '8f3d0c', 'd9761e', 'ffb648', 'ffe09a', n=9)
+    who = """
+..##..
+.####.
+#####.
+.#####
+..####
+.####.
+..##..
+"""
+    rows_ = [r for r in who.strip().split(chr(10))]
+    def f(x, y, l, r, up):
+        d = math.hypot((x - 7.5) / 4.6, (y - 9.6) / 5.4)
+        t = 9.4 * (1.0 - d) + 2.0
+        i, j = x - 5, y - 7
+        if 0 <= j < len(rows_) and 0 <= i < 6 and rows_[j][i] == '#': t *= 0.16
+        return glow[int(clamp(round(t), 0, 8))]
+    return _egg(f)
+
+
+@pic('block/quiet_egg_shine_top')
+def egg_shine_top():
+    img = new(16)
+    for y in range(3, 13):
+        for x in range(3, 13):
+            t = 1.0 - math.hypot(x - 7.5, y - 7.5) / 5.4
+            img.putpixel((x, y), blend(rgb('120602'), rgb('c26a1c'), clamp(t)))
+    return img
+
+
+def _frost(k):
+    """Ferns of ice: they come up from below, and each time a little farther, till it is all white but for a spot or two."""
+    ice = {1: rgb('9cc0de'), 2: rgb('cfe5f4'), 3: rgb('f6fcff')}
+    img, at = _egg(lambda x, y, l, r, up: (1, 1, 1, 255)), {}
+    inside = lambda x, y: 0 <= x < 16 and 0 <= y < 16 and img.getpixel((x, y))[3] > 0
+    def put(x, y, v):
+        if inside(x, y): at[x, y] = max(at.get((x, y), 0), v)
+    # each fern: a stem that leans, a twig to either side at every other dot, its tip bright
+    ferns = (((5, 15), (0, -1), 5), ((8, 15), (0, -1), 6), ((10, 15), (0, -1), 4), ((3, 12), (1, -1), 4), ((12, 12), (-1, -1), 5), ((3, 9), (1, 0), 4), ((12, 8), (-1, 0), 4), ((6, 9), (0, -1), 5), ((10, 9), (0, -1), 5), ((8, 8), (0, -1), 5), ((4, 6), (1, -1), 3), ((11, 6), (-1, -1), 3))
+    for n, ((x, y), (dx, dy), long) in enumerate(ferns[:(4, 8, 12)[k]]):
+        for j in range(long):
+            px_, py = x + dx * j, y + dy * j
+            put(px_, py, 3 if j >= long - 2 else 2)
+            if j % 2 == 1:
+                for s_ in (-1, 1):
+                    put(px_ + (s_ if dy else 0), py + (0 if dy and not dx else s_), 2 if j < long - 2 else 1)
+    for low, a, b in RIM:
+        y = 15 - low
+        for x in range(a, b):
+            if low <= (0, 2, 4)[k]: put(x, y, 1 + (_hash(x, y, 95) > 0.45) + (_hash(x, y, 96) > 0.8))
+            elif k == 2 and _hash(x, y, 99) > 0.22: put(x, y, 1 + (_hash(x, y, 95) > 0.35))
+    out = new(16)
+    for (x, y), v in at.items(): out.putpixel((x, y), ice[min(3, v)])
+    return out
+
+
+@pic('block/quiet_egg_frost')
+def egg_frost():
+    return [_frost(0), _frost(1), _frost(2)]
+
+
+@pic('block/quiet_egg_frost_top')
+def egg_frost_top():
+    out = []
+    for k in range(3):
+        img = new(16)
+        for y in range(3, 13):
+            for x in range(3, 13):
+                d = max(abs(x - 7.5), abs(y - 7.5)); at = (4.0, 2.6, -1.0)[k]
+                if d + (_smooth(x, y, 97, 1.7) - 0.5) * 1.6 > at: img.putpixel((x, y), rgb('dcedf8') if (x + y) % 3 else rgb('f7fcff'))
+        out.append(img)
+    return out
+
+
+# ---- a flame, as it burns on the island: four beats of it, and below the same when it has all but gone out
+@pic('entity/quiet/flame')
+def flame():
+    fire = tones('7a2a10', 'c9561a', 'f59a2c', 'ffcf62', 'fff0b4', 'fffdf0', n=10)
+    cold = tones('1c2a6e', '3352a8', '5f8fd8', 'a7cdf2', 'e6f5ff', n=10)
+    img = new(32, 32)
+    for row, pal in ((0, fire), (1, cold)):
+        for k in range(4):
+            for y in range(16):
+                v = 15 - y                                                  # from the wick up
+                tall = 15.0 if k in (0, 2) else 14.0
+                if v > tall: continue
+                u = v / tall
+                wide = 3.3 * (math.sin(min(1.0, u * 2.1 + 0.16) * math.pi / 2) if u < 0.4 else (1.0 - ((u - 0.4) / 0.6) ** 1.35))
+                sway = (0.0, 0.55, 0.0, -0.55)[k] * u * u * 2.0
+                for x in range(8):
+                    d = abs(x - 3.5 - sway) / max(0.5, wide)
+                    if d > 1.0: continue
+                    t = 9.4 - d * d * 5.4 - u * 3.6
+                    if u < 0.16: t = 1.2 + (1 - d) * 2.0                   # blue at the wick, or dark
+                    c = pal[int(clamp(round(t), 0, 9))]
+                    if u < 0.16 and row == 0: c = blend(rgb('38579f'), c, 0.35)
+                    img.putpixel((k * 8 + x, row * 16 + y), c)
+    return img
+
+
+# ---- the candle that does not go out: its wax in grey, for the game dips it in its colour; silver wound about it; and a flame that stands still
+@pic('block/quiet_unfading_wax')
+def unfading_wax():
+    wax = tones('7a7a7a', 'a4a4a4', 'c8c8c8', 'e4e4e4', 'ffffff', n=8)
+    img = new(16)
+    for y in range(6, 16):
+        for x in range(2):
+            t = 6.6 - (y - 8) * 0.42 - (1.2 if x == 1 else 0) if y >= 8 else 7.0
+            img.putpixel((x, y), wax[int(clamp(round(t), 0, 7))])
+    img.putpixel((0, 9), wax[7]); img.putpixel((1, 10), wax[7])            # (it has run a little)
+    return img
+
+
+@pic('block/quiet_unfading_silver')
+def unfading_silver():
+    img = new(16)
+    for k, (x, y) in enumerate(((0, 13), (1, 12), (0, 11), (1, 10), (0, 9))):
+        img.putpixel((x, y), SILVER[9 if k % 2 else 7])
+    for x in range(2): img.putpixel((x, 15), SILVER[6]); img.putpixel((x, 14), SILVER[8])
+    img.putpixel((0, 5), rgb('2a2436'))
+    return img
+
+
+STILL = """
+...a....
+..aba...
+..aba...
+.abcba..
+.abcba..
+.acdca..
+.acdca..
+..aca...
+"""
+
+
+@pic('block/quiet_still_flame')
+def still_flame():
+    pal = {'a': rgb('6f9be6', 200), 'b': rgb('b6d6ff'), 'c': rgb('eef7ff'), 'd': rgb('ffffff')}
+    img = new(16)
+    for y, r in enumerate(STILL.strip(chr(10)).split(chr(10))):
+        for x, ch in enumerate(r):
+            if ch != '.': img.putpixel((x, y), pal[ch])
+    return img
+
+
+@pic('item/quiet_unfading_candle')
+def unfading_item():
+    """Two pictures one over the other: the wax, and what is not wax."""
+    wax = tones('5e5e5e', '8c8c8c', 'b4b4b4', 'd6d6d6', 'f0f0f0', 'ffffff', n=8)
+    img = new(16)
+    for y in range(7, 14):
+        for x in range(6, 10):
+            img.putpixel((x, y), wax[int(clamp(round(6.4 - (x - 6) * 1.2 - (y - 7) * 0.24 + (0.9 if y == 7 else 0)), 0, 7))])
+    img.putpixel((5, 9), wax[5]); img.putpixel((5, 10), wax[4]); img.putpixel((10, 8), wax[2])
+    return outline(img, rgb('2a2436', 255))
+
+
+@pic('item/quiet_unfading_candle_flame')
+def unfading_item_flame():
+    img = new(16)
+    pal = {'a': rgb('6f9be6'), 'b': rgb('b6d6ff'), 'c': rgb('eef7ff'), 'd': rgb('ffffff')}
+    for y, r in enumerate(('...a.', '..ab.', '.abb.', '.acba', '.acca', '..aa.')):
+        for x, ch in enumerate(r):
+            if ch != '.': img.putpixel((5 + x, y), pal[ch])
+    for k, (x, y) in enumerate(((6, 13), (7, 12), (8, 11), (9, 10), (6, 10), (7, 9), (8, 8))): img.putpixel((x, y), SILVER[8 if k % 2 else 9])
+    for x in range(3, 13): img.putpixel((x, 14), SILVER[6 if x in (3, 12) else 8 if x < 9 else 7])
+    for x in range(4, 12): img.putpixel((x, 15), SILVER[3])
+    img.putpixel((12, 13), SILVER[7]); img.putpixel((13, 13), SILVER[5]); img.putpixel((13, 12), SILVER[7]); img.putpixel((12, 12), SILVER[3])
+    return img
+
+
 def main(names):
     n = 0
     for path, f in PICS.items():

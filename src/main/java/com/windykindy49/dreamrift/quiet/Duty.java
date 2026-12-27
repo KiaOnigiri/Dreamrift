@@ -131,7 +131,7 @@ public final class Duty {
         this.ward = ward;
         this.island = island;
         this.world = world;
-        this.hours = Hours.count(ward.cradle());
+        this.hours = Hours.count(ward.night());
         ward.duty = this;
     }
 
@@ -636,7 +636,7 @@ public final class Duty {
         int watchers = Math.max(1, this.watchers.size());
         double more = 1.0 + COMPANY * (watchers - 1);
         int b = 0;
-        for (Hours.Band band : Hours.of(this.ward.cradle(), hour)) {
+        for (Hours.Band band : Hours.of(this.ward.night(), hour)) {
             b++;
             int since = into - band.first();
             if (since < 0 || band.every() == 0 && since != 0 || band.every() > 0 && (since % band.every() != 0 || since / band.every() >= band.times())) {
@@ -684,7 +684,7 @@ public final class Duty {
         if (!field.ready()) {
             return;
         }
-        int want = Hours.gates(this.ward.cradle(), hour, this.watchers.size());
+        int want = Hours.gates(this.ward.night(), hour, this.watchers.size());
         double reach = Math.min(Island.REACH, Island.WIDE - 1);
         List<Gate> all = new ArrayList<>();
         for (double least = 0.72; all.size() < want * 4 && least > 0.2; least -= 0.14) {
@@ -756,13 +756,16 @@ public final class Duty {
             case THOUGHT -> QuietThings.THOUGHT;
             case ALARM -> QuietThings.ALARM;
             case CAT -> QuietThings.CAT;
+            case CHILL -> QuietThings.CHILL;
+            case MOTH -> QuietThings.MOTH;
+            case SNAIL -> QuietThings.SNAIL;
         };
         MobEntity e = type.create(this.world);
         if (e == null) {
             return null;
         }
         Vec3d at = gate.at.add((this.world.random.nextDouble() - 0.5) * 0.6, 0.0, (this.world.random.nextDouble() - 0.5) * 0.6);
-        if (who == Hours.Who.MOSQUITO) {
+        if (who == Hours.Who.MOSQUITO || who == Hours.Who.MOTH) {
             at = at.add(0.0, 2.0 + this.world.random.nextDouble() * 3.0, 0.0);
         }
         Vec3d bed = this.ward.head();
@@ -847,6 +850,21 @@ public final class Duty {
         }
     }
 
+    /** Somebody sees to one of the plants that are watched over there; with a handful of bone meal that is done at once. */
+    static void plants(ServerPlayerEntity player, BlockPos at) {
+        Duty d = of(player.getUuid());
+        if (d == null || d.phase != RUNS || !(d.ward instanceof Patch patch)) {
+            return;
+        }
+        if (player.getMainHandStack().isOf(net.minecraft.item.Items.BONE_MEAL)) {
+            if (patch.feeds(at) && !player.getAbilities().creativeMode) {
+                player.getMainHandStack().decrement(1);
+            }
+            return;
+        }
+        d.tends(player);
+    }
+
     /** Somebody has both hands full with something else than the bed. */
     public void hands(ServerPlayerEntity player) {
         Watcher w = this.watcher(player.getUuid());
@@ -901,6 +919,27 @@ public final class Duty {
             }
         }
         return null;
+    }
+
+    /** Something wet has burst there; true if there is nothing left of it. */
+    public boolean splashed(Vec3d at) {
+        return this.phase == RUNS && this.ward.splashed(at);
+    }
+
+    /** Where there is something to eat for this one; null if there is nothing. */
+    public Vec3d piece(MobEntity who) {
+        return this.phase == RUNS ? this.ward.piece(who) : null;
+    }
+
+    /** It takes a mouthful; false if there is nothing to be had there any more. */
+    public boolean bites(Vec3d at) {
+        return this.phase == RUNS && this.ward.bitten(at);
+    }
+
+    /** What they come for is not where it was, or not all of it: the ways to it are reckoned anew. */
+    void aims() {
+        this.goals = this.ward.goals(this.island);
+        this.fields.values().forEach(f -> f.aims(this.goals));
     }
 
     /** Something does whoever sleeps good. */

@@ -152,6 +152,14 @@ public class DropEntity extends HostileEntity implements NightComer {
         world.playSound(null, this.getX(), this.getY(), this.getZ(), QuietThings.PLIP, SoundCategory.HOSTILE, soft ? 0.12F : 0.8F, 0.94F + this.random.nextFloat() * 0.12F);
         world.spawnParticles(QuietThings.WET, this.getX(), this.getY() + 0.1, this.getZ(), soft ? 2 : 6, 0.15, 0.05, 0.15, 0.08);
         world.emitGameEvent(GameEvent.HIT_GROUND, this.getPos(), GameEvent.Emitter.of(this, on));
+        if (duty.splashed(this.getPos())) {
+            // (it has fallen into a flame, or on thirsty ground)
+            duty.gone(this);
+            world.spawnParticles(QuietThings.WET, this.getX(), this.getY() + 0.2, this.getZ(), 14, 0.2, 0.15, 0.2, 0.1);
+            world.playSound(null, this.getX(), this.getY(), this.getZ(), QuietThings.BURST, SoundCategory.HOSTILE, 0.6F, 1.0F);
+            this.discard();
+            return;
+        }
         if (this.there() && !soft) {
             duty.beset((float)DRIPS);
             duty.stirs();

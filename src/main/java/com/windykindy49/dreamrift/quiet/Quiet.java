@@ -8,6 +8,7 @@ import com.windykindy49.dreamrift.core.Slumber;
 import com.windykindy49.dreamrift.item.MidnightItems;
 import com.windykindy49.dreamrift.plane.Nest;
 import com.windykindy49.dreamrift.quiet.entity.CockerelEntity;
+import com.windykindy49.dreamrift.quiet.entity.SnailEntity;
 import com.windykindy49.dreamrift.quiet.entity.WardEntity;
 import com.windykindy49.dreamrift.waking.Stash;
 import java.util.UUID;
@@ -141,9 +142,19 @@ public final class Quiet {
             if (!QuietWorld.is(world) || player.isSpectator()) {
                 return ActionResult.PASS;
             }
+            if (throwsSnail(player)) {
+                return ActionResult.SUCCESS;
+            }
             BlockState state = world.getBlockState(hit.getBlockPos());
             if (state.getBlock() instanceof BedBlock) {
                 return ActionResult.SUCCESS;
+            }
+            // on one's knees by a bed of plants: a leaf is put to rights
+            if (hand == net.minecraft.util.Hand.MAIN_HAND && Patch.is(state) && (player.getMainHandStack().isEmpty() || player.getMainHandStack().isOf(QuietThings.PILLOW) || player.getMainHandStack().isOf(net.minecraft.item.Items.BONE_MEAL))) {
+                if (player instanceof ServerPlayerEntity sp) {
+                    Duty.plants(sp, hit.getBlockPos());
+                }
+                return ActionResult.CONSUME;
             }
             if (player instanceof ServerPlayerEntity sp && Duty.busy(sp)) {
                 return ActionResult.FAIL;
@@ -163,7 +174,7 @@ public final class Quiet {
             if (!QuietWorld.is(world) || player.isSpectator()) {
                 return TypedActionResult.pass(held);
             }
-            if (throwsAt(player, held)) {
+            if (throwsAt(player, held) || throwsSnail(player)) {
                 return TypedActionResult.success(held);
             }
             return player instanceof ServerPlayerEntity sp && Duty.busy(sp) ? TypedActionResult.fail(held) : TypedActionResult.pass(held);
@@ -171,6 +182,9 @@ public final class Quiet {
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (player.isSpectator()) {
                 return ActionResult.PASS;
+            }
+            if (QuietWorld.is(world) && throwsSnail(player)) {
+                return ActionResult.SUCCESS;
             }
             if (player instanceof ServerPlayerEntity sp && Duty.busy(sp)) {
                 return ActionResult.FAIL;
@@ -193,7 +207,7 @@ public final class Quiet {
             }
             return player instanceof ServerPlayerEntity sp ? Guards.mends(sp, guard, sp.getStackInHand(hand)) ? ActionResult.SUCCESS : ActionResult.CONSUME : ActionResult.SUCCESS;
         });
-        AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> QuietWorld.is(world) && player instanceof ServerPlayerEntity sp && Duty.busy(sp) ? ActionResult.FAIL : ActionResult.PASS);
+        AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> !QuietWorld.is(world) ? ActionResult.PASS : throwsSnail(player) ? ActionResult.SUCCESS : player instanceof ServerPlayerEntity sp && Duty.busy(sp) ? ActionResult.FAIL : ActionResult.PASS);
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(
             CommandManager.literal("dreamrift").requires(s -> s.hasPermissionLevel(2)).then(CommandManager.literal("quiet").executes(c -> {
                 c.getSource().sendFeedback(() -> Text.translatable(ON != 0 ? "command.dreamrift.quiet.on" : "command.dreamrift.quiet.off"), false);
@@ -250,6 +264,15 @@ public final class Quiet {
             }
         }
         return true;
+    }
+
+    /** Whoever has a snail in their arms has no hand free for anything else: whatever they do, it flies. */
+    private static boolean throwsSnail(PlayerEntity player) {
+        SnailEntity borne = SnailEntity.in(player);
+        if (borne != null) {
+            borne.thrown(player);
+        }
+        return borne != null;
     }
 
     /** What the last cat of theirs looked like that has gone on duty: so looks the one that is dreamt of. */

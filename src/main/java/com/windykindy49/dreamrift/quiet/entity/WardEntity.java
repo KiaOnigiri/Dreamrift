@@ -28,7 +28,7 @@ public class WardEntity extends Entity {
     /** What they are at: asleep; asleep with one eye open; whimpering; snoring; about to wake; and rested. */
     public static final int SLEEPS = 0, HALF = 1, WHIMPERS = 2, SNORES = 3, WAKES = 4, RESTED = 5;
     /** Which of them it is: see the kinds of those who sleep. */
-    public static final int BABY = 0, VILLAGER = 1, SMITH = 2, CAT = 3;
+    public static final int BABY = 0, VILLAGER = 1, SMITH = 2, CAT = 3, CANDLE = 4, EGG = 5, GARDEN = 6;
 
     private static final TrackedData<Byte> KIND = DataTracker.registerData(WardEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final TrackedData<NbtCompound> LOOKS = DataTracker.registerData(WardEntity.class, TrackedDataHandlerRegistry.NBT_COMPOUND);
@@ -140,7 +140,11 @@ public class WardEntity extends Entity {
     /** Where their head is. */
     public Vec3d head() {
         if (this.colour() < 0) {
-            return this.getPos().add(0.0, 0.25, 0.0);
+            return this.getPos().add(0.0, switch (this.kind()) {
+                case CANDLE -> 0.5;
+                case EGG, GARDEN -> 0.4;
+                default -> 0.25;
+            }, 0.0);
         }
         Direction d = this.facing();
         return this.getPos().add(d.getOffsetX() * 0.62, 0.32, d.getOffsetZ() * 0.62);
@@ -148,7 +152,13 @@ public class WardEntity extends Entity {
 
     @Override
     public EntityDimensions getDimensions(EntityPose pose) {
-        return this.kind() == CAT ? EntityDimensions.changing(0.8F, 0.5F) : super.getDimensions(pose);
+        return switch (this.kind()) {
+            case CAT -> EntityDimensions.changing(0.8F, 0.5F);
+            case CANDLE -> EntityDimensions.changing(0.5F, 0.85F);
+            case EGG -> EntityDimensions.changing(0.75F, 0.9F);
+            case GARDEN -> EntityDimensions.changing(0.1F, 0.1F);
+            default -> super.getDimensions(pose);
+        };
     }
 
     @Override
@@ -216,9 +226,10 @@ public class WardEntity extends Entity {
         return false;
     }
 
+    /** (A bed of plants is not one thing that could be struck: one looks at each of them by itself.) */
     @Override
     public boolean canHit() {
-        return !this.isRemoved();
+        return !this.isRemoved() && this.kind() != GARDEN;
     }
 
     @Override

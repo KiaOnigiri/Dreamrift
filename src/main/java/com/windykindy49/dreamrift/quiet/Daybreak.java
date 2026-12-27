@@ -24,6 +24,8 @@ import net.minecraft.util.math.Vec3d;
 public final class Daybreak {
     /** How far from the bed he sits down, and how high over it at the most. */
     public static int NEAR = 8, HIGH = 16;
+    /** How often he leaves an egg behind, after the first time. */
+    public static double LAYS = 0.25;
 
     private Daybreak() {
     }
@@ -273,6 +275,11 @@ public final class Daybreak {
             d.bump(Quiet.COCKERELS, 1);
             if (Keepsakes.due(d, "cockerel", p.getRandom())) {
                 Quiet.owes(p, new ItemStack(QuietThings.TROPHY));
+            }
+            // (they say that a cockerel lays an egg once in his life; this one does it now and then)
+            if (!Quiet.data(d).getBoolean("egg") || p.getRandom().nextFloat() < LAYS) {
+                Quiet.data(d).putBoolean("egg", true);
+                Quiet.owes(p, new ItemStack(QuietThings.EGG_ITEM));
             }
             DreamerState.of(p.getServer()).markDirty();
         }

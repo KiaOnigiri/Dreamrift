@@ -168,6 +168,46 @@ shaped('quiet_lullaby_box', [' G ', 'PJP', 'BXB'], {'G': 'minecraft:gold_ingot',
 # what a cat on duty sees to by itself
 tag('entity_types', M, 'quiet_cat_prey', [f'{M}:quiet_mosquito', 'minecraft:silverfish', 'minecraft:endermite', 'minecraft:phantom', 'minecraft:vex'] + _may('dream_mote'))
 
+# ---------------------------------------------------------------- things that need a quiet night, and what becomes of them
+w(f'{A}/models/block/quiet_vigil.json', {'textures': {'particle': 'minecraft:block/candle'}, 'elements': []})
+w(f'{A}/blockstates/quiet_vigil.json', {'variants': {'': {'model': f'{M}:block/quiet_vigil'}}})
+w(f'{A}/models/block/quiet_giant_crop.json', {'textures': {'particle': 'minecraft:block/wheat_stage7'}, 'elements': []})
+w(f'{A}/blockstates/quiet_giant_crop.json', {'variants': {'': {'model': f'{M}:block/quiet_giant_crop'}}})
+# the egg, laid of six slabs; what lies over it, frost or the light from within, is of the same slabs
+def _eggs(side, top, tint=None, **more):
+    els = []
+    for y0, y1, a in ((0, 1, 5), (1, 3, 4), (3, 8, 3), (8, 10, 4), (10, 12, 5), (12, 13, 6)):
+        b = 16 - a; f = lambda uv, t: dict({'uv': uv, 'texture': t}, **({} if tint is None else {'tintindex': tint}))
+        els.append({'from': [a, y0, a], 'to': [b, y1, b], **more, 'faces': {**{_s: f([a, 16 - y1, b, 16 - y0], '#side') for _s in ('north', 'south', 'west', 'east')}, 'up': f([a, a, b, b], '#top'), 'down': f([a, a, b, b], '#top')}})
+    return {'parent': 'minecraft:block/block', 'textures': {'side': f'{M}:block/{side}', 'top': f'{M}:block/{top}', 'particle': f'{M}:block/{side}'}, 'elements': els}
+w(f'{A}/models/block/quiet_egg.json', dict(_eggs('quiet_egg', 'quiet_egg_top'), display={'gui': {'rotation': [22, 225, 0], 'translation': [0, 0.6, 0], 'scale': [0.86] * 3}, 'ground': {'translation': [0, 2, 0], 'scale': [0.4] * 3}, 'fixed': {'scale': [0.8] * 3},
+    'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.42] * 3}, 'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 2, 0], 'scale': [0.46] * 3}}))
+w(f'{A}/models/block/quiet_egg_shine.json', _eggs('quiet_egg_shine', 'quiet_egg_shine_top', 0, shade=False))
+for _k in range(3):
+    w(f'{A}/models/block/quiet_egg_frost_{_k + 1}.json', _eggs(f'quiet_egg_frost_{_k}', f'quiet_egg_frost_top_{_k}'))
+w(f'{A}/models/item/quiet_egg.json', {'parent': f'{M}:block/quiet_egg'})
+w(f'{A}/blockstates/quiet_egg.json', {'variants': {'': {'model': f'{M}:block/quiet_egg'}}})
+block_self('quiet_egg')
+# the candle that does not go out: where one, two, three or four of them stand, they stand as candles do; about each is wound a thread of silver, and its flame is a thing that stands still
+def _unfading(which):
+    els = []
+    for x, z, h in which:
+        wax = lambda uv: {'uv': uv, 'texture': '#wax', 'tintindex': 0}; sil = {'uv': [0, 14 - h + 2, 2, 16], 'texture': '#silver'}
+        els.append({'from': [x, 0, z], 'to': [x + 2, h, z + 2], 'faces': {**{_s: wax([0, 8, 2, 8 + h]) for _s in ('north', 'south', 'west', 'east')}, 'up': wax([0, 6, 2, 8]), 'down': wax([0, 14, 2, 16])}})
+        els.append({'from': [x - 0.06, 0, z - 0.06], 'to': [x + 2.06, h, z + 2.06], 'faces': {_s: sil for _s in ('north', 'south', 'west', 'east')}})
+        for angle in (45, -45):
+            turn = {'angle': angle, 'axis': 'y', 'origin': [x + 1, h, z + 1]}
+            els.append({'from': [x + 0.5, h, z + 1], 'to': [x + 1.5, h + 1, z + 1], 'rotation': turn, 'faces': {_s: {'uv': [0, 5, 1, 6], 'texture': '#silver'} for _s in ('north', 'south')}})
+            els.append({'from': [x - 1.5, h + 0.6, z + 1], 'to': [x + 3.5, h + 6.35, z + 1], 'rotation': turn, 'shade': False, 'faces': {_s: {'uv': [0, 0, 7, 8], 'texture': '#flame'} for _s in ('north', 'south')}})
+    return {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': {'wax': f'{M}:block/quiet_unfading_wax', 'silver': f'{M}:block/quiet_unfading_silver', 'flame': f'{M}:block/quiet_still_flame', 'particle': f'{M}:block/quiet_unfading_wax'}, 'elements': els}
+for _k, _w in enumerate((((7, 7, 6),), ((5, 7, 5), (9, 6, 6)), ((7, 9, 3), (5, 7, 5), (8, 6, 6)), ((6, 8, 3), (9, 8, 5), (5, 5, 5), (8, 5, 6)))):
+    w(f'{A}/models/block/quiet_unfading_candle_{_k + 1}.json', _unfading(_w))
+w(f'{A}/blockstates/quiet_unfading_candle.json', {'variants': {f'candles={_k}': {'model': f'{M}:block/quiet_unfading_candle_{_k}'} for _k in range(1, 5)}})
+w(f'{A}/models/item/quiet_unfading_candle.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{M}:item/quiet_unfading_candle', 'layer1': f'{M}:item/quiet_unfading_candle_flame'}})
+# what does not come near its light: nightmares, and what flies by night because somebody has not slept. What one can put about the shoulders of the Chill
+tag('entity_types', M, 'quiet_shuns_light', ['minecraft:phantom', 'minecraft:vex'] + _may('sleepless', 'nightmare', 'wandering_nightmare', 'omen', 'dream_mote', 'crypt_guard', 'quiet_sleepless', 'quiet_shadow'))
+tag('items', M, 'quiet_covers', ['#minecraft:wool', '#minecraft:wool_carpets'])
+
 # ---------------------------------------------------------------- what is seen in the air
 for _n, _k in (('quiet_letter', 4), ('quiet_mist', 4), ('quiet_moon', 3), ('quiet_feather', 3), ('quiet_wet', 2), ('quiet_streak', 4), ('quiet_fluff', 3), ('quiet_scrap', 6), ('quiet_plume', 4), ('quiet_spot', 3)):
     w(f'{A}/particles/{_n}.json', {'textures': [f'{M}:{_n}_{_i}' for _i in range(_k)]})
@@ -186,8 +226,15 @@ _Q = {'quiet.nods_off': 'quiet_nods_off1', 'quiet.stroke': 'quiet_stroke1', 'qui
     'entity.quiet_alarm.smother': 'quiet_smother1', 'entity.quiet_cat.gallop': 'quiet_gallop1',
     'item.quiet_rattle.shake': 'quiet_rattling1', 'item.quiet_silver_hour.clink': 'quiet_coins1', 'entity.quiet_watchman.clapper': 'quiet_clapper1', 'entity.quiet_watchman.cart': 'quiet_cart1',
     'entity.quiet_watchman.yes': 'quiet_man_yes1', 'entity.quiet_watchman.no': 'quiet_man_no1', 'entity.quiet_watchman.ambient': 'quiet_man_says1', 'block.quiet_pillow_thrower.shoot': 'quiet_twang1',
-    'block.quiet_lullaby_box.wind': 'quiet_winds1', 'block.quiet_lullaby_box.full': 'quiet_wound', 'block.quiet_lullaby_box.sing': 'quiet_sings', 'block.quiet_lullaby_box.end': 'quiet_sung',
+    'block.quiet_lullaby_box.wind': 'quiet_winds1', 'block.quiet_lullaby_box.full': 'quiet_wound', 'block.quiet_lullaby_box.sing': 'quiet_sings1', 'block.quiet_lullaby_box.end': 'quiet_sung',
     'entity.quiet_pillow_shot.burst': 'quiet_bursts1', 'entity.quiet_pillow_shot.throw': 'quiet_throw1', 'entity.quiet_pillow_shot.catch': 'quiet_catch1',
+    'entity.quiet_chill.teeth': 'quiet_teeth1', 'entity.quiet_chill.ambient': 'quiet_shivers1', 'entity.quiet_chill.step': 'quiet_icy_step1', 'entity.quiet_chill.hurt': 'quiet_chill_hurt1', 'entity.quiet_chill.death': 'quiet_shatters1',
+    'entity.quiet_chill.sigh': 'quiet_sighs1', 'entity.quiet_chill.thaw': 'quiet_thaws', 'entity.quiet_moth.flutter': 'quiet_flutters1', 'entity.quiet_moth.eat': 'quiet_munches1', 'entity.quiet_moth.hurt': 'quiet_moth_hurt1', 'entity.quiet_moth.death': 'quiet_moth_dust1',
+    'entity.quiet_snail.slide': 'quiet_slides1', 'entity.quiet_snail.hide': 'quiet_snail_hides1', 'entity.quiet_snail.knock': 'quiet_snail_knock1', 'entity.quiet_snail.pick_up': 'quiet_snail_plop1', 'entity.quiet_snail.hurt': 'quiet_snail_hurt1',
+    'entity.quiet_snail.death': 'quiet_snail_falls_in1', 'entity.quiet_dawn_chick.ambient': 'quiet_chick_peeps1', 'entity.quiet_dawn_chick.happy': 'quiet_chick_happy1', 'entity.quiet_dawn_chick.warn': 'quiet_chick_warns1',
+    'entity.quiet_dawn_chick.crow': 'quiet_chick_crows1', 'entity.quiet_dawn_chick.hurt': 'quiet_chick_hurt1', 'block.quiet_egg.hatch': 'quiet_hatches', 'block.quiet_egg.peep': 'quiet_egg_peeps1', 'block.quiet_egg.tap': 'quiet_egg_taps1',
+    'block.quiet_egg.crack': 'quiet_egg_cracks1', 'block.quiet_egg.beat': 'quiet_egg_beats', 'quiet.candle.sputter': 'quiet_sputters1', 'quiet.candle.hiss': 'quiet_hisses1', 'quiet.candle.trim': 'quiet_trims1',
+    'block.quiet_unfading_candle.steady': 'quiet_steadies', 'block.quiet_giant_crop.grow': 'quiet_grows',
     **{f'entity.quiet_cockerel.{_v}': f'cock_{_f}' for _v, _f in (('wings', 'wings1'), ('breath', 'breath'), ('crow', 'crow'), ('land', 'land1'), ('fall', 'fall1'), ('ambient', 'cluck1'), ('step', 'step1'), ('aim', 'aim1'), ('peck', 'peck1'),
         ('choke', 'choke1'), ('drowse', 'drowse'), ('spit', 'spit1'), ('noose', 'noose'), ('ruffle', 'ruffle1'), ('hurt', 'hurt1'), ('death', 'beaten'), ('sun', 'sun'), ('own', 'own'))},
     'block.cockerel_trophy.crow': 'cock_vane', 'block.cockerel_trophy.turn': 'cock_turn1',

@@ -85,6 +85,8 @@ public final class QuietClient {
         }));
         ClientTickEvents.END_CLIENT_TICK.register(QuietClient::tick);
         BlockRenderLayerMap.INSTANCE.putBlock(QuietThings.CHAIR, RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(QuietThings.UNFADING, RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(QuietThings.EGG, RenderLayer.getCutout());
         DreamAir.GUESTS.add(client -> here(client) ? NIGHT : null);
         QuietSky.init();
         QuietParticle.init();

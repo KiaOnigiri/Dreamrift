@@ -30,17 +30,22 @@ public abstract class Ward {
         this.home = home.toImmutable();
     }
 
-    /** Whom somebody on this chair would watch over: the nearest of all that sleep about it, or null. */
+    /** Whom, or what, somebody on this chair would watch over: whoever sleeps nearest by, and if nobody does, a thing that needs a quiet night; an egg that lies nearer than they goes before them. Null if there is nothing. */
     static Ward by(ServerWorld world, BlockPos chair, ServerPlayerEntity who) {
-        return Sleeper.by(world, chair, who);
+        Sleeper sleeps = Sleeper.by(world, chair, who);
+        Thing lies = Thing.by(world, chair, who);
+        return sleeps == null || lies instanceof Egg && lies.home.getSquaredDistance(chair) < sleeps.home.getSquaredDistance(chair) ? lies : sleeps;
     }
 
     /** From when on one may watch over such as this: see {@link Quiet#open}. */
     abstract int stage();
 
-    /** Whether the night by it is a short one, for whoever has never watched before. */
-    boolean cradle() {
-        return false;
+    /** What kind of a night it is by it: who comes, and when. */
+    abstract Hours.Night night();
+
+    /** Whether that is a short one, for whoever has never watched before. */
+    final boolean cradle() {
+        return this.night() == Hours.Night.CRADLE;
     }
 
     /** Somebody sits by it who has nothing to look for here yet: it says so itself, in its own way. */
@@ -86,6 +91,21 @@ public abstract class Ward {
 
     /** One of those who come for it is there, and does to it what they do; once a tick. */
     public void beset(float harm) {
+    }
+
+    /** Something wet has burst on the ground there. True if that is the end of it: it has been drunk up, or has gone up in steam. */
+    boolean splashed(Vec3d at) {
+        return false;
+    }
+
+    /** Of what there are many: where the one is that this one would go to next, for nobody else is at it; null if it is all one, or if there is none left. */
+    Vec3d piece(net.minecraft.entity.mob.MobEntity who) {
+        return null;
+    }
+
+    /** A mouthful is taken of the one that stands there. False if there is nothing to be had there any more. */
+    boolean bitten(Vec3d at) {
+        return false;
     }
 
     /** Something does it good, by so much. */

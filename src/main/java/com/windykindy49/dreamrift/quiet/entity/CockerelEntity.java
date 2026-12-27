@@ -44,7 +44,7 @@ public class CockerelEntity extends HostileEntity {
     /** How much life he has, and how much more for each who watches besides the first; what his beak does, and his foot. */
     public static double LIFE = 150.0, MORE = 90.0, PECK = 7.0, STOMP = 6.0;
     /** For how long he draws breath the first time (each time a little less), for how long he lies there afterwards, and for how long he fights on the ground, in ticks. */
-    public static int BREATH = 104, DAZED = 120, FIGHTS = 430;
+    public static int BREATH = 104, DAZED = 120, FIGHTS = 520;
     /** How often he has to crow. */
     public static int THIRD = 3;
     /** How long a crow lasts, and from when on it is too late to stop it. */
@@ -230,6 +230,10 @@ public class CockerelEntity extends HostileEntity {
         }
         this.bar.setPercent(MathHelper.clamp(this.getHealth() / this.getMaxHealth(), 0.0F, 1.0F));
         this.noosed();
+        if (this.state() == PECKS || this.state() == STOMPS || this.state() == FLAPS) {
+            // (he has only so much time down here, whatever he does with it)
+            this.fight--;
+        }
         switch (this.state()) {
             case COMES, FLIES -> {
                 if (!this.flies()) {

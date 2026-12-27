@@ -39,6 +39,14 @@ t(f'entity.{M}.quiet_cockerel', 'The First Cockerel', 'Первый петух')
 t(f'entity.{M}.quiet_pillow_shot', 'Pillow', 'Подушка')
 t(f'block.{M}.cockerel_trophy', 'Weathervane of the First Cockerel', 'Флюгер Первого петуха')
 t(f'block.{M}.quiet_spent_light', 'Light Blown Out', 'Задутый огонёк')
+t(f'entity.{M}.quiet_chill', 'Chill', 'Холод')
+t(f'entity.{M}.quiet_moth', 'Hungry Moth', 'Прожорливый мотыль')
+t(f'entity.{M}.quiet_snail', 'Snail', 'Улитка')
+t(f'entity.{M}.quiet_dawn_chick', 'Dawn Chick', 'Рассветный цыплёнок')
+t(f'block.{M}.quiet_vigil', 'Something Somebody Sits By', 'То, что сторожат')
+t(f'block.{M}.quiet_egg', 'Egg out of a Dream', 'Яйцо из сна')
+t(f'block.{M}.quiet_unfading_candle', 'Unfading Candle', 'Неугасимая свеча')
+t(f'block.{M}.quiet_giant_crop', 'Dreamt Crop', 'Урожай из сна')
 # what one lies awake over: the thoughts have these about them
 for _k, (_en, _ru) in enumerate((('what if', 'а вдруг'), ('tomorrow', 'завтра'), ('I should have said', 'надо было сказать'), ('did I lock it', 'я закрыл дверь?'), ('and then', 'и тогда'), ('why did I', 'ну зачем я'), ('what time is it', 'который час'), ('don\'t forget', 'не забыть'),
         ('ten years ago', 'десять лет назад'), ('what did they mean', 'что он имел в виду'), ('again', 'опять'), ('the money', 'деньги'), ('everyone saw', 'все видели'), ('it\'s too late', 'уже поздно'), ('four hours left', 'осталось четыре часа'), ('sleep, sleep', 'спи, спи'))):
@@ -78,6 +86,15 @@ for _k, _en, _ru in (
         ('entity.quiet_cockerel.noose', 'Thread tightens', 'Затягивается нить'), ('entity.quiet_cockerel.ruffle', 'Feathers ruffle', 'Шуршат перья'), ('entity.quiet_cockerel.hurt', 'Cockerel hurts', 'Петуху больно'),
         ('entity.quiet_cockerel.death', 'Cockerel hiccups', 'Петух икает'), ('entity.quiet_cockerel.sun', 'The sun rises', 'Встаёт солнце'), ('entity.quiet_cockerel.own', 'A cock crows', 'Кукарекает петух'),
         ('block.cockerel_trophy.crow', 'Weathervane crows', 'Кукарекает флюгер'), ('block.cockerel_trophy.turn', 'Weathervane turns', 'Поворачивается флюгер'), ('quiet.lullaby.drum', 'A drum beats', 'Бьёт барабан'),
+        ('entity.quiet_chill.teeth', 'Teeth chatter', 'Стучат зубы'), ('entity.quiet_chill.ambient', 'Chill shivers', 'Холод дрожит'), ('entity.quiet_chill.step', 'Frost crunches', 'Хрустит иней'), ('entity.quiet_chill.hurt', 'Ice cracks', 'Трескается лёд'),
+        ('entity.quiet_chill.death', 'Chill shatters', 'Холод рассыпается'), ('entity.quiet_chill.sigh', 'Chill sighs', 'Холод вздыхает'), ('entity.quiet_chill.thaw', 'Chill thaws', 'Холод оттаивает'),
+        ('entity.quiet_moth.flutter', 'Moth flutters', 'Мотыль хлопает крыльями'), ('entity.quiet_moth.eat', 'Somebody munches', 'Кто-то хрумкает'), ('entity.quiet_moth.hurt', 'Moth hurts', 'Мотылю больно'), ('entity.quiet_moth.death', 'Moth turns to dust', 'Мотыль рассыпается пыльцой'),
+        ('entity.quiet_snail.slide', 'Snail creeps', 'Ползёт улитка'), ('entity.quiet_snail.hide', 'Shutters are closed', 'Захлопываются ставни'), ('entity.quiet_snail.knock', 'Knock on a small house', 'Стук по домику'), ('entity.quiet_snail.pick_up', 'Snail comes unstuck', 'Улитка отлипает'),
+        ('entity.quiet_snail.hurt', 'Snail hurts', 'Улитке больно'), ('entity.quiet_snail.death', 'A small house falls in', 'Рушится домик'), ('entity.quiet_dawn_chick.ambient', 'Chick peeps', 'Пищит цыплёнок'), ('entity.quiet_dawn_chick.happy', 'Chick trills', 'Цыплёнок довольно трещит'),
+        ('entity.quiet_dawn_chick.warn', 'Chick gives the alarm', 'Цыплёнок бьёт тревогу'), ('entity.quiet_dawn_chick.crow', 'Chick crows', 'Цыплёнок кукарекает'), ('entity.quiet_dawn_chick.hurt', 'Chick hurts', 'Цыплёнку больно'), ('block.quiet_egg.hatch', 'Egg hatches', 'Кто-то вылупляется'),
+        ('block.quiet_egg.peep', 'Peep inside an egg', 'Писк из яйца'), ('block.quiet_egg.tap', 'Tap inside an egg', 'Стук из яйца'), ('block.quiet_egg.crack', 'Shell cracks', 'Трескается скорлупа'), ('block.quiet_egg.beat', 'A small heart beats', 'Бьётся сердечко'),
+        ('quiet.candle.sputter', 'Candle sputters', 'Трещит свеча'), ('quiet.candle.hiss', 'Water hisses in a flame', 'Шипит вода в огне'), ('quiet.candle.trim', 'A wick is trimmed', 'Снимают нагар'), ('block.quiet_unfading_candle.steady', 'A flame stands still', 'Пламя замирает'),
+        ('block.quiet_giant_crop.grow', 'Something grows', 'Что-то растёт'),
         ('quiet.lullaby.box', 'Lullaby', 'Колыбельная'), ('quiet.lullaby.harp', 'Lullaby', 'Колыбельная'), ('quiet.lullaby.bow', 'Lullaby', 'Колыбельная'), ('quiet.lullaby.hum', 'Lullaby', 'Колыбельная'),
         ('quiet.lullaby.bells', 'Lullaby', 'Колыбельная'), ('quiet.lullaby.clock', 'A clock ticks', 'Тикают часы'), ('quiet.air', 'Night', 'Ночь')):
     t(f'subtitles.{M}.{_k}', _en, _ru)

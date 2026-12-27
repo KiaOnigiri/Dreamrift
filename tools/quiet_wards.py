@@ -184,6 +184,33 @@ def _(s, v):
                     s.px[fx + x, fy + y] = c[:3] + (255,)
 
 
+def chill_rug(s):
+    """What somebody has put about his shoulders, in grey: the game dips it in whatever dye it had."""
+    g = Skin(s.w, s.h); g.boxes = dict(s.boxes); WOOL = cols('8f8f8f', 'b4b4b4', 'd2d2d2', 'ebebeb', 'ffffff')
+    for n in ('yoke', 'back', 'side', 'front'):
+        for f in SIDES:
+            fx, fy, fw, fh = s.faces(n)[f]
+            flat = f in ('front', 'back', 'left', 'right')
+            for y in range(fh):
+                for x in range(fw):
+                    if flat and n != 'yoke' and y >= fh - 2:
+                        # a fringe
+                        c = WOOL[3 if y == fh - 2 else 4] if x % 2 == 0 else CLEAR
+                    else:
+                        v = 2.0 + (0.9 if (x + y) % 2 else -0.4) + (_hash(x, y, 77 + ord(n[0])) - 0.5) * 1.2 + (0.8 if y == 0 else 0) - (0.7 if f == 'bottom' else 0)
+                        if flat and n != 'yoke' and y in (fh - 5, fh - 4): v += 1.4
+                        c = WOOL[max(0, min(4, int(round(v))))]
+                    g.px[fx + x, fy + y] = c
+        for f in SIDES:
+            if n in ('back', 'front') and f in ('left', 'right') or n == 'side' and f in ('front', 'back') or f == 'bottom':
+                fx, fy, fw, fh = s.faces(n)[f]
+                for y in range(fh):
+                    for x in range(fw):
+                        if f == 'bottom' or y >= fh - 2: g.px[fx + x, fy + y] = CLEAR
+    return g
+
+
+m.more = {'rug': chill_rug}
 SCALE['chill'] = 11
 _kneel = {'hips': {'move': (0, 5.6, 0)}, 'thigh_l': {'rot': (-66, 0, 8)}, 'thigh_r': {'rot': (-66, 0, -8)}, 'shin_l': {'rot': (96, 0, 0)}, 'shin_r': {'rot': (96, 0, 0)}, 'foot_l': {'rot': (-20, 0, 0)}, 'foot_r': {'rot': (-20, 0, 0)},
     'arm_l': {'rot': (-26, 0, -6)}, 'arm_r': {'rot': (-26, 0, 6)}, 'fore_l': {'rot': (58, 30, 0)}, 'fore_r': {'rot': (58, -30, 0)}, 'jaw': {'rot': (14, 0, 0)}}

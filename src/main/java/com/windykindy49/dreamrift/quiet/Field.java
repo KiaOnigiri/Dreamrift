@@ -90,7 +90,7 @@ final class Field {
 
     /** What every spot is, shared with the watch, which writes into it as things are built and broken. */
     private final byte[] ground;
-    private final int[] goals;
+    private volatile int[] goals;
     private final Gait gait;
     private volatile short[] cost;
     private volatile byte[] way;
@@ -110,6 +110,12 @@ final class Field {
 
     /** Something has been built or broken. */
     void stale() {
+        this.stale = true;
+    }
+
+    /** It is somewhere else now that they want to get to. */
+    void aims(int[] at) {
+        this.goals = at;
         this.stale = true;
     }
 
@@ -204,10 +210,11 @@ final class Field {
         int[] full = new int[RING];
         // (beside the bed, wherever something can be there; if it has been walled in, in the walls)
         boolean any = false;
-        for (int goal : this.goals) {
+        int[] goals = this.goals;
+        for (int goal : goals) {
             any |= (g[goal] & PASS) != 0;
         }
-        for (int goal : this.goals) {
+        for (int goal : goals) {
             if (!any || (g[goal] & PASS) != 0) {
                 c[goal] = 0;
                 full[0] = push(pail, 0, full[0], goal);

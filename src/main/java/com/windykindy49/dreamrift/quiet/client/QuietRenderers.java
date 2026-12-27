@@ -46,7 +46,8 @@ import org.joml.Matrix4f;
 /** How those are drawn who come by night, and what is left of them. */
 final class QuietRenderers {
     static final EntityModelLayer MOSQUITO = layer("quiet_mosquito"), DROP = layer("quiet_drop"), QUILT = layer("quiet_quilt"), CREAK = layer("quiet_creak"), SHADOW = layer("quiet_shadow"),
-        DRAUGHT = layer("quiet_draught"), THOUGHT = layer("quiet_thought"), ALARM = layer("quiet_alarm"), COCKEREL = layer("quiet_cockerel"), WATCHMAN = layer("quiet_watchman"), THROWER = layer("quiet_thrower"), SINGER = layer("quiet_lullabox");
+        DRAUGHT = layer("quiet_draught"), THOUGHT = layer("quiet_thought"), ALARM = layer("quiet_alarm"), COCKEREL = layer("quiet_cockerel"), WATCHMAN = layer("quiet_watchman"), THROWER = layer("quiet_thrower"), SINGER = layer("quiet_lullabox"),
+        CHILL = layer("quiet_chill"), MOTH = layer("quiet_moth"), SNAIL = layer("quiet_snail"), CHICK = layer("quiet_chick");
 
     private QuietRenderers() {
     }
@@ -73,6 +74,10 @@ final class QuietRenderers {
         EntityModelLayerRegistry.registerModelLayer(WATCHMAN, QuietForms::watchman);
         EntityModelLayerRegistry.registerModelLayer(THROWER, QuietForms::thrower);
         EntityModelLayerRegistry.registerModelLayer(SINGER, QuietForms::lullabox);
+        EntityModelLayerRegistry.registerModelLayer(CHILL, QuietForms::chill);
+        EntityModelLayerRegistry.registerModelLayer(MOTH, QuietForms::moth);
+        EntityModelLayerRegistry.registerModelLayer(SNAIL, QuietForms::snail);
+        EntityModelLayerRegistry.registerModelLayer(CHICK, QuietForms::chick);
         EntityRendererRegistry.register(QuietThings.SEAT, EmptyEntityRenderer::new);
         EntityRendererRegistry.register(QuietThings.WARD, WardRenderer::new);
         EntityRendererRegistry.register(QuietThings.LIGHT, Light::new);
@@ -89,13 +94,33 @@ final class QuietRenderers {
         EntityRendererRegistry.register(QuietThings.SHOT, Shot::new);
         EntityRendererRegistry.register(QuietThings.WATCHMAN, WatchmanRenderer::new);
         EntityRendererRegistry.register(QuietThings.WATCH_CAT, CatEntityRenderer::new);
+        EntityRendererRegistry.register(QuietThings.CHILL, ThingFolk.ChillRenderer::new);
+        EntityRendererRegistry.register(QuietThings.MOTH, ThingFolk.MothRenderer::new);
+        EntityRendererRegistry.register(QuietThings.SNAIL, ThingFolk.SnailRenderer::new);
+        EntityRendererRegistry.register(QuietThings.CHICK, ThingFolk.ChickRenderer::new);
+        BlockEntityRendererFactories.register(QuietThings.GIANT_WAS, ThingRenderer.Giant::new);
+        // (wax is of the colour of the candle it was; the brush is dipped in the same pots as the game's own)
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.BLOCK.register((state, view, pos, index) -> index == 0 ? wax(state.get(com.windykindy49.dreamrift.quiet.block.UnfadingCandleBlock.WAX)) : -1, QuietThings.UNFADING);
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((stack, index) -> index == 0 ? wax(com.windykindy49.dreamrift.quiet.block.UnfadingCandleBlock.wax(stack)) : -1, QuietThings.UNFADING_ITEM);
         BlockEntityRendererFactories.register(QuietThings.THROWER_IS, GuardRenderers.Thrower::new);
         BlockEntityRendererFactories.register(QuietThings.SINGER_IS, GuardRenderers.Singer::new);
         GuardRenderers.items();
         BlockEntityRendererFactories.register(QuietThings.SPENT_WAS, SpentLightRenderer::new);
         BlockEntityRendererFactories.register(QuietThings.VANE_TURNS, VaneRenderer::new);
-        ModelLoadingPlugin.register(context -> context.addModels(VaneRenderer.TURNS));
+        ModelLoadingPlugin.register(context -> {
+            context.addModels(VaneRenderer.TURNS, ThingRenderer.SHINE);
+            context.addModels(ThingRenderer.FROST);
+        });
         WardRenderer.lids();
+    }
+
+    /** Of what colour wax is: as it comes from the hive (0), or dyed. */
+    private static int wax(int of) {
+        if (of <= 0) {
+            return 0xF3E3BE;
+        }
+        float[] c = net.minecraft.util.DyeColor.byId(of - 1).getColorComponents();
+        return (int)(c[0] * 255.0F) << 16 | (int)(c[1] * 255.0F) << 8 | (int)(c[2] * 255.0F);
     }
 
     private static final class Mosquito extends MobEntityRenderer<MosquitoEntity, QuietModels.Mosquito> {

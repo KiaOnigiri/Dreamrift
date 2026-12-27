@@ -6,7 +6,12 @@ import java.util.List;
 final class Hours {
     /** Those who may come. */
     enum Who {
-        SLEEPLESS, MOSQUITO, DROP, CREAK, DRAUGHT, SHADOW, THOUGHT, ALARM, CAT
+        SLEEPLESS, MOSQUITO, DROP, CREAK, DRAUGHT, SHADOW, THOUGHT, ALARM, CAT, CHILL, MOTH, SNAIL
+    }
+
+    /** What kind of a night it is: by a cradle, by one who sleeps, and by each of the things that need a quiet one. */
+    enum Night {
+        CRADLE, SLEEPER, CANDLE, EGG, GARDEN
     }
 
     /** So many of them together, the first so many ticks after the hour, then again every so many ticks, so many times in all; by one and the same gate, or each time by another. */
@@ -42,20 +47,58 @@ final class Hours {
         List.of(new Band(Who.SLEEPLESS, 0, 340, 3, 1, true), new Band(Who.MOSQUITO, 200, 360, 2, 1, true)),
         List.of(new Band(Who.SLEEPLESS, 0, 420, 2, 2, false), new Band(Who.DROP, 220, 340, 2, 1, true), new Band(Who.MOSQUITO, 520, 0, 1, 1, true)));
 
+    /** By a candle: whatever puts it out. Nobody there minds a noise. */
+    private static final List<List<Band>> CANDLE = List.of(
+        List.of(new Band(Who.DRAUGHT, 0, 330, 3, 1, true)),
+        List.of(new Band(Who.SHADOW, 0, 300, 3, 1, true), new Band(Who.DRAUGHT, 200, 420, 2, 1, true)),
+        // (each of them that falls into it hisses)
+        List.of(new Band(Who.DROP, 0, 150, 6, 1, true), new Band(Who.DRAUGHT, 520, 0, 1, 1, true)),
+        // the Sleepless pinch the wick between two fingers
+        List.of(new Band(Who.SLEEPLESS, 0, 260, 4, 2, false), new Band(Who.SHADOW, 340, 380, 2, 1, true)),
+        // two: that is the hour of the wind
+        List.of(new Band(Who.DRAUGHT, 0, 130, 7, 1, true), new Band(Who.SHADOW, 260, 420, 2, 1, true)),
+        List.of(new Band(Who.SHADOW, 0, 160, 6, 1, true), new Band(Who.SLEEPLESS, 300, 0, 1, 2, false)),
+        List.of(new Band(Who.CAT, 0, 0, 1, 1, true), new Band(Who.DRAUGHT, 120, 280, 3, 1, true), new Band(Who.DROP, 240, 200, 4, 1, true)),
+        List.of(new Band(Who.DRAUGHT, 0, 150, 6, 1, true), new Band(Who.SHADOW, 80, 260, 4, 1, true), new Band(Who.SLEEPLESS, 240, 420, 2, 2, false)));
+
+    /** By an egg: those who are cold, and those who break it out of spite. */
+    private static final List<List<Band>> EGG = List.of(
+        List.of(new Band(Who.SLEEPLESS, 0, 320, 3, 2, false)),
+        List.of(new Band(Who.CHILL, 0, 290, 4, 1, true)),
+        List.of(new Band(Who.DROP, 0, 200, 4, 1, true), new Band(Who.SLEEPLESS, 300, 420, 2, 2, false)),
+        List.of(new Band(Who.CHILL, 0, 340, 3, 1, true), new Band(Who.DRAUGHT, 160, 420, 2, 1, true)),
+        List.of(new Band(Who.DRAUGHT, 0, 240, 4, 1, true), new Band(Who.CHILL, 200, 320, 3, 1, true)),
+        List.of(new Band(Who.SLEEPLESS, 0, 280, 3, 2, false), new Band(Who.CHILL, 360, 340, 2, 1, true)),
+        List.of(new Band(Who.CAT, 0, 0, 1, 1, true), new Band(Who.CHILL, 160, 300, 3, 1, true), new Band(Who.SLEEPLESS, 460, 0, 1, 2, false)),
+        List.of(new Band(Who.CHILL, 0, 170, 6, 1, true), new Band(Who.SLEEPLESS, 220, 320, 3, 2, false)));
+
+    /** By a bed of plants: those who are hungry. The drops at midnight are nobody's enemies there: what falls on a bed waters it. */
+    private static final List<List<Band>> GARDEN = List.of(
+        List.of(new Band(Who.SNAIL, 0, 330, 3, 1, true)),
+        List.of(new Band(Who.MOTH, 0, 170, 6, 1, true)),
+        List.of(new Band(Who.DROP, 0, 240, 4, 1, true), new Band(Who.SNAIL, 160, 330, 3, 1, true)),
+        List.of(new Band(Who.MOTH, 0, 200, 5, 1, true), new Band(Who.SNAIL, 260, 420, 2, 1, true)),
+        List.of(new Band(Who.DRAUGHT, 0, 330, 3, 1, true), new Band(Who.MOTH, 120, 240, 4, 1, true)),
+        List.of(new Band(Who.SNAIL, 0, 170, 6, 1, true), new Band(Who.MOTH, 480, 320, 2, 1, true)),
+        List.of(new Band(Who.CAT, 0, 0, 1, 1, true), new Band(Who.MOTH, 140, 190, 5, 1, true), new Band(Who.DROP, 320, 300, 2, 1, true)),
+        List.of(new Band(Who.MOTH, 0, 120, 8, 1, true), new Band(Who.SNAIL, 100, 260, 4, 1, true)));
+
+    private static final List<List<List<Band>>> ALL = List.of(CRADLE, NIGHT, CANDLE, EGG, GARDEN);
+
     private Hours() {
     }
 
-    /** How many hours there are in a short night, and in a whole one. */
-    static int count(boolean cradle) {
-        return (cradle ? CRADLE : NIGHT).size();
+    /** How many hours there are in a night of that kind. */
+    static int count(Night night) {
+        return ALL.get(night.ordinal()).size();
     }
 
-    static List<Band> of(boolean cradle, int hour) {
-        return (cradle ? CRADLE : NIGHT).get(hour);
+    static List<Band> of(Night night, int hour) {
+        return ALL.get(night.ordinal()).get(hour);
     }
 
     /** By how many gates they come at that hour. */
-    static int gates(boolean cradle, int hour, int watchers) {
-        return Math.min(6, 1 + hour / (cradle ? 4 : 3) + Math.max(0, watchers - 1));
+    static int gates(Night night, int hour, int watchers) {
+        return Math.min(6, 1 + hour / (night == Night.CRADLE ? 4 : 3) + Math.max(0, watchers - 1));
     }
 }
