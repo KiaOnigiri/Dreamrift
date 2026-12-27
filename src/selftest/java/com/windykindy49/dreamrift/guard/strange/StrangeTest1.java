@@ -146,11 +146,12 @@ public final class StrangeTest1 {
         after(4, () -> {
             note("came out at " + guest.getPos().subtract(Vec3d.ofBottomCenter(FAR)) + ", target " + guest.getTarget());
             check("they come out at the other door, and do not know what they came for", at(guest, FAR, 2.6) && guest.getTarget() == null);
+            check("and are not asked in again there: both are dark at once", !lit(AT) && !lit(FAR) && !Sway.has(guest));
             check("the deed is done", deed());
         });
         after(20, () -> {
             listen(anna);
-            note("heard since: " + WatchTest1.heard.stream().filter(h -> h.contains("door")).toList());
+            note("heard since: " + com.windykindy49.dreamrift.DevDeepDoor.LAST.stream().filter(h -> h.contains("door")).toList() + ", she is at " + anna.getPos());
             check("a long way off something slams", times("block.nowhere_door.far") == 1 && times("block.nowhere_door.open") == 1);
             check("and both of them are locked for a minute", !lit(AT) && !lit(FAR) && door(AT).left() > 1100 && door(FAR).left() > 1100);
             clear();
@@ -282,6 +283,8 @@ public final class StrangeTest1 {
         after(30, () -> {
             ServerWorld dw = DreamWorld.world(server);
             check("and is awake", dw.getBlockState(dreamt).get(NowhereDoorBlock.LIT));
+            // (nobody but this one: a dream has shades of its own)
+            dw.getEntitiesByClass(MobEntity.class, new Box(dreamt).expand(60.0), e -> true).forEach(Entity::discard);
             ShadeEntity shade = put(ModEntities.SHADE, dw, dreamt.getX() + 0.5, dreamt.getY(), dreamt.getZ() + 1.6, false);
             guest = shade;
             was = shade.getPos();
@@ -289,6 +292,8 @@ public final class StrangeTest1 {
         });
         until("the shade has gone in", 200, () -> guest.getPos().distanceTo(was) > 14.0 || !guest.isAlive());
         after(1, () -> {
+            note("locked for " + (DreamWorld.world(server).getBlockEntity(dreamt) instanceof NowhereDoorEntity d ? d.left() + ", asleep " + d.sleeps() + ", " + d.getCachedState() : "nothing") + ", the shade "
+                + guest + ", held " + Sway.has(guest));
             note("the shade is " + guest.getPos().distanceTo(Vec3d.ofBottomCenter(dreamt)) + " from the door");
             check("in a dream one comes out at the edge of it", guest.isAlive() && guest.getPos().distanceTo(Vec3d.ofBottomCenter(dreamt)) > 14.0);
             clear();
@@ -315,5 +320,7 @@ public final class StrangeTest1 {
             unground(AT.add(24, 0, 0), 60);
             DevSelfTest.day();
         });
+        // ---- and how one comes by it
+        com.windykindy49.dreamrift.hotel.own.DoorDeskTest.script(s);
     }
 }

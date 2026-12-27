@@ -2011,6 +2011,7 @@
   "hotel.dreamrift.porter.own.offer": "У этого ключа нет номера. Какой записать?",
   "hotel.dreamrift.porter.own.given": "Номер %s ваш. Табличку можно повесить на любую дверь.",
   "hotel.dreamrift.porter.own.renumbered": "Теперь ваш номер %s.",
+  "hotel.dreamrift.porter.own.door": "Для этих дверей номера не нашлось. Одну поставьте у себя, а другую подальше.",
   "hotel.dreamrift.porter.own.larger": "К вашему приходу всё будет готово.",
   "screen.dreamrift.own": "Свой номер",
   "screen.dreamrift.own.title": "№ %s: %s",

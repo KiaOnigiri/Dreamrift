@@ -148,7 +148,7 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
         }
         if (door.guest != null) {
             door.receive(world);
-        } else if (now % 10 == 5 && state.get(NowhereDoorBlock.LIT)) {
+        } else if (now % 10 == 5 && door.free(world)) {
             door.look(world);
         }
     }
@@ -173,6 +173,18 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
                 say(world, this.pos, Strange.DOOR_UNLOCKS, 0.6F, 0.96F + world.random.nextFloat() * 0.08F);
             }
         }
+    }
+
+    /** Whether it would let somebody in at this very moment. */
+    private boolean free(ServerWorld world) {
+        return this.getCachedState().get(NowhereDoorBlock.LIT) && world.getTime() >= this.until;
+    }
+
+    /** From now on it is locked, and there is no light under it. */
+    private void locked(ServerWorld world) {
+        this.until = world.getTime() + LOCKED;
+        this.markDirty();
+        this.lock(world, world.getBlockState(this.pos), false);
     }
 
     /** Whoever it lets in at all: no people, nobody who serves, no boss, and nobody who is too large for a door. */
@@ -298,13 +310,12 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
             return;
         }
         there.setVelocity(there.getRotationVector().multiply(0.18, 0.0, 0.18));
-        this.until = world.getTime() + LOCKED;
-        this.markDirty();
+        // (both at once: or whoever has just come out would be asked in again)
+        this.locked(world);
         world.spawnParticles(ModParticles.NIGHT_DUST, was.x, was.y + 0.9, was.z, 14, 0.2, 0.5, 0.2, 0.02);
         world.playSound(null, this.pos, Strange.DOOR_FAR, SoundCategory.BLOCKS, 0.9F, 0.94F + world.random.nextFloat() * 0.1F);
         if (other != null) {
-            other.until = into.getTime() + LOCKED;
-            other.markDirty();
+            other.locked(into);
             into.addSyncedBlockEvent(other.pos, other.getCachedState().getBlock(), OPENS, other.side(to) > 0 ? 0 : 1);
             say(into, other.pos, Strange.DOOR_OPENS, 0.9F, 1.0F);
             into.spawnParticles(ModParticles.NIGHT_DUST, to.x, to.y + 0.9, to.z, 14, 0.2, 0.5, 0.2, 0.02);
@@ -367,7 +378,7 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
 
     /** Somebody stands right against it. A monster goes in; a beast does if it is no one's, or is led. */
     void touched(ServerWorld world, Entity e) {
-        if (this.sleeps() || this.enters || !(e instanceof MobEntity m) || !this.getCachedState().get(NowhereDoorBlock.LIT) || this.guest != null && this.guest != m) {
+        if (this.sleeps() || this.enters || !(e instanceof MobEntity m) || !this.free(world) || this.guest != null && this.guest != m) {
             return;
         }
         if (m == this.guest || fits(m) && (m.isLeashed() || !(m instanceof Tameable t && t.getOwnerUuid() != null))) {

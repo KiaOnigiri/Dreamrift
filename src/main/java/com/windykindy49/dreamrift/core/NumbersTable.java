@@ -767,5 +767,7 @@ final class NumbersTable {
         Numbers.expose("guard.spindle_frays", com.windykindy49.dreamrift.guard.night.SpindleEntity.class, "FRAYS", "And so much of his nerve goes with it, of a hundred.", 0.0, 100.0);
         Numbers.expose("guard.door_reach", com.windykindy49.dreamrift.guard.strange.NowhereDoorEntity.class, "REACH", "How far a door to nowhere notices an enemy, in blocks.", 0.0, 48.0);
         Numbers.expose("guard.door_locked", com.windykindy49.dreamrift.guard.strange.NowhereDoorEntity.class, "LOCKED", "How long both doors of a pair are locked after a guest, in ticks.", 0.0, 24000.0);
+        Numbers.expose("guard.door_night", com.windykindy49.dreamrift.guard.strange.DoorDesk.class, "NIGHT", "On which night at the desk of the hotel, after the one on which a guest has been given a number of their own, the Porter gives them two doors to nowhere.", 1.0, 100.0);
+        Numbers.expose("guard.door_tips", com.windykindy49.dreamrift.guard.strange.DoorDesk.class, "PRICE", "What the Porter takes for two more of them after that, in tips.", 0.0, 640.0);
     }
 }

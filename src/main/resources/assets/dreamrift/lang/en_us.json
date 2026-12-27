@@ -2011,6 +2011,7 @@
   "hotel.dreamrift.porter.own.offer": "This key has no number. Which one shall I write down?",
   "hotel.dreamrift.porter.own.given": "Number %s is yours. The plate goes on any door.",
   "hotel.dreamrift.porter.own.renumbered": "Your number is %s now.",
+  "hotel.dreamrift.porter.own.door": "These doors never got a number. Put one up at home, and the other one farther off.",
   "hotel.dreamrift.porter.own.larger": "It will be ready before you come.",
   "screen.dreamrift.own": "Own number",
   "screen.dreamrift.own.title": "No. %s: %s",

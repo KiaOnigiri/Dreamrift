@@ -13,12 +13,14 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.LightType;
 import org.joml.Vector3f;
 
 /** The door in its frame, the light that comes from under it, and, when it stands open, what is behind it: another door frame, and another behind that. */
@@ -72,7 +74,7 @@ public class NowhereDoorRenderer implements BlockEntityRenderer<NowhereDoorEntit
             Flat shine = new Flat(to.getBuffer(RenderLayer.getEyes(SKIN)), m.peek());
             for (int side : new int[]{1, -1}) {
                 if (floor(door, side > 0 ? f : f.getOpposite())) {
-                    falls(shine, side, shines, open > 0.3F, door.stands(delta));
+                    falls(shine, side, shines * (1.0F - 0.7F * day(door, delta)), open > 0.3F, door.stands(delta));
                 }
             }
         }
@@ -97,11 +99,16 @@ public class NowhereDoorRenderer implements BlockEntityRenderer<NowhereDoorEntit
             && door.getWorld().getBlockState(before).getCollisionShape(door.getWorld(), before).isEmpty();
     }
 
+    /** How light it is about it without its doing, 0 to 1: by day there is not much to be seen of what comes from under a door. */
+    private static float day(NowhereDoorEntity door, float delta) {
+        return door.getWorld() instanceof ClientWorld w ? MathHelper.clamp((w.getSkyBrightness(delta) - 0.2F) / 0.8F, 0.0F, 1.0F) * w.getLightLevel(LightType.SKY, door.getPos()) / 15.0F : 0.0F;
+    }
+
     /** What it throws on the floor before the door: two steps of light, and one more while the door is open. */
     private static void falls(Flat f, int side, float l, boolean open, float stands) {
         for (int i = 0; i < 5; i++) {
-            if (i % 2 == 0 || stands <= 0.5F) {
-                f.level(CUTS[i], 2, CUTS[i + 1], 4, side, 0x6B4A20, l);
+            if (open || i % 2 == 0 || stands <= 0.5F) {
+                f.level(CUTS[i], open ? 0 : 1, CUTS[i + 1], 4, side, 0x6B4A20, l);
             }
         }
         f.level(-8, 4, 8, 8, side, open ? 0x4A3216 : 0x2C1D0C, l);
@@ -145,9 +152,9 @@ public class NowhereDoorRenderer implements BlockEntityRenderer<NowhereDoorEntit
      */
     private static final class Behind {
         /** How far it is from one frame to the next, in blocks; and how much of a step to the side the picture takes part in. */
-        private static final float STEP = 1.7F, ASIDE = 0.55F;
+        private static final float STEP = 1.5F, ASIDE = 0.55F;
         /** From near to far, and the farther, the lighter: there is somebody in, at the other end. */
-        private static final int[] WALLS = {0x0C0816, 0x130D22, 0x1B1230, 0x24183F, 0x2D1E4C}, FRAMES = {0x3A2210, 0x4D2F16, 0x65401F, 0x83562B, 0xA36F3A}, FLOORS = {0x1A0F1C, 0x241526, 0x321C30, 0x43263C, 0x57324A};
+        private static final int[] WALLS = {0x0C0816, 0x150E25, 0x20153A, 0x2D1E4C}, FRAMES = {0x3A2210, 0x55341A, 0x7A5029, 0xA36F3A}, FLOORS = {0x1A0F1C, 0x281728, 0x3C2236, 0x57324A};
         private static final int LEAF = 0x58408A;
         private final Flat to;
         private final float ex, ey, away;

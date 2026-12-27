@@ -1,3 +1,22 @@
 {
-  "parent": "dreamrift:block/terror_trophy"
+  "parent": "dreamrift:block/terror_trophy",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        -0.0,
+        0.51,
+        0
+      ],
+      "scale": [
+        0.775,
+        0.775,
+        0.775
+      ]
+    }
+  }
 }

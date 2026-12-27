@@ -57,7 +57,7 @@ CASING = ramp('24160c', '38230f', '4a3018', '5e4023', '7a5530')
 BRASS = ramp('6e4212', 'a87424', 'd9a441', 'f7dc8a')
 
 def leaf(b, handle_left):
-    """One side of the leaf: as in the corridors of the hotel, but that its number is gone. The lacquer has not faded where it was, and the two screws have left their holes."""
+    """One side of the leaf: as in the corridors of the hotel, but that its number is gone. The lacquer has not faded where it was; of the two screws one is there still."""
     L, Y, w, h = LACQUER, BRASS, b.w, b.h
     b.fill(L[3]); b.strokes((1, 1, w - 2, h - 2), (L[2],), 5, 0.45)
     b.box(0, 0, w - 1, 0, L[4]); b.box(0, 0, 0, h - 1, L[4]); b.box(w - 1, 1, w - 1, h - 1, L[1]); b.box(0, h - 1, w - 1, h - 1, L[1])
@@ -65,7 +65,7 @@ def leaf(b, handle_left):
         b.box(2, y0, w - 3, y1, L[2]); b.strokes((4, y0 + 2, w - 4, y1 - 1), (L[1], L[3]), seed, 0.5)
         b.box(3, y0 + 1, w - 4, y0 + 1, L[3]); b.box(3, y0 + 1, 3, y1 - 1, L[3])
         b.box(2, y0, w - 3, y0, L[0]); b.box(2, y0, 2, y1 - 1, L[0]); b.box(2, y1, w - 3, y1, L[4]); b.box(w - 3, y0 + 1, w - 3, y1, L[4])
-    b.box(4, 5, 9, 7, L[5]); b.box(4, 7, 9, 7, L[4]); b.dot(4, 6, L[0]); b.dot(9, 6, L[0])
+    b.box(4, 5, 9, 7, L[5]); b.box(4, 7, 9, 7, L[4]); b.dot(4, 6, Y[2]); b.dot(9, 6, L[1])
     x, way = (1, 1) if handle_left else (w - 2, -1)
     b.box(x, 15, x, 20, Y[1]); b.box(x, 15, x, 16, Y[2]); b.dot(x, 20, Y[0])
     b.box(min(x, x + 2 * way), 17, max(x, x + 2 * way), 17, Y[3]); b.dot(x + way, 18, Y[0]); b.dot(x + 2 * way, 18, Y[0])
