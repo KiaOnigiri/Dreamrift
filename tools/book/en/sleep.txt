@@ -234,7 +234,10 @@ It swings, and ticks quietly. If it stands still, somebody who means no good is 
 Touch it, and it strikes.
 
 @@ keepsakes.bogey_trophy
-Pull at a crayon. The horns say "Boo!", and everything that has come out of the dark takes to its heels. After that they are out of breath for two minutes.
+Pull at a pencil. The horns say "Boo!", and everything that has come out of the dark takes to its heels. After that they are out of breath for two minutes.
+
+@@ keepsakes.deep_folded
+She has folded her wings and sleeps. While she hangs on the wall, no phantom comes for anybody within forty-eight blocks: not even they want to wake her.
 
 @@ keepsakes.double_trophy
 However long you wait, it does not get cold. One sip a day, and it is as if you had never been tired.

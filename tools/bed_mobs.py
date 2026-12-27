@@ -917,7 +917,8 @@ m_branch = m
 
 
 import bed_mobs2                                                        # those of the later nights
-import bed_mobs3                                                        # and the three largest of them
+import bed_mobs3                                                        # the two largest of them
+import bed_bogey                                                        # and the one it is all about
 
 
 # ------------------------------------------------------------------ what it all comes to
