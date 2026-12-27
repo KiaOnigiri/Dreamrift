@@ -433,10 +433,11 @@ public final class Beyond {
             g.there = g.drawn = g.up = g.since = 0;
         } else {
             int[] up = sections(client, g.scene);
-            g.since = up[0] == g.up ? g.since + 1 : 0;
+            g.since = up[0] == g.up && up[2] == 0 ? g.since + 1 : 0;
             g.up = up[0];
-            // (not all of it is ever drawn up: what lies behind a wall is left out. So it is enough if there is nothing more to come)
-            boolean all = up[0] == up[1] || client.worldRenderer.isTerrainRenderComplete() || g.since > 24 && g.drawn > 12;
+            // (not all of it is ever drawn up: what lies behind a wall is left out. So it is enough if there is nothing more to come;
+            // but what one has not even been told of yet nobody would miss, and there would be a hole in the world where one has just seen a wood)
+            boolean all = up[2] == 0 && (up[0] == up[1] || client.worldRenderer.isTerrainRenderComplete() || g.since > 24 && g.drawn > 12);
             g.there = all ? g.there + 1 : 0;
         }
         if (g.there > 2 && g.drawn > 3 || g.ticks > 240) {
@@ -444,19 +445,21 @@ public final class Beyond {
         }
     }
 
-    /** How much of the ground before one's eyes has been drawn up, and how much there is. */
+    /** How much of the ground before one's eyes has been drawn up, how much there is, and how much of it the server has not told of yet. */
     private static int[] sections(MinecraftClient client, Scene s) {
         Vec3d eye = client.gameRenderer.getCamera().getPos();
         double turn = Math.toRadians(client.gameRenderer.getCamera().getYaw()), lx = -Math.sin(turn), lz = Math.cos(turn);
-        int up = 0, all = 0;
+        int up = 0, all = 0, untold = 0, reach = client.options.getClampedViewDistance(), hx = MathHelper.floor(eye.x) >> 4, hz = MathHelper.floor(eye.z) >> 4;
         for (BlockPos p : s.sections(eye, s.size < 0 ? 30.0 : 60.0)) {
             Vec3d to = p.toCenterPos().subtract(eye);
             if (to.x * lx + to.z * lz > -4.0) {
                 all++;
                 up += client.worldRenderer.isRenderingReady(p) ? 1 : 0;
+                int cx = p.getX() >> 4, cz = p.getZ() >> 4;
+                untold += Math.max(Math.abs(cx - hx), Math.abs(cz - hz)) < reach && !client.world.getChunkManager().isChunkLoaded(cx, cz) ? 1 : 0;
             }
         }
-        return new int[]{up, all};
+        return new int[]{up, all, untold};
     }
 
     /** Whoever steps over a threshold is over it at once, whatever the server says a moment later. */
