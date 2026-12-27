@@ -79,6 +79,10 @@ shadow_pin.bright | It is too bright here | Здесь слишком светл
 shadow_pin.not_yet | Your shadow won't stay | Тень не держится
 shadow_pin.not_yours | This is someone else's shadow | Это чужая тень
 shadow_pin.without | You have no shadow right now | Сейчас у вас нет тени
+storyteller.not_yet | You haven't finished the old story | Вы не дочитали старую историю
+storyteller.not_yours | This is someone else's storyteller | Это чужой сказочник
+storyteller.nothing | There is no story in it | Здесь нечего рассказывать
+storyteller.told | Everyone has heard this one tonight | Сегодня эту уже слышали
 garden.elsewhere | A garden bed can't be placed here | Здесь нельзя поставить грядку
 garden.far | A garden bed can't be placed here | Здесь нельзя поставить грядку
 garden.many | Garden beds in one dream: %s at most | Грядок в одном сне: не больше %s

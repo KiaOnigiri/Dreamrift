@@ -210,3 +210,38 @@ Light. A torch, a lantern, lightning or a blast beside it, and only the pin is l
 In the morning it comes by itself and brings the pin. If you would rather not wait, pull the pin out before that.
 
 Near somebody you have to stand up to yourself it lies there and does not get up. And the pin is made after the cup from [[waking_table|that table]]. The cup stays yours.
+
+// ------------------------------------------------------------
+@@ guard_storyteller.title
+Storyteller
+
+@@ guard_storyteller.hint
+Finish the old book, and it will ask for a new one
+
+@@ guard_storyteller.1
+> Monsters were put to bed once, too.
+
+Lay a signed book on the cushion. While all is quiet, the book is silent. Somebody comes who was not asked, and it opens by itself and begins to read aloud.
+
+The first book of that kind you will have to write yourself.
+
+@@ guard_storyteller.2
+## Who sits down
+As many pages as there are in the book, so many listeners. They will sit round it for as long as it reads, and it takes eight seconds to a page. They hear it out and go home: there is nothing more they want tonight.
+
+Whoever sat down near the end has understood nothing, and is as cross as before.
+
+## What it reads
+Anything, as long as there is something to listen to. An empty page holds nobody, and neither do two that are alike. It can manage twelve at a time.
+
+@@ guard_storyteller.3
+## What one must not do
+Strike a listener. The others will see it, the book will slam shut, and they will all get up.
+
+Tell the same thing again. A story is listened to once a night, wherever it is read. By morning they will have forgotten it.
+
+@@ guard_storyteller.4
+## When nobody is there
+Touch it with your hand, and it will read for the pleasure of it. Villagers will come, big and small. The story they will forget, but not whose it was, and they will like trading with you better.
+
+A comparator beside it knows what page it is on. A signal hushes it. And to take the book back, crouch.

@@ -157,8 +157,8 @@ public final class DevStrangeGuards {
     }
 
     public static void script(MinecraftServer s, Set<String> skip) {
-        boolean eight = !skip.contains("g8");
-        if (!eight) {
+        boolean eight = !skip.contains("g8"), nine = !skip.contains("g9");
+        if (!eight && !nine) {
             return;
         }
         server = s;
@@ -202,6 +202,9 @@ public final class DevStrangeGuards {
         });
         if (eight) {
             shadow();
+        }
+        if (nine) {
+            tale();
         }
         after(5, () -> {
             clear(26);
@@ -562,6 +565,236 @@ public final class DevStrangeGuards {
 
     private static boolean quiet;
     private static long day;
+
+// ------------------------------------------------------------------------------------------------ the teller of tales
+    private static final List<MobEntity> guests = new ArrayList<>();
+    private static int page;
+    private static Set<String> knew;
+
+    private static StorytellerEntity stand() {
+        return ow.getBlockEntity(at) instanceof StorytellerEntity e ? e : null;
+    }
+
+    /** A signed book with these pages. */
+    private static ItemStack book(String... pages) {
+        ItemStack b = new ItemStack(Items.WRITTEN_BOOK);
+        net.minecraft.nbt.NbtList list = new net.minecraft.nbt.NbtList();
+        for (String s : pages) {
+            list.add(net.minecraft.nbt.NbtString.of(net.minecraft.text.Text.Serializer.toJson(net.minecraft.text.Text.literal(s))));
+        }
+        b.getOrCreateNbt().put("pages", list);
+        b.getNbt().putString("title", "Tale");
+        b.getNbt().putString("author", "Dreamer");
+        return b;
+    }
+
+    /** A story of so many pages, none like another; {@code which} makes it another story. */
+    private static ItemStack tale(String which, int pages) {
+        String[] s = new String[pages];
+        for (int i = 0; i < pages; i++) {
+            s[i] = "Once upon a time, and it was the time of the " + which + ", there lived in house number " + (i + 1) + " somebody who could not sleep.";
+        }
+        return book(s);
+    }
+
+    /** With this in its hand the player lays that hand on the stand. */
+    private static void lay(ItemStack what) {
+        p.getInventory().clear();
+        holds(what);
+        BlockHitResult hit = new BlockHitResult(Vec3d.ofCenter(at), Direction.UP, at, false);
+        ow.getBlockState(at).onUse(ow, p, Hand.MAIN_HAND, hit);
+    }
+
+    private static void known(boolean whole) {
+        Dreamer d = DreamerState.of(p);
+        for (int i = 1; i <= com.windykindy49.dreamrift.core.FirstDreamer.PAGES; i++) {
+            if (whole) {
+                d.known.add("story." + i);
+            } else {
+                d.known.remove("story." + i);
+            }
+        }
+    }
+
+    private static void guests(int n, double far) {
+        guests.clear();
+        for (int i = 0; i < n; i++) {
+            double a = Math.PI * 2.0 * i / n;
+            guests.add(stand(EntityType.HUSK, Math.cos(a) * far, Math.sin(a) * far, true));
+        }
+    }
+
+    private static int listen() {
+        return (int)guests.stream().filter(Tales::listens).count();
+    }
+
+    private static void tale() {
+        after(2, () -> {
+            clear(26);
+            Tales.forget(ow);
+            page = StorytellerEntity.PAGE;
+            StorytellerEntity.PAGE = 70;
+            hour(15000L);
+            p.teleport(ow, at.getX() + 0.5, Y, at.getZ() + 30.5, 0.0F, 0.0F);
+            knew = new java.util.HashSet<>(DreamerState.of(p).known);
+            known(false);
+            CraftingInventory grid = grid();
+            CraftingRecipe r = recipe(grid, Items.AIR, ModItems.DREAM_ESSENCE, Items.AIR, ModItems.SONNIK_PAGE, Items.LECTERN, ModItems.SONNIK_PAGE, Items.AIR, ModItems.SLEEP_PLANKS, Items.AIR);
+            check("a storyteller is made of a lectern and what dreams are written on", r != null && r.craft(grid, server.getRegistryManager()).isOf(StrangeGuards.STORYTELLER_ITEM));
+            p.getInventory().clear();
+            check("it is set down, and is on the roll", use(new ItemStack(StrangeGuards.STORYTELLER_ITEM), at.down()).isAccepted() && stand() != null && "block.dreamrift.storyteller".equals(Muster.who(ow, at)));
+            DevDeepDoor.told(p);
+            lay(tale("moon", 3));
+            check("whoever has not read the old story to its end is asked to do that first", said("not finished") && stand().book().isEmpty() && p.getMainHandStack().isOf(Items.WRITTEN_BOOK));
+            known(true);
+            lay(book("", "Too short.", "   "));
+            check("a book with nothing in it is not taken", said("nothing in it") && stand().book().isEmpty());
+            String one = "There was a lamp that was afraid of the dark, and so it never went out for anybody.", two = "And there was a dark that was afraid of lamps, and they never met, and that is all.";
+            lay(book(one, "", two, one.toUpperCase(java.util.Locale.ROOT), "Hm.", "What the lamp dreamt of when it did sleep at last nobody has ever been told by it."));
+            check("a signed book is taken off one's hand", !stand().book().isEmpty() && p.getMainHandStack().isEmpty() && Sonnik.knows(DreamerState.of(p), "guard_storyteller"));
+            check("empty pages do not count, nor two that are alike", Tales.Story.of(stand().book(), 12).pages().size() == 3);
+            check("no more is read than can be", Tales.Story.of(tale("many", 30), StorytellerEntity.MOST).pages().size() == StorytellerEntity.MOST);
+        });
+        after(45, () -> {
+            check("while nobody is about it is silent", !stand().telling() && stand().fresh() && ow.getBlockState(at).getComparatorOutput(ow, at) == 0);
+            guests(5, 8.0);
+        });
+        until("enemies come, and it begins to read", 60, () -> stand().telling());
+        after(12, () -> {
+            check("its candle burns, and a comparator knows the page", ow.getBlockState(at).get(Storyteller.TELLS) && ow.getLuminance(at) > 6 && ow.getBlockState(at).getComparatorOutput(ow, at) == 1);
+            check("as many are called as it has pages", stand().called() == 3 && listen() == 3);
+            check("no guard takes a listener for an enemy; the others it does", guests.stream().noneMatch(e -> Tales.listens(e) && Foes.monster(e)) && guests.stream().filter(Foes::monster).count() == 2);
+        });
+        until("they come and sit down", 130, () -> stand() != null && stand().sit() == 3);
+        after(2, () -> {
+            note("the storyteller: they sit " + guests.stream().filter(Tales::listens).map(e -> String.format("%.1f", Math.sqrt(e.squaredDistanceTo(stand().eyes())))).toList() + " blocks off, on page " + stand().page());
+            check("close about it, and not in one another's lap", guests.stream().filter(Tales::listens).allMatch(e -> e.squaredDistanceTo(stand().eyes()) < 36.0)
+                && guests.stream().filter(Tales::listens).noneMatch(e -> guests.stream().anyMatch(f -> f != e && Tales.listens(f) && f.squaredDistanceTo(e) < 0.6)));
+            one = guests.stream().filter(Tales::listens).findFirst().orElseThrow();
+            health = (float)one.getX();
+        });
+        after(20, () -> check("whoever sits stays where they are, and thinks of nobody", () -> Math.abs(one.getX() - health) < 0.02 && one.getTarget() == null));
+        until("it turns its pages", 200, () -> stand().page() == 2 && ow.getBlockState(at).getComparatorOutput(ow, at) == 3);
+        until("and comes to an end", 200, () -> !stand().telling());
+        after(3, () -> {
+            check("then its candle is out", !ow.getBlockState(at).get(Storyteller.TELLS) && ow.getBlockState(at).getComparatorOutput(ow, at) == 0);
+            check("that is a deed", deed("story_heard"));
+            check("whoever has heard it to the end is still nobody's enemy", listen() == 3);
+        });
+        until("they go home and are gone, and the two others are not", 240, () -> guests.stream().filter(Entity::isRemoved).count() == 3);
+        after(2, () -> {
+            check("and leave nothing behind", ow.getEntitiesByClass(ExperienceOrbEntity.class, new Box(at).expand(40.0), e -> true).isEmpty() && ow.getEntitiesByClass(ItemEntity.class, new Box(at).expand(40.0), e -> true).isEmpty());
+            guests.removeIf(Entity::isRemoved);
+            // ---- the same once more
+            for (MobEntity e : guests) {
+                e.refreshPositionAndAngles(at.getX() + 5.5, Y, at.getZ() + 0.5 + guests.indexOf(e), 0.0F, 0.0F);
+            }
+        });
+        after(60, () -> {
+            check("nobody listens to the same story twice in a night", !stand().telling() && !stand().fresh());
+            DevDeepDoor.told(p);
+            lay(ItemStack.EMPTY);
+            check("not even if one asks", !stand().telling() && said("heard already"));
+            p.setSneaking(true);
+            lay(ItemStack.EMPTY);
+            p.setSneaking(false);
+            check("crouching, one has one's book back", stand().book().isEmpty() && p.getMainHandStack().isOf(Items.WRITTEN_BOOK));
+            lay(tale("sun", 4));
+        });
+        until("but to another", 60, () -> stand().telling());
+        until("and they sit", 160, () -> stand().sit() == 2);
+        after(2, () -> {
+            // ---- a listener is struck
+            one = guests.get(0);
+            two = guests.get(1);
+            one.damage(ow.getDamageSources().playerAttack(p), 1.0F);
+            check("if one of them is struck it is over, for all of them", !stand().telling() && listen() == 0);
+            check("and all are after whoever has done it", two.getTarget() == p);
+            guests.forEach(Entity::discard);
+            lay(ItemStack.EMPTY);
+            check("that one is told for tonight, too", !stand().telling());
+            p.setSneaking(true);
+            lay(ItemStack.EMPTY);
+            p.setSneaking(false);
+            lay(tale("stars", 2));
+            // ---- a signal
+            ow.setBlockState(at.east(), Blocks.REDSTONE_BLOCK.getDefaultState());
+            Tales.forget(ow);
+            guests(1, 5.0);
+        });
+        after(50, () -> {
+            check("a signal of redstone keeps it silent", !stand().telling() && stand().fresh());
+            ow.setBlockState(at.east(), Blocks.AIR.getDefaultState());
+            two = stand(ModEntities.NIGHT_TERROR, 20.0, 0.0, false);
+        });
+        after(50, () -> {
+            check("and so does a boss", !stand().telling());
+            two.discard();
+            guests.forEach(Entity::discard);
+            // ---- one who has come for the nail, and one who is about to go off
+            guests.clear();
+            com.windykindy49.dreamrift.entity.SleeplessEntity s = stand(ModEntities.SLEEPLESS, 9.0, 3.0, true);
+            s.pullAt(at.add(-14, 0, 0));
+            guests.add(s);
+            net.minecraft.entity.mob.CreeperEntity c = stand(EntityType.CREEPER, -4.0, 2.0, true);
+            c.setFuseSpeed(1);
+            guests.add(c);
+        });
+        until("the Sleepless listen as well, whatever they have come for, and creepers", 200, () -> stand().telling() && stand().sit() == 2);
+        after(35, () -> {
+            check("nothing goes off meanwhile", guests.get(1).isAlive() && ((net.minecraft.entity.mob.CreeperEntity)guests.get(1)).getFuseSpeed() < 0);
+            // ---- something else hurts one of them
+            guests.get(0).damage(ow.getDamageSources().magic(), 1.0F);
+            check("whoever is hurt by nobody gets up alone", stand().telling() && !Tales.listens(guests.get(0)) && Tales.listens(guests.get(1)));
+            guests.forEach(Entity::discard);
+            clear(20);
+        });
+        // ---- for the pleasure of it
+        after(5, () -> {
+            p.getInventory().clear();
+            use(new ItemStack(StrangeGuards.STORYTELLER_ITEM), at.down());
+            lay(tale("village", 5));
+            guests.clear();
+            net.minecraft.entity.passive.VillagerEntity big = stand(EntityType.VILLAGER, 4.0, 1.0, true), small = stand(EntityType.VILLAGER, -4.0, 1.0, true);
+            small.setBaby(true);
+            guests.add(big);
+            guests.add(small);
+            hour(2000L);
+        });
+        after(40, () -> {
+            check("for villagers it does not open by itself", !stand().telling());
+            lay(ItemStack.EMPTY);
+            check("but if one asks it to", stand().telling());
+        });
+        until("they come, big and small", 160, () -> stand().sit() == 2);
+        until("and hear it out", 600, () -> !stand().telling());
+        after(5, () -> {
+            net.minecraft.entity.passive.VillagerEntity v = (net.minecraft.entity.passive.VillagerEntity)guests.get(0);
+            note("the storyteller: a villager who has heard five pages thinks of its owner " + v.getReputation(p));
+            check("they think well of whoever it belongs to, and stay", v.getReputation(p) == 5 && guests.stream().noneMatch(Entity::isRemoved) && listen() == 0);
+            guests.forEach(Entity::discard);
+            check("it is a new day, and it is told for it", !stand().fresh());
+            hour(2000L);
+        });
+        after(30, () -> {
+            check("the next day they have forgotten it", stand().fresh());
+            long t = System.nanoTime();
+            for (int k = 0; k < 2000; k++) {
+                StorytellerEntity.tick(ow, at, ow.getBlockState(at), stand());
+            }
+            note("the guards: a storyteller at rest takes " + String.format("%.4f", (System.nanoTime() - t) / 2000.0 / 1.0E6) + " ms a tick");
+            Block.dropStacks(ow.getBlockState(at), ow, at, stand(), p, ItemStack.EMPTY);
+            ow.setBlockState(at, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
+            check("broken, it leaves itself and the book", dropped(StrangeGuards.STORYTELLER_ITEM) == 1 && dropped(Items.WRITTEN_BOOK) == 1);
+            check("and is on the roll no more", Muster.who(ow, at) == null && Muster.of(server, p.getUuid()) == 0);
+            clear(20);
+            StorytellerEntity.PAGE = page;
+            Tales.forget(ow);
+            Dreamer d = DreamerState.of(p);
+            d.known.clear();
+            d.known.addAll(knew);
+        });
+    }
 
     private static void clearBlocks() {
         for (BlockPos q : BlockPos.iterate(at.add(-6, 0, -6), at.add(6, 4, 6))) {

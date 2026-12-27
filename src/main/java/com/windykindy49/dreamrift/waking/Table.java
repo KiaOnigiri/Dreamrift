@@ -469,6 +469,8 @@ final class Table extends Scene {
                         data.putBoolean("passed", true);
                         data.putInt("answered", this.right);
                     }
+                    // (whoever has made peace with themselves can leave themselves at home)
+                    com.windykindy49.dreamrift.core.Sonnik.learn(p, "guard_shadow");
                     if (com.windykindy49.dreamrift.block.Keepsakes.due(com.windykindy49.dreamrift.core.DreamerState.of(p), "double", p.getRandom())) {
                         data.putBoolean("teaDue", true);
                     }

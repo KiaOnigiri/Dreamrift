@@ -770,5 +770,9 @@ final class NumbersTable {
         Numbers.expose("guard.shadow_reaches", com.windykindy49.dreamrift.guard.strange.PinnedShadowEntity.class, "REACH", "How far it strikes, in blocks.", 1.0, 16.0);
         Numbers.expose("guard.shadow_shoots", com.windykindy49.dreamrift.guard.strange.PinnedShadowEntity.class, "SHOOTS", "How far it shoots, in blocks.", 1.0, 48.0);
         Numbers.expose("guard.shadow_light", com.windykindy49.dreamrift.guard.strange.PinnedShadowEntity.class, "LIGHT", "Where the light is as strong as this no shadow can be pinned, and one that is there is wiped out.", 1.0, 16.0);
+        Numbers.expose("guard.story_page", com.windykindy49.dreamrift.guard.strange.StorytellerEntity.class, "PAGE", "For how long a storyteller reads one page, in ticks.", 20.0, 2400.0);
+        Numbers.expose("guard.story_pages", com.windykindy49.dreamrift.guard.strange.StorytellerEntity.class, "MOST", "How many pages of a book it reads at the most, and by that how many can listen at once.", 1.0, 16.0);
+        Numbers.expose("guard.story_heard_at", com.windykindy49.dreamrift.guard.strange.StorytellerEntity.class, "HEARS", "How far it is heard, in blocks.", 2.0, 32.0);
+        Numbers.expose("guard.story_letters", com.windykindy49.dreamrift.guard.strange.Tales.class, "LETTERS", "A page with fewer letters than this holds nobody.", 1.0, 500.0);
     }
 }

@@ -202,6 +202,13 @@ public class SleeplessEntity extends HostileEntity {
         this.noClip = now;
     }
 
+    /** Something has called it aside: out in the open it goes on foot, like anybody. */
+    public void onFoot() {
+        if (this.slides && !this.within()) {
+            this.slides(false);
+        }
+    }
+
     /** One step straight on, through whatever there is: along the ground wherever there is some to tread on, else by and by up or down to where it is bound for. */
     private void slide(net.minecraft.util.math.Vec3d to, double near) {
         double dx = to.x - this.getX(), dz = to.z - this.getZ(), far = Math.sqrt(dx * dx + dz * dz), pace = far <= near ? 0.0 : Math.min(this.pace(), far - near);

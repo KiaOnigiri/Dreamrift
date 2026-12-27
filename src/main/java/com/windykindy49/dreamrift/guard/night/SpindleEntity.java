@@ -336,6 +336,11 @@ public class SpindleEntity extends BlockEntity {
         return Through.clear(world, eye(this.pos).add(0.0, 0.08, 0.0), MoonflowerEntity.middle(e), e);
     }
 
+    /** Whether a thread is round somebody, or on its way to them. */
+    public static boolean caught(LivingEntity e) {
+        return CAUGHT.containsKey(e);
+    }
+
     /** Too great to be held: they are only made to miss a step. */
     static boolean great(LivingEntity e) {
         return e instanceof EnderDragonEntity || e instanceof WitherEntity || e instanceof WardenEntity || e.getMaxHealth() > 150.0F || e.getWidth() >= 1.9F || e.getWidth() * e.getWidth() * e.getHeight() > 8.0F;

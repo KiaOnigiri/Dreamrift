@@ -73,6 +73,9 @@ public class StoryPageItem extends Item {
                     com.windykindy49.dreamrift.core.FirstDreamer.whole(player);
                 }
             }
+            if (read(d) == PAGES) {
+                Sonnik.learn(player, "guard_storyteller");
+            }
             // what is written on it is read as a page of the dream book
             Sonnik.open(player, "page_" + page);
         }

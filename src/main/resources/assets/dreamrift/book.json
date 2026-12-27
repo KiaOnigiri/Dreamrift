@@ -15221,6 +15221,63 @@
       "items": [
         "dreamrift:shadow_pin"
       ]
+    },
+    {
+      "id": "guard_storyteller",
+      "cat": "guard",
+      "icon": "dreamrift:storyteller",
+      "title": "sonnik.dreamrift.guard_storyteller.title",
+      "pages": [
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_storyteller.1"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_storyteller.2"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_storyteller.3"
+        },
+        {
+          "t": "text",
+          "k": "book.dreamrift.guard_storyteller.4"
+        },
+        {
+          "k": "",
+          "t": "craft",
+          "wide": 3,
+          "grid": [
+            null,
+            {
+              "item": "dreamrift:dream_essence"
+            },
+            null,
+            {
+              "item": "dreamrift:sonnik_page"
+            },
+            {
+              "item": "minecraft:lectern"
+            },
+            {
+              "item": "dreamrift:sonnik_page"
+            },
+            null,
+            {
+              "item": "dreamrift:sleep_planks"
+            },
+            null
+          ],
+          "out": {
+            "item": "dreamrift:storyteller",
+            "count": 1
+          }
+        }
+      ],
+      "items": [
+        "dreamrift:storyteller"
+      ]
     }
   ]
 }
