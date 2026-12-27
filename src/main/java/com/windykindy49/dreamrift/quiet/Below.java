@@ -41,7 +41,7 @@ import net.minecraft.util.math.random.Random;
  * tells him. When he has been woken it is not over yet. He gets up and looks for whoever has done it, and as long as he does so there is nothing to be watched over there but oneself. If anybody is left when he has given it
  * up he lies down again, and the night goes on from where it stood.
  */
-final class Below extends Ward {
+public final class Below extends Ward {
     /** How sharp his ears are beside those of a villager, and how much farther they reach. */
     public static double EAR = 1.6, KEEN = 1.5;
     /** How deep his sleep is when a watch begins, and when he has lain down again, out of a hundred. */

@@ -97,6 +97,14 @@ public final class DevQuiet {
             DevQuietMore.script(server);
             name("q10");
         }
+        if (!skip.contains("q11")) {
+            DevQuietFolk.script(server);
+            name("q11");
+        }
+        if (!skip.contains("q12")) {
+            DevQuietBelow.script(server);
+            name("q12");
+        }
         after(1, () -> {
             Firm.open = false;
             Duty.FIVE = 1;
