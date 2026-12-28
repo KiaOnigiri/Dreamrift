@@ -68,6 +68,8 @@ public final class HotelBot {
     /** What their game takes them to know and to be under. */
     public int level;
     public final Set<net.minecraft.entity.effect.StatusEffect> under = new java.util.HashSet<>();
+    /** How wide their game takes the world to be. */
+    public double edge;
     private final Deque<Step> todo = new ArrayDeque<>();
     private int inStep;
     private List<Vec3d> path;
@@ -116,6 +118,11 @@ public final class HotelBot {
                     byte[] all = new byte[b.readableBytes()];
                     b.getBytes(b.readerIndex(), all);
                     bot.heard.computeIfAbsent(c.getChannel().getPath(), k -> new ArrayList<>()).add(all);
+                }
+                if (msg instanceof net.minecraft.network.packet.s2c.play.WorldBorderInitializeS2CPacket e) {
+                    bot.edge = e.getSizeLerpTarget();
+                } else if (msg instanceof net.minecraft.network.packet.s2c.play.WorldBorderSizeChangedS2CPacket e) {
+                    bot.edge = e.getSizeLerpTarget();
                 }
                 if (msg instanceof net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket l) {
                     bot.sentTo = l.getTeleportId();

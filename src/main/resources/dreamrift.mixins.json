@@ -10,6 +10,7 @@
     "CobwebMixin",
     "DayRiftMixin",
     "DreamFleetingMixin",
+    "EdgeMixin",
     "FishedMixin",
     "ForgeDamageMixin",
     "InspirationMixin",
