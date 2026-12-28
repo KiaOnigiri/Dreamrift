@@ -361,6 +361,12 @@ public final class Elsewhere {
         });
     }
 
+    /** Where in the room on that plot this one will stand again, and which way they will look: where they went out of it, or, if nobody knows that, by the back of the wardrobe. */
+    static double[] stood(ServerPlayerEntity player, int plot) {
+        NbtCompound from = DreamerState.of(player).memory.getCompound("bed_from");
+        return from.contains("x") && from.getInt("plot") == plot ? new double[]{from.getDouble("x"), from.getDouble("y"), from.getDouble("z"), from.getFloat("yaw") + 180.0F} : AT_BACK;
+    }
+
     static void home(ServerPlayerEntity player) {
         Away a = at(player);
         if (a == null) {
@@ -370,9 +376,8 @@ public final class Elsewhere {
             a.sweeps(player);
         }
         returns(player, a);
-        NbtCompound from = DreamerState.of(player).memory.getCompound("bed_from");
-        boolean known = from.contains("x") && from.getInt("plot") == a.plot;
-        Rooms.settle(player, a.plot, known ? from.getDouble("x") : AT_BACK[0], known ? from.getDouble("y") : AT_BACK[1], known ? from.getDouble("z") : AT_BACK[2], known ? from.getFloat("yaw") + 180.0F : (float)AT_BACK[3], 0.0F);
+        double[] to = stood(player, a.plot);
+        Rooms.settle(player, a.plot, to[0], to[1], to[2], (float)to[3], 0.0F);
         BedNet.crawl(player, BedNet.BACK, a.strip == ROOM ? COATS : PAGE);
     }
 

@@ -115,6 +115,15 @@ public final class DevBed13 {
                     back = q.toImmutable();
                 }
             }
+            // (and one has set up something of one's own meanwhile, and let something fall)
+            int[] spot = v.spots.get(0);
+            BlockPos on = v.pos(spot[0], 0, spot[1]);
+            rooms().setBlockState(on, com.windykindy49.dreamrift.bed.block.BedThings.DOMINO.getDefaultState());
+            com.windykindy49.dreamrift.bed.entity.CarEntity car = new com.windykindy49.dreamrift.bed.entity.CarEntity(com.windykindy49.dreamrift.bed.entity.BedEntities.CAR, rooms());
+            Vec3d beside = Vec3d.ofBottomCenter(on.up(3));
+            car.refreshPositionAndAngles(beside.x, beside.y, beside.z, 0.0F, 0.0F);
+            rooms().spawnEntity(car);
+            rooms().spawnEntity(new net.minecraft.entity.ItemEntity(rooms(), beside.x, beside.y, beside.z, new ItemStack(BedItems.COIN, 3)));
             BlockState dark = back == null ? null : rooms().getBlockState(back);
             if (dark != null) {
                 dark.onEntityCollision(rooms(), back, p);
@@ -128,6 +137,9 @@ public final class DevBed13 {
             Vec3d l = Rooms.local(p.getPos());
             note("back in one's own room at " + l + ", one's own night at " + run().ticks() + " and it was " + stood);
             good("one is where one was, and one's own night has stood still", Elsewhere.at(p) == null && Rooms.strip(p.getZ()) == 0 && l.distanceTo(from) < 0.5 && Rooms.run(p) == run() && Math.abs(run().ticks() - stood) < 60);
+            note("in the pockets " + java.util.stream.IntStream.range(0, 36).mapToObj(i -> p.getInventory().getStack(i)).filter(s -> !s.isEmpty()).toList());
+            good("what one has set up there and let fall one has with one, and nothing of the room itself", count(BedItems.CAR) == 1 && count(BedItems.COIN) == 3 && p.getInventory().containsAny(s -> s.isOf(com.windykindy49.dreamrift.bed.block.BedThings.DOMINO.asItem()) && s.getCount() == 1)
+                && java.util.stream.IntStream.range(0, 36).filter(i -> !p.getInventory().getStack(i).isEmpty()).count() == 4);
             good("one's own things one still has; what belongs there has stayed there", count(BedItems.BEAD) == 7 && count(BedItems.ERRANDS[Theme.DACHA.ordinal()]) == 0);
         });
         after(40, () -> {
