@@ -366,20 +366,46 @@ public final class DreamLife {
         }
     }
 
-    /** What every dream of one's own has besides its islands: the trophies won, the window to the body, sometimes an omen, the pets that came along. */
-    static void furnish(DreamWorld.Plan plan, ServerPlayerEntity player, Dreamer d, BlockPos o, ServerWorld from, BlockPos bed) {
-        ServerWorld world = plan.world;
-        // trophies stay in the dream for good
+    /** Whether this one of the trophies stands, or hangs, as it was set up. */
+    private static boolean stands(ServerWorld world, BlockPos at, BlockState kept) {
+        if (!world.getBlockState(at).isOf(Blocks.QUARTZ_PILLAR)) {
+            return false;
+        }
+        if (!kept.isOf(com.windykindy49.dreamrift.deep.DeepThings.FOLDED)) {
+            return world.getBlockState(at.up()).isOf(kept.getBlock());
+        }
+        return world.getBlockState(at.up()).isOf(Blocks.QUARTZ_PILLAR) && Direction.Type.HORIZONTAL.stream().anyMatch(d -> world.getBlockState(at.up().offset(d)).isOf(kept.getBlock()));
+    }
+
+    /**
+     * Sets up the trophies won. Asked once more when all paths of the dream are laid, it does so with those only through which one of them has been led: a path opens whatever is in its way within the room,
+     * and one of nine was gone from the dream every other night.
+     */
+    static void trophies(DreamWorld.Plan plan, Dreamer d, BlockPos o) {
         int i = 0;
         for (String k : new java.util.TreeSet<>(d.known)) {
             if (!k.startsWith("trophy.")) {
                 continue;
             }
-            BlockPos at = pillar(plan, o, i++);
+            int n = i++;
+            BlockState kept = trophy(k.substring(7));
+            BlockPos was = plan.kept.get(k);
+            if (was != null) {
+                if (stands(plan.world, was, kept)) {
+                    continue;
+                }
+                for (BlockPos q : BlockPos.iterate(was.add(-1, 0, -1), was.add(1, 1, 1))) {
+                    boolean own = q.getX() == was.getX() && q.getZ() == was.getZ();
+                    if (own && plan.world.getBlockState(q).isOf(Blocks.QUARTZ_PILLAR) || (own || kept.isOf(com.windykindy49.dreamrift.deep.DeepThings.FOLDED)) && plan.world.getBlockState(q).isOf(kept.getBlock())) {
+                        plan.set(q.toImmutable(), Blocks.AIR.getDefaultState());
+                    }
+                }
+            }
+            BlockPos at = pillar(plan, o, n);
             if (at != null) {
                 plan.set(at, Blocks.QUARTZ_PILLAR.getDefaultState());
                 plan.spots.remove(at);
-                BlockState kept = trophy(k.substring(7));
+                plan.kept.put(k, at);
                 if (kept.isOf(com.windykindy49.dreamrift.deep.DeepThings.FOLDED)) {
                     hang(plan, at.up(), o, kept);
                 } else {
@@ -387,6 +413,13 @@ public final class DreamLife {
                 }
             }
         }
+    }
+
+    /** What every dream of one's own has besides its islands: the trophies won, the window to the body, sometimes an omen, the pets that came along. */
+    static void furnish(DreamWorld.Plan plan, ServerPlayerEntity player, Dreamer d, BlockPos o, ServerWorld from, BlockPos bed) {
+        ServerWorld world = plan.world;
+        // trophies stay in the dream for good
+        trophies(plan, d, o);
         // the window into the room where the body lies
         BlockPos win = spotNear(plan, o, 1.5, 3.5);
         if (win != null) {
