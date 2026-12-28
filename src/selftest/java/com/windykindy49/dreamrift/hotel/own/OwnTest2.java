@@ -476,8 +476,9 @@ public final class OwnTest2 {
         });
 
         // ------------------------------------------------------------------------------------------------ on the plane
-        after(2, () -> {
-            OwnTest1.night(13500L);
+        // (it is dark a tick after the clock says so, and nobody lies down before)
+        after(2, () -> OwnTest1.night(13500L));
+        after(3, () -> {
             vera.p.clearStatusEffects();
             HotelOpen.bed(vera, true, DOOR.add(2, 0, 4));
             sleep(HotelOpen.head(vera));
