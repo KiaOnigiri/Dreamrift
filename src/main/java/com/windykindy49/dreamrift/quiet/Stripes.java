@@ -337,14 +337,14 @@ public final class Stripes extends PersistentState {
             BlockPos post = entity instanceof HollowGuardEntity g ? g.post() : entity instanceof com.windykindy49.dreamrift.quiet.guards.PlushEntity b ? b.post() : entity.getBlockPos();
             return post != null && entity.getType().getTranslationKey().equals(Muster.who(p.getServerWorld(), post)) && told(p, post, player.getStackInHand(hand)) ? ActionResult.SUCCESS : ActionResult.PASS;
         });
-        // whoever stands beside an empty suit of armour that has learnt to hold its shield before others gets off lightly
+        // whoever stands beside an empty suit of armour that has learnt to hold its shield before others gets off lightly; but it does not hold it before one who has come for its master
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
             if (sheltered || amount <= 0.0F || !(entity.getWorld() instanceof ServerWorld world) || !(entity instanceof ServerPlayerEntity) && !entity.getType().isIn(QuietThings.GUARD_FOLK) || entity instanceof HollowGuardEntity
                 || source.getSource() == null || source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_SHIELD) || source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY)
                 || Foes.hushed(world, entity.getPos())) {
                 return true;
             }
-            for (HollowGuardEntity g : world.getEntitiesByClass(HollowGuardEntity.class, entity.getBoundingBox().expand(2.6), HollowGuardEntity::shelters)) {
+            for (HollowGuardEntity g : world.getEntitiesByClass(HollowGuardEntity.class, entity.getBoundingBox().expand(2.6), g -> g.shelters() && (!(entity instanceof ServerPlayerEntity p) || Foes.friend(p, g.owner())))) {
                 sheltered = true;
                 try {
                     world.playSound(null, g.getBlockPos(), net.minecraft.sound.SoundEvents.ITEM_SHIELD_BLOCK, SoundCategory.NEUTRAL, 0.8F, 0.9F + world.random.nextFloat() * 0.2F);
