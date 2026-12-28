@@ -53,9 +53,8 @@ def motes():
 .cccccc.
 ........''')):
         save(image(pic(rows, p)), f'particle/deep_scrap_mote_{i}.png')
-    # a warm mote, small and large: white in the middle, a tone darker about it (it takes its colour from the light)
-    for i, n in enumerate((4, 8)):
-        save(dot(n, lambda x, y: (255, 255, 255, 255) if abs(x) < 1 and abs(y) < 1 else (206, 206, 206, 255) if abs(x) + abs(y) < 2.4 + i else (0, 0, 0, 0)), f'particle/deep_warm_{i}.png')
+    for i, (r, top) in enumerate(((1.3, 255), (2.3, 190))):
+        save(dot(4 if i == 0 else 8, lambda x, y: (255, 255, 255, top * max(0.0, 1.15 - math.hypot(x, y) / (r + 0.9)) if math.hypot(x, y) < r + 0.9 else 0)), f'particle/deep_warm_{i}.png')
     # a scale of a wing: long, pale, notched at the end; it turns as it falls
     q = {'a': (236, 226, 240, 255), 'b': (198, 180, 206, 255), 'c': (150, 128, 164, 255), 'g': (250, 222, 164, 255)}
     for i, rows in enumerate(('''
@@ -219,7 +218,8 @@ def tin():
     w, h = 204, 74
     deep = tones('07090f', '0d1320', '141d32', '1f2c48', '2f4262', '4a6282', n=12)
     yy, xx = np.mgrid[0:h, 0:w]
-    s.paint(0, 0, w, h, deep, 0.32 - np.abs(yy / h - 0.42) * 0.34)
+    n = tile_noise(w, h, 24, 10, 5)
+    s.paint(0, 0, w, h, deep, np.clip(0.34 - np.abs(yy / h - 0.42) * 0.34 + (n - 0.5) * 0.12 - np.abs(xx / w - 0.5) * 0.10, 0, 1))
     s.rect(0, 0, w, 1, deep[9]); s.rect(0, h - 1, w, 1, deep[0]); s.rect(0, 0, 1, h, deep[8]); s.rect(w - 1, 0, 1, h, deep[2]); s.rect(1, 1, w - 2, 1, deep[1]); s.rect(1, h - 2, w - 2, 1, deep[5])
     for cx, cy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)): s.put(cx, cy, (0, 0, 0, 0))
     # the thread sags from round to round
@@ -246,7 +246,8 @@ def kept():
     w, h = 188, 86
     snow = tones('8e99a8', 'b6c0cb', 'd6dce3', 'eceff1', 'fbfbf9', n=12)
     yy, xx = np.mgrid[0:h, 0:w]
-    s.paint(0, 0, w, h, snow, np.where(yy < h * 0.6, 8, 7) / 11)
+    n = tile_noise(w, h, 18, 8, 7) * 0.7 + tile_noise(w, h, 5, 4, 9) * 0.3
+    s.paint(0, 0, w, h, snow, np.clip(0.74 - yy / h * 0.20 + (n - 0.5) * 0.22, 0, 1))
     s.rect(0, 0, w, 1, snow[11]); s.rect(0, 0, 1, h, snow[10]); s.rect(0, h - 1, w, 1, snow[1]); s.rect(w - 1, 0, 1, h, snow[3])
     for cx, cy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)): s.put(cx, cy, (0, 0, 0, 0))
     # lines of writing nobody can read any more

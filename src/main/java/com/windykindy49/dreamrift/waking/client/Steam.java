@@ -39,7 +39,7 @@ final class Steam extends SpriteBillboardParticle {
         this.z += Math.cos(this.age * 0.13 + this.winds) * 0.0022;
         this.y += this.velocityY * (1.0 - 0.4 * t);
         this.scale += 0.0011F;
-        this.alpha = 0.28F * MathHelper.sin(t * (float)Math.PI);
+        this.alpha = 0.42F * MathHelper.sin(t * (float)Math.PI);
     }
 
     @Override

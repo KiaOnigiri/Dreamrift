@@ -46,12 +46,13 @@ def paper_ice():
     img = blank()
     for y in range(N):
         for x in range(N):
-            k = nz(x, y, 657, 6, 6)
-            img.putpixel((x, y), (222, 203, 166, 150) if k < 0.42 else (240, 228, 203, 178) if k > 0.60 else (231, 216, 186, 162))
+            c = blend((214, 190, 146, 255), (246, 238, 220, 255), 0.25 + 0.55 * nz(x, y, 657, 8, 8))
+            img.putpixel((x, y), tuple(c)[:3] + (138 + int(40 * nz(x, y, 655, 5, 5)),))
     for k in range(9):
         x, y, a = _hash(k, 1, 661) * N, _hash(k, 2, 661) * N, _hash(k, 3, 661) * math.pi
         for i in range(7 + int(_hash(k, 4, 661) * 9)):
-            img.putpixel((int(x) % N, int(y) % N), (255, 252, 240, 214) if k % 3 else (190, 158, 108, 190))
+            px = (int(x) % N, int(y) % N)
+            img.putpixel(px, ((255, 252, 240, 214) if k % 3 else (190, 158, 108, 190)))
             a += (_hash(k, i + 9, 661) - 0.5) * 0.7
             x += math.cos(a); y += math.sin(a) * 0.8
     return img
@@ -101,26 +102,22 @@ for _h, _r in enumerate((SKIN_GOLD, SKIN_ROSE, SKIN_DUSK)):
         MADE[f'skin_{_h}_{_t}'] = ((lambda c: lambda: _soft(671, _rgb(c)))(_c), (f'skin_{_h}_{_t}',), 'block')
 
 
-def _woven(base, seed=862, slant=0):
-    """Cloth as the game lays its wool: short threads side by side, a step lighter or darker than the rest. slant: a nap that is brushed one way."""
+def _woven(base, seed=683):
+    """Linen: a thread over and a thread under, and a fold so slight that one feels it more than one sees it."""
     img = blank()
-    ramp = [_near(base, -0.12), _near(base, -0.05), tuple(base), _near(base, 0.10)]
     for y in range(N):
-        x, end = int(_hash(y, 7, seed) * 5), 0
-        for i in range(8):
-            n = 2 + int(_hash(i, y, seed + 1) * 3)
-            k = _hash(i, y, seed + 2)
-            for j in range(n):
-                if end + j < N:
-                    img.putpixel(((x + end + j + y * slant) % N, y), ramp[0 if k < 0.14 else 1 if k < 0.42 else 3 if k > 0.74 else 2])
-            end += n
+        for x in range(N):
+            k = (0.045 if (x + y) % 2 == 0 else -0.03) + (nz(x, y, seed, 8, 5) - 0.5) * 0.12
+            if (x + 2 * (y // 2)) % 8 == 0 and _hash(x, y, seed) < 0.4:
+                k -= 0.05
+            img.putpixel((x, y), _near(base, k))
     return img
 
 
 for _t, _c in enumerate(LINENS):
     MADE[f'linen_{_t}'] = ((lambda c: lambda: _woven(_rgb(c)))(_c), (f'linen_{_t}',), 'block')
 for _t, _c in enumerate(('3f5288', '566aa4', '7489c0')):
-    MADE[f'flannel_{_t}'] = ((lambda c: lambda: _woven(_rgb(c), 602, 1))(_c), (f'flannel_{_t}',), 'block')
+    MADE[f'flannel_{_t}'] = ((lambda c: lambda: _woven(_rgb(c), 691))(_c), (f'flannel_{_t}',), 'block')
 
 
 def _strands(t):
@@ -153,7 +150,8 @@ def _knit(base):
     for y in range(N):
         for x in range(N):
             leg = min(x % 8, 7 - x % 8)
-            img.putpixel((x, y), _near(base, (0.12, 0.12, 0.0, -0.20)[(y - leg) % 4] if leg else (0.0, 0.0, -0.10, -0.20)[y % 4]))
+            k = (0.14, 0.10, -0.02, -0.22)[(y - leg) % 4] + (-0.12, 0.0, 0.03, -0.04)[leg] + (nz(x, y, 719, 8, 8) - 0.5) * 0.06
+            img.putpixel((x, y), _near(base, k))
     return img
 
 
@@ -250,7 +248,6 @@ def _curtained(cloth, right, upper):
     """The window with half of a curtain behind its panes, the lamp shining through it: a valance and a fall of folds from the rail; below, where the ribbon holds it back, and its hem on the sill."""
     img = window()
     light, dark = (_rgb(c) for c in cloth)
-    cloths = [tuple(blend(dark, light, k))[:3] + (238,) for k in (0.12, 0.42, 0.72, 0.95)]
     for y in range(1, 15):
         for x in range(1, 15):
             if x in (7, 8) or y == 7:
@@ -264,15 +261,15 @@ def _curtained(cloth, right, upper):
                 in_ = i <= wide
             if not in_:
                 continue
-            # folds two wide, one in the light and one not
-            t = (2, 3, 1)[(i + (y // 6 if upper else abs(y - 4) // 4)) % 3]
+            fold = 0.5 + 0.5 * math.sin(i * 2.3 + (0.12 * y if upper else 0.25 * abs(y - 4)))
+            k = 0.18 + 0.62 * fold
             if upper and y <= 3:
-                t = (1, 2, 3)[(i + 1) % 3]
-            if upper and y == 4 or not upper and y == 5:
-                t -= 1                                                       # under the valance, and under the ribbon
+                k = 0.30 + 0.45 * ((i + 1) % 3 / 2.0)
+            c = blend(dark, light, k)
+            c = blend(c, img.getpixel((x, y))[:3] + (255,), 0.22)
             if not upper and 3 <= y <= 4:
-                t = 0
-            img.putpixel((x, y), cloths[t])
+                c = blend(c, dark, 0.55)
+            img.putpixel((x, y), tuple(c)[:3] + (238,))
     return img
 
 

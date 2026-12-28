@@ -306,7 +306,7 @@ public final class OwnTest1 {
             ow.getWorldBorder().setSize(800.0);
             check("not even when it is drawn closer (" + olga.edge + ")", olga.edge > 1.0E7 && java.util.stream.StreamSupport.stream(server().getWorlds().spliterator(), false)
                 .allMatch(w -> w.getWorldBorder().contains(new BlockPos(9000, 20, 9000)) == w.getRegistryKey().getValue().getNamespace().equals("dreamrift") && (w.getWorldBorder().getSize() == 800.0) != w.getWorldBorder().contains(new BlockPos(9000, 20, 9000))));
-            check("she stands just behind the door of her number", suite.contains(olga.p.getPos()) && olga.p.getPos().distanceTo(suite.entry()) < 2.0 && Own.inside(olga.p) == suite);
+            check("she stands just behind the door of her number", suite.contains(olga.p.getPos()) && olga.p.getPos().distanceTo(suite.entry(olga.p.getWorld())) < 2.0 && Own.inside(olga.p) == suite);
             check("nobody else hears of it in words", olga.told.size() - told < 6);
             check("her game still knows what she knows and what she is under (" + olga.level + ", " + olga.under.size() + ")", brought());
             olga.stand(Vec3d.ofBottomCenter(suite.door().south(4)), 0.0F);

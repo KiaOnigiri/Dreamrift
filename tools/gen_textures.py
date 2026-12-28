@@ -765,6 +765,25 @@ def sleepless_textures():
 st, se = sleepless_textures()
 save(st, 'entity/sleepless.png'); save(se, 'entity/sleepless_eyes.png')
 
+def mote():
+    img = Image.new('RGBA', (64, 32), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(32):
+        for x in range(32):
+            r = math.hypot(x - 15.5, y - 15.5) / 15.5
+            if r < 1.0:
+                a = (1.0 - r) ** 2.2
+                px[x, y] = (255, 226, 140, int(a * 235))
+            dx, dy = abs(x - 15.5), abs(y - 15.5)
+            star = max(0.0, 1.0 - (dx * dy) / 9.0 - (dx + dy) / 17.0)
+            core = max(0.0, 1.0 - math.hypot(dx, dy) / 5.0)
+            v = max(star, core)
+            if v > 0.02:
+                c = ramp([rgb('ffb84a'), rgb('ffe08a'), rgb('ffffff')], v)
+                px[32 + x, y] = (c[0], c[1], c[2], int(min(1.0, v * 1.6) * 255))
+    return img
+save(mote(), 'entity/dream_mote.png')
+
 # ------------------------------------------------------------------ particles, 8 x 8
 def sand_cloud():
     for i in range(4):
@@ -776,7 +795,7 @@ def sand_cloud():
                 d = math.hypot(x - 3.5, y - 3.5)
                 if d < 3.6 - i * 0.3 and rnd.random() < 0.85 - i * 0.12:
                     c = PAL['S'] if rnd.random() < 0.5 else PAL['s']
-                    px[x, y] = c
+                    px[x, y] = (c[0], c[1], c[2], 200 - i * 35)
         save(img, f'particle/sand_cloud_{i}.png')
 sand_cloud()
 ZS = ['''
@@ -811,9 +830,8 @@ for i, z in enumerate(ZS):
     save(sprite(z, 'zzz'), f'particle/zzz_{i}.png')
 rain = Image.new('RGBA', (8, 8), (0, 0, 0, 0))
 for y in range(8):
-    rain.putpixel((3, y), rgb('7f97d0' if y < 2 else '9db7e8'))
-    if y > 1:
-        rain.putpixel((4, y), rgb('b7c6ee' if y < 5 else 'e9defa'))
+    rain.putpixel((3, y), (157, 183, 232, 60 + y * 24))
+    rain.putpixel((4, y), (233, 222, 250, 40 + y * 20))
 save(rain, 'particle/rising_rain_0.png')
 for i in range(3):
     img = Image.new('RGBA', (8, 8), (0, 0, 0, 0))
@@ -822,9 +840,10 @@ for i in range(3):
         x = k + i
         y = 7 - x + (1 if k % 3 == 0 else 0)
         if 0 <= y < 8:
-            img.putpixel((x, y), cols[(k + i) % 4])
+            c = cols[(k + i) % 4]
+            img.putpixel((x, y), (c[0], c[1], c[2], 230 - i * 50))
             if y + 1 < 8:
-                img.putpixel((x, y + 1), rgb('e8e4f4'))
+                img.putpixel((x, y + 1), (255, 255, 255, 110 - i * 30))
     save(img, f'particle/edge_shard_{i}.png')
 
 # ------------------------------------------------------------------ the sky of dreams
@@ -906,5 +925,5 @@ blocks = [Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.
           and not f.startswith(('hotel_', 'bed_', 'deep_', 'waking_'))]          # (the chapters beside the way have sheets of their own)
 # (of what moves, its first picture: the streams have sixty-four of them, one under another, and a sheet of those would not fit in the memory)
 sheet([b.crop((0, 0, b.width, min(b.width, b.height))) for b in blocks], cols=7, scale=4 if max(b.width for b in blocks) > 32 else 8).save(os.path.join(out, 'sheet_blocks.png'))
-sheet([moth_texture(), dt, st, moon()], cols=4, scale=5).save(os.path.join(out, 'sheet_entities.png'))
+sheet([moth_texture(), dt, st, mote(), moon()], cols=5, scale=5).save(os.path.join(out, 'sheet_entities.png'))
 print('textures written')

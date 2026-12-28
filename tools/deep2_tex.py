@@ -23,17 +23,17 @@ def black_silt():
 
 
 def _cast(seed, rust):
-    """Iron as it comes out of sand: lumpy, dark; rust that has begun in the hollows and spread from there, blot by blot."""
-    t = [[min(5, max(1, q)) for q in r] for r in stone_tones(seed, cx=4.0, cy=2.5, shares=(8, 24, 38, 22, 8), chips=2)]
+    """Iron as it comes out of sand: lumpy, dark; rust that has begun in the hollows and spread from there."""
+    t = stone_tones(seed, cx=3.0, cy=3.0, shares=(6, 16, 32, 28, 13, 5), chips=3)
     img = paint(t, CAST)
-    v = [[nz(x // 2 * 2, y // 2 * 2, seed + 60, 6, 6) for x in range(N)] for y in range(N)]
+    v = [[nz(x, y, seed + 60, 5, 5) * 0.75 + nz(x, y, seed + 61, 2, 2) * 0.25 for x in range(N)] for y in range(N)]
     flat = sorted(q for r in v for q in r)
     least = flat[int(len(flat) * (1.0 - rust))] if rust < 1 else -1
     for y in range(N):
         for x in range(N):
             if v[y][x] >= least:
-                edge = v[(y - 1) % N][x] < least or v[y][(x - 1) % N] < least
-                img.putpixel((x, y), OXIDE[4 if edge else 2 if t[y][x] < 3 else 3])
+                k = min(5, max(0, t[y][x] - 1 + (1 if v[y][x] > least + 0.10 else 0)))
+                img.putpixel((x, y), OXIDE[k])
     return img
 
 

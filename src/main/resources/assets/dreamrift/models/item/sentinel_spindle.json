@@ -2,7 +2,7 @@
   "parent": "builtin/entity",
   "gui_light": "side",
   "textures": {
-    "particle": "minecraft:block/copper_block"
+    "particle": "dreamrift:block/sentinel_spindle"
   },
   "display": {
     "gui": {

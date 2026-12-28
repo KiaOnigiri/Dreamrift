@@ -197,15 +197,14 @@ IVORY = [blend(at(BONE, k / 19.0), at(TOOTH, k / 19.0), 0.38) for k in range(20)
 
 
 def fang(lo, hi, seed):
-    """Enamel, paler towards the tip: from lo at the foot of this piece to hi at its head, in few steps, each of them ragged where it meets the next, as bone is drawn; and fine strokes along it."""
+    """Enamel, evenly paler towards the tip: from lo at the foot of this piece to hi at its head; hair cracks run along it."""
     img = blank()
-    tone = lambda v: at(IVORY, max(0.0, min(1.0, 0.70 + round((v - 0.70) / 0.05) * 0.05)))[:3] + (255,)
-    for x in range(N):
-        shift = (_hash(x, 0, seed) - 0.5) * 5.0
-        for y in range(N):
-            v = lo + (hi - lo) * (N - 1 - y + (shift if 2 < y < N - 3 else 0.0)) / (N - 1.0)
-            stroke = _hash(x, (y + int(_hash(x, 1, seed) * 7)) // 6, seed + 5)
-            img.putpixel((x, y), tone(v + (0.05 if stroke > 0.86 else -0.05 if stroke < 0.20 else 0.0)))
+    for y in range(N):
+        t = lo + (hi - lo) * (N - 1 - y) / (N - 1.0)
+        for x in range(N):
+            v = t + (nz(x, y, seed, 3, 16) - 0.5) * 0.055 + (nz(x, y, seed + 5, 4, 4) - 0.5) * 0.06
+            c = at(IVORY, max(0.0, min(1.0, v)))
+            img.putpixel((x, y), c[:3] + (255,) if len(c) > 3 else c + (255,))
     return img
 
 
@@ -232,16 +231,15 @@ def nest_fang_tip():
 
 @block
 def nest_fang_end():
-    """Seen from its end: the same enamel in rings, as a bone has them, worn a little hollow, with a hair crack or two."""
+    """Seen from its end: the same enamel, worn a little hollow, with a hair crack or two."""
     img = blank()
     for y in range(N):
         for x in range(N):
-            d = max(abs(x - 7.5), abs(y - 7.5))
-            k = 0.75 if d > 6.8 else 0.70 if d > 5 else 0.75 if d > 3.6 else 0.70 if d > 1.8 else 0.65
-            k += 0.05 if _hash(x // 2, y // 2, 271) > 0.86 else -0.05 if _hash(x // 2, y // 2, 271) < 0.10 else 0.0
-            img.putpixel((x, y), at(IVORY, k)[:3] + (255,))
+            d = math.hypot(x - 7.5, y - 7.5) / 8.0
+            v = 0.735 - 0.05 * max(0.0, 1.0 - d * 1.3) + (nz(x, y, 269, 4, 4) - 0.5) * 0.08 + (_hash(x, y, 271) - 0.5) * 0.02
+            img.putpixel((x, y), at(IVORY, max(0.0, min(1.0, v)))[:3] + (255,))
     for x, y in ((4, 9), (5, 9), (6, 8), (7, 8), (8, 7), (11, 11), (11, 12), (12, 13)):
-        img.putpixel((x, y), at(IVORY, 0.56)[:3] + (255,))
+        img.putpixel((x, y), at(IVORY, 0.58)[:3] + (255,))
     return img
 
 

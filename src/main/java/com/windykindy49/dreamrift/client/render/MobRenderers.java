@@ -75,39 +75,30 @@ public final class MobRenderers {
     }
 
     public static class Sleepless extends MobEntityRenderer<SleeplessEntity, SleeplessModel> {
-        private static final Identifier TEXTURE = Dreamrift.id("textures/entity/sleepless.png"), TOY = Dreamrift.id("textures/entity/sleepless_toy.png");
-        private static final RenderLayer EYES = RenderLayer.getEyes(Dreamrift.id("textures/entity/sleepless_eyes.png")), TOY_EYES = RenderLayer.getEyes(Dreamrift.id("textures/entity/sleepless_toy_eyes.png"));
-        private final SleeplessModel own, toy;
+        private static final Identifier TEXTURE = Dreamrift.id("textures/entity/sleepless.png");
+        private static final RenderLayer EYES = RenderLayer.getEyes(Dreamrift.id("textures/entity/sleepless_eyes.png"));
 
         public Sleepless(EntityRendererFactory.Context context) {
             super(context, new SleeplessModel(context.getPart(SleeplessModel.LAYER)), 0.4F);
-            this.own = this.model;
-            this.toy = new SleeplessModel(context.getPart(SleeplessModel.TOY));
             this.addFeature(new EyesFeatureRenderer<>(this) {
                 @Override
                 public RenderLayer getEyesTexture() {
-                    return this.getContextModel() == Sleepless.this.toy ? TOY_EYES : EYES;
+                    return EYES;
                 }
             });
         }
 
-        /** By a drawing pin as large as an arm it is no larger than a toy; and half the way there it is drawn as one, in pixels of the common size. */
-        @Override
-        public void render(SleeplessEntity entity, float yaw, float delta, MatrixStack matrices, net.minecraft.client.render.VertexConsumerProvider vertices, int light) {
-            this.model = entity.drawn(delta) < (1.0F + SleeplessEntity.TOY) / 2.0F ? this.toy : this.own;
-            super.render(entity, yaw, delta, matrices, vertices, light);
-        }
-
+        /** By a drawing pin as large as an arm it is no larger than a toy. */
         @Override
         protected void scale(SleeplessEntity entity, MatrixStack matrices, float delta) {
-            float k = entity.drawn(delta), s = this.model == this.toy ? k / SleeplessEntity.TOY : k;
-            matrices.scale(s, s, s);
+            float k = entity.drawn(delta);
+            matrices.scale(k, k, k);
             this.shadowRadius = 0.4F * k;
         }
 
         @Override
         public Identifier getTexture(SleeplessEntity entity) {
-            return this.model == this.toy ? TOY : TEXTURE;
+            return TEXTURE;
         }
     }
 

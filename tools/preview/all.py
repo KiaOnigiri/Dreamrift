@@ -19,7 +19,6 @@ SPEC = {
     'dream_moth': (M + 'DreamMothModel', E + 'DreamMothEntity', ['dream_moth'], ['0,0,%s,0,0,0' % t for t in (0, 0.7, 1.4, 2.1, 2.8, 3.5, 22.4, 23)]),
     'drowser': (M + 'DrowserModel', E + 'DrowserEntity', ['drowser', 'drowser_glow'], ['0,0,0,0,0,0', '0,0,25,0,0,0', '0,0,50,0,0,0', '0.5,0.6,75,20,0,0', '0.5,0.6,95,0,0,0;setAttacking=true', '0,0,98,0,0,0']),
     'sleepless': (M + 'SleeplessModel', E + 'SleeplessEntity', ['sleepless', 'sleepless_eyes'], ['0,0,5,0,0,0', '0,0,30,0,0,0', '0,0,47,0,0,0', '0,0,52,0,0,0'] + STEP + ['0.5,0.5,60,0,0,0;setAttacking=true', '0.5,0.5,64,0,0,0.5']),
-    'sleepless_toy': (M + 'SleeplessModel', E + 'SleeplessEntity', ['sleepless_toy', 'sleepless_toy_eyes'], ['0,0,5,0,0,0', '0,0,30,0,0,0'] + STEP + ['0.5,0.5,60,0,0,0;setAttacking=true']),
     'nightmare': (M + 'NightmareModel', E + 'NightmareEntity', ['nightmare', 'nightmare_eyes'], ['0,0,0,0,0,0', '0,0,85,0,0,0'] + ['%s;MODE~1' % x for x in STEP] + ['0,0,20,0,0,0;MODE~2', '0,0,20,0,0,0;MODE~0;HELD~true', '0,0,20,0,0,0.2;HELD~false', '0,0,20,0,0,0.6']),
     'night_terror': (M + 'TerrorModel', E + 'NightTerrorEntity', ['night_terror', 'night_terror_eyes'], ['0,0,0,0,0,0', '0,0,40,0,0,0', '0.5,0.6,60,10,0,0', '0,0,20,0,0,0;STATE~1', '0,0,20,0,0,0;STATE~2', '0,0,20,0,0,0;STATE~3', '0,0,20,0,0,0;STATE~4', '0,0,20,0,0,0;STATE~5', '0,0,20,0,0,0.5;STATE~0']),
     'terror_shadow': (M + 'TerrorModel', E + 'TerrorShadowEntity', ['terror_shadow', 'night_terror_eyes'], ['0,0,0,0,0,0', '0.5,0.6,60,10,0,0', '0,0,20,0,0,0.5']),
@@ -29,9 +28,7 @@ SPEC = {
     'sky_whale': (M + 'SkyWhaleModel', E + 'SkyWhaleEntity', ['sky_whale'], ['0,0,%d,0,0,0' % t for t in (0, 30, 60, 90)] + ['0,0.8,120,0,0,0']),
     'sky_whale_withered': (M + 'SkyWhaleModel', '-', ['sky_whale_withered'], []),
     'cloud_sheep': (M + 'CloudSheepModel', '-', ['cloud_sheep'], []),
-    'whale_calf': (M + 'WhaleCalfModel', '-', ['whale_calf'], []),
-    'nightmareling': (M + 'NightmarelingModel', '-', ['nightmareling', 'nightmareling_eyes'], []),
-    'dream_firefly': (M + 'FireflyModel', '-', ['dream_firefly'], []),
+    'companion_collar': (M + 'CollarModel', '-', ['companion_collar'], []),
     'rag_guardian': (R + 'DreamersRenderers$Doll', E + 'RagGuardianEntity', ['rag_guardian'], ['0,0,0,0,0,0'] + STEP + ['0,0,10,0,0,0;ALARMED~true', '0,0,13,0,0,0']),
     'woven_guardian': (M + 'Figures$Woven', E + 'WovenGuardianEntity', ['woven_guardian', 'woven_guardian_eyes'], ['0,0,0,0,0,0', '0,0,120,0,0,0'] + STEP + ['0,0,10,0,0,0;ROUSED~true', '0,0,14,0,0,0', '0,0,10,0,0,0.3', '0,0,10,0,0,0.7']),
     'raft': (R + 'ToolRenderers$Raft', '-', ['raft'], []),
@@ -42,9 +39,6 @@ SPEC = {
     'crypt_guard': (M + 'Figures$Guard', E + 'CryptGuardEntity', ['crypt_guard', 'crypt_guard_eyes'], ['0,0,0,0,0,0', '0,0,40,0,0,0'] + STEP + ['0,0,10,0,0,0.4', '0,0,10,0,0,0.7', '0,0,10,0,0,0;KNEELING~true', '0,0,10,0,0,0;KNEELING~false;asleep', '0,0,60,0,0,0']),
     'passerby': ('player', '-', ['passerby'], []),
 }
-
-# whose form is not told by the method of the common name
-METHOD = {'sleepless_toy': 'toyModelData'}
 
 # ---- the hotel
 H, HE = P + 'hotel.client.HotelModels$', P + 'hotel.entity.'
@@ -85,7 +79,7 @@ SPEC.update({
 def dump(name, out):
     model, entity, _, samples = SPEC[name]
     path = os.path.join(out, name + '.json')
-    args = [DUMP, model, METHOD.get(name, 'texturedModelData'), entity] + (samples if entity != '-' or samples and samples[0].startswith('pose:') else [])
+    args = [DUMP, model, 'texturedModelData', entity] + (samples if entity != '-' or samples and samples[0].startswith('pose:') else [])
     r = subprocess.run(args, capture_output=True, text=True)
     err = [l for l in r.stderr.splitlines() if 'JAVA_TOOL_OPTIONS' not in l and '_JAVA_OPTIONS' not in l and '_JAVA_OPTIONS' not in l and l.strip()]
     if err:

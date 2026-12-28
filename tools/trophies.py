@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hotel_kit import *
 from hotel_kit import _hash
 
+from bed_form import Locks
 KEPT = ('manager_trophy', 'bogey_trophy', 'double_trophy')
 
 
@@ -12,48 +13,118 @@ def flat(r, t, name):
     return m_flat(r, t, name)
 
 
-# ------------------------------------------------------------------------------------------------ the pendulum
+BLACK = tones('030206', '050309', '08050c', '0c0811', '120d18', n=11)
+MAHOGANY = WOOD['mahogany']
+wood = m_wood(MAHOGANY, 5.0, name='mahogany')
+HAND = tones('1e2c44', '36506e', '557494', '7d9cba', 'a8c2d8', 'd2e2ee', 'f6fbff', n=11)                     # blued steel
+ENAMEL = tones('a49a8e', 'c4bcb2', 'ddd7ce', 'efebe4', 'f9f7f2', 'ffffff', n=11)
+RED = tones('4e0a0c', '7e1618', 'ae2a28', 'd0483c', 'e4705c', 'f4a08a', n=11)
+GLAZE = tones('5c5a78', '8a8aa6', 'b8bccf', 'dde0e8', 'f4f3ee', 'fffdf6', n=11)
+TEA = tones('2a1208', '4a200e', '743a18', 'a05a26', 'c6823e', 'e4ae6a', n=11)
+STITCH = tones('5c1a28', '8f2f3c', 'b9484c', 'd8746c', n=11)
 _C = lambda *a: [rgb(c) for c in a]
-CASE, COAT_, SATIN = _C('2a0c0d', '45161a', '64231f', '84372a', 'a65440'), _C('0f0f1e', '191932', '252547', '33335e', '47477a'), _C('2b1a4e', '43296f', '5e3e90', '7b5bae')
-GILT_, NIGHT, STEEL_ = _C('6b4312', '9c6a1c', 'c9922c', 'e8bd4a', 'fbe58c'), _C('0f0819', '1d1030', '2e1a49', '42276a'), _C('1a2338', '2c3c5c', '445c86', '6684b0', 'a3bcd8')
-_PAL = {'m': CASE[1], 'M': CASE[3], 'c': COAT_[1], 'C': COAT_[2], 's': SATIN[1], 'S': SATIN[3], 'G': GILT_[3], 'g': GILT_[2], 'd': GILT_[1], 'D': GILT_[0], 'F': rgb('f5ebcf'), 'f': rgb('e4d3aa'), 'k': rgb('12111a'), 'r': rgb('a8222e'), 'R': rgb('b8434a'),
-        'q': rgb('6e1c28'), 'n': NIGHT[1], 'N': NIGHT[2], 'w': rgb('d8e2f4')}
 
 
-def _plain(r, base, seed_=1, strokes=0):
-    """One tone, and patches of the next: lighter above and darker below. strokes: as long as that they stand upright, like the grain of a board."""
-    def f(img, x, y, w, h, side, seed):
+# ------------------------------------------------------------------------------------------------ the manager
+def _dial(img, x, y, w, h):
+    """The dial: enamel going grey towards its edge, a gilt corner in each corner of it, strokes for the hours, and the twelfth of them red."""
+    for j in range(h):
+        for i in range(w):
+            u, v = (i + 0.5 - w / 2) / (w / 2), (j + 0.5 - h / 2) / (h / 2)
+            d = math.hypot(u, v)
+            if d <= 1.06:
+                put(img, x + i, y + j, tone(ENAMEL, round((8.6 - d * 1.6 - (u + v) * 0.7) * 2) / 2))
+            else:
+                put(img, x + i, y + j, tone(BRASS, 7.0 if (i < w / 2) == (j < h / 2) else 5.4))
+    for i, j in ((1, 1), (7, 1), (0, 4), (8, 4), (1, 6), (7, 6)):
+        put(img, x + i, y + j, tone(BLACK, 6.0))
+    put(img, x + 4, y, tone(RED, 4.0))
+
+
+def _coat(mirrored):
+    """One side of what he wears: a lapel along the window, and brass buttons down the other edge."""
+    def f(img, x, y, w, h):
         for j in range(h):
             for i in range(w):
-                k = _hash(i, (j + i % 2) // strokes, seed_) if strokes else _hash(i // 2, j // 2, seed_)
-                v = base + (1 if side == 'up' else -2 if side == 'down' else 0) + (1 if k > 0.84 else -1 if k < 0.2 else 0)
-                if side not in ('up', 'down') and h > 2:
-                    v += 1 if j == 0 else -1 if j == h - 1 else 0
-                put(img, x + i, y + j, r[max(0, min(len(r) - 1, v))])
-    return Mat(f, ('plain', id(r), base, seed_, strokes))
+                k = w - 1 - i if mirrored else i                                                      # 0 is the outer edge
+                t = 6.4 - j * 0.28 if k == w - 1 else 4.2 - j * 0.24 if k == 1 else 3.2
+                put(img, x + i, y + j, tone(DYE['purple'], max(0.0, round(t * 2) / 2)))
+            if j in (1, 3):
+                put(img, x + (w - 1 if mirrored else 0), y + j, tone(BRASS, 7.5 - j * 0.5))
+    return f
+
+
+def _night(img, x, y, w, h):
+    """What there is behind the pendulum: it is dark in there, and goes on farther than the case does."""
+    for j in range(h):
+        for i in range(w):
+            put(img, x + i, y + j, tone(tones('07050f', '100b20', '1b1334', '291d4b', n=11), min(10.0, 2.0 + j * 1.0 + (1.0 if _hash(i, j, 71) > 0.7 else 0.0))))
+    for i, j in ((1, 1), (4, 2), (2, 4)):
+        put(img, x + i, y + j, rgb('b9b0ea') if i != 4 else rgb('fff0c0'))
+
+
+def _glint(img, x, y, w, h):
+    for i, j in ((1, 1), (0, 2), (4, 2), (3, 3)):
+        put(img, x + i, y + j, rgb('eef4ff') if j < 3 else rgb('b8c6e4'))
+
+
+def _thirteen(p, a, b):
+    """The number he was so fond of, in enamel. Numbers of the hotel are drawn finer than the rest, half a pixel to each of theirs."""
+    x, y = p.place(8, 6)
+    for j in range(6):
+        for i in range(8):
+            put(p.img, x + i, y + j, tone(ENAMEL, 8.0 if i + j < 9 else 6.5))
+    for j, row in enumerate(('.#..##.', '##....#', '.#..##.', '.#....#', '.#..##.')):
+        for i, c in enumerate(row):
+            if c == '#':
+                put(p.img, x + 1 + i, y + j + (1 if j < 5 else 0) - 0, tone(RED, 2.6))
+    k = 16.0 / p.size
+    f = {'north': {'texture': '#t', 'uv': [x * k, y * k, (x + 8) * k, (y + 6) * k]}}
+    for side in ('up', 'down', 'east', 'west'):
+        f[side] = {'texture': '#t', 'uv': [x * k, y * k, (x + 1) * k, (y + 1) * k]}
+    p.els.append({'from': list(a), 'to': list(b), 'faces': f})
 
 
 def manager():
-    """Mr Thirteen, down to the waist: his head with the dial, his tie and the window he had for a heart. Whole pixels, as he has them himself (tools/hotel_forms2.py)."""
     p = Piece('manager_trophy', 64, 1301, cutout=True)
-    case, coat, gilt = _plain(CASE, 2, 1301, 5), _plain(COAT_, 2, 1303), _plain(GILT_, 2, 1305)
-    # a ledge with a line of brass; on it the two sides of his coat, a lapel along the window and a button on each, and between them the window
-    p.box((2, 0, 9), (14, 2, 16), case, over={q: art(_PAL, 'GGgGGGgGGGGg') for q in ('north', 'east', 'west')})
-    p.box((3, 2, 10), (5, 7, 16), coat, over={'north': art(_PAL, 'SC', 'sC', 'sG', 'sC', 'sC')}, mats={'east': _plain(NIGHT, 1, 1307)}, skip=('up', 'down'))
-    p.box((11, 2, 10), (13, 7, 16), coat, over={'north': art(_PAL, 'CS', 'Cs', 'Gs', 'Cs', 'Cs')}, mats={'west': _plain(NIGHT, 1, 1307)}, skip=('up', 'down'))
-    p.box((5, 2, 14), (11, 7, 16), _plain(NIGHT, 1, 1309), mats={'south': case}, skip=('up', 'down', 'east', 'west'))
-    p.sheet((5, 2, 10.5), (11, 7, 10.5), art(_PAL, '......', '...w..', '..w...', '......', '......'), ('north',), shade=False)
-    p.box((6, 6, 9), (10, 8, 10), _plain(_C('4a121c', '6e1c28', '962a35', 'b8434a'), 2, 1311), over={'north': art(_PAL, 'RqqR', 'RrrR')})
-    # the head: the dial, on it the holes he is wound by and the little window; the hands stopped at twenty past eight
-    p.box((3, 7, 10), (13, 15, 16), case, over={'north': art(_PAL, 'dGGGGGGGGd', 'dgFFrrFFgd', 'dGkkFFkkgd', 'dGkkFFkkgd', 'dGFFFFFFgd', 'dGFFFFFFgd', 'dGFkkkkFgd', 'ddggggggdd')})
-    for s in (1, -1):
-        x0, x1 = sorted((8, 8 + 4 * s))
-        p.box((x0, 10, 9), (x1, 11, 10), _plain(STEEL_, 3, 1313), turn=((8, 11, 9.5), 'z', -22.5 * s))
-    # a cornice, and over it the broken gable with a knob between its halves
-    p.box((2, 15, 9), (14, 16, 16), case, over={'north': art(_PAL, 'MMMmMMMMmMMM')})
-    for x in (4, 9):
-        p.box((x, 16, 10), (x + 3, 18, 13), case, over={'north': art(_PAL, '.G.', '.d.')}, skip=('down',))
-    p.box((7, 16, 11), (9, 19, 13), gilt, skip=('down',))
+    coat = flat(DYE['purple'], 2.6, 'coat')
+    inside = flat(BLACK, 6.0, 'inside')
+    # the lower half: a ledge with a strip of brass, the two sides of his coat, and between them the window
+    p.box((2.4, 0, 9.4), (13.6, 1.4, 16), wood)
+    p.box((2.2, 0.5, 9.2), (13.8, 0.9, 16), m_brass(5.5), skip=('south',))
+    p.box((3, 1.4, 10.4), (5.2, 6.6, 16), coat, over={'north': _coat(True)}, mats={'west': coat, 'east': inside, 'south': wood}, skip=('up', 'down'))
+    p.box((10.8, 1.4, 10.4), (13, 6.6, 16), coat, over={'north': _coat(False)}, mats={'west': inside, 'east': coat, 'south': wood}, skip=('up', 'down'))
+    p.box((5.2, 1.4, 14.6), (10.8, 6.6, 16), inside, over={'north': _night}, mats={'south': wood}, skip=('up', 'down', 'east', 'west'))
+    p.box((5.2, 1.4, 10.1), (10.8, 1.9, 11), m_brass(6.5), skip=('down',))
+    for x in (5.2, 10.4):
+        p.box((x, 1.9, 10.1), (x + 0.4, 6.6, 10.8), m_brass(6.5), skip=('up', 'down'))
+    p.sheet((5.6, 1.9, 10.5), (10.4, 6.6, 10.5), _glint, ('north',), shade=False)
+    # his tie
+    tie = m_cloth(VELVET, 6.0, name='tie')
+    p.box((4.9, 5.5, 9.0), (7.3, 7.5, 10.2), tie)
+    p.box((8.7, 5.5, 9.0), (11.1, 7.5, 10.2), tie)
+    p.box((7.2, 5.8, 8.7), (8.8, 7.2, 10.2), m_cloth(VELVET, 4.5, name='knot'))
+    # the head, with its dial, and what there is on that: two holes to wind it by, a pair of hands that stopped at twenty past eight, and the number
+    p.box((2.6, 6.6, 9.6), (13.4, 15.2, 16), wood)
+    p.box((3.5, 6.9, 9.4), (12.5, 14.9, 9.6), m_brass(5.5), over={'north': _dial}, skip=('south',))
+    for x, s in ((10.3, 1), (5.7, -1)):
+        p.box((x - 1.2, 11.5, 9.1), (x + 1.2, 13.5, 9.4), m_brass(6.5), skip=('south',))
+        p.box((x - 0.7, 11.95, 9.0), (x + 0.7, 13.05, 9.15), flat(BLACK, 0.0, 'hole'), skip=('south',), shade=False)
+        p.box((x - 1.6, 13.6, 8.9), (x + 1.6, 14.2, 9.4), m_brass(7.0), skip=('south',), turn=((x, 13.9, 9.2), 'z', -14 * s))
+        a, b = sorted((8.0, 8.0 + s * 4.6)); c, d = sorted((8.0, 8.0 + s * 2.9)); e, g = sorted((8.0 + s * 3.8, 8.0 + s * 4.7))
+        turn = ((8, 11.0, 9.1), 'z', -27 * s)
+        p.box((a, 10.55, 8.8), (b, 11.35, 9.2), m_smooth(HAND, 6.5, name='hand'), turn=turn)
+        p.box((c, 10.3, 8.7), (d, 11.7, 9.25), m_smooth(HAND, 5.5, name='broad'), turn=turn)
+        p.box((e, 11.35, 8.8), (g, 12.2, 9.2), m_smooth(HAND, 7.0, name='curl'), turn=turn)
+    p.box((7.3, 10.4, 8.4), (8.7, 11.8, 9.4), m_brass(7.5), skip=('south',))
+    _thirteen(p, (6, 7.4, 9.2), (10, 10.4, 9.4))
+    # over that a cornice, and his two bells
+    p.box((2, 15.2, 9), (14, 16, 16), m_wood(MAHOGANY, 6.0, name='cornice'))
+    p.box((3.2, 16, 10), (12.8, 16.5, 16), wood, skip=('down',))
+    for x in (4.0, 9.2):
+        p.box((x, 16.5, 11), (x + 2.8, 17.7, 13.8), m_brass(6.5), skip=('down',))
+        p.box((x + 0.6, 17.7, 11.6), (x + 2.2, 18.2, 13.2), m_brass(7.5), skip=('down',))
+    p.box((7.6, 16.5, 12), (8.4, 18.4, 12.8), m_brass(4.5), skip=('down',))
     # and what goes behind the glass, hung by its upper end from the middle of a block of its own
     more = Piece('manager_trophy', 64, 1302)
     more.img, more.shelves, more.known = p.img, p.shelves, p.known
@@ -63,48 +134,65 @@ def manager():
 
 def _bob(p, at=(0, 0, 0)):
     p.at(*at)
-    p.box((7.5, 4, 7.5), (8.5, 8, 8.5), Mat(lambda img, x, y, w, h, side, seed: [put(img, x + i, y + j, GILT_[1]) for i in range(w) for j in range(h)], ('rod',)), skip=('up',))
-    p.box((6.5, 1, 7.5), (9.5, 4, 8.5), Mat(lambda img, x, y, w, h, side, seed: [put(img, x + i, y + j, GILT_[4 if (i, j) == (0, 0) and w == 3 else 1 if i == w - 1 or j == h - 1 else 3]) for i in range(w) for j in range(h)], ('bob',)))
+    p.box((7.7, 3.0, 7.9), (8.3, 8, 8.1), m_brass(5.5), skip=('up',))
+    p.box((6.9, 1.2, 7.6), (9.1, 3.2, 8.4), m_brass(6.5)); p.box((7.2, 0.9, 7.65), (8.8, 3.5, 8.35), m_brass(6.0))
+    p.box((7.6, 1.8, 7.5), (8.4, 2.6, 8.5), m_brass(9.0))
     p.at(0, 0, 0)
 
 
 # ------------------------------------------------------------------------------------------------ the horns
-BOARD = _C('33230f', '432f18', '5b4324', '6f5230', '82613a', '936f44')
-HAIR = _C('07070d', '0d0d16', '141421', '1d1d2e', '292940', '3a3a58')
-PAINT = {'red': _C('6a1518', '9c2426', 'c83c34', 'e4695a'), 'yellow': _C('8a6410', 'c4931c', 'e8bd34', 'fadc66')}
-CUT, POINT = _C('8a6238', 'b48a54', 'd8b27c'), _C('24242c', '46464f')
-COIN = _C('8a5a14', 'c8922a', 'f0c850')
+BOARD = _C('24160a', '372512', '4c361c', '614626', '775833', '8d6c42', 'a48354')
+HAIR = _C('04040a', '08080f', '0e0e19', '151524', '1e1e31', '282841', '353554', '47486c', '60628c')
+PAINT = {'red': _C('561016', '8a1e22', 'b8322e', 'd9543f', 'f28a68'), 'yellow': _C('7a520c', 'b27e16', 'dcac28', 'f4cf48', 'fdec8c')}
+CUT, POINT = _C('7a5230', 'a87a48', 'cfa56c', 'ecd09c'), _C('1a1a22', '34343f', '5a5a68', '8e8e9c')
+COIN = _C('8a5a14', 'c8922a', 'f0c850', 'fff0a4')
 
 
 def _planks(img, x, y, w, h, side, seed):
-    """Boards in a dark rim: four pixels high, as the game's own planks are, a dark line under each and one end somewhere in it."""
+    """Three boards in a frame, a nail in each corner of it; and a plate for a name nobody has written there."""
     for j in range(h):
         for i in range(w):
-            if side in ('up', 'down', 'east', 'west'):
-                c = 2 if side == 'up' else 0 if side == 'down' else 1
-            elif min(i, j, w - 1 - i, h - 1 - j) == 0:
-                c = 2 if j == 0 else 0 if j == h - 1 else 1
-            elif (j - 1) % 4 == 3 or i == (3 if (j - 1) // 4 % 2 else 7):
-                c = 2
+            if side != 'north':
+                k = {'up': 4, 'down': 0}.get(side, 2)
+                put(img, x + i, y + j, BOARD[k + (1 if side == 'up' and j == h - 1 else 0) - (1 if _hash(i, j, 1307) > 0.75 and k else 0)])
+                continue
+            if min(i, j, w - 1 - i, h - 1 - j) == 0:
+                c = 5 if j == 0 or i == 0 and j < h - 1 else 1 if j == h - 1 else 2
+                if (i in (0, w - 1)) and j in (0, h - 1):
+                    c = 6 if j == 0 else 3
+            elif j == 1 or i == 1:
+                c = 1                                                        # the frame throws its shadow in
             else:
+                row, at = (j - 1) // 3, (j - 1) % 3
                 k = _hash(i // 2, j, 1311)
-                c = 5 if k > 0.80 else 3 if k < 0.30 else 4
+                c = (3, 4, 5)[at] - 1 + (1 if k > 0.70 else -1 if k < 0.22 else 0)
+                if at == 0 or i == (8, 3, 9, 5)[row]:
+                    c = 2
             put(img, x + i, y + j, BOARD[c])
     if side == 'north':
-        for i, c in enumerate((2, 2, 1, 1)):
-            # a plate for a name nobody has written there
-            put(img, x + 4 + i, y + h - 3, COIN[c])
+        for j, r in enumerate(('3332', '2110')):
+            for i, c in enumerate(r):
+                put(img, x + 4 + i, y + h - 4 + j, COIN[int(c)])
 
 
-def _locks(seed, fringe):
-    """Hair that hangs down over the edge, dark above and paler at its ends."""
+def _hair(name, long, wide=(2, 3), base=3.2, coat=None, **kw):
+    """His hair, as it is on himself (tools/bed_form.py)."""
     def f(img, x, y, w, h):
+        c = Locks('horns' + name, (w, h, 0), long, wide, 9, **dict(dict(jag=1.7, uneven=1.8, dark=1.6, pale=2.2, tip=1.1), **kw))
         for i in range(w):
-            long = h - int(_hash(i, 3, seed) * (fringe + 0.99))
-            for j in range(long):
-                lock = _hash(i, (j + int(3 * _hash(i, 5, seed))) // 3, seed + 7)
-                v = 1.7 + 2.2 * j / (h - 1) + (1 if lock > 0.70 else -1 if lock < 0.30 else 0)
-                put(img, x + i, y + j, HAIR[max(0, min(5, int(round(v))))])
+            for j in range(h):
+                if j < c.ends(c.last, i):
+                    put(img, x + i, y + j, HAIR[max(0, min(8, int(round(base + c.push('front', i, j, w, h, None)))))])
+    return f
+
+
+def _stands(name, base=5):
+    def f(img, x, y, w, h):
+        c = Locks('horns' + name, (w, h, 0), h + 1, (2, 3), 9, jag=1.3, uneven=1.4)
+        for i in range(w):
+            for j in range(h):
+                if h - 1 - j < c.ends(0, i):
+                    put(img, x + i, y + j, HAIR[max(0, min(8, base - j + (1 if i % 3 == 0 else -1 if i % 3 == 2 else 0)))])
     return f
 
 
@@ -112,52 +200,58 @@ def _crown(img, x, y, w, h, side, seed):
     for j in range(h):
         for i in range(w):
             k = _hash(i, j // 2 + i % 2, seed + 11)
-            put(img, x + i, y + j, HAIR[0 if side == 'down' else 3 if k > 0.7 else 1 if k < 0.25 else 2])
+            put(img, x + i, y + j, HAIR[0 if side == 'down' else min(w - 1 - i, i, j, h - 1 - j) + 2 + (1 if k > 0.7 else -1 if k < 0.25 else 0)] if side in ('up', 'down') else HAIR[(5, 4, 2)[i % 3] - j])
 
 
-def _coined(under):
+def _coin(img, x, y, w, h):
     """The coin somebody lost in there."""
-    def f(img, x, y, w, h):
-        under(img, x, y, w, h)
-        for i, j, c in ((3, 1, 2), (4, 1, 1), (3, 2, 1), (4, 2, 0)):
-            put(img, x + i, y + j, COIN[c])
-    return f
+    for j, r in enumerate(('232', '301', '210')):
+        for i, c in enumerate(r):
+            put(img, x + i, y + j, COIN[int(c)])
 
 
 def _pencil(p, name, x, lean):
-    """One of the two pencils: the paint ends in a wave where it was sharpened, and the lead of it has been in somebody's mouth."""
+    """One of the two pencils: the paint ends in a wave where it was sharpened, there is a name on it in gold, and the end of it has been in somebody's mouth."""
     r, turn = PAINT[name], ((x, 10, 12), 'z', lean)
 
     def body(img, x0, y0, w, h, side, seed):
         for j in range(h):
             for i in range(w):
                 if side in ('up', 'down'):
+                    c = CUT[2 if i + j < 2 else 1]
+                elif j == 0 or j == 1 and i == {'north': 0, 'west': 1}.get(side, 0):
+                    c = CUT[3 if i == 0 and side in ('north', 'west') else 2 if i == 0 else 1]
+                elif j == 3:
+                    c = COIN[(3, 1)[i] if side == 'north' else 1]
+                elif side == 'north' and (i, j) == (1, 5):
                     c = CUT[1]
-                elif j == 0:
-                    c = CUT[2] if i == 0 else CUT[1]
                 else:
-                    c = r[{'north': (3, 2), 'west': (2, 1), 'east': (1, 0), 'south': (2, 1)}[side][i]]
+                    c = r[{'north': (4, 2), 'west': (3, 2), 'east': (2, 1), 'south': (3, 1)}[side][i]]
                 put(img, x0 + i, y0 + j, c)
 
     def tip(img, x0, y0, w, h, side, seed):
         for j in range(h):
             for i in range(w):
-                put(img, x0 + i, y0 + j, POINT[0 if side == 'up' else 1] if side == 'up' or j == 0 else CUT[2])
-    p.box((x - 1, 9, 11), (x + 1, 16, 13), Mat(body, (name, 'body')), skip=('down',), turn=turn)
-    p.box((x - 0.5, 16, 11.5), (x + 0.5, 18, 12.5), Mat(tip, (name, 'tip')), skip=('down',), turn=turn)
+                put(img, x0 + i, y0 + j, POINT[2] if side == 'up' else (POINT if j == 0 else CUT)[3 if side in ('north', 'west') else 1])
+    p.box((x - 1, 9, 11), (x + 1, 17, 13), Mat(body, (name, 'body')), skip=('down',), turn=turn)
+    p.box((x - 0.5, 17, 11.5), (x + 0.5, 19, 12.5), Mat(tip, (name, 'tip')), skip=('down',), turn=turn)
 
 
 def bogey():
     p = Piece('bogey_trophy', 64, 1311, cutout=True)
     board = Mat(_planks, ('board',))
     p.box((2, 1, 14), (14, 13, 16), board)
-    # the crown of his head, and the hair that hangs from it
+    # the crown of his head, and the hair that hangs from it and stands on it
     crown = Mat(_crown, ('crown',))
-    p.box((4, 7, 10), (12, 11, 14), crown, only=('up', 'down'))
-    p.box((6, 11, 11), (10, 12, 14), crown, skip=('down',))
-    p.sheet((4, 5, 10), (12, 11, 10), _coined(_locks(1313, 2)), ('north', 'south'))
-    p.sheet((4, 5, 10), (4, 11, 14), _locks(1317, 2), ('west', 'east'))
-    p.sheet((12, 5, 10), (12, 11, 14), _locks(1319, 2), ('east', 'west'))
+    p.box((4, 5, 11), (12, 11, 14), crown, skip=('south',))
+    p.box((5, 11, 11), (11, 12, 14), crown, skip=('down', 'south'))
+    p.sheet((4, 3.5, 10.4), (12, 11.5, 10.4), _hair('front', 5, (2, 4)), ('north', 'south'), turn=((8, 11.5, 10.4), 'x', 10))
+    p.sheet((4, 4.5, 11), (4, 11.5, 14), _hair('west', 5), ('west', 'east'), turn=((4, 11.5, 12), 'z', -14))
+    p.sheet((12, 4.5, 11), (12, 11.5, 14), _hair('east', 5), ('east', 'west'), turn=((12, 11.5, 12), 'z', 14))
+    p.sheet((5, 8.2, 10.8), (11, 12.2, 10.8), _hair('fringe', 4, (2, 3), 3.8), ('north', 'south'), turn=((8, 12.2, 10.8), 'x', 30))
+    p.sheet((5, 12, 11.4), (11, 15, 11.4), _stands('crest'), ('north', 'south'), turn=((8, 12, 11.4), 'x', -14))
+    p.sheet((5, 12, 13), (11, 15, 13), _stands('nape', 4), ('north', 'south'), turn=((8, 12, 13), 'x', 10))
+    p.sheet((6.5, 5.5, 9.9), (9.5, 8.5, 9.9), _coin, ('north', 'south'), turn=((8, 11.5, 10.4), 'x', 10))
     _pencil(p, 'red', 10.5, -24)
     _pencil(p, 'yellow', 5.5, 24)
     # (out of breath: they hang)
@@ -166,70 +260,55 @@ def bogey():
     q.els, q.out = [dict(e) for e in p.els], list(p.out)
     for e in q.els:
         r = e.get('rotation')
-        if r and r['axis'] == 'z':
+        if r and r['axis'] == 'z' and abs(r['angle']) == 24:
             e['rotation'] = dict(r, angle=r['angle'] / 24 * 58)
     return p, {'tired': q}
 
 
 # ------------------------------------------------------------------------------------------------ the tea
-_POT, _TEA, _SEAM, _GILT = _C('a9afc6', 'c9cede', 'e6e8ef', 'f9f7f1'), _C('4a200e', '743a18', 'a05a26'), _C('8f2f3c', 'b9484c'), _C('a8761f', 'd1a02f', 'eec755')
-
-
-def _pot(stitched=False, base=2):
-    """White ware: one tone to a side with a clump of the next, a light rim; and round it a red thread in long stitches."""
-    def f(img, x, y, w, h, side, seed):
-        for j in range(h):
-            for i in range(w):
-                t = base + (1 if side == 'up' or j == 0 and h > 2 else -1 if side == 'down' or j == h - 1 and h > 2 or side in ('east', 'west') and i == w - 1 and w > 2 else 0)
-                put(img, x + i, y + j, _POT[max(0, min(3, t))])
-                if stitched and j == 2 and i % 3 != 2: put(img, x + i, y + j, _SEAM[1 if i % 3 == 0 else 0])
-    return Mat(f, ('pot', stitched, base))
-
-
-def _saucer(img, x, y, w, h):
+def _thread(img, x, y, w, h):
+    """A red thread goes round it, in long even stitches."""
     for i in range(w):
-        for j in range(h):
-            if min(i, j, w - 1 - i, h - 1 - j) == 0: put(img, x + i, y + j, _SEAM[1] if (i + j) % 3 == 0 else _POT[3])
+        if i % 3 != 2:
+            put(img, x + i, y + 1, tone(STITCH, 6.5 if i % 3 == 0 else 5.0))
 
 
-def _drunk(img, x, y, w, h):
+def _surface(img, x, y, w, h):
     """The tea: and whoever bends over it is looked at out of it, by two eyes and no more, so that they are eyes from whichever side one bends."""
     for j in range(h):
-        for i in range(w): put(img, x + i, y + j, _TEA[2 if (i + j) in (2, 3) else 1])
-    for i in (0, 3): put(img, x + i, y + 1, rgb('120a08')); put(img, x + i, y + 2, rgb('120a08'))
-
-
-def _ear(img, x, y, w, h):
-    """A handle seen from the side: a hole in it, where one's finger goes."""
-    for j in range(h):
-        for i in range(w): put(img, x + i, y + j, _POT[3 if j == 0 else 1 if j == h - 1 else 2])
-
-
-def _hole(mirrored):
-    def f(img, x, y, w, h):
-        _ear(img, x, y, w, h)
-        for j in (1, 2): put(img, x + (w - 1 if mirrored else 0), y + j, (0, 0, 0, 0))
-    return f
+        for i in range(w):
+            u, v = i - (w - 1) / 2, j - (h - 1) / 2
+            put(img, x + i, y + j, tone(TEA, 4.4 + (0.5 if v < 0 else -0.3 if v > 0 else 0.0) if max(abs(u), abs(v)) < 2 else 2.4))
+    put(img, x + 1, y + 2, tone(TEA, 0.0)); put(img, x + 3, y + 2, tone(TEA, 0.0))
 
 
 def double():
     p = Piece('double_trophy', 64, 1321, cutout=True)
     p.backs = False
-    p.box((3, 0, 3), (13, 1, 13), _pot(), over={'up': _saucer})
+    glaze, rim = m_smooth(GLAZE, 8.0, name='glaze'), m_smooth(GLAZE, 9.0, name='rim')
+    def edge(img, x, y, w, h):
+        for i in range(w):
+            for j in range(h):
+                e = min(i, j, w - 1 - i, h - 1 - j)
+                if e == 0:
+                    put(img, x + i, y + j, tone(STITCH, 5.5) if (i + j) % 3 == 0 else tone(GLAZE, 9.5 if i + j < w else 8.0))
+    p.box((5, 0, 5), (11, 0.5, 11), glaze, skip=('up',))
+    p.box((4, 0.5, 4), (12, 1.1, 12), rim, over={'up': edge}); p.box((3, 0.5, 5.4), (13, 1.05, 10.6), rim, over={'up': edge}); p.box((5.4, 0.5, 3), (10.6, 1.05, 13), rim, over={'up': edge})
     # the cup is hollow, and half full
-    for a, b, inner in (((5, 1, 5), (11, 7, 6), 'south'), ((5, 1, 10), (11, 7, 11), 'north'), ((5, 1, 6), (6, 7, 10), 'east'), ((10, 1, 6), (11, 7, 10), 'west')):
-        p.box(a, b, _pot(True), mats={inner: _pot(False, 0)}, skip=('down',) if a[2] in (5, 10) else ('down', 'north', 'south'))
-    p.box((6, 1, 6), (10, 5, 10), _pot(), over={'up': _drunk}, only=('up',))
+    p.box((6, 1.1, 6), (10, 1.7, 10), glaze, skip=('up', 'down'))
+    p.box((5.4, 1.7, 5.4), (10.6, 2.6, 10.6), m_smooth(GLAZE, 7.0, name='belly'))
+    for a, b, inner in (((5, 2.6, 5), (11, 6.4, 5.8), 'south'), ((5, 2.6, 10.2), (11, 6.4, 11), 'north'), ((5, 2.6, 5.8), (5.8, 6.4, 10.2), 'east'), ((10.2, 2.6, 5.8), (11, 6.4, 10.2), 'west')):
+        p.box(a, b, glaze, mats={inner: m_smooth(GLAZE, 5.0, name='within'), 'up': rim}, over={s: _thread for s in ('north', 'south', 'east', 'west') if s != inner}, skip=() if a[2] in (5, 10.2) else ('north', 'south'))
+    p.box((5.8, 2.6, 5.8), (10.2, 5.0, 10.2), flat(TEA, 2.0, 'tea'), over={'up': _surface}, only=('up',))
     # it has a handle for each of the two
-    for x0, x1, near in ((11, 13, 'west'), (3, 5, 'east')):
-        out = near == 'east'
-        p.box((x0, 2, 7), (x1, 6, 9), _pot(), over={'north': _hole(not out), 'south': _hole(out)}, skip=(near,))
+    for x0, x1, x2 in ((11, 12.1, 13), (5, 3.9, 3)):
+        a, b = sorted((x0, x1)); c, d = sorted((x1, x2))
+        p.box((a, 5.0, 7.5), (b, 5.8, 8.5), rim); p.box((a, 2.9, 7.5), (b, 3.7, 8.5), glaze); p.box((c, 2.9, 7.5), (d, 5.8, 8.5), glaze)
     # and there are two spoons, each lying the other way round
-    gilt = Mat(lambda img, x, y, w, h, side, seed: [put(img, x + i, y + j, _GILT[0 if side == 'down' else 2 if side == 'up' and (i + j) % 3 else 1]) for i in range(w) for j in range(h)], ('gilt',))
-    p.box((4, 1, 3), (6, 2, 5), gilt, skip=('down',)); p.box((6, 1, 3), (11, 2, 4), gilt, skip=('down', 'west'))
-    p.box((10, 1, 11), (12, 2, 13), gilt, skip=('down',)); p.box((5, 1, 12), (10, 2, 13), gilt, skip=('down', 'east'))
+    silver = m_brass(7.0, name='gilt')
+    p.box((5.9, 1.05, 3.5), (7.3, 1.5, 4.7), silver, skip=('down',)); p.box((7.3, 1.05, 3.9), (11.6, 1.4, 4.3), silver, skip=('down',))
+    p.box((8.7, 1.05, 11.3), (10.1, 1.5, 12.5), silver, skip=('down',)); p.box((4.4, 1.05, 11.7), (8.7, 1.4, 12.1), silver, skip=('down',))
     return p, {}
-
 
 # ------------------------------------------------------------------------------------------------ the sleepless one, asleep
 _FUR, _PLUM, _GOLD, _LAMP = (_C(*a) for a in (('6a647c', '938da6', 'bab4c4', 'dcd6dc', 'f5f0ea'), ('1c1226', '2e1e3c', '432d55', '5b4070', '775a8c', '9a7dac'), ('7a4a12', 'b87a1c', 'e6ae34', 'ffdc6a'), ('d68a1a', 'f8c33a', 'ffe873', 'fffbd0')))

@@ -117,7 +117,7 @@ final class WingRenderers {
             return Math.max(super.getBlockLight(e, pos), Math.round(e.light * 5.0F));
         }
 
-        /** The frame is two pixels wide and one deep, as those of the paintings are, and the panes lie behind its face. */
+        /** The frame is two pixels wide and one and a half deep, and the panes lie a pixel behind its face. */
         @Override
         public void render(ViewEntity e, float yaw, float delta, MatrixStack m, VertexConsumerProvider consumers, int light) {
             Direction f = e.getHorizontalFacing();
@@ -135,7 +135,7 @@ final class WingRenderers {
             VertexConsumer buf = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(FRAME));
             BlockPos at = e.getDecorationBlockPos();
             light = Math.max(light & 0xFFFF, WorldRenderer.getLightmapCoordinates(world, at) & 0xFFFF) | Math.max(light & 0xFFFF0000, WorldRenderer.getLightmapCoordinates(world, at.up()) & 0xFFFF0000);
-            float z0 = 0.0F, z1 = P, k = 1.0F / 64.0F;
+            float z0 = 0.0F, z1 = 1.5F * P, k = 1.0F / 64.0F;
             // the panes with a haze on them, for as long as there is nothing to be seen
             quad(buf, p, -14, -14, 14, 14, 0.028F, 34 * k, 2 * k, 62 * k, 30 * k, light, 1.0F);
             // the frame: its four sides, each with its face, its outer edge and its inner one

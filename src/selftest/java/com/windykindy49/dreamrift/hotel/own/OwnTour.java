@@ -112,7 +112,7 @@ public final class OwnTour {
             Way way = WAYS.get(door);
             Suite.Hung h = s.doors.stream().filter(x -> x.pos.equals(way.at(home))).findFirst().orElseThrow();
             ServerWorld w = p.getServer().getOverworld();
-            Own.in(p, new Own.Place(s, h, w, h.pos, Own.Kind.TRUE), way.in, s.entry(), 0.0F);
+            Own.in(p, new Own.Place(s, h, w, h.pos, Own.Kind.TRUE), way.in, s.entry(Own.world(p.getServer())), 0.0F);
             Gate.wear(Own.world(p.getServer()), s.door(), w.getBlockState(h.pos), way.in, s, false);
         }
         OwnOpen.shut(s);
