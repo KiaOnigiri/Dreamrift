@@ -199,6 +199,7 @@ public final class Yours {
                     }
                     yaw = this.stare > 0 ? to : this.yaw;
                 }
+                Echoes.face(this.room, e);
                 e.go(this.at(p), yaw, pitch, how(p));
             }
         }

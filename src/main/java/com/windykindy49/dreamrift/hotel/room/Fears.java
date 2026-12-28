@@ -264,6 +264,7 @@ public final class Fears {
             if (this.shade == null || this.shade.isRemoved()) {
                 this.shade = this.room.spawn(HotelEntities.ECHO, this.at, 0.0F).as(to.id, EchoEntity.SHADE);
             }
+            Echoes.face(this.room, this.shade);
             this.shade.go(this.at, (float)(MathHelper.atan2(d.z, d.x) * 180.0 / Math.PI) - 90.0F, 0.0F, 0);
             if (d.horizontalLengthSquared() < 1.0 && Math.abs(d.y) < 1.8) {
                 this.shade.strike();
@@ -594,6 +595,7 @@ public final class Fears {
                 this.one = this.room.spawn(HotelEntities.ECHO, this.at, 180.0F).as(to.id, EchoEntity.SHADE);
             }
             Vec3d d = p.getPos().subtract(this.at);
+            Echoes.face(this.room, this.one);
             this.one.go(this.at, (float)(MathHelper.atan2(d.z, d.x) * 180.0 / Math.PI) - 90.0F, 0.0F, 0);
             this.one.hold(p.getMainHandStack());
             for (Lodger l : here) {

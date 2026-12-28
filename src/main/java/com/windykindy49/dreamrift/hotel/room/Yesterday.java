@@ -133,6 +133,7 @@ public final class Yesterday {
         if (g.echo == null || g.echo.isRemoved()) {
             g.echo = r.spawn(HotelEntities.ECHO, at, yaw).as(g.owner, EchoEntity.PAST);
         }
+        Echoes.face(r, g.echo);
         g.echo.go(at, yaw, 0.0F, v.sneaks(i) ? Trace.SNEAKS : 0);
         Vec3d before = where(r, v, g.at - step);
         double pace = at.subtract(before).horizontalLength();
@@ -552,6 +553,7 @@ public final class Yesterday {
                 if (w.echo == null || w.echo.isRemoved()) {
                     w.echo = this.room.spawn(HotelEntities.ECHO, at, yaw).as(l.id, EchoEntity.ECHO);
                 }
+                Echoes.face(this.room, w.echo);
                 w.echo.go(at, yaw, 6.0F, 0);
                 w.echo.hold(l.player().getMainHandStack());
                 while (w.printed < w.at + PACE * AHEAD) {

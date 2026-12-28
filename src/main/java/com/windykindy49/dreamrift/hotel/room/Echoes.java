@@ -9,6 +9,7 @@ import com.windykindy49.dreamrift.hotel.Room;
 import com.windykindy49.dreamrift.hotel.Trace;
 import com.windykindy49.dreamrift.hotel.Tremble;
 import com.windykindy49.dreamrift.hotel.entity.EchoEntity;
+import java.util.List;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -73,6 +74,14 @@ public final class Echoes {
         double x = at.x - Math.cos(a) * 0.13 * side, z = at.z - Math.sin(a) * 0.13 * side;
         // (the speed of it is no speed: it says which way the foot stood, and for how long it is to be seen)
         world.spawnParticles(past ? HotelParticles.PAST_STEP : HotelParticles.STEP, x, at.y + 0.02, z, 0, -Math.sin(a) * (side > 0 ? 1.0 : 1.5), ticks / 1000.0, Math.cos(a) * (side > 0 ? 1.0 : 1.5), 1.0);
+    }
+
+    /** Whoever goes about in a room with the face of a guest who is not there any more gets that of one who is: of somebody who has left nothing is drawn, and it would strike unseen. */
+    static void face(Room r, EchoEntity e) {
+        List<Lodger> here = r.here();
+        if (!here.isEmpty() && here.stream().noneMatch(l -> l.id.equals(e.owner()))) {
+            e.as(here.get(0).id, e.style());
+        }
     }
 
     /** Called once a tick for every guest. */
