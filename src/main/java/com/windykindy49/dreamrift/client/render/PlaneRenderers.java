@@ -63,7 +63,7 @@ public final class PlaneRenderers {
 
         @Override
         public void render(DreamFireflyEntity entity, float yaw, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
-            this.model.draw(matrices, vertexConsumers, light, entity.age + tickDelta + entity.getId() * 5.1F, entity.isDark() ? entity.getId() * 47.0F : yaw, entity.isDark(), null);
+            this.model.draw(matrices, vertexConsumers, light, entity.age + tickDelta + entity.getId() * 5.1F, entity.isDark() ? entity.getId() * 47.0F : yaw, entity.isDark());
             super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
         }
     }

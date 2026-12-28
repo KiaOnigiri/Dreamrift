@@ -97,9 +97,4 @@ public class CloudSheepModel {
     public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
         this.root.render(matrices, vertices, light, overlay, red, green, blue, alpha);
     }
-
-    /** To the part a collar lies on. */
-    public void toNeck(MatrixStack matrices) {
-        this.root.rotate(matrices);
-    }
 }

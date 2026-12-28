@@ -16,7 +16,7 @@ import net.minecraft.util.math.MathHelper;
 /** The cub of a wandering nightmare, no higher than a cat: six short legs, a head too large for it, horns for ears, a crest of three plates, and between its ribs a fire no larger than a lamp's. */
 public class NightmarelingModel {
     public static final EntityModelLayer LAYER = new EntityModelLayer(Dreamrift.id("nightmareling"), "main");
-    private final ModelPart body, head, earLeft, earRight, tail, tailTip;
+    private final ModelPart body, head, earLeft, earRight, tail, tailTip, collar;
     private final ModelPart[] legs = new ModelPart[6], plates = new ModelPart[3];
 
     public NightmarelingModel(ModelPart part) {
@@ -26,6 +26,7 @@ public class NightmarelingModel {
         this.earRight = this.head.getChild("ear_right");
         this.tail = this.body.getChild("tail");
         this.tailTip = this.tail.getChild("tail_tip");
+        this.collar = this.body.getChild("collar");
         for (int i = 0; i < 6; i++) {
             this.legs[i] = this.body.getChild("leg" + i);
         }
@@ -50,6 +51,8 @@ public class NightmarelingModel {
         }
         ModelPartData tail = body.addChild("tail", ModelPartBuilder.create().uv(8, 12).cuboid(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 4.0F), ModelTransform.pivot(0.0F, -1.0F, 3.5F));
         tail.addChild("tail_tip", ModelPartBuilder.create().uv(40, 10).cuboid(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 3.0F, new Dilation(-0.01F)), ModelTransform.pivot(0.0F, 0.0F, 3.5F));
+        // (just behind the head)
+        body.addChild("collar", ModelPartBuilder.create().uv(26, 16).cuboid(-3.0F, -2.5F, -3.0F, 6.0F, 5.0F, 1.0F), ModelTransform.NONE);
         return TexturedModelData.of(data, 64, 32);
     }
 
@@ -81,12 +84,8 @@ public class NightmarelingModel {
         this.tailTip.yaw = MathHelper.sin(t * 0.21F - 0.8F) * 0.35F;
     }
 
-    public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay) {
+    public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, boolean collared) {
+        this.collar.visible = collared;
         this.body.render(matrices, vertices, light, overlay);
-    }
-
-    /** To the part a collar lies on. */
-    public void toNeck(MatrixStack matrices) {
-        this.body.rotate(matrices);
     }
 }

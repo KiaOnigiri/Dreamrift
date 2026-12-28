@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """What is nothing but light, or little else: the rift in its six looks, the glow that lies round it, the threads one is sealed with; the firefly with its lamp, and the spark
-a companion is by day, and the collar it wears; a dream in the air, a shard of memory, an echo. All of it in whole pixels, a sixteenth of a block each, in three tones and no gradient, as the game's own portals and beams are: python3 tools/lights_tex.py"""
+a companion is by day; a dream in the air, a shard of memory, an echo. All of it in whole pixels, a sixteenth of a block each, in three tones and no gradient, as the game's own portals and beams are: python3 tools/lights_tex.py"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
 from px import rgb, save
-from skin import Skin, plain
 from tone import M
 
 CLEAR = (0, 0, 0, 0)
@@ -144,21 +143,6 @@ aoWWoa
     return img
 
 
-def collars():
-    """The collars of the companions (client/model/CollarModel.java): a band of onirite light, one pixel wide, and in the middle of either side a bead of gold."""
-    s = Skin(64, 32)
-    band, bead = [rgb(c) for c in ('2ec1af', '5cddc1', '9ef4d5')], rgb('f2be3a')
-    for name, u, v, w, h in (('firefly', 0, 0, 4, 4), ('nightmareling', 10, 0, 6, 5), ('shorn', 24, 0, 7, 6), ('calf', 40, 0, 9, 6), ('sheep', 0, 7, 11, 9)):
-        s.box(name, u, v, w, h, 1, [band[1]], plain, edges=0)
-        for face, (_, _, fw, fh) in s.faces(name).items():
-            for y in range(fh):
-                for x in range(fw):
-                    s.put(name, face, x, y, band[1] if (x + y) % 3 else band[(x + y) // 3 % 2 * 2])
-        for face in ('left', 'right'):
-            s.put(name, face, 0, h // 2, bead)
-    return s.img
-
-
 # ------------------------------------------------------------------ a dream in the air (client/render/DreamMoteRenderer.java): a star open and a star shut, 16 by 16 each
 def about(cells, far):
     """The places no farther than so many pixels from these, and not of them."""
@@ -234,6 +218,6 @@ def echo():
 if __name__ == '__main__':
     for n in LOOKS:
         save(rift(n), f'entity/{n}.png')
-    save(glow(), 'entity/rift_glow.png'); save(threads(), 'entity/rift_threads.png'); save(firefly(), 'entity/dream_firefly.png'); save(spark(), 'entity/companion_spark.png'); save(collars(), 'entity/companion_collar.png')
+    save(glow(), 'entity/rift_glow.png'); save(threads(), 'entity/rift_threads.png'); save(firefly(), 'entity/dream_firefly.png'); save(spark(), 'entity/companion_spark.png')
     save(dream(), 'entity/dream_mote.png'); save(shard(), 'entity/memory_shard.png'); save(echo(), 'entity/echo.png')
     print('lights painted')

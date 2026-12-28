@@ -1352,7 +1352,7 @@ ddddddd
         s.put('claws', face, col(0), 0, BONE[4]); s.put('claws', face, col(1), 0, BONE[2])
     s.save('entity/wandering_nightmare.png'); glow.save('entity/wandering_nightmare_eyes.png')
 
-CUB = dict(body=(0, 0, 5, 4, 8), skull=(26, 0, 6, 5, 5), ear=(48, 0, 2, 2, 4), snout=(26, 10, 4, 2, 3), tail_tip=(40, 10, 2, 2, 3), plate=(50, 10, 1, 3, 2), leg=(0, 12, 2, 5, 2), tail=(8, 12, 2, 2, 4))
+CUB = dict(body=(0, 0, 5, 4, 8), skull=(26, 0, 6, 5, 5), ear=(48, 0, 2, 2, 4), snout=(26, 10, 4, 2, 3), tail_tip=(40, 10, 2, 2, 3), plate=(50, 10, 1, 3, 2), leg=(0, 12, 2, 5, 2), tail=(8, 12, 2, 2, 4), collar=(26, 16, 6, 5, 1))
 
 @creature
 def nightmareling():
@@ -1373,6 +1373,9 @@ def nightmareling():
                         c = horn[2 if face == 'top' else 0 if face == 'bottom' else max(0, h - 1 - y)]
                     elif name == 'leg':
                         c = (bone if face == 'front' else horn[1]) if y == h - 1 and face not in ('top', 'bottom') else low if y < 2 or face in ('top', 'bottom') else horn[0]
+                    elif name == 'collar':
+                        shine(s, glow, name, face, x, y, rgb('4fd8c4') if (x + y) % 3 else rgb('c8fff4'), day=0.6, night=0.4)
+                        continue
                     elif name == 'tail_tip':
                         shine(s, glow, name, face, x, y, (coal, ember, fire)[behind])      # it glows at the end, and less towards the root
                         continue
