@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "dreamrift:block/star_splinter"
+    },
+    "facing=down": {
+      "model": "dreamrift:block/star_splinter",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "dreamrift:block/star_splinter",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "dreamrift:block/star_splinter",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dreamrift:block/star_splinter",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east": {
+      "model": "dreamrift:block/star_splinter",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

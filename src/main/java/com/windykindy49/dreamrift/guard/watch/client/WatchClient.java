@@ -25,6 +25,7 @@ public final class WatchClient {
         EntityModelLayerRegistry.registerModelLayer(HollowGuardRenderer.SHELL, HollowGuardRenderer::shell);
         BlockEntityRendererFactories.register(Watch.STONE_OWL_ENTITY, StoneOwlRenderer::new);
         EntityRendererRegistry.register(Watch.HOLLOW_GUARD, HollowGuardRenderer::new);
+        EntityRendererRegistry.register(Watch.GUARD_ARROW, net.minecraft.client.render.entity.ArrowEntityRenderer::new);
         BuiltinItemRendererRegistry.INSTANCE.register(Watch.STONE_OWL_ITEM, StoneOwlRenderer::item);
         ModelPredicateProviderRegistry.register(Watch.WATCH_CANDLE, Dreamrift.id("burnt"), (stack, world, who, seed) -> WatchCandleItem.burnt(stack));
         ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {

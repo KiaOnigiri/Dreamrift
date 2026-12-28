@@ -18,7 +18,7 @@ public abstract class NoWayOutMixin {
 
     @Inject(method = "moveToWorld", at = @At("HEAD"), cancellable = true)
     private void dreamrift$nowhere(ServerWorld destination, CallbackInfoReturnable<Entity> cir) {
-        if (WakingWorld.is(this.getWorld())) {
+        if (WakingWorld.passing(this.getWorld())) {
             cir.setReturnValue(null);
         }
     }

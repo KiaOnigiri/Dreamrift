@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:storyteller"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.story_heard.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.story_heard.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:deeds/root"
+}

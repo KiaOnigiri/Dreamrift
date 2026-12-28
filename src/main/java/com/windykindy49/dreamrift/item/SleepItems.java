@@ -76,7 +76,8 @@ public final class SleepItems {
 
         @Override
         public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-            return ItemUsage.consumeHeldItem(world, user, hand);
+            // (on the island of a watch there is only a picture of it, and that cures nobody: it is for the flowers there)
+            return com.windykindy49.dreamrift.quiet.QuietWorld.is(world) ? TypedActionResult.pass(user.getStackInHand(hand)) : ItemUsage.consumeHeldItem(world, user, hand);
         }
 
         @Override

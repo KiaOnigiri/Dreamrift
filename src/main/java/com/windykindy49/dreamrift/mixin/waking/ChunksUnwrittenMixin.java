@@ -20,7 +20,7 @@ public abstract class ChunksUnwrittenMixin {
 
     @Inject(method = "save(Lnet/minecraft/world/chunk/Chunk;)Z", at = @At("HEAD"), cancellable = true)
     private void dreamrift$unwritten(Chunk chunk, CallbackInfoReturnable<Boolean> cir) {
-        if (WakingWorld.is(this.world)) {
+        if (WakingWorld.passing(this.world)) {
             chunk.setNeedsSaving(false);
             cir.setReturnValue(false);
         }

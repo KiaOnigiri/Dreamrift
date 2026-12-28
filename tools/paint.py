@@ -18,9 +18,13 @@ PASSES = ('gen_textures tex3 tex4 tex5 tex5b tex5c tex5d tex5e tex5f tex5g tex5h
           'night_tex guard_watch_tex '                    # a night that is borrowed: the bottle, the nails; those who stand watch: the stone owl, the candle in an empty helmet
           'own_tex own_tex2 own_roofs own_cards '                    # a number of one's own, and the wing beyond the hundredth
           'waking_tex '                                    # the chapter «A false awakening»
+          'quiet_tex quiet_mobs '                          # the quiet hour: the chair, the clock in the sky, whoever comes
           'deep_tex deep_mobs deep_bell deep_gui '         # deep sleep: its grounds, things small and solid, creatures, the bell, screens
-          'bed_tex bed_tex2 bed_tex3 bed_doll bed_tex4 bed_tex5 bed_stick bed_mobs bed_page5 bed_draw2 bed_draw3 bed_leaves '     # under the bed: what the room is made of, things, bricks, creatures, drawings in wax
-          'guard_night_tex').split()     # and those who stand guard by night: the moonflower, the sentinel spindle
+          'bed_tex bed_tex2 bed_tex3 bed_doll bed_tex4 bed_tex5 bed_stick bed_mobs bed_page5 bed_draw2 bed_draw3 bed_leaves '     # under the bed: what the room is made of, things, bricks, creatures
+          'guard_night_tex '                               # and those who stand guard by night: the moonflower, the sentinel spindle
+          'guard_strange_tex '                             # the guards that are found: a door without a wall
+          'guard_shade_tex '                               # those who have hardly a body: one's own shadow, the storyteller
+          'guard_kept_tex guard_kept_mobs').split()        # what has to be kept for one night, and who comes for it
 
 if __name__ == '__main__':
     t = time.time()

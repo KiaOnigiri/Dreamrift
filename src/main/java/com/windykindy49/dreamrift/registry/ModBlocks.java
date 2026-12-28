@@ -35,6 +35,7 @@ public final class ModBlocks {
     public static final Block PIN_NAIL = nail("pin_nail", com.windykindy49.dreamrift.block.MoonNailBlock.Grade.PIN, MapColor.RED);
     public static final Block DOUBLE_NAIL = nail("double_nail", com.windykindy49.dreamrift.block.MoonNailBlock.Grade.DOUBLE, MapColor.IRON_GRAY);
     public static final Block THIRTEENTH_NAIL = nail("thirteenth_nail", com.windykindy49.dreamrift.block.MoonNailBlock.Grade.THIRTEENTH, MapColor.GOLD);
+    public static final Block COCKEREL_NAIL = nail("cockerel_nail", com.windykindy49.dreamrift.block.MoonNailBlock.Grade.COCKEREL, MapColor.ORANGE);
     /** What is kept of the last ones of the chapters beside the way. */
     public static final Block MANAGER_TROPHY = add("manager_trophy", new com.windykindy49.dreamrift.block.Keepsakes.Pendulum(FabricBlockSettings.create().mapColor(MapColor.DARK_RED).strength(1.5F).sounds(BlockSoundGroup.WOOD).nonOpaque()
         .pistonBehavior(PistonBehavior.BLOCK)));

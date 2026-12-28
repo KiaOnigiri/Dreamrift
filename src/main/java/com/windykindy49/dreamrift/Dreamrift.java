@@ -49,6 +49,7 @@ public final class Dreamrift implements ModInitializer {
         com.windykindy49.dreamrift.guard.Foes.init();
         com.windykindy49.dreamrift.core.Fright.init();
         com.windykindy49.dreamrift.guard.Muster.init();
+        com.windykindy49.dreamrift.guard.Mind.init();
         Visits.init();
         DayDiary.init();
         com.windykindy49.dreamrift.core.DiaryEvents.init();
@@ -101,13 +102,17 @@ public final class Dreamrift implements ModInitializer {
         com.windykindy49.dreamrift.plane.FirstDream.init();
         com.windykindy49.dreamrift.hotel.Hotel.init();
         com.windykindy49.dreamrift.waking.Waking.init();
+        com.windykindy49.dreamrift.quiet.Quiet.init();
         com.windykindy49.dreamrift.bed.Bed.init();
         com.windykindy49.dreamrift.guard.watch.Watch.init();
+        com.windykindy49.dreamrift.guard.strange.Strange.init();
         net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.RECIPE_SERIALIZER, id("moon_notch"), com.windykindy49.dreamrift.forge.MoonNotchRecipe.SERIALIZER);
         net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.RECIPE_SERIALIZER, id("keeps_trophy"), com.windykindy49.dreamrift.item.KeepsTrophyRecipe.SERIALIZER);
         net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.RECIPE_SERIALIZER, id("setting"), com.windykindy49.dreamrift.item.OniriteItems.Setting.SERIALIZER);
         com.windykindy49.dreamrift.deep.Deep.init();
         com.windykindy49.dreamrift.guard.night.NightGuards.init();
+        com.windykindy49.dreamrift.guard.shade.ShadeGuards.init();
+        com.windykindy49.dreamrift.guard.kept.KeptThings.init();
         com.windykindy49.dreamrift.core.Burning.init();
         if (System.getProperty("dreamrift.selftest") != null) {
             try {

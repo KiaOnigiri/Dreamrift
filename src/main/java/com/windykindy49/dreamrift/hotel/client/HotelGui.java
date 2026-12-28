@@ -126,6 +126,7 @@ public final class HotelGui {
                 c.drawTexture(DESK, x + (this.width - this.sign[2]) / 2, y + (this.height - this.sign[3]) / 2, this.sign[0], this.sign[1], this.sign[2], this.sign[3], 512, 256);
             } else if (!this.stack.isEmpty()) {
                 c.drawItem(this.stack, x + 2, y + (this.height - 16) / 2);
+                c.drawItemInSlot(font, this.stack, x + 2, y + (this.height - 16) / 2);
                 Words.line(c, font, this.getMessage(), x + this.width - 5, y + (this.height - 8) / 2, this.width - 22, 1, this.active ? this.ink : 0x8A7560, true);
             } else {
                 Words.line(c, font, this.getMessage(), x + this.width / 2, y + (this.height - 8) / 2, this.width - 4, 0, this.active ? this.ink : 0x8A7560, true);

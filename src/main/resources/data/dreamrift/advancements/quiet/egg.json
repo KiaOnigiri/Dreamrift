@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:quiet_egg"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.quiet.egg.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.quiet.egg.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:quiet/cockerel"
+}

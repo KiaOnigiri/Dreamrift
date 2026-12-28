@@ -58,8 +58,8 @@ def apart(out):
 
 
 class Prop:
-    def __init__(self, name, size=None, kind='block'):
-        self.name, self.kind, self.size = name, kind, size
+    def __init__(self, name, size=None, kind='block', of='deep_'):
+        self.name, self.kind, self.size, self.of = name, kind, size, of          # (of: what the names of its files begin with)
         self.boxes, self.marks, self.after, self.pushes = [], [], [], []
         self.extra, self.place = {}, None
 
@@ -155,7 +155,7 @@ class Prop:
         return apart(out)
 
     def model(self, mod='dreamrift', **extra):
-        tex = '%s:%s/deep_%s' % (mod, self.kind, self.name)
+        tex = '%s:%s/%s%s' % (mod, self.kind, self.of, self.name)
         m = {'parent': 'minecraft:block/block', 'textures': {'p': tex, 'particle': tex}, 'elements': self.elements()}
         m.update(self.extra); m.update(extra)
         return m

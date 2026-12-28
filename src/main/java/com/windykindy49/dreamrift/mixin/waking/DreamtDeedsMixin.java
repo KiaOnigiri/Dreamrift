@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ServerPlayerEntity.class)
 public abstract class DreamtDeedsMixin {
     private boolean dreamrift$dreamt() {
-        return WakingWorld.is(((Entity)(Object)this).getWorld());
+        return WakingWorld.passing(((Entity)(Object)this).getWorld());
     }
 
     @Inject(method = "increaseStat", at = @At("HEAD"), cancellable = true)

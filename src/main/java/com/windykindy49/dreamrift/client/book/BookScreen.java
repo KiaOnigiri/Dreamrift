@@ -970,6 +970,9 @@ public class BookScreen extends Screen {
             if (e instanceof com.windykindy49.dreamrift.guard.watch.HollowGuardEntity guard) {
                 guard.pictured();
             }
+            if (e instanceof com.windykindy49.dreamrift.guard.shade.PinnedShadowEntity shadow) {
+                shadow.pictured(this.client.player);
+            }
             if (e instanceof com.windykindy49.dreamrift.entity.UninvitedEntity uninvited && k.variant() >= 0) {
                 uninvited.setMode(k.variant());
             }

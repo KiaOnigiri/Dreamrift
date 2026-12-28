@@ -86,6 +86,21 @@ public class SleepingBodyRenderer extends EntityRenderer<SleepingBodyEntity> {
             model.leftPants.copyTransform(model.leftLeg);
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - MathHelper.lerpAngleDegrees(tickDelta, body.prevYaw, body.getYaw())));
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(age * 0.175F) * 2.5F));
+        } else if (body.sits()) {
+            // nodded off on a chair: the chin on the chest, the hands on the knees
+            float nods = MathHelper.sin(age * 0.021F);
+            model.head.setAngles(0.60F + breath * 0.04F + nods * 0.05F, 0.10F, 0.15F + nods * 0.04F);
+            model.rightArm.setAngles(-0.66F + breath * 0.03F, -0.16F, 0.05F);
+            model.leftArm.setAngles(-0.62F + breath * 0.03F, 0.16F, -0.05F);
+            model.rightLeg.setAngles(-1.4137167F, 0.24F, 0.05F);
+            model.leftLeg.setAngles(-1.4137167F, -0.24F, -0.05F);
+            model.hat.copyTransform(model.head);
+            model.rightSleeve.copyTransform(model.rightArm);
+            model.leftSleeve.copyTransform(model.leftArm);
+            model.rightPants.copyTransform(model.rightLeg);
+            model.leftPants.copyTransform(model.leftLeg);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - body.getYaw()));
+            matrices.translate(0.0F, -0.62F, 0.0F);
         } else {
         // lay the figure on its back, head where the pillow is: in a bed the body is at the half with the pillow, and its feet reach over the other; on the ground it lies about the middle of where it is
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - body.getYaw()));
@@ -100,7 +115,7 @@ public class SleepingBodyRenderer extends EntityRenderer<SleepingBodyEntity> {
         matrices.pop();
 
         if (body.age % 34 == 0 && !MinecraftClient.getInstance().isPaused() && body.getWorld().random.nextInt(2) == 0) {
-            body.getWorld().addParticle(ModParticles.ZZZ, body.getX(), body.getY() + 0.5, body.getZ(), 0.01, 0.03, 0.0);
+            body.getWorld().addParticle(ModParticles.ZZZ, body.getX(), body.getY() + (body.sits() ? 0.95 : 0.5), body.getZ(), 0.01, 0.03, 0.0);
         }
         super.render(body, yaw, tickDelta, matrices, vertexConsumers, light);
     }

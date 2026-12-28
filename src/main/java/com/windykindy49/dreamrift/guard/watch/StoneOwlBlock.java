@@ -3,6 +3,8 @@ package com.windykindy49.dreamrift.guard.watch;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.night.Grounds;
+import com.windykindy49.dreamrift.quiet.QuietGear;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
@@ -84,16 +86,8 @@ public class StoneOwlBlock extends BlockWithEntity implements Waterloggable {
 
     @Override
     public BlockState getPlacementState(ItemPlacementContext ctx) {
-        if (ctx.getPlayer() instanceof ServerPlayerEntity p && ctx.getWorld() instanceof ServerWorld world) {
-            boolean allowed = Owls.allowed(p, world, ctx.getBlockPos());
-            if (!allowed) {
-                p.sendMessage(Text.translatable("message.dreamrift.stone_owl.elsewhere"), true);
-            }
-            if (!allowed || !Muster.room(p, ctx.getBlockPos())) {
-                // (their own game has taken it out of their hand already)
-                p.currentScreenHandler.syncState();
-                return null;
-            }
+        if (Grounds.refused(ctx.getWorld(), ctx.getBlockPos(), ctx.getPlayer()) || Grounds.full(ctx.getPlayer(), ctx.getBlockPos())) {
+            return null;
         }
         return this.getDefaultState().with(ROTATION, RotationPropertyHelper.fromYaw(ctx.getPlayerYaw() + 180.0F)).with(Properties.WATERLOGGED, ctx.getWorld().getFluidState(ctx.getBlockPos()).getFluid() == Fluids.WATER);
     }
@@ -194,15 +188,22 @@ public class StoneOwlBlock extends BlockWithEntity implements Waterloggable {
             return List.of();
         }
         List<ItemStack> as = super.getDroppedStacks(state, builder);
-        if (state.get(STRANGERS) && builder.getOptional(LootContextParameters.BLOCK_ENTITY) instanceof StoneOwlBlockEntity owl && Muster.won(builder.getWorld().getServer(), owl.owner(), Muster.Won.BOGEY)) {
-            as.stream().filter(s -> s.isOf(Watch.STONE_OWL_ITEM)).forEach(StoneOwlBlockEntity::keep);
+        if (as.isEmpty() || !(builder.getOptional(LootContextParameters.BLOCK_ENTITY) instanceof StoneOwlBlockEntity owl)) {
+            return as;
+        }
+        if (Muster.won(builder.getWorld().getServer(), owl.owner(), Muster.Won.BOGEY)) {
+            as.stream().filter(s -> s.isOf(Watch.STONE_OWL_ITEM)).forEach(s -> StoneOwlBlockEntity.keep(s, state.get(STRANGERS), owl.lens()));
+        } else if (owl.lens()) {
+            as = new java.util.ArrayList<>(as);
+            as.add(new ItemStack(QuietGear.LENS));
         }
         return as;
     }
 
     @Override
     public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (!(world.getBlockEntity(pos) instanceof StoneOwlBlockEntity owl)) {
+        if (!(world.getBlockEntity(pos) instanceof StoneOwlBlockEntity owl) || !owl.lens() && player.getStackInHand(hand).isOf(QuietGear.LENS)) {
+            // (what is held out to it then is for the thing itself to say)
             return ActionResult.PASS;
         }
         if (player instanceof ServerPlayerEntity p) {

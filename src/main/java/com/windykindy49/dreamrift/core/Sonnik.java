@@ -21,7 +21,7 @@ public final class Sonnik {
     public static final List<String> ENTRIES = List.of("sonnik", "moth", "lantern", "drowser", "sand", "core", "headboard", "first_dream", "dreams", "vial",
         "body", "time", "long_night", "night_vial", "moon_nail", "keepsakes", "guard_muster", "guard_owl", "guard_hollow", "sleepless", "edge", "diary", "shade", "pillow", "hourglass", "alarm", "bell", "brew", "shrine",
         "wonders", "creature_sleep", "spindle", "mob_dreams", "fragments", "token",
-        "guard_moonflower", "guard_spindle",
+        "guard_moonflower", "guard_spindle", "guard_door", "guard_rug", "guard_scarecrow", "guard_shadow", "guard_storyteller", "guard_star", "guard_flower",
         "thread", "moon_water", "interpreter", "essence", "mobile", "potions", "lulling", "nightmare", "seed", "fears", "fear_chase", "fear_darkness", "fear_doors", "fear_falling",
         "fear_silence", "fear_lateness", "fear_double", "fear_mire", "fear_familiar", "lucid", "gifts", "seepage", "stains", "healing", "bedside",
         "places", "omen", "window", "pets", "together", "diary_more", "villagers", "place_dreams", "great", "abode", "story",
@@ -56,14 +56,19 @@ public final class Sonnik {
         "bed_dust", "bed_sock_snake", "bed_broken", "bed_branch", "bed_travel_fort", "bed_door", "bed_doll_house", "bed_doll", "bed_seamstress", "bed_rapier", "bed_wardrobe", "bed_moth", "bed_hamster",
         "bed_grapple", "bed_sitter", "bed_hand", "bed_vial", "bed_below", "bed_bogey", "bed_bogey_after", "bed_star_lamp",
         "bed_others", "bed_others_pirates", "bed_others_space", "bed_others_castle", "bed_others_dinos", "bed_others_dacha", "bed_dread_height", "bed_dread_water", "bed_dread_storm", "bed_dread_silence",
-        "bed_gift_pirates", "bed_gift_space", "bed_gift_castle", "bed_gift_dinos", "bed_gift_dacha", "bed_books", "bed_book_1", "bed_book_2", "bed_book_3", "bed_pages", "bed_stickers");
+        "bed_gift_pirates", "bed_gift_space", "bed_gift_castle", "bed_gift_dinos", "bed_gift_dacha", "bed_books", "bed_book_1", "bed_book_2", "bed_book_3", "bed_pages", "bed_stickers",
+        "quiet_restless", "quiet_chair", "quiet_island", "quiet_sleep", "quiet_noise", "quiet_hands", "quiet_pillow", "quiet_light", "quiet_clock", "quiet_sleepless", "quiet_mosquito", "quiet_drop",
+        "quiet_creak", "quiet_draught", "quiet_shadow", "quiet_thought", "quiet_alarm", "quiet_cat", "quiet_cockerel", "quiet_sleepers", "quiet_things", "quiet_candle", "quiet_egg", "quiet_garden",
+        "quiet_chill", "quiet_moth", "quiet_snail", "quiet_pay", "quiet_watchman", "quiet_gear", "quiet_service", "quiet_thrower", "quiet_box", "quiet_watch_cat");
     /** The entries of the story of the First Dreamer: these are found where they lie and nowhere else, and a loose page never holds one. */
     public static final java.util.Set<String> STORY = java.util.Set.of("page_1", "page_2", "page_3", "page_4", "page_5", "page_6", "page_7", "page_8", "page_9",
         "page_10", "page_11", "page_12", "last_pier", "first_island");
     /** The entries of chapters apart, which are no part of the whole book, and which no loose page tells of before their own door has been found. */
-    public static final java.util.function.Predicate<String> APART = e -> e.startsWith("hotel_") || e.startsWith("own_") || e.startsWith("wing_") || e.startsWith("waking_") || e.startsWith("deep_") || e.startsWith("bed_");
-    /** What is no chapter, though some words of one wait for it: the book tells of a parcel once it has been opened, and not of the one farther on. */
-    public static final List<String> PARTS = List.of("wing_gift_200", "wing_gift_300", "wing_gift_500", "wing_gift_1000");
+    public static final java.util.function.Predicate<String> APART = e -> e.startsWith("hotel_") || e.startsWith("own_") || e.startsWith("wing_") || e.startsWith("waking_") || e.startsWith("deep_") || e.startsWith("bed_") || e.startsWith("quiet_");
+    /** That the First Cockerel has been beaten: his chapter is open to whoever has only seen him. */
+    private static final String COCKEREL_BEATEN = "quiet_cockerel_beaten";
+    /** What is no chapter, though some words of one wait for it: the book tells of a parcel once it has been opened, and not of the one farther on; and of what is left of the Cockerel once he is beaten. */
+    public static final List<String> PARTS = List.of("wing_gift_200", "wing_gift_300", "wing_gift_500", "wing_gift_1000", "quiet_cockerel_beaten");
     private static final Map<Item, String> BY_ITEM = new LinkedHashMap<>();
 
     private Sonnik() {
@@ -81,11 +86,20 @@ public final class Sonnik {
             BY_ITEM.put(flower, "guard_moonflower");
         }
         BY_ITEM.put(com.windykindy49.dreamrift.guard.night.NightGuards.SPINDLE_ITEM, "guard_spindle");
-        for (Item nail : List.of(ModItems.BAD_NAIL, ModItems.MIDNIGHT_NAIL, ModItems.EATER_NAIL, ModItems.SLEEPLESS_NAIL, ModItems.PIN_NAIL, ModItems.DOUBLE_NAIL, ModItems.THIRTEENTH_NAIL)) {
+        BY_ITEM.put(com.windykindy49.dreamrift.guard.shade.ShadeGuards.SHADOW_PIN, "guard_shadow");
+        BY_ITEM.put(com.windykindy49.dreamrift.guard.shade.ShadeGuards.STORYTELLER_ITEM, "guard_storyteller");
+        BY_ITEM.put(com.windykindy49.dreamrift.guard.kept.KeptThings.STAR, "guard_star");
+        BY_ITEM.put(com.windykindy49.dreamrift.guard.kept.KeptThings.SPLINTER_ITEM, "guard_star");
+        BY_ITEM.put(com.windykindy49.dreamrift.guard.kept.KeptThings.SEED, "guard_flower");
+        BY_ITEM.put(com.windykindy49.dreamrift.guard.kept.KeptThings.NECTAR, "guard_flower");
+        for (Item nail : List.of(ModItems.BAD_NAIL, ModItems.MIDNIGHT_NAIL, ModItems.EATER_NAIL, ModItems.SLEEPLESS_NAIL, ModItems.PIN_NAIL, ModItems.DOUBLE_NAIL, ModItems.THIRTEENTH_NAIL, ModItems.COCKEREL_NAIL)) {
             BY_ITEM.put(nail, "moon_nail");
         }
         BY_ITEM.put(com.windykindy49.dreamrift.guard.watch.Watch.STONE_OWL_ITEM, "guard_owl");
         BY_ITEM.put(com.windykindy49.dreamrift.guard.watch.Watch.WATCH_CANDLE, "guard_hollow");
+        BY_ITEM.put(com.windykindy49.dreamrift.guard.strange.Strange.NOWHERE_DOOR_ITEM, "guard_door");
+        BY_ITEM.put(com.windykindy49.dreamrift.guard.strange.Strange.HUNGRY_RUG_ITEM, "guard_rug");
+        BY_ITEM.put(com.windykindy49.dreamrift.guard.strange.Strange.SCARECROW_ITEM, "guard_scarecrow");
         for (Item trophy : List.of(ModItems.TERROR_TROPHY, ModItems.EATER_TROPHY, ModItems.MANAGER_TROPHY, ModItems.BOGEY_TROPHY, ModItems.DOUBLE_TROPHY)) {
             BY_ITEM.put(trophy, "keepsakes");
         }
@@ -331,7 +345,7 @@ public final class Sonnik {
             }
         }
         for (String e : PARTS) {
-            if (com.windykindy49.dreamrift.hotel.wing.Gifts.opened(d, e)) {
+            if (e.equals(COCKEREL_BEATEN) ? com.windykindy49.dreamrift.guard.Muster.Won.COCKEREL.by(d) : com.windykindy49.dreamrift.hotel.wing.Gifts.opened(d, e)) {
                 known.add(e);
             }
         }

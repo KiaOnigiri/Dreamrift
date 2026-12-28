@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "dreamrift:block/one_night_flower_0"
+    },
+    "stage=1": {
+      "model": "dreamrift:block/one_night_flower_1"
+    },
+    "stage=2": {
+      "model": "dreamrift:block/one_night_flower_2"
+    },
+    "stage=3": {
+      "model": "dreamrift:block/one_night_flower_3"
+    },
+    "stage=4": {
+      "model": "dreamrift:block/one_night_flower_4"
+    },
+    "stage=5": {
+      "model": "dreamrift:block/one_night_flower_5"
+    },
+    "stage=6": {
+      "model": "dreamrift:block/one_night_flower_6"
+    },
+    "stage=7": {
+      "model": "dreamrift:block/one_night_flower_7"
+    }
+  }
+}

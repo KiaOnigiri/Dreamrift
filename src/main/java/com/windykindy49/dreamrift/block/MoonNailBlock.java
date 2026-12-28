@@ -34,10 +34,10 @@ public class MoonNailBlock extends Block {
     /**
      * What a nail is made after, and with that how long it can hold the moon and how hard it is to draw. The sleepless one needs nobody to watch by it. The three from the chapters beside
      * the way have ways of their own: by a drawing pin as large as this whoever comes for it is no larger than a toy; one with two heads is in two places; and what the clock of the hotel
-     * has held goes back into the ground once by itself.
+     * has held goes back into the ground once by itself. The one that is made after a weathervane is brought from the watch that is kept in a dream: nearly drawn, it crows.
      */
     public enum Grade {
-        BAD, MIDNIGHT, EATER, SLEEPLESS, PIN, DOUBLE, THIRTEENTH;
+        BAD, MIDNIGHT, EATER, SLEEPLESS, PIN, DOUBLE, THIRTEENTH, COCKEREL;
 
         /** The longest it holds, in ticks. */
         public int holds() {
@@ -49,6 +49,7 @@ public class MoonNailBlock extends Block {
                 case PIN -> BorrowedNight.PIN_HOLDS;
                 case DOUBLE -> BorrowedNight.DOUBLE_HOLDS;
                 case THIRTEENTH -> BorrowedNight.THIRTEENTH_HOLDS;
+                case COCKEREL -> BorrowedNight.COCKEREL_HOLDS;
             };
         }
 
@@ -62,6 +63,7 @@ public class MoonNailBlock extends Block {
                 case PIN -> BorrowedNight.PIN_NOTCH;
                 case DOUBLE -> BorrowedNight.DOUBLE_NOTCH;
                 case THIRTEENTH -> BorrowedNight.THIRTEENTH_NOTCH;
+                case COCKEREL -> BorrowedNight.COCKEREL_NOTCH;
             };
         }
     }

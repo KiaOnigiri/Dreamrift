@@ -141,6 +141,10 @@ public final class Waking {
                 }
                 return ActionResult.SUCCESS;
             }
+            // (whoever stands in the field is nobody's, and a hand may be laid on them)
+            if (state.getBlock() instanceof com.windykindy49.dreamrift.guard.strange.ScarecrowBlock) {
+                return com.windykindy49.dreamrift.guard.strange.ScarecrowBlock.touch(world, hit.getBlockPos(), player);
+            }
             // what the mod's own things do is done for good, wherever they are; here they are only pictures of themselves
             if (own(state) && !(state.getBlock() instanceof DoorBlock)) {
                 return player.isSneaking() && !player.getStackInHand(hand).isEmpty() && !own(player.getStackInHand(hand)) ? ActionResult.PASS : ActionResult.SUCCESS;

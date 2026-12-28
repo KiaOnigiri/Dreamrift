@@ -1,0 +1,27 @@
+{
+  "type": "dreamrift:keeps_trophy",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "SIS",
+    " N "
+  ],
+  "key": {
+    "T": {
+      "tag": "dreamrift:trophies/double"
+    },
+    "S": {
+      "item": "dreamrift:nightmare_scrap"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    }
+  },
+  "result": {
+    "item": "dreamrift:shadow_pin",
+    "count": 2
+  }
+}

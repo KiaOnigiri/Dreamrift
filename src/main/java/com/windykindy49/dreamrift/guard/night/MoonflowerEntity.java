@@ -3,8 +3,13 @@ package com.windykindy49.dreamrift.guard.night;
 import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.Sonnik;
+import com.windykindy49.dreamrift.guard.Comer;
+import com.windykindy49.dreamrift.guard.Dreamt;
+import com.windykindy49.dreamrift.guard.Fitted;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.Through;
+import com.windykindy49.dreamrift.quiet.QuietGear;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -28,14 +33,12 @@ import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 
 /** What a moonflower knows and does: when to open and to shut, whom to shoot at, whether it has been watered, and how many of its petals are cut. It sits in the lower half. */
-public class MoonflowerEntity extends BlockEntity {
+public class MoonflowerEntity extends BlockEntity implements Dreamt, Fitted {
     /** How far it sees an enemy, in blocks; and one that has been pointed out to it by another guard. */
     public static double REACH = 14.0, MARKED = 22.0;
     /** How hard a seed hits: 2 is a heart. */
@@ -225,6 +228,34 @@ public class MoonflowerEntity extends BlockEntity {
         return true;
     }
 
+    /**
+     * Somebody gives it what it lives on. One that is young is grown up by it at once, as far as there is room over it; one that flowers has all its petals again, is whole, whatever has been done to it, and gathers light as if it had
+     * been watered.
+     */
+    @Override
+    public boolean fits(ItemStack what, ServerPlayerEntity by) {
+        if (!what.isOf(QuietGear.FEED) || !(this.world instanceof ServerWorld w) || this.dreamt()) {
+            return false;
+        }
+        boolean young = this.getCachedState().get(Moonflower.AGE) < Moonflower.GROWN, takes = false;
+        if (young) {
+            for (int n = 0; n < Moonflower.GROWN && NightGuards.MOONFLOWER.grow(w, this.pos, w.getBlockState(this.pos)); n++) {
+                takes = true;
+            }
+        } else if (!this.watered || this.bare > 0 || this.cuts > 0 || this.hurt >= 0L) {
+            this.watered = takes = true;
+            this.bare = this.cuts = 0;
+            this.hurt = -1L;
+            this.markDirty();
+            this.tell();
+        }
+        if (takes) {
+            w.playSound(null, this.pos, NightGuards.FLOWER_DRINKS, SoundCategory.BLOCKS, 0.9F, 1.1F + w.random.nextFloat() * 0.1F);
+            w.spawnParticles(NightGuards.MOTE, this.pos.getX() + 0.5, this.pos.getY() + (young ? 0.6 : 1.5), this.pos.getZ() + 0.5, 18, 0.35, 0.35, 0.35, 0.02);
+        }
+        return takes;
+    }
+
     /** Something has gone off beside it. It stands that, if it is the flower of one whose guards mend by themselves: its petals are gone, and it is shut till the morning. */
     boolean harmed() {
         if (!(this.world instanceof ServerWorld w) || !Muster.won(w.getServer(), this.owner, Muster.Won.EATER)) {
@@ -355,15 +386,11 @@ public class MoonflowerEntity extends BlockEntity {
     private boolean foe(LivingEntity e, Vec3d from) {
         boolean marked = Foes.marked(e);
         double reach = (marked ? Math.max(MARKED, REACH) : REACH) * this.farther;
-        return middle(e).squaredDistanceTo(from) <= reach * reach && (Foes.monster(e) || marked && Foes.stranger(e, this.owner) && Grounds.war((ServerWorld)this.world));
+        return middle(e).squaredDistanceTo(from) <= reach * reach && (Foes.monster(e, Comer.Blow.LIGHT) || marked && Foes.stranger(e, this.owner) && Grounds.war((ServerWorld)this.world));
     }
 
     private static boolean sees(ServerWorld world, Vec3d from, LivingEntity e) {
-        return clear(world, from, middle(e), e) || clear(world, from, e.getEyePos(), e);
-    }
-
-    static boolean clear(ServerWorld world, Vec3d from, Vec3d to, Entity e) {
-        return world.raycast(new RaycastContext(from, to, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, e)).getType() == HitResult.Type.MISS;
+        return Through.shown(e) && (Through.clear(world, from, middle(e), e) || Through.clear(world, from, e.getEyePos(), e));
     }
 
     private void shootOn(ServerWorld world, BlockPos pos, long now) {

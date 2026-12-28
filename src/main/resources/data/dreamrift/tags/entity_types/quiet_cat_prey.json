@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "dreamrift:quiet_mosquito",
+    "minecraft:silverfish",
+    "minecraft:endermite",
+    "minecraft:phantom",
+    "minecraft:vex",
+    {
+      "id": "dreamrift:dream_mote",
+      "required": false
+    }
+  ]
+}

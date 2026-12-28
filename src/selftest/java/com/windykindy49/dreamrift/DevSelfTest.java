@@ -394,11 +394,11 @@ public final class DevSelfTest {
     }
 
     /** What belongs to the chapters beside the way: each counts its own. */
-    static final String APART = "(hotel|waking|deep|own|wing)_.*|bed_(?!leash).*";
+    static final String APART = "(hotel|waking|deep|own|wing|quiet)_.*|bed_(?!leash).*|cockerel_trophy";
 
     /** Whether a thing, a creature or a deed of this name is of a chapter apart. */
     static boolean chapter(String path) {
-        return path.matches(APART) || path.matches("(hotel|waking|deep|bed)/.*");
+        return path.matches(APART) || path.matches("(hotel|waking|deep|bed|quiet)/.*");
     }
 
     /** Only the sittings of a large chapter, without those of the mod itself: a player, a piece of ground kept awake, and to work. */
@@ -438,6 +438,8 @@ public final class DevSelfTest {
             p.teleport(ow, 0.5, Y, 0.5, 0.0F, 0.0F);
         });
         DevWakingDoor.script(server, java.util.Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
+        com.windykindy49.dreamrift.quiet.DevQuiet.script(server, java.util.Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
+        com.windykindy49.dreamrift.quiet.DevQuietGuards.script(server, java.util.Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
         after(5, () -> done = true);
     }
 
@@ -538,16 +540,16 @@ public final class DevSelfTest {
                 check("mixin audit", false);
             }
             check("dream dimension exists", DreamWorld.world(server) != null);
-            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 158);
-            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 98);
-            check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 38);
+            check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 170);
+            check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 105);
+            check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 45);
             // ---- the deeds: the tab of advancements, filled from what a dreamer knows and is
             {
                 net.minecraft.server.ServerAdvancementLoader deeds = server.getAdvancementLoader();
                 long count = deeds.getAdvancements().stream().filter(a -> a.getId().getNamespace().equals("dreamrift") && a.getId().getPath().startsWith("deeds/") && !chapter(a.getId().getPath().substring(6))).count();
                 boolean shown = deeds.getAdvancements().stream().filter(a -> a.getId().getNamespace().equals("dreamrift")).allMatch(a -> a.getDisplay() != null
                     && (a.getParent() != null || a.getId().getPath().endsWith("/root")));
-                check("the deeds are a tab of their own: a root and forty-nine deeds under it, each with a face", count == 50 && shown);
+                check("the deeds are a tab of their own: a root and fifty-six deeds under it, each with a face", count == 57 && shown);
                 ServerPlayerEntity doer = fake(server, "Doer");
                 java.util.function.Predicate<String> done = id -> doer.getAdvancementTracker().getProgress(deeds.get(Dreamrift.id("deeds/" + id))).isDone();
                 boolean none = !done.test("lighthouse") && !done.test("rank_1") && !done.test("all_fears") && !done.test("whole_book");
@@ -1131,13 +1133,26 @@ public final class DevSelfTest {
         if (!skip.contains("x1")) {
             DevBreaks.script(server);
         }
+        if (!skip.contains("g5")) {
+            com.windykindy49.dreamrift.guard.strange.StrangeTest1.script(server);
+        }
+        if (!skip.contains("g6")) {
+            com.windykindy49.dreamrift.guard.strange.StrangeTest2.script(server);
+        }
+        if (!skip.contains("g7")) {
+            com.windykindy49.dreamrift.guard.strange.StrangeTest3.script(server);
+        }
         // (a long one, and by itself: only where it is asked for by name)
         if (System.getProperty("dreamrift.trial") != null) {
             DevSelfTest5x.script(server);
         }
         DevWakingDoor.script(server, skip);
         DevDeepDoor.script(server, skip);
+        com.windykindy49.dreamrift.quiet.DevQuiet.script(server, skip);
         com.windykindy49.dreamrift.guard.night.DevNightGuards.script(server, skip);
+        com.windykindy49.dreamrift.guard.shade.DevShadeGuards.script(server, skip);
+        com.windykindy49.dreamrift.guard.kept.DevKeptThings.script(server, skip);
+        com.windykindy49.dreamrift.quiet.DevQuietGuards.script(server, skip);
         if (!skip.contains("6")) {
             DevSelfTest6.script(server);
         }

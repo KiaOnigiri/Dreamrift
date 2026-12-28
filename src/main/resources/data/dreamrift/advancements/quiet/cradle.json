@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:quiet_rattle"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.quiet.cradle.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.quiet.cradle.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:quiet/root"
+}

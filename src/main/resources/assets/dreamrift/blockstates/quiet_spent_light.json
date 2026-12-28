@@ -1,0 +1,43 @@
+{
+  "variants": {
+    "facing=east,looks=as_it_was": {
+      "model": "dreamrift:block/quiet_spent_light"
+    },
+    "facing=east,looks=torch": {
+      "model": "dreamrift:block/quiet_torch_spent"
+    },
+    "facing=east,looks=wall": {
+      "model": "dreamrift:block/quiet_torch_spent_wall"
+    },
+    "facing=south,looks=as_it_was": {
+      "model": "dreamrift:block/quiet_spent_light"
+    },
+    "facing=south,looks=torch": {
+      "model": "dreamrift:block/quiet_torch_spent"
+    },
+    "facing=south,looks=wall": {
+      "model": "dreamrift:block/quiet_torch_spent_wall",
+      "y": 90
+    },
+    "facing=west,looks=as_it_was": {
+      "model": "dreamrift:block/quiet_spent_light"
+    },
+    "facing=west,looks=torch": {
+      "model": "dreamrift:block/quiet_torch_spent"
+    },
+    "facing=west,looks=wall": {
+      "model": "dreamrift:block/quiet_torch_spent_wall",
+      "y": 180
+    },
+    "facing=north,looks=as_it_was": {
+      "model": "dreamrift:block/quiet_spent_light"
+    },
+    "facing=north,looks=torch": {
+      "model": "dreamrift:block/quiet_torch_spent"
+    },
+    "facing=north,looks=wall": {
+      "model": "dreamrift:block/quiet_torch_spent_wall",
+      "y": 270
+    }
+  }
+}

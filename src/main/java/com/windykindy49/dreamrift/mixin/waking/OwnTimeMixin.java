@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class OwnTimeMixin {
     @Inject(method = "sendTimeUpdatePackets(Lnet/minecraft/server/world/ServerWorld;)V", at = @At("HEAD"), cancellable = true)
     private void dreamrift$ownTime(ServerWorld world, CallbackInfo ci) {
-        if (WakingWorld.is(world)) {
+        if (WakingWorld.passing(world)) {
             ci.cancel();
         }
     }

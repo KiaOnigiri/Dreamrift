@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#dreamrift:guards",
+    {
+      "id": "dreamrift:moon_tub",
+      "required": false
+    }
+  ]
+}

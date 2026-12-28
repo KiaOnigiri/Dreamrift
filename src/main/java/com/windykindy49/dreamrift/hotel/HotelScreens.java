@@ -373,6 +373,9 @@ public final class HotelScreens {
         if (landing >= LIFT_PLAN) {
             offers.add(new Offer(new ItemStack(HotelItems.PLAN_LIFT), PLAN_PRICE));
         }
+        if (com.windykindy49.dreamrift.guard.strange.DoorDesk.given(p)) {
+            offers.add(new Offer(new ItemStack(com.windykindy49.dreamrift.guard.strange.Strange.NOWHERE_DOOR_ITEM, 2), com.windykindy49.dreamrift.guard.strange.DoorDesk.PRICE));
+        }
         if (Stay.lodger(p) != null && RoomService.serves(Stay.lodger(p).stay, landing)) {
             offers.add(new Offer(new ItemStack(HotelItems.SUPPER), SUPPER_PRICE));
         }

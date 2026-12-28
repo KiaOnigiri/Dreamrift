@@ -1,0 +1,34 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "dreamrift:moon_tub",
+      "required": false
+    },
+    {
+      "id": "dreamrift:moon_water",
+      "required": false
+    },
+    {
+      "id": "dreamrift:moon_spool",
+      "required": false
+    },
+    {
+      "id": "dreamrift:moon_petal",
+      "required": false
+    },
+    {
+      "id": "dreamrift:moon_tea",
+      "required": false
+    },
+    "dreamrift:quiet_owl_lens",
+    "dreamrift:sonnik",
+    "dreamrift:dream_thread",
+    "dreamrift:quiet_rattle",
+    "dreamrift:quiet_felt_soles",
+    "dreamrift:quiet_night_light",
+    "dreamrift:quiet_earplugs",
+    "dreamrift:quiet_nightcap",
+    "dreamrift:quiet_moon_feed"
+  ]
+}

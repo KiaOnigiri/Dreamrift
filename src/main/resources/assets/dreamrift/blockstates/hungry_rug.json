@@ -1,0 +1,46 @@
+{
+  "variants": {
+    "facing=north,mood=hungry": {
+      "model": "dreamrift:block/hungry_rug"
+    },
+    "facing=north,mood=holds": {
+      "model": "dreamrift:block/hungry_rug_rolled"
+    },
+    "facing=north,mood=full": {
+      "model": "dreamrift:block/hungry_rug"
+    },
+    "facing=east,mood=hungry": {
+      "model": "dreamrift:block/hungry_rug",
+      "y": 90
+    },
+    "facing=east,mood=holds": {
+      "model": "dreamrift:block/hungry_rug_rolled"
+    },
+    "facing=east,mood=full": {
+      "model": "dreamrift:block/hungry_rug",
+      "y": 90
+    },
+    "facing=south,mood=hungry": {
+      "model": "dreamrift:block/hungry_rug",
+      "y": 180
+    },
+    "facing=south,mood=holds": {
+      "model": "dreamrift:block/hungry_rug_rolled"
+    },
+    "facing=south,mood=full": {
+      "model": "dreamrift:block/hungry_rug",
+      "y": 180
+    },
+    "facing=west,mood=hungry": {
+      "model": "dreamrift:block/hungry_rug",
+      "y": 270
+    },
+    "facing=west,mood=holds": {
+      "model": "dreamrift:block/hungry_rug_rolled"
+    },
+    "facing=west,mood=full": {
+      "model": "dreamrift:block/hungry_rug",
+      "y": 270
+    }
+  }
+}

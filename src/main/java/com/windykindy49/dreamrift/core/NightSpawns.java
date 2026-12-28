@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.core;
 
 import com.windykindy49.dreamrift.entity.DreamMothEntity;
 import com.windykindy49.dreamrift.entity.DrowserEntity;
+import com.windykindy49.dreamrift.guard.kept.FlowerItems;
 import com.windykindy49.dreamrift.registry.ModEntities;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -64,7 +65,7 @@ public final class NightSpawns {
                 top = lure;
             }
             for (BlockPos p : lure != null ? List.<BlockPos>of() : BlockPos.iterate(top.add(-2, -1, -2), top.add(2, 3, 2))) {
-                if (DreamMothEntity.isLure(world, p)) {
+                if (DreamMothEntity.isLure(world, p) || FlowerItems.moonlit(world) && FlowerItems.hides(world, p, world.getBlockState(p))) {
                     lure = p.toImmutable();
                     break;
                 }

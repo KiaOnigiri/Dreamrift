@@ -225,7 +225,7 @@ public final class Rules {
             Invasion.enabled = json == null || !json.has("invasion") || json.get("invasion").getAsBoolean();
             Seepage.enabled = json == null || !json.has("seepage") || json.get("seepage").getAsBoolean();
             Wonders.on = json == null || !json.has("wonders") || json.get("wonders").getAsBoolean();
-            boolean whole = json != null && json.has("night_skip") && json.has("mirrored_worlds") && json.has("claims_hide_chests") && json.has("claims_stop_gaze") && json.has("seepage") && json.has("wonders") && json.has("world_warning") && json.has("hotel") && json.has("own_rooms") && json.has("false_awakening") && json.has("deep_sleep") && json.has("under_the_bed");
+            boolean whole = json != null && json.has("night_skip") && json.has("mirrored_worlds") && json.has("claims_hide_chests") && json.has("claims_stop_gaze") && json.has("seepage") && json.has("wonders") && json.has("world_warning") && json.has("hotel") && json.has("own_rooms") && json.has("false_awakening") && json.has("deep_sleep") && json.has("under_the_bed") && json.has("quiet_hours");
             String house = json == null || !json.has("hotel") ? "on" : json.get("hotel").getAsString().toLowerCase(Locale.ROOT);
             hotel = !house.equals("off");
             hotelGentle = house.equals("gentle");
@@ -238,6 +238,7 @@ public final class Rules {
             claimsHideChests = json == null || !json.has("claims_hide_chests") || json.get("claims_hide_chests").getAsBoolean();
             claimsStopGaze = json == null || !json.has("claims_stop_gaze") || json.get("claims_stop_gaze").getAsBoolean();
             com.windykindy49.dreamrift.waking.Waking.ON = json == null || !json.has("false_awakening") || json.get("false_awakening").getAsBoolean() ? 1 : 0;
+            com.windykindy49.dreamrift.quiet.Quiet.ON = json == null || !json.has("quiet_hours") || json.get("quiet_hours").getAsBoolean() ? 1 : 0;
             com.windykindy49.dreamrift.deep.DeepConfig.chapter = json == null || !json.has("deep_sleep") || json.get("deep_sleep").getAsBoolean();
             com.windykindy49.dreamrift.bed.Bed.OPEN = json == null || !json.has("under_the_bed") || json.get("under_the_bed").getAsBoolean() ? 1 : 0;
             hideWorldWarning = json == null || !json.has("world_warning") || !json.get("world_warning").getAsString().equalsIgnoreCase("show");
@@ -282,6 +283,8 @@ public final class Rules {
         json.addProperty("deep_sleep", com.windykindy49.dreamrift.deep.DeepConfig.chapter);
         json.addProperty("_about_under_the_bed", "under_the_bed: whether the side chapter under the bed is enabled. false: no light comes from under any bed.");
         json.addProperty("under_the_bed", com.windykindy49.dreamrift.bed.Bed.OPEN != 0);
+        json.addProperty("_about_quiet_hours", "quiet_hours: whether the side chapter of the quiet hour is enabled. false: nobody nods off on a watchman's chair.");
+        json.addProperty("quiet_hours", com.windykindy49.dreamrift.quiet.Quiet.ON != 0);
         JsonObject rows = new JsonObject();
         for (Row row : Row.values()) {
             rows.addProperty(row.name().toLowerCase(Locale.ROOT), OWN.getOrDefault(row, ""));

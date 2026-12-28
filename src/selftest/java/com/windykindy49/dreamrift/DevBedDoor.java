@@ -82,13 +82,19 @@ public final class DevBedDoor {
     }
 
     static void script(MinecraftServer server, Set<String> skip) {
+        stage(server);
+        DevBedTest.script(server, skip);
+    }
+
+    /** A bed with a headboard by night, for whoever sits under it, whether it is their own sitting or another's. */
+    public static void stage(MinecraftServer server) {
+        DevBedTest.server = server;
         // (the sittings before may have left it day, neither bed nor headboard where they were, and somebody ill-disposed near them; and that it is dark the world knows a tick after)
         after(1, () -> {
             DevSelfTest.night();
             bed(DevSelfTest.ow);
             DevSelfTest.ow.getEntitiesByClass(net.minecraft.entity.mob.HostileEntity.class, new net.minecraft.util.math.Box(DevSelfTest.bedHead).expand(16.0), e -> true).forEach(net.minecraft.entity.Entity::discard);
         });
-        DevBedTest.script(server, skip);
     }
 
     private static void bed(ServerWorld ow) {

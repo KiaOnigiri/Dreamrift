@@ -1,6 +1,8 @@
 package com.windykindy49.dreamrift.guard.night;
 
 import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.guard.Fitted;
+import com.windykindy49.dreamrift.quiet.QuietGear;
 import com.windykindy49.dreamrift.registry.ModEffects;
 import com.windykindy49.dreamrift.registry.ModSoundGroups;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
@@ -105,6 +107,7 @@ public final class NightGuards {
     }
 
     public static void init() {
+        Fitted.knows(QuietGear.FEED);
         CompostingChanceRegistry.INSTANCE.add(PETAL, 0.5F);
         CompostingChanceRegistry.INSTANCE.add(BULB, 0.65F);
         CompostingChanceRegistry.INSTANCE.add(MOONFLOWER_ITEM, 0.85F);
@@ -116,6 +119,11 @@ public final class NightGuards {
             entries.add(Spindle.wound(SpindleEntity.DREAM));
             entries.add(Spindle.wound(SpindleEntity.MOON));
         });
+    }
+
+    /** What sets such a guard down: not where none may stand, and not one more than there may be. */
+    public static Item standing(Block guard, Item.Settings settings) {
+        return new NightItems.Standing(guard, settings);
     }
 
     /** The harm a seed of the flower does. Nobody stands behind it: whoever is hit has nobody to turn on. */
