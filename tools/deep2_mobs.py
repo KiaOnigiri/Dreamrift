@@ -88,13 +88,17 @@ def anchorman():
     horn = tones('8a7a66', 'b4a48a', 'd8cab0', 'f2e8d2', n=6)
 
     def claws(t):
-        # fingers end in horn, with teeth where they meet; on the palm of the large one a pale scar
+        # fingers end in horn: polished pale where they bite, with a chip out of that edge, ringed, and darker toward the root, where it goes over into the shell in tongues; there are teeth where they
+        # meet, and on the palm of the large one a pale scar
         z = t.lz
         tip = {'big_hand.1': -16, 'big_jaw': -9, 'small_hand.1': -12, 'small_jaw': -6}.get(t.part)
         if tip is not None:
-            far = z - tip
-            if far < 2.6:
-                return horn[4 if t.face == 'top' else 2 if t.face == 'bottom' else 3]
+            far = z - tip; level = t.face in ('top', 'bottom'); along = t.fx if level else t.fy; n = 'big_hand.1 big_jaw small_hand.1 small_jaw'.split().index(t.part)
+            if t.face == 'front':
+                return horn[int((('443414', '333223', '223333'), ('33223', '23333', '32233', '41443'), ('443', '323'), ('323', '344'))[n][t.fy][t.fx])]
+            if far < 2.6 or far < 3.6 and _hash(along, 'top bottom left right back'.split().index(t.face), 5 + n) > 0.55:
+                k = (4 if t.face == 'top' else 2 if t.face == 'bottom' else 3) + (1, 0, -1, -1)[int(far)] - (_hash(along, int(far), 17 + n) > 0.66)
+                return horn[max(0, min(5, k))]
             meets = (t.part.endswith('.1') and t.face == 'top') or (t.part.endswith('jaw') and t.face == 'bottom')
             if meets and int(z) % 2 == 0:
                 return horn[4]
