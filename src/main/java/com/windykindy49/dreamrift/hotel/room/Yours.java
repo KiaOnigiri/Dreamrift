@@ -144,12 +144,17 @@ public final class Yours {
             if (!first) {
                 return;
             }
-            for (Room.Place p : this.places) {
-                EchoEntity e = this.room.spawn(HotelEntities.ECHO, this.at(p), p.facing().asRotation()).as(this.who(), EchoEntity.SELF);
-                e.bare(this.all.size() == this.odd);
-                this.all.add(e);
+            for (int i = 0; i < this.places.size(); i++) {
+                this.all.add(this.stands(i));
             }
             this.yaw = this.places.isEmpty() ? 0.0F : this.places.get(this.odd).facing().asRotation();
+        }
+
+        private EchoEntity stands(int i) {
+            Room.Place p = this.places.get(i);
+            EchoEntity e = this.room.spawn(HotelEntities.ECHO, this.at(p), p.facing().asRotation()).as(this.who(), EchoEntity.SELF);
+            e.bare(i == this.odd);
+            return e;
         }
 
         private Vec3d at(Room.Place p) {
@@ -172,8 +177,12 @@ public final class Yours {
             for (int i = 0; i < this.all.size(); i++) {
                 EchoEntity e = this.all.get(i);
                 Room.Place p = this.places.get(i);
-                if (e.isRemoved() || e.going()) {
+                if (e.going()) {
                     continue;
+                }
+                if (e.isRemoved()) {
+                    // (nobody was here for a while, and they were gone with that; without the one who does not belong here the door would never give)
+                    this.all.set(i, e = this.stands(i));
                 }
                 float yaw = p.facing().asRotation(), pitch = p.arg().startsWith("lie") ? -30.0F : 8.0F * MathHelper.sin(this.room.age * 0.01F + i * 2.0F);
                 Lodger near = null;
