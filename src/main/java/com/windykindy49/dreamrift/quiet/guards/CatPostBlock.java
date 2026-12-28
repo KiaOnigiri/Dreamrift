@@ -202,6 +202,12 @@ public class CatPostBlock extends GuardBlock {
             }
         }
 
+        /** (the one that does the work here does not do it there) */
+        @Override
+        public void dreamt(NbtCompound kept) {
+            kept.remove("Works");
+        }
+
         @Override
         public NbtCompound toInitialChunkDataNbt() {
             // (whose it is and what it was is nobody's business but the server's)

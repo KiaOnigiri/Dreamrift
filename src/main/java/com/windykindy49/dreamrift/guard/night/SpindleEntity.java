@@ -5,7 +5,10 @@ import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.core.Slumber;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.entity.UninvitedEntity;
+import com.windykindy49.dreamrift.guard.Comer;
+import com.windykindy49.dreamrift.guard.Dreamt;
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.registry.ModItems;
@@ -54,7 +57,7 @@ import net.minecraft.world.World;
  * way one is going: whoever comes nearer has the needle in the ground behind them and comes no nearer, and whoever runs away, or a beast that strays from the herd, has the thread before them like a leash. What has
  * been let out one way is not given back. It holds one at a time, whatever it is wound with.
  */
-public class SpindleEntity extends BlockEntity {
+public class SpindleEntity extends BlockEntity implements Dreamt {
     /** How far it throws, in blocks. */
     public static double REACH = 12.0;
     /** For how long it holds one, in ticks: by a thread of dreams, and by a thread of the moon. */
@@ -392,7 +395,7 @@ public class SpindleEntity extends BlockEntity {
     private boolean fits(ServerWorld world, LivingEntity e) {
         SpindleEntity by = CAUGHT.get(e);
         Long until = LET_BE.get(e);
-        return (by == null || by == this || by.isRemoved()) && (until == null || until <= world.getTime()) && this.minds(e) && (!(e instanceof AnimalEntity || e instanceof WaterCreatureEntity) || this.strays(e))
+        return (by == null || by == this || by.isRemoved()) && (until == null || until <= world.getTime()) && Mind.lets(e, Mind.Way.HELD) && this.minds(e) && (!(e instanceof AnimalEntity || e instanceof WaterCreatureEntity) || this.strays(e))
             && this.sees(world, e);
     }
 
@@ -417,6 +420,9 @@ public class SpindleEntity extends BlockEntity {
             if (CAUGHT.remove(this.target, this) && this.state == HELD) {
                 LET_BE.put(this.target, this.target.getWorld().getTime() + LETS_BE);
                 this.target.removeStatusEffect(NightGuards.TIED);
+                if (this.target instanceof Comer c && c.mind().way() == Mind.Way.HELD) {
+                    c.mind().release();
+                }
             }
             this.target = null;
         }
@@ -520,6 +526,12 @@ public class SpindleEntity extends BlockEntity {
             this.reel(world);
             return;
         }
+        if (e instanceof Comer c && !c.mind().hold(this.holds())) {
+            // (it has slipped out of the noose: it was off the ground by then)
+            world.playSound(null, e.getBlockPos(), NightGuards.SPINDLE_TAUT, SoundCategory.BLOCKS, 0.7F, 1.4F);
+            this.reel(world);
+            return;
+        }
         double far = off.length();
         this.leash = e instanceof AnimalEntity || e instanceof WaterCreatureEntity || Foes.pressing(e) < 2 && this.leaves(e) > 0.09;
         this.bound = this.leash ? Math.max(KEEPS_OFF, far - 0.4) : Math.max(KEEPS_OFF, Math.min(this.reach(), far + TUG));
@@ -538,6 +550,12 @@ public class SpindleEntity extends BlockEntity {
         }
     }
 
+    /** For how long it holds somebody with the thread that is out now, in ticks. */
+    private int holds() {
+        return this.kind == MOON ? MOON_HOLDS : HOLDS;
+    }
+
+    /** (What is round a creature of the game's own is only a thread, and it struggles; one that comes for something stands still for it, as long as that is in its nature: see {@link Mind}.) */
     private void tie(LivingEntity e) {
         e.addStatusEffect(new StatusEffectInstance(NightGuards.TIED, 14, 0, true, false, true));
     }
@@ -564,7 +582,7 @@ public class SpindleEntity extends BlockEntity {
             this.reel(world);
             return;
         }
-        if (!this.inReach(this.leash ? 1.2 : 1.8) || this.since >= (this.kind == MOON ? MOON_HOLDS : HOLDS)) {
+        if (!this.inReach(this.leash ? 1.2 : 1.8) || this.since >= this.holds() || e instanceof Comer c && c.mind().left() <= 0) {
             this.reel(world);
             return;
         }

@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.guard.strange;
 import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.entity.UninvitedEntity;
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.guard.watch.Owls;
@@ -257,7 +258,7 @@ public class ScarecrowEntity extends StrangeBlockEntity {
         } else {
             // (nobody has seen what became of them: there is nothing left, and nothing to be had for it)
             leaves((MobEntity)e);
-            e.discard();
+            Mind.of((MobEntity)e).leave();
         }
         this.straw = at;
         this.say(world, at, Strange.STRAW_TAKES, 0.9F);

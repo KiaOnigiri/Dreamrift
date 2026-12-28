@@ -7,6 +7,8 @@ import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.guard.watch.HollowGuardEntity;
 import com.windykindy49.dreamrift.guard.watch.Owls;
+import com.windykindy49.dreamrift.quiet.Duty;
+import com.windykindy49.dreamrift.quiet.QuietWorld;
 import com.windykindy49.dreamrift.registry.ModParticles;
 import java.util.HashMap;
 import java.util.Map;
@@ -86,7 +88,10 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
         this.setOwner(by);
         this.until = world.getTime() + (this.kept >= 0 && Muster.won(world.getServer(), by, Muster.Won.BOGEY) ? this.kept : LOCKED);
         this.kept = -1;
-        if (Owls.dreamt(world)) {
+        if (alone(world)) {
+            if (QuietWorld.is(world)) {
+                this.enroll(world);
+            }
             return;
         }
         NowhereDoors doors = NowhereDoors.of(world.getServer());
@@ -113,6 +118,11 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
         }
     }
 
+    /** Where one door is enough: in a dream, and on the island of a watch. Whoever goes in at it comes out at the very edge, and there is no pair of them there, for the second would lead out of the dream. */
+    static boolean alone(ServerWorld world) {
+        return Owls.dreamt(world) || QuietWorld.is(world);
+    }
+
     private static boolean stands(BlockState state) {
         return state.getBlock() instanceof NowhereDoorBlock && state.get(NowhereDoorBlock.HALF) == DoubleBlockHalf.LOWER;
     }
@@ -130,7 +140,7 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
     @Override
     void enroll(ServerWorld world) {
         NowhereDoors.Leaf l = this.owner() == null ? null : NowhereDoors.of(world.getServer()).at(world, this.pos);
-        if (l != null && l.counts()) {
+        if (l != null && l.counts() || QuietWorld.is(world)) {
             Muster.enter(world, this.pos, this.owner(), "block.dreamrift.nowhere_door");
         }
     }
@@ -160,7 +170,7 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
     }
 
     private boolean leads(ServerWorld world) {
-        return Owls.dreamt(world) || NowhereDoors.of(world.getServer()).other(world, this.pos) != null;
+        return alone(world) || NowhereDoors.of(world.getServer()).other(world, this.pos) != null;
     }
 
     /** There is light under it when it leads somewhere, is not locked, and is awake. */
@@ -280,7 +290,7 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
         Vec3d to = null;
         float yaw = m.getYaw();
         NowhereDoorEntity other = null;
-        if (Owls.dreamt(world)) {
+        if (alone(world)) {
             to = this.edge(world, m);
         } else {
             NowhereDoors.Leaf l = NowhereDoors.of(server).other(world, this.pos);
@@ -343,6 +353,10 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
 
     /** In a dream there is no other door: whoever goes in at this one finds themselves at the very edge of it, and has all the way before them again. */
     private Vec3d edge(ServerWorld world, MobEntity m) {
+        if (QuietWorld.is(world)) {
+            Duty duty = Duty.at(world, this.pos.getX());
+            return duty == null ? null : duty.gate();
+        }
         ServerPlayerEntity host = Owls.dreamer(world, this.pos);
         if (host == null) {
             return null;

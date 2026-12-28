@@ -540,7 +540,7 @@ public final class DevSelfTest {
             check("dream dimension exists", DreamWorld.world(server) != null);
             check("items registered", Registries.ITEM.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 170);
             check("blocks registered", Registries.BLOCK.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 105);
-            check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 44);
+            check("entities registered", Registries.ENTITY_TYPE.getIds().stream().filter(i -> i.getNamespace().equals("dreamrift") && !i.getPath().matches(APART)).count() == 45);
             // ---- the deeds: the tab of advancements, filled from what a dreamer knows and is
             {
                 net.minecraft.server.ServerAdvancementLoader deeds = server.getAdvancementLoader();

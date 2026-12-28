@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.guard.strange;
 
 import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.strange.HungryRugBlock.Mood;
 import com.windykindy49.dreamrift.guard.watch.HollowGuardEntity;
@@ -156,7 +157,7 @@ public class HungryRugEntity extends StrangeBlockEntity {
     /** Whether it would have this one at all. Whoever goes on tiptoe is not noticed, guards leave each other alone, and other people are none of its business unless it has been told. */
     private boolean likes(LivingEntity e) {
         return e.isAlive() && !e.isRemoved() && !e.isSpectator() && (e instanceof MobEntity || e instanceof PlayerEntity p && !p.getAbilities().creativeMode) && !(e instanceof HollowGuardEntity)
-            && !Foes.boss(e) && e.getWidth() <= WIDEST && e.getHeight() <= HIGHEST && !e.hasVehicle() && !e.isSneaking() && !(e instanceof MobEntity m && m.isAiDisabled()) && !Sway.has(e)
+            && !Foes.boss(e) && e.getWidth() <= WIDEST && e.getHeight() <= HIGHEST && !e.hasVehicle() && !e.isSneaking() && !(e instanceof MobEntity m && (m.isAiDisabled() || !Mind.lets(m, Mind.Way.HELD))) && !Sway.has(e)
             && (this.wild || !Foes.stranger(e, this.owner()) || this.minds(e));
     }
 

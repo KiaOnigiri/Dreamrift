@@ -1,6 +1,8 @@
 package com.windykindy49.dreamrift.guard.watch;
 
 import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.guard.Fitted;
+import com.windykindy49.dreamrift.quiet.QuietGear;
 import com.windykindy49.dreamrift.registry.ModSoundGroups;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -63,6 +65,8 @@ public final class Watch {
     public static final Item WATCH_CANDLE = Registry.register(Registries.ITEM, Dreamrift.id("watch_candle"), new WatchCandleItem(new FabricItemSettings().maxCount(16)));
     public static final EntityType<HollowGuardEntity> HOLLOW_GUARD = Registry.register(Registries.ENTITY_TYPE, Dreamrift.id("hollow_guard"),
         FabricEntityTypeBuilder.<HollowGuardEntity>create(SpawnGroup.MISC, HollowGuardEntity::new).dimensions(EntityDimensions.changing(0.6F, 1.975F)).trackRangeBlocks(80).build());
+    public static final EntityType<GuardArrow> GUARD_ARROW = Registry.register(Registries.ENTITY_TYPE, Dreamrift.id("guard_arrow"),
+        FabricEntityTypeBuilder.<GuardArrow>create(SpawnGroup.MISC, GuardArrow::new).dimensions(EntityDimensions.fixed(0.5F, 0.5F)).trackRangeBlocks(64).trackedUpdateRate(20).disableSaving().disableSummon().build());
 
     private static final RegistryKey<ItemGroup> TAB = RegistryKey.of(RegistryKeys.ITEM_GROUP, Dreamrift.id("main"));
 
@@ -80,6 +84,7 @@ public final class Watch {
             }
         });
         FabricDefaultAttributeRegistry.register(HOLLOW_GUARD, HollowGuardEntity.attributes());
+        Fitted.knows(QuietGear.LENS);
         ItemGroupEvents.modifyEntriesEvent(TAB).register(entries -> {
             entries.add(STONE_OWL_ITEM);
             entries.add(WATCH_CANDLE);

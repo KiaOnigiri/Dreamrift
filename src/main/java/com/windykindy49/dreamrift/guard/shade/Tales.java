@@ -1,6 +1,8 @@
 package com.windykindy49.dreamrift.guard.shade;
 
+import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.guard.night.Grounds;
+import com.windykindy49.dreamrift.quiet.QuietWorld;
 import com.windykindy49.dreamrift.registry.ModParticles;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -12,12 +14,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.FuzzyTargeting;
-import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -27,11 +28,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.PersistentState;
+import net.minecraft.world.World;
 
-/** Which stories have been told tonight, who sits and listens to one just now, and who is on the way home from one. Whoever listens does not think: their feet and their eyes are led from here. */
+/** Which stories have been told tonight, who sits and listens to one just now, and who is on the way home from one. Where their feet take them meanwhile is a matter of their {@link Mind}, as with every guard. */
 public final class Tales extends PersistentState {
     /** A page with fewer letters on it than this holds nobody. */
     public static int LETTERS = 40;
@@ -40,7 +42,8 @@ public final class Tales extends PersistentState {
 
     private static final Map<LivingEntity, StorytellerEntity> LISTEN = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<LivingEntity, Long> LET_BE = Collections.synchronizedMap(new WeakHashMap<>());
-    private static final Map<LivingEntity, Home> HOME = Collections.synchronizedMap(new WeakHashMap<>());
+    /** Who is on the way home, and till when. */
+    private static final Map<MobEntity, Long> HOME = Collections.synchronizedMap(new WeakHashMap<>());
 
     /** By what a story is known again, and by how many it has been heard on which day. */
     private final Map<Long, Told> told = new HashMap<>();
@@ -48,13 +51,20 @@ public final class Tales extends PersistentState {
     private record Told(long day, int by) {
     }
 
-    private static final class Home {
-        private final Vec3d from;
-        private int walks;
+    /** What has been told on an island where somebody keeps a watch: by the island and by the story, by how many it has been heard there. Nobody at home has heard any of it, and it is gone with the night. */
+    private static final Map<Here, Integer> NIGHT = new HashMap<>();
 
-        private Home(Vec3d from) {
-            this.from = from;
-        }
+    private record Here(int place, long sign) {
+    }
+
+    /** On which island this is; -1 for anywhere else. */
+    private static int place(World world, BlockPos at) {
+        return QuietWorld.is(world) ? QuietWorld.placeAt(at.getX()) : -1;
+    }
+
+    /** A watch is over. */
+    public static void over(int place) {
+        NIGHT.keySet().removeIf(h -> h.place == place);
     }
 
     // ------------------------------------------------------------------------------------------------ what is in a book
@@ -129,13 +139,18 @@ public final class Tales extends PersistentState {
     }
 
     /** For how many there is still a place tonight in this story, wherever it is told: it has as many as it has pages, and whoever sits before one of its books just now has theirs. By the first light all are free again. */
-    static int room(ServerWorld world, Story story) {
-        Told t = of(world.getServer()).told.get(story.sign());
-        int gone = t == null || t.day() != Grounds.day(world) ? 0 : t.by();
+    static int room(ServerWorld world, BlockPos at, Story story) {
+        int place = place(world, at), gone;
+        if (place >= 0) {
+            gone = NIGHT.getOrDefault(new Here(place, story.sign()), 0);
+        } else {
+            Told t = of(world.getServer()).told.get(story.sign());
+            gone = t == null || t.day() != Grounds.day(world) ? 0 : t.by();
+        }
         if (!LISTEN.isEmpty()) {
             synchronized (LISTEN) {
                 for (StorytellerEntity by : LISTEN.values()) {
-                    gone += by.story().sign() == story.sign() ? 1 : 0;
+                    gone += by.story().sign() == story.sign() && place(by.getWorld(), by.getPos()) == place ? 1 : 0;
                 }
             }
         }
@@ -143,7 +158,12 @@ public final class Tales extends PersistentState {
     }
 
     /** So many more have heard it tonight. */
-    static void heard(ServerWorld world, Story story, int more) {
+    static void heard(ServerWorld world, BlockPos at, Story story, int more) {
+        int place = place(world, at);
+        if (place >= 0) {
+            NIGHT.merge(new Here(place, story.sign()), more, Integer::sum);
+            return;
+        }
         Tales t = of(world.getServer());
         long day = Grounds.day(world);
         t.told.values().removeIf(d -> d.day() != day);
@@ -154,6 +174,7 @@ public final class Tales extends PersistentState {
     /** As if nobody had heard anything yet, for checks. */
     static void forget(ServerWorld world) {
         of(world.getServer()).told.clear();
+        NIGHT.clear();
         LET_BE.clear();
     }
 
@@ -175,97 +196,52 @@ public final class Tales extends PersistentState {
         e.setTarget(null);
         e.setAttacking(false);
         e.clearActiveItem();
-        e.getNavigation().stop();
     }
 
     /** They get up, and are as they were. */
     static void rises(MobEntity e, StorytellerEntity by) {
         if (LISTEN.remove(e, by)) {
             LET_BE.put(e, e.getWorld().getTime() + LETS_BE);
+            if (Mind.busy(e)) {
+                Mind.of(e).release();
+            }
         }
     }
 
     /** They have heard it to the end, and have nothing more to look for here tonight. */
     static void home(MobEntity e, StorytellerEntity by, Vec3d from) {
         rises(e, by);
-        HOME.put(e, new Home(from));
+        HOME.put(e, e.getWorld().getTime() + GOES);
+        Mind.of(e).turn(from, GOES + 10);
     }
 
-    /** One tick of somebody who does not think for themselves just now. Says whether they are one. */
-    public static boolean leads(MobEntity e) {
-        if (LISTEN.isEmpty() && HOME.isEmpty() || !(e.getWorld() instanceof ServerWorld w)) {
-            return false;
+    /** Whoever has gone far enough is gone. Whoever belongs to somebody, or has something of somebody's, only stops where they are. */
+    private static void goes() {
+        if (HOME.isEmpty()) {
+            return;
         }
-        StorytellerEntity by = LISTEN.get(e);
-        if (by != null) {
-            if (by.isRemoved() || by.getWorld() != w) {
-                rises(e, by);
-                return false;
-            }
-            quiet(e);
-            by.leads(e);
-            return true;
-        }
-        Home h = HOME.get(e);
-        if (h == null) {
-            return false;
-        }
-        quiet(e);
-        if (h.walks++ % 30 == 0) {
-            Vec3d to = e instanceof PathAwareEntity p ? FuzzyTargeting.findFrom(p, 16, 5, h.from) : null;
-            if (to != null) {
-                e.getNavigation().startMovingTo(to.x, to.y, to.z, 0.9);
+        for (Map.Entry<MobEntity, Long> h : List.copyOf(HOME.entrySet())) {
+            MobEntity e = h.getKey();
+            if (e.isRemoved() || !e.isAlive() || !(e.getWorld() instanceof ServerWorld w)) {
+                HOME.remove(e);
+            } else if (w.getTime() >= h.getValue()) {
+                HOME.remove(e);
+                LET_BE.put(e, w.getTime() + LETS_BE * 3L);
+                Mind mind = Mind.of(e);
+                if (mind.belongs()) {
+                    mind.release();
+                    continue;
+                }
+                w.spawnParticles(ModParticles.DREAM_DUST, e.getX(), e.getBodyY(0.5), e.getZ(), 14, e.getWidth() * 0.4, e.getHeight() * 0.3, e.getWidth() * 0.4, 0.01);
+                w.playSound(null, e.getX(), e.getY(), e.getZ(), ShadeGuards.STORY_GONE, SoundCategory.NEUTRAL, 0.5F, 0.9F + w.random.nextFloat() * 0.2F);
+                mind.leave();
             }
         }
-        walks(e);
-        if (h.walks > GOES) {
-            HOME.remove(e);
-            LET_BE.put(e, w.getTime() + LETS_BE * 3L);
-            if (e.hasCustomName() || e.isPersistent() || e.cannotDespawn()) {
-                return true;                                                     // (whoever belongs to somebody, or has something of somebody's, only stops where they are)
-            }
-            w.spawnParticles(ModParticles.DREAM_DUST, e.getX(), e.getBodyY(0.5), e.getZ(), 14, e.getWidth() * 0.4, e.getHeight() * 0.3, e.getWidth() * 0.4, 0.01);
-            w.playSound(null, e.getX(), e.getY(), e.getZ(), ShadeGuards.STORY_GONE, SoundCategory.NEUTRAL, 0.5F, 0.9F + w.random.nextFloat() * 0.2F);
-            e.discard();
-        }
-        return true;
-    }
-
-    private static void quiet(MobEntity e) {
-        if (e.getTarget() != null) {
-            e.setTarget(null);
-        }
-        if (e instanceof CreeperEntity c) {
-            c.setFuseSpeed(-1);
-        }
-        if (e instanceof com.windykindy49.dreamrift.entity.SleeplessEntity s) {
-            s.onFoot();
-        }
-    }
-
-    /** The feet go on by themselves. */
-    static void walks(MobEntity e) {
-        e.getNavigation().tick();
-        e.getMoveControl().tick();
-        e.getLookControl().tick();
-        e.getJumpControl().tick();
-    }
-
-    /** And stand still, or lie before them; the eyes are where the story is. */
-    static void stays(MobEntity e, Vec3d eyes) {
-        e.getNavigation().stop();
-        e.forwardSpeed = 0.0F;
-        e.sidewaysSpeed = 0.0F;
-        e.upwardSpeed = 0.0F;
-        e.setJumping(false);
-        e.getLookControl().lookAt(eyes.x, eyes.y, eyes.z, 30.0F, 30.0F);
-        e.getLookControl().tick();
-        float yaw = (float)Math.toDegrees(MathHelper.atan2(eyes.z - e.getZ(), eyes.x - e.getX())) - 90.0F;
-        e.setYaw(MathHelper.stepUnwrappedAngleTowards(e.getYaw(), yaw, 12.0F));
-        e.bodyYaw = e.getYaw();
     }
 
     static void init() {
+        ServerTickEvents.END_SERVER_TICK.register(server -> goes());
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> NIGHT.clear());
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, source, amount) -> {
             if (amount > 0.0F && e instanceof MobEntity m && !(LISTEN.isEmpty() && HOME.isEmpty())) {
                 HOME.remove(e);

@@ -205,9 +205,10 @@ public final class Muster extends PersistentState {
         return QuietWorld.is(world) ? NIGHT : of(world.getServer()).posts.getOrDefault(name(world), Map.of());
     }
 
-    /** A watch is over, and with it all that stood there. */
+    /** A watch is over, and with it all that stood there, and whatever was told. */
     public static void over(int place) {
         NIGHT.values().removeIf(p -> QuietWorld.placeAt(p.pos.getX()) == place);
+        com.windykindy49.dreamrift.guard.shade.Tales.over(place);
     }
 
     private static String name(ServerWorld world) {

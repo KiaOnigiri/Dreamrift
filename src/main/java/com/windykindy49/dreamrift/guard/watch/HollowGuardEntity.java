@@ -6,8 +6,14 @@ import com.windykindy49.dreamrift.core.Rules;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.entity.SleepingBodyEntity;
+import com.windykindy49.dreamrift.guard.Dreamt;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.Through;
+import com.windykindy49.dreamrift.quiet.Firm;
+import com.windykindy49.dreamrift.quiet.Guards;
+import com.windykindy49.dreamrift.quiet.QuietGear;
+import com.windykindy49.dreamrift.quiet.QuietWorld;
 import com.windykindy49.dreamrift.registry.ModItems;
 import com.windykindy49.dreamrift.registry.ModParticles;
 import java.util.EnumMap;
@@ -75,7 +81,7 @@ import net.minecraft.world.World;
  * A suit of armour that has got up from its stand, because a candle has been lit in its helmet. There is nobody in it. It keeps the place it stood in, with whatever has been put into its hands, and when the
  * candle is out it is an armour stand again, in that place, with every thing it had. What it wears is written down apart from what is seen on it: whatever may happen to the one, the other comes home.
  */
-public class HollowGuardEntity extends PathAwareEntity {
+public class HollowGuardEntity extends PathAwareEntity implements Dreamt {
     /** The least a candle burns, in ticks; it does not go out before the morning either. */
     public static int BURNS = 12000;
     /** How far from its post the guard goes for an enemy, in blocks; and how far for one that has been pointed out to it. */
@@ -133,6 +139,8 @@ public class HollowGuardEntity extends PathAwareEntity {
     /** The place it has on the roll of the guards; and where it was when it was given that, for another may have been standing on the roll with the very same place. */
     private BlockPos post, stood;
     private BlockPos light;
+    /** It is only dreamt of, on the island of a watch, as it stands by that house awake. */
+    private boolean dreamt;
     private final Map<UUID, Integer> beyond = new HashMap<>();
     // ---- on the side of whoever looks at it
     private float rest, wasRest, cold, wasCold, low, wasLow;
@@ -292,13 +300,14 @@ public class HollowGuardEntity extends PathAwareEntity {
     static boolean raise(ServerPlayerEntity p, ArmorStandEntity stand, ItemStack candle) {
         ServerWorld world = p.getServerWorld();
         NbtCompound was = stand.writeNbt(new NbtCompound());
-        String no = SleepManager.isAsleep(p) || Owls.dreamt(world) || Foes.hushed(world, stand.getPos()) ? "elsewhere" : stand.getEquippedStack(EquipmentSlot.HEAD).isEmpty() ? "helmet" : null;
+        boolean island = QuietWorld.is(world);
+        String no = !island && SleepManager.isAsleep(p) || Owls.dreamt(world) || Foes.hushed(world, stand.getPos()) ? "elsewhere" : stand.getEquippedStack(EquipmentSlot.HEAD).isEmpty() ? "helmet" : null;
         if (no != null) {
             p.sendMessage(Text.translatable("message.dreamrift.watch_candle." + no), true);
             return false;
         }
-        // (one that has been set up for good by whoever made the map is not to be taken from its place; nor one on land that is guarded from this player)
-        if (Compat.guarded(world, stand.getBlockPos(), p) || stand.isMarker() || stand.isRemoved() || stand.isInvulnerable() || was.getInt("DisabledSlots") != 0 || stand.hasVehicle() || stand.hasPassengers()) {
+        // (one that has been set up for good by whoever made the map is not to be taken from its place; nor one on land that is guarded from this player. On an island all stands are as firm as the walls, and get up all the same)
+        if (Compat.guarded(world, stand.getBlockPos(), p) || stand.isMarker() || stand.isRemoved() || stand.isInvulnerable() && !island || was.getInt("DisabledSlots") != 0 || stand.hasVehicle() || stand.hasPassengers()) {
             return false;
         }
         HollowGuardEntity g = Watch.HOLLOW_GUARD.create(world);
@@ -332,6 +341,9 @@ public class HollowGuardEntity extends PathAwareEntity {
         g.prevBodyYaw = g.prevHeadYaw = stand.getYaw();
         g.setCustomName(stand.getCustomName());
         g.setCustomNameVisible(stand.isCustomNameVisible());
+        if (stand.getCommandTags().contains(QuietGear.SOFT)) {
+            g.addCommandTag(QuietGear.SOFT);
+        }
         g.setHealth(g.getMaxHealth());
         if (!world.spawnEntity(g)) {
             Muster.leave(world, g.post);
@@ -356,6 +368,9 @@ public class HollowGuardEntity extends PathAwareEntity {
      * though one may have walked off and another have got up in the very same place.
      */
     private void enroll(ServerWorld world) {
+        if (this.dreamt) {
+            return;
+        }
         BlockPos at = BlockPos.ofFloored(this.follows() ? this.getPos() : this.home);
         String who = this.post == null ? null : Muster.who(world, this.post);
         boolean mine = who == null || who.equals(ROLL);
@@ -497,16 +512,21 @@ public class HollowGuardEntity extends PathAwareEntity {
         }
         this.dim(world);
         if (n > 0 && world.getBlockState(at).isAir()) {
-            world.setBlockState(at, Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, Math.min(15, n)), 3);
+            this.sets(world, at, Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, Math.min(15, n)));
             this.light = at.toImmutable();
         }
     }
 
     private void dim(ServerWorld world) {
         if (this.light != null && world.getBlockState(this.light).isOf(Blocks.LIGHT)) {
-            world.setBlockState(this.light, Blocks.AIR.getDefaultState(), 3);
+            this.sets(world, this.light, Blocks.AIR.getDefaultState());
         }
         this.light = null;
+    }
+
+    /** (Nothing can be set on an island by hand; the light it goes about with is no work of anybody's hand.) */
+    private void sets(ServerWorld world, BlockPos at, BlockState what) {
+        Firm.own(() -> world.setBlockState(at, what, 3));
     }
 
     // ------------------------------------------------------------------------------------------------ hands laid on it
@@ -538,6 +558,9 @@ public class HollowGuardEntity extends PathAwareEntity {
             ItemStack stub = p.getAbilities().creativeMode ? ItemStack.EMPTY : this.stub(p.getServerWorld());
             if (!stub.isEmpty() && !p.getInventory().insertStack(stub)) {
                 p.dropItem(stub, false);
+            }
+            if (!this.dreamt) {
+                Guards.back(p);
             }
             this.snuff();
         } else if (p.isSneaking()) {
@@ -728,7 +751,7 @@ public class HollowGuardEntity extends PathAwareEntity {
     /** Whether there is, or has been, another with this candle: then there is nothing in this one, and it is gone with all that was seen on it. */
     private boolean copy(ServerWorld world) {
         HollowGuardEntity other = BURNING.get(this.candle);
-        if (LaidDown.of(world.getServer()).has(this.candle) || other != null && other != this && !other.isRemoved() && other.getServer() == world.getServer()) {
+        if (!QuietWorld.is(world) && LaidDown.of(world.getServer()).has(this.candle) || other != null && other != this && !other.isRemoved() && other.getServer() == world.getServer()) {
             this.over = true;
             this.dim(world);
             this.vanish(world);
@@ -749,7 +772,24 @@ public class HollowGuardEntity extends PathAwareEntity {
         this.setPitch(0.0F);
     }
 
+    /** By the house it guards somebody keeps a watch, and there it is as well: it has its post there, and a candle of its own. */
+    @Override
+    public void dreamt(Vec3d off) {
+        this.dreamt = true;
+        this.home = this.home.add(off);
+        this.post = this.stood = BlockPos.ofFloored(this.home);
+        this.light = null;
+        this.candle = UUID.randomUUID();
+        this.stand.remove("UUID");
+    }
+
     // ------------------------------------------------------------------------------------------------ whom it sees to
+
+    /** With its own eyes, as all who stand guard see: past whoever cannot be seen, unless they have been pointed out; and through walls where those are nothing. */
+    @Override
+    public boolean canSee(Entity e) {
+        return (!(e instanceof LivingEntity l) || Through.shown(l)) && (Through.walls(this.getWorld()) && e.getWorld() == this.getWorld() || super.canSee(e));
+    }
 
     /** The place it keeps: its post, or whoever it goes along with. */
     private Vec3d middle(ServerWorld world) {
@@ -1128,7 +1168,11 @@ public class HollowGuardEntity extends PathAwareEntity {
         }
         this.over = true;
         BURNING.remove(this.candle, this);
-        LaidDown.of(world.getServer()).add(this.candle);
+        // (what happens on an island is remembered nowhere)
+        boolean island = QuietWorld.is(world);
+        if (!island) {
+            LaidDown.of(world.getServer()).add(this.candle);
+        }
         if (this.post != null) {
             Muster.leave(world, this.post);
         }
@@ -1171,12 +1215,18 @@ public class HollowGuardEntity extends PathAwareEntity {
             }
             // (whom it minded, it minds again when it gets up the next time: with whoever has got the better of the Bogey)
             s.getCommandTags().removeIf(t -> t.startsWith(MINDS));
+            if (this.getCommandTags().contains(QuietGear.SOFT)) {
+                // (what has been glued under its boots stays there)
+                s.addCommandTag(QuietGear.SOFT);
+            }
             if (this.minds() && Muster.won(world.getServer(), this.owner, Muster.Won.BOGEY)) {
                 s.addCommandTag(MINDS + this.owner);
             }
-            stands = world.spawnEntity(s);
+            boolean[] did = {false};
+            Firm.own(() -> did[0] = world.spawnEntity(s));
+            stands = did[0];
         }
-        if (stands && beaten) {
+        if (stands && beaten && !island) {
             Map<EquipmentSlot, int[]> lost = new EnumMap<>(EquipmentSlot.class);
             for (EquipmentSlot slot : EquipmentSlot.values()) {
                 int before = this.has(slot).getDamage(), after = this.kept(slot, true).getDamage();
@@ -1242,7 +1292,7 @@ public class HollowGuardEntity extends PathAwareEntity {
     /** Whoever takes it out of the world, by whatever means: what it had stays. */
     @Override
     public void remove(RemovalReason reason) {
-        if (reason.shouldDestroy() && !this.over && this.getWorld() instanceof ServerWorld world && !this.stand.isEmpty()) {
+        if (reason.shouldDestroy() && !this.over && this.getWorld() instanceof ServerWorld world && !QuietWorld.is(world) && !this.stand.isEmpty()) {
             this.rest(world, false);
             return;
         }

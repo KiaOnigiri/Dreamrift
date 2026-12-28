@@ -976,6 +976,7 @@
   "block.dreamrift.stone_owl": "Stone Owl",
   "item.dreamrift.watch_candle": "Watchman's Candle",
   "entity.dreamrift.hollow_guard": "Hollow Guard",
+  "entity.dreamrift.guard_arrow": "Arrow",
   "message.dreamrift.stone_owl.elsewhere": "An owl can't be placed here",
   "message.dreamrift.stone_owl.monsters": "Warns of monsters",
   "message.dreamrift.stone_owl.strangers": "Warns of monsters and other players",

@@ -8,10 +8,13 @@ import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.guard.night.Grounds;
+import com.windykindy49.dreamrift.quiet.QuietWorld;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -33,14 +36,17 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 
 /**
- * Who has no shadow just now, and where it is. It is written down with whoever it belongs to: "Id" is the shadow that is out, "Day" the day on which that was, "Dreamt" whether it was left in a dream, "Out" whether
- * a light has wiped it out. Whoever's shadow has come back to them has the pin again as soon as they can take it.
+ * Who has no shadow just now, and where it is. It is written down with whoever it belongs to: "Id" is the shadow that is out, "Day" the day on which that was, "Dreamt" whether it was left in a dream, "Lent" whether
+ * on the island of a watch, "Out" whether a light has wiped it out. Whoever's shadow has come back to them has the pin again as soon as they can take it; but the pin that was used on an island was only the likeness of
+ * one, and when the watch is over all is as it was.
  */
 public final class Shadows {
     public static final Identifier WITHOUT = Dreamrift.id("shadowless");
     private static final String KEY = "shadow", PINS = "shadowPins";
     /** Those that are out and about in the world at this moment, by whose they are. */
     private static final Map<UUID, PinnedShadowEntity> OUT = new HashMap<>();
+    /** And those that are only dreamt of on an island. */
+    private static final Set<PinnedShadowEntity> DREAMT = new HashSet<>();
 
     private Shadows() {
     }
@@ -61,6 +67,7 @@ public final class Shadows {
         n.putUuid("Id", shadow.getUuid());
         n.putLong("Day", day);
         n.putBoolean("Dreamt", DreamWorld.isDreamWorld(shadow.getWorld()));
+        n.putBoolean("Lent", QuietWorld.is(shadow.getWorld()));
         DreamerState.of(p).memory.put(KEY, n);
         tell(p.getServer(), null);
     }
@@ -69,7 +76,7 @@ public final class Shadows {
     static void back(MinecraftServer server, UUID owner) {
         Dreamer d = owner == null ? null : DreamerState.peek(server, owner);
         if (without(d)) {
-            if (!d.memory.getCompound(KEY).getBoolean("Out")) {
+            if (!d.memory.getCompound(KEY).getBoolean("Out") && !d.memory.getCompound(KEY).getBoolean("Lent")) {
                 d.memory.putInt(PINS, d.memory.getInt(PINS) + 1);
             }
             d.memory.remove(KEY);
@@ -94,11 +101,22 @@ public final class Shadows {
 
     /** Something bright has gone off here: a blast, a stroke of lightning. No shadow near it is left. */
     public static void flash(ServerWorld world, Vec3d at, double far) {
-        for (PinnedShadowEntity s : List.copyOf(OUT.values())) {
+        for (PinnedShadowEntity s : all()) {
             if (s.getWorld() == world && !s.isRemoved() && s.getPos().isInRange(at, far)) {
                 s.wiped(world);
             }
         }
+    }
+
+    private static List<PinnedShadowEntity> all() {
+        List<PinnedShadowEntity> all = new ArrayList<>(OUT.values());
+        all.addAll(DREAMT);
+        return all;
+    }
+
+    /** Whether they have been given it back by the mere end of what it was in: a dream, if no light has wiped it out there, or a watch. */
+    private static boolean over(ServerPlayerEntity p, NbtCompound n) {
+        return n.getBoolean("Lent") ? !OUT.containsKey(p.getUuid()) && !QuietWorld.is(p.getWorld()) : n.getBoolean("Dreamt") && !n.getBoolean("Out") && !SleepManager.isAsleep(p);
     }
 
     /** Tells one, or everybody, who has no shadow. */
@@ -125,7 +143,7 @@ public final class Shadows {
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             Dreamer d = DreamerState.peek(server, p.getUuid());
             NbtCompound n = without(d) ? d.memory.getCompound(KEY) : null;
-            if (n != null && (Grounds.day(server.getOverworld()) > n.getLong("Day") || n.getBoolean("Dreamt") && !n.getBoolean("Out") && !SleepManager.isAsleep(p))) {
+            if (n != null && (Grounds.day(server.getOverworld()) > n.getLong("Day") || over(p, n))) {
                 // it is morning, or the dream is over in which it was left; if the shadow stands where nobody is, it finds that out by itself when somebody comes
                 PinnedShadowEntity s = OUT.get(p.getUuid());
                 if (s != null && !s.isRemoved() && s.getWorld() instanceof ServerWorld w) {
@@ -144,28 +162,40 @@ public final class Shadows {
 
     static void init() {
         ServerTickEvents.END_SERVER_TICK.register(Shadows::tick);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> OUT.clear());
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            OUT.clear();
+            DREAMT.clear();
+        });
         ServerEntityEvents.ENTITY_LOAD.register((e, world) -> {
             if (e instanceof PinnedShadowEntity s && s.owner() != null) {
-                OUT.put(s.owner(), s);
+                if (s.dreamt()) {
+                    DREAMT.add(s);
+                } else {
+                    OUT.put(s.owner(), s);
+                }
             } else if (e instanceof LightningEntity) {
                 flash(world, e.getPos(), 12.0);
-            } else if (e instanceof PersistentProjectileEntity a && !OUT.isEmpty() && a.getOwner() instanceof ServerPlayerEntity p && OUT.containsKey(p.getUuid())
+            } else if (e instanceof PersistentProjectileEntity a && !(OUT.isEmpty() && DREAMT.isEmpty()) && a.getOwner() instanceof ServerPlayerEntity p
                 && a.getVelocity().lengthSquared() > 0.04 && a.getPos().isInRange(p.getEyePos(), 3.0)) {
                 // (what comes out of a piece of the world that has been read again is nowhere near whoever shot it, or lies still)
-                OUT.get(p.getUuid()).shot((float)Math.ceil(a.getVelocity().length() * a.getDamage()));
+                for (PinnedShadowEntity s : all()) {
+                    if (p.getUuid().equals(s.owner())) {
+                        s.shot((float)Math.ceil(a.getVelocity().length() * a.getDamage()));
+                    }
+                }
             }
         });
         ServerEntityEvents.ENTITY_UNLOAD.register((e, world) -> {
             if (e instanceof PinnedShadowEntity s && s.owner() != null) {
                 OUT.remove(s.owner(), s);
+                DREAMT.remove(s);
             }
         });
         // whoever leaves takes their shadow along; and whoever comes in without one, though no light has wiped it out, has been cut off: it is with them again
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> leaves(server, handler.player));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             Dreamer d = DreamerState.peek(server, handler.player.getUuid());
-            if (without(d) && !d.memory.getCompound(KEY).getBoolean("Out")) {
+            if (without(d) && (!d.memory.getCompound(KEY).getBoolean("Out") || d.memory.getCompound(KEY).getBoolean("Lent"))) {
                 back(server, handler.player.getUuid());
             }
             tell(server, handler.player);

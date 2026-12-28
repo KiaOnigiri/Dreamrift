@@ -888,6 +888,15 @@ public final class Duty {
         who.refreshPositionAfterTeleport(g.at.x, g.at.y, g.at.z);
     }
 
+    /** One of the places by which they come at this hour, out there where the dark is; null if there is none. */
+    public Vec3d gate() {
+        if (this.gates.isEmpty()) {
+            this.gatesFor = -1;
+            this.choose(Math.max(0, Math.min(this.hours - 1, this.hour())));
+        }
+        return this.gates.isEmpty() ? null : this.gates.get(this.world.random.nextInt(this.gates.size())).at;
+    }
+
     /** One of them has been driven off: what is left of them is a little moonlight. */
     public void fell(MobEntity who) {
         this.foes.remove(who.getUuid());

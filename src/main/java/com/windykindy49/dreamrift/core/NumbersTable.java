@@ -733,6 +733,7 @@ final class NumbersTable {
         Numbers.expose("bed.plough_wound", com.windykindy49.dreamrift.bed.entity.PloughEntity.class, "WINDS", "How long the clockwork triceratops goes when it is wound to the end, in ticks.", 40.0, 6000.0);
         Numbers.expose("guard.owl_sees", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "SEES", "How far a stone owl notices an enemy at night, in blocks.", 4.0, 64.0);
         Numbers.expose("guard.owl_sees_by_day", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "SEES_BY_DAY", "And by day, when it is half asleep.", 0.0, 64.0);
+        Numbers.expose("guard.owl_lens", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "LENS", "How much farther an owl sees with a lens before its eye: 1.5 for half as far again.", 1.0, 4.0);
         Numbers.expose("guard.owl_hears", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "HEARS", "How near an enemy has to be for an owl to notice it through a wall, in blocks.", 0.0, 32.0);
         Numbers.expose("guard.owl_marks", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "MARKS", "How long whoever an owl has noticed stays pointed out to the other guards, in ticks.", 20.0, 1200.0);
         Numbers.expose("guard.owl_hoots", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "HOOTS", "How many times an owl hoots at the most, however many have come.", 0.0, 12.0);

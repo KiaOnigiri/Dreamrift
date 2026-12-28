@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.guard.strange;
 
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.Rules;
+import com.windykindy49.dreamrift.guard.Dreamt;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.watch.Owls;
@@ -21,7 +22,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 /** What the strange ones have in common: whose each of them is, whether it is awake, how far it sees, and its line on the roll. */
-abstract class StrangeBlockEntity extends BlockEntity {
+abstract class StrangeBlockEntity extends BlockEntity implements Dreamt {
     private UUID owner;
     /** It does nothing at all: a boss is about, there is nobody near for it to guard, or this is a nightmare, or a dream that is not its master's own. */
     private boolean sleeps, dozes;
@@ -55,6 +56,13 @@ abstract class StrangeBlockEntity extends BlockEntity {
     /** One that nobody has set there, and that lies where it always has: it is no guard, and nothing about guards holds for it. */
     boolean wild() {
         return false;
+    }
+
+    /** (What is nobody's yet stands guard there like any other: nothing can be found on an island.) */
+    @Override
+    public void dreamt(NbtCompound kept) {
+        kept.remove("Wild");
+        kept.remove("Gone");
     }
 
     /** Puts itself on the roll, if that is its place. Said again and again, it changes nothing. */

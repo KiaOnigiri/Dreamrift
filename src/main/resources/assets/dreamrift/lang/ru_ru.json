@@ -976,6 +976,7 @@
   "block.dreamrift.stone_owl": "Каменная сова",
   "item.dreamrift.watch_candle": "Караульная свеча",
   "entity.dreamrift.hollow_guard": "Пустой латник",
+  "entity.dreamrift.guard_arrow": "Стрела",
   "message.dreamrift.stone_owl.elsewhere": "Здесь нельзя поставить сову",
   "message.dreamrift.stone_owl.monsters": "Предупреждает о чудовищах",
   "message.dreamrift.stone_owl.strangers": "Предупреждает о чудовищах и чужих игроках",

@@ -1,9 +1,12 @@
 package com.windykindy49.dreamrift.guard.shade;
 
+import com.windykindy49.dreamrift.guard.Dreamt;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.guard.night.Grounds;
+import com.windykindy49.dreamrift.quiet.Guards;
+import com.windykindy49.dreamrift.quiet.QuietWorld;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Optional;
@@ -43,7 +46,7 @@ import net.minecraft.world.World;
  * other; when an enemy comes it gets up. If they strike, it strikes, with the same weapon and half as hard; if they shoot, it shoots; and if their hand is empty it presses what is before it. It cannot be hurt,
  * for there is nothing to it: only light can wipe it out.
  */
-public class PinnedShadowEntity extends Entity {
+public class PinnedShadowEntity extends Entity implements Dreamt {
     /** By how many ticks it is behind them. */
     public static int LATE = 8;
     /** How hard it strikes, of what they would do. */
@@ -89,6 +92,8 @@ public class PinnedShadowEntity extends Entity {
     private final Deque<Shot> shots = new ArrayDeque<>();
     private long day = -1L, taken;
     private int lit, gone, risen;
+    /** It is only dreamt of, on the island of a watch, as it lies by that house awake: nobody has a pin or a shadow the less for it. */
+    private boolean dreamt;
     private boolean swung, alone, asleep;
     private double farther = 1.0;
     /** For the eyes: how far it has got up, how far its arm is in a blow, and how much of it there is to be seen. */
@@ -240,7 +245,7 @@ public class PinnedShadowEntity extends Entity {
             return;
         }
         boolean hushed = Foes.hushed(w, this.getPos());
-        if (this.age % 20 == 1 && !Shadows.mine(w.getServer(), this.owner(), this.getUuid())) {
+        if (this.age % 20 == 1 && !this.dreamt && !Shadows.mine(w.getServer(), this.owner(), this.getUuid())) {
             // whoever it belonged to has had it back meanwhile
             this.discard();
             return;
@@ -290,6 +295,9 @@ public class PinnedShadowEntity extends Entity {
 
     /** It is on the roll; off it by itself a minute after nobody has said so any more. */
     void enters(ServerWorld w) {
+        if (this.dreamt) {
+            return;
+        }
         Muster.enter(w, this.getBlockPos(), this.owner(), this.getType().getTranslationKey(), w.getServer().getOverworld().getTime() + 1200L);
     }
 
@@ -467,8 +475,19 @@ public class PinnedShadowEntity extends Entity {
         if (this.going() == STAYS) {
             this.goes(w, BACK);
             w.playSound(null, this.getX(), this.getY(), this.getZ(), ShadeGuards.SHADOW_BACK, SoundCategory.NEUTRAL, 0.8F, 1.0F);
-            Shadows.back(w.getServer(), this.owner());
+            if (!this.dreamt) {
+                Shadows.back(w.getServer(), this.owner());
+            }
         }
+    }
+
+    @Override
+    public void dreamt(Vec3d off) {
+        this.dreamt = true;
+    }
+
+    boolean dreamt() {
+        return this.dreamt;
     }
 
     /** A light has wiped it out. The pin lies there; its owner has no shadow till the morning. */
@@ -476,6 +495,9 @@ public class PinnedShadowEntity extends Entity {
         if (this.going() == STAYS) {
             this.goes(w, WIPED);
             w.playSound(null, this.getX(), this.getY(), this.getZ(), ShadeGuards.SHADOW_FADES, SoundCategory.NEUTRAL, 1.0F, 1.0F);
+            if (this.dreamt) {
+                return;
+            }
             Shadows.wiped(w.getServer(), this.owner());
             net.minecraft.entity.ItemEntity pin = new net.minecraft.entity.ItemEntity(w, this.getX(), this.getY() + 0.15, this.getZ(), new ItemStack(ShadeGuards.SHADOW_PIN), 0.0, 0.1, 0.0);
             pin.setNeverDespawn();
@@ -486,12 +508,17 @@ public class PinnedShadowEntity extends Entity {
     /** Pulled out by whoever has put it in. */
     @Override
     public ActionResult interact(PlayerEntity player, Hand hand) {
-        if (hand != Hand.MAIN_HAND || this.going() != STAYS) {
+        if (hand != Hand.MAIN_HAND || this.going() != STAYS || this.dreamt) {
             return ActionResult.PASS;
         }
         if (this.getWorld() instanceof ServerWorld w) {
             if (player.getUuid().equals(this.owner()) || player.getAbilities().creativeMode) {
                 this.home(w);
+                if (QuietWorld.is(w) && player instanceof ServerPlayerEntity p && !p.getAbilities().creativeMode) {
+                    // (there the pin is only the likeness of one, and is in their pocket again at once, with the light that was in it)
+                    p.getInventory().offerOrDrop(new ItemStack(ShadeGuards.SHADOW_PIN));
+                    Guards.back(p);
+                }
             } else {
                 player.sendMessage(Text.translatable("message.dreamrift.shadow_pin.not_yours"), true);
             }

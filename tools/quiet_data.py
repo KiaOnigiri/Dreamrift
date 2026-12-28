@@ -6,14 +6,16 @@ w(f'{D}/{M}/dimension/quiet.json', {'type': f'{M}:quiet', 'generator': {'type': 
 
 # ---------------------------------------------------------------- what stands guard: whoever makes one names it here; what is not there yet is passed over
 _may = lambda *names: [{'id': n if ':' in n else f'{M}:{n}', 'required': False} for n in names]
-tag('items', M, 'guards', [f'{M}:quiet_pillow_thrower', f'{M}:quiet_lullaby_box', f'{M}:quiet_cat_cushion'] + _may('stone_owl', 'moonflower', 'sentinel_spindle', 'hollow_guard'))
+tag('items', M, 'guards', [f'{M}:quiet_pillow_thrower', f'{M}:quiet_lullaby_box', f'{M}:quiet_cat_cushion'] + _may('stone_owl', 'moonflower', 'moon_bulb', 'sentinel_spindle', 'watch_candle', 'hollow_guard',
+    'nowhere_door', 'hungry_rug', 'scarecrow', 'shadow_pin', 'storyteller'))
 _add_tag('blocks', M, 'guards', [f'{M}:quiet_pillow_thrower', f'{M}:quiet_lullaby_box', f'{M}:quiet_cat_cushion'])
-tag('entity_types', M, 'guards', [f'{M}:quiet_watch_cat'] + _may('stone_owl', 'moonflower', 'sentinel_spindle', 'hollow_guard'))
-tag('items', M, 'quiet_brings', _may('watch_candle', 'moon_bulb', 'moon_tub', 'moon_petal', 'moon_tea') + [f'{M}:sonnik', f'{M}:dream_thread', f'{M}:quiet_rattle', f'{M}:quiet_felt_soles', f'{M}:quiet_night_light', f'{M}:quiet_earplugs', f'{M}:quiet_nightcap', f'{M}:quiet_moon_feed'])
+tag('entity_types', M, 'guards', [f'{M}:quiet_watch_cat'] + _may('stone_owl', 'moonflower', 'sentinel_spindle', 'hollow_guard', 'pinned_shadow'))
+# (what comes along besides: whatever those need who stand guard, and whoever watches)
+tag('items', M, 'quiet_brings', _may('moon_tub', 'moon_water', 'moon_spool', 'moon_petal', 'moon_tea') + [f'{M}:quiet_owl_lens', f'{M}:sonnik', f'{M}:dream_thread', f'{M}:quiet_rattle', f'{M}:quiet_felt_soles', f'{M}:quiet_night_light', f'{M}:quiet_earplugs', f'{M}:quiet_nightcap', f'{M}:quiet_moon_feed'])
 # what one throws about the neck of the First Cockerel, and what over his head
 tag('items', M, 'quiet_nooses', [f'{M}:dream_thread', 'minecraft:string', 'minecraft:lead'])
 tag('items', M, 'quiet_cloths', ['#minecraft:wool_carpets'])
-tag('blocks', M, 'quiet_works', [f'{M}:quiet_chair', f'{M}:quiet_pillow_thrower', f'{M}:quiet_lullaby_box', f'{M}:quiet_cat_cushion', f'{M}:quiet_night_light'] + _may('stone_owl', 'moonflower', 'sentinel_spindle', 'hollow_guard'))
+tag('blocks', M, 'quiet_works', [f'#{M}:quiet_posts', f'{M}:quiet_chair', f'{M}:quiet_night_light'])
 _add_tag('blocks', 'minecraft', 'mineable/axe', [f'{M}:quiet_chair'])
 # what burns with a flame, and can be blown out; and what flies about and stirs the air so that a draught is scattered by it
 tag('blocks', M, 'quiet_flames', ['minecraft:torch', 'minecraft:wall_torch', 'minecraft:soul_torch', 'minecraft:soul_wall_torch', 'minecraft:lantern', 'minecraft:soul_lantern', 'minecraft:campfire', 'minecraft:soul_campfire',

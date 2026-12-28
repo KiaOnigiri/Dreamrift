@@ -11,7 +11,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -42,8 +41,18 @@ public final class Guards {
         }
     }
 
-    /** Somebody has a guard in their hand and sets it down on the island: it is let through if there is light enough for it, and paid for when it stands. */
-    static ActionResult sets(PlayerEntity player, World world, Hand hand, BlockHitResult hit) {
+    /** Whoever takes one up again has the light back that was in it. (One that is a block goes into the pocket by way of {@link Firm}, and its light with it.) */
+    public static void back(ServerPlayerEntity player) {
+        if (QuietWorld.is(player.getWorld()) && !player.getAbilities().creativeMode) {
+            player.getInventory().insertStack(new ItemStack(QuietThings.MOONLIGHT, Math.min(64, PRICE)));
+        }
+    }
+
+    /**
+     * Somebody has a guard in their hand and sets it down on the island, on the ground or, if it is a candle, in the helmet of a stand: it is let through if there is light enough for it, and paid for when it stands, that is,
+     * when it has gone out of their hand.
+     */
+    static ActionResult sets(PlayerEntity player, World world, Hand hand, Vec3d at) {
         ItemStack held = player.getStackInHand(hand);
         boolean stand = held.isOf(net.minecraft.item.Items.ARMOR_STAND);
         if ((held.isIn(QuietThings.GUARDS) || stand) && Firm.time(world, player.getX()) == Firm.NOTHING) {
@@ -56,15 +65,13 @@ public final class Guards {
         PlayerInventory inv = player.getInventory();
         if (light(inv) < PRICE) {
             if (world instanceof ServerWorld w) {
-                w.playSound(null, hit.getPos().x, hit.getPos().y, hit.getPos().z, QuietThings.DIM, SoundCategory.PLAYERS, 0.7F, 1.0F);
+                w.playSound(null, at.x, at.y, at.z, QuietThings.DIM, SoundCategory.PLAYERS, 0.7F, 1.0F);
             }
             return ActionResult.FAIL;
         }
         if (world instanceof ServerWorld w && player instanceof ServerPlayerEntity) {
-            int had = held.getCount();
             net.minecraft.item.Item what = held.getItem();
             int many = inv.count(what);
-            Vec3d at = hit.getPos();
             com.windykindy49.dreamrift.core.Slumber.later(() -> {
                 if (inv.count(what) < many) {
                     pay(inv, PRICE);

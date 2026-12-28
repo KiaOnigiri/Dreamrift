@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Fertilizable;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
@@ -23,6 +24,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
@@ -201,7 +203,9 @@ public final class QuietGear {
 
         @Override
         public ActionResult useOnBlock(ItemUsageContext c) {
-            if (!(c.getWorld().getBlockEntity(c.getBlockPos()) instanceof Fitted f)) {
+            BlockState at = c.getWorld().getBlockState(c.getBlockPos());
+            boolean head = at.contains(Properties.DOUBLE_BLOCK_HALF) && at.get(Properties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER;
+            if (!(c.getWorld().getBlockEntity(head ? c.getBlockPos().down() : c.getBlockPos()) instanceof Fitted f)) {
                 return ActionResult.PASS;
             }
             if (!(c.getWorld() instanceof ServerWorld) || !(c.getPlayer() instanceof ServerPlayerEntity by)) {

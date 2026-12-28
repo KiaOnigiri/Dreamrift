@@ -185,9 +185,9 @@ public final class Mind {
         return true;
     }
 
-    /** Whether it is somebody's, or has something about it that is: then it does not simply vanish. Those who come for something are nobody's. */
+    /** Whether it is somebody's, or has something about it that is: then it does not simply vanish. Those who come for something are nobody's, and nor are the Sleepless, unless one has a name. */
     public boolean belongs() {
-        return this.how instanceof Lent && (this.who.hasCustomName() || this.who.isPersistent() || this.who.cannotDespawn());
+        return this.how instanceof Lent && (this.who.hasCustomName() || !(this.who instanceof SleeplessEntity) && (this.who.isPersistent() || this.who.cannotDespawn()));
     }
 
     /** It goes for good, without a blow. (Whether it {@link #belongs} to anybody is for whoever sends it away to ask.) */
