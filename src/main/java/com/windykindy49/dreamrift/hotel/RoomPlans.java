@@ -23,6 +23,8 @@ public final class RoomPlans {
     static final String ROOMS = "dreamrift_hotel_rooms", DECORS = "dreamrift_hotel_decor", FLOORS = "dreamrift_hotel_floors";
     private static final Map<Identifier, RoomPlan> PLANS = new TreeMap<>();
     private static final Map<String, Decor> SETS = new TreeMap<>();
+    /** Rooms a data pack has put others in the place of under the same name: they stand in for what cannot stand, for without a lobby there is no hotel. */
+    private static final Map<Identifier, RoomPlan> UNDER = new TreeMap<>();
     /** What was wrong with the files at the last reading. */
     public static final List<String> TROUBLES = new ArrayList<>();
 
@@ -40,11 +42,17 @@ public final class RoomPlans {
             public void reload(ResourceManager manager) {
                 TROUBLES.clear();
                 PLANS.clear();
+                UNDER.clear();
                 SETS.clear();
                 FloorPlan.clear();
                 each(manager, FLOORS, FloorPlan::read);
                 each(manager, DECORS, (id, o) -> SETS.put(RoomPlan.name(id), Decor.parse(RoomPlan.name(id), o)));
-                each(manager, ROOMS, (id, o) -> PLANS.put(id, RoomPlan.parse(id, o, manager)));
+                each(manager, ROOMS, (id, o) -> {
+                    RoomPlan plan = RoomPlan.parse(id, o, manager);
+                    if (PLANS.putIfAbsent(id, plan) != null) {
+                        UNDER.put(id, plan);
+                    }
+                });
                 read = true;
             }
         });
@@ -68,13 +76,19 @@ public final class RoomPlans {
     }
 
     private static void each(ResourceManager manager, String folder, Reader reader) {
-        for (Map.Entry<Identifier, Resource> e : manager.findResources(folder, id -> id.getPath().endsWith(".json")).entrySet()) {
+        for (Map.Entry<Identifier, List<Resource>> e : manager.findAllResources(folder, id -> id.getPath().endsWith(".json")).entrySet()) {
             String path = e.getKey().getPath();
             Identifier id = new Identifier(e.getKey().getNamespace(), path.substring(folder.length() + 1, path.length() - 5));
-            try (BufferedReader in = e.getValue().getReader()) {
-                reader.read(id, JsonParser.parseReader(in).getAsJsonObject());
-            } catch (Exception x) {
-                TROUBLES.add(id + " (" + folder + ") is left out: " + (x instanceof RuntimeException && x.getMessage() != null ? x.getMessage() : x.toString()));
+            List<Resource> all = e.getValue();
+            // (the last of them is the one that counts. What it was to take the place of is read after it: a room for when that one cannot stand, all else only if it cannot be read)
+            boolean had = false;
+            for (int i = all.size() - 1; i >= 0 && (!had || folder.equals(ROOMS)); i--) {
+                try (BufferedReader in = all.get(i).getReader()) {
+                    reader.read(id, JsonParser.parseReader(in).getAsJsonObject());
+                    had = true;
+                } catch (Exception x) {
+                    TROUBLES.add(id + " (" + folder + ") is left out: " + (x instanceof RuntimeException && x.getMessage() != null ? x.getMessage() : x.toString()));
+                }
             }
         }
     }
@@ -87,24 +101,37 @@ public final class RoomPlans {
             }
         };
         Map<Integer, Set<String>> asked = FloorPlan.asked(tell);
-        PLANS.values().removeIf(plan -> {
-            List<Decor> worn = new ArrayList<>();
-            if (!plan.decor.isEmpty()) {
-                if (decorOf(plan) != null) {
-                    worn.add(decorOf(plan));
-                }
+        for (Identifier id : List.copyOf(PLANS.keySet())) {
+            RoomPlan under = UNDER.get(id);
+            if (stands(PLANS.get(id), asked, tell)) {
+                continue;
+            }
+            if (under != null && stands(under, asked, tell)) {
+                PLANS.put(id, under);
             } else {
-                int from = Math.max(1, Math.min(plan.from, Further.HOUSE)), to = Math.max(from, Math.min(plan.to, Further.HOUSE));
-                SETS.values().stream().filter(d -> d.to > 0 && d.from <= to && d.to >= (plan.from > Further.HOUSE ? 1 : from)).forEach(worn::add);
+                PLANS.remove(id);
             }
-            try {
-                return !RoomCheck.stands(plan, worn, asked, tell);
-            } catch (RuntimeException x) {
-                // (a word where there should be a number, one name where there should be a list of them: a room is left out for that, and not the whole world)
-                tell.accept(plan.id + " is left out: " + (x.getMessage() == null ? x.toString() : x.getMessage()));
-                return true;
+        }
+        UNDER.clear();
+    }
+
+    private static boolean stands(RoomPlan plan, Map<Integer, Set<String>> asked, Consumer<String> tell) {
+        List<Decor> worn = new ArrayList<>();
+        if (!plan.decor.isEmpty()) {
+            if (decorOf(plan) != null) {
+                worn.add(decorOf(plan));
             }
-        });
+        } else {
+            int from = Math.max(1, Math.min(plan.from, Further.HOUSE)), to = Math.max(from, Math.min(plan.to, Further.HOUSE));
+            SETS.values().stream().filter(d -> d.to > 0 && d.from <= to && d.to >= (plan.from > Further.HOUSE ? 1 : from)).forEach(worn::add);
+        }
+        try {
+            return RoomCheck.stands(plan, worn, asked, tell);
+        } catch (RuntimeException x) {
+            // (a word where there should be a number, one name where there should be a list of them: a room is left out for that, and not the whole world)
+            tell.accept(plan.id + " is left out: " + (x.getMessage() == null ? x.toString() : x.getMessage()));
+            return false;
+        }
     }
 
     /** A room by its name: one of the mod's own by that alone, one of a data pack with the name of the pack before it. */

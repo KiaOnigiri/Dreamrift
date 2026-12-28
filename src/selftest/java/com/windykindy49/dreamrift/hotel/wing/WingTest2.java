@@ -412,6 +412,16 @@ public final class WingTest2 {
         until("the whole hotel is taken down", 4000, HotelOpen::clean);
         after(1, () -> {
             check("nothing of the cabin is left hanging in the air", HotelOpen.hotel().getEntitiesByClass(ItemFrameEntity.class, new Box(-30000, 0, -30000, 30000, 256, 30000), e -> true).isEmpty());
+            // (somebody puts a lobby of their own in the place of the one there is, and it cannot be read; and another room, and it cannot stand)
+            check("two crooked rooms come under the names of two of the house", crooked("lobby", "{\"kind\": \"lobby\", \"size\": \"large\"}") && crooked("service", "{\"kind\": \"plain\", \"args\": {\"staff\": \"bellhop\"}, \"size\": [1, 1, 1], \"palette\": {}, \"layers\": [[\" \"]]}"));
+            List<String> all = new ArrayList<>(packs);
+            all.add("file/" + pack.getFileName());
+            read = server().reloadResources(all);
+        });
+        until("the data packs are read once more", 4000, () -> read.isDone());
+        after(1, () -> {
+            check("both are told of, and what they were to take the place of stands there still " + HotelOpen.troubles(), !read.isCompletedExceptionally() && HotelOpen.troubles().stream().anyMatch(t -> t.startsWith("dreamrift:lobby")) && HotelOpen.troubles().stream().anyMatch(t -> t.startsWith("dreamrift:service"))
+                && HotelOpen.plans().stream().filter(p -> p.id.equals(Dreamrift.id("lobby")) && p.sx > 5 || p.id.equals(Dreamrift.id("service")) && p.sx > 1).count() == 2);
             read = server().reloadResources(packs);
         });
         until("the data packs are what they were", 4000, () -> read.isDone());
@@ -605,6 +615,19 @@ public final class WingTest2 {
                     Files.write(to, in.readAllBytes());
                 }
             }
+            return true;
+        } catch (IOException e) {
+            Dreamrift.LOG.error("SELFTEST note: " + e);
+            return false;
+        }
+    }
+
+    /** Puts a room of our own making into the pack, under the name of one of the mod's. */
+    private static boolean crooked(String name, String file) {
+        try {
+            Path to = pack.resolve("data/dreamrift/dreamrift_hotel_rooms/" + name + ".json");
+            Files.createDirectories(to.getParent());
+            Files.writeString(to, file);
             return true;
         } catch (IOException e) {
             Dreamrift.LOG.error("SELFTEST note: " + e);

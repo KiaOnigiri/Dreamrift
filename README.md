@@ -56,7 +56,8 @@ examples: `src/main/resources/data/dreamrift/`
   every word in braces that the rooms use (`{paper}`, `{wood}`, `{floor}`, `{runner}`, `{cloth}`…).
 - `dreamrift_hotel_floors/`: what is asked for behind the ten numbers of a floor, how often the staff come and who.
 
-A file that is described badly is left out, and the log says what is wrong with it. `docs/DATA.md` has the fields of the first four.
+A file that is described badly is left out, and the log says what is wrong with it; a room of the hotel that was to take the place of one
+of the mod's own leaves that one where it was. `docs/DATA.md` has the fields of the first four.
 
 ### A room for the hotel
 
@@ -191,7 +192,7 @@ from LibriVox (`en_US-norman-medium`, `en_US-kristin-medium`), from syllables ma
   скобках, которое встречается в комнатах (`{paper}`, `{wood}`, `{floor}`, `{runner}`, `{cloth}`…).
 - `dreamrift_hotel_floors/`: что требуется за десятью номерами этажа, как часто приходит персонал и кто именно.
 
-Плохо описанный файл пропускается, и в журнале сказано, что в нём не так. Поля первых четырёх описаны в `docs/DATA.md`.
+Плохо описанный файл пропускается, и в журнале сказано, что в нём не так; если это была замена комнаты самого мода, остаётся прежняя. Поля первых четырёх описаны в `docs/DATA.md`.
 
 ### Комната для отеля
 
