@@ -1197,7 +1197,8 @@ public final class DevSelfTest {
             piece.generate(ow, ow.getStructureAccessor(), ow.getChunkManager().getChunkGenerator(), ow.random, box, new ChunkPos(4, 4), new BlockPos(64, Y, 64));
             int beds = 0, chests = 0;
             StringBuilder where = new StringBuilder();
-            for (BlockPos q : BlockPos.iterate(60, Y - 6, 60, 78, Y + 8, 78)) {
+            // (it lies as deep as the ground does there, and on a slope that is not where the yard is)
+            for (BlockPos q : BlockPos.iterate(60, Math.min(Y - 6, piece.getBoundingBox().getMinY()), 60, 78, Math.max(Y + 8, piece.getBoundingBox().getMaxY()), 78)) {
                 if (ow.getBlockState(q).isOf(ModBlocks.STONE_BED)) {
                     beds++;
                 }
