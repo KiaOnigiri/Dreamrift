@@ -2,7 +2,7 @@
 _G = f'{M}:block/'
 
 # ---------------------------------------------------------------- how they look
-# (the plant is made as the game makes its own: two planes that cross, a half to each block; the one flat flower on it is drawn by guard/night/client/FlowerRenderer.java, for it turns)
+# (the plant is made as the game makes its own: two planes that cross, a half to each block; the flat flower on it, a block and a half wide, is drawn by guard/night/client/FlowerRenderer.java, for it turns)
 for _n in ('stage0', 'stage1', 'bottom', 'bottom_tub', 'top_young', 'top'):
     w(f'{A}/models/block/moonflower_{_n}.json', {'parent': 'minecraft:block/cross', 'textures': {'cross': f'{_G}moonflower_{_n}'}})
 for _n in ('stage0', 'stage1'):
@@ -34,9 +34,8 @@ w(f'{A}/models/item/sentinel_spindle.json', {'parent': 'builtin/entity', 'gui_li
     'gui': _at([22, 205, 0], [0, -2.6, 0], 0.60), 'ground': _at([0, 0, 0], [0, 2, 0], 0.32), 'fixed': _at([0, 180, 0], [0, -2.6, 0], 0.62), 'head': _at([0, 180, 0], [0, 14, 0], 0.8),
     'thirdperson_righthand': _at([70, 45, 0], [0, 2.0, 1.4], 0.36), 'thirdperson_lefthand': _at([70, 225, 0], [0, 2.0, 1.4], 0.36),
     'firstperson_righthand': _at([0, 45, 0], [0, -0.4, 0], 0.42), 'firstperson_lefthand': _at([0, 225, 0], [0, -0.4, 0], 0.42)}})
-for _i in ('moon_bulb', 'moon_petal', 'moon_tea'):
+for _i in ('moon_bulb', 'moon_petal', 'moon_tea', 'moonflower'):
     imodel(_i)
-w(f'{A}/models/item/moonflower.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{_G}moonflower_front'}})
 for _i, _n in (('moon_mote', 2), ('moon_drop', 2), ('moon_petal', 2)):
     w(f'{A}/particles/{_i}.json', {'textures': [f'{M}:{_i}_{k}' for k in range(_n)]})
 

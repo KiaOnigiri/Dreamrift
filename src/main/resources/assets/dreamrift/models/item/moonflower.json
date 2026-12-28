@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "dreamrift:block/moonflower_front"
+    "layer0": "dreamrift:item/moonflower"
   }
 }
