@@ -744,6 +744,128 @@ MADE['entity/chalk_mark'] = lambda: chalk('entity/chalk_mark')
 MADE['entity/chalk_note'] = lambda: chalk('entity/chalk_note')
 
 
+@made('entity/rift_threads')
+def rift_threads():
+    a = old('entity/rift_threads')
+    img = Image.new('RGBA', a.size, CLEAR)
+    l, g = M['lilac'], M['gold']
+    for y in range(a.height):
+        for x in range(a.width):
+            c = a.getpixel((x, y))
+            if c[3]:
+                gold = c[2] < 100
+                t = (6 if (x // 2 + y) % 3 else 5) if gold else 7 - (x + y * 2) % 4 // 2 - (1 if x > a.width * 0.6 else 0)
+                q = (g if gold else l)[t]
+                img.putpixel((x, y), (q[0], q[1], q[2], c[3]))
+    return img
+
+
+HUES = [rgb(c) for c in ('ff7470', 'ffb862', 'fff084', '7ef0a4', '7ecaff', 'b892ff')]
+
+
+def tear(path):
+    """The rift: a white heart, and the light broken into colours toward its rim, each passing into the next. Where it was bitten the edge is bare."""
+    a = old(path)
+    W, H = a.size
+    img = Image.new('RGBA', a.size, CLEAR)
+    al = lambda x, y: a.getpixel((x, y))[3] if 0 <= x < W and 0 <= y < H else 0
+    heart = rgb('fffef6')
+    mid = {}
+    for y in range(H):
+        xs = [x for x in range(W) if al(x, y) == 255]
+        mid[y] = (xs[0] + xs[-1]) / 2 if xs else W / 2
+    for y in range(H):
+        for x in range(W):
+            if not al(x, y):
+                continue
+            s = (y / 3.2 + (0.0 if x < mid[y] else 3.0) + math.sin(y * 0.7) * 0.3) % 6
+            k = int(s) % 6
+            hue = blend(HUES[k], HUES[(k + 1) % 6], s - int(s))
+            if al(x, y) < 255:
+                img.putpixel((x, y), (hue[0], hue[1], hue[2], al(x, y)))
+                continue
+            d, bare = 9.0, False
+            for j in range(-5, 6):
+                for i in range(-5, 6):
+                    if al(x + i, y + j) < 255:
+                        q = math.hypot(i, j)
+                        if q < d:
+                            d, bare = q, al(x + i, y + j) == 0
+            if bare and 'bitten' in path and d < 1.5:
+                c = rgb('ffffff')
+            else:
+                c = blend(hue, heart, max(0.0, min(1.0, (d - 0.9) / 1.4)) ** 0.7 if d > 0.9 else 0.0)
+                if 1.3 < d < 2.3:
+                    c = blend(c, rgb('ffe7a6'), 0.30)                          # a warm ring round the heart
+            img.putpixel((x, y), (c[0], c[1], c[2], 255))
+    return img
+
+
+MADE['entity/rift'] = lambda: tear('entity/rift')
+MADE['entity/rift_bitten'] = lambda: tear('entity/rift_bitten')
+
+
+@made('entity/dream_firefly')
+def dream_firefly():
+    """Four squares of 32: the halo, that thins out to nothing before its edge; the firefly itself, 8 by 8 pixels; its husk, 16 by 16; and a bare light, for a companion
+    that has gone into a spark."""
+    img = Image.new('RGBA', (128, 32), CLEAR)
+    g = M['gold']
+    for y in range(32):
+        for x in range(32):
+            d = math.hypot(x - 15.5, y - 15.5) / 15.5
+            if d < 1.0:
+                k = (1.0 - d) ** 1.6
+                q = blend(g[6], g[8], k)
+                img.putpixel((x, y), (q[0], q[1], q[2], int(k * 225)))
+            if d < 0.86:
+                k = 1.0 - d / 0.86
+                q = g[min(8, int(6.2 + k * 3))]
+                img.putpixel((96 + x, y), (q[0], q[1], q[2], 255 if d < 0.70 else 170))
+    pale, dusk = M['pale'], M['dusk']
+    pal = {'w': (*pale[6][:3], 110), 'W': (*pale[8][:3], 190), 'h': dusk[5], 'H': dusk[3], 'a': dusk[2], 'o': g[4], 'O': g[6], 'L': g[8]}
+    for j, row in enumerate("""
+a......a
+.a.hh.a.
+wWhhHHWw
+WWwhHwWW
+wW.oO.Ww
+..oLLO..
+..OLLo..
+...Oo...
+""".strip('\n').split('\n')):
+        for i, ch in enumerate(row):
+            if ch != '.':
+                for dy in range(4):
+                    for dx in range(4):
+                        img.putpixel((32 + i * 4 + dx, j * 4 + dy), pal[ch])
+    d = M['dusk']                                                              # the husk: a shell in two halves with a line of light down it
+    for y, row in enumerate("""
+................
+................
+................
+...5......5.....
+....4....4......
+.....4334.......
+....365543......
+...35655431.....
+...45654331.....
+...3565432......
+....454321......
+.....4321.......
+.....3221.......
+......21........
+................
+................
+""".strip('\n').split('\n')):
+        for x, ch in enumerate(row):
+            c = g[{10: 5, 11: 6, 12: 5}[y]] if (x, y) in ((7, 10), (7, 11), (6, 12)) else d[int(ch)] if ch != '.' else None
+            if c:
+                for k in range(4):
+                    img.putpixel((64 + x * 2 + k % 2, y * 2 + k // 2), c)
+    return img
+
+
 # ------------------------------------------------------------------ the sky of the plane
 @made('environment/dream_moon')
 def dream_moon():
@@ -1108,7 +1230,7 @@ if __name__ == '__main__':
     for n in (sys.argv[1:] or list(MADE)):
         img = MADE[n]()
         was = old(n) if os.path.exists(os.path.join(TEX, n + '.png')) else img
-        if img.size != was.size:
+        if img.size != was.size and n != 'entity/dream_firefly':             # (that one is laid out anew)
             raise SystemExit('%s is %s, was %s' % (n, img.size, was.size))
         save(img, n + '.png')
     if len(sys.argv) < 2:

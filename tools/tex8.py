@@ -1604,41 +1604,6 @@ dkkddkkd
     return f
 
 @creature
-def whale_calf():
-    """The calf has a skin of its own, of pixels as large as any small creature's: a night-blue back, a pale belly with its grooves, a few stars and no more."""
-    s = Skin(64, 32)
-    deep, back, side, low, belly, groove = [rgb(c) for c in ('1a2559', '223273', '2c428a', '3f5da8', 'c3d4f6', '9db5e6')]
-    ink, star, gold = rgb('070a1c'), rgb('dfe8fc'), rgb('ffe08a')
-    for name, u, v, w, h, d in (('body', 0, 0, 8, 5, 8), ('head', 32, 0, 8, 3, 4), ('jaw', 32, 7, 8, 2, 5), ('tail', 0, 13, 6, 3, 4), ('tail_end', 20, 14, 4, 2, 3), ('fluke', 34, 14, 5, 1, 3), ('fin', 20, 19, 4, 1, 3)):
-        s.box(name, u, v, w, h, d, [back], plain, edges=0)
-        rows = {'body': (back, side, side, low, belly), 'head': (back, side, side), 'tail': (back, side, low), 'tail_end': (side, low), 'jaw': (belly, belly), 'fluke': (side,), 'fin': (side,)}[name]
-        for face, (_, _, fw, fh) in s.faces(name).items():
-            for y in range(fh):
-                for x in range(fw):
-                    if face == 'top':
-                        c = ink if name == 'jaw' else side if name in ('fluke', 'fin') else deep if 1 < x < fw - 2 and _smooth(x, y, 7, 3.0) < 0.55 else back
-                    elif face == 'bottom':
-                        c = low if name == 'tail_end' else belly if name in ('fluke', 'fin', 'tail') or x % 2 else groove
-                    else:
-                        c = rows[y]
-                        if name == 'jaw' and face != 'back' and y == 1 and x % 2 == 0:
-                            c = groove
-                    s.put(name, face, x, y, c)
-    for name in ('fluke', 'fin'):                                                        # the end of a blade is rounded, and lighter
-        fw, fd = s.faces(name)['top'][2:]
-        for face in ('top', 'bottom'):
-            for y in range(fd):
-                s.put(name, face, fw - 1, y, low if face == 'top' else groove)
-            s.put(name, face, fw - 1, 0, (0, 0, 0, 0))
-        s.put(name, 'front', fw - 1, 0, (0, 0, 0, 0)); s.put(name, 'left', fd - 1, 0, (0, 0, 0, 0))
-    for face, col, fw in flanks(s, 'head'):                                              # an eye to a side, and the light in it
-        for i, y, c in ((1, 1, gold), (2, 1, ink), (1, 2, ink), (2, 2, ink)):
-            s.put('head', face, col(i), y, c)
-    for name, face, x, y in (('body', 'top', 2, 1), ('body', 'top', 5, 4), ('body', 'top', 1, 6), ('head', 'top', 5, 1), ('tail', 'top', 3, 2), ('body', 'left', 2, 1), ('body', 'left', 6, 2), ('body', 'right', 4, 2), ('body', 'right', 1, 1)):
-        s.put(name, face, x, y, star)
-    s.save('entity/whale_calf.png')
-
-@creature
 def sky_whale():
     f = _whale(False)
     f.save('entity/sky_whale.png')

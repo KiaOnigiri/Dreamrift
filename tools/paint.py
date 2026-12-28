@@ -10,7 +10,6 @@ PASSES = ('gen_textures tex3 tex4 tex5 tex5b tex5c tex5d tex5e tex5f tex5g tex5h
           'tex16 tex17 '                                   # and the two great ones: the Eater of Dreams, the Great Nightmare
           'tex8b tex10 tex_sky tex_book '
           'tex11 tex12 tex13 '                             # items, blocks, all that is small or far (tone.py, stuff.py)
-          'lights_tex '                                    # what is nothing but light: the rift, the firefly
           'tex14 '                                         # what one wears, in forms of its own
           'tex15 '                                         # the streams, which run
           'tex18 '                                         # the nest of the Eater

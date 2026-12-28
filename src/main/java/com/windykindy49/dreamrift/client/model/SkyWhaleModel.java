@@ -86,7 +86,7 @@ public class SkyWhaleModel extends EntityModel<SkyWhaleEntity> {
         this.swim(animationProgress * 0.045F + entity.getId(), limbDistance);
     }
 
-    /** Whether the island on its back is drawn, with what grows there: the one that swims in the mist under a dream has none. */
+    /** Whether the island on its back is drawn, with what grows there: a calf has none yet. */
     public void setIsland(boolean shown) {
         for (ModelPart part : this.island) {
             part.visible = shown;
