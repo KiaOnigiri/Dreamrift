@@ -415,13 +415,14 @@ public final class Duty {
     /** Somebody leaves the island, as we have it: they wake on their chair, and nod off again if {@code again}. */
     private void out(Watcher w, SleepManager.Wake reason, boolean again) {
         ServerPlayerEntity p = this.player(w);
-        w.state = again ? Watcher.OUT : Watcher.GONE;
-        w.rest = AGAIN;
         if (p == null || !SleepManager.isAsleep(p)) {
             w.state = Watcher.GONE;
             return;
         }
+        // (off the chair they sit on there while they still count as being there: whoever gets up from one at any other time gives up the watch, see stands)
         p.stopRiding();
+        w.state = again ? Watcher.OUT : Watcher.GONE;
+        w.rest = AGAIN;
         SleepManager.wake(p, reason, 0.0F, null);
         SeatEntity.back(p, w.chair, w.yaw, !again);
     }
