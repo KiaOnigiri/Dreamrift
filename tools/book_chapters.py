@@ -24,7 +24,7 @@ for _c in [
     ('long_night', 'sleep', 'tangled_thread', []),
     ('night_vial', 'sleep', 'night_vial', ['night_vial']),
     ('moon_nail', 'sleep', 'bad_nail', ['bad_nail', 'midnight_nail', 'pin_nail', 'eater_nail', 'double_nail', 'thirteenth_nail', 'sleepless_nail']),
-    ('keepsakes', 'sleep', 'terror_trophy', ['manager_trophy', 'bogey_trophy', 'double_trophy']),
+    ('keepsakes', 'sleep', 'terror_trophy', ['manager_trophy', 'bogey_trophy', 'double_trophy', 'deep_folded']),
     ('edge', 'sleep', 'dreamstone', []),
     ('diary', 'sleep', 'minecraft:writable_book', []),
     ('diary_more', 'sleep', 'minecraft:book', []),

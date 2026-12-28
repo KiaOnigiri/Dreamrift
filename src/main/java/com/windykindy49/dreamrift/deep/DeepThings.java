@@ -276,7 +276,7 @@ public final class DeepThings {
         SKIN_ITEM = of("skin", SKIN), LINEN_ITEM = of("linen", LINEN), FLANNEL_ITEM = of("flannel", FLANNEL), HAIR_ITEM = of("hair", HAIR), STITCH_ITEM = of("stitch", STITCH), PIPING_ITEM = of("piping", PIPING),
         LULLABY_BELL_ITEM = of("lullaby_bell", LULLABY_BELL);
     public static final Item ADDRESSED = Registry.register(Registries.ITEM, Dreamrift.id("deep_addressed"), new DeepItems.Addressed(new FabricItemSettings().maxCount(1)));
-    public static final Item FOLDED_ITEM = item("folded", new BlockItem(FOLDED, new FabricItemSettings().maxCount(16).rarity(Rarity.RARE)));
+    public static final Item FOLDED_ITEM = item("folded", new com.windykindy49.dreamrift.item.MidnightItems.Trophy(FOLDED, new FabricItemSettings().rarity(Rarity.RARE), "dreamrift:deep_insomnia"));
     public static final Item TIN = item("tin", new DeepTools.Tin(one().rarity(Rarity.RARE)));
     public static final Item HATCH_ITEM = item("hatch", new TallBlockItem(HATCH, new FabricItemSettings()));
 
