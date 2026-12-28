@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.waking;
 
+import com.windykindy49.dreamrift.core.Ground;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -254,7 +255,7 @@ public final class Oddities {
         List<Home.Wall> fit = new ArrayList<>();
         for (Home.Wall w : h.walls) {
             BlockPos before = w.at().offset(w.in());
-            boolean ok = !h.at(w.at()).hasBlockEntity() && !h.at(w.at().up()).hasBlockEntity() && h.at(before).isAir() && h.at(before.up()).isAir() && !h.shot.altered(w.at());
+            boolean ok = !h.at(w.at()).hasBlockEntity() && !h.at(w.at().up()).hasBlockEntity() && h.clear(before) && h.at(before.up()).isAir() && !h.shot.altered(w.at());
             for (Home.Door d : h.doors) {
                 ok &= d.at().getManhattanDistance(w.at()) > 2;
             }
@@ -1131,7 +1132,7 @@ public final class Oddities {
         add(new Oddity("item_hangs", Oddity.How.LOOK, 12) {
             @Override
             Odd make(Morning m, Home h, Random r) {
-                BlockPos p = h.corner(r);
+                BlockPos p = h.nook(r);
                 if (p == null || !h.room(p.up(2))) {
                     return null;
                 }
@@ -1259,7 +1260,8 @@ public final class Oddities {
             for (BlockPos p : fit) {
                 for (Direction d : new Direction[]{Direction.EAST, Direction.SOUTH}) {
                     BlockPos a = p.offset(d), b = p.offset(d.getOpposite());
-                    if (fit.contains(a) && fit.contains(b) && h.at(p.down()).isAir()) {
+                    // (whoever walks on a rug is taller by it, and would knock their head)
+                    if (fit.contains(a) && fit.contains(b) && h.at(p.down()).isAir() && !h.flat(p.down(2))) {
                         String wood = wood(h);
                         h.shot.put(p, as("minecraft:" + wood + "_fence", Blocks.OAK_FENCE.getDefaultState()));
                         h.shot.put(p.down(), as("minecraft:" + wood + "_trapdoor", Blocks.OAK_TRAPDOOR.getDefaultState()).with(net.minecraft.block.TrapdoorBlock.HALF, BlockHalf.TOP).with(net.minecraft.block.TrapdoorBlock.OPEN, false));
@@ -1377,7 +1379,7 @@ public final class Oddities {
             BlockPos best = null;
             for (BlockPos p : h.rooms) {
                 BlockPos on = p.withY(h.top(p.getX(), p.getZ()));
-                if (on.getY() - p.getY() <= 14 && h.at(on).getCollisionShape(h.shot, on).isEmpty() && (best == null || on.getY() > best.getY())) {
+                if (on.getY() - p.getY() <= 14 && h.free(on) && (best == null || on.getY() > best.getY())) {
                     best = on;
                 }
             }
@@ -1441,7 +1443,7 @@ public final class Oddities {
             return odd;
         });
         shown("drop_hangs", Oddity.How.LOOK, 9, (odd, m, h, r) -> {
-            BlockPos p = h.corner(r);
+            BlockPos p = h.nook(r);
             if (p == null || !h.room(p.up()) || !h.at(p.up()).isAir()) {
                 return null;
             }
@@ -1489,7 +1491,7 @@ public final class Oddities {
                     double x = one.getX() + 1.3, z = one.getZ() + 0.4;
                     BlockPos at = BlockPos.ofFloored(x, one.getY() + 0.1, z);
                     // it goes through nothing: where there is no room for it beside the other it stands on the other side
-                    if (!p.getWorld().getBlockState(at).getCollisionShape(p.getWorld(), at).isEmpty()) {
+                    if (!Ground.open(p.getWorld(), at)) {
                         x = one.getX() - 1.3;
                         z = one.getZ() - 0.4;
                     }

@@ -3,12 +3,16 @@ package com.windykindy49.dreamrift.waking;
 import com.windykindy49.dreamrift.core.DreamerState;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
@@ -16,6 +20,7 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -57,6 +62,9 @@ final class Table extends Scene {
     private BlockPos arena;
     private WakingDoubleEntity he;
     private WakingSeatEntity hisSeat, ownSeat;
+    /** The rugs the three of them stand on, and what shows them there: a spot holds no more than one block. */
+    private final Map<BlockPos, BlockState> rugs = new HashMap<>();
+    private final List<Entity> shown = new ArrayList<>();
     private Phase phase = Phase.WAITS;
     private List<Questions.Question> asked = new ArrayList<>();
     /** In which order the answers to the question before one are laid out. */
@@ -74,6 +82,11 @@ final class Table extends Scene {
     void bake(Morning m) {
         this.home = m.home;
         this.find(m, m.random);
+        for (BlockPos q : List.of(this.table, this.his, this.own)) {
+            if (this.home.flat(q)) {
+                this.rugs.put(q, this.home.at(q));
+            }
+        }
         WakingTableBlock.Wood wood = wood(this.home);
         m.shot.put(this.table, WakingThings.TABLE.getDefaultState().with(WakingTableBlock.WOOD, wood).with(WakingTableBlock.AXIS, this.axis));
         Direction to = Direction.from(this.axis, Direction.AxisDirection.POSITIVE);
@@ -171,8 +184,9 @@ final class Table extends Scene {
         this.his = (near ? two : one).toImmutable();
     }
 
+    /** Whether the table or a chair can stand here: on a bare floor, or on a rug. */
     private boolean clear(BlockPos p) {
-        return this.home.at(p).isAir() && this.home.at(p.up()).isAir() && this.home.solid(p.down());
+        return this.home.clear(p) && this.home.at(p.up()).isAir() && this.home.bears(p.down());
     }
 
     @Override
@@ -201,6 +215,20 @@ final class Table extends Scene {
         w.spawnEntity(this.he);
         this.hisSeat = seat(w, at);
         this.he.startRiding(this.hisSeat, true);
+        this.rugs.forEach((q, lay) -> this.rug(w, m.shot.dreamt(q), lay));
+    }
+
+    /** The rug that lay here lies here still, under the legs of what stands on it. */
+    private void rug(ServerWorld w, BlockPos at, BlockState lay) {
+        Entity rug = EntityType.BLOCK_DISPLAY.create(w);
+        if (rug != null) {
+            NbtCompound n = new NbtCompound();
+            n.put("block_state", NbtHelper.fromBlockState(lay));
+            rug.readNbt(n);
+            rug.refreshPositionAndAngles(at.getX(), at.getY(), at.getZ(), 0.0F, 0.0F);
+            w.spawnEntity(rug);
+            this.shown.add(rug);
+        }
     }
 
     private float yaw(BlockPos chair) {
@@ -544,11 +572,13 @@ final class Table extends Scene {
 
     @Override
     void end(Morning m) {
-        for (net.minecraft.entity.Entity e : new net.minecraft.entity.Entity[]{this.he, this.hisSeat, this.ownSeat}) {
+        for (Entity e : new Entity[]{this.he, this.hisSeat, this.ownSeat}) {
             if (e != null) {
                 e.discard();
             }
         }
+        this.shown.forEach(Entity::discard);
+        this.shown.clear();
         if (this.duel != null) {
             this.duel.ends();
         }
@@ -616,6 +646,10 @@ final class Table extends Scene {
 
     BlockPos his() {
         return this.his;
+    }
+
+    Map<BlockPos, BlockState> rugs() {
+        return this.rugs;
     }
 
     BlockPos arena() {
