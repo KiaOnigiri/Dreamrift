@@ -11,6 +11,7 @@ import com.windykindy49.dreamrift.core.DayDiary;
 import com.windykindy49.dreamrift.core.DiaryEvents;
 import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Dreamer;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.Loom;
 import com.windykindy49.dreamrift.core.Snapshot;
 import com.windykindy49.dreamrift.core.Visits;
@@ -112,6 +113,10 @@ public final class DevSelfTest5z {
             over = worst = paths = lost = islets = done = 0;
             told = System.nanoTime();
         });
+        for (int n = 0; n < 5; n++) {
+            int k = n;
+            after(1, () -> bedroom(server, k));
+        }
         for (int n = 0; n < DREAMS; n++) {
             int k = n;
             after(1, () -> dream(server, k));
@@ -140,6 +145,80 @@ public final class DevSelfTest5z {
             p.clearStatusEffects();
             p.setHealth(20.0F);
         });
+    }
+
+    /** What people sleep in: a carpet from wall to wall, a floor and a roof of slabs, slabs under foot and glass overhead, a trodden path under glass, a closet; and more trophies than the ring about the bed has room for. */
+    private static void bedroom(MinecraftServer server, int kind) {
+        Dreamer d = d();
+        BlockPos at = new BlockPos(40, Y + 2, 40);
+        int wx = kind == 4 ? 2 : 4, wz = kind == 4 ? 3 : 4;
+        BlockState low = Blocks.SPRUCE_SLAB.getDefaultState(), high = low.with(net.minecraft.block.SlabBlock.TYPE, net.minecraft.block.enums.SlabType.TOP);
+        BlockState floor = kind == 1 ? high : kind == 2 ? low : kind == 3 ? Blocks.DIRT_PATH.getDefaultState() : Blocks.OAK_PLANKS.getDefaultState();
+        BlockState roof = kind == 1 ? high : kind == 2 || kind == 3 ? Blocks.GLASS.getDefaultState() : Blocks.OAK_PLANKS.getDefaultState();
+        for (BlockPos q : BlockPos.iterate(at.add(-6, -1, -6), at.add(6, 4, 6))) {
+            int dx = Math.abs(q.getX() - at.getX()), dy = q.getY() - at.getY(), dz = Math.abs(q.getZ() - at.getZ() - 1);
+            boolean in = dx < wx && dz < wz, wall = !in && dx <= wx && dz <= wz;
+            ow.setBlockState(q, dy == -1 ? in ? floor : Blocks.GRASS_BLOCK.getDefaultState() : wall && dy < 3 ? Blocks.OAK_PLANKS.getDefaultState() : dy == 3 && (in || wall) ? roof
+                : in && dy == 0 && (kind == 0 || kind == 4) ? Blocks.WHITE_CARPET.getDefaultState() : Blocks.AIR.getDefaultState(), 2 | 16);
+        }
+        NbtCompound was = d.bedroom;
+        d.bedroom = Snapshot.capture(ow, at, 5, 1, 5);
+        List<String> won = new ArrayList<>(d.known.stream().filter(e -> e.startsWith("trophy.")).toList()), all = new ArrayList<>();
+        d.known.removeAll(won);
+        for (String e : new String[]{"minecraft:wither", "minecraft:ender_dragon", "minecraft:warden", "minecraft:elder_guardian", "dreamrift:night_terror", "dreamrift:hotel_manager", "dreamrift:bed_bogey", "dreamrift:waking_double",
+            "dreamrift:deep_insomnia"}) {
+            all.add("trophy." + e);
+        }
+        d.known.addAll(all);
+        d.places.clear();
+        d.diary.clear();
+        d.memory.remove(Loom.ISLES_KEY);
+        d.essence = null;
+        d.nightmare = "";
+        Nights.forced = 0;
+        DreamWorld.Built made = DreamWorld.build(server, d, 91L + kind, BED, p);
+        ServerWorld dw = DreamWorld.world(server);
+        BlockPos o = DreamWorld.origin(d.plot);
+        Vec3d in = made.spawn().subtract(Vec3d.ofBottomCenter(o));
+        int pillars = 0, cells = 0, cut = 0;
+        java.util.Set<BlockPos> on = com.windykindy49.dreamrift.core.PlayerDreams.reach(dw, List.of(BlockPos.ofFloored(made.spawn())), o);
+        for (BlockPos q : BlockPos.iterate(o.add(-6, -1, -6), o.add(6, 3, 7))) {
+            pillars += dw.getBlockState(q).isOf(Blocks.QUARTZ_PILLAR) ? 1 : 0;
+            boolean room = Math.abs(q.getX() - o.getX()) < wx && Math.abs(q.getZ() - o.getZ() - 1) < wz && q.getY() >= o.getY() && q.getY() < o.getY() + 2;
+            if (room && Ground.open(dw, q) && Ground.open(dw, q.up()) && !Ground.open(dw, q.down()) && !(dw.getBlockState(q.down()).getBlock() instanceof BedBlock) && !dw.getBlockState(q.down()).isOf(Blocks.QUARTZ_PILLAR)) {
+                cells++;
+                cut += on.contains(q) ? 0 : 1;
+            }
+        }
+        String what = new String[]{"with a carpet from wall to wall", "of slabs, floor and roof", "with half slabs under foot and glass overhead", "with a trodden path under glass", "no larger than a closet"}[kind];
+        check("in a bedroom " + what + " one comes to oneself inside, by the bed (" + String.format("%.1f %.1f %.1f", in.x, in.y, in.z) + ")", Math.abs(in.x) < wx && in.z > -wz + 1 && in.z < wz + 1 && in.y > -0.6 && in.y < 1.6);
+        check("the insomniac hangs on hers, and all nine trophies have a pillar there, and none cuts the room in two (" + pillars + ", " + cut + " of " + cells + ")", pillars == all.size() + 1 && cells > 2 && cut == 0);
+        d.known.removeAll(all);
+        if (kind == 0) {
+            // and with nothing won, for somebody whose twin chest stands in another room at home
+            NbtCompound twin = d.memory.contains("twin_at") ? d.memory.getCompound("twin_at") : null, far = new NbtCompound();
+            far.putString("world", "minecraft:overworld");
+            far.putLong("pos", new BlockPos(400, Y, 400).asLong());
+            d.memory.put("twin_at", far);
+            DreamWorld.build(server, d, 191L, BED, p);
+            int twins = 0;
+            for (BlockPos q : BlockPos.iterate(o.add(-wx, 0, -wz + 1), o.add(wx, 1, wz + 1))) {
+                twins += dw.getBlockState(q).isOf(com.windykindy49.dreamrift.registry.ModBlocks.TWIN_CHEST) ? 1 : 0;
+            }
+            int n = twins;
+            check("in a bedroom with a carpet from wall to wall the twin of one's chest has its place by the bed", n == 1);
+            if (twin == null) {
+                d.memory.remove("twin_at");
+            } else {
+                d.memory.put("twin_at", twin);
+            }
+        }
+        d.known.addAll(won);
+        d.bedroom = was;
+        for (BlockPos q : BlockPos.iterate(at.add(-6, -1, -6), at.add(6, 4, 6))) {
+            ow.setBlockState(q, Blocks.AIR.getDefaultState(), 2 | 16);
+        }
+        DreamWorld.build(server, d, 1L, BED, p);
     }
 
     private static void dream(MinecraftServer server, int k) {

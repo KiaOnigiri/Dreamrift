@@ -313,7 +313,9 @@ final class DevSelfTest4 {
             check("in the dark nothing wounds it", boss.isVeiled() && !boss.damage(ow.getDamageSources().playerAttack(p), 20.0F) && boss.getHealth() == before);
             braziers.forEach(b -> CryptBlocks.Brazier.light(ow, b, true));
         });
-        after(6, () -> {
+        // (as soon as it has risen altogether)
+        DevSelfTest.until("its veil falls in the light", 60, () -> boss == null || !boss.isVeiled());
+        after(1, () -> {
             if (boss == null) {
                 return;
             }

@@ -185,7 +185,7 @@ public class HotelSeatEntity extends Entity {
     @Override
     public Vec3d updatePassengerForDismount(LivingEntity passenger) {
         Vec3d at = Furniture.before(this.block, this.front());
-        return this.kind() == CART || !this.getWorld().getBlockState(BlockPos.ofFloored(at)).getCollisionShape(this.getWorld(), BlockPos.ofFloored(at)).isEmpty() ? super.updatePassengerForDismount(passenger) : at;
+        return this.kind() == CART || !com.windykindy49.dreamrift.core.Ground.open(this.getWorld(), BlockPos.ofFloored(at)) ? super.updatePassengerForDismount(passenger) : at;
     }
 
     @Override

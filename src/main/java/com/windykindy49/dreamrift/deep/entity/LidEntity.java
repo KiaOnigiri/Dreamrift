@@ -22,8 +22,8 @@ import net.minecraft.world.World;
 public class LidEntity extends Entity {
     private static final TrackedData<Integer> WHICH = DataTracker.registerData(LidEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Float> OPEN = DataTracker.registerData(LidEntity.class, TrackedDataHandlerRegistry.FLOAT);
-    /** How far it is laid open on the ground there: only on the server. */
-    private double laid;
+    /** How far it is laid open on the ground there: only on the server. Less than nothing as long as that is not known. */
+    private double laid = -1.0;
     /** For the picture: how far it is open, 0 to 1. */
     public float open, prevOpen;
     private boolean fresh = true;
@@ -79,9 +79,20 @@ public class LidEntity extends Entity {
             this.discard();
             return;
         }
+        if (this.other()) {
+            return;
+        }
+        if (this.laid < 0.0) {
+            // (when everybody woke, or went on to the next place, nobody was by to lay again what had given way: it is laid shut first)
+            if (!Lids.there(world, ocean, this.frame())) {
+                return;
+            }
+            Lids.lay(world, ocean, this.frame(), 1.0, 0.0);
+            this.laid = 0.0;
+        }
         // what bears one goes after it, a row at a time
         double want = Math.round(this.target() * 24.0) / 24.0;
-        if (!this.other() && want != this.laid) {
+        if (want != this.laid) {
             Lids.lay(world, ocean, this.frame(), this.laid, want);
             this.laid = want;
         }

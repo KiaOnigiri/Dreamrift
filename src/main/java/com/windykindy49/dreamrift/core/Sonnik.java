@@ -74,6 +74,11 @@ public final class Sonnik {
     private Sonnik() {
     }
 
+    /** Whoever has this in their pockets has the chapter: for things that are made after this list is. */
+    public static void tells(Item thing, String entry) {
+        BY_ITEM.put(thing, entry);
+    }
+
     public static void init() {
         BY_ITEM.put(ModItems.DREAM_POLLEN, "moth");
         BY_ITEM.put(ModItems.NIGHT_VIAL, "night_vial");

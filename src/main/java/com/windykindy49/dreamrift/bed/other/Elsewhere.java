@@ -72,8 +72,14 @@ public final class Elsewhere {
         return at(who) instanceof Tale t ? t : null;
     }
 
+    /** The server goes down: whoever is in one of them is about to be woken, and it is as if they had gone home first. */
     public static void stop() {
         for (Away a : PLACES.values()) {
+            List<ServerPlayerEntity> in = a.players();
+            if (!in.isEmpty()) {
+                a.sweeps(in.get(0));
+            }
+            in.forEach(p -> returns(p, a));
             a.close();
         }
         PLACES.clear();
@@ -92,7 +98,8 @@ public final class Elsewhere {
                 }
                 continue;
             }
-            boolean ready = g.to != null ? g.to.ready() : Rooms.ready(Rooms.world(server), g.friend);
+            // (while one was on the way the night there may have come to its end)
+            boolean gone = g.to != null && g.to.gone(), ready = !gone && (g.to != null ? g.to.ready() : Rooms.ready(Rooms.world(server), g.friend));
             if (--g.left <= 0 && ready) {
                 it.remove();
                 if (g.to != null) {
@@ -100,19 +107,22 @@ public final class Elsewhere {
                 } else {
                     comes(player, g.friend);
                 }
-            } else if (now() - g.since > 900) {
+            } else if (gone || now() - g.since > 900) {
                 // (it has come to nothing: one is where one was)
                 it.remove();
                 BedNet.crawl(player, BedNet.BACK, g.what);
             }
         }
-        for (Iterator<Away> it = PLACES.values().iterator(); it.hasNext();) {
-            Away a = it.next();
+        // (one who is bitten to death in one of them wakes in the middle of its tick, and what lies by their room goes with them)
+        for (Away a : new ArrayList<>(PLACES.values())) {
+            if (PLACES.get(key(a.plot, a.strip)) != a) {
+                continue;
+            }
             Map.Entry<UUID, Dreamer> host = Rooms.owner(server, a.plot);
             boolean old = host == null || host.getValue().sleepStart != a.sleep;
             if (a.players().isEmpty() && GOING.values().stream().noneMatch(g -> g.to == a) && (old || a.gone())) {
                 a.close();
-                it.remove();
+                PLACES.remove(key(a.plot, a.strip));
             } else {
                 a.tick();
             }
@@ -278,11 +288,14 @@ public final class Elsewhere {
         return at(player) instanceof Outlines o && o.colours(at, player);
     }
 
-    /** What was only lent where one was stays there. */
-    private static void returns(ServerPlayerEntity player) {
+    /** What was only lent where one was stays there; and what somebody there has lost can be found there again. */
+    private static void returns(ServerPlayerEntity player, Away there) {
         player.getInventory().remove(com.windykindy49.dreamrift.bed.item.Toys5::lent, -1, player.playerScreenHandler.getCraftingInput());
         if (com.windykindy49.dreamrift.bed.item.Toys5.lent(player.currentScreenHandler.getCursorStack())) {
             player.currentScreenHandler.setCursorStack(net.minecraft.item.ItemStack.EMPTY);
+        }
+        if (there instanceof Visit v) {
+            v.missed();
         }
     }
 
@@ -314,12 +327,23 @@ public final class Elsewhere {
     }
 
     private static void comes(ServerPlayerEntity player, int plot) {
-        NightRun was = Rooms.run(player);
+        NightRun run = Rooms.run(plot), was = Rooms.run(player);
+        Dreamer d = DreamerState.of(player);
+        boolean home = d.home() == plot;
+        if (!home && (run == null || run.players().isEmpty())) {
+            // (the friend has woken meanwhile: one is where one was)
+            BedNet.crawl(player, BedNet.BACK, COATS);
+            return;
+        }
+        if (home && Rooms.lit(player.getServer(), d, plot) == null) {
+            // (somebody who stayed in one's own room has seen that night through, or it has cried: there is not another in the same sleep)
+            Rooms.leave(player);
+            return;
+        }
         if (was != null) {
             was.part(player);
         }
-        NightRun run = Rooms.run(plot);
-        if (DreamerState.of(player).home() == plot || run != null && (run.opened() & com.windykindy49.dreamrift.bed.room.Opened.WOOD) != 0) {
+        if (home || (run.opened() & com.windykindy49.dreamrift.bed.room.Opened.WOOD) != 0) {
             Rooms.settle(player, plot, AT_BACK[0], AT_BACK[1], AT_BACK[2], (float)AT_BACK[3], 0.0F);
         } else {
             // the friend's wardrobe is shut yet: one comes out where everybody does
@@ -337,6 +361,12 @@ public final class Elsewhere {
         });
     }
 
+    /** Where in the room on that plot this one will stand again, and which way they will look: where they went out of it, or, if nobody knows that, by the back of the wardrobe. */
+    static double[] stood(ServerPlayerEntity player, int plot) {
+        NbtCompound from = DreamerState.of(player).memory.getCompound("bed_from");
+        return from.contains("x") && from.getInt("plot") == plot ? new double[]{from.getDouble("x"), from.getDouble("y"), from.getDouble("z"), from.getFloat("yaw") + 180.0F} : AT_BACK;
+    }
+
     static void home(ServerPlayerEntity player) {
         Away a = at(player);
         if (a == null) {
@@ -345,10 +375,9 @@ public final class Elsewhere {
         if (a.players().size() <= 1) {
             a.sweeps(player);
         }
-        returns(player);
-        NbtCompound from = DreamerState.of(player).memory.getCompound("bed_from");
-        boolean known = from.contains("x") && from.getInt("plot") == a.plot;
-        Rooms.settle(player, a.plot, known ? from.getDouble("x") : AT_BACK[0], known ? from.getDouble("y") : AT_BACK[1], known ? from.getDouble("z") : AT_BACK[2], known ? from.getFloat("yaw") + 180.0F : (float)AT_BACK[3], 0.0F);
+        returns(player, a);
+        double[] to = stood(player, a.plot);
+        Rooms.settle(player, a.plot, to[0], to[1], to[2], (float)to[3], 0.0F);
         BedNet.crawl(player, BedNet.BACK, a.strip == ROOM ? COATS : PAGE);
     }
 
@@ -360,7 +389,7 @@ public final class Elsewhere {
             a.sweeps(player);
         }
         if (a != null) {
-            returns(player);
+            returns(player, a);
         }
     }
 
@@ -369,14 +398,17 @@ public final class Elsewhere {
         parts(player);
         if (d.guestOf == null) {
             for (int strip : new int[]{ROOM, BOOK}) {
-                Away a = PLACES.remove(key(d.home(), strip));
+                Away a = PLACES.get(key(d.home(), strip));
                 if (a != null) {
-                    for (ServerPlayerEntity p : a.players()) {
-                        if (p != player) {
-                            Rooms.leave(p);
-                        }
+                    List<ServerPlayerEntity> others = a.players();
+                    others.remove(player);
+                    if (!others.isEmpty()) {
+                        a.sweeps(others.get(0));
                     }
+                    // (they go while it is there yet: what was lent to them stays behind)
+                    others.forEach(Rooms::leave);
                     // (another sleep has another room behind that door, and the pages lie flat again)
+                    PLACES.remove(key(d.home(), strip));
                     a.close();
                 }
             }

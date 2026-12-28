@@ -362,6 +362,8 @@ public final class BottomBlocks {
     // ---- a trophy
     /** The sleepless one, folded: she hangs on a wall as moths do by day, and where she hangs nobody is troubled by those who come for the sleepless. */
     public static class Folded extends HorizontalFacingBlock {
+        /** Whether it is she whom somebody has given to their dream. There she stays: whoever takes her down has nothing in the hand, or she could be had out of it every night. */
+        public static final BooleanProperty DREAMT = BooleanProperty.of("dreamt");
         private static final VoxelShape N = Block.createCuboidShape(0.0, 0.0, 11.0, 16.0, 16.0, 16.0), S = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 16.0, 5.0), W = Block.createCuboidShape(11.0, 0.0, 0.0, 16.0, 16.0, 16.0),
             E = Block.createCuboidShape(0.0, 0.0, 0.0, 5.0, 16.0, 16.0);
         /** Whether she hangs near enough to that spot. Asked once in a minute or two for each player: only those parts of the world are looked through in which she can be at all. */
@@ -391,12 +393,17 @@ public final class BottomBlocks {
 
         public Folded(Settings settings) {
             super(settings);
-            this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH));
+            this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH).with(DREAMT, false));
         }
 
         @Override
         protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-            builder.add(FACING);
+            builder.add(FACING, DREAMT);
+        }
+
+        @Override
+        public java.util.List<net.minecraft.item.ItemStack> getDroppedStacks(BlockState state, net.minecraft.loot.context.LootContextParameterSet.Builder builder) {
+            return state.get(DREAMT) ? java.util.List.of() : super.getDroppedStacks(state, builder);
         }
 
         @Override

@@ -308,7 +308,7 @@ public final class PlayerDreams {
     }
 
     private static boolean open(ServerWorld w, BlockPos pos) {
-        return w.getBlockState(pos).getCollisionShape(w, pos).isEmpty();
+        return Ground.open(w, pos);
     }
 
     private static boolean stand(ServerWorld w, BlockPos pos) {
@@ -352,7 +352,7 @@ public final class PlayerDreams {
     }
 
     private static boolean free(DreamWorld.Plan plan, BlockPos s) {
-        return plan.world.getBlockState(s).getCollisionShape(plan.world, s).isEmpty() && plan.world.getBlockState(s.up()).getCollisionShape(plan.world, s.up()).isEmpty()
+        return Ground.open(plan.world, s) && Ground.open(plan.world, s.up())
             && !plan.world.getBlockState(s.down()).getCollisionShape(plan.world, s.down()).isEmpty();
     }
 

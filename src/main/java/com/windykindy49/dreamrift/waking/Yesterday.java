@@ -81,6 +81,12 @@ public final class Yesterday extends Scene {
         }
     }
 
+    /** There has to be a way out of this home that anybody could go by. */
+    @Override
+    boolean shows() {
+        return this.track != null;
+    }
+
     /** Every block of every door that leads outside, as they stand at home. */
     private List<BlockPos> doors(Morning m) {
         List<BlockPos> out = new ArrayList<>();
@@ -161,7 +167,7 @@ public final class Yesterday extends Scene {
     /** Where the log says nothing, it does what one does: goes to the chests one goes to, stands by the furnace, looks out of a window. */
     private static Track made(Home h, DayLog log, Random r) {
         List<BlockPos> floor = h.housed() ? h.floor : h.open;
-        BlockPos bed = Way.near(h, Vec3d.ofCenter(h.bed).add(0.0, 0.6, 0.0), 3);
+        BlockPos bed = Way.bedside(h, 3);
         if (bed == null) {
             bed = floor.isEmpty() ? null : floor.get(0);
         }

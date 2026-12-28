@@ -109,7 +109,7 @@ final class Note {
             // it has something under it that is not wall: one side of it at least is open to the room
             boolean open = false;
             for (Direction side : Direction.Type.HORIZONTAL) {
-                open |= world.getBlockState(q.offset(side)).getCollisionShape(world, q.offset(side)).isEmpty() && Guard.stands(world, q.offset(side));
+                open |= Guard.stands(world, q.offset(side));
             }
             double far = Math.sqrt(q.getSquaredDistance(bed)) + (table ? 0.0 : 4.0) + Math.abs(high - 1.0) * 1.5;
             if (open && far < least && Guard.clear(world, eye, at.add(0.0, 0.2, 0.0), who)) {

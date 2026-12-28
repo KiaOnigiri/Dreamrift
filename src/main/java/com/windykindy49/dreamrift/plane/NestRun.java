@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.block.Block;
@@ -127,6 +126,9 @@ public final class NestRun {
     private RiftEntity wayOut;
 
     private record Belly(BlockPos corner, List<BlockPos> blocks, int[] seams, int since) {
+        boolean holds(ServerPlayerEntity p) {
+            return new Box(this.corner, this.corner.add(7, 6, 7)).contains(p.getPos());
+        }
     }
 
     private NestRun(Nest.Spot spot, ServerWorld world) {
@@ -144,7 +146,7 @@ public final class NestRun {
                 run.tick(server);
             }
         });
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+        com.windykindy49.dreamrift.core.Leaving.stopping(server -> {
             for (NestRun run : new ArrayList<>(RUNS.values())) {
                 run.close();
             }
@@ -809,7 +811,8 @@ public final class NestRun {
         for (Iterator<Map.Entry<UUID, Belly>> it = this.bellies.entrySet().iterator(); it.hasNext();) {
             Map.Entry<UUID, Belly> e = it.next();
             ServerPlayerEntity in = server.getPlayerManager().getPlayer(e.getKey());
-            if (in == null || !SleepManager.isAsleep(in)) {
+            // (there are ways out that are not through its seams: the watch of the manager puts one back to where one stood before, and the staff of the hotel have a door everywhere)
+            if (in == null || !SleepManager.isAsleep(in) || in.getWorld() != this.world || !e.getValue().holds(in)) {
                 this.clear(e.getValue());
                 it.remove();
             } else if (server.getTicks() - e.getValue().since > DIGESTS_AFTER && server.getTicks() % 20 == 0) {
@@ -1060,7 +1063,11 @@ public final class NestRun {
     }
 
     private void swallow(ServerPlayerEntity who, int ticks) {
-        int n = this.bellies.size();
+        // (the first place that is free: whoever was swallowed before somebody else may have got out before them, and a small dream laid over theirs would go out from under their feet)
+        int n = 0;
+        while (this.taken(this.at(FLOOR - 3 + n * 10, -3, 34))) {
+            n++;
+        }
         BlockPos corner = this.at(FLOOR - 3 + n * 10, -3, 34);
         List<BlockPos> blocks = new ArrayList<>();
         List<BlockPos> walls = new ArrayList<>();
@@ -1108,6 +1115,10 @@ public final class NestRun {
         who.setVelocity(Vec3d.ZERO);
         who.velocityModified = true;
         Sonnik.learn(who, "eater");
+    }
+
+    private boolean taken(BlockPos corner) {
+        return this.bellies.values().stream().anyMatch(b -> b.corner.equals(corner));
     }
 
     private void clear(Belly belly) {

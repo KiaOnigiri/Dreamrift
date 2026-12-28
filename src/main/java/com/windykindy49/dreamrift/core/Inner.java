@@ -212,7 +212,7 @@ public final class Inner {
             for (int dy : new int[] {0, -1, 1, -2, 2}) {
                 BlockPos at = BlockPos.ofFloored(far.getX() + 0.5 + bx / bl * way, far.getY() + dy, far.getZ() + 0.5 + bz / bl * way);
                 if (world.getBlockState(at.down()).isSideSolidFullSquare(world, at.down(), net.minecraft.util.math.Direction.UP)
-                    && world.getBlockState(at).getCollisionShape(world, at).isEmpty() && world.getBlockState(at.up()).getCollisionShape(world, at.up()).isEmpty()) {
+                    && Ground.open(world, at) && Ground.open(world, at.up())) {
                     d.innerBack = new Vec3d(far.getX() + 0.5 + bx / bl * way, at.getY(), far.getZ() + 0.5 + bz / bl * way);
                     break search;
                 }

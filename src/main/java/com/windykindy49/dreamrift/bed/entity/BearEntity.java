@@ -100,6 +100,15 @@ public class BearEntity extends PathAwareEntity implements Friendly, Foe.Guard {
         }
     }
 
+    /** Himself, under somebody's arm: and as torn as he is. */
+    public ItemStack up() {
+        ItemStack s = new ItemStack(BedItems.BEAR);
+        if (this.getHealth() < this.getMaxHealth()) {
+            s.getOrCreateNbt().putFloat("whole", this.getHealth());
+        }
+        return s;
+    }
+
     @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack held = player.getStackInHand(hand);
@@ -114,11 +123,7 @@ public class BearEntity extends PathAwareEntity implements Friendly, Foe.Guard {
         }
         if (hand == Hand.MAIN_HAND && player.isSneaking()) {
             if (!this.getWorld().isClient()) {
-                ItemStack s = new ItemStack(BedItems.BEAR);
-                if (this.getHealth() < this.getMaxHealth()) {
-                    s.getOrCreateNbt().putFloat("whole", this.getHealth());
-                }
-                BedThings.give(player, s);
+                BedThings.give(player, this.up());
                 this.discard();
             }
             return ActionResult.success(this.getWorld().isClient());

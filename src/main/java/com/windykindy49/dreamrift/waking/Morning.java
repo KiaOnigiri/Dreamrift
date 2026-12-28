@@ -159,6 +159,14 @@ public final class Morning {
         return m;
     }
 
+    /** For checks: a morning of this kind, laid out for a home as it would be for whoever sleeps there. */
+    static Morning laid(ServerPlayerEntity player, HomeShot shot, int kind, long seed) {
+        Morning m = new Morning(player.getUuid(), player.getGameProfile().getName(), shot, kind, 1, seed, DreamerState.of(player));
+        m.into = WakingWorld.world(player.getServer());
+        m.bake();
+        return m;
+    }
+
     /** The morning this player is in, or will be in; null if none is meant for them. */
     public static Morning of(UUID player) {
         return ALL.get(player);
@@ -269,6 +277,14 @@ public final class Morning {
             default -> new PlainMorning();
         };
         this.scene.bake(this);
+        if (!this.scene.shows()) {
+            // (a cellar with a ladder out of it: nobody can go his rounds there.) Then three small things are wrong, as in the first of them, and whoever has seen them is one morning on all the same
+            this.changed.clear();
+            this.shot.bare();
+            this.home = Home.read(this.shot);
+            this.scene = new PlainMorning();
+            this.scene.bake(this);
+        }
         Straw.stands(this);
         this.took = (System.nanoTime() - t) / 1000000L;
         this.by = Thread.currentThread().getName();

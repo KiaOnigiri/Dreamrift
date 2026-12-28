@@ -10,7 +10,9 @@ import com.windykindy49.dreamrift.bed.item.Toys;
 import com.windykindy49.dreamrift.bed.night.BedLearn;
 import com.windykindy49.dreamrift.bed.night.NightRun;
 import com.windykindy49.dreamrift.bed.room.Room;
+import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Dreamer;
+import com.windykindy49.dreamrift.core.Ground;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.block.BedBlock;
@@ -202,13 +204,20 @@ public final class Gifts {
             // half under it, on the side where there is room
             Direction foot = st.get(BedBlock.FACING).getOpposite();
             BlockPos end = bed.offset(foot);
+            boolean room = false;
             for (Direction side : new Direction[]{foot.rotateYClockwise(), foot.rotateYCounterclockwise(), foot}) {
                 BlockPos p = end.offset(side);
-                if (world.getBlockState(p).getCollisionShape(world, p).isEmpty() && !world.getBlockState(p.down()).getCollisionShape(world, p.down()).isEmpty()) {
-                    at = Vec3d.ofBottomCenter(p).add(side.getOffsetX() * -0.28, 0.0, side.getOffsetZ() * -0.28);
+                if (Ground.open(world, p) && !Ground.open(world, p.down())) {
+                    at = Vec3d.ofBottomCenter(p).add(side.getOffsetX() * -0.28, Ground.over(world, p), side.getOffsetZ() * -0.28);
                     yaw = side.asRotation();
+                    room = true;
                     break;
                 }
+            }
+            if (!room) {
+                // (not on the pillow, as long as there is any floor near)
+                BlockPos p = DreamWorld.standNear(world, end);
+                at = p.equals(end) ? at : Vec3d.ofBottomCenter(p).add(0.0, Ground.over(world, p), 0.0);
             }
         }
         BundleEntity b = new BundleEntity(BedEntities.BUNDLE, world);

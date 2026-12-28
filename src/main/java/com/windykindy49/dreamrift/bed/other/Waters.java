@@ -267,6 +267,9 @@ public final class Waters extends Fright {
         Vec3d off = p.getPos().subtract(this.pike.getPos()).multiply(1.0, 0.0, 1.0);
         off = off.lengthSquared() < 0.01 ? new Vec3d(1.0, 0.0, 0.0) : off.normalize();
         p.damage(new net.minecraft.entity.damage.DamageSource(this.v.world().getRegistryManager().get(net.minecraft.registry.RegistryKeys.DAMAGE_TYPE).entryOf(net.minecraft.entity.damage.DamageTypes.MOB_ATTACK_NO_AGGRO), this.pike), 3.0F);
+        if (Elsewhere.at(p) != this.v) {
+            return;                                                          // (that was too much, and they lie awake: nobody is to be thrown out of their own bed)
+        }
         p.setVelocity(off.x * 0.9, 1.15, off.z * 0.9);
         p.velocityModified = true;
         p.fallDistance = 0.0F;

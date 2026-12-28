@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.hotel.waking;
 
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.hotel.HotelSounds;
 import com.windykindy49.dreamrift.hotel.entity.HotelSignEntity;
@@ -124,12 +125,11 @@ public final class QuietRooms {
 
     /** Walks through the air behind the door as far as walls and shut doors let it. */
     private static void measure(Zone z, Direction in) {
-        z.cells = new LongOpenHashSet();
-        z.box = null;
+        LongOpenHashSet cells = new LongOpenHashSet();
         Deque<BlockPos> open = new ArrayDeque<>();
         BlockPos first = z.door.offset(in);
         open.add(first);
-        z.cells.add(first.asLong());
+        cells.add(first.asLong());
         int x0 = first.getX(), y0 = first.getY(), z0 = first.getZ(), x1 = x0, y1 = y0, z1 = z0;
         while (!open.isEmpty()) {
             BlockPos p = open.poll();
@@ -141,18 +141,27 @@ public final class QuietRooms {
             z1 = Math.max(z1, p.getZ());
             for (Direction d : Direction.values()) {
                 BlockPos q = p.offset(d);
-                if (z.cells.contains(q.asLong()) || shut(z.world, q)) {
+                if (cells.contains(q.asLong())) {
                     continue;
                 }
-                z.cells.add(q.asLong());
+                if (!Ground.lies(z.world, q)) {
+                    // (at the rim of what is loaded the room is let be as it was measured when all of it was there: the whole server would wait for the other half of it, every five seconds)
+                    return;
+                }
+                if (shut(z.world, q)) {
+                    continue;
+                }
+                cells.add(q.asLong());
                 open.add(q);
-                if (z.cells.size() > LARGEST) {
+                if (cells.size() > LARGEST) {
                     // it goes on and on: this is no room
-                    z.cells.clear();
+                    z.cells = new LongOpenHashSet();
+                    z.box = null;
                     return;
                 }
             }
         }
+        z.cells = cells;
         z.box = new Box(x0, y0, z0, x1 + 1.0, y1 + 1.0, z1 + 1.0);
     }
 

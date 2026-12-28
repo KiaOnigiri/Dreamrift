@@ -394,6 +394,24 @@ public final class DevSelfTest5y {
         });
         after(5, () -> {
             check("whoever may set the clock may set it over any nail", !BorrowedNight.nailed(server) && tod() >= 1000L && tod() < 1020L);
+            // ---- one that came out while nobody was near, and stands there yet as if it held the moon
+            ow.setBlockState(AT, ModBlocks.BAD_NAIL.getDefaultState().with(MoonNailBlock.DRIVEN, BorrowedNight.NOTCHES).with(MoonNailBlock.HOLDS, true));
+            strike();
+            check("a nail that came out while nobody was near is gone at the first blow", ow.getBlockState(AT).isAir() && !BorrowedNight.nailed(server));
+            forgive();
+            hour(16000L);
+            set(ModBlocks.SLEEPLESS_NAIL);
+        });
+        after(10, DevSelfTest5y::strike);
+        after(10, DevSelfTest5y::strike);
+        after(10, () -> {
+            strike();
+            was = BorrowedNight.nailed(server) ? ow.getTimeOfDay() : -1L;
+            ow.setTimeOfDay(0L);
+        });
+        after(5, () -> {
+            check("and a clock that is set to nought is not taken for a bed", was > 0L && !BorrowedNight.nailed(server) && ow.getTimeOfDay() < 20L);
+            ow.setTimeOfDay(Math.max(was, 16000L));
             ow.setBlockState(AT, Blocks.AIR.getDefaultState());
             // ---- a tower with nothing about it but air: nobody can come up, and somebody pulls all the same
             forgive();
@@ -771,6 +789,18 @@ public final class DevSelfTest5y {
             use(AT.south(2));
             check("but one a day is enough", p.hasStatusEffect(ModEffects.WEARINESS));
             p.removeStatusEffect(ModEffects.WEARINESS);
+            com.windykindy49.dreamrift.core.Dreamer d = com.windykindy49.dreamrift.core.DreamerState.of(p);
+            boolean first = true;
+            int more = 0;
+            for (String whose : new String[]{"manager", "bogey", "double", "insomnia"}) {
+                d.memory.remove("keepsake." + whose);
+                first &= com.windykindy49.dreamrift.block.Keepsakes.due(d, whose, ow.random);
+                for (int i = 0; i < 150; i++) {
+                    more += com.windykindy49.dreamrift.block.Keepsakes.due(d, whose, ow.random) ? 1 : 0;
+                }
+                d.memory.remove("keepsake." + whose);
+            }
+            check("each of them leaves something the first time, and one time in three or so after that", first && more > 140 && more < 260);
             for (BlockPos q : new BlockPos[]{AT, AT.north(2), AT.south(2)}) {
                 ow.setBlockState(q, Blocks.AIR.getDefaultState());
             }

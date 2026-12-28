@@ -386,7 +386,7 @@ public final class Uninvited {
     // ------------------------------------------------------------------------------------------------ he comes
 
     private static boolean open(ServerWorld w, BlockPos pos) {
-        return w.getBlockState(pos).getCollisionShape(w, pos).isEmpty();
+        return Ground.open(w, pos);
     }
 
     private static boolean stand(ServerWorld w, BlockPos pos) {

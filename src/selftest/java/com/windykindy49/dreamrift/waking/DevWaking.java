@@ -517,7 +517,91 @@ public final class DevWaking {
                 return Oddities.choose(m, m.home, java.util.List.of(), 1, 3).size() == 3;
             });
         });
+        // the same house with a rug from wall to wall, with a little snow in it, and with a floor of slabs
+        after(5, () -> laid("on a rug from wall to wall", server, Blocks.WHITE_CARPET.getDefaultState(), null, Set.of("bed_second", "carpet_shift", "grass_indoors", "tree_indoors", "cake_bitten")));
+        after(5, () -> laid("on two layers of snow", server, Blocks.SNOW.getDefaultState().with(net.minecraft.block.SnowBlock.LAYERS, 2), null, Set.of("bed_second", "carpet_shift", "grass_indoors", "tree_indoors", "cake_bitten")));
+        after(5, () -> laid("on lower slabs", server, Blocks.AIR.getDefaultState(), Blocks.SPRUCE_SLAB.getDefaultState(), Set.of("carpet_shift", "grass_indoors", "tree_indoors", "cake_bitten")));
+        after(5, () -> cellar(server));
         after(5, DevWaking::end);
+    }
+
+    /** Whoever sleeps in a hole in the rock, three blocks by two, with no door: every one of the mornings has something to show there, and none comes again for ever. */
+    private static void cellar(MinecraftServer server) {
+        HomeShot shot = shot(server);
+        for (int kind = 1; kind <= Waking.MORNINGS; kind++) {
+            HomeShot s = shot.again(0);
+            for (BlockPos q : BlockPos.iterate(home.head.add(-14, -3, -14), home.head.add(14, 6, 14))) {
+                BlockPos in = q.subtract(home.head);
+                boolean free = in.getX() >= 0 && in.getX() <= 2 && in.getZ() >= 0 && in.getZ() <= 1 && in.getY() >= 0 && in.getY() <= 1;
+                if (!q.equals(home.head) && !q.equals(home.foot)) {
+                    s.put(q, (free ? Blocks.AIR : Blocks.STONE).getDefaultState());
+                }
+            }
+            Morning m = Morning.laid(p, s, kind, 40L + kind);
+            note("in a hole in the rock the morning of kind " + kind + " is " + m.scene.getClass().getSimpleName());
+            if (kind == 2) {
+                check("where nobody could go his rounds the second morning is a plain one, and counts as the second", () -> m.kind == 2 && m.scene instanceof PlainMorning && m.odd.size() == 3);
+            } else if (kind == 3) {
+                check("where there is no door yesterday goes out through the wall by the bed", () -> m.scene instanceof Yesterday y && y.track() != null && y.door() != null);
+            } else {
+                check("the morning of kind " + kind + " has something to show there", () -> m.scene.shows());
+            }
+        }
+    }
+
+    /** Looks the home over with this on its floor, or with another floor. It is laid in the shot of it: the house itself stays as it is. */
+    private static void laid(String how, MinecraftServer server, BlockState on, BlockState floor, Set<String> bare) {
+        HomeShot shot = shot(server);
+        Home was = Home.read(shot);
+        java.util.function.LongFunction<Morning> morning = seed -> {
+            HomeShot s = shot.again(0);
+            for (BlockPos q : BlockPos.iterate(home.o.add(1, 0, 1), home.o.add(11, 0, 8))) {
+                if ((shot.was(q).isAir() || shot.was(q).getBlock() instanceof net.minecraft.block.CarpetBlock) && !shot.was(q.down()).isAir()) {
+                    s.put(q, on);
+                    if (floor != null) {
+                        s.put(q.down(), floor);
+                    }
+                }
+            }
+            return Morning.probe(p, s, seed);
+        };
+        Home h = morning.apply(1L).home;
+        check(how + " the home is as large as it is, and has its doors", () -> h.rooms.size() == was.rooms.size() && Set.copyOf(h.doors).equals(Set.copyOf(was.doors)) && h.floor.size() == was.floor.size());
+        BlockPos by = Way.bedside(h, 3);
+        check(how + " one stands by the bed on the floor, and not on the headboard", () -> by != null && by.getY() == home.head.getY() && by.getManhattanDistance(home.head) <= 2);
+        check(how + " the way out is the door there is", () -> {
+            Passage out = Passage.find(h, by, new java.util.Random(3L));
+            return out != null && out.at().equals(home.door);
+        });
+        java.util.Set<String> less = new java.util.TreeSet<>();
+        for (Oddity o : Oddities.ALL.values()) {
+            boolean fits = false;
+            for (long seed = 1; seed <= 6 && !fits; seed++) {
+                Morning m = morning.apply(seed);
+                fits = o.make(m, m.home, m.random) != null;
+            }
+            if (!fits) {
+                less.add(o.id);
+            }
+        }
+        note(how + " " + (Oddities.ALL.size() - less.size()) + " of " + Oddities.ALL.size() + " fit, and not " + less);
+        check(how + " all is wrong that can be, but for what needs a bare floor", () -> bare.containsAll(less));
+        boolean stands = true, rises = true, kept = true;
+        for (long seed = 1; seed <= 6; seed++) {
+            Morning m = morning.apply(seed);
+            Table t = new Table();
+            t.bake(m);
+            for (BlockPos q : new BlockPos[]{t.table(), t.own(), t.his()}) {
+                stands &= m.home.room(q) && q.getY() == home.head.getY() && m.shot.getBlockState(q.down()).isSideSolidFullSquare(m.shot, q.down(), Direction.UP);
+                kept &= !t.rugs().containsKey(q) == on.isAir();
+            }
+            BlockPos up = Way.near(m.home, Vec3d.ofCenter(t.own()), 2);
+            rises &= up != null && up.getY() == t.own().getY();
+        }
+        boolean a = stands, b = rises, c = kept;
+        check(how + " the table stands in the house, on its floor", () -> a);
+        check(how + " whoever gets up from it stands beside the chair", () -> b);
+        check(how + " what lay there lies there under it", () -> c);
     }
 
     /** The home looked over at once, as it stands. */

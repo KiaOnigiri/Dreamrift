@@ -14,15 +14,21 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.block.AbstractCauldronBlock;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ButtonBlock;
+import net.minecraft.block.CakeBlock;
+import net.minecraft.block.CandleCakeBlock;
+import net.minecraft.block.CaveVines;
+import net.minecraft.block.ComposterBlock;
 import net.minecraft.block.DragonEggBlock;
 import net.minecraft.block.FlowerPotBlock;
 import net.minecraft.block.LeverBlock;
 import net.minecraft.block.RespawnAnchorBlock;
+import net.minecraft.block.SweetBerryBushBlock;
 import net.minecraft.block.enums.BedPart;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
@@ -74,10 +80,11 @@ public final class LittleHouse {
         return l.getY() >= 0 && l.getY() <= HIGH && Math.abs(l.getX() - Room.GLADE_X) <= REACH && Math.abs(l.getZ() - Room.GLADE_Z) <= REACH;
     }
 
-    /** What would do something at a touch that it must not do here: a bed, and whatever has something in it, or goes somewhere, or sets something going. */
+    /** What would do something at a touch that it must not do here: a bed, and whatever has something in it or on it, or goes somewhere, or sets something going. */
     private static boolean answers(BlockState s) {
         Block b = s.getBlock();
-        return s.hasBlockEntity() || b instanceof BedBlock || b instanceof RespawnAnchorBlock || b instanceof DragonEggBlock || b instanceof FlowerPotBlock || b instanceof LeverBlock || b instanceof ButtonBlock || b == BedThings.MATCHBOX_BED;
+        return s.hasBlockEntity() || b instanceof BedBlock || b instanceof RespawnAnchorBlock || b instanceof DragonEggBlock || b instanceof FlowerPotBlock || b instanceof LeverBlock || b instanceof ButtonBlock || b == BedThings.MATCHBOX_BED
+            || b instanceof ComposterBlock || b instanceof AbstractCauldronBlock || b instanceof SweetBerryBushBlock || b instanceof CaveVines || b instanceof CakeBlock || b instanceof CandleCakeBlock;
     }
 
     /** Sets it up anew: with what was about the dreamer when they lay down, or, if that is not known, only where nothing stands yet. */

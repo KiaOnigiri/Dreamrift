@@ -2,16 +2,19 @@ package com.windykindy49.dreamrift.bed.other;
 
 import com.windykindy49.dreamrift.bed.BedNet;
 import com.windykindy49.dreamrift.bed.Rooms;
-import com.windykindy49.dreamrift.bed.block.BedThings;
+import com.windykindy49.dreamrift.bed.block.BedBlocks;
+import com.windykindy49.dreamrift.bed.item.Toys5;
 import com.windykindy49.dreamrift.bed.night.NightRun;
 import com.windykindy49.dreamrift.bed.room.Sheet;
 import com.windykindy49.dreamrift.waking.Lucid;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -20,7 +23,9 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.chunk.WorldChunk;
 
 /**
  * A place one gets to out of one's own room, and what goes on there: the room of another child, or a book. It is drawn anew each time, aside of the game, and laid out while whoever goes there
@@ -206,11 +211,46 @@ public abstract class Away {
         this.set = false;
     }
 
-    /** What lies about here belongs to somebody: whoever goes last takes it along. */
+    /** What lies about here belongs to somebody, and so does what has been set up: whoever goes last takes it along. The next time all of this is drawn anew. */
     final void sweeps(ServerPlayerEntity player) {
-        for (ItemEntity i : this.world().getEntitiesByClass(ItemEntity.class, this.box(), ItemEntity::isAlive)) {
-            BedThings.give(player, i.getStack().copy());
-            i.discard();
+        ServerWorld world = this.world();
+        Box all = this.box();
+        // what has been built comes down first, and lies there with what was in it
+        for (int cx = MathHelper.floor(all.minX) >> 4; cx <= MathHelper.floor(all.maxX) >> 4; cx++) {
+            for (int cz = MathHelper.floor(all.minZ) >> 4; cz <= MathHelper.floor(all.maxZ) >> 4; cz++) {
+                WorldChunk c = world.getChunkManager().getWorldChunk(cx, cz);
+                for (int i = 0; c != null && i < c.countVerticalSections(); i++) {
+                    if (!c.getSection(i).isEmpty() && c.getSection(i).hasAny(Away::built)) {
+                        BlockPos o = new BlockPos(cx << 4, c.sectionIndexToCoord(i) << 4, cz << 4);
+                        for (BlockPos p : BlockPos.iterate(o, o.add(15, 15, 15))) {
+                            if (built(world.getBlockState(p))) {
+                                world.breakBlock(p.toImmutable(), true, player);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        for (Entity e : world.getOtherEntities(null, all, e -> !(e instanceof PlayerEntity) && !e.isRemoved() && !this.kept.contains(e))) {
+            List<ItemStack> was = Toys5.up(e);
+            if (!was.isEmpty()) {
+                e.discard();
+                was.forEach(s -> this.gives(player, s.copy()));
+            }
+        }
+    }
+
+    /** Whether this is somebody's own: nothing of the place itself can be broken. */
+    private static boolean built(BlockState s) {
+        return !s.isAir() && s.getBlock().getHardness() >= 0.0F && !s.isOf(BedBlocks.TIDE);
+    }
+
+    /** Into their pockets; and if those are full it lies in the room they come from, where they went out of it. */
+    private void gives(ServerPlayerEntity player, ItemStack what) {
+        if (!what.isEmpty() && !player.getInventory().insertStack(what)) {
+            double[] to = Elsewhere.stood(player, this.plot);
+            Vec3d at = Rooms.at(this.plot, to[0], to[1] + 0.2, to[2]);
+            this.world().spawnEntity(new ItemEntity(this.world(), at.x, at.y, at.z, what, 0.0, 0.0, 0.0));
         }
     }
 
