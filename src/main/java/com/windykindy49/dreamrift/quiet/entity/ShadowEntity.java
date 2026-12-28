@@ -59,6 +59,12 @@ public class ShadowEntity extends NightEntity {
         return this.dataTracker.get(SITS);
     }
 
+    /** Nobody hears a shadow: neither as it comes, nor as it dwindles in the light. */
+    @Override
+    public boolean occludeVibrationSignals() {
+        return true;
+    }
+
     @Override
     public EntityDimensions getDimensions(EntityPose pose) {
         return this.sits() ? EntityDimensions.changing(1.1F, 0.8F) : super.getDimensions(pose);

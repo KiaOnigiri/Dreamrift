@@ -225,7 +225,7 @@ public class HungryRugEntity extends StrangeBlockEntity {
             world.addSyncedBlockEvent(this.pos, this.getCachedState().getBlock(), SQUEEZES, 0);
             this.say(world, Strange.RUG_SQUEEZES, 0.7F, 0.9F + world.random.nextFloat() * 0.2F);
             if (this.foe && SQUEEZE > 0.0 && e.getHealth() > SQUEEZE + 0.5) {
-                Through.softly(e, world.getDamageSources().create(Strange.SQUEEZED), (float)SQUEEZE);
+                Through.presses(e, world.getDamageSources().create(Strange.SQUEEZED), (float)SQUEEZE);
             }
         }
         if (world.getTime() >= this.until) {

@@ -184,6 +184,12 @@ public class AlarmEntity extends NightEntity {
         super.onDeath(source);
     }
 
+    /** Whoever stands guard with a blade or a light lets it be: broken it rings as well. */
+    @Override
+    public boolean feels(Blow with) {
+        return with == Blow.DOWN;
+    }
+
     /** It has been wound up: nothing makes it sleep, and it does not know how to forget. */
     @Override
     public float yields(Mind.Way way) {

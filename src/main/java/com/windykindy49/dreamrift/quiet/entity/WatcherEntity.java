@@ -63,7 +63,14 @@ public class WatcherEntity extends SleeplessEntity implements NightComer {
     protected void initGoals() {
         this.goalSelector.add(1, new MeleeAttackGoal(this, 1.15, false));
         this.goalSelector.add(2, new Come());
-        this.targetSelector.add(1, new RevengeGoal(this));
+        this.targetSelector.add(1, new RevengeGoal(this) {
+            /** Whoever strikes one is struck back, but not by the cradle of a child. */
+            @Override
+            public boolean canStart() {
+                Duty duty = Duty.of(WatcherEntity.this);
+                return (duty == null || !duty.gentle()) && super.canStart();
+            }
+        });
     }
 
     /** By the way the island says, to the bed; and there it stays. */

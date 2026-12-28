@@ -82,6 +82,12 @@ public class LightEntity extends Entity {
         return false;
     }
 
+    /** It is light: nobody hears it fall. */
+    @Override
+    public boolean occludeVibrationSignals() {
+        return true;
+    }
+
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
     }

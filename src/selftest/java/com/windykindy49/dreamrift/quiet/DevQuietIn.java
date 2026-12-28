@@ -101,7 +101,8 @@ final class DevQuietIn {
         until("one nods off by a child", 400, () -> in(p));
         after(2, () -> {
             duty = Duty.of(p.getUuid());
-            List<net.minecraft.entity.passive.ParrotEntity> birds = ow.getEntitiesByClass(net.minecraft.entity.passive.ParrotEntity.class, new net.minecraft.util.math.Box(at).expand(12.0), e -> e.isOwner(p));
+            // (asked by name: whoever is in another world is nobody's owner here)
+            List<net.minecraft.entity.passive.ParrotEntity> birds = ow.getEntitiesByClass(net.minecraft.entity.passive.ParrotEntity.class, new net.minecraft.util.math.Box(at).expand(12.0), e -> p.getUuid().equals(e.getOwnerUuid()));
             check("the parrot has stayed by the chair", birds.size() == 1 && p.getShoulderEntityLeft().isEmpty() && p.getShoulderEntityRight().isEmpty());
             birds.forEach(net.minecraft.entity.Entity::discard);
             check("and is on the island, on the same chair", duty != null && duty.phase == Duty.RUNS && p.getVehicle() instanceof SeatEntity s && s.chair().equals(duty.island.dreamt(chair)));
@@ -174,6 +175,13 @@ final class DevQuietIn {
             was = duty.ward.left();
             foe.damage(p.getDamageSources().playerAttack(p), 5.0F);
             check("any other blow is heard", duty.ward.left() < was);
+            p.setHealth(p.getMaxHealth());
+            foe.setAiDisabled(false);
+            p.teleport(duty.world, foe.getX() + 0.9, foe.getY(), foe.getZ(), 90.0F, 0.0F);
+        });
+        after(4, () -> foe.setAttacker(p));
+        after(26, () -> {
+            check("by a cradle whoever is struck does not strike back", foe.getTarget() == null && p.getHealth() == p.getMaxHealth());
             foe.timeUntilRegen = 0;
             foe.damage(p.getDamageSources().playerAttack(p), 100.0F);
             check("whoever is driven off is gone", !duty.foes.containsKey(foe.getUuid()));

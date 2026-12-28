@@ -143,7 +143,7 @@ public final class DevQuietGuards {
     }
 
     /** They stand beside this, and click on the upper side of it with that in their hand. */
-    private static boolean clicks(ServerPlayerEntity who, ServerWorld w, ItemStack what, BlockPos on, boolean sneaks) {
+    static boolean clicks(ServerPlayerEntity who, ServerWorld w, ItemStack what, BlockPos on, boolean sneaks) {
         who.teleport(w, on.getX() + 0.5, on.getY() + 1.0, on.getZ() - 1.5, 0.0F, 30.0F);
         who.setSneaking(sneaks);
         who.setStackInHand(Hand.MAIN_HAND, what);
@@ -152,18 +152,18 @@ public final class DevQuietGuards {
         return done;
     }
 
-    private static boolean sets(ServerPlayerEntity who, ServerWorld w, Item what, BlockPos where) {
+    static boolean sets(ServerPlayerEntity who, ServerWorld w, Item what, BlockPos where) {
         return clicks(who, w, new ItemStack(what), where.down(), true);
     }
 
     /** A candle is held to the helmet of a stand, as the game has it when somebody who plays does it. */
-    private static boolean lights(ServerPlayerEntity who, ServerWorld w, ArmorStandEntity stand) {
+    static boolean lights(ServerPlayerEntity who, ServerWorld w, ArmorStandEntity stand) {
         who.teleport(w, stand.getX(), stand.getY(), stand.getZ() - 1.5, 0.0F, 0.0F);
         who.setStackInHand(Hand.MAIN_HAND, new ItemStack(Watch.WATCH_CANDLE));
         return UseEntityCallback.EVENT.invoker().interact(who, w, Hand.MAIN_HAND, stand, null).isAccepted();
     }
 
-    private static ArmorStandEntity stand(ServerWorld w, BlockPos where) {
+    static ArmorStandEntity stand(ServerWorld w, BlockPos where) {
         ArmorStandEntity s = EntityType.ARMOR_STAND.create(w);
         s.refreshPositionAndAngles(where.getX() + 0.5, where.getY(), where.getZ() + 0.5, 0.0F, 0.0F);
         s.equipStack(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
@@ -173,7 +173,7 @@ public final class DevQuietGuards {
         return s;
     }
 
-    private static ItemStack book() {
+    static ItemStack book() {
         ItemStack s = new ItemStack(Items.WRITTEN_BOOK);
         NbtList pages = new NbtList();
         for (String one : new String[]{"There was once a house at the edge of the wood in which nobody could sleep a wink", "And whoever came to it by night sat down by the fire and forgot what they had come for"}) {
@@ -186,7 +186,7 @@ public final class DevQuietGuards {
     }
 
     /** Has them and their double agree. */
-    private static void peace(ServerPlayerEntity who) {
+    static void peace(ServerPlayerEntity who) {
         Dreamer d = DreamerState.of(who);
         NbtCompound n = d.memory.getCompound("waking");
         n.putBoolean("passed", true);

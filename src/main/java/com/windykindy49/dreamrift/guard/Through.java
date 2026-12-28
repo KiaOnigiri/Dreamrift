@@ -65,6 +65,11 @@ public final class Through {
         return Hearing.softly(() -> e.damage(by, much));
     }
 
+    /** The same of whatever only presses: whoever would do nothing but go to pieces by that, or ring, is held and not hurt. */
+    public static boolean presses(LivingEntity e, DamageSource by, float much) {
+        return (!(e instanceof Comer c) || c.feels(Comer.Blow.IRON)) && softly(e, by, much);
+    }
+
     /** What a shot runs into on its next step: whoever is in its way, or a wall, where walls are anything. Null, or a miss, if there is nothing. */
     public static HitResult strikes(ProjectileEntity shot, Predicate<Entity> whom) {
         if (!(shot.getWorld() instanceof ServerWorld world) || !walls(world)) {

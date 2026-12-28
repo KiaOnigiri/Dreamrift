@@ -5,6 +5,7 @@ import com.windykindy49.dreamrift.bed.block.BedThings;
 import com.windykindy49.dreamrift.deep.DeepThings;
 import com.windykindy49.dreamrift.guard.night.NightGuards;
 import com.windykindy49.dreamrift.hotel.HotelBlocks;
+import com.windykindy49.dreamrift.quiet.QuietThings;
 import com.windykindy49.dreamrift.registry.ModBlocks;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.fabricmc.fabric.api.registry.FuelRegistry;
@@ -33,7 +34,7 @@ public final class Burning {
         burn(15, 100, HotelBlocks.IVY);
         burn(60, 100, ModBlocks.SLEEP_GRASS);
         // (and in a stove as well: wood as long as planks, cloth as long as wool)
-        heats(300, HotelBlocks.GILT, HotelBlocks.BOARDS, HotelBlocks.SHELF, HotelBlocks.TABLE, HotelBlocks.COAT_RACK, HotelBlocks.ARMCHAIR, HotelBlocks.BANQUETTE, BedThings.BOOK_PILE, NightGuards.MOON_TUB);
+        heats(300, HotelBlocks.GILT, HotelBlocks.BOARDS, HotelBlocks.SHELF, HotelBlocks.TABLE, HotelBlocks.COAT_RACK, HotelBlocks.ARMCHAIR, HotelBlocks.BANQUETTE, BedThings.BOOK_PILE, NightGuards.MOON_TUB, QuietThings.CHAIR);
         heats(100, ModBlocks.CLOUD_WOOL, HotelBlocks.VELVET, HotelBlocks.LINEN, HotelBlocks.LINING, HotelBlocks.QUILTED, DeepThings.LINEN, DeepThings.FLANNEL, DeepThings.HAIR, DeepThings.STITCH, DeepThings.PIPING);
         for (Block b : Registries.BLOCK) {
             String id = Registries.BLOCK.getId(b).getNamespace().equals(Dreamrift.ID) ? Registries.BLOCK.getId(b).getPath() : "";

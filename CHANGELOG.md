@@ -17,14 +17,15 @@ What changed from version to version, the newest first. The in-game book says ho
 - **The night goes by the clock**, which is the moon. From ten till six every hour brings others: the Sleepless, mosquitoes, drops that leap all to one beat, somebody who is not to be seen but for the boards that give, draughts that put
   out the lamps and shadows that sit down on one's chest, thoughts that grow as they roll, a cat at four in the morning, alarm clocks on two feet. Walls are nothing to them, and no slower a way than a meadow; what a
   house is good for is its doors against the draught, its carpets against steps and its lamps against shadows.
-- **At six the First Cockerel comes**, vast, with the sun in his throat. He crows three times, and then everybody is awake. A crow can be stopped: with a pillow in his beak, a thread about his neck, a carpet over his head.
+- **At six the First Cockerel comes**, vast, with the sun in his throat. He crows three times, and then everybody is awake. A crow can be stopped: with a pillow in his beak, a thread about his neck, a carpet over his head;
+  one that is not gives him back some of his strength. The first hours of a night are for everybody, a child's night for whoever has a pillow; to see six o'clock by one who is grown, and to stand up to him, one has to come prepared.
   What he leaves is a weathervane: by night its beak turns to whatever steals up on one, and its crow at first light sends the undead running.
 - **Things need a quiet night as well.** A candle that burns through one goes out no more, and nightmares keep off from its light. A bed of plants grows to twice its size, as far as moths and snails have left it alone. And the cockerel lays
   an egg now and then: out of that comes somebody who is nowhere else to be found.
 - **It is paid.** For every hour a silver one, twice as many for a night without a stir, and in the morning the Night Watchman comes to the chair with his cart: felt soles, a night light, earplugs, a nightcap, and the plans of two guards,
   one that throws pillows and one that sings. A cat of one's own can go on duty. After ten watches the Sleepless give one's bed a wide berth, after a hundred the chair folds up, and with the tenth,
   the thirtieth and the hundredth there is room for two more guards.
-- 34 chapters in the dream book, 34 deeds in a tab of their own, more than 300 sounds, 117 numbers for a server to set; `/dreamrift quiet [on|off]`, and `quiet_hours` in `dreamrift.json`.
+- 34 chapters in the dream book, 34 deeds in a tab of their own, more than 300 sounds, 120 numbers for a server to set; `/dreamrift quiet [on|off]`, and `quiet_hours` in `dreamrift.json`.
 
 **Three more on the watch: out of the hotel, from under the bed, and out of a false morning.**
 

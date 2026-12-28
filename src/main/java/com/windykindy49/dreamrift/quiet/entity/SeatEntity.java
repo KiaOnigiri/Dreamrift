@@ -57,9 +57,9 @@ public class SeatEntity extends Entity {
         return seat;
     }
 
-    /** Whether nobody sits on this chair, neither awake nor nodded off. */
+    /** Whether nobody sits on this chair, neither awake nor nodded off. (Whoever has nodded off on the next one is almost as wide as that, and is none of its business.) */
     public static boolean free(World world, BlockPos chair) {
-        return world.getEntitiesByClass(Entity.class, new Box(chair).expand(0.1), e -> e instanceof SeatEntity s && s.hasPassengers() || e instanceof SleepingBodyEntity b && b.sits()).isEmpty();
+        return world.getEntitiesByClass(Entity.class, new Box(chair).expand(0.1), e -> e.getBlockPos().equals(chair) && (e instanceof SeatEntity s && s.hasPassengers() || e instanceof SleepingBodyEntity b && b.sits())).isEmpty();
     }
 
     public static boolean sit(ServerPlayerEntity player, BlockPos chair, float yaw) {

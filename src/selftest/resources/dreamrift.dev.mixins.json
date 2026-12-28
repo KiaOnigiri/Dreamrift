@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "com.windykindy49.dreamrift.mixin.dev",
   "compatibilityLevel": "JAVA_17",
-  "mixins": ["PaceMixin", "SaidMixin", "TrialBlockMixin", "TrialEntityMixin", "TrialWorldMixin"],
+  "mixins": ["HarkMixin", "PaceMixin", "SaidMixin", "TrialBlockMixin", "TrialEntityMixin", "TrialWorldMixin"],
   "injectors": {"defaultRequire": 1}
 }
