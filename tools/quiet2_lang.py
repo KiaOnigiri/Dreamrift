@@ -1,6 +1,5 @@
 # The words of the second part of the quiet hour. Run from quiet_lang.py.
 # ---------------------------------------------------------------- five minutes more
-t(f'message.{M}.quiet.five', 'Sit down on your chair, and the night goes on. Wait, and it is morning', 'Сядьте на свой стул, и ночь продлится. Подождёте, и наступит утро')
 t(f'quiet.{M}.five.first', 'Mm… five more minutes…', 'Мм… ещё пять минуточек…')
 for _k, (_en, _ru) in enumerate((('Just five… and that is all…', 'Ну ещё пять… и всё, честно…'), ('It is dark out there still…', 'Там же темно ещё…'), ('Somebody turn the sun off…', 'Выключите солнце…'), ('Who ever thought of mornings…', 'Кто вообще придумал утро…'))):
     t(f'quiet.{M}.five.again.{_k}', _en, _ru)

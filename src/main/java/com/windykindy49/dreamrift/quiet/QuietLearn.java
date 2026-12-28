@@ -111,15 +111,9 @@ public final class QuietLearn {
         return true;
     }
 
-    /** Whoever sleeps wants five minutes more. The first time ever one is told how one says yes to that. */
+    /** Whoever sleeps wants five minutes more. How one says yes to that the light on one's chair shows, and the book tells. */
     static void five(ServerPlayerEntity player) {
         learn(player, "five");
-        net.minecraft.nbt.NbtCompound own = Quiet.data(com.windykindy49.dreamrift.core.DreamerState.of(player));
-        if (!own.getBoolean("five")) {
-            own.putBoolean("five", true);
-            com.windykindy49.dreamrift.core.DreamerState.of(player.getServer()).markDirty();
-            player.sendMessage(net.minecraft.text.Text.translatable("message.dreamrift.quiet.five"), true);
-        }
     }
 
     /** They have had them, for the so-many-eth time, and have not woken. */

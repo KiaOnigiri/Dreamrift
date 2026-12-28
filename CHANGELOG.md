@@ -3,6 +3,26 @@
 What changed from version to version, the newest first. The in-game book says how each thing works; this says only what is new.
 (Versions before 0.28.0 are not listed here.)
 
+## 1.6.0
+
+**The Quiet Hour, the second part.** Whoever has been at it for a while finds others to sit by.
+
+- **Five minutes more.** When the First Cockerel is beaten, whoever sleeps mumbles it into the pillow. Sit down on the chair, and the clock goes back to five to six; every time it is harder, their ears are sharper, and there is more on the heap
+  by the bed. If they wake, the heap is gone, and the night one has won is not.
+- **Oneself.** By one's own empty bed one watches over oneself. There is no morning to it: after six it strikes seven, and every eighth hour the cockerel comes again. How long one has lasted is written down in the **Book of Watches**, in which
+  every night stands by whom it was kept, how long, and how often an eye was opened; on a server everybody can read it.
+- **A friend** who is away in a dream. While somebody sits by them nobody comes into it who has not been asked, and neither of the two is weary for a day and a night.
+- **An iron golem** has never slept in his life, till somebody sits down by him. He is all but deaf, and huge: when he turns over everything on the floor leaps, and guards fall over that do not stand on something soft. Water makes him rust. He
+  leaves a **giant of plush**, who sits in a doorway and hugs whoever has no business there; by day one rides on his shoulders, and by night sleeps in his lap.
+- **The Warden**, for an old hand, under a shrieker that calls him. He hears everything. If he wakes it is not over: he climbs out, the clock stops, and for half a minute it is you who is looked for. He leaves a **sleeping heart**, near which the
+  sculk is deaf and every sound comes from far away.
+- **An oniric forge** whose fire somebody keeps up till morning does its work without its owner's sleep, and puts one small property more into the thing, for which it needs no socket. **The sack of the Sandman**, who nods off beside whoever sits down by
+  him, pays in dreams, and a week of lower prices. Thieves come for both, with tongs and with spoons; what they run off with can be got back.
+- **A cocoon**, made of a moth out of a lantern and thread, wants it dark, and is pecked at by magpies out of other people's dreams, to whom whatever glitters is dearer. Out of it comes a **moon moth**, on which one flies by night, wherever one looks.
+- **Guards learn.** For the third, the seventh and the fifteenth watch they have stood through there is a stripe on a small flag at their feet. With the first they do better what they do, with the second they can do something new, and with the
+  third one says, with blue dye or red, whether they go on quietly or grimly.
+- 15 chapters in the dream book, 24 deeds, 103 sounds, 63 numbers.
+
 ## 1.5.0
 
 **A chapter beside the way: The Quiet Hour.** Somebody sleeps badly, and there is a chair from which that can be mended. It stands open early, before the first boss, to whoever has slept by a headboard once.
@@ -37,24 +57,6 @@ What changed from version to version, the newest first. The in-game book says ho
   with all they have. Walls are nothing to them there, any more than to those who come. Whoever sleeps hears iron, and hardly hears light, down or a shadow.
 - **A lens for an owl** and **feed for a moonflower**, off the Night Watchman's cart. With the one an owl sees half as far again, by day too; with the other a bulb is grown at once.
 - 15 sounds, 3 deeds, 3 chapters of the book, 16 numbers for a server to set.
-
-**The Quiet Hour, the second part.** Whoever has been at it for a while finds others to sit by.
-
-- **Five minutes more.** When the First Cockerel is beaten, whoever sleeps mumbles it into the pillow. Sit down on the chair, and the clock goes back to five to six; every time it is harder, their ears are sharper, and there is more on the heap
-  by the bed. If they wake, the heap is gone, and the night one has won is not.
-- **Oneself.** By one's own empty bed one watches over oneself. There is no morning to it: after six it strikes seven, and every eighth hour the cockerel comes again. How long one has lasted is written down in the **Book of Watches**, in which
-  every night stands by whom it was kept, how long, and how often an eye was opened; on a server everybody can read it.
-- **A friend** who is away in a dream. While somebody sits by them nobody comes into it who has not been asked, and neither of the two is weary for a day and a night.
-- **An iron golem** has never slept in his life, till somebody sits down by him. He is all but deaf, and huge: when he turns over everything on the floor leaps, and guards fall over that do not stand on something soft. Water makes him rust. He
-  leaves a **giant of plush**, who sits in a doorway and hugs whoever has no business there; by day one rides on his shoulders, and by night sleeps in his lap.
-- **The Warden**, for an old hand, under a shrieker that calls him. He hears everything. If he wakes it is not over: he climbs out, the clock stops, and for half a minute it is you who is looked for. He leaves a **sleeping heart**, near which the
-  sculk is deaf and every sound comes from far away.
-- **An oniric forge** whose fire somebody keeps up till morning does its work without its owner's sleep, and puts one small property more into the thing, for which it needs no socket. **The sack of the Sandman**, who nods off beside whoever sits down by
-  him, pays in dreams, and a week of lower prices. Thieves come for both, with tongs and with spoons; what they run off with can be got back.
-- **A cocoon**, made of a moth out of a lantern and thread, wants it dark, and is pecked at by magpies out of other people's dreams, to whom whatever glitters is dearer. Out of it comes a **moon moth**, on which one flies by night, wherever one looks.
-- **Guards learn.** For the third, the seventh and the fifteenth watch they have stood through there is a stripe on a small flag at their feet. With the first they do better what they do, with the second they can do something new, and with the
-  third one says, with blue dye or red, whether they go on quietly or grimly.
-- 15 chapters in the dream book, 24 deeds, 103 sounds, 63 numbers.
 
 **Two stranger ones on the watch, and two nights to sit up for.**
 
