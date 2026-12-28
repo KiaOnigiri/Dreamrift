@@ -131,7 +131,7 @@ public final class Egg extends Thing {
         DawnChickEntity chick = QuietThings.CHICK.create(from);
         if (chick != null) {
             chick.refreshPositionAndAngles(this.home.getX() + 0.5, this.home.getY() + 0.05, this.home.getZ() + 0.5, from.random.nextFloat() * 360.0F, 0.0F);
-            chick.hatches(this.by);
+            chick.hatches(this.whose());
             from.spawnEntity(chick);
         }
         from.playSound(null, this.home, QuietThings.HATCHES, SoundCategory.NEUTRAL, 1.0F, 1.0F);

@@ -119,13 +119,18 @@ public final class Sleeper extends Ward {
                 best = e;
             }
         }
-        // (a friend who has gone away into their dreams, and has left their body here)
+        // (a friend who has gone away into their dreams, and has left their body here; of two in one bed whoever lies nearer)
+        com.windykindy49.dreamrift.entity.SleepingBodyEntity away = null;
         for (com.windykindy49.dreamrift.entity.SleepingBodyEntity b : world.getEntitiesByClass(com.windykindy49.dreamrift.entity.SleepingBodyEntity.class, new Box(chair).expand(BY + 1.0, 2.0, BY + 1.0), b -> b.isInBed() && !b.sits() && b.getOwner() != null)) {
             double far = b.squaredDistanceTo(Vec3d.ofBottomCenter(chair));
-            BlockPos head = head(world, b.getBlockPos());
-            if (far < least && far < (BY + 1.2) * (BY + 1.2) && head != null && !b.getOwner().equals(who.getUuid()) && friend(world, b.getOwner()) != null) {
-                return new Sleeper(world, b.getOwner(), b.getOwnerName(), Kind.FRIEND, head, world.getBlockState(head));
+            if (far < least && far < (BY + 1.2) * (BY + 1.2) && head(world, b.getBlockPos()) != null && !b.getOwner().equals(who.getUuid()) && friend(world, b.getOwner()) != null && !Compat.guarded(world, b.getBlockPos(), who)) {
+                least = far;
+                away = b;
             }
+        }
+        if (away != null) {
+            BlockPos head = head(world, away.getBlockPos());
+            return new Sleeper(world, away.getOwner(), away.getOwnerName(), Kind.FRIEND, head, world.getBlockState(head));
         }
         if (best == null || least > (BY + 1.2) * (BY + 1.2)) {
             return iron(world, chair, who);

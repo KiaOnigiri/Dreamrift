@@ -123,6 +123,11 @@ public class PlushEntity extends PathAwareEntity implements Dreamt {
         return this.owner;
     }
 
+    /** The place by which he is on the roll; null as long as he is not. */
+    public BlockPos post() {
+        return this.post;
+    }
+
     /** Whom he has in his arms. */
     public int holds() {
         return this.held.size();
@@ -522,9 +527,9 @@ public class PlushEntity extends PathAwareEntity implements Dreamt {
         return super.damage(source, source.isIn(DamageTypeTags.IS_FIRE) ? amount * 2.0F : amount * 0.5F);
     }
 
-    /** His seams have given way; but he is only to be stuffed anew, and set up again. */
+    /** His seams have given way; but he is only to be stuffed anew, and set up again. (He is nobody's prey: it is all the same to him whether beasts leave anything in this world.) */
     @Override
-    protected void dropLoot(DamageSource source, boolean causedByPlayer) {
+    protected void dropInventory() {
         ItemStack s = new ItemStack(QuietThings.PLUSH_ITEM);
         if (this.hasCustomName()) {
             s.setCustomName(this.getCustomName());

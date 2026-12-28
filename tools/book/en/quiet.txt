@@ -722,7 +722,7 @@ The pay for the night and its present are yours already. But with every five min
 
 Only they sleep lightly now, and more lightly every time. If they wake before the time is up, the bonus is gone as if it had never been.
 
-Before each five minutes there is a little quiet in which to move your guards. And then they will ask again.
+Before each five minutes there is a little quiet in which to move your guards. If you have had enough, get up then, and what you have gathered is yours. And then they will ask again.
 
 // ------------------------------------------------------------
 @@ quiet_logbook.title
@@ -911,7 +911,7 @@ Nothing wakes him. It is **the sack** that has to be watched: [[quiet_thief|thie
 Hold the right button to heap the sand up again.
 
 @@ quiet_sack.2
-In the morning he pays **in dreams**, and the fuller the sack, the better. And for a week everything at his stall is **a quarter cheaper**.
+In the morning he pays **in dreams**, and the fuller the sack, the better. Look for them in the pockets you have when you dream. And for a week everything at his stall is **a quarter cheaper**.
 
 If they have scooped it empty he starts up, gasps, and is gone.
 

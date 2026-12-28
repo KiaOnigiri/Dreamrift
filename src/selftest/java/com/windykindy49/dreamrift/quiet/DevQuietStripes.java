@@ -104,6 +104,19 @@ final class DevQuietStripes {
             check("with blue it goes on quietly", dye(p, Items.BLUE_DYE, owl) == ActionResult.SUCCESS && Stripes.quietly(ow, owl) && p.getMainHandStack().getCount() == 1);
             check("with red it goes on grimly", dye(p, Items.RED_DYE, owl) == ActionResult.SUCCESS && Stripes.grimly(ow, owl) && !Stripes.quietly(ow, owl) && Stripes.grim(ow, owl) == Stripes.GRIMMER);
             check("a second time there is nothing to be said", dye(p, Items.RED_DYE, owl) == ActionResult.PASS);
+            PlushEntity twin = QuietThings.PLUSH.create(ow);
+            twin.sets(p, Vec3d.ofBottomCenter(b.add(3, 0, 4)), 0.0F);
+            ow.spawnEntity(twin);
+            for (int n = 0; n < Stripes.THIRD; n++) {
+                Stripes.served(ow, b, Set.of(p.getUuid()));
+            }
+            for (PlushEntity one : new PlushEntity[]{plush, twin}) {
+                p.setStackInHand(Hand.MAIN_HAND, new ItemStack(one == twin ? Items.RED_DYE : Items.BLUE_DYE));
+                net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(p, ow, Hand.MAIN_HAND, one, null);
+            }
+            check("of two giants side by side each does what it has been told itself", Stripes.quietly(ow, plush.post()) && Stripes.grimly(ow, twin.post()));
+            Muster.leave(ow, twin.post());
+            twin.discard();
             // ---- taken up
             ow.setBlockState(owl, Blocks.AIR.getDefaultState());
         });

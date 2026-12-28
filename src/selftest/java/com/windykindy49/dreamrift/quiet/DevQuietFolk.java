@@ -97,6 +97,11 @@ final class DevQuietFolk {
             golem.setOnGround(true);
             Ward ward = Ward.by(ow, chair, p);
             check("somebody of iron who stands there can be sat by", ward instanceof Sleeper s && s.kind == Sleeper.Kind.GOLEM);
+            BlockPos by = b.add(1, 0, -2);
+            net.minecraft.block.BlockState had = ow.getBlockState(by);
+            ow.setBlockState(by, Blocks.CANDLE.getDefaultState().with(net.minecraft.block.CandleBlock.LIT, true));
+            check("but he does not come before a candle that burns between him and the chair", Ward.by(ow, chair, p) instanceof Flame);
+            ow.setBlockState(by, had);
             check("but not by whoever has not beaten the Night Terror", !Quiet.open(server, p.getUuid(), ward.stage()));
             Quiet.data(DreamerState.of(p)).putInt(Quiet.CRADLES, 1);
             DreamerState.of(p).bump(MidnightItems.WINS, 1);
@@ -189,6 +194,19 @@ final class DevQuietFolk {
             p.setSneaking(false);
             check("and he goes under one's arm", plush.isRemoved() && p.getInventory().count(QuietThings.PLUSH_ITEM) == 1);
             p.getInventory().clear();
+            // (in a world where beasts leave nothing)
+            ow.getGameRules().get(net.minecraft.world.GameRules.DO_MOB_LOOT).set(false, server);
+            plush = QuietThings.PLUSH.create(ow);
+            plush.sets(p, Vec3d.ofBottomCenter(b.add(0, 0, 3)), 0.0F);
+            ow.spawnEntity(plush);
+        });
+        after(3, () -> plush.damage(ow.getDamageSources().genericKill(), 1000.0F));
+        after(3, () -> {
+            ow.getGameRules().get(net.minecraft.world.GameRules.DO_MOB_LOOT).set(true, server);
+            List<net.minecraft.entity.ItemEntity> left = ow.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new net.minecraft.util.math.Box(b).expand(8.0), e -> e.getStack().isOf(QuietThings.PLUSH_ITEM));
+            check("torn, he is there to be sewn up again, whatever the rules of the world are: " + left.size(), left.size() == 1);
+            left.forEach(net.minecraft.entity.Entity::discard);
+            p.getInventory().clear();
             DevSelfTest.night();
         });
         // ---- oneself
@@ -272,6 +290,36 @@ final class DevQuietFolk {
             Logbook.Night last = all.get(all.size() - 1);
             check("it is written down: " + last, last.kind() == WardEntity.FRIEND && last.won() && last.hours() == Sleeper.FRIENDLY);
             p.stopRiding();
+            // ---- and one who gets up in the middle of the minutes they have asked for
+            Duty.FIVE = 1;
+            DevSelfTest.night();
+            friend.sleep(head);
+            check("a friend falls asleep once more", SleepManager.fallAsleep(friend, true));
+        });
+        until("and is away again", 400, () -> SleepManager.isDreaming(friend) && friend.getWorld() != ow);
+        after(10, () -> sit(p, chair));
+        until("one nods off by them again", 3000, () -> in(p));
+        after(2, () -> {
+            duty = Duty.of(p.getUuid());
+            p.stopRiding();
+            duty.ticks = duty.start(duty.hours) - 30;
+            duty.watchers.forEach(w -> w.stood = duty.ticks);
+        });
+        after(4, () -> duty.dawns());
+        after(4, () -> {
+            com.windykindy49.dreamrift.quiet.entity.SeatEntity s = com.windykindy49.dreamrift.quiet.entity.SeatEntity.at(duty.world, duty.island.dreamt(chair), 0.0F);
+            s.spent = true;
+            p.startRiding(s, true);
+        });
+        until("they have five minutes more", 60, () -> duty.more == 1);
+        until("and somebody comes", 200, () -> !duty.foes.isEmpty());
+        after(1, () -> SleepManager.wake(friend, SleepManager.Wake.RISEN, 0.0F, null));
+        until("they get up before the time is up", 60, () -> duty.phase == Duty.ENDS);
+        after(1, () -> check("the night counts, and the minutes do not", duty.won && !duty.well));
+        until("one is back on one's chair", 400, () -> !in(p));
+        after(4, () -> {
+            p.stopRiding();
+            Duty.FIVE = 0;
             Duty.HOUR = hour;
             Duty.LULL = lull;
             Duty.EVENING = dusk;

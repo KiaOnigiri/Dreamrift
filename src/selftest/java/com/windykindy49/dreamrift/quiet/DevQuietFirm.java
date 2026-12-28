@@ -160,6 +160,11 @@ final class DevQuietFirm {
 
     private static void lock(MinecraftServer server) {
         after(1, () -> {
+            net.minecraft.world.GameRules.BooleanRule goes = ow.getGameRules().get(net.minecraft.world.GameRules.DO_DAYLIGHT_CYCLE);
+            boolean went = goes.get();
+            goes.set(false, server);
+            check("where the sun stands still there is another night by and by", Tonight.night(ow) == Math.floorDiv(ow.getTime() - 6000L, 24000L));
+            goes.set(went, server);
             Firm.open = false;
             DevSelfTest.night();
             b = new BlockPos(2100, 150, 2600);

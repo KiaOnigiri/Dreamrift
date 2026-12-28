@@ -2,6 +2,8 @@ package com.windykindy49.dreamrift.quiet;
 
 import com.windykindy49.dreamrift.core.Compat;
 import com.windykindy49.dreamrift.core.Dreamer;
+import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.entity.SandmanEntity;
 import com.windykindy49.dreamrift.quiet.entity.WardEntity;
 import com.windykindy49.dreamrift.registry.ModItems;
@@ -9,6 +11,7 @@ import com.windykindy49.dreamrift.registry.ModParticles;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -28,6 +31,8 @@ public final class Sack extends Thing {
     public static double LOAD = 8.0, BLOWN = 5.0, WET = 4.0, HEAPED = 0.7;
     /** What he pays in dreams at the least, and how much more for a sack from which nothing is gone; and for how long he asks less at his stall of whoever has watched over him, in ticks. */
     public static int DREAMS = 10, AND_DREAMS = 22, FAVOUR = 168000;
+    /** How many of his dreams are due to somebody still. */
+    static final String DUE = "sand_due";
     /** By how much less, as a part of the price. */
     public static double CHEAPER = 0.25;
     private final Direction side;
@@ -97,16 +102,31 @@ public final class Sack extends Thing {
     /** Whoever has watched over it is paid out of it, into the pockets they have where he is at home; and he does not forget them for a week. */
     @Override
     void gives(ServerPlayerEntity to, Dreamer d) {
-        PlayerInventory dream = new PlayerInventory(to);
-        dream.readNbt(d.dreamInventory);
-        ItemStack pay = new ItemStack(ModItems.DREAM, Math.min(64, DREAMS + Math.round(AND_DREAMS * this.left())));
-        if (dream.insertStack(pay)) {
-            d.dreamInventory = dream.writeNbt(new NbtList());
-        } else {
-            Quiet.owes(to, pay);
-        }
-        Quiet.data(d).putLong("favour", to.getServer().getOverworld().getTime() + FAVOUR);
+        NbtCompound own = Quiet.data(d);
+        own.putInt(DUE, own.getInt(DUE) + Math.min(64, DREAMS + Math.round(AND_DREAMS * this.left())));
+        own.putLong("favour", to.getServer().getOverworld().getTime() + FAVOUR);
         to.sendMessage(Text.translatable("chat.type.text", this.name, Text.translatable("quiet.dreamrift.thanks.sandman")), false);
+    }
+
+    /** What he pays is put there when they are awake again, and is written down till then: whatever dreams there are in those pockets when one wakes melt, as they do every morning. Where there is no room for it they have it in their hands. */
+    static void pays(ServerPlayerEntity player) {
+        Dreamer d = DreamerState.peek(player.getServer(), player.getUuid());
+        int due = Quiet.peek(d).getInt(DUE);
+        if (due <= 0 || SleepManager.isAsleep(player)) {
+            return;
+        }
+        Quiet.data(d).remove(DUE);
+        PlayerInventory dream = new PlayerInventory(player);
+        dream.readNbt(d.dreamInventory);
+        for (int left = due; left > 0; left -= 64) {
+            ItemStack pay = new ItemStack(ModItems.DREAM, Math.min(64, left));
+            dream.insertStack(pay);
+            if (!pay.isEmpty()) {
+                player.getInventory().offerOrDrop(pay);
+            }
+        }
+        d.dreamInventory = dream.writeNbt(new NbtList());
+        DreamerState.of(player.getServer()).markDirty();
     }
 
     /** If the sack is empty he starts up, sees it, and is gone. */
@@ -198,6 +218,7 @@ public final class Sack extends Thing {
     @Override
     void tick() {
         this.calm++;
+        this.lifts(QuietMore.SPOONFUL);
         if (this.hands > 0) {
             this.hands--;
         } else {

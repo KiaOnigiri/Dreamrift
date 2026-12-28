@@ -29,7 +29,12 @@ public abstract class Thing extends Ward {
     int calm;
 
     Thing(ServerWorld from, BlockPos home) {
-        this(UUID.nameUUIDFromBytes((from.getRegistryKey().getValue() + " " + home.asLong()).getBytes(StandardCharsets.UTF_8)), from, home);
+        this(id(from, home), from, home);
+    }
+
+    /** What stands there is known by where it stands. */
+    static UUID id(ServerWorld from, BlockPos home) {
+        return UUID.nameUUIDFromBytes((from.getRegistryKey().getValue() + " " + home.asLong()).getBytes(StandardCharsets.UTF_8));
     }
 
     Thing(UUID id, ServerWorld from, BlockPos home) {
@@ -73,6 +78,11 @@ public abstract class Thing extends Ward {
         if (this.by == null) {
             this.by = to.getUuid();
         }
+    }
+
+    /** Whose it is, what comes out of it in the morning. */
+    UUID whose() {
+        return this.by != null ? this.by : this.duty.stayer;
     }
 
     /** What it is on the island: only its shape, and its light. The thing itself is drawn by whoever looks, since it changes. */
@@ -143,6 +153,27 @@ public abstract class Thing extends Ward {
         this.lose(-much);
         QuietLearn.grant(by, "returned");
         return true;
+    }
+
+    /** What a thief has let fall is there for whoever comes to where it lies, however full their pockets are: what is of the least use there makes room for it. */
+    void lifts(net.minecraft.item.Item what) {
+        if (this.duty.ticks % 4 != 0) {
+            return;
+        }
+        for (ServerPlayerEntity p : this.duty.inside()) {
+            if (p.getInventory().getEmptySlot() >= 0 || p.getInventory().getOccupiedSlotWithRoomForStack(new net.minecraft.item.ItemStack(what)) >= 0) {
+                // (then they pick it up like anything else)
+                continue;
+            }
+            for (net.minecraft.entity.ItemEntity e : this.duty.world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, p.getBoundingBox().expand(1.0, 0.5, 1.0), e -> e.isAlive() && !e.cannotPickup() && e.getStack().isOf(what))) {
+                net.minecraft.item.ItemStack s = e.getStack().copy();
+                Pockets.gives(p, s);
+                if (s.isEmpty()) {
+                    p.sendPickup(e, e.getStack().getCount());
+                    e.discard();
+                }
+            }
+        }
     }
 
     /** It is set down, of this kind. */

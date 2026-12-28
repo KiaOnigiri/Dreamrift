@@ -33,9 +33,9 @@ public final class Heat extends Thing {
         }
     }
 
-    /** Whether there is a forge that waits for this one's sleep, and for nothing else. */
+    /** Whether there is a forge that waits for this one's sleep, and for nothing else; or one whose fire somebody keeps up already, whoever it belongs to: there is room for four. */
     static boolean is(ServerWorld world, BlockPos at, BlockState s, ServerPlayerEntity who) {
-        return s.getBlock() instanceof ForgeBlock && s.get(ForgeBlock.PRIMED) && world.getBlockEntity(at) instanceof ForgeBlock.Entity forge && forge.status(who) == ForgeBlock.READY;
+        return s.getBlock() instanceof ForgeBlock && s.get(ForgeBlock.PRIMED) && world.getBlockEntity(at) instanceof ForgeBlock.Entity forge && forge.status(Duty.kept(id(world, at)) ? null : who) == ForgeBlock.READY;
     }
 
     @Override
@@ -144,6 +144,7 @@ public final class Heat extends Thing {
     @Override
     void tick() {
         this.calm++;
+        this.lifts(QuietMore.EMBER);
         if (this.hands > 0) {
             this.hands--;
         } else {
@@ -156,12 +157,11 @@ public final class Heat extends Thing {
         this.shown.depth(this.left());
     }
 
-    /** In the morning it is done, as if whoever owns it had slept there; and one thing besides is in it that nobody has laid there. */
+    /** In the morning it is done, as if whoever owns it had slept there, though they may have gone home long before the others; and one thing besides is in it that nobody has laid there. */
     @Override
     void leave(ServerWorld from, boolean well) {
-        if (this.duty.won && Ground.lies(from, this.home) && from.getBlockEntity(this.home) instanceof ForgeBlock.Entity forge && forge.owner != null
-            && from.getServer().getPlayerManager().getPlayer(forge.owner) != null) {
-            forge.watched(from.getServer().getPlayerManager().getPlayer(forge.owner));
+        if (this.duty.won && Ground.lies(from, this.home) && from.getBlockEntity(this.home) instanceof ForgeBlock.Entity forge) {
+            forge.watched(from);
         } else if (!well) {
             this.declines(from, null);
         }

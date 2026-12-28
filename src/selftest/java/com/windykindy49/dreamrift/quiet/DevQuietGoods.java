@@ -73,7 +73,10 @@ final class DevQuietGoods {
             duty.foes.values().forEach(MobEntity::discard);
             duty.foes.clear();
             duty.well = duty.won = well;
-            if (duty.ward instanceof Thing t) {
+            if (duty.ward instanceof Silk) {
+                // (of the night by the cocoon several have had a part each, and nobody the whole)
+                duty.stayer = p.getUuid();
+            } else if (duty.ward instanceof Thing t) {
                 t.by = p.getUuid();
             }
             duty.over();
@@ -93,6 +96,13 @@ final class DevQuietGoods {
         p.setStackInHand(Hand.MAIN_HAND, new ItemStack(QuietThings.PILLOW));
         e.timeUntilRegen = 0;
         return e.damage(p.getDamageSources().playerAttack(p), much);
+    }
+
+    /** How much of it there is in the pockets one dreams with. */
+    private static int slept(net.minecraft.item.Item what) {
+        PlayerInventory dream = new PlayerInventory(p);
+        dream.readNbt(DreamerState.of(p).dreamInventory);
+        return dream.count(what);
     }
 
     private static List<ItemEntity> lying(net.minecraft.item.Item what) {
@@ -121,10 +131,15 @@ final class DevQuietGoods {
             forge.setStack(ForgeBlock.FIRST, easy.catalysts().get(0).getMatchingStacks()[0].copyWithCount(1));
             check("everything is laid: " + easy.property(), forge.status(p) == ForgeBlock.READY);
             check("and now it is", Ward.by(ow, chair, p) instanceof Heat h && h.stage() == 2);
+            forge.owner = java.util.UUID.randomUUID();
+            check("but only for whoever it belongs to", Ward.by(ow, chair, p) == null);
+            forge.owner = p.getUuid();
         });
         // ---- the forge
         probe("the forge", () -> Ward.by(ow, chair, p));
         after(3, () -> {
+            ServerPlayerEntity other = DevQuiet.guest(server, "Helper", b.add(1, 0, 3));
+            check("whoever comes along may sit down by it as well, though it is not theirs", Ward.by(ow, chair, other) instanceof Heat h && h.id.equals(duty.ward.id));
             check("it stands there with what is on it", duty.ward.shown.kind() == WardEntity.FORGE && !ItemStack.fromNbt(duty.ward.shown.looks().getCompound("thing")).isEmpty());
             was = duty.ward.left();
             for (int n = 0; n < 40; n++) {
@@ -154,11 +169,23 @@ final class DevQuietGoods {
                 duty.ward.tended(p, n);
             }
             check("what is brought back is where it was: " + was + " " + duty.ward.left(), p.getInventory().count(QuietMore.EMBER) == 0 && duty.ward.left() > was + 0.1F);
+            for (int n = 0; n < 36; n++) {
+                p.getInventory().setStack(n, new ItemStack(Items.COBBLESTONE, 64));
+            }
+            ItemStack ember = new ItemStack(QuietMore.EMBER);
+            Pockets.gives(p, ember);
+            check("with full pockets one can carry it back as well", ember.isEmpty() && p.getInventory().count(QuietMore.EMBER) == 1);
+            check("and open a door with it in one's hand", Pockets.works(new ItemStack(QuietMore.EMBER)));
+            p.getInventory().clear();
             thief = come(Hours.Who.THIEF, 0, 9);
         });
         until("another gets hold of something", 700, () -> thief.laden());
         until("and is off with it, where he came from", 700, () -> thief.isRemoved());
-        after(1, () -> check("he is nobody's any more", !duty.foes.containsValue(thief) && lying(QuietMore.EMBER).isEmpty()));
+        after(1, () -> {
+            check("he is nobody's any more", !duty.foes.containsValue(thief) && lying(QuietMore.EMBER).isEmpty());
+            // (whoever it belongs to has left the game, and the others have sat there till morning)
+            ((ForgeBlock.Entity)ow.getBlockEntity(spot)).owner = java.util.UUID.randomUUID();
+        });
         close(true);
         after(3, () -> {
             ForgeBlock.Entity forge = (ForgeBlock.Entity)ow.getBlockEntity(spot);
@@ -193,11 +220,17 @@ final class DevQuietGoods {
             duty.bares();
             check("a draught does it no good", duty.ward.left() < was - 0.03F);
             thief.discard();
+            had = slept(ModItems.DREAM);
+            DreamerState.of(p).asleep = true;
             duty.ward.gives(p, DreamerState.of(p));
-            PlayerInventory dream = new PlayerInventory(p);
-            dream.readNbt(DreamerState.of(p).dreamInventory);
-            had = dream.count(ModItems.DREAM);
-            check("he pays into the pockets one dreams with: " + had, had >= Sack.DREAMS);
+            Sack.pays(p);
+            check("as long as one sleeps yet he does not pay: it would melt with whatever else is there", slept(ModItems.DREAM) == had);
+            DreamerState.of(p).asleep = false;
+            Sack.pays(p);
+            int paid = slept(ModItems.DREAM) - had;
+            check("he pays into the pockets one dreams with: " + paid, paid >= Sack.DREAMS);
+            Sack.pays(p);
+            check("and once", slept(ModItems.DREAM) - had == paid);
             TradeOffer first = SandmanShop.offers(p).get(0);
             check("and asks less for a week: " + first.getOriginalFirstBuyItem().getCount() + " " + first.getAdjustedFirstBuyItem().getCount(), Quiet.favoured(p) && first.getAdjustedFirstBuyItem().getCount() < first.getOriginalFirstBuyItem().getCount());
         });
@@ -254,7 +287,11 @@ final class DevQuietGoods {
         after(30, () -> {
             check("in the air it costs it strength: " + moth.strength(), moth.strength() < was);
             check("and the game does not take whoever rides it for somebody who hangs there by themselves", moth.hasNoGravity());
+            moth.setPosition(moth.getX(), moth.getY() + 140.0, moth.getZ());
             p.stopRiding();
+            net.minecraft.entity.effect.StatusEffectInstance dust = p.getStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOW_FALLING);
+            check("whoever gets off high up comes down as a feather all the way", dust != null && dust.getDuration() > 380);
+            p.removeStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOW_FALLING);
             moth.discard();
             p.teleport(ow, b.getX() + 0.5, b.getY(), b.getZ() + 0.5, 0.0F, 0.0F);
             // ---- and too early
