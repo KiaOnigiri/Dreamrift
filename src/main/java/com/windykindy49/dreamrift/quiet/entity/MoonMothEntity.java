@@ -162,7 +162,12 @@ public class MoonMothEntity extends TameableEntity {
                 this.heal(6.0F);
                 this.dataTracker.set(STRENGTH, Math.min(BEARS, this.dataTracker.get(STRENGTH) + BEARS / 3));
                 if (!player.getAbilities().creativeMode) {
+                    // (out of a bottle it drinks the honey, and not the bottle)
+                    ItemStack rest = held.getItem().hasRecipeRemainder() ? new ItemStack(held.getItem().getRecipeRemainder()) : ItemStack.EMPTY;
                     held.decrement(1);
+                    if (!rest.isEmpty()) {
+                        player.getInventory().offerOrDrop(rest);
+                    }
                 }
                 this.playSound(QuietMore.MOON_MOTH_SIPS, 0.8F, 0.95F + this.random.nextFloat() * 0.1F);
             }
