@@ -200,14 +200,26 @@ public final class DevDeep10 {
         });
     }
 
+    /** Whether the middle of the lid she sits on bears one. */
+    private static boolean bears() {
+        return deep.getBlockState(Frame.block(ocean, Frame.FACE, (int)Frame.U, (int)Frame.V, (int)Math.round(Frame.TOP) - 1)).isOf(DeepThings.BEARS);
+    }
+
     // ---- she sits there
     private static void sits(MinecraftServer server) {
         until("two lids lie over his eyes, and she sits on one", 200, () -> all(LidEntity.class, 90.0).size() == 2 && all(InsomniaEntity.class, 90.0).size() == 1);
+        after(5, () -> {
+            // as it is left when everybody wakes with the lid wide open
+            all(LidEntity.class, 90.0).stream().filter(l -> !l.other()).forEach(LidEntity::discard);
+            com.windykindy49.dreamrift.deep.vigil.Lids.lay(deep, ocean, Frame.FACE, 0.0, 1.0);
+            check("an open lid bears nobody", () -> !bears());
+        });
+        until("a lid that was left open bears one again when somebody comes back", 200, () -> all(LidEntity.class, 90.0).size() == 2 && bears());
         after(1, () -> {
             InsomniaEntity e = she();
             check("all her eyes are open", () -> e.awake() == 100 && e.state() == Rig.SITS);
             check("she sits on the lid of the nearer eye", () -> e.middle().distanceTo(Frame.middle(ocean, Frame.FACE)) < 14.0);
-            check("one can stand on a lid that is shut", () -> deep.getBlockState(Frame.block(ocean, Frame.FACE, (int)Frame.U, (int)Frame.V, (int)Math.round(Frame.TOP) - 1)).isOf(DeepThings.BEARS));
+            check("one can stand on a lid that is shut", DevDeep10::bears);
             holds(new ItemStack(Items.STICK));
             n = 0;
         });
