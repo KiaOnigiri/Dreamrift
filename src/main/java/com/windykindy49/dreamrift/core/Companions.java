@@ -646,7 +646,7 @@ public final class Companions {
                 for (PlaneField.Island island : PlaneField.islands(x - 56, z - 56, x + 56, z + 56)) {
                     long key = BlockPos.asLong(island.x(), 1, island.z());
                     if (island.kind() != PlaneField.GROVE || (PlaneField.hash(island.seed() + 83, (int)night, 5) & 1L) != 0L || WILD.containsKey(key)
-                        || !plane.isChunkLoaded(island.x() >> 4, island.z() >> 4)) {
+                        || !Ground.lies(plane, island.x() >> 4, island.z() >> 4)) {
                         continue;
                     }
                     BlockPos spot = grazing(plane, island);

@@ -76,6 +76,18 @@ public final class Ground {
         return this.world.getChunkManager().getWorldChunk(x, z) != null;
     }
 
+    /**
+     * Whether this chunk of a world lies ready. (The game's own question, isChunkLoaded, is answered with yes as soon as the chunk has been asked for; and whoever then looks at a block in it waits
+     * till it is there, and the whole server with them. In a world as high as the deep that is long.)
+     */
+    public static boolean lies(net.minecraft.world.World world, int chunkX, int chunkZ) {
+        return world.getChunkManager().getWorldChunk(chunkX, chunkZ) != null;
+    }
+
+    public static boolean lies(net.minecraft.world.World world, net.minecraft.util.math.BlockPos at) {
+        return lies(world, at.getX() >> 4, at.getZ() >> 4);
+    }
+
     /** Whether this is the stretch about that chunk. */
     public boolean about(ChunkPos middle) {
         return this.middle.equals(middle);

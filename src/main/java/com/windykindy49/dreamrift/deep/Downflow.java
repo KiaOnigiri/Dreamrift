@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.deep;
 import com.windykindy49.dreamrift.block.PlaneBlocks.Glaze;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.deep.net.DeepNet;
@@ -144,7 +145,7 @@ public final class Downflow {
     /** Lays the arm if it is not there. */
     public static void lay(ServerWorld plane, BlockPos at) {
         BlockPos mark = at.add(-LEVEL, 0, 0);
-        if (!plane.isChunkLoaded(at.getX() - LONG >> 4, at.getZ() >> 4) || !plane.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4) || plane.getBlockState(mark).isOf(ModBlocks.DREAM_GLAZE)) {
+        if (!Ground.lies(plane, at.getX() - LONG >> 4, at.getZ() >> 4) || !Ground.lies(plane, at.getX() >> 4, at.getZ() >> 4) || plane.getBlockState(mark).isOf(ModBlocks.DREAM_GLAZE)) {
             return;
         }
         for (int i = 1; i <= LONG; i++) {

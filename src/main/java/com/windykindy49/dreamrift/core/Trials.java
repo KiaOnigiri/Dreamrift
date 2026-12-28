@@ -873,7 +873,7 @@ public final class Trials {
                 continue;
             }
             BlockPos at = boardOf(pool);
-            if (plane.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4) && plane.getBlockState(at).isAir() && plane.getBlockState(at.down()).isOf(ModBlocks.DREAM_GLAZE)) {
+            if (Ground.lies(plane, at.getX() >> 4, at.getZ() >> 4) && plane.getBlockState(at).isAir() && plane.getBlockState(at.down()).isOf(ModBlocks.DREAM_GLAZE)) {
                 plane.setBlockState(at, ModBlocks.TRIAL_BOARD.getDefaultState());
             }
         }

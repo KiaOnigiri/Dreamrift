@@ -4,6 +4,7 @@ import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.Places;
 import com.windykindy49.dreamrift.core.PlayerDreams;
 import com.windykindy49.dreamrift.core.SleepManager;
@@ -239,7 +240,7 @@ public final class Muster extends PersistentState {
             for (Iterator<Post> i = there.values().iterator(); i.hasNext();) {
                 Post p = i.next();
                 ServerWorld world = server.getWorld(RegistryKey.of(RegistryKeys.WORLD, new Identifier(p.world)));
-                if (world == null || p.till > 0L ? world == null || now > p.till : world.isChunkLoaded(p.pos) && !world.getBlockState(p.pos).isIn(GUARDS)) {
+                if (world == null || p.till > 0L ? world == null || now > p.till : Ground.lies(world, p.pos) && !world.getBlockState(p.pos).isIn(GUARDS)) {
                     i.remove();
                     this.markDirty();
                 }
@@ -354,7 +355,7 @@ public final class Muster extends PersistentState {
             }) : far < 10 ? Text.translatable("sonnik.dreamrift.guard_muster.here")
                 : Text.translatable("sonnik.dreamrift.guard_muster.far", far, Text.translatable("compass.dreamrift." + Places.compass(dx, dz)));
             ServerWorld world = server.getWorld(RegistryKey.of(RegistryKeys.WORLD, new Identifier(p.world)));
-            boolean up = world != null && world.isChunkLoaded(p.pos) && attended(world, p.pos.toCenterPos(), p.owner);
+            boolean up = world != null && Ground.lies(world, p.pos) && attended(world, p.pos.toCenterPos(), p.owner);
             Text how = Text.translatable("sonnik.dreamrift.guard_muster." + (p.called >= 0L ? "comes" : up ? "awake" : "dozes"));
             out.append("\n\n").append(Text.translatable("sonnik.dreamrift.guard_muster.line", Text.translatable(p.name), where, how));
             if (p.till == 0L && !up) {

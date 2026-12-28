@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.plane;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.Gaze;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Slumber;
 import com.windykindy49.dreamrift.core.Sonnik;
@@ -72,7 +73,7 @@ public final class Echoes {
                 EchoEntity echo = CAST.get(caster.getUuid());
                 double y = PlaneField.level(caster.getBlockX(), caster.getBlockZ()) + 1.0;
                 if (echo == null) {
-                    if (!plane.isChunkLoaded(caster.getBlockX() >> 4, caster.getBlockZ() >> 4)) {
+                    if (!Ground.lies(plane, caster.getBlockX() >> 4, caster.getBlockZ() >> 4)) {
                         continue;
                     }
                     echo = ModEntities.ECHO.create(plane);

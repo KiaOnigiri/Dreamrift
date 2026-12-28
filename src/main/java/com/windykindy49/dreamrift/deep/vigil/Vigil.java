@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.deep.vigil;
 
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.deep.Deep;
 import com.windykindy49.dreamrift.deep.DeepDeeds;
@@ -152,7 +153,7 @@ public final class Vigil {
 
     private static boolean loaded(ServerWorld deep, Vec3d at) {
         int x = MathHelper.floor(at.x) >> 4, z = MathHelper.floor(at.z) >> 4;
-        return deep.isChunkLoaded(x, z) && deep.isChunkLoaded(ChunkPos.toLong(x, z));
+        return Ground.lies(deep, x, z) && deep.isChunkLoaded(ChunkPos.toLong(x, z));
     }
 
     private static InsomniaEntity spawn(ServerWorld deep, Ocean ocean, int state) {

@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.deep.vigil;
 
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.deep.DeepThings;
 import com.windykindy49.dreamrift.deep.Ocean;
 import com.windykindy49.dreamrift.deep.Sleeper;
@@ -55,7 +56,7 @@ public final class Lids {
                 int top = (int)Math.round(Sleeper.face(u, v, 0.0));
                 for (int h = top - 1; h >= top - 2; h--) {
                     BlockPos p = Frame.block(ocean, frame, u, v, h);
-                    if (deep.isChunkLoaded(p.getX() >> 4, p.getZ() >> 4)) {
+                    if (Ground.lies(deep, p.getX() >> 4, p.getZ() >> 4)) {
                         deep.setBlockState(p, now ? bears : water, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
                     }
                 }
