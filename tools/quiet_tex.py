@@ -1335,30 +1335,6 @@ def rattle():
     return outline(img)
 
 
-@pic('block/quiet_night_light')
-def night_light():
-    """The shade: oiled paper with holes pricked in it, and a brass foot."""
-    img = new(16)
-    warm_ = tones('a8682a', 'd4943e', 'f0bc62', 'fbdc92', 'fff2c4', n=9)
-    for y in range(8):
-        for x in range(8):
-            t = 5.6 - abs(x - 3.5) * 0.55 - abs(y - 4.2) * 0.35 + (0.5 if x in (0, 7) else 0)
-            if x in (0, 7) or y in (0, 7): t = 2.2
-            img.putpixel((x, y), warm_[int(clamp(round(t), 0, 8))])
-    star, moon_, fish = [(3, 1), (3, 2), (2, 3), (3, 3), (4, 3), (3, 4), (3, 5), (1, 3), (5, 3), (6, 6), (1, 6)], [(4, 1), (3, 2), (2, 3), (2, 4), (3, 5), (4, 6), (5, 6), (5, 1), (6, 3)], [(1, 3), (1, 5), (2, 4), (3, 3), (3, 4), (3, 5), (4, 3), (4, 4), (4, 5), (5, 4), (6, 1), (5, 2)]
-    for k, holes in enumerate((star, moon_, fish)):
-        for y in range(8):
-            for x in range(8):
-                img.putpixel(((8, 0, 8)[k] + x, (0, 8, 8)[k] + y), img.getpixel((x, y)) if k else img.getpixel((x, y)))
-        for x, y in holes: img.putpixel(((8, 0, 8)[k] + x, (0, 8, 8)[k] + y), rgb('fffdf0'))
-    br = tones('5a3a10', '9a6c22', 'd0a040', 'f4dc8c', n=7)
-    for y in range(8):
-        for x in range(8):
-            t = 3.6 - (x + y) * 0.22 + (1.4 if x == 0 or y == 0 else 0)
-            img.putpixel((x, y), br[int(clamp(round(t), 0, 6))])
-    return img
-
-
 @pic('block/quiet_cat_cushion')
 def cushion():
     """Red velvet with a gold cord, and in the middle a hollow, just as large as a cat."""

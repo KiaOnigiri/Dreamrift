@@ -49,7 +49,7 @@ public final class DevSelfTest5v {
     private static final List<Entity> MADE = new ArrayList<>();
     private static Difficulty difficultyBefore;
     /** The constants of the mod itself that are numbers; and of every chapter beside the way, which are kept under its own name and counted by themselves. */
-    private static final int OWN = 427;
+    private static final int OWN = 430;
     private static final Map<String, Integer> CHAPTERS = new TreeMap<>(Map.of("hotel", 136, "waking", 40, "deep", 165, "bed", 158));
 
     private DevSelfTest5v() {
@@ -171,6 +171,13 @@ public final class DevSelfTest5v {
                     said == 1 && PlaneTools.Spool.LONGEST == 20 && SleepManager.FALLING_ASLEEP == 60 && Forge.Deed.KILLS.need() == 10 && shade.getMaxHealth() == 12.0F && shade.getHealth() == 12.0F
                         && shade.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE) == 4.0 && Numbers.changed().size() == 2
                         && server.getCommandManager().executeWithPrefix(server.getCommandSource(), "dreamrift numbers") == 1);
+                // ---- a file that an older version of the mod wrote: there one of them was made as 12, and another as 90
+                Files.writeString(file("dreamrift-numbers.txt"), Files.readString(file("dreamrift-numbers.txt")).replace("tools.spool_bridge_longest = 16 (", "tools.spool_bridge_longest = 12 (")
+                    .replace("sleep.falling_asleep = 60 (", "sleep.falling_asleep = 90 ("));
+                Files.writeString(file("dreamrift-numbers.json"), "{\"tools.spool_bridge_longest\": 12, \"sleep.falling_asleep\": 80, \"creature.shade.life\": 12}");
+                Numbers.load();
+                check("a number nobody has touched since an older version wrote it is what this version makes it, and one that somebody has set stays so", PlaneTools.Spool.LONGEST == 16 && SleepManager.FALLING_ASLEEP == 80
+                    && Numbers.get("creature.shade.life").value() == 12.0 && Files.readString(file("dreamrift-numbers.txt")).contains("tools.spool_bridge_longest = 16 ("));
                 // back to how the server had them
                 if (fileBefore == null) {
                     Files.deleteIfExists(file("dreamrift-numbers.json"));

@@ -17,18 +17,19 @@ What changed from version to version, the newest first. The in-game book says ho
 - **The night goes by the clock**, which is the moon. From ten till six every hour brings others: the Sleepless, mosquitoes, drops that leap all to one beat, somebody who is not to be seen but for the boards that give, draughts that put
   out the lamps and shadows that sit down on one's chest, thoughts that grow as they roll, a cat at four in the morning, alarm clocks on two feet. Walls are nothing to them, and no slower a way than a meadow; what a
   house is good for is its doors against the draught, its carpets against steps and its lamps against shadows.
-- **At six the First Cockerel comes**, vast, with the sun in his throat. He crows three times, and then everybody is awake. A crow can be stopped: with a pillow in his beak, a thread about his neck, a carpet over his head.
+- **At six the First Cockerel comes**, vast, with the sun in his throat. He crows three times, and then everybody is awake. A crow can be stopped: with a pillow in his beak, a thread about his neck, a carpet over his head;
+  one that is not gives him back some of his strength. The first hours of a night are for everybody, a child's night for whoever has a pillow; to see six o'clock by one who is grown, and to stand up to him, one has to come prepared.
   What he leaves is a weathervane: by night its beak turns to whatever steals up on one, and its crow at first light sends the undead running.
 - **Things need a quiet night as well.** A candle that burns through one goes out no more, and nightmares keep off from its light. A bed of plants grows to twice its size, as far as moths and snails have left it alone. And the cockerel lays
   an egg now and then: out of that comes somebody who is nowhere else to be found.
 - **It is paid.** For every hour a silver one, twice as many for a night without a stir, and in the morning the Night Watchman comes to the chair with his cart: felt soles, a night light, earplugs, a nightcap, and the plans of two guards,
   one that throws pillows and one that sings. A cat of one's own can go on duty. After ten watches the Sleepless give one's bed a wide berth, after a hundred the chair folds up, and with the tenth,
   the thirtieth and the hundredth there is room for two more guards.
-- 34 chapters in the dream book, 34 deeds in a tab of their own, more than 300 sounds, 117 numbers for a server to set; `/dreamrift quiet [on|off]`, and `quiet_hours` in `dreamrift.json`.
+- 34 chapters in the dream book, 34 deeds in a tab of their own, more than 300 sounds, 120 numbers for a server to set; `/dreamrift quiet [on|off]`, and `quiet_hours` in `dreamrift.json`.
 
 **Three more on the watch: out of the hotel, from under the bed, and out of a false morning.**
 
-- **A door to nowhere.** The Porter had a pair of them under his desk, for which there was no number. They need no wall. When somebody who means ill comes by, one of them knocks from within; they go in, come out at its fellow, wherever
+- **A door to nowhere.** The Porter had a pair of them under his desk, for which there was no number. They need no wall. A light in the window says that they are ready. When somebody who means ill comes by, one of them knocks from within; they go in, come out at its fellow, wherever
   that stands, and do not remember what they had come for. Then both are locked for half a minute. A cow on a lead goes through as well; people do not.
 - **A hungry rug** is a piece off a larger one. Whoever treads on it is rolled up to the shoulders, and its owner fares no better. Those who sneak it does not hear, and a pull at its fringe has it let go. It can be carried off while it is full.
 - **A scarecrow** stands in a field in a false morning, and nearer in the next one. While nobody looks it takes one monster out of the yard, and half a minute later another; and by it nobody tramples a crop.
@@ -41,7 +42,7 @@ What changed from version to version, the newest first. The in-game book says ho
 
 - **One's own shadow** can be pinned to the floor by whoever has made peace with their double. It stays at its post and does what its owner does, wherever they are, half a second later: strikes with the same weapon and half as hard, shoots,
   presses a button with an empty hand. Until morning its owner has no shadow, and everybody can see that. Bright light wipes it out, and in the morning it comes home by itself.
-- **The storyteller** is a cushion with a signed book on it that reads itself aloud when somebody comes who was not asked. As many as it has pages sit down round it and listen, and those who have heard it to the end go home. In one
+- **The storyteller** is a rocking chair with a signed book in it that reads itself aloud when somebody comes who was not asked. As many as it has pages sit down round it and listen, and those who have heard it to the end go home. In one
   night a story has no more places than that, and its reader a voice for two dozen; and whoever strikes a listener has all of them on their feet. Villagers like to listen, too.
 - **A star falls** now and then on a clear night, not far off and never near anything somebody has built: a line across the sky, a blow, a crater. Until dawn it is too hot to touch, and small thieves with sacks come and break it up, moths
   lick at it, and later the Sleepless come. Walls are nothing to them. Whoever is struck down on the way loses what they had, and it flies back. What is left in the morning is a star for the constellations and splinters that shine under water;
@@ -50,6 +51,12 @@ What changed from version to version, the newest first. The in-game book says ho
   quiet nights. Its first seed lies in the grass, and under a full moon the moths know where.
 - Whoever goes by and does not care for either has lost nothing: nothing of theirs is touched, and by morning there is nothing to see.
 - 114 sounds, 4 deeds, 4 chapters of the book, 32 numbers for a server to set.
+
+**Mended.**
+
+- **A new version brings its numbers with it.** `config/dreamrift-numbers.json` kept every number as the version had made it that wrote the file first, so that what a later one changed about them never came to pass where the mod
+  had been updated. Now a number nobody has touched is what the version at hand makes it, and one that somebody has set stays as they set it.
+- What hangs on a wall or from a ceiling breaks off when a piston runs into it, as it does in the game: lamps, mirrors, pictures, radiators, ivy, chandeliers and the like came out double.
 
 ## 1.4.0
 

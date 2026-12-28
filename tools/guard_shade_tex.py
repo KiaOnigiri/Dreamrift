@@ -52,39 +52,6 @@ sgGg............
 
 
 # ------------------------------------------------------------------ the teller of tales
-def stand(lit=False, book=False):
-    """A small table with a cushion for a book, tilted towards whoever sits before it, and a candle behind that. book: as one has it in one's pocket, with a book on it."""
-    from deep_prop import Prop
-    from deep_props import BRASS, LIGHT, _Late
-    wood = _Late('3a3163', '5a4d8e', '7567ac', '8a7cbe', 'a599d2', 'c0b6e4', n=9, round=0.3, contrast=0.8, grain=(2.2, 0.10), rise=0.10, shade=0.30, rim=0.06)       # (of the tree of sleep, as its planks are)
-    cloth = _Late('3c1220', '5a1b2e', '7a283b', '98384a', 'b44c5c', 'c8626c', n=9, round=0.5, contrast=0.8, grain=(1.7, 0.20), rise=0.10, shade=0.30, rim=0.04)
-    wax = _Late('b09a78', 'd2be98', 'e8d9b8', 'f6ecd4', 'fffaf0', n=7, round=0.6, grain=(2.0, 0.05), rise=0.10, shade=0.20, lift=0.10)
-    flame = LIGHT.but(ramp=('d9782a', 'f0a03a', 'fbbe52', 'ffd97a', 'ffeeb0'), lift=0.0)
-    ash = _Late('1a1420', '342838', '56464e', n=5, grain=None, shade=0.0)
-    paper = _Late('a8906a', 'd3c19a', 'efe3c6', 'fff8e6', n=6, round=0.2, contrast=0.6, grain=(1.5, 0.10), rise=0.0, shade=0.15, lift=0.10)
-    night = _Late('1c1238', '281c4c', '3a2a68', '52408a', '6c589f', n=7, round=0.3, contrast=0.8, grain=(2.5, 0.08), rise=0.0, shade=0.20, rim=0.08)
-    p = Prop('storyteller_tells' if lit else 'storyteller_book' if book else 'storyteller', size=64, of='')
-    p.box('foot', (3, 0, 3), (13, 2, 13), wood).box('foot2', (5, 2, 5), (11, 3, 11), wood)
-    p.box('post', (6, 3, 6), (10, 10, 10), wood)
-    p.box('top', (1, 10, 1), (15, 12, 15), wood)
-    p.box('rest', (4, 12, 8), (12, 14, 11), wood)
-    p.box('cushion', (2, 12, 3), (14, 14, 13), cloth, turn=('x', -22.5, (8, 12, 3)))
-    p.box('dish', (6, 12, 12), (10, 13, 15), BRASS)
-    p.box('candle', (7, 13, 12.5), (9, 18, 14.5), wax)
-    p.box('wick', (7.5, 18, 13), (8.5, 19, 14), flame if lit else ash, shade=not lit)
-    if book:
-        t = ('x', -22.5, (8, 12, 3))
-        p.box('leaves', (5, 14.5, 4), (10, 15.5, 12), paper, turn=t)
-        p.box('board', (5, 14, 3), (11, 14.5, 13), night, turn=t).box('board2', (5, 15.5, 3), (11, 16, 13), night, turn=t)
-        p.box('spine', (10, 14.5, 3), (11, 15.5, 13), night, turn=t)
-        p.mark('board2', 'u', 0, 0, 'g....g\n......\n..gg..\n.g....\n.g....\n.g....\n..gg..\n......\n......\ng....g', {'g': (216, 176, 92, 255)})
-    hem = {'g': (214, 176, 96, 255)}
-    for s_ in 'nswe':
-        w = 12 if s_ in 'ns' else 10
-        p.mark('cushion', s_, 0, 0, 'g' + '.' * (w - 2) + 'g', hem)
-    return p
-
-
 def storybook():
     """The book on it, laid out as the game's own book is: boards of night, a band of gold, pages with lines on them. 64 by 32."""
     img = Image.new('RGBA', (64, 32), (0, 0, 0, 0))
@@ -95,13 +62,16 @@ def storybook():
     night, deep, lit, gold, dim = '3a2a68', '281c4c', '52408a', 'd8b05c', '9a7636'
     for x in (0, 6, 16, 22):
         # the two boards, each from without and from within: an edge that has the light, one that has not, corners of gold
-        rect(x, 0, 6, 10, night); rect(x, 0, 6, 1, lit); rect(x, 9, 6, 1, deep)
+        # (the game draws a book head down: what is above here is below there)
+        rect(x, 0, 6, 10, night); rect(x, 9, 6, 1, lit); rect(x, 0, 6, 1, deep)
+        for i, j in ((1, 2), (4, 3), (2, 7), (4, 6), (1, 5)):
+            img.putpixel((x + i, j), rgb(lit if j % 2 else deep))
         for i, j in ((x, 0), (x + 5, 0), (x, 9), (x + 5, 9)):
             img.putpixel((i, j), rgb(gold))
-    # on the front a moon
+    # a moon, on whichever side one sees it from
     for i, j in ((2, 3), (3, 3), (1, 4), (1, 5), (2, 6), (3, 6)):
-        for x in (0, 22):
-            img.putpixel((x + 1 + i - 1, j), rgb(gold))
+        for x in (0, 6, 16, 22):
+            img.putpixel((x + (i if x in (0, 16) else 5 - i), j), rgb('f7dc8a' if i == 1 else gold))
     rect(12, 0, 4, 10, deep)
     for j in (2, 7):
         rect(12, j, 4, 1, dim)
@@ -121,8 +91,8 @@ def storybook():
 
 
 def storyteller():
-    for p in (stand(), stand(lit=True), stand(book=True)):
-        save(p.paint(), 'block/%s.png' % p.name)
+    import storyteller_tex
+    storyteller_tex.paint()
     return storybook()
 
 

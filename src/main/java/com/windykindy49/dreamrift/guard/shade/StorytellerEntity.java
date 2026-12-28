@@ -35,6 +35,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -314,6 +315,12 @@ public class StorytellerEntity extends BlockEntity implements Dreamt {
     /** The middle of the open book. */
     public Vec3d eyes() {
         return new Vec3d(this.pos.getX() + 0.5, this.pos.getY() + 1.05, this.pos.getZ() + 0.5);
+    }
+
+    /** Where the open book leans, a little before the back of its chair. */
+    Vec3d leans() {
+        Direction back = this.getCachedState().get(Storyteller.FACING).getOpposite();
+        return new Vec3d(this.pos.getX() + 0.5 + back.getOffsetX() * 0.16, this.pos.getY() + 0.86, this.pos.getZ() + 0.5 + back.getOffsetZ() * 0.16);
     }
 
     // ------------------------------------------------------------------------------------------------ the tick

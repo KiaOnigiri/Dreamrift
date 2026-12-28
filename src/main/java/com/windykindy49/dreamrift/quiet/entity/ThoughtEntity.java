@@ -196,6 +196,12 @@ public class ThoughtEntity extends NightEntity {
         return super.damage(source, amount);
     }
 
+    /** Whoever stands guard knows better than to strike one that would only go to pieces; what is no more than a crumb they see to. */
+    @Override
+    public boolean feels(Blow with) {
+        return this.size() <= CRUMB;
+    }
+
     /** A thought is easily led away, and forgets at once what it was about; but nothing puts it to sleep. */
     @Override
     public float yields(Mind.Way way) {

@@ -67,7 +67,7 @@ public final class WatchTest2 {
     private static HollowGuardEntity g;
     private static NbtCompound was, twin;
     private static float hurt;
-    private static int blocked, lights;
+    private static int blocked, lights, brights;
     private static double farthest;
     private static long shots;
     private static final List<LivingEntity> peaceful = new ArrayList<>();
@@ -395,12 +395,15 @@ public final class WatchTest2 {
             touch(anna, g);
             check("a lantern goes to the hand that is free", g.has(EquipmentSlot.OFFHAND).isOf(Items.LANTERN) && g.has(EquipmentSlot.MAINHAND).isOf(Items.IRON_SWORD));
             farthest = 0.0;
-            lights = 0;
+            lights = brights = 0;
         });
         for (int i = 0; i < 60; i++) {
             after(5, () -> {
                 farthest = Math.max(farthest, Math.sqrt(g.squaredDistanceTo(g.home())));
-                lights += ow.getLightLevel(net.minecraft.world.LightType.BLOCK, g.getBlockPos().up()) >= 13 ? 1 : 0;
+                // (how bright it is by that is reckoned beside the server, and on one that has much to do some ticks later)
+                boolean bright = ow.getLightLevel(net.minecraft.world.LightType.BLOCK, g.getBlockPos().up()) >= 13;
+                lights += bright || ow.getBlockState(g.getBlockPos().up()).isOf(Blocks.LIGHT) ? 1 : 0;
+                brights += bright ? 1 : 0;
             });
         }
         after(1, () -> {
@@ -408,9 +411,9 @@ public final class WatchTest2 {
             for (BlockPos q : BlockPos.iterate(AT.add(-12, -1, -12), AT.add(12, 4, 12))) {
                 left += ow.getBlockState(q).isOf(Blocks.LIGHT) ? 1 : 0;
             }
-            note("on its round: as far as " + farthest + ", lit in " + lights + " looks of 60, lights about " + left);
+            note("on its round: as far as " + farthest + ", lit in " + lights + " looks of 60, and bright in " + brights + ", lights about " + left);
             check("with a light it walks its round", farthest > 4.0 && farthest < 9.0);
-            check("and gives light where it is, and leaves none behind", lights > 50 && left == 1);
+            check("and gives light where it is, and leaves none behind", lights > 50 && brights > 25 && left == 1);
             hold(anna, new ItemStack(Items.SHIELD));
             touch(anna, g);
             hold(anna, ItemStack.EMPTY);

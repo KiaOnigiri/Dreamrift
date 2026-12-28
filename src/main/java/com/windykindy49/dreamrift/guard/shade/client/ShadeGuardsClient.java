@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
@@ -85,6 +86,7 @@ public final class ShadeGuardsClient {
         ClientTickEvents.END_CLIENT_TICK.register(ShadeGuardsClient::tick);
         BlockRenderLayerMap.INSTANCE.putBlock(ShadeGuards.STORYTELLER, RenderLayer.getCutout());
         BlockEntityRendererFactories.register(ShadeGuards.STORYTELLER_ENTITY, StorytellerRenderer::new);
+        ModelLoadingPlugin.register(context -> context.addModels(StorytellerRenderer.FLAME));
         EntityModelLayerRegistry.registerModelLayer(ShadowRenderer.LAYER, ShadowRenderer::texturedModelData);
         EntityRendererRegistry.register(ShadeGuards.PINNED_SHADOW, ShadowRenderer::new);
         EntityRendererRegistry.register(ShadeGuards.SHADOW_SHOT, ShadowShotRenderer::new);

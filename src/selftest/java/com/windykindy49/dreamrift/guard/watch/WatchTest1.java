@@ -155,6 +155,27 @@ public final class WatchTest1 {
                 ow.setBlockState(q, Blocks.AIR.getDefaultState(), 2);
             }
         }
+        level(ow, at, Math.min(r, 44));
+    }
+
+    /** Where the world is not flat a field is laid there first: ground to stand on, and nothing over it. */
+    public static void level(ServerWorld world, BlockPos at, int r) {
+        if (world.getChunkManager().getChunkGenerator() instanceof net.minecraft.world.gen.chunk.FlatChunkGenerator) {
+            return;
+        }
+        for (int x = at.getX() - r; x <= at.getX() + r; x++) {
+            for (int z = at.getZ() - r; z <= at.getZ() + r; z++) {
+                int top = world.getTopY(net.minecraft.world.Heightmap.Type.WORLD_SURFACE, x, z);
+                for (int y = at.getY() - 4; y < Math.max(top, at.getY()); y++) {
+                    BlockPos q = new BlockPos(x, y, z);
+                    BlockState to = (y >= at.getY() ? Blocks.AIR : y == at.getY() - 1 ? Blocks.GRASS_BLOCK : Blocks.DIRT).getDefaultState();
+                    if (world.getBlockState(q) != to) {
+                        world.setBlockState(q, to, Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
+                    }
+                }
+            }
+        }
+        world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new Box(at).expand(r + 8.0, 40.0, r + 8.0), e -> true).forEach(Entity::discard);
     }
 
     public static void unground(BlockPos at, int r) {

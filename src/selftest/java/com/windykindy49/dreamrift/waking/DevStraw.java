@@ -34,6 +34,7 @@ import net.minecraft.world.Heightmap;
 
 /** How one comes by a scarecrow: it stands in the field of a false morning, and nearer in each; one goes up to it without looking away, and it is by the bed when one wakes. */
 public final class DevStraw {
+    private static int[] ring;
     private static BlockPos pole;
 
     private DevStraw() {
@@ -137,7 +138,21 @@ public final class DevStraw {
         morning(Straw.FIRST, () -> {
             pole = find(ww(), home.o.add(m().shot.shift, 0, 0), 44);
             note("the fourth time it stands at " + pole + (pole == null ? "" : ", " + far() + " from the house"));
-            check("each morning it stands nearer to the house", () -> m().straw == 3 && pole != null && far() < 14.0);
+            // (on hilly ground there may be no place just there)
+            check("each morning it stands nearer to the house", () -> m().straw == 3 && pole != null && far() < (ow.getChunkManager().getChunkGenerator() instanceof net.minecraft.world.gen.chunk.FlatChunkGenerator ? 14.0 : 19.0));
+            m().leave(p);
+        });
+        after(10, () -> {
+            WakingData.of(d()).putInt("straw", 3);
+            ring = Straw.NEAR[3].clone();
+            Straw.NEAR[3][0] = Straw.NEAR[3][1] = 400;
+        });
+        morning(Straw.FIRST, () -> {
+            Straw.NEAR[3][0] = ring[0];
+            Straw.NEAR[3][1] = ring[1];
+            pole = find(ww(), home.o.add(m().shot.shift, 0, 0), 44);
+            note("with no place so far off it stands at " + pole + (pole == null ? "" : ", " + far() + " from the house"));
+            check("where there is no place so far off it stands somewhere else, and does not stay away for ever", () -> m().straw == 3 && pole != null);
             m().leave(p);
         });
         after(10, () -> {

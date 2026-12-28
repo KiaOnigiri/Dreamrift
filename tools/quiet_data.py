@@ -118,19 +118,9 @@ w(f'{A}/models/item/quiet_pillow.json', {'parent': 'minecraft:item/handheld', 't
 # ---------------------------------------------------------------- what is paid for a watch, and what one can have for it
 for _n in ('quiet_silver_hour', 'quiet_felt_soles', 'quiet_owl_lens', 'quiet_moon_feed', 'quiet_plan_thrower', 'quiet_plan_box', 'quiet_earplugs', 'quiet_rattle', 'quiet_folding_chair'):
     imodel(_n)
-# the night light: a brass foot, a shade of oiled paper, and the holes in it are stars, or moons, or fish
-def _light(k):
-    sh = {'uv': [(8, 0, 8)[k], (0, 8, 8)[k], (16, 8, 16)[k], (8, 16, 16)[k]], 'texture': '#t'}; br = lambda uv: {'uv': uv, 'texture': '#t'}
-    return {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': {'t': f'{M}:block/quiet_night_light', 'particle': f'{M}:block/quiet_night_light'}, 'elements': [
-        {'from': [5, 0, 5], 'to': [11, 1, 11], 'faces': {_s: br([0, 0, 6, 6 if _s in ('up', 'down') else 1]) for _s in ('up', 'down', 'north', 'south', 'west', 'east')}},
-        {'from': [7, 1, 7], 'to': [9, 2, 9], 'faces': {_s: br([2, 2, 4, 3]) for _s in ('north', 'south', 'west', 'east')}},
-        {'from': [4, 2, 4], 'to': [12, 10, 12], 'shade': False, 'faces': {_s: sh for _s in ('north', 'south', 'west', 'east', 'up', 'down')}},
-        {'from': [7.5, 10, 7.5], 'to': [8.5, 11, 8.5], 'faces': {_s: br([1, 1, 2, 2]) for _s in ('up', 'north', 'south', 'west', 'east')}}],
-        'display': {'gui': {'rotation': [30, 225, 0], 'translation': [0, 1.5, 0], 'scale': [0.95] * 3}, 'ground': {'translation': [0, 3, 0], 'scale': [0.4] * 3}, 'fixed': {'translation': [0, 2, 0], 'scale': [0.8] * 3},
-            'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 3, 0], 'scale': [0.5] * 3}, 'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 3, 0], 'scale': [0.5] * 3}}}
-for _k in range(3):
-    w(f'{A}/models/block/quiet_night_light_{_k}.json', _light(_k))
-w(f'{A}/models/item/quiet_night_light.json', {'parent': f'{M}:block/quiet_night_light_0'})
+# the night light: its models come with its pictures, from quiet_lamp_tex.py
+w(f'{A}/models/item/quiet_night_light.json', {'parent': f'{M}:block/quiet_night_light_0', 'display': {'gui': {'rotation': [24, 200, 0], 'translation': [0, 0.9, 0], 'scale': [0.86] * 3}, 'ground': {'translation': [0, 3, 0], 'scale': [0.4] * 3},
+    'fixed': {'translation': [0, 1.4, 0], 'scale': [0.8] * 3}, 'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 3, 0], 'scale': [0.42] * 3}, 'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 3, 0], 'scale': [0.44] * 3}}})
 w(f'{A}/blockstates/quiet_night_light.json', {'variants': {f'shade={_k}': {'model': f'{M}:block/quiet_night_light_{_k}'} for _k in range(3)}})
 block_self('quiet_night_light')
 # the cushion of a cat that is on duty: it gives in the middle

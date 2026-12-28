@@ -42,7 +42,7 @@ public final class HotelBlocks {
     public static final Block DOOR_MAHOGANY = door("mahogany", MapColor.TERRACOTTA_RED), DOOR_WALNUT = door("walnut", MapColor.BROWN),
         DOOR_CREAM = door("cream", MapColor.OFF_WHITE), DOOR_NAVY = door("navy", MapColor.BLUE);
     public static final Block PLATE = held("hotel_plate", new Fittings.Plate(brass().noCollision(), 3.0, 5.0, 15.0, 13.0, 11.0, 16.0));
-    public static final Block DOOR_LAMP = held("hotel_door_lamp", new Fittings.DoorLamp(brass().luminance(s -> s.get(HotelLamp.LIT) ? 12 : 0), 5.0, 5.0, 9.0, 11.0, 12.0, 16.0));
+    public static final Block DOOR_LAMP = held("hotel_door_lamp", new Fittings.DoorLamp(brass().luminance(s -> s.get(HotelLamp.LIT) ? 12 : 0).pistonBehavior(PistonBehavior.DESTROY), 5.0, 5.0, 9.0, 11.0, 12.0, 16.0));
 
     // ---- walls and floors
     static {
@@ -80,9 +80,9 @@ public final class HotelBlocks {
     public static final Block MANTEL = held("hotel_mantel", new Furniture.Trim(FabricBlockSettings.create().mapColor(MapColor.OFF_WHITE).strength(1.8F, 5.0F).sounds(BlockSoundGroup.CALCITE).nonOpaque(), 8.0, 10.0, 7.0, 10.0, 12.0, 9.0, 12.0, 14.0, 11.0, 14.0, 16.0, 13.0));
 
     // ---- light
-    public static final Block SCONCE = held("hotel_sconce", new Fittings.Sconce(brass().luminance(s -> s.get(HotelLamp.LIT) ? 12 : 0), 5.0, 3.0, 9.0, 11.0, 14.0, 16.0));
+    public static final Block SCONCE = held("hotel_sconce", new Fittings.Sconce(brass().luminance(s -> s.get(HotelLamp.LIT) ? 12 : 0).pistonBehavior(PistonBehavior.DESTROY), 5.0, 3.0, 9.0, 11.0, 14.0, 16.0));
     public static final Block TABLE_LAMP = held("hotel_table_lamp", new Fittings.TableLamp(brass().luminance(s -> s.get(HotelLamp.LIT) ? 13 : 0), 4.0, 0.0, 4.0, 12.0, 15.0, 12.0));
-    public static final Block CHANDELIER = held("hotel_chandelier", new Fittings.Chandelier(brass().luminance(s -> s.get(HotelLamp.LIT) ? 14 : 0),
+    public static final Block CHANDELIER = held("hotel_chandelier", new Fittings.Chandelier(brass().luminance(s -> s.get(HotelLamp.LIT) ? 14 : 0).pistonBehavior(PistonBehavior.DESTROY),
         VoxelShapes.union(Block.createCuboidShape(2.0, 1.0, 2.0, 14.0, 9.0, 14.0), Block.createCuboidShape(7.0, 9.0, 7.0, 9.0, 16.0, 9.0))));
     public static final Block HEARTH = held("hotel_hearth", new Fittings.Hearth(FabricBlockSettings.create().mapColor(MapColor.IRON_GRAY).strength(2.0F).sounds(BlockSoundGroup.METAL).nonOpaque()
         .luminance(s -> s.get(HotelLamp.LIT) ? 14 : 0), 1.0, 0.0, 3.0, 15.0, 8.0, 15.0));
@@ -102,9 +102,9 @@ public final class HotelBlocks {
         SUITCASE_LARGE = held("hotel_suitcase_large", new Furniture.Holder(leather(), 3, true, 0.0, 0.0, 2.0, 16.0, 11.0, 14.0));
     public static final Block CURTAIN = held("hotel_curtain", new Furniture.Curtain(FabricBlockSettings.create().mapColor(MapColor.RED).strength(0.4F).sounds(BlockSoundGroup.WOOL).nonOpaque().burnable(), 0.0, 0.0, 12.0, 16.0, 16.0, 16.0));
     public static final Block PORTIERE = held("hotel_portiere", new Furniture.Portiere(FabricBlockSettings.create().mapColor(MapColor.DARK_RED).strength(0.4F).sounds(BlockSoundGroup.WOOL).nonOpaque().burnable(), 0.0, 0.0, 6.0, 16.0, 16.0, 10.0));
-    public static final Block RADIATOR = held("hotel_radiator", new Furniture.Radiator(FabricBlockSettings.create().mapColor(MapColor.OFF_WHITE).strength(2.0F).sounds(BlockSoundGroup.METAL).nonOpaque(), 1.0, 1.0, 12.0, 15.0, 13.0, 16.0));
-    public static final Block MIRROR = held("hotel_mirror", new Furniture.Hung(brass().strength(0.4F).sounds(BlockSoundGroup.GLASS), 2.0, 0.0, 15.0, 14.0, 16.0, 16.0));
-    public static final Block PICTURE = held("hotel_picture", new Furniture.Picture(brass().strength(0.8F).noCollision(), 0.0, 1.0, 15.0, 16.0, 15.0, 16.0));
+    public static final Block RADIATOR = held("hotel_radiator", new Furniture.Radiator(FabricBlockSettings.create().mapColor(MapColor.OFF_WHITE).strength(2.0F).sounds(BlockSoundGroup.METAL).nonOpaque().pistonBehavior(PistonBehavior.DESTROY), 1.0, 1.0, 12.0, 15.0, 13.0, 16.0));
+    public static final Block MIRROR = held("hotel_mirror", new Furniture.Hung(brass().strength(0.4F).sounds(BlockSoundGroup.GLASS).pistonBehavior(PistonBehavior.DESTROY), 2.0, 0.0, 15.0, 14.0, 16.0, 16.0));
+    public static final Block PICTURE = held("hotel_picture", new Furniture.Picture(brass().strength(0.8F).noCollision().pistonBehavior(PistonBehavior.DESTROY), 0.0, 1.0, 15.0, 16.0, 15.0, 16.0));
     public static final Block PLANT = held("hotel_plant", new Furniture.Tall(FabricBlockSettings.create().mapColor(MapColor.DARK_GREEN).strength(0.6F).sounds(BlockSoundGroup.DECORATED_POT).nonOpaque(),
         new double[]{4.0, 0.0, 4.0, 12.0, 9.0, 12.0, 7.0, 9.0, 7.0, 9.0, 16.0, 9.0}, new double[]{2.0, 0.0, 2.0, 14.0, 14.0, 14.0}));
     public static final Block COAT_RACK = held("hotel_coat_rack", new Furniture.Tall(wood("walnut").nonOpaque(), new double[]{3.0, 0.0, 3.0, 13.0, 2.0, 13.0, 7.0, 2.0, 7.0, 9.0, 16.0, 9.0},
@@ -137,7 +137,7 @@ public final class HotelBlocks {
     public static final Block LINEN = held("hotel_linen", new Upper.Linen(FabricBlockSettings.create().mapColor(MapColor.WHITE).strength(0.5F).sounds(BlockSoundGroup.WOOL).nonOpaque().burnable()));
     public static final Block GARDEN_GLASS = held("hotel_garden_glass", new Upper.Pane(FabricBlockSettings.create().mapColor(MapColor.OFF_WHITE).strength(0.4F).sounds(BlockSoundGroup.GLASS).nonOpaque()
         .allowsSpawning((s, w, p, t) -> false).solidBlock((s, w, p) -> false).suffocates((s, w, p) -> false).blockVision((s, w, p) -> false)));
-    public static final Block IVY = held("hotel_ivy", new Upper.Ivy(FabricBlockSettings.create().mapColor(MapColor.DARK_GREEN).strength(0.2F).sounds(BlockSoundGroup.AZALEA_LEAVES).nonOpaque().burnable()));
+    public static final Block IVY = held("hotel_ivy", new Upper.Ivy(FabricBlockSettings.create().mapColor(MapColor.DARK_GREEN).strength(0.2F).sounds(BlockSoundGroup.AZALEA_LEAVES).nonOpaque().burnable().pistonBehavior(PistonBehavior.DESTROY)));
     /** One of two that belong together: it is not in {@link #DOORS}, for none of the rooms of the hotel has it. */
     public static final Block THROUGH_DOOR = held("hotel_through_door", new ThroughDoor(FabricBlockSettings.create().mapColor(MapColor.BLUE).strength(3.0F).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
     public static final Block GILT = held("hotel_gilt", new PillarBlock(FabricBlockSettings.create().mapColor(MapColor.GOLD).strength(1.8F, 4.0F).sounds(BlockSoundGroup.WOOD).burnable()));
@@ -155,12 +155,12 @@ public final class HotelBlocks {
     public static final Block LINING = held("hotel_lining", new Block(FabricBlockSettings.create().mapColor(MapColor.PALE_YELLOW).strength(0.8F).sounds(BlockSoundGroup.WOOL).burnable()));
     public static final Block LUGGAGE = held("hotel_luggage", new Late.Stack(leather()));
     public static final Block COATS = held("hotel_coats", new Late.Coats(FabricBlockSettings.create().mapColor(MapColor.BROWN).strength(0.4F).sounds(BlockSoundGroup.WOOL).nonOpaque().burnable()));
-    public static final Block LATCH = held("hotel_latch", new Late.Latch(brass(), 3.0, 2.0, 14.0, 13.0, 14.0, 16.0));
+    public static final Block LATCH = held("hotel_latch", new Late.Latch(brass().pistonBehavior(PistonBehavior.DESTROY), 3.0, 2.0, 14.0, 13.0, 14.0, 16.0));
     public static final Block SHELF = held("hotel_shelf", new Furniture(wood("walnut").nonOpaque(), 0.0, 13.0, 0.0, 16.0, 16.0, 16.0));
-    public static final Block CORD = held("hotel_cord", new Late.Cord(cloth().strength(0.4F).noCollision(), 6.0, 0.0, 12.0, 10.0, 16.0, 16.0));
+    public static final Block CORD = held("hotel_cord", new Late.Cord(cloth().strength(0.4F).noCollision().pistonBehavior(PistonBehavior.DESTROY), 6.0, 0.0, 12.0, 10.0, 16.0, 16.0));
     public static final Block BOARDS = held("hotel_boards", new Late.Boards(wood("walnut").nonOpaque()));
     public static final Block RUBBLE = held("hotel_rubble", new Late.Rubble(FabricBlockSettings.create().mapColor(MapColor.OFF_WHITE).strength(0.6F).sounds(BlockSoundGroup.GRAVEL).nonOpaque(), 1.0, 0.0, 1.0, 15.0, 4.0, 15.0));
-    public static final Block WIRE = held("hotel_wire", new Late.Wire(brass().noCollision(), 5.0, 5.0, 14.0, 11.0, 11.0, 16.0));
+    public static final Block WIRE = held("hotel_wire", new Late.Wire(brass().noCollision().pistonBehavior(PistonBehavior.DESTROY), 5.0, 5.0, 14.0, 11.0, 11.0, 16.0));
     /** What everything soft here is covered with, and what a knob or the foot of a lamp is cast of, by the block. */
     public static final Block QUILTED = held("hotel_quilted", new Late.Quilted(FabricBlockSettings.create().mapColor(MapColor.RED).strength(0.8F).sounds(BlockSoundGroup.WOOL).burnable()));
     public static final Block BRASS = held("hotel_brass", new PillarBlock(FabricBlockSettings.create().mapColor(MapColor.GOLD).strength(2.0F, 6.0F).sounds(BlockSoundGroup.LANTERN)));
@@ -184,7 +184,7 @@ public final class HotelBlocks {
     }
     public static final Block VOID_FLOOR = add("hotel_void_floor", new Fittings.VoidFloor(still().sounds(BlockSoundGroup.AMETHYST_BLOCK).luminance(s -> 7)));
     public static final Block LIFT_DOOR = held("hotel_lift_door", new Fittings.LiftDoor(brass().strength(2.0F, 6.0F).sounds(BlockSoundGroup.METAL)));
-    public static final Block LIFT_PANEL = held("hotel_lift_panel", new Fittings.LiftPanel(brass().sounds(BlockSoundGroup.METAL).luminance(s -> 5), 3.0, 0.0, 15.0, 13.0, 16.0, 16.0));
+    public static final Block LIFT_PANEL = held("hotel_lift_panel", new Fittings.LiftPanel(brass().sounds(BlockSoundGroup.METAL).luminance(s -> 5).pistonBehavior(PistonBehavior.DESTROY), 3.0, 0.0, 15.0, 13.0, 16.0, 16.0));
     public static final Block LIFT_DIAL = held("hotel_lift_dial", new Fittings.ShownHung(brass().sounds(BlockSoundGroup.METAL), 0.0, 4.0, 14.0, 16.0, 12.0, 16.0));
 
     public static final Block HIGH_WATER = add("hotel_high_water", new Upper.HighWater(still().mapColor(MapColor.WATER_BLUE).noCollision().liquid().sounds(BlockSoundGroup.INTENTIONALLY_EMPTY)));

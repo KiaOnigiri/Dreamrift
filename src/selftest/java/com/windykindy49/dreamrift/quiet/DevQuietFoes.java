@@ -140,7 +140,8 @@ final class DevQuietFoes {
             ow.setBlockState(b.add(3, 1, 0), Blocks.WALL_TORCH.getDefaultState().with(net.minecraft.block.WallTorchBlock.FACING, Direction.WEST));
             ow.setBlockState(b.add(0, 3, 0), Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
             ow.setBlockState(b.add(-3, 0, 0), Blocks.RED_CANDLE.getDefaultState().with(Properties.LIT, true));
-            ow.setBlockState(b.add(3, 0, -3), Blocks.JACK_O_LANTERN.getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.SOUTH));
+            // (not behind the back of the chair: a draught that goes about the bed does not blow through that)
+            ow.setBlockState(b.add(3, 0, 0), Blocks.JACK_O_LANTERN.getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.SOUTH));
             p = DevQuietWays.DevSelfTestPlayer.any(server);
             duty = null;
             times = chair.getX();
@@ -150,7 +151,7 @@ final class DevQuietFoes {
         after(1, () -> {
             duty.phase = Duty.RUNS;
             duty.ticks = duty.ten + 10;
-            check("the lamps of the house burn there", at(3, 0, 3).isOf(Blocks.TORCH) && at(0, 3, 0).isOf(Blocks.LANTERN) && at(-3, 0, 0).get(Properties.LIT) && at(3, 0, -3).isOf(Blocks.JACK_O_LANTERN));
+            check("the lamps of the house burn there", at(3, 0, 3).isOf(Blocks.TORCH) && at(0, 3, 0).isOf(Blocks.LANTERN) && at(-3, 0, 0).get(Properties.LIT) && at(3, 0, 0).isOf(Blocks.JACK_O_LANTERN));
         });
         // ---- the draught
         after(4, () -> draught = come(Hours.Who.DRAUGHT, 0, 9));
@@ -181,7 +182,7 @@ final class DevQuietFoes {
             }
             return kept(draught.there());
         });
-        until("one light after another goes out", 300, () -> kept(at(3, 0, 3).isOf(QuietThings.SPENT) && at(3, 1, 0).isOf(QuietThings.SPENT) && at(0, 3, 0).isOf(QuietThings.SPENT) && !at(-3, 0, 0).get(Properties.LIT) && at(3, 0, -3).isOf(QuietThings.SPENT)));
+        until("one light after another goes out", 300, () -> kept(at(3, 0, 3).isOf(QuietThings.SPENT) && at(3, 1, 0).isOf(QuietThings.SPENT) && at(0, 3, 0).isOf(QuietThings.SPENT) && !at(-3, 0, 0).get(Properties.LIT) && at(3, 0, 0).isOf(QuietThings.SPENT)));
         after(1, () -> {
             check("the door has fallen shut behind it", !at(0, 0, 4).get(DoorBlock.OPEN));
             check("of a torch there is a torch with a black head", at(3, 0, 3).get(SpentLightBlock.LOOKS) == SpentLightBlock.Looks.TORCH && at(3, 1, 0).get(SpentLightBlock.LOOKS) == SpentLightBlock.Looks.WALL
@@ -201,13 +202,13 @@ final class DevQuietFoes {
         });
         after(2, () -> {
             check("and it is gone, and the moon leaves something of it", !duty.foes.containsValue(draught) && light() == count + 2);
-            for (int[] q : new int[][]{{3, 0, 3}, {3, 1, 0}, {0, 3, 0}, {-3, 0, 0}, {3, 0, -3}}) {
+            for (int[] q : new int[][]{{3, 0, 3}, {3, 1, 0}, {0, 3, 0}, {-3, 0, 0}, {3, 0, 0}}) {
                 check("a touch lights it again: " + at(q[0], q[1], q[2]).getBlock(), SpentLightBlock.lights(duty.world, isl(q[0], q[1], q[2])));
             }
             check("and everything is what it was", at(3, 0, 3).isOf(Blocks.TORCH) && at(3, 1, 0).isOf(Blocks.WALL_TORCH) && at(0, 3, 0).isOf(Blocks.LANTERN) && at(0, 3, 0).get(LanternBlock.HANGING) && at(-3, 0, 0).get(Properties.LIT)
-                && at(3, 0, -3).isOf(Blocks.JACK_O_LANTERN) && at(3, 0, -3).get(Properties.HORIZONTAL_FACING) == Direction.SOUTH);
+                && at(3, 0, 0).isOf(Blocks.JACK_O_LANTERN) && at(3, 0, 0).get(Properties.HORIZONTAL_FACING) == Direction.SOUTH);
             // ---- the shadow: first it has to be dark
-            for (int[] q : new int[][]{{3, 0, 3}, {3, 1, 0}, {0, 3, 0}, {-3, 0, 0}, {3, 0, -3}}) {
+            for (int[] q : new int[][]{{3, 0, 3}, {3, 1, 0}, {0, 3, 0}, {-3, 0, 0}, {3, 0, 0}}) {
                 put(q[0], q[1], q[2], Blocks.AIR.getDefaultState());
             }
             door(true);
@@ -225,6 +226,9 @@ final class DevQuietFoes {
             check("and nothing one does for them is of any use now", duty.ward.left() <= was);
             float h = shadow.getHealth();
             check("a blow goes through it", !sword(shadow, 8.0F) && !pillow(shadow, 8.0F) && shadow.getHealth() == h);
+            float heard = duty.ward.left();
+            shadow.emitGameEvent(net.minecraft.world.event.GameEvent.ENTITY_DAMAGE);
+            check("nor does anybody hear it dwindle", duty.ward.left() == heard);
             check("a torch in one's hand is a lamp, a stick is none", ShadowEntity.lamp(new ItemStack(Items.TORCH)) && ShadowEntity.lamp(new ItemStack(Items.LANTERN)) && !ShadowEntity.lamp(new ItemStack(Items.STICK)));
         });
         after(40, () -> {
@@ -281,6 +285,10 @@ final class DevQuietFoes {
         until("a thought rolls to the bed", 500, () -> kept(thought.there()));
         after(1, () -> {
             check("and has grown on the way: from " + size + " to " + thought.size(), thought.size() > size + 0.2);
+            com.windykindy49.dreamrift.quiet.entity.PillowShotEntity.shot(duty.world, thought.getPos().add(3.0, 1.0, 0.0), thought.getPos().add(0.0, 0.3, 0.0));
+        });
+        after(30, () -> {
+            check("a pillow that bursts beside it lets it be", !thought.isRemoved() && kept(thought.isAlive()) && duty.world.getEntitiesByClass(com.windykindy49.dreamrift.quiet.entity.PillowShotEntity.class, thought.getBoundingBox().expand(9.0), e -> true).isEmpty());
             was = duty.ward.left();
             size = thought.size();
         });

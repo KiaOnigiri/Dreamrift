@@ -81,12 +81,15 @@ public class HungryRugRenderer implements BlockEntityRenderer<HungryRugEntity> {
         }
     }
 
-    /** Something under the rug. The rug lies over it in one step or in two: what is drawn on it is lifted, and that is all. */
+    /** How far it is from the middle of the lump to its side, from below, for one that is so many texels high. */
+    private static final int[][] ROUND = {{4}, {5, 3}, {5, 4, 2}, {6, 5, 4, 2}, {6, 6, 5, 4, 2}};
+
+    /** Something round under the rug: the rug lies over it texel by texel, so that what is drawn on it is lifted, and that is all. */
     private static void lump(Sheet s, int high, int creeps) {
-        if (high > 1) {
-            step(s, 5, 0, high / 2, creeps);
+        int[] round = ROUND[Math.min(high, ROUND.length) - 1];
+        for (int y = 0; y < round.length; y++) {
+            step(s, round[y], y, y + 1, creeps);
         }
-        step(s, high > 1 ? 3 : 4, high / 2, high, creeps);
     }
 
     private static void step(Sheet s, int half, int from, int to, int creeps) {
