@@ -278,13 +278,40 @@ public final class Numbers {
         }
     }
 
-    /** Reads the file and sets what it says; writes it anew, whole, with every number in it, and the file of words beside it. */
+    /**
+     * What each number was made as in the version of the mod that wrote the files last: the words beside the numbers say so. A number that stands in the file just as that version made it is one that nobody has touched.
+     */
+    private static Map<String, Double> madeBefore() {
+        Map<String, Double> out = new LinkedHashMap<>();
+        Path words = file("dreamrift-numbers.txt");
+        if (Files.exists(words)) {
+            try {
+                for (String line : Files.readAllLines(words)) {
+                    int is = line.indexOf(" = "), end = line.indexOf(" (", is + 3);
+                    if (is > 0 && end > is && ALL.containsKey(line.substring(0, is))) {
+                        out.put(line.substring(0, is), Double.parseDouble(line.substring(is + 3, end)));
+                    }
+                }
+            } catch (Exception e) {
+                Dreamrift.LOG.warn("config/dreamrift-numbers.txt could not be read: every number is taken as it stands in dreamrift-numbers.json", e);
+                out.clear();
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Reads the file and sets what it says; writes it anew, whole, with every number in it, and the file of words beside it. A number nobody has touched since an older version of the mod wrote it there is not held to
+     * what it was then: it is what this version makes it.
+     */
     public static void load() {
         Path file = file("dreamrift-numbers.json");
         for (Entry e : ALL.values()) {
             e.put(e.made);
         }
         if (Files.exists(file)) {
+            Map<String, Double> before = madeBefore();
+            int anew = 0;
             try (Reader in = Files.newBufferedReader(file)) {
                 JsonObject json = GSON.fromJson(in, JsonObject.class);
                 if (json != null) {
@@ -304,6 +331,11 @@ public final class Numbers {
                             Dreamrift.LOG.warn("config/dreamrift-numbers.json: {} is not a number; {} stays {}", line.getValue(), e.key, show(e, e.made));
                             continue;
                         }
+                        Double was = before.get(e.key);
+                        if (was != null && was != e.made && Math.abs(asked - was) < 1.0E-9) {
+                            anew++;
+                            continue;
+                        }
                         set(e.key, asked);
                         if (e.value != (e.whole ? Math.round(asked) : asked)) {
                             Dreamrift.LOG.warn("config/dreamrift-numbers.json: {} may be {} to {}; {} was asked, {} is set", e.key, show(e, e.least), show(e, e.most), line.getValue(), show(e, e.value));
@@ -312,6 +344,9 @@ public final class Numbers {
                 }
             } catch (Exception ex) {
                 Dreamrift.LOG.warn("config/dreamrift-numbers.json could not be read; every number stays as the mod was made", ex);
+            }
+            if (anew > 0) {
+                Dreamrift.LOG.info("Dreamrift: {} numbers nobody has changed are now as this version makes them", anew);
             }
         }
         save();
