@@ -1064,7 +1064,11 @@ public final class NestRun {
     }
 
     private void swallow(ServerPlayerEntity who, int ticks) {
-        int n = this.bellies.size();
+        // (the first place that is free: whoever was swallowed before somebody else may have got out before them, and a small dream laid over theirs would go out from under their feet)
+        int n = 0;
+        while (this.taken(this.at(FLOOR - 3 + n * 10, -3, 34))) {
+            n++;
+        }
         BlockPos corner = this.at(FLOOR - 3 + n * 10, -3, 34);
         List<BlockPos> blocks = new ArrayList<>();
         List<BlockPos> walls = new ArrayList<>();
@@ -1112,6 +1116,10 @@ public final class NestRun {
         who.setVelocity(Vec3d.ZERO);
         who.velocityModified = true;
         Sonnik.learn(who, "eater");
+    }
+
+    private boolean taken(BlockPos corner) {
+        return this.bellies.values().stream().anyMatch(b -> b.corner.equals(corner));
     }
 
     private void clear(Belly belly) {
