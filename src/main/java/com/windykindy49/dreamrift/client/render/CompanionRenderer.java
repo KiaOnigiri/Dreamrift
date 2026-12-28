@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.client.render;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.client.model.CloudSheepModel;
+import com.windykindy49.dreamrift.client.model.CollarModel;
 import com.windykindy49.dreamrift.client.model.FireflyModel;
 import com.windykindy49.dreamrift.client.model.NightmarelingModel;
 import com.windykindy49.dreamrift.client.model.WhaleCalfModel;
@@ -21,14 +22,14 @@ import org.joml.Matrix4f;
 
 /**
  * A companion, or a wild one of its kind: a firefly as a warm light, a calf as a whale small enough to carry, a cloud sheep, a
- * nightmareling as the cub of a wandering nightmare, the size of a cat. By day all of them are the same thing: a spark at a shoulder. One in a collar wears
- * a ring of onirite light.
+ * nightmareling as the cub of a wandering nightmare, the size of a cat. By day all of them are the same thing: a spark at a shoulder. One in a collar has
+ * it about its neck; the bogey wears none, for nobody has to lead him.
  */
 public class CompanionRenderer extends EntityRenderer<CompanionEntity> {
     private static final Identifier SPARK = Dreamrift.id("textures/entity/companion_spark.png"), CALF = Dreamrift.id("textures/entity/whale_calf.png"),
-        SHEEP = Dreamrift.id("textures/entity/cloud_sheep.png"), NIGHTMARELING = Dreamrift.id("textures/entity/nightmareling.png"), COLLAR = Dreamrift.id("textures/entity/companion_collar.png");
-    private static final RenderLayer LIGHT = RenderLayer.getEntityTranslucentEmissive(SPARK), EYES = RenderLayer.getEyes(Dreamrift.id("textures/entity/nightmareling_eyes.png")),
-        RING = RenderLayer.getEntityTranslucentEmissive(COLLAR);
+        SHEEP = Dreamrift.id("textures/entity/cloud_sheep.png"), NIGHTMARELING = Dreamrift.id("textures/entity/nightmareling.png");
+    private static final RenderLayer LIGHT = RenderLayer.getEntityTranslucentEmissive(SPARK), EYES = RenderLayer.getEyes(Dreamrift.id("textures/entity/nightmareling_eyes.png"));
+    private final CollarModel collar;
     private final FireflyModel firefly;
     private final WhaleCalfModel calf;
     private final CloudSheepModel sheep;
@@ -38,6 +39,7 @@ public class CompanionRenderer extends EntityRenderer<CompanionEntity> {
 
     public CompanionRenderer(EntityRendererFactory.Context context) {
         super(context);
+        this.collar = new CollarModel(context.getPart(CollarModel.LAYER));
         this.firefly = new FireflyModel(context.getPart(FireflyModel.LAYER));
         this.calf = new WhaleCalfModel(context.getPart(WhaleCalfModel.LAYER));
         this.sheep = new CloudSheepModel(context.getPart(CloudSheepModel.LAYER));
@@ -84,11 +86,8 @@ public class CompanionRenderer extends EntityRenderer<CompanionEntity> {
             return;
         }
         if (kind == CompanionEntity.FIREFLY) {
-            this.firefly.draw(matrices, vertexConsumers, light, age, heading, false);
+            this.firefly.draw(matrices, vertexConsumers, light, age, heading, false, entity.isCollared() ? this.collar : null);
             matrices.pop();
-            if (entity.isCollared()) {
-                this.ring(entity, matrices, vertexConsumers, 0.2F, 0.24F, age);
-            }
             super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
             return;
         }
@@ -101,25 +100,32 @@ public class CompanionRenderer extends EntityRenderer<CompanionEntity> {
             matrices.scale(-1.0F, -1.0F, 1.0F);
             this.calf.swim(age * 0.11F, turn);
             this.calf.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(CALF)), lit, OverlayTexture.DEFAULT_UV);
+            if (entity.isCollared()) {
+                this.calf.toNeck(matrices);
+                CollarModel.draw(this.collar.calf, matrices, vertexConsumers);
+            }
         } else if (kind == CompanionEntity.SHEEP) {
             matrices.scale(-0.95F, -0.95F, 0.95F);
             this.sheep.pose(age, entity.isShorn());
             this.sheep.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SHEEP)), lit, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
+            if (entity.isCollared()) {
+                this.sheep.toNeck(matrices);
+                CollarModel.draw(entity.isShorn() ? this.collar.shorn : this.collar.sheep, matrices, vertexConsumers);
+            }
         } else if (kind == CompanionEntity.BOGEY) {
             this.bogey(entity, tickDelta, matrices, vertexConsumers, light, age);
         } else {
             double dx = entity.getX() - entity.prevX, dz = entity.getZ() - entity.prevZ;
             matrices.scale(-1.0F, -1.0F, 1.0F);
             this.nightmareling.pose(age, (float)MathHelper.clamp(Math.hypot(dx, dz) * 9.0, 0.0, 1.0));
-            this.nightmareling.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(NIGHTMARELING)), light, OverlayTexture.DEFAULT_UV, entity.isCollared());
-            this.nightmareling.render(matrices, vertexConsumers.getBuffer(EYES), 0xF000F0, OverlayTexture.DEFAULT_UV, entity.isCollared());
+            this.nightmareling.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(NIGHTMARELING)), light, OverlayTexture.DEFAULT_UV);
+            this.nightmareling.render(matrices, vertexConsumers.getBuffer(EYES), 0xF000F0, OverlayTexture.DEFAULT_UV);
+            if (entity.isCollared()) {
+                this.nightmareling.toNeck(matrices);
+                CollarModel.draw(this.collar.nightmareling, matrices, vertexConsumers);
+            }
         }
         matrices.pop();
-        // (the bogey wears none: nobody has to lead him; and the nightmareling's lies about its neck, on the model itself)
-        if (entity.isCollared() && (kind == CompanionEntity.CALF || kind == CompanionEntity.SHEEP)) {
-            float[] at = kind == CompanionEntity.CALF ? new float[]{0.3F, 0.42F} : new float[]{0.36F, 0.54F};
-            this.ring(entity, matrices, vertexConsumers, at[0], at[1], age);
-        }
         super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
     }
 
@@ -147,19 +153,5 @@ public class CompanionRenderer extends EntityRenderer<CompanionEntity> {
             p.leans = 1.0F - goes;
             this.bogey.least(p, matrices, vertexConsumers, light, OverlayTexture.DEFAULT_UV);
         }
-    }
-
-    /** The collar: a thin ring of onirite light lying level about the creature. */
-    private void ring(CompanionEntity entity, MatrixStack matrices, VertexConsumerProvider vertexConsumers, float height, float size, float age) {
-        matrices.push();
-        matrices.translate(0.0F, height, 0.0F);
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 1.5F));
-        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
-        VertexConsumer buf = vertexConsumers.getBuffer(RING);
-        float a = 0.75F + 0.2F * MathHelper.sin(age * 0.1F);
-        quad(matrices, buf, size, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, a);
-        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180.0F));
-        quad(matrices, buf, size, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, a);
-        matrices.pop();
     }
 }

@@ -575,24 +575,6 @@ def omen():
     return img
 
 
-@made('entity/companion_collar')
-def companion_collar():
-    a = old('entity/companion_collar')
-    img = blank()
-    t, g = M['teal'], M['gold']
-    for y in range(16):
-        for x in range(16):
-            c = a.getpixel((x, y))
-            if not c[3]:
-                continue
-            d = math.hypot(x - 7.5, y - 7.5)
-            v = 5.8 - ((x - 7.5) * 0.62 + (y - 7.5) * 0.78) / max(d, 0.1) * 1.7 + (0.7 if (x + y) % 3 == 0 else -0.3)
-            bead = c[:3] == (0xff, 0xf0, 0xb0)
-            q = (g if bead else t)[max(1, min(8, int(v + 0.5)))]
-            img.putpixel((x, y), (q[0], q[1], q[2], c[3]))
-    return img
-
-
 @made('entity/sleepy_dart')
 def sleepy_dart():
     img = blank(32, 32)

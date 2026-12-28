@@ -49,8 +49,8 @@ public class FireflyModel {
         return TexturedModelData.of(data, 32, 16);
     }
 
-    /** Draws it where the stack stands, turned so far about (in degrees), its wings and its light at this moment of its time. */
-    public void draw(MatrixStack matrices, VertexConsumerProvider consumers, int light, float age, float heading, boolean dark) {
+    /** Draws it where the stack stands, turned so far about (in degrees), its wings and its light at this moment of its time; and with a collar, if it wears one. */
+    public void draw(MatrixStack matrices, VertexConsumerProvider consumers, int light, float age, float heading, boolean dark, @org.jetbrains.annotations.Nullable CollarModel collar) {
         matrices.push();
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - heading));
         matrices.scale(-1.0F, -1.0F, 1.0F);
@@ -68,6 +68,12 @@ public class FireflyModel {
         // (its own lamp lights it: it is never quite dark while it burns)
         int lit = dark ? light : Math.max(light & 0xFFFF, 0xB0) | light & 0xFFFF0000;
         this.root.render(matrices, consumers.getBuffer(this.skin), lit, OverlayTexture.DEFAULT_UV);
+        if (collar != null) {
+            matrices.push();
+            this.root.rotate(matrices);
+            CollarModel.draw(collar.firefly, matrices, consumers);
+            matrices.pop();
+        }
         if (!dark) {
             this.body.visible = false;
             this.lamp.visible = true;

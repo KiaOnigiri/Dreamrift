@@ -67,4 +67,9 @@ public class WhaleCalfModel {
     public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay) {
         this.body.render(matrices, vertices, light, overlay);
     }
+
+    /** To the part a collar lies on. */
+    public void toNeck(MatrixStack matrices) {
+        this.body.rotate(matrices);
+    }
 }
