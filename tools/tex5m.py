@@ -4,7 +4,6 @@ the letter is written on."""
 import math, random, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
-from even import strokes
 from px import save, mix, ramp, noise_grid, quantize, sheet, rgb, sprite, PAL
 
 T = (0, 0, 0, 0)
@@ -57,7 +56,7 @@ def paper():
     img = Image.new('RGBA', (256, 128), T)
     px = img.load()
     n = noise_grid(256, 128, 733, scale=5)
-    fibre = strokes(W, H, 734, 0.004, (2, 5), 0.5)
+    fine = noise_grid(256, 128, 734, scale=2)
     tone = [rgb('b9a27a'), rgb('d8c69c'), rgb('eadbb4'), rgb('f4e9cb')]
     rnd = random.Random(733)
     top = [2 + int(2.5 * n[3][x]) + (1 if rnd.random() < 0.12 else 0) for x in range(W)]
@@ -69,7 +68,7 @@ def paper():
             if y < top[x] or y >= H - bottom[x] or x < left[y] or x >= W - right[y]:
                 continue
             edge = min(y - top[x], H - bottom[x] - 1 - y, x - left[y], W - right[y] - 1 - x)
-            v = 0.75 + fibre[y][x] * 0.125
+            v = 0.55 + 0.4 * n[y][x] + 0.12 * (fine[y][x] - 0.5)
             if edge < 5:
                 v -= (5 - edge) * 0.09
             c = ramp(tone, quantize(v, 9))

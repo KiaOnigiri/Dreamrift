@@ -11,6 +11,7 @@ import com.windykindy49.dreamrift.core.BorrowedNight;
 import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.NightSpawns;
 import com.windykindy49.dreamrift.core.Nightmares;
 import com.windykindy49.dreamrift.core.Rules;
@@ -674,6 +675,40 @@ public final class DevNightGuards {
             drops();
             clear(40);
         });
+        if (spindle) {
+            called();
+        }
+    }
+
+    /** One that stands a long way from everybody is called by somebody whose guards are there at once: the server waits for no ground, and the guard for no morning. */
+    private static void called() {
+        BlockPos far = new BlockPos(24 + 1600, Y, 24);
+        after(5, () -> {
+            hour(15000L);
+            ow.setBlockState(far.down(), Blocks.STONE.getDefaultState());
+            ow.setBlockState(far, NightGuards.SPINDLE.getDefaultState());
+            Muster.enter(ow, far, p.getUuid(), NightGuards.SPINDLE.getTranslationKey());
+            agreed(true);
+        });
+        until("nobody keeps the ground there", 900, () -> !Ground.lies(ow, far));
+        after(1, () -> {
+            Muster.ask(p, "minecraft:overworld/" + far.asLong());
+            check("called from where nobody is it keeps nobody waiting for the ground there", !Ground.lies(ow, far) && Muster.of(server, p.getUuid()) == 1);
+        });
+        until("and is there as soon as that has been read, though it is night", 300, () -> Muster.of(server, p.getUuid()) == 0);
+        after(1, () -> {
+            check("and nothing is left where it stood", dropped(NightGuards.SPINDLE_ITEM) == 1 && ow.getBlockState(far).isAir());
+            agreed(false);
+            drops();
+        });
+    }
+
+    /** Whether the dreamer has come to an agreement with their double. */
+    private static void agreed(boolean yes) {
+        Dreamer d = DreamerState.of(p);
+        net.minecraft.nbt.NbtCompound w = d.memory.getCompound("waking");
+        w.putBoolean("passed", yes);
+        d.memory.put("waking", w);
     }
 
     private static void one(MobEntity e) {

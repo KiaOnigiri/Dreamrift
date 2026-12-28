@@ -23,8 +23,8 @@ public final class CoinRenderer extends EntityRenderer<WakingCoinEntity> {
     private static final Identifier FACES = Dreamrift.id("textures/entity/waking_coin.png"), SHEET = Dreamrift.id("textures/entity/waking_note.png");
     /** Which dots of the picture are the coin: the same for both faces. Read off the picture once. */
     private static boolean[][] round;
-    private static final int DOTS = 7;
-    private static final float SIZE = DOTS / 16.0F;
+    private static final int DOTS = 12;
+    private static final float SIZE = 0.3F;
 
     public CoinRenderer(EntityRendererFactory.Context context) {
         super(context);
@@ -90,7 +90,7 @@ public final class CoinRenderer extends EntityRenderer<WakingCoinEntity> {
             }
             default -> {
                 // flat on the ground, the one face up or the other
-                matrices.translate(0.0F, 0.032F, 0.0F);
+                matrices.translate(0.0F, 0.02F, 0.0F);
                 matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(coin.pose() == WakingCoinEntity.HEADS ? -90.0F : 90.0F));
             }
         }
@@ -132,8 +132,8 @@ public final class CoinRenderer extends EntityRenderer<WakingCoinEntity> {
         Matrix4f m = matrices.peek().getPositionMatrix();
         Matrix3f n = matrices.peek().getNormalMatrix();
         VertexConsumer v = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SHEET));
-        float w = 3.5F / 16.0F, h = 4.5F / 16.0F, u1 = 7.0F / 16.0F, v1 = 9.0F / 16.0F;
-        for (float[] c : new float[][]{{-w, -h, 0.0F, 0.0F, 0.0F}, {-w, h, 0.0F, v1, 0.0F}, {w, h, u1, v1, 0.028F}, {w, -h, u1, 0.0F, 0.0F}}) {
+        float w = 0.21F, h = 0.28F;
+        for (float[] c : new float[][]{{-w, -h, 0.0F, 0.0F, 0.0F}, {-w, h, 0.0F, 1.0F, 0.0F}, {w, h, 0.75F, 1.0F, 0.028F}, {w, -h, 0.75F, 0.0F, 0.0F}}) {
             v.vertex(m, c[0], c[4], c[1]).color(1.0F, 1.0F, 1.0F, 1.0F).texture(c[2], c[3]).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(n, 0.0F, 1.0F, 0.0F).next();
         }
         matrices.pop();
@@ -143,10 +143,10 @@ public final class CoinRenderer extends EntityRenderer<WakingCoinEntity> {
     static void draw(MatrixStack matrices, VertexConsumer v, int light) {
         Matrix4f m = matrices.peek().getPositionMatrix();
         Matrix3f n = matrices.peek().getNormalMatrix();
-        float half = SIZE / 2.0F, dot = SIZE / DOTS, thick = dot * 0.5F;
-        // the faces: heads in the first seven dots of the picture, tails in the next
+        float half = SIZE / 2.0F, dot = SIZE / DOTS, thick = dot * 0.6F;
+        // the faces: heads in the first twelve dots of the picture, tails in the next
         face(v, m, n, light, half, thick, 0.0F, 1.0F);
-        face(v, m, n, light, half, -thick, DOTS, -1.0F);
+        face(v, m, n, light, half, -thick, 12.0F, -1.0F);
         boolean[][] shape = shape();
         for (int y = 0; y < DOTS; y++) {
             for (int x = 0; x < DOTS; x++) {
@@ -155,7 +155,7 @@ public final class CoinRenderer extends EntityRenderer<WakingCoinEntity> {
                 }
                 float x0 = -half + x * dot, x1 = x0 + dot, y1 = half - y * dot, y0 = y1 - dot;
                 // the rim: ribbed, light and dark by turns
-                float u = (DOTS * 2 + ((x + y) & 1) + 0.5F) / 16.0F, w = (y + 0.5F) / 8.0F;
+                float u = (24.0F + ((x + y) & 1) + 0.5F) / 32.0F, w = (y + 0.5F) / 16.0F;
                 if (y == 0 || !shape[y - 1][x]) {
                     rim(v, m, n, light, x0, y1, x1, y1, thick, u, w, 0.0F, 1.0F);
                 }
@@ -173,7 +173,7 @@ public final class CoinRenderer extends EntityRenderer<WakingCoinEntity> {
     }
 
     private static void face(VertexConsumer v, Matrix4f m, Matrix3f n, int light, float half, float z, float u, float out) {
-        float u0 = (out > 0 ? u : u + DOTS) / 16.0F, u1 = (out > 0 ? u + DOTS : u) / 16.0F, w1 = DOTS / 8.0F;
+        float u0 = (out > 0 ? u : u + 12.0F) / 32.0F, u1 = (out > 0 ? u + 12.0F : u) / 32.0F, w1 = 12.0F / 16.0F;
         for (float[] c : new float[][]{{-half, half, u0, 0.0F}, {-half, -half, u0, w1}, {half, -half, u1, w1}, {half, half, u1, 0.0F}}) {
             v.vertex(m, c[0], c[1], z).color(1.0F, 1.0F, 1.0F, 1.0F).texture(c[2], c[3]).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(n, 0.0F, 0.0F, out).next();
         }

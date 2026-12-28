@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.waking;
 
 import com.windykindy49.dreamrift.core.Dreamer;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.Sonnik;
 import java.util.List;
 import net.minecraft.entity.ai.brain.MemoryModuleState;
@@ -158,7 +159,7 @@ public final class SecondFace implements WakingDoubleEntity.Mind {
         }
         float t = (LASTS - this.left) * 0.13F;
         Vec3d at = this.stood.add(MathHelper.sin(t) * 0.12, 0.0, MathHelper.cos(t * 0.7F) * 0.12);
-        if (!world.getBlockState(net.minecraft.util.math.BlockPos.ofFloored(at)).getCollisionShape(world, net.minecraft.util.math.BlockPos.ofFloored(at)).isEmpty()) {
+        if (!Ground.open(world, net.minecraft.util.math.BlockPos.ofFloored(at))) {
             at = this.stood;
         }
         float y = Way.turn(self.getYaw(), this.turns, 7.0F);

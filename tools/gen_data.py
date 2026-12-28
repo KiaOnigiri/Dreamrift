@@ -359,6 +359,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guard_night_
 RU.update(_RU)
 EN.update(_EN)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang14.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'breaks_data.py'), encoding='utf-8').read())
 for _b, (_en, _ru) in _NEST_NAMES.items():
     EN[f'block.{M}.{_b}'], RU[f'block.{M}.{_b}'] = _en, _ru
 missing = [k for k in EN if k not in RU] + [k for k in RU if k not in EN]
@@ -374,6 +375,18 @@ w(f'{A}/lang/ru_ru.json', RU)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pockets
 pockets.fit(A)
+# whatever the data says in words has to be in the language files: a title that is not is shown as the key it has
+import glob as _glob
+def _keys(o):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k == 'translate' and isinstance(v, str): yield v
+            yield from _keys(v)
+    elif isinstance(o, list):
+        for v in o: yield from _keys(v)
+for _f in _glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'data', '**', '*.json'), recursive=True):
+    for _k in _keys(json.load(open(_f, encoding='utf-8'))):
+        if f'.{M}.' in _k and _k not in EN: sys.exit(f'{os.path.basename(_f)}: no words for {_k}')
 print('data written:', len(EN), 'lang keys')
 # what the readme counts: the chapters of the book and the numbers a server may set
 import re as _re

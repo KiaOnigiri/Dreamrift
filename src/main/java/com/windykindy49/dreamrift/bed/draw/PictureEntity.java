@@ -28,9 +28,17 @@ public class PictureEntity extends Entity {
         this.setNoGravity(true);
     }
 
-    /** What the child drew before it fell asleep hangs by the crack where one comes in: what this night is afraid of. Yesterday's is not there any more. */
-    public static void tells(com.windykindy49.dreamrift.bed.night.NightRun run, String by) {
+    /**
+     * What the child drew before it fell asleep hangs by the crack where one comes in: what this night is afraid of. Yesterday's is not there any more. Says whether it hangs: as long as that wall is
+     * not there yet nothing can, and nobody waits for it.
+     */
+    public static boolean tells(com.windykindy49.dreamrift.bed.night.NightRun run, String by) {
         BlockPos at = run.pos(com.windykindy49.dreamrift.bed.room.Room.HINT[0], com.windykindy49.dreamrift.bed.room.Room.HINT[1], com.windykindy49.dreamrift.bed.room.Room.HINT[2]);
+        for (BlockPos q : BlockPos.iterate(at.add(-2, 0, -2), at.add(2, 0, 2))) {
+            if (!com.windykindy49.dreamrift.core.Ground.lies(run.world(), q) || !run.world().shouldTickEntity(q)) {
+                return false;
+            }
+        }
         for (PictureEntity p : run.world().getEntitiesByClass(PictureEntity.class, new Box(at).expand(3.0), p -> p.tells)) {
             p.discard();
         }
@@ -40,6 +48,7 @@ public class PictureEntity extends Entity {
         if (p != null) {
             p.tells = true;
         }
+        return true;
     }
 
     /** It is the one of this evening, and will not be there in the next. */

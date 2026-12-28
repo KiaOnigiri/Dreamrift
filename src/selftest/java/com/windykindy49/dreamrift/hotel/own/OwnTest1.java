@@ -295,10 +295,18 @@ public final class OwnTest1 {
             check("nor does the right one turn right after a blow", refused(olga).equals("blow") && Gate.all().isEmpty());
             olga.p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.LUCK, 100000, 0, true, false, true));
         });
-        after(Own.STILL + 5, () -> turn(olga, DOOR));
+        after(Own.STILL + 5, () -> {
+            // (whoever runs the server has drawn an edge round the waking world: her number lies beyond it, and yet it is none of hers)
+            ow.getWorldBorder().setSize(900.0);
+            turn(olga, DOOR);
+        });
         through(() -> olga, () -> true, "Olga goes in");
         after(2, () -> {
-            check("she stands just behind the door of her number", suite.contains(olga.p.getPos()) && olga.p.getPos().distanceTo(suite.entry()) < 2.0 && Own.inside(olga.p) == suite);
+            check("the edge of the waking world is no edge of sleep, and her game knows it (" + olga.edge + ")", !ow.getWorldBorder().contains(suite.door()) && room().getWorldBorder().contains(suite.door()) && olga.edge > 1.0E7);
+            ow.getWorldBorder().setSize(800.0);
+            check("not even when it is drawn closer (" + olga.edge + ")", olga.edge > 1.0E7 && java.util.stream.StreamSupport.stream(server().getWorlds().spliterator(), false)
+                .allMatch(w -> w.getWorldBorder().contains(new BlockPos(9000, 20, 9000)) == w.getRegistryKey().getValue().getNamespace().equals("dreamrift") && (w.getWorldBorder().getSize() == 800.0) != w.getWorldBorder().contains(new BlockPos(9000, 20, 9000))));
+            check("she stands just behind the door of her number", suite.contains(olga.p.getPos()) && olga.p.getPos().distanceTo(suite.entry(olga.p.getWorld())) < 2.0 && Own.inside(olga.p) == suite);
             check("nobody else hears of it in words", olga.told.size() - told < 6);
             check("her game still knows what she knows and what she is under (" + olga.level + ", " + olga.under.size() + ")", brought());
             olga.stand(Vec3d.ofBottomCenter(suite.door().south(4)), 0.0F);
@@ -329,6 +337,8 @@ public final class OwnTest1 {
         });
         through(() -> olga, () -> false, "Olga goes out");
         after(2, () -> {
+            check("out here it is where it was (" + olga.edge + ")", olga.edge == 800.0);
+            ow.getWorldBorder().setSize(5.9999968E7);
             check("she is before the same door, where she went in", olga.p.getWorld() == ow && olga.p.getPos().distanceTo(Vec3d.ofBottomCenter(DOOR)) < 4.0 && olga.p.getZ() > DOOR.getZ());
             check("and is written down as inside no longer", suite.visits().isEmpty());
             check("nor has her game forgotten any of it out here (" + olga.level + ", " + olga.under.size() + ")", brought());

@@ -55,7 +55,7 @@ def _links(y0, y1, v0, v1, open_=False):
         e.append({'from': [a[0], y0, a[1]], 'to': [b[0], y1, b[1]], 'shade': False, 'rotation': {'axis': 'y', 'angle': 45, 'origin': [8, 8, 8]}, 'faces': {f: {'texture': '#c', 'uv': [u0 / 3, v0 / 3, u1 / 3, v1 / 3]} for f in faces}})
     plane((6.5, 8), (9.5, 8), 0, 3, ('north', 'south')); plane((8, 6.5), (8, 9.5), 3, 6, ('west', 'east'))
     if open_:
-        plane((3.5, 8), (12.5, 8), 8, 17, ('north', 'south'), 0, 12, 4, 16)
+        plane((3.5, 8.03), (12.5, 8.03), 8, 17, ('north', 'south'), 0, 12, 4, 16)          # (a hair behind the chain, and not in one plane with it)
     return {'ambientocclusion': False, 'render_type': 'minecraft:cutout', 'textures': {'c': _T + 'tether', 'particle': _T + 'anchor_iron'}, 'elements': e}
 _model('tether_three', _links(-16, 32, 0, 48)); _model('tether', _links(0, 16, 0, 16)); _model('tether_open', _links(0, 6, 0, 6, True)); _model('tether_none', {'textures': {'particle': _T + 'anchor_iron'}})
 _states('tether', {f'link={i}': {'model': _T + n} for i, n in enumerate(('tether_none', 'tether_three', 'tether_none', 'tether', 'tether_open'))}); _flat_item('tether')

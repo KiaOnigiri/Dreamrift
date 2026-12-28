@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.hotel.wing;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
@@ -136,6 +137,8 @@ public final class WingThings {
     /** The cloakroom of one guest while it is open before them. Whatever is moved is written down at once, so that nothing can be in two places. */
     static final class Store extends SimpleInventory {
         private final ServerPlayerEntity whose;
+        /** What lay in each place when it was last looked at. */
+        private final List<ItemStack> seen = new ArrayList<>();
         private final boolean ready;
 
         Store(ServerPlayerEntity whose, int places) {
@@ -145,6 +148,7 @@ public final class WingThings {
             for (int i = 0; i < places && i < all.size(); i++) {
                 // (what lies there bears the mark of the house; out here it is a thing like any other)
                 this.setStack(i, Found.clean(all.get(i).copy()));
+                this.seen.add(this.getStack(i).copy());
             }
             this.ready = true;
         }
@@ -157,9 +161,13 @@ public final class WingThings {
             }
             HotelGuest g = HotelGuest.of(this.whose);
             List<ItemStack> all = g.store();
-            for (int i = 0; i < this.size() && i < all.size(); i++) {
+            for (int i = 0; i < this.seen.size(); i++) {
                 ItemStack s = this.getStack(i).copy();
-                all.set(i, s.isEmpty() ? ItemStack.EMPTY : Found.keep(s));
+                // (only what has been moved here: a bellhop who could not hand something over hangs it back when the dream goes, and that may be now)
+                if (!ItemStack.areEqual(s, this.seen.get(i))) {
+                    this.seen.set(i, s.copy());
+                    all.set(i, s.isEmpty() ? ItemStack.EMPTY : Found.keep(s));
+                }
             }
             g.setStore(all);
             DreamerState.of(this.whose.getServer()).markDirty();

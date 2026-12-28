@@ -1128,6 +1128,9 @@ public final class DevSelfTest {
         if (!skip.contains("g2")) {
             com.windykindy49.dreamrift.guard.watch.WatchTest2.script(server);
         }
+        if (!skip.contains("x1")) {
+            DevBreaks.script(server);
+        }
         // (a long one, and by itself: only where it is asked for by name)
         if (System.getProperty("dreamrift.trial") != null) {
             DevSelfTest5x.script(server);

@@ -392,9 +392,31 @@ public final class DevSelfTest5y {
         });
         after(5, () -> {
             check("whoever may set the clock may set it over any nail", !BorrowedNight.nailed(server) && tod() >= 1000L && tod() < 1020L);
-            ow.setBlockState(AT, Blocks.AIR.getDefaultState());
-            // ---- a tower with nothing about it but air: nobody can come up, and somebody pulls all the same
+            // ---- one that came out while nobody was near, and stands there yet as if it held the moon
+            ow.setBlockState(AT, ModBlocks.BAD_NAIL.getDefaultState().with(MoonNailBlock.DRIVEN, BorrowedNight.NOTCHES).with(MoonNailBlock.HOLDS, true));
+            strike();
+            check("a nail that came out while nobody was near is gone at the first blow", ow.getBlockState(AT).isAir() && !BorrowedNight.nailed(server));
             forgive();
+            hour(16000L);
+            set(ModBlocks.SLEEPLESS_NAIL);
+        });
+        after(10, DevSelfTest5y::strike);
+        after(10, DevSelfTest5y::strike);
+        after(10, () -> {
+            strike();
+            was = BorrowedNight.nailed(server) ? ow.getTimeOfDay() : -1L;
+            ow.setTimeOfDay(0L);
+        });
+        after(5, () -> {
+            check("and a clock that is set to nought is not taken for a bed", was > 0L && !BorrowedNight.nailed(server) && ow.getTimeOfDay() < 20L);
+            ow.setTimeOfDay(Math.max(was, 16000L));
+            ow.setBlockState(AT, Blocks.AIR.getDefaultState());
+            forgive();
+            hour(16000L);
+        });
+        // (it is dark a tick after the clock says so)
+        after(3, () -> {
+            // ---- a tower with nothing about it but air: nobody can come up, and somebody pulls all the same
             hour(16000L);
             for (int y = 0; y < 40; y++) {
                 ow.setBlockState(AT.up(y), Blocks.STONE_BRICKS.getDefaultState(), 2);

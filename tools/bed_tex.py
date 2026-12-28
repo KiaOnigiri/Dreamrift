@@ -585,16 +585,16 @@ for _n in PICS:
 # ------------------------------------------------------------------ things to hold on to
 @pic('bed_loops')
 def loops():
-    # stitches that have come loose: loops of wool a hand fits into
+    # long stitches of thick thread, sewn over and over: a hand fits under them. (Everything in it is two texels at least and lies on every second one: a whole side of the quilt
+    # is sewn with them, and with less than that it swarms from afar.)
     r = ramp(DYES['white'], 9)
     img = Image.new('RGBA', (N, N), CLEAR)
     for j in range(2):
         for i in range(2):
-            ox, oy = 1 + i * 8 + (j * 3), 1 + j * 8
-            for k in range(26):
-                a = k / 26 * math.pi * 2
-                x, y = ox + 3 + round(math.cos(a) * 2.6), oy + 3 + round(math.sin(a) * 2.8)
-                img.putpixel((x % 16, y % 16), r[6 if math.sin(a) < 0.2 else 4])
+            for k in range(6):
+                x, y = (i * 8 + j * 4 + k) % 16, 2 + j * 8
+                img.putpixel((x, y), r[(5, 6, 7, 7, 6, 5)[k]])
+                img.putpixel((x, y + 1), r[(3, 4, 5, 5, 4, 3)[k]])
     return img
 
 
@@ -647,29 +647,23 @@ def yarn(k):
 
 @pic('bed_domino')
 def domino():
-    r = DYES['black']
-    img = Image.new('RGBA', (N, N), rgb(r[2]))
-    for i in range(N):
-        img.putpixel((i, 15), rgb(r[1])); img.putpixel((i, 0), rgb(r[3]))
-    return img
+    r = ramp(DYES['black'], 11)
+    return lay(field(lambda x, y: 0.42 + (0.2 if y == 0 or x == 0 else -0.16 if y == 15 or x == 15 else 0.0) + (nz(x, y, 157, 6, 6) - 0.5) * 0.14), r)
 
 
 @pic(*['bed_domino_%d' % i for i in range(7)])
 def domino_pips():
-    """Its face is the eight pixels in the middle of the picture, as wide as the stone itself: an edge that catches the light, one that does not, and between them room for three spots."""
     out = []
     spots = {0: [], 1: [(1, 1)], 2: [(0, 0), (2, 2)], 3: [(0, 0), (1, 1), (2, 2)], 4: [(0, 0), (2, 0), (0, 2), (2, 2)], 5: [(0, 0), (2, 0), (1, 1), (0, 2), (2, 2)], 6: [(0, 0), (2, 0), (0, 1), (2, 1), (0, 2), (2, 2)]}
-    r, w = DYES['black'], DYES['white']
+    w = ramp(DYES['white'], 9)
     for n in range(7):
         img = domino()
-        for y in range(1, 16):
-            img.putpixel((4, y), rgb(r[3])); img.putpixel((11, y), rgb(r[1]))
         for half in range(2):
             for (i, j) in spots[(n + half * 3) % 7]:
-                for k in range(2):
-                    img.putpixel((5 + i * 2 + k, 1 + half * 8 + j * 2), rgb(w[3]))
-        for x in range(5, 11):
-            img.putpixel((x, 7), rgb(w[0]))
+                x, y = 3 + i * 4, 1 + half * 8 + j * 2
+                img.putpixel((x, y), w[7]); img.putpixel((x + 1, y), w[6])
+        for x in range(2, 14):
+            img.putpixel((x, 7), w[2])
         out.append(img)
     return out
 

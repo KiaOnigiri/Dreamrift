@@ -14,19 +14,6 @@ def pic(path):
         return make
     return f
 
-def few(n):
-    """In no more colours than n, as the pictures of the game are: what lies nearest together becomes one."""
-    def way(make):
-        def made():
-            img = make().convert('RGBA'); a = img.getchannel('A'); q = img.convert('RGB'); keep = [c for c, v in zip(q.getdata(), a.getdata()) if v]
-            strip = Image.new('RGB', (len(keep), 1)); strip.putdata(keep); pal = strip.quantize(n, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-            two = q.quantize(palette=pal, dither=Image.Dither.NONE).convert('RGBA'); two.putalpha(a)
-            two.putdata([c if c[3] else (0, 0, 0, 0) for c in two.getdata()]); return two
-        made.__doc__ = make.__doc__
-        return made
-    return way
-
-
 # ------------------------------------------------------------------------------------------------ blocks
 @pic('block/own_window.png')
 def window():
@@ -87,7 +74,6 @@ def bow(img, x, y, r):
     put(img, x + 1, y + 1, tone(NIGHT, 9))                                          # a star
 
 @pic('item/own_key.png')
-@few(12)
 def own_key():
     """The key without a number: heavier than those of the house, and with a night of its own in the bow."""
     img = draw({'k': Part(SHEEN, rod(-45), lo=4, hi=10, line=(1, 2, 3)), 'o': Part(SHEEN, ball(), lo=4, hi=10, line=(1, 2, 3)), 'n': Part(NIGHT, level(0.4), lo=2, hi=4, line=(0, 1, 2))}, """
@@ -112,7 +98,6 @@ def own_key():
     return img
 
 @pic('item/own_key_second.png')
-@few(14)
 def own_key_second():
     """Its likeness for a friend: of steel, slighter, and with a paper tag to write a name on."""
     img = draw({'k': Part(STEEL, rod(-45), lo=4, hi=9, line=(1, 2, 3)), 'o': Part(STEEL, ball(), lo=4, hi=10, line=(1, 2, 3)), 'p': Part(PAPER, fade(0.5, 1.0, 0.95, 0.4), lo=6, hi=10, line=(2, 3, 4))}, """
@@ -178,7 +163,6 @@ def own_plate():
 
 # ------------------------------------------------------------------------------------------------ on the door
 @pic('entity/own_plate.png')
-@few(10)
 def plate():
     img = new(32, 32)
     for y0, fresh in ((0, False), (8, True)):
@@ -238,7 +222,6 @@ def figures():
     return img
 
 # ------------------------------------------------------------------------------------------------ the sheet on the desk
-from even import strokes
 from hotel_gui import planks, frame, brass_line, stud, round_off, rect, INK
 BLUE = tones('122a52', '1c3d70', '28528e', '3768a8', '4c80be', '6c9ad0', '98bce2', n=11)
 CROSS = ('#.....#', '##...##', '.##.##.', '..###..', '.##.##.', '##...##', '#.....#')
@@ -257,7 +240,8 @@ def own_sheet():
     x0, y0 = 8, 24
     for j in range(PLAN):
         for i in range(PLAN):
-            t = 3.0
+            n = nz(i, j, 4, 19, 19, PLAN, PLAN)
+            t = 3.4 + (n - 0.5) * 1.3 - 0.008 * j
             if (i - 7) % 10 == 0 or (j - 6) % 10 == 0:
                 t += 0.75                                                         # its squares
             if (i - 7) % 50 == 0 or (j - 6) % 50 == 0:
@@ -278,10 +262,10 @@ def own_sheet():
         stud(img, x0 + a, y0 + b)
     # ---- the leaf of paper with the doors and the keys
     x1, y1, w1, h1 = 130, 22, 166, 113
-    fibre = strokes(w1, h1, 6, 0.003, (2, 5), 0.6)
     for j in range(h1):
         for i in range(w1):
-            t = 8.0 + fibre[j, i] * 0.5
+            n = nz(i, j, 6, 23, 17, w1, h1) * 0.9 - 0.45
+            t = 8.2 + n - j * 0.006
             e = min(i, j, w1 - 1 - i, h1 - 1 - j)
             if e == 0:
                 t -= 2.6 if (i == w1 - 1 or j == h1 - 1) else 0.6
@@ -330,7 +314,7 @@ def own_sheet():
     # ---- the slip on which the Porter answers
     for j in range(19):
         for i in range(168):
-            t = 8.5
+            t = 8.4 + (nz(i, j, 8, 21, 7, 168, 19) - 0.5) * 0.9 - j * 0.03
             if j == 0:
                 t = 9.6
             if j == 18 or i == 167:

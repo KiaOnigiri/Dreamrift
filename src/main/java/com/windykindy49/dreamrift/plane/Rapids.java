@@ -113,7 +113,9 @@ public final class Rapids {
         long race;
     }
 
-    private static final Map<Long, Optional<Course>> KNOWN = new HashMap<>(), RAW = new HashMap<>();
+    /** (what is known is read by everybody at once, and nobody waits for it while another region is thought out) */
+    private static final Map<Long, Optional<Course>> KNOWN = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<Long, Optional<Course>> RAW = new HashMap<>();
     /** Courses that come this near one another are in one another's way. */
     private static final double MEET = 8.0;
     private static volatile long KNOWN_FOR;
@@ -133,14 +135,18 @@ public final class Rapids {
 
     /** The course of a region of the plane, or null if it has none. */
     public static Course course(int rx, int rz) {
+        long key = ((long)rx << 32) ^ (rz & 0xFFFFFFFFL);
+        Optional<Course> known = KNOWN_FOR == PlaneField.salt ? KNOWN.get(key) : null;
+        if (known != null) {
+            return known.orElse(null);
+        }
         synchronized (RAW) {
             if (KNOWN_FOR != PlaneField.salt) {
                 KNOWN.clear();
                 RAW.clear();
                 KNOWN_FOR = PlaneField.salt;
             }
-            long key = ((long)rx << 32) ^ (rz & 0xFFFFFFFFL);
-            Optional<Course> known = KNOWN.get(key);
+            known = KNOWN.get(key);
             if (known == null) {
                 known = Optional.ofNullable(stands(rx, rz) ? raw(rx, rz) : null);
                 KNOWN.put(key, known);
@@ -237,6 +243,18 @@ public final class Rapids {
                 if (c != null) {
                     out.add(c);
                 }
+            }
+        }
+        return out;
+    }
+
+    /** Those of them that are known by now. For whoever asks in every tick: a region that nobody has thought out yet takes a second or more, and is thought out beside the game. */
+    private static List<Course> known(double x, double z) {
+        List<Course> out = new ArrayList<>();
+        int rx = MathHelper.floor(x / REGION), rz = MathHelper.floor(z / REGION);
+        for (int dz = -2; dz <= 2 && KNOWN_FOR == PlaneField.salt; dz++) {
+            for (int dx = -2; dx <= 2; dx++) {
+                KNOWN.getOrDefault(((long)(rx + dx) << 32) ^ (rz + dz & 0xFFFFFFFFL), Optional.empty()).ifPresent(out::add);
             }
         }
         return out;
@@ -621,7 +639,7 @@ public final class Rapids {
         long now = rider.getServerWorld().getTime();
         Run run = RUNS.get(rider.getUuid());
         if (run == null) {
-            for (Course c : near(raft.getX(), raft.getZ())) {
+            for (Course c : known(raft.getX(), raft.getZ())) {
                 int s = c.startIndex();
                 for (int i = s; i <= s + 6; i++) {
                     if (c.at(i).squaredDistanceTo(raft.getX(), c.at(i).y, raft.getZ()) < 36.0) {

@@ -330,7 +330,7 @@ public final class Onirite {
         place.pinned = true;
         ServerWorld world = player.getServerWorld();
         BlockPos at = player.getBlockPos();
-        if (world.getBlockState(at).isAir() && world.getBlockState(at.down()).isSideSolidFullSquare(world, at.down(), Direction.UP)) {
+        if (Ground.bare(world, at) && world.getBlockState(at.down()).isSideSolidFullSquare(world, at.down(), Direction.UP)) {
             world.setBlockState(at, ModBlocks.MEMORY_PIN.getDefaultState(), 3);
         }
         world.playSound(null, at, ModSounds.FASTENER_SET, SoundCategory.PLAYERS, 1.0F, 1.0F);
@@ -455,7 +455,7 @@ public final class Onirite {
         order.sort(java.util.Comparator.comparingDouble(c -> c.getSquaredDistance(o)));
         int tries = 0;
         for (BlockPos c : order) {
-            if (c.equals(stand) || c.getSquaredDistance(o) < 4.0 || c.getSquaredDistance(stand) < 2.0 || !plan.world.getBlockState(c).isAir()
+            if (c.equals(stand) || c.getSquaredDistance(o) < 4.0 || c.getSquaredDistance(stand) < 2.0 || !Ground.bare(plan.world, c)
                 || !plan.world.getOtherEntities(null, new net.minecraft.util.math.Box(c)).isEmpty()) {
                 continue;
             }

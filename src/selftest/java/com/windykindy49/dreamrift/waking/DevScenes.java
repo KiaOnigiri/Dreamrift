@@ -213,12 +213,16 @@ final class DevScenes {
         after(30, () -> {
             Morning m = m();
             Yesterday y = (Yesterday)m.scene;
+            note("yesterday has gone out: " + y.passed() + ", the door is open: " + Doings.isOpen(ww(), m.shot.dreamt(y.door().at())) + ", glance " + y.glance() + ", rounds " + y.rounds());
             check("when it has gone out the door stands open", () -> y.passed() && Doings.isOpen(ww(), m.shot.dreamt(y.door().at())));
+            // a neighbour shuts it behind him
+            Doings.leaf(ww(), m.shot.dreamt(y.door().at()), false);
             p.setNoGravity(false);
             to(Vec3d.ofBottomCenter(m.shot.dreamt(y.door().inner())));
         });
         after(4, () -> {
             Morning m = m();
+            check("and it stays open, whoever would shut it", () -> Doings.isOpen(ww(), m.shot.dreamt(((Yesterday)m.scene).door().at())));
             to(Vec3d.ofBottomCenter(m.shot.dreamt(((Yesterday)m.scene).door().outer())));
         });
         after(14, () -> {
@@ -234,6 +238,8 @@ final class DevScenes {
             Morning probe = Morning.probe(p, shot.again(0), 77L);
             Yesterday y = new Yesterday();
             y.bake(probe);
+            com.windykindy49.dreamrift.Dreamrift.LOG.info("SELFTEST note: yesterday made up: remembered " + y.remembered + ", door " + (y.door() == null ? null : y.door().at().toShortString()) + ", track " + (y.track() == null ? null : y.track().ticks() + " ticks, from "
+                + y.track().pos.get(0) + ", " + y.track().acts.values().stream().flatMap(List::stream).map(e -> e.kind() + " " + e.at().subtract(home.o).toShortString()).toList()) + "; furniture " + probe.home.furniture.stream().map(q -> probe.home.at(q).getBlock().toString().replaceAll(".*:|}", "") + " " + q.subtract(home.o).toShortString()).toList());
             check("where nothing is remembered it does what one does in a house: goes about it, opens the chests, and out", () -> !y.remembered && y.track() != null && y.track().ticks() > 200 && y.track().acts.values().stream().flatMap(List::stream).anyMatch(e -> e.kind() == Track.Kind.OPEN) && y.door() != null);
             Morning bare = Morning.probe(p, new HomeShot(p.getUuid(), ow, WakingWorld.world(server), new BlockPos(20, DevWakingDoorDay.ground(), 20), 1, 0, q -> true), 5L);
             // (a chunk or two of open ground, with nothing on it)

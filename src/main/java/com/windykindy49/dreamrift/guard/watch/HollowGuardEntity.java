@@ -277,6 +277,11 @@ public class HollowGuardEntity extends PathAwareEntity {
         return null;
     }
 
+    /** The world they were about in has been shut: none of them is kept, and that world with them. */
+    static void forget() {
+        BURNING.clear();
+    }
+
     /** Whom it would raise its hand against, if they came near enough. */
     public boolean wants(LivingEntity e) {
         return e != this && !(e instanceof HollowGuardEntity) && (Foes.monster(e) || this.minds() && this.fair() && Foes.stranger(e, this.owner));
@@ -776,12 +781,12 @@ public class HollowGuardEntity extends PathAwareEntity {
         double least = Double.MAX_VALUE, reach = this.keen * Math.max(STAYS_MARKED, this.shoots() ? SHOOTS : STAYS);
         for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, Box.of(mid, reach * 2.0, 16.0, reach * 2.0), this::wants)) {
             int presses = Foes.pressing(e);
-            if (Math.sqrt(e.squaredDistanceTo(mid)) > this.keeps(e) || this.beyond.containsKey(e.getUuid()) || presses == 0 && !this.getVisibilityCache().canSee(e)) {
+            if (Math.sqrt(e.squaredDistanceTo(mid)) > this.keeps(e) || this.beyond.containsKey(e.getUuid())) {
                 continue;
             }
-            // (it does not run from one to the next: whoever it has begun with is as near again as they are)
+            // (it does not run from one to the next: whoever it has begun with is as near again as they are. And it looks only at whoever would be the first)
             double d = e.squaredDistanceTo(this) * (e == had ? 0.4 : 1.0) - presses * 10000.0;
-            if (d < least) {
+            if (d < least && (presses > 0 || this.getVisibilityCache().canSee(e))) {
                 least = d;
                 best = e;
             }
@@ -1020,9 +1025,9 @@ public class HollowGuardEntity extends PathAwareEntity {
 
     /** Whether it can stand here. */
     private boolean fits(ServerWorld world, BlockPos at) {
-        Box b = this.getDimensions(EntityPose.STANDING).getBoxAt(Vec3d.ofBottomCenter(at));
-        BlockState under = world.getBlockState(at.down());
-        return under.isSolidBlock(world, at.down()) && world.isSpaceEmpty(this, b) && !world.containsFluid(b);
+        // (a carpet is no wall)
+        Box b = this.getDimensions(EntityPose.STANDING).getBoxAt(Vec3d.ofBottomCenter(at)).withMinY(at.getY() + 0.14);
+        return com.windykindy49.dreamrift.core.Ground.firm(world, at.down()) && world.isSpaceEmpty(this, b) && !world.containsFluid(b);
     }
 
     /** With a light in its hand it walks about its post in a ring, stands at every turn of it and looks out into the dark. */

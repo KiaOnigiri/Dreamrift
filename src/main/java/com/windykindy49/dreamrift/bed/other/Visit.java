@@ -47,6 +47,7 @@ public final class Visit extends Away {
     final List<int[]> taken = new ArrayList<>();
     final Fright fright;
     private HostEntity host;
+    private GadgetEntity lost;
     private boolean helped, greeted, calm;
 
     Visit(MinecraftServer server, int plot, long sleep, Theme theme, Dread dread, long seed) {
@@ -98,14 +99,32 @@ public final class Visit extends Away {
         this.keep(this.host, HOST[0], HOST[1], HOST[2], (float)HOST[3]);
         this.fright.set();
         if (!this.helped) {
-            // what they have lost lies where one does not see it from the door: on the furniture, or behind a toy
-            GadgetEntity lost = this.gadget(GadgetEntity.Kind.LOST);
-            int[] at = this.ledges.isEmpty() ? null : this.ledges.get(this.ledges.size() - 1);
-            if (at == null) {
-                List<int[]> s = this.fright.spots(1, 6.5);
-                at = s.isEmpty() ? new int[]{60, 0, 226} : new int[]{s.get(0)[0], 0, s.get(0)[1]};
-            }
-            this.keep(lost, at[0] + 0.5, at[1], at[2] + 0.5, this.seed % 360);
+            this.loses();
+        }
+    }
+
+    /** What they have lost lies where one does not see it from the door: on the furniture, or behind a toy. */
+    private void loses() {
+        int[] at = this.ledges.isEmpty() ? null : this.ledges.get(this.ledges.size() - 1);
+        if (at == null) {
+            List<int[]> s = this.fright.spots(1, 6.5);
+            at = s.isEmpty() ? new int[]{60, 0, 226} : new int[]{s.get(0)[0], 0, s.get(0)[1]};
+        }
+        this.lost = this.keep(this.gadget(GadgetEntity.Kind.LOST), at[0] + 0.5, at[1], at[2] + 0.5, this.seed % 360);
+    }
+
+    /** Somebody has gone who had it in their pocket, and it has stayed here: then it lies again where it lay, unless one of the others has it. */
+    void missed() {
+        if (this.helped || this.lost == null || !this.lost.isRemoved() || this.phase != NightRun.Phase.EVENING && this.phase != NightRun.Phase.DARK) {
+            return;
+        }
+        net.minecraft.item.Item what = BedItems.ERRANDS[this.theme.ordinal()];
+        boolean here = !this.world().getEntitiesByClass(net.minecraft.entity.ItemEntity.class, this.box(), e -> e.getStack().isOf(what)).isEmpty();
+        for (ServerPlayerEntity p : this.players()) {
+            here |= p.getInventory().count(what) > 0 || p.currentScreenHandler.getCursorStack().isOf(what);
+        }
+        if (!here) {
+            this.loses();
         }
     }
 

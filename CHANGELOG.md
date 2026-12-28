@@ -108,25 +108,26 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
 - **The moonflower** grows out of a bulb and stands two blocks high. By day it hangs its head; at dusk it opens, and goes with the moon across the sky, so that one can tell the hour by it. It is a lamp,
   moths come to it, and whatever monster comes within fourteen blocks is shot at with seeds of light. Watered with moon water it shoots twice as often till the morning. Shears take a petal or two off it in a night: for dye, for another
   bulb, for a tea by whose light one sees under the open sky till dawn. Where there is no earth it grows in a tub.
-- **The sentinel spindle** stands on four legs of copper and throws its needle at whoever comes within twelve blocks. The thread goes round them, the needle into the ground behind their back, and for five seconds they come no nearer, are half
+- **The sentinel spindle** stands on three legs of brass and throws its needle at whoever comes within twelve blocks. The thread goes round them, the needle into the ground behind their back, and for five seconds they come no nearer, are half
   as fast and cannot jump; by moon thread it is eight. A click tells it whom to mind: monsters, beasts that stray from the herd, strangers where players may fight, or whoever has no owner. How much thread is left one sees by how thick it is.
+- None of them lays a hand on friends, animals, villagers or whoever has been given a name.
 - What stands by one's house stands in one's own dream of it, too, and watches there; the hollow guard stays with the body. In a nightmare all of them are asleep. None of them has any business with the great ones: where one of those is, they
   stand still, and whoever wants to get the better of it does so alone.
 - **There is room for four.** With each of the great ones one has beaten there is room for two more, and all one's guards learn something from it. Twelve get along in one place. A guard dozes when neither its owner nor a friend is within
   sixty-four blocks. The book keeps a roll of them: who stands where, and who is to come home.
 - 87 sounds, 4 deeds, 5 chapters of the book, 34 numbers for a server to set.
 
-**Looks.** Whatever was drawn finer than the game draws its own has been made anew.
+**Looks.**
 
-- The staff of the hotel and Mr Thirteen, the bogeyman and everybody else under the bed, what other children are afraid of, the great ones of the deep, one's double, the mouse and the Wing's things: few boxes, few tones, pixels as large as
-  those of the game's own creatures, and larger ones on giants. They move and behave as before.
-- The furniture of the hotel and of the houses in the deep, and every block and thing that had more tones than a block of the game has, in four or five flat ones, laid in patches, as planks and wool are. An umbrella somebody let fall
-  lies open.
-- Dust, sparks, steam, footprints and small lights are a few whole pixels, without a halo. A rift is a crack of three flat tones, and a dream that drifts in the air a star that opens and shuts.
-- A wandering nightmare looks with two eyes. Its cub, the calf of a whale, the firefly, the small bogey and the tin soldier who go with one have bodies of their own, in pixels as large as anybody's, and are not large ones made small.
-  A companion's collar is a band about its neck.
-- The screens lie on even paper, boards and brass, as those of the game do, and every word on them is of the size the game writes in. What is too long goes to and fro, as on the game's own buttons.
-- Wings, fringes and ribbons do not flicker any more: a dream moth's, a woven guardian's, those of the Sleepless.
+- The bogeyman, large and small, and his pencils, the one on the chair, the moth and the hamster are built of fewer and larger pieces, with fur in strands, folds and shadows in pixels one can see, one eye on each side of the head.
+- The diving bell is cast anew: copper gone green under its ledges, rivets one can count, a lamp behind bars.
+- The stitches by which one climbs up the quilt are long and thick, and do not swarm from afar.
+- Insomnia folded up looks like her: her face, her ruff, and on each wing an eye that is shut.
+- The dust of a dream is sparks, that of a nightmare crumbs and that of the night ash, each in a few whole pixels, and no soft round spots.
+- A companion's collar is a band about its neck, and does not hang in the air beside it.
+- The weight of the pendulum goes to and fro in the window of a clock as tall as a man.
+- Every word on a screen is of the size the game writes in. What is too long goes to and fro, as on the game's own buttons.
+- Wings, fringes and ribbons do not flicker any more: a dream moth's, a woven guardian's, those of the Sleepless. Nor does anything that is thin on some forty blocks and on those who live in the deep.
 - The game's own beds are as fine from far off again as they are without the mod.
 
 **The dream book is another book.**
@@ -147,6 +148,27 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
 - The ground of a dream is laid while its dreamer lies down, and the place behind the haze of the deep while the haze is closed. Nothing of the mod has the server stand still till a piece of land is there.
 - Falling asleep and waking go from world to world as every other step does: one's level, what one is under and what one can do are right from the first moment.
 - What dreams, places, days and forge pairings are made of is written down in `docs/DATA.md`.
+
+**Mended.** All of it has been read through once more, each part by somebody who had not written it.
+
+- In a bedroom with a carpet from wall to wall, with a floor of slabs or a roof of glass one comes to oneself inside it, by the bed, and not on its roof, and there is room for guests, pets and trophies. A trophy for which the ring
+  about the bed has no room stands where it is in nobody's way.
+- A world border drawn round the waking world is none of the dreams, the plane, the deep or the hotel: whoever was beyond it there was hurt by it and could touch nothing.
+- What one has in hand over an open screen goes back into the pockets before one falls asleep or wakes, and is not left behind.
+- A bag that a bellhop sets down behind the desk while its owner has the book open stays there, and what was to be at the bed is at the bed once.
+- The Eater digests only those who are still inside, and never lays one of them over another.
+- A room, a lobby or a curtain of a data pack in which a word is not what it should be is left out and told of in the log, and does not stop the server.
+- "Do not disturb" on a door at the rim of the loaded ground does not have the server wait every five seconds.
+- The deed of the first wonder has its title.
+- A parrot on the shoulder of whoever nods off by a spindle, a pillow or a potion stays where they are, and is not lost in the dream.
+- A false awakening finds its way about in a home with rugs on all floors, with floors of slabs or with a little snow, and never comes back for ever to one in which it has nothing to show.
+- A trophy that stands in a dream is not lost under a path that is laid there after it.
+- Whoever is taken on the moment a dream begins opens their eyes where they are, and not ten seconds later.
+- The door that yesterday goes out by stands open for whoever goes after it, though a neighbour should shut it.
+- Everything that can be set down has been set down and broken again, by its tool and by hand, at each of its parts, by one who creates, and with what it stood on taken away. Leaves of the sleep tree can be had by shears or with
+  Silk Touch, onirite ore with Silk Touch, and Fortune brings more out of it. A moth lantern gives its pollen and a clam its pearl when it is taken up, and a cone of incense that has burnt halfway is no new one afterwards. The stone
+  owl is not lost to whoever strikes it with the bare hand. Shears go through cloth by the block as through wool. No piston takes one half of a wardrobe, a bath or a piano away from the other.
+- What stands about a spot of the plane is thought out beside the game: the first step onto it, a raft or a ruin no longer have the server stand still for a second or more.
 
 ## 1.3.1
 

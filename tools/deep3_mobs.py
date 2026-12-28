@@ -1,4 +1,4 @@
-"""The skins of those of the last two layers: python3 tools/deep3_mobs.py [names]     (Insomnia herself: deep_moth.py)
+"""The skins of those of the last two layers: python3 tools/deep3_mobs.py [names]     (Insomnia herself: deep3_giants.py)
 
 Each of the five who wait has two: in colour, as they were, and white, as one finds them. The white one is not painted: it is the other, seen as if it had snowed on it for years."""
 import math, os, sys

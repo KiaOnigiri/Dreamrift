@@ -61,7 +61,7 @@ public final class SleepWalk {
                 return false;
             }
         }
-        boolean low = !world.getBlockState(ahead).getCollisionShape(world, ahead).isEmpty();
+        boolean low = !Ground.open(world, ahead);
         boolean high = !world.getBlockState(ahead.up()).getCollisionShape(world, ahead.up()).isEmpty()
             || !world.getBlockState(ahead.up(2)).getCollisionShape(world, ahead.up(2)).isEmpty();
         if (low && !high) {

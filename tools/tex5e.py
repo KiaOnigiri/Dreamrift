@@ -451,6 +451,45 @@ def globe_glass():
 BLOCKS['dream_globe_glass'] = globe_glass()
 
 # ---------------------------------------------------------------- entities and screens
+def chalk_mark():
+    img = Image.new('RGBA', (32, 32), T)
+    px = img.load()
+    rnd = random.Random(349)
+    def dab(x, y, a):
+        if 0 <= x < 32 and 0 <= y < 32:
+            # chalk does not lie evenly: crumbs are missing here and there
+            if rnd.random() < 0.14:
+                return
+            px[x, y] = (255, 250, 232, a)
+    # the shaft, then the head: it points to the top of the picture
+    for y in range(11, 28):
+        for x in (14, 15, 16, 17):
+            dab(x, y, 235 if x in (15, 16) else 170)
+    for i in range(10):
+        for t in range(3):
+            dab(15 - i, 4 + i + t, 235 if t < 2 else 170)
+            dab(16 + i, 4 + i + t, 235 if t < 2 else 170)
+    for x in range(12, 20):
+        dab(x, 28, 120)
+    return img
+MISC['entity/chalk_mark'] = chalk_mark()
+MISC['entity/dream_bobber'] = draw('''
+................
+......kkkk......
+.....kyyyyk.....
+....kyOOyGGk....
+...kyOOyGGGgk...
+...kyOyGGGggk...
+...kkkkkkkkkk...
+...kLLMMMMmmk...
+...kkkkkkkkkk...
+...kGGGGggggk...
+....kGGggggk....
+.....kggggk.....
+......kkkk......
+.......kk.......
+.......kG.......
+................''', P)
 def raft():
     img = Image.new('RGBA', (128, 64), T)
     bark = [rgb('8f86b0'), rgb('a39ac4'), rgb('b8b0d6'), rgb('cfc8e6')]
@@ -516,5 +555,5 @@ os.makedirs(armor, exist_ok=True)
 ARMOR.save(os.path.join(armor, 'dreamrift_cloud_layer_1.png'))
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build')
 os.makedirs(out, exist_ok=True)
-sheet(list(ITEMS.values()) + list(BLOCKS.values()), cols=11, scale=8).save(os.path.join(out, 'sheet5e.png'))
+sheet(list(ITEMS.values()) + list(BLOCKS.values()) + [MISC['entity/chalk_mark'], MISC['entity/dream_bobber']], cols=11, scale=8).save(os.path.join(out, 'sheet5e.png'))
 print('stage 5e textures written:', len(ITEMS) + len(BLOCKS) + len(MISC) + 1)

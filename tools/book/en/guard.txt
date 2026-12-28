@@ -100,7 +100,7 @@ It goes eleven blocks from its post, and twenty for one that the [[guard_owl|owl
 
 If it was going along with you and you have lain down to sleep, it stands by your bed. It does not come into the dream, but when there is a fight in the waking world, you hear the clang of it.
 
-It leaves friends, animals and villagers alone. But if one is about whom you have to face yourself, the flame in its helmet shrinks, and it stands like a post till all is over.
+It leaves friends, animals and villagers alone, and whoever you have given a name. But if one is about whom you have to face yourself, the flame in its helmet shrinks, and it stands like a post till all is over.
 
 // ------------------------------------------------------------
 @@ guard_moonflower.title
@@ -152,7 +152,7 @@ Obtain a sentinel spindle
 @@ guard_spindle
 > A thread caught round your foot: you will be late everywhere.
 
-Legs of copper, a [[spindle|spindle]] on them, a needle in the eye. Whoever comes within twelve blocks has it thrown at them. The thread goes round them, and the needle sticks in the ground behind their back. For five seconds they can only walk away, half as fast as usual, and cannot jump.
+Legs of brass, a [[spindle|spindle]] on them, a needle in the eye. Whoever comes within twelve blocks has it thrown at them. The thread goes round them, and the needle sticks in the ground behind their back. For five seconds they can only walk away, half as fast as usual, and cannot jump.
 
 @@ guard_spindle.1
 ## Thread

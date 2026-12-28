@@ -156,6 +156,8 @@ public final class DreamWorld {
         final ServerWorld world;
         final List<int[]> boxes = new ArrayList<>();
         final List<BlockPos> spots = new ArrayList<>();
+        /** Where each of the trophies stands. */
+        final java.util.Map<String, BlockPos> kept = new java.util.HashMap<>();
         final Random random;
         int motes, asked;
 
@@ -217,7 +219,7 @@ public final class DreamWorld {
         if (d.bedroom != null) {
             island(plan, o, d.bedroom, 5, centre);
             // under a roof one comes to oneself by the bed, and not on the roof
-            List<BlockPos> under = inside(plan, o, centre);
+            List<BlockPos> under = inside(plan, o, 5);
             if (!under.isEmpty()) {
                 centre.clear();
                 centre.addAll(under);
@@ -300,7 +302,7 @@ public final class DreamWorld {
                             head = sp;
                         }
                     }
-                    if (world.getBlockState(head).isAir()) {
+                    if (Ground.bare(world, head)) {
                         plan.set(head, ModBlocks.MEMORY_PIN.getDefaultState());
                     }
                 }
@@ -468,6 +470,7 @@ public final class DreamWorld {
         // what no waking place has: something great and calm far off, and a few small things that are not as they should be
         if (player != null) {
             free = Wonders.lay(plan, player, d, o, centre, free);
+            DreamLife.trophies(plan, d, o);
         }
 
         // dreams to gather
@@ -908,7 +911,7 @@ public final class DreamWorld {
                     p.set(at.getX() + dx, at.getY() + dy, at.getZ() + dz);
                     BlockState below = plan.world.getBlockState(p.down());
                     if (below.isSolidBlock(plan.world, p.down())) {
-                        if (plan.world.getBlockState(p).getCollisionShape(plan.world, p).isEmpty() && plan.world.getBlockState(p.up()).getCollisionShape(plan.world, p.up()).isEmpty()
+                        if (Ground.open(plan.world, p) && Ground.open(plan.world, p.up())
                             && plan.world.getFluidState(p).isEmpty()) {
                             spots.add(p.toImmutable());
                         }
@@ -920,22 +923,27 @@ public final class DreamWorld {
     }
 
     /** Of a bedroom whose bed has a ceiling over it: the places to stand on that are as high as the bed, or nearly; none if one sleeps under the sky. */
-    private static List<BlockPos> inside(Plan plan, BlockPos bed, List<BlockPos> found) {
+    private static List<BlockPos> inside(Plan plan, BlockPos bed, int r) {
         List<BlockPos> out = new ArrayList<>();
         boolean roof = false;
-        for (int dy = 2; dy <= 5 && !roof; dy++) {
-            roof = plan.world.getBlockState(bed.up(dy)).isSolidBlock(plan.world, bed.up(dy));
+        for (int dy = 2; dy <= 6 && !roof; dy++) {
+            // (of glass, of slabs or of beams as well as of whole blocks)
+            roof = !Ground.open(plan.world, bed.up(dy));
         }
         if (!roof) {
             return out;
         }
-        for (BlockPos top : found) {
-            for (int dy : new int[]{0, -1, 1}) {
-                BlockPos p = new BlockPos(top.getX(), bed.getY() + dy, top.getZ());
-                if (plan.world.getBlockState(p.down()).isSolidBlock(plan.world, p.down()) && plan.world.getBlockState(p).getCollisionShape(plan.world, p).isEmpty() && plan.world.getBlockState(p.up()).getCollisionShape(plan.world, p.up()).isEmpty()
-                    && plan.world.getFluidState(p).isEmpty()) {
-                    out.add(p);
-                    break;
+        for (int dz = -r + 1; dz < r; dz++) {
+            for (int dx = -r + 1; dx < r; dx++) {
+                if (dx * dx + dz * dz > (r - 1) * (r - 1)) {
+                    continue;
+                }
+                for (int dy : new int[]{0, -1, 1}) {
+                    BlockPos p = bed.add(dx, dy, dz);
+                    if (Ground.firm(plan.world, p.down()) && Ground.open(plan.world, p) && Ground.open(plan.world, p.up()) && plan.world.getFluidState(p).isEmpty()) {
+                        out.add(p);
+                        break;
+                    }
                 }
             }
         }
@@ -958,8 +966,8 @@ public final class DreamWorld {
     public static BlockPos standNear(ServerWorld world, BlockPos pos) {
         for (int r = 1; r <= 4; r++) {
             for (BlockPos p : BlockPos.iterate(pos.add(-r, -1, -r), pos.add(r, 1, r))) {
-                if (!p.equals(pos) && !world.getBlockState(p.down()).getCollisionShape(world, p.down()).isEmpty() && world.getBlockState(p).getCollisionShape(world, p).isEmpty()
-                    && world.getBlockState(p.up()).getCollisionShape(world, p.up()).isEmpty()) {
+                if (!p.equals(pos) && !Ground.open(world, p.down()) && Ground.open(world, p)
+                    && Ground.open(world, p.up())) {
                     return p.toImmutable();
                 }
             }

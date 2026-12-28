@@ -88,9 +88,10 @@ public final class Stickers {
         return s.getItem() instanceof ArmorItem || s.getItem() instanceof Equipment e && e.getSlotType().isArmorSlot();
     }
 
+    /** (One thing at a time: on a pile of pumpkins one sticker would be on each of them.) */
     static boolean stick(ItemStack armour, int n) {
         int[] had = on(armour);
-        if (!takes(armour) || had.length >= A_PIECE) {
+        if (!takes(armour) || armour.getCount() != 1 || had.length >= A_PIECE) {
             return false;
         }
         int[] now = java.util.Arrays.copyOf(had, had.length + 1);
@@ -102,7 +103,7 @@ public final class Stickers {
     /** The last one that was stuck on comes off again. */
     static ItemStack peel(ItemStack armour) {
         int[] had = on(armour);
-        if (had.length == 0) {
+        if (had.length == 0 || armour.getCount() != 1) {
             return ItemStack.EMPTY;
         }
         int n = had[had.length - 1];
@@ -167,10 +168,10 @@ public final class Stickers {
         /** Something worn is held by the cursor, over a sticker that lies there: the last that is on it comes off, on to this one. */
         @Override
         public boolean onClicked(ItemStack stack, ItemStack other, Slot slot, ClickType click, PlayerEntity player, StackReference cursor) {
-            if (click != ClickType.RIGHT || on(other).length == 0) {
+            ItemStack off = click == ClickType.RIGHT ? peel(other) : ItemStack.EMPTY;
+            if (off.isEmpty()) {
                 return false;
             }
-            ItemStack off = peel(other);
             BedThings.give(player, off);
             player.playSound(BedSounds.STICKER_OFF, 0.7F, 1.0F);
             return true;

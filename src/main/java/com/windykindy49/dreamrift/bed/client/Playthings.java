@@ -95,7 +95,9 @@ final class Playthings {
                 }
             }
             m.pop();
-            Glints.star(m, to, this.dispatcher.getRotation(), 0.0F, 0.32F + large(stack.getItem()) * 0.12F, 0.0F, wink, 0xFFFFF2C8);
+            if (wink > 0.0F) {
+                Glints.star(m, to, this.dispatcher.getRotation(), 0.0F, 0.32F + large(stack.getItem()) * 0.12F, 0.0F, 0.42F * wink, 0xFFFFF2C8, age * 2.0F);
+            }
             super.render(e, yaw, delta, m, to, light);
         }
 
@@ -180,7 +182,9 @@ final class Playthings {
             f.rest().draw(m, to, Look.skin(e.parcel() ? "parcel" : "bundle"), light, OverlayTexture.DEFAULT_UV);
             m.pop();
             float wink = Math.max(0.0F, MathHelper.sin(age * 0.09F) - 0.6F) / 0.4F;
-            Glints.star(m, to, this.dispatcher.getRotation(), 0.12F, 0.75F * s, 0.0F, wink, 0xFFFFE9A8);
+            if (wink > 0.0F) {
+                Glints.star(m, to, this.dispatcher.getRotation(), 0.12F, 0.75F * s, 0.0F, 0.34F * wink, 0xFFFFE9A8, age * 2.0F);
+            }
             super.render(e, yaw, delta, m, to, light);
         }
 

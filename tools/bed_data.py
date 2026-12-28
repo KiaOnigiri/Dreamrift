@@ -206,8 +206,8 @@ def bed_materials():
     for i in range(7):
         t = {'f': f'bed_domino_{i}', 's': 'bed_domino', 'particle': 'bed_domino'}
         faces = {'north': '#f', 'south': '#f', 'east': '#s', 'west': '#s', 'up': '#s', 'down': '#s'}
-        parts(f'bed_domino_{i}', t, [el([4, 0, 6], [12, 16, 10], faces)])
-        parts(f'bed_domino_{i}_down', t, [el([4, 0, 0], [12, 4, 16], {**faces, 'up': '#f', 'down': '#f', 'north': '#s', 'south': '#s'})])
+        parts(f'bed_domino_{i}', t, [el([4, 0, 6], [12, 16, 10], faces, uv={'north': [2, 0, 14, 16], 'south': [2, 0, 14, 16]})])
+        parts(f'bed_domino_{i}_down', t, [el([4, 0, 0], [12, 4, 16], {**faces, 'up': '#f', 'down': '#f', 'north': '#s', 'south': '#s'}, uv={'up': [2, 0, 14, 16], 'down': [2, 0, 14, 16]})])
     states('bed_domino', {f'facing={d},fallen={f},pips={i}': {'model': f'{B}bed_domino_{i}' + ('_down' if f == 'true' else ''), 'y': ROT[d]} for d in ROT for f in ('false', 'true') for i in range(7)})
     # a lamp of the toy town: a bead of glass on a pin
     parts('bed_street_lamp', {'g': 'bed_glow_window', 'm': 'bed_metal_brass', 'particle': 'bed_metal_brass'},

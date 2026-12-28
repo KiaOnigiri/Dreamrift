@@ -149,6 +149,8 @@ final class HotelTest16 {
             check("the arch is shut behind them", hotel().getBlockState(hall.room.spot("gate").pos()).isOf(HotelBlocks.VELVET));
             check("there is a chapter about him", record(xaver).met("manager") && Sonnik.knows(d(xaver), "hotel_manager"));
             check("this is no safe place now", !hall.isSafe());
+            Hotel.tryWake(xaver.p);
+            check("and whoever wants to wake is asked whether they mean it", com.windykindy49.dreamrift.core.SleepManager.isAsleep(xaver.p) && xaver.lodger() != null && xaver.lodger().wakeAsked > 0 && fight.on());
         });
 
         // ------------------------------------------------------------------------------------------------ the case, and three knocks

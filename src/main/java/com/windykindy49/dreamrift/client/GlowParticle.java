@@ -104,7 +104,7 @@ public class GlowParticle extends SpriteBillboardParticle {
         this.move(this.velocityX, this.velocityY, this.velocityZ);
         if (!this.kind.dust()) {
             float f = (float)this.age / this.maxAge;
-            this.alpha = MathHelper.clamp(f < 0.15F ? f / 0.15F : 1.0F - (f - 0.15F) / 0.85F, 0.0F, 1.0F) * (this.kind == Kind.SAND ? 0.5F : 0.9F);
+            this.alpha = MathHelper.clamp(f < 0.15F ? f / 0.15F : 1.0F - (f - 0.15F) / 0.85F, 0.0F, 1.0F) * (this.kind == Kind.SAND ? 0.6F : 0.9F);
         }
     }
 

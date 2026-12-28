@@ -16,20 +16,27 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.entity.SleepingBodyEntity;
 import com.windykindy49.dreamrift.hotel.Hotel;
@@ -129,11 +136,52 @@ public class ThirteenCat extends HotelCatEntity {
             for (ThirteenCat c : loaded()) {
                 near |= p.getUuid().equals(c.owner) && c.life == raw.getInt("wingCatLife") && (c.stays || c.getWorld() == p.getWorld() && c.squaredDistanceTo(p) < 96.0 * 96.0);
             }
-            if (!near) {
+            if (!near && !waits(server, raw, p.getUuid())) {
                 come(p, raw);
             }
             DreamerState.of(server).markDirty();
         }
+    }
+
+    /** Whether he is where he has been told to stay: he is, as long as nobody comes there and finds that he is not. */
+    static boolean waits(MinecraftServer server, NbtCompound raw, UUID owner) {
+        NbtCompound at = raw.getCompound("wingCatAt");
+        Identifier id = at.isEmpty() ? null : Identifier.tryParse(at.getString("World"));
+        ServerWorld w = id == null ? null : server.getWorld(RegistryKey.of(RegistryKeys.WORLD, id));
+        BlockPos pos = BlockPos.fromLong(at.getLong("Pos"));
+        return w != null && (!w.isChunkLoaded(ChunkPos.toLong(pos)) || !w.getEntitiesByClass(ThirteenCat.class, new Box(pos).expand(16.0), c -> c.stays && owner.equals(c.owner) && c.life == raw.getInt("wingCatLife")).isEmpty());
+    }
+
+    /** What is written down of him among the papers of whoever he belongs to: where he has been told to stay, and what he is called. */
+    private void written(NbtCompound raw, boolean here) {
+        NbtCompound at = new NbtCompound();
+        if (here && this.stays) {
+            at.putString("World", this.getWorld().getRegistryKey().getValue().toString());
+            at.putLong("Pos", this.getBlockPos().asLong());
+        }
+        String name = this.hasCustomName() ? Text.Serializer.toJson(this.getCustomName()) : "";
+        if (!at.equals(raw.getCompound("wingCatAt")) || !name.equals(raw.getString("wingCatName"))) {
+            raw.put("wingCatAt", at);
+            raw.putString("wingCatName", name);
+            DreamerState.of(this.getServer()).markDirty();
+        }
+    }
+
+    /** The papers of whoever he belongs to, as long as he is the one they speak of; else null. */
+    private NbtCompound papers() {
+        Dreamer d = this.owner == null || this.getServer() == null ? null : DreamerState.peek(this.getServer(), this.owner);
+        NbtCompound raw = d == null || !HotelGuest.written(d) ? null : HotelGuest.of(d).raw();
+        return raw == null || raw.getInt("wingCatLife") != this.life ? null : raw;
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        NbtCompound raw = reason.shouldDestroy() && !this.isRemoved() ? this.papers() : null;
+        if (raw != null) {
+            // (he is not there any more, wherever that was)
+            this.written(raw, false);
+        }
+        super.remove(reason);
     }
 
     public static ThirteenCat come(ServerPlayerEntity p, NbtCompound raw) {
@@ -145,10 +193,14 @@ public class ThirteenCat extends HotelCatEntity {
         raw.putInt("wingCatLife", life);
         c.owner = p.getUuid();
         c.life = life;
+        raw.remove("wingCatAt");
+        if (!raw.getString("wingCatName").isEmpty()) {
+            c.setCustomName(Text.Serializer.fromJson(raw.getString("wingCatName")));
+        }
         Vec3d at = p.getPos();
         for (BlockPos b : BlockPos.iterateOutwards(p.getBlockPos(), 2, 1, 2)) {
-            if (!b.equals(p.getBlockPos()) && p.getWorld().getBlockState(b).getCollisionShape(p.getWorld(), b).isEmpty() && p.getWorld().getBlockState(b.down()).isSideSolidFullSquare(p.getWorld(), b.down(), Direction.UP)) {
-                at = Vec3d.ofBottomCenter(b);
+            if (!b.equals(p.getBlockPos()) && Ground.open(p.getWorld(), b) && p.getWorld().getBlockState(b.down()).isSideSolidFullSquare(p.getWorld(), b.down(), Direction.UP)) {
+                at = Vec3d.ofBottomCenter(b).add(0.0, Ground.over(p.getWorld(), b), 0.0);
                 break;
             }
         }
@@ -212,8 +264,8 @@ public class ThirteenCat extends HotelCatEntity {
                 this.since = 10;
                 if (ThirteenCat.this.squaredDistanceTo(p) > 256.0) {
                     for (BlockPos b : BlockPos.iterateOutwards(p.getBlockPos(), 3, 1, 3)) {
-                        if (b.getSquaredDistance(p.getBlockPos()) > 3.0 && p.getWorld().getBlockState(b).getCollisionShape(p.getWorld(), b).isEmpty() && p.getWorld().getBlockState(b.down()).isSideSolidFullSquare(p.getWorld(), b.down(), Direction.UP)) {
-                            ThirteenCat.this.refreshPositionAndAngles(b.getX() + 0.5, b.getY(), b.getZ() + 0.5, ThirteenCat.this.getYaw(), 0.0F);
+                        if (b.getSquaredDistance(p.getBlockPos()) > 3.0 && Ground.open(p.getWorld(), b) && p.getWorld().getBlockState(b.down()).isSideSolidFullSquare(p.getWorld(), b.down(), Direction.UP)) {
+                            ThirteenCat.this.refreshPositionAndAngles(b.getX() + 0.5, b.getY() + Ground.over(p.getWorld(), b), b.getZ() + 0.5, ThirteenCat.this.getYaw(), 0.0F);
                             ThirteenCat.this.getNavigation().stop();
                             return;
                         }
@@ -234,9 +286,14 @@ public class ThirteenCat extends HotelCatEntity {
             ALL.add(this);
             Dreamer d = this.owner == null ? null : DreamerState.peek(this.getServer(), this.owner);
             if (d != null && HotelGuest.written(d) && HotelGuest.of(d).raw().getInt("wingCatLife") > this.life) {
-                // he has long been somewhere else
+                // he has long been somewhere else; what he was tied up with has not
+                this.detachLeash(true, true);
                 this.discard();
                 return;
+            }
+            NbtCompound raw = this.papers();
+            if (raw != null) {
+                this.written(raw, true);
             }
         }
         if (this.state() == HISSES) {

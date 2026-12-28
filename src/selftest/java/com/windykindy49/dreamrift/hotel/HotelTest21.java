@@ -80,6 +80,16 @@ final class HotelTest21 {
             d.onButtonClick(wilma.p, HotelScreens.SOLD + button(d));
             check("the fourth time nothing is taken and nothing given", HotelScreens.purse(wilma.p) == 24 && stay().left() == left);
             wilma.p.closeHandledScreen();
+            // ---- somebody else of the company has paid for one since the book was opened
+            Hotel.LATER_MOST = 4;
+            HotelScreens.Desk old = desk();
+            int dear = old.offers.get(button(old)).price();
+            stay().later();
+            old.onButtonClick(wilma.p, HotelScreens.SOLD + button(old));
+            HotelScreens.Desk anew = (HotelScreens.Desk)wilma.p.currentScreenHandler;
+            check("nobody pays another price than the one on the button: the book is opened anew", dear == 20 && HotelScreens.purse(wilma.p) == 24 && anew != old && anew.offers.get(button(anew)).price() == 0);
+            Hotel.LATER_MOST = 3;
+            wilma.p.closeHandledScreen();
             // ---- bottles of other nights
             hold(wilma, new ItemStack(ModItems.NIGHT_VIAL, 5));
             left = stay().left();

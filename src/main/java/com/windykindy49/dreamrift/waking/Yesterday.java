@@ -81,6 +81,12 @@ public final class Yesterday extends Scene {
         }
     }
 
+    /** There has to be a way out of this home that anybody could go by. */
+    @Override
+    boolean shows() {
+        return this.track != null;
+    }
+
     /** Every block of every door that leads outside, as they stand at home. */
     private List<BlockPos> doors(Morning m) {
         List<BlockPos> out = new ArrayList<>();
@@ -120,18 +126,7 @@ public final class Yesterday extends Scene {
         if (to.isEmpty()) {
             return false;
         }
-        // the doors within are opened on the way
-        List<int[]> leaves = new ArrayList<>();
-        int begun = t.ticks();
-        t.go(h, to, PACE);
-        for (int i = begun; i < t.ticks(); i++) {
-            BlockPos q = BlockPos.ofFloored(t.pos.get(Math.min(t.ticks() - 1, i + 7)));
-            if (Way.leaf(h.at(q)) && (leaves.isEmpty() || !t.acts.getOrDefault(leaves.get(leaves.size() - 1)[0], List.of()).stream().anyMatch(a -> a.at().equals(q)))) {
-                BlockState open = h.at(q).with(net.minecraft.state.property.Properties.OPEN, true);
-                t.act(i, new Track.Act(Track.Kind.LEAF, q, open, net.minecraft.item.ItemStack.EMPTY));
-                leaves.add(new int[]{i});
-            }
-        }
+        walks(h, t, to, PACE);
         Vec3d mid = Vec3d.ofBottomCenter(p.at()).add(0.0, 1.0, 0.0);
         t.stay(9, mid);
         if (p.leaf()) {
@@ -158,10 +153,24 @@ public final class Yesterday extends Scene {
         return true;
     }
 
+    /** Goes there, and opens the doors within that are on the way, each once. */
+    private static void walks(Home h, Track t, List<BlockPos> way, double pace) {
+        java.util.Set<BlockPos> opened = new java.util.HashSet<>();
+        t.acts.values().forEach(l -> l.stream().filter(a -> a.kind() == Track.Kind.LEAF).forEach(a -> opened.add(a.at())));
+        int begun = t.ticks();
+        t.go(h, way, pace);
+        for (int i = begun; i < t.ticks(); i++) {
+            BlockPos q = BlockPos.ofFloored(t.pos.get(Math.min(t.ticks() - 1, i + 7)));
+            if (Way.leaf(h.at(q)) && opened.add(q)) {
+                t.act(i, new Track.Act(Track.Kind.LEAF, q, h.at(q).with(net.minecraft.state.property.Properties.OPEN, true), net.minecraft.item.ItemStack.EMPTY));
+            }
+        }
+    }
+
     /** Where the log says nothing, it does what one does: goes to the chests one goes to, stands by the furnace, looks out of a window. */
     private static Track made(Home h, DayLog log, Random r) {
         List<BlockPos> floor = h.housed() ? h.floor : h.open;
-        BlockPos bed = Way.near(h, Vec3d.ofCenter(h.bed).add(0.0, 0.6, 0.0), 3);
+        BlockPos bed = Way.bedside(h, 3);
         if (bed == null) {
             bed = floor.isEmpty() ? null : floor.get(0);
         }
@@ -182,6 +191,11 @@ public final class Yesterday extends Scene {
         List<BlockPos> any = new ArrayList<>(h.furniture);
         any.addAll(h.windows.keySet());
         java.util.Collections.shuffle(any, r);
+        // (whatever else there is to do, it looks into a chest, and that before long)
+        any.stream().filter(p -> h.at(p).getBlock() instanceof ChestBlock || h.at(p).getBlock() instanceof BarrelBlock).findFirst().ifPresent(p -> {
+            any.remove(p);
+            any.add(Math.min(any.size(), r.nextInt(3)), p);
+        });
         for (BlockPos p : any) {
             BlockState st = h.at(p);
             if (!goals.contains(p) && (st.getBlock() instanceof ChestBlock || st.getBlock() instanceof BarrelBlock || st.getBlock() instanceof AbstractFurnaceBlock || st.getBlock() instanceof CraftingTableBlock || st.isOf(Blocks.BOOKSHELF) || h.windows.containsKey(p))) {
@@ -202,12 +216,12 @@ public final class Yesterday extends Scene {
             if (!had.add(h.windows.containsKey(goal) ? Blocks.GLASS : st.getBlock())) {
                 continue;
             }
-            List<BlockPos> way = Way.find(h, here, q -> h.stands(q) && Math.abs(q.getX() - goal.getX()) + Math.abs(q.getZ() - goal.getZ()) == 1 && Math.abs(q.getY() - goal.getY()) <= 1, q -> !h.housed() || h.room(q) || Way.leaf(h.at(q)), false, 4000);
+            List<BlockPos> way = Way.find(h, here, q -> h.stands(q) && Math.abs(q.getX() - goal.getX()) + Math.abs(q.getZ() - goal.getZ()) == 1 && Math.abs(q.getY() - goal.getY()) <= 1, q -> !h.housed() || h.room(q) || Way.leaf(h.at(q)), true, 4000);
             if (way.isEmpty()) {
                 continue;
             }
             stops++;
-            t.go(h, way, PACE * 0.9);
+            walks(h, t, way, PACE * 0.9);
             t.stay(10, Vec3d.ofCenter(goal));
             if (st.getBlock() instanceof ChestBlock || st.getBlock() instanceof BarrelBlock) {
                 t.act(t.ticks() - 1, Track.Kind.OPEN, goal);
@@ -226,7 +240,7 @@ public final class Yesterday extends Scene {
             BlockPos to = spots.isEmpty() ? here : spots.get(r.nextInt(spots.size()));
             List<BlockPos> way = Way.find(h, here, to, true, 4000);
             if (way.size() > 1) {
-                t.go(h, way, PACE * 0.9);
+                walks(h, t, way, PACE * 0.9);
                 t.stay(24 + r.nextInt(20), Vec3d.ofCenter(h.bed));
                 here = to;
             }
@@ -368,6 +382,9 @@ public final class Yesterday extends Scene {
         ServerWorld world = p.getServerWorld();
         if (!this.passed && m.ticks % 3 == 0) {
             this.shut(m, world);
+        } else if (this.passed && !this.shut && this.door.leaf()) {
+            // and what it has opened stands open till it falls to by itself, though a neighbour should shut it behind him
+            Doings.leaf(world, m.shot.dreamt(this.door.at()), true);
         }
         if (this.caughtFor > 0) {
             // it looks one in the face; and then it is morning

@@ -26,13 +26,18 @@ public final class Leaving {
     /** This is to be done whenever somebody leaves. */
     public static void tell(BiConsumer<ServerPlayerEntity, MinecraftServer> what) {
         if (ALL.isEmpty()) {
-            ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-                if (server.getPlayerManager() != null) {
-                    new ArrayList<>(server.getPlayerManager().getPlayerList()).forEach(p -> left(p.networkHandler));
-                }
-            });
+            stopping(server -> new ArrayList<>(server.getPlayerManager().getPlayerList()).forEach(p -> left(p.networkHandler)));
         }
         ALL.add(what);
+    }
+
+    /** This is to be done when a server goes down that has been up. (One that finds its port taken goes down as well, and has no worlds and nobody in them.) */
+    public static void stopping(java.util.function.Consumer<MinecraftServer> what) {
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            if (server.getPlayerManager() != null && server.getOverworld() != null) {
+                what.accept(server);
+            }
+        });
     }
 
     /** From the game: this connection is at its end. Once for each. */

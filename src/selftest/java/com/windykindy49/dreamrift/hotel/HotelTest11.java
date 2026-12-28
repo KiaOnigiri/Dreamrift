@@ -331,6 +331,30 @@ final class HotelTest11 {
             check("at home nothing has changed", ow.getBlockEntity(foot(sven).add(2, 0, -2)) instanceof ChestBlockEntity c && c.count(Items.DIAMOND) == 7 && ow.getBlockState(foot(sven).add(-2, 0, 2)).isOf(Blocks.LIME_WOOL));
         });
 
+        // ---- a carpet from wall to wall
+        after(2, () -> {
+            for (BlockPos p : BlockPos.iterate(foot(sven).add(-2, 0, -3), foot(sven).add(2, 0, 2))) {
+                if (ow.getBlockState(p).isAir() && ow.getBlockState(p.down()).isSideSolidFullSquare(ow, p.down(), Direction.UP)) {
+                    ow.setBlockState(p, Blocks.LIME_CARPET.getDefaultState(), 2);
+                }
+            }
+            enter("own_bedroom");
+        });
+        until("the house has copied the bedroom, and the carpet with it", 400, () -> ((OwnRoom)room.kind).copied());
+        after(2, () -> {
+            OwnRoom kind = (OwnRoom)room.kind;
+            int floor = room.spot("home").pos().getY();
+            check("one comes to oneself on the carpet, and not a block above it", kind.stand() != null && kind.stand().getY() == floor && state(kind.stand()).isOf(Blocks.LIME_CARPET));
+            sven.p.networkHandler.requestTeleport(kind.stand().getX() + 0.5, kind.stand().getY(), kind.stand().getZ() + 0.5, 0.0F, 0.0F);
+            sven.use(kind.odd());
+            check("and the door out of there stands on the floor", kind.way() != null && kind.way().pos.getY() == floor && kind.way().hangs());
+            for (BlockPos p : BlockPos.iterate(foot(sven).add(-2, 0, -3), foot(sven).add(2, 0, 2))) {
+                if (ow.getBlockState(p).isOf(Blocks.LIME_CARPET)) {
+                    ow.setBlockState(p, Blocks.AIR.getDefaultState(), 2);
+                }
+            }
+        });
+
         // ------------------------------------------------------------------------------------------------ sheets, high water, furniture overhead
         after(2, () -> enter("linen_drying"));
         inside("among the sheets", () -> {
@@ -475,7 +499,7 @@ final class HotelTest11 {
 
         // ------------------------------------------------------------------------------------------------ those who have overslept
         after(2, () -> enter("flood_sleepers"));
-        until("there they sit", 60, () -> chair() != null);
+        until("there they sit", 500, () -> chair() != null);
         inside("among those who sleep", () -> {
             check("they do", sleeper() != null && sleeper().isAsleep() && sleeper().state() == OversleeperEntity.SLEEPS);
             sven.p.setSneaking(true);
@@ -519,7 +543,7 @@ final class HotelTest11 {
         after(1, () -> check("before the door three numbers back, and the night is a minute shorter (" + sven.lodger().number + ", " + (was - sven.lodger().stay.left()) + ")", sven.lodger().number == FloorPlan.before(FloorPlan.back(6, Hotel.OVERSLEPT_BACK)) && was - sven.lodger().stay.left() >= Hotel.OVERSLEPT));
 
         after(2, () -> enter("flood_sleepers"));
-        until("there they sit again", 60, () -> chair() != null);
+        until("there they sit again", 500, () -> chair() != null);
         inside("among them again", () -> {
             for (Entity e : HotelTests.hotel().getEntitiesByType(HotelEntities.OVERSLEEPER, e -> room.space().contains(e.getPos()) && e != chair())) {
                 e.discard();

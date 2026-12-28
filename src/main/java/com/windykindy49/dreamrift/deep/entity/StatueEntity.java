@@ -79,7 +79,9 @@ public class StatueEntity extends Entity {
         this.homeX = ocean.x() + dx;
         this.homeZ = ocean.z() + dz;
         this.homeYaw = yaw;
-        this.refreshPositionAndAngles(this.homeX, this.level(ocean, this.homeX, this.homeZ), this.homeZ, yaw, 0.0F);
+        double y = this.level(ocean, this.homeX, this.homeZ);
+        // (somebody may have dug the letters away from there: they stand where the plain was)
+        this.refreshPositionAndAngles(this.homeX, Double.isNaN(y) ? White.TOP + 1.0 : y, this.homeZ, yaw, 0.0F);
     }
 
     /** How high one stands there. */

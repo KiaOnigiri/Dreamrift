@@ -423,6 +423,13 @@ public final class HomeShot implements BlockView {
         }
     }
 
+    /** As it was: with nothing of what the dream has put there. */
+    void bare() {
+        this.laid.clear();
+        this.laidThings.clear();
+        this.ground = null;
+    }
+
     boolean altered(BlockPos at) {
         Map<BlockPos, BlockState> over = this.laid.get(ChunkPos.toLong(at));
         return over != null && over.containsKey(at);

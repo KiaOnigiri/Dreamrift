@@ -331,11 +331,11 @@ public final class Stay {
         this.gain(Hotel.LATER);
     }
 
-    /** Whether the night stands still for this company: the moon is held in the waking world, or the master of the house is being fought. */
+    /** Whether the night stands still for this company: the moon is held in the waking world, or the master of the house is being fought, or has been and his guests have not had yet what they are to have. */
     private boolean stands() {
         Room hall = this.anchors.get(100);
         return com.windykindy49.dreamrift.core.BorrowedNight.nailed(this.world.getServer())
-            || hall != null && hall.kind instanceof com.windykindy49.dreamrift.hotel.room.Ballroom b && b.fight() != null && b.fight().on();
+            || hall != null && hall.kind instanceof com.windykindy49.dreamrift.hotel.room.Ballroom b && b.fight() != null && (b.fight().on() || b.owes());
     }
 
     // ------------------------------------------------------------------------------------------------ the tick

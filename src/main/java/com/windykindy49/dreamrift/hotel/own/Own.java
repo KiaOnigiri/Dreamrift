@@ -45,6 +45,7 @@ import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
 import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.core.Compat;
 import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
@@ -414,6 +415,10 @@ public final class Own {
         }
         if (held.isOf(OwnThings.PLATE)) {
             if (player instanceof ServerPlayerEntity p) {
+                if (Compat.guarded(world, low, p)) {
+                    // (on land that is guarded whoever guards it has the word, though this has been heard first)
+                    return ActionResult.PASS;
+                }
                 String no = hang(p, p.getServerWorld(), low, hit.getSide(), held);
                 if (no != null) {
                     refuse(p, no, low);
@@ -495,6 +500,8 @@ public final class Own {
             refuse(p, "wrong_key", at.pos);
             return;
         }
+        // (another number may have been written down at the desk since: what stands on the key follows, as it does on the plate)
+        key.getNbt().putInt("Number", s.number);
         if (!enabled(server) || SleepManager.isAsleep(p) && !SleepManager.isDreaming(p)) {
             // (in a morning that is none everything is as it should be but this)
             refuse(p, "stuck", at.pos);
@@ -826,11 +833,22 @@ public final class Own {
 
     // ------------------------------------------------------------------------------------------------ those who fit out the rooms
 
-    /** Has the number put up, or made larger, if it is not yet what has been paid for. Nobody moves walls about somebody who is inside. */
+    /** Has the number put up, or made larger, if it is not yet what has been paid for. Nobody moves walls about somebody who is inside, or on the threshold; whoever has left the game there is in nobody's way. */
     static void fit(Suite s) {
-        if (s.laid != s.size && s.visits().isEmpty() && !FITTING.containsKey(s.slot) && world(current) != null) {
+        Gate g = Gate.of(s);
+        if (s.laid != s.size && !lodges(s) && (g == null || !g.open) && !FITTING.containsKey(s.slot) && world(current) != null && Fitters.can(s)) {
             FITTING.put(s.slot, new Fitters(s, world(current)));
         }
+    }
+
+    /** Whether somebody is inside who is on the server: themselves, or their body while they dream. */
+    static boolean lodges(Suite s) {
+        for (Suite.Visit v : s.visits()) {
+            if (here(current, v)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static boolean fitted(Suite s) {
@@ -852,6 +870,17 @@ public final class Own {
                 }
             }
             if (f.done) {
+                it.remove();
+            }
+        }
+    }
+
+    /** The server stops, and they are in the midst of it: they see it through. Half a room would be taken for one that somebody has built, and stay half a room. */
+    static void hurry(MinecraftServer server) {
+        for (Iterator<Fitters> it = FITTING.values().iterator(); it.hasNext();) {
+            Fitters f = it.next();
+            if (f.begun() && Sight.there(world(server), f.suite.shell(f.suite.size))) {
+                f.finish();
                 it.remove();
             }
         }
@@ -1006,7 +1035,7 @@ public final class Own {
         if (s != null) {
             ASTRAY.remove(p.getUuid());
             if (!s.contains(p.getPos()) && Gate.of(s) == null || p.getY() < Suite.FLOOR - 6) {
-                Vec3d at = s.entry();
+                Vec3d at = s.entry(p.getWorld());
                 p.requestTeleport(at.x, at.y, at.z);
                 p.setVelocity(Vec3d.ZERO);
                 p.velocityModified = true;
@@ -1039,17 +1068,27 @@ public final class Own {
         }
     }
 
+    /** Whether those who sleep are counted here just now, for the waking world, and not by the game for the world of the numbers alone. */
+    private static boolean counting;
+
     /** Whoever lies in an ordinary bed in their number sleeps the night away as they would at home: the morning comes when all who are up in the world lie down too. */
     private static void slept(MinecraftServer server, ServerWorld room) {
         ServerWorld over = server.getOverworld();
         List<ServerPlayerEntity> all = new ArrayList<>(room.getPlayers());
-        boolean any = all.stream().anyMatch(PlayerEntity::canResetTimeBySleeping);
-        if (!any || !over.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE) || !night(server)) {
+        // (whoever has come here in a dream lies somewhere else)
+        all.removeIf(SleepManager::isAsleep);
+        if (all.stream().noneMatch(PlayerEntity::isSleeping) || !over.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE) || !night(server)) {
             return;
         }
+        counting = true;
+        boolean any = all.stream().anyMatch(PlayerEntity::canResetTimeBySleeping);
         all.addAll(over.getPlayers());
         all.removeIf(PlayerEntity::isSpectator);
         long asleep = all.stream().filter(PlayerEntity::canResetTimeBySleeping).count();
+        counting = false;
+        if (!any) {
+            return;
+        }
         int share = over.getGameRules().getInt(GameRules.PLAYERS_SLEEPING_PERCENTAGE);
         if (share > 100 || asleep * 100L < (long)share * all.size()) {
             return;
@@ -1138,7 +1177,7 @@ public final class Own {
     }
 
     private static boolean free(ServerWorld w, BlockPos at) {
-        return w.getBlockState(at).getCollisionShape(w, at).isEmpty() && w.getBlockState(at.up()).getCollisionShape(w, at.up()).isEmpty();
+        return com.windykindy49.dreamrift.core.Ground.open(w, at) && com.windykindy49.dreamrift.core.Ground.open(w, at.up());
     }
 
     // ------------------------------------------------------------------------------------------------ all that is listened to
@@ -1150,7 +1189,10 @@ public final class Own {
             forget();
             current = server;
         });
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> Gate.closeAll());
+        com.windykindy49.dreamrift.core.Leaving.stopping(server -> {
+            Gate.closeAll();
+            hurry(server);
+        });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             forget();
             current = null;
@@ -1168,6 +1210,8 @@ public final class Own {
             }
         });
         EntitySleepEvents.ALLOW_SETTING_SPAWN.register((player, pos) -> !is(player.getWorld()));
+        // (the game would have everybody up as soon as all in this world sleep, though it cannot bring the morning from here: see slept)
+        EntitySleepEvents.ALLOW_RESETTING_TIME.register(player -> counting || !is(player.getWorld()));
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
             if (entity instanceof ServerPlayerEntity hurt && source.getAttacker() instanceof LivingEntity by && by != hurt) {
                 if (is(hurt.getWorld()) && by instanceof PlayerEntity) {
@@ -1228,9 +1272,14 @@ public final class Own {
                 ServerPlayerEntity p = handler.player;
                 Suite s = p.isDisconnected() ? null : inside(p);
                 if (s != null) {
-                    if (!night(server) || !enabled(server) || byVisit(server, s, visit(p, s)) == null) {
+                    if (!night(server) || !enabled(server) || byVisit(server, s, visit(p, s)) == null || FITTING.containsKey(s.slot)) {
                         go(server, s, visit(p, s), !night(server) ? Why.DAWN : Why.BROKEN);
                     } else {
+                        if (!p.hasVehicle() && !p.getWorld().isSpaceEmpty(p)) {
+                            // (the walls have been moved out in the meantime, and something stands where they stood)
+                            Vec3d at = s.entry(p.getWorld());
+                            p.requestTeleport(at.x, at.y, at.z);
+                        }
                         welcome(p, s);
                         lodged(s);
                     }

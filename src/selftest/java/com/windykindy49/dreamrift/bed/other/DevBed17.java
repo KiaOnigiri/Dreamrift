@@ -9,6 +9,7 @@ import com.windykindy49.dreamrift.DevBedDoor;
 import com.windykindy49.dreamrift.bed.Rooms;
 import com.windykindy49.dreamrift.bed.block.GlowStar;
 import com.windykindy49.dreamrift.bed.block.Marks;
+import com.windykindy49.dreamrift.bed.entity.BedEntities;
 import com.windykindy49.dreamrift.bed.entity.PloughEntity;
 import com.windykindy49.dreamrift.bed.entity.ShipEntity;
 import com.windykindy49.dreamrift.bed.entity.StickerEntity;
@@ -34,6 +35,7 @@ import net.minecraft.util.math.Vec3d;
 /** b17: what one brings home from there. Stickers on a block and on a helmet; a page read aloud, a bookmark; the ship out of the bottle, stars, the shield that is a wall, the dinosaur that ploughs, jam. */
 public final class DevBed17 {
     private static PloughEntity tin;
+    private static ShipEntity aground;
     private static BlockPos field;
     private static float fear;
 
@@ -99,6 +101,9 @@ public final class DevBed17 {
             good("the last of them comes off again", java.util.Arrays.equals(Stickers.on(screen.getCursorStack()), new int[]{3, 7}) && p.getInventory().containsAny(s -> s.isOf(BedItems.STICKER) && Stickers.which(s) == 21));
             screen.setCursorStack(ItemStack.EMPTY);
             p.getInventory().clear();
+            // (things that are worn lie in piles only in other mods)
+            ItemStack pile = new ItemStack(Items.LEATHER_HELMET).copyWithCount(5), two = pile.copyWithCount(1);
+            good("on one helmet a sticker goes, and on a pile of them it does not: it would be on each", !Stickers.stick(pile, 3) && Stickers.on(pile).length == 0 && Stickers.stick(two, 3) && Stickers.peel(two.copyWithCount(2)).isEmpty() && Stickers.which(Stickers.peel(two)) == 3);
             // ---- the ship
             int y = DevBedDoor.ground();
             for (BlockPos q : BlockPos.iterate(30, y - 2, 30, 40, y - 1, 40)) {
@@ -125,6 +130,10 @@ public final class DevBed17 {
                     e.discard();
                 });
             }
+            // (and one that lies on land for now)
+            aground = new ShipEntity(BedEntities.SHIP, ow());
+            aground.refreshPositionAndAngles(12.5, y, 12.5, 0.0F, 0.0F);
+            ow().spawnEntity(aground);
             // ---- stars
             BlockPos beam = new BlockPos(22, y + 3, 22);
             ow().setBlockState(beam, Blocks.OAK_PLANKS.getDefaultState());
@@ -171,6 +180,8 @@ public final class DevBed17 {
                 ow().setBlockState(field.add(k, 0, 9), Blocks.FARMLAND.getDefaultState());
                 ow().setBlockState(field.add(k, 1, 9), ((CropBlock)Blocks.WHEAT).withAge(7));
             }
+            ow().setBlockState(field.add(1, 0, 13), Blocks.FARMLAND.getDefaultState());
+            ow().setBlockState(field.add(1, 1, 13), Blocks.MELON_STEM.getDefaultState());
             for (int cz = field.getZ() - 3 >> 4; cz <= field.getZ() + 30 >> 4; cz++) {
                 for (int cx = field.getX() - 3 >> 4; cx <= field.getX() + 3 >> 4; cx++) {
                     ow().setChunkForced(cx, cz, true);
@@ -200,10 +211,15 @@ public final class DevBed17 {
                     wide += is && Math.abs(x) > 1 ? 1 : 0;
                 }
             }
+            aground.fallDistance = 12.0F;
+            aground.move(net.minecraft.entity.MovementType.SELF, new Vec3d(0.0, -0.1, 0.0));
+            good("a ship that comes down hard on land is whole", !aground.isRemoved() && aground.isOnGround() && aground.fallDistance == 0.0F);
+            aground.discard();
             var corn = ow().getBlockState(field.add(0, 1, 9));
             int sheaves = near(ow(), ItemEntity.class, Vec3d.ofCenter(field.add(0, 1, 9)), 5.0).stream().filter(e -> e.getStack().isOf(Items.WHEAT)).mapToInt(e -> e.getStack().getCount()).sum();
             note("ploughed " + ploughed + " places, " + wide + " of them beside the way; he stands " + (tin.getZ() - field.getZ()) + " blocks on; sheaves " + sheaves + ", the corn " + corn);
             good("behind him lies ploughed land three wide", ploughed >= 60 && wide == 0 && tin.getZ() - field.getZ() > 24.0);
+            good("and what somebody has planted there he goes over and leaves standing", ow().getBlockState(field.add(1, 1, 13)).isOf(Blocks.MELON_STEM));
             good("the ripe corn he has cut and sown again", corn.getBlock() instanceof CropBlock c && c.getAge(corn) < 7 && sheaves >= 3);
             p.setSneaking(true);
             stand(p, ow(), tin.getX(), tin.getY(), tin.getZ() - 1.5, 0.0F, 0.0F);

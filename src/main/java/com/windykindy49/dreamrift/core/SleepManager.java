@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.core;
 import com.windykindy49.dreamrift.block.SleepHourglassBlock;
 import com.windykindy49.dreamrift.entity.SleepingBodyEntity;
 import com.windykindy49.dreamrift.item.DreamVialItem;
+import com.windykindy49.dreamrift.mixin.ShoulderAccessor;
 import com.windykindy49.dreamrift.net.Net;
 import com.windykindy49.dreamrift.registry.ModBlocks;
 import com.windykindy49.dreamrift.registry.ModEffects;
@@ -20,7 +21,6 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -99,6 +99,7 @@ public final class SleepManager {
                 Passage.DROWSY.send(player, null, FALLING_ASLEEP);
                 Dreamer d = DreamerState.of(player);
                 DreamWorld.ahead(player.getServer(), d, player.getUuid());
+                com.windykindy49.dreamrift.plane.Plane.thought(pos.getX(), pos.getZ());
                 if (com.windykindy49.dreamrift.plane.Anchor.at(d) != null) {
                     // (they are not going to stay in their own dream, but come out by their anchor)
                     com.windykindy49.dreamrift.plane.Plane.ahead(player, d, true);
@@ -144,7 +145,7 @@ public final class SleepManager {
                 looked(handler.player);
             }
         });
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+        Leaving.stopping(server -> {
             if (server.getPlayerManager() == null) {
                 return;                                                      // it did not come up at all: its port was taken, or its world could not be read
             }
@@ -326,7 +327,8 @@ public final class SleepManager {
             if (server.getTicks() % 40 == 0 && Stars.has(d, "guardian", 1) && Garden.inOwn(player, d)) {
                 player.addStatusEffect(new StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.STRENGTH, 100, 0, true, false, false));
             }
-            if (slept >= MAX_SLEEP) {
+            // (the hotel has a dawn of its own, and it may be a late one: mornings are for sale there, nights are poured out, and none goes by while its master is fought)
+            if (slept >= MAX_SLEEP && !com.windykindy49.dreamrift.hotel.Hotel.is(player.getWorld())) {
                 wake(player, Wake.TIMEOUT, 0.0F, null);
                 continue;
             }
@@ -451,9 +453,29 @@ public final class SleepManager {
         return false;
     }
 
+    private static boolean ours(World world) {
+        return world.getRegistryKey().getValue().getNamespace().equals(com.windykindy49.dreamrift.Dreamrift.ID);
+    }
+
+    /** A bird on their shoulder stays where they lie or sit: in a dream it would be off at the first leap, and gone for good when the dream is over. */
+    private static void letsDown(ServerPlayerEntity player) {
+        ShoulderAccessor on = (ShoulderAccessor)player;
+        if (!player.getShoulderEntityLeft().isEmpty()) {
+            on.dreamrift$letsDown(player.getShoulderEntityLeft());
+            on.dreamrift$left(new net.minecraft.nbt.NbtCompound());
+        }
+        if (!player.getShoulderEntityRight().isEmpty()) {
+            on.dreamrift$letsDown(player.getShoulderEntityRight());
+            on.dreamrift$right(new net.minecraft.nbt.NbtCompound());
+        }
+    }
+
     /** Takes somebody from one world to another without that counting as leaving sleep: into a dream, from one layer of sleep to another, and back to their bed. Whoever goes from world to world goes this way. */
     public static void move(ServerPlayerEntity player, ServerWorld to, double x, double y, double z, float yaw, float pitch) {
         boolean over = player.getWorld() != to;
+        if (over && ours(to) && !ours(player.getWorld())) {
+            letsDown(player);
+        }
         // (what one has stood on stays behind: else it would be looked for in this world, at the place where it was in the other, and the whole server would wait till the ground there is made)
         player.supportingBlockPos = java.util.Optional.empty();
         moving = true;
@@ -472,6 +494,23 @@ public final class SleepManager {
             }
             player.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.ExperienceBarUpdateS2CPacket(player.experienceProgress, player.totalExperience, player.experienceLevel));
         }
+    }
+
+    /**
+     * What somebody has in hand over an open board, or has laid out to make something of, goes back into their pockets before these are changed for the others. The game does so itself, but not before they
+     * are taken out of the one world: then it falls to the ground there, in a dream that is taken down or beside a body that cannot pick it up, and a board writes down what lay on it after the reckoning.
+     */
+    private static void shut(ServerPlayerEntity player) {
+        net.minecraft.screen.ScreenHandler board = player.currentScreenHandler;
+        ItemStack held = board.getCursorStack();
+        if (!held.isEmpty()) {
+            board.setCursorStack(ItemStack.EMPTY);
+            player.getInventory().offerOrDrop(held);
+        }
+        if (board != player.playerScreenHandler) {
+            player.closeHandledScreen();
+        }
+        player.playerScreenHandler.onClosed(player);
     }
 
     /** The plot of the dream this dreamer is in: their own, or their host's when they sleep as someone's guest. */
@@ -656,6 +695,7 @@ public final class SleepManager {
         if (isAsleep(player) || DreamWorld.isDreamWorld(player.getWorld()) || player.hasStatusEffect(ModEffects.WEARINESS) || !player.isAlive()) {
             return false;
         }
+        shut(player);
         // (whoever sees themselves got out of bed a moment before the dream is there is not to think that sleep has not come)
         Passage.DROWSY.send(player, null, -1);
         // the dream of the sleep before may still be standing for its last seconds, with guests in it
@@ -1010,6 +1050,7 @@ public final class SleepManager {
         if (!d.asleep) {
             return;
         }
+        shut(player);
         // out of the room under the bed first, with one's own pockets again: whatever one wakes into, nothing of the room goes along
         com.windykindy49.dreamrift.bed.Rooms.beforeWake(player, d, reason);
         com.windykindy49.dreamrift.hotel.own.Own.beforeWake(player, d);

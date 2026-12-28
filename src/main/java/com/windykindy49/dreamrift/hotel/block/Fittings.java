@@ -836,7 +836,7 @@ public final class Fittings {
         protected final Map<Direction, VoxelShape> right;
 
         public Wide(Settings settings, double[] left, double[] right) {
-            super(settings, left);
+            super(settings.pistonBehavior(net.minecraft.block.piston.PistonBehavior.BLOCK), left);
             this.right = Shapes.of(right);
             this.setDefaultState(this.getDefaultState().with(PART, Part.LEFT));
         }
@@ -979,8 +979,8 @@ public final class Fittings {
 
         @Override
         public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
-            if (state.get(FULL) && random.nextInt(5) == 0) {
-                world.addParticle(ParticleTypes.POOF, pos.getX() + 0.5, pos.getY() + 0.55, pos.getZ() + 0.5, 0.0, 0.01, 0.0);
+            if (state.get(FULL) && random.nextInt(3) != 0) {
+                world.addParticle(com.windykindy49.dreamrift.waking.WakingThings.STEAM_PARTICLE, pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.12, pos.getY() + 0.55, pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.12, 0.0, 0.012, 0.0);
             }
         }
     }

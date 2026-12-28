@@ -1,32 +1,28 @@
 """The small solid things of the fourth and the fifth layer, in the hand of deep_props.py, which reads this file: the dreams in their balls of glass, the anchors, the book of the office, the telephone."""
 import math
-from deep_prop import Prop, Stuff
-from deep_props import (prop, PROPS, BRASS, COPPER, IRON, DARK, WOOD, OLD_WOOD, SHELL, PEARL, LIGHT, COLD, PAPER, RED, WHITE, NAVY, PLUM)
+from deep_prop import Prop
+from deep_props import (prop, PROPS, _Late, BRASS, COPPER, IRON, DARK, WOOD, OLD_WOOD, SHELL, PEARL, LIGHT, COLD, PAPER, RED, WHITE, NAVY, PLUM)
 
-RUST = Stuff('15151b', '24242c', '353640', '494c57', '626772', '7e8691', 'a4adb5', look='metal', base=0.54, step=0.11)
-MEADOW = Stuff('1d4a3e', '2c6a4e', '43885a', '66a566', '93c07a', 'c0d898', look='rough', base=0.52, step=0.11)
-LEAF = Stuff('173f3a', '265c4a', '3b7c56', '5d9c62', '8abb74', 'bcd792', look='leaves', base=0.50, step=0.11)
-SNOW = Stuff('8fa2c0', 'b2c1d8', 'd0dbea', 'e8eef6', 'ffffff', base=0.66, step=0.13)
-ROCK = Stuff('2c3448', '424c62', '5c687e', '7b889b', '9fabb8', 'c4ced6', look='rough', base=0.44, step=0.105)
-SEA_ = Stuff('153f5c', '20607e', '3486a0', '58adba', '92d2d0', 'd4f2e8', look='rough', base=0.60, step=0.10)
-WALL = Stuff('8c7a66', 'b09c80', 'cdbb9c', 'e4d6b8', 'f4ead2', base=0.58)
-CLOUD = Stuff('4e5a74', '6e7b94', '939fb4', 'b9c3d0', 'dde4ea', look='rough', base=0.60, step=0.13)
-SMOKE = CLOUD.but('8a92a6', 'aab2c2', 'ccd2dc', 'eaeef2', alpha=170)
-BEAM = Stuff('ffe6a0', 'fff0c4', 'fffbe8', look='flat', alpha=88)
-RAIN = Stuff('7fc4e0', 'a8dcee', 'd6f2fa', look='flat', alpha=190)
-SKIN = Stuff('a8704e', 'c88f68', 'e2b28a', 'f2d2ae', look='smooth', base=0.58)
-CLOTH = Stuff('10204a', '1c3270', '2e4a98', '4a6cba', '7a9ad6', 'b4c8ec', look='cloth', base=0.52, step=0.11)
-BAKELITE = Stuff('22050b', '45090f', '6c1218', '922024', 'b63632', 'd4594a', 'f09c84', look='smooth', base=0.56, step=0.12)
-GLASSY = Stuff('9fd0e6', 'c0e4f2', 'e2f6fc', 'ffffff', look='flat', alpha=60)
+RUST = _Late('15151b', '24242c', '353640', '494c57', '626772', '7e8691', 'a4adb5', n=9, round=0.4, contrast=0.9, grain=(3.0, 0.07), rise=0.08, shade=0.30, rim=0.05)
+MEADOW = _Late('1d4a3e', '2c6a4e', '43885a', '66a566', '93c07a', 'c0d898', n=8, round=0.2, contrast=0.7, grain=(2.0, 0.09), rise=0.12, shade=0.26)
+LEAF = _Late('173f3a', '265c4a', '3b7c56', '5d9c62', '8abb74', 'bcd792', n=9, round=0.5, contrast=0.9, grain=(1.8, 0.16), rise=0.16, shade=0.30)
+SNOW = _Late('8fa2c0', 'b2c1d8', 'd0dbea', 'e8eef6', 'ffffff', n=8, round=0.4, contrast=0.8, grain=(3.0, 0.03), rise=0.14, shade=0.26, lift=0.08)
+ROCK = _Late('2c3448', '424c62', '5c687e', '7b889b', '9fabb8', 'c4ced6', n=8, round=0.4, contrast=0.9, grain=(2.4, 0.10), rise=0.12, shade=0.30)
+SEA_ = _Late('153f5c', '20607e', '3486a0', '58adba', '92d2d0', 'd4f2e8', n=8, round=0.1, contrast=0.7, grain=(2.4, 0.10), rise=0.05, shade=0.20, lift=0.04)
+WALL = _Late('8c7a66', 'b09c80', 'cdbb9c', 'e4d6b8', 'f4ead2', n=8, round=0.2, contrast=0.7, grain=(3.0, 0.04), rise=0.10, shade=0.28)
+CLOUD = _Late('4e5a74', '6e7b94', '939fb4', 'b9c3d0', 'dde4ea', n=8, round=0.6, contrast=0.8, grain=(2.6, 0.06), rise=0.16, shade=0.24)
+SMOKE = _Late('8a92a6', 'aab2c2', 'ccd2dc', 'eaeef2', n=6, round=0.6, contrast=0.6, grain=(2.6, 0.06), rise=0.10, shade=0.10, alpha=170)
+BEAM = _Late('ffe6a0', 'fff0c4', 'fffbe8', n=4, round=0.0, contrast=0.3, lift=0.2, grain=None, rise=0.0, shade=0.0, solid=False, alpha=88)
+RAIN = _Late('7fc4e0', 'a8dcee', 'd6f2fa', n=4, round=0.0, contrast=0.4, lift=0.2, grain=None, rise=0.0, shade=0.0, solid=False, alpha=190)
+SKIN = _Late('a8704e', 'c88f68', 'e2b28a', 'f2d2ae', n=6, round=0.5, contrast=0.7, grain=None, rise=0.05, shade=0.2)
+CLOTH = _Late('10204a', '1c3270', '2e4a98', '4a6cba', '7a9ad6', 'b4c8ec', n=8, round=0.5, contrast=0.9, grain=(3.0, 0.05), rise=0.12, shade=0.28)
+BAKELITE = _Late('22050b', '45090f', '6c1218', '922024', 'b63632', 'd4594a', 'f09c84', n=10, round=0.45, contrast=1.0, grain=None, rise=0.10, shade=0.32, rim=0.08)
+GLASSY = _Late('9fd0e6', 'c0e4f2', 'e2f6fc', 'ffffff', n=6, round=0.0, contrast=0.2, grain=None, rise=0.0, shade=0.0, solid=False, alpha=60)
 
 DREAMS = ('house', 'tree', 'boat', 'bed', 'lighthouse', 'cat', 'train', 'mountain', 'hers')
 
 
 # ------------------------------------------------------------------ the ball of glass they all lie in
-GLINT = {(3, 5), (3, 6), (3, 7), (4, 4), (4, 5), (4, 6), (5, 3), (5, 4), (6, 3), (3, 9)}          # where the light lies on it, up on the left, and where what went through it comes out
-LOW = {(14, 16), (15, 15), (15, 16), (16, 14), (16, 15)}
-
-
 @prop
 def dream_glass():
     """Three boxes that go through one another, only what is outermost of them: a ball in steps. The light lies on it as on a bubble."""
@@ -39,16 +35,29 @@ def dream_glass():
     p.box('south', (-2, 6, 18), (18, 26, 22), GLASSY, sides='s u d w e')
 
     def film(t):
-        if min(t.w, t.h) < 20:
-            # the steps between: the edge of the ball
-            return (206, 232, 246, 120) if t.h == 4 and t.j in (0, 3) or t.w == 4 and t.i in (0, 3) else (196, 226, 242, 84)
-        e = min(t.i, t.w - 1 - t.i, t.j, t.h - 1 - t.j)
-        if t.side in 'nswe' and (t.i, t.j) in GLINT or t.side == 'u' and (t.i, t.j) in ((3, 3), (4, 3), (5, 3), (3, 4), (3, 5)):
-            return (255, 255, 255, 190)
-        if t.side in 'nswe' and (t.i, t.j) in LOW:
-            return (255, 236, 196, 100)
-        corner = (t.i in (1, t.w - 2)) and (t.j in (1, t.h - 2))
-        return (206, 232, 246, 104) if e == 0 or corner else (214, 238, 248, 40)
+        # how far to the rim one looks: at the middle of a face there is hardly anything, at its edges the glass is thick
+        dx, dy, dz = t.x - 8.0, t.y - 16.0, t.z - 8.0
+        main = t.fw >= 20 and t.fh >= 20
+        if main:
+            u, v = (t.fx + 0.5) / t.fw * 2 - 1, (t.fy + 0.5) / t.fh * 2 - 1
+            r = math.hypot(u, v)
+            a = 14 + 86 * max(0.0, r - 0.55) ** 1.5
+            c = [214, 238, 248]
+            # a long glint up on the left, a small one under it, and the light that has gone through, low on the right
+            if t.side in 'nswe' and -0.72 < u < -0.36 and -0.74 < v < -0.30 and abs((u + 0.52) + (v + 0.52)) < 0.17:
+                a, c = 190, [255, 255, 255]
+            if t.side in 'nswe' and -0.70 < u < -0.56 and -0.16 < v < 0.02:
+                a, c = 120, [255, 255, 255]
+            if t.side in 'nswe' and 0.44 < u < 0.80 and 0.50 < v < 0.78 and abs((u - 0.62) + (v - 0.62)) < 0.14:
+                a, c = 96, [255, 236, 196]
+            if t.side == 'u' and 0.30 < r < 0.62 and u < 0 and v < 0:
+                a, c = 104, [255, 255, 255]
+            return (c[0], c[1], c[2], int(min(255, a)))
+        # the steps between: the edge of the ball, a cold line that is a little warmer below
+        k = 1.0 if t.side in 'ud' else 0.8
+        low = max(0.0, -dy / 14.0)
+        edge = 1.0 if (t.fx in (0, t.fw - 1) and t.fw == 4) or (t.fy in (0, t.fh - 1) and t.fh == 4) else 0.6
+        return (int(196 + 40 * low), int(228 - 6 * low), int(246 - 40 * low), int(96 * k * edge + 24))
     p.over(film)
     return p
 
@@ -244,9 +253,9 @@ def dream_mountain():
         # every step is white on top, and it hangs over the edge
         if t.part in ('foot', 'slope', 'high'):
             if t.side == 'u':
-                return (236, 241, 250, 255)
+                return (236 - (t.fx * 7 + t.fy * 5) % 11, 242 - (t.fx * 3 + t.fy * 7) % 9, 250, 255)
             if t.side in 'nswe' and t.fy < 1 + (t.fx * 5 + len(t.part) + 'nswe'.index(t.side)) % 3:
-                return (216, 226, 241, 255) if t.fy else (236, 241, 250, 255)
+                return (222, 231, 244, 255) if t.fy else (240, 245, 252, 255)
         return None
     p.over(snowed)
     p.mark('tent', 'n', 0, 0, '.....\n.yYy.', {'y': (255, 206, 104, 255), 'Y': (255, 244, 200, 255)})
@@ -288,7 +297,8 @@ def _rusty(t):
     import skin
     n = skin._hash(int(t.x // 2) + 31, int(t.y // 2) * 7 + int(t.z // 2), 5)
     if n > 0.80 or t.y < 2.0 and n > 0.55:
-        return (126, 70, 46, 255) if n > 0.66 else (104, 56, 40, 255)
+        k = skin._hash(int(t.x) * 3 + int(t.y), int(t.z) + 11, 9)
+        return ((126, 70, 46, 255), (104, 56, 40, 255), (146, 90, 58, 255))[int(k * 3)]
     return None
 
 
@@ -378,35 +388,48 @@ def phone_lifted(): return _phone(3)
 
 
 # ------------------------------------------------------------------ the pearl table
-NACRE = Stuff('8a86a8', 'b0a8c6', 'd2c8de', 'ece2ec', 'fbf6f4', 'ffffff', base=0.70, step=0.13)
-VALVE = Stuff('54405e', '765a76', '9c7a8a', 'c29ea0', 'dfc0b8', 'f4dfd2', base=0.60, step=0.115)
+NACRE = _Late('8a86a8', 'b0a8c6', 'd2c8de', 'ece2ec', 'fbf6f4', 'ffffff', n=9, round=0.25, contrast=0.8, grain=(3.4, 0.10), rise=0.12, shade=0.20, lift=0.04)
+VALVE = _Late('4a3c50', '6c5668', '92767e', 'b8988e', 'd8bca6', 'f0dcc4', n=9, round=0.35, contrast=0.9, grain=(2.6, 0.08), rise=0.10, shade=0.30)
 
 
 @prop
 def pearl_table():
     """A shell that stands open on a foot of shellstone: the under valve is a bowl, the upper one leans back behind it like the back of a chair; what one lays in it lies in the hollow of a hand."""
     p = Prop('pearl_table')
-    p.box('foot', (3, 0, 3), (13, 2, 13), SHELL).box('foot2', (5, 2, 5), (11, 3, 11), SHELL)
-    p.box('stem', (6, 3, 6), (10, 8, 10), SHELL).box('collar', (5, 7, 5), (11, 8, 11), BRASS)
-    p.box('bowl', (3, 8, 3), (13, 10, 13), VALVE).box('floor', (2, 10, 2), (14, 11, 14), NACRE, sides='u')
-    p.box('front', (1, 10, 1), (15, 12, 2), VALVE).box('back', (1, 10, 14), (15, 12, 15), VALVE, like='front')
-    p.both('side', (1, 10, 2), (2, 12, 14), VALVE)
-    p.box('under', (1, 9.99, 1), (15, 10, 15), VALVE, sides='d')
-    t = ('x', -22.5, (8, 11, 14))
-    p.box('up', (3, 11, 14), (13, 25, 15), VALVE, turn=t).both('up_e', (1, 13, 14), (3, 22, 15), VALVE, turn=t).box('crest', (5, 25, 14), (11, 26, 15), VALVE, turn=t)
+    p.box('foot', (3, 0, 3), (13, 1.6, 13), SHELL); p.box('foot2', (4.4, 1.6, 4.4), (11.6, 3, 11.6), SHELL)
+    p.box('stem', (6, 3, 6), (10, 7.6, 10), SHELL); p.box('vane', (5.2, 3, 7.2), (10.8, 7.6, 8.8), SHELL); p.box('vane2', (7.2, 3, 5.2), (8.8, 7.6, 10.8), SHELL)
+    p.box('collar', (5, 7.4, 5), (11, 8.6, 11), BRASS)
+    p.box('bowl', (4, 8.6, 3), (12, 9.8, 13), VALVE); p.box('bowl2', (2, 9.8, 2), (14, 11, 14.4), VALVE)
+    p.box('floor', (2.2, 11, 2.2), (13.8, 11.3, 14), NACRE)
+    p.box('front', (3.2, 10.6, 0.8), (12.8, 12.4, 2.2), VALVE)
+    p.box('west', (0.8, 10.6, 3.2), (2.2, 12.4, 13), VALVE); p.box('east', (13.8, 10.6, 3.2), (15.2, 12.4, 13), VALVE, like='west')
+    p.box('nook', (1.6, 10.7, 1.6), (3.2, 12.3, 3.2), VALVE); p.box('nook2', (12.8, 10.7, 1.6), (14.4, 12.3, 3.2), VALVE, like='nook')
+    p.box('hinge', (4.4, 10.8, 13.4), (11.6, 13.2, 15.4), VALVE)
+    t = ('x', -22.5, (8, 12, 14.4))
+    p.box('mid', (5.6, 12, 14), (10.4, 25, 15.2), VALVE, turn=t); p.box('mid_in', (5.6, 12, 13.6), (10.4, 24.4, 14), NACRE, turn=t)
+    p.box('side', (2.8, 12.6, 14.1), (5.6, 24, 15.1), VALVE, turn=t); p.box('side_in', (2.8, 12.6, 13.7), (5.6, 23.4, 14.1), NACRE, turn=t)
+    p.box('side2', (10.4, 12.6, 14.1), (13.2, 24, 15.1), VALVE, turn=t, like='side'); p.box('side2_in', (10.4, 12.6, 13.7), (13.2, 23.4, 14.1), NACRE, turn=t, like='side_in')
+    p.box('wing', (0.6, 14.4, 14.2), (2.8, 21.8, 15), VALVE, turn=t); p.box('wing_in', (0.6, 14.4, 13.8), (2.8, 21.2, 14.2), NACRE, turn=t)
+    p.box('wing2', (13.2, 14.4, 14.2), (15.4, 21.8, 15), VALVE, turn=t, like='wing'); p.box('wing2_in', (13.2, 14.4, 13.8), (15.4, 21.2, 14.2), NACRE, turn=t, like='wing_in')
+    p.box('scallop', (6.8, 25, 14.1), (9.2, 25.8, 15.1), VALVE, turn=t); p.box('scallop1', (3.4, 24, 14.2), (5, 24.7, 15), VALVE, turn=t); p.box('scallop2', (11, 24, 14.2), (12.6, 24.7, 15), VALVE, turn=t, like='scallop1')
 
-    def ribs(q):
-        # the ribs of a scallop spread from the hinge; inside it is nacre
-        if q.part in ('up', 'up_e', 'crest') and q.side in 'ns':
-            groove = q.i in {10: (1, 3, 6, 8), 6: (1, 4), 2: (1,)}[q.w]
-            edge = q.part == 'crest' or q.part == 'up_e' and q.j == 0
-            if q.side == 'n' and not edge:
-                return NACRE.tone(-1 if groove else 1 if q.j < 2 and q.part == 'up' else 0)
-            return [-1 if groove else 1]
-        if q.part in ('front', 'side') and q.side in 'nswe':
-            return [-1 if q.i % 3 == 2 else 1 if q.j == 0 else 0]
-        if q.part == 'stem' and q.side in 'nswe':
-            return [-1 if q.i in (1, 3) else 0]
+    def ribs(t_):
+        # the ribs of a scallop spread from the hinge; within there is the shimmer of nacre, rose above and green below
+        if t_.part.startswith(('mid', 'side', 'wing')):
+            if t_.part.endswith('_in'):
+                if t_.side == 'n':
+                    k = (t_.fx + (1 if t_.part.startswith('side') else 0)) % 3
+                    return 0.06 if k == 0 else -0.05 if k == 1 else None
+                return None
+            if t_.side in 'ns':
+                return 0.08 if t_.fx % 2 == 0 else -0.09
+            return None
+        if t_.part in ('front', 'west', 'east') and t_.side in 'nswe':
+            return 0.09 if t_.fx % 2 == 0 else -0.09
+        if t_.part in ('front', 'west', 'east', 'nook', 'nook2') and t_.side == 'u':
+            return 0.10
+        if t_.part in ('bowl', 'bowl2') and t_.side in 'nswe':
+            return 0.06 if t_.fx % 3 == 0 else -0.06 if t_.fx % 3 == 1 else None
         return None
     p.over(ribs)
     # three dents along the front edge, for the pearls it takes

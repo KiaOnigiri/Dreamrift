@@ -208,6 +208,10 @@ public class ChainEntity extends Entity {
         BlockPos low = lower(st, pos);
         ItemStack held = player.getStackInHand(hand);
         if (held.isOf(WingThings.CHAIN) && on(world, low) == null) {
+            if (player instanceof net.minecraft.server.network.ServerPlayerEntity p && com.windykindy49.dreamrift.core.Compat.guarded(world, low, p)) {
+                // (on land that is guarded whoever guards it has the word, though this has been heard first: a stranger's chain would shut the household in)
+                return ActionResult.PASS;
+            }
             if (!world.isClient() && hang(world, low, hit.getSide(), player)) {
                 if (!player.isCreative()) {
                     held.decrement(1);

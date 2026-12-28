@@ -214,7 +214,7 @@ public final class Nobody extends Scene implements HomeShot.Ground {
 
     @Override
     Vec3d wakes(Morning m) {
-        BlockPos by = Way.near(this.home, Vec3d.ofCenter(this.shot.bed).add(0.0, 0.6, 0.0), 3);
+        BlockPos by = Way.bedside(this.home, 3);
         return by == null ? Vec3d.ofBottomCenter(this.shot.bed).add(0.0, 0.5625, 0.0) : Way.stand(this.home, by);
     }
 
