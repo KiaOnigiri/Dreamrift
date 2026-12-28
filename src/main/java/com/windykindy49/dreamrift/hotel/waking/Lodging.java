@@ -30,6 +30,7 @@ import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -47,6 +48,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.PersistentState;
 
@@ -358,6 +360,12 @@ public final class Lodging {
             return;
         }
         ServerWorld w = world(server, g.world);
+        if (g.cell < 0) {
+            // (which of the corridors it was is not written down, but is to be seen by where they stand; unless somebody else has been put there since)
+            int c = (int)Math.round(p.getX() / 64.0);
+            g.cell = r.guests.stream().anyMatch(o -> o.cell == c) ? -1 : c;
+        }
+        things(g, w);
         door(w, new Vec3d(g.x, g.y, g.z), g.yaw, g.number, false);
         com.windykindy49.dreamrift.core.SleepManager.move(p, w, g.x, g.y, g.z, g.yaw, 0.0F);
         p.fallDistance = 0.0F;
@@ -365,6 +373,20 @@ public final class Lodging {
             weak(p);
         }
         raze(g);
+    }
+
+    /** What they have let fall in the corridor goes out with them: it would be taken down with it. */
+    private static void things(Guest g, ServerWorld w) {
+        RoomPlan plan = g.cell < 0 ? null : RoomPlans.plan("strange_corridor");
+        ServerWorld hotel = Hotel.world(w.getServer());
+        if (plan == null || hotel == null) {
+            return;
+        }
+        int[] b = box(plan, g.cell);
+        for (ItemEntity e : hotel.getEntitiesByClass(ItemEntity.class, new Box(b[0], b[1], b[2], b[3] + 1.0, b[4] + 1.0, b[5] + 1.0), Entity::isAlive)) {
+            w.spawnEntity(new ItemEntity(w, g.x, g.y + 0.3, g.z, e.getStack().copy()));
+            e.discard();
+        }
     }
 
     private static void raze(Guest g) {
