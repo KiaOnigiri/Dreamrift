@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.quiet.guards;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.quiet.Duty;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import com.windykindy49.dreamrift.quiet.QuietWorld;
@@ -41,7 +42,7 @@ public class WatchCatEntity extends CatEntity {
     public static double SEES = 9.0, STRIKES = 7.0;
     public static int BREATH = 46;
     /** How much of the depth of a sleep its purring gives in a second. */
-    public static double PURRS = 0.45;
+    public static double PURRS = 0.25;
     private BlockPos post;
     private LivingEntity prey;
     private int rest, leaps, wild;
@@ -141,7 +142,7 @@ public class WatchCatEntity extends CatEntity {
         if (QuietWorld.is(world)) {
             Duty duty = Duty.of(this);
             if (duty != null && duty.head().squaredDistanceTo(this.getPos()) < 49.0) {
-                duty.soothes((float)PURRS * 2.0F);
+                duty.soothes("cat", 40, (float)PURRS * 2.0F);
             }
         }
         for (PlayerEntity p : world.getEntitiesByClass(PlayerEntity.class, this.getBoundingBox().expand(5.0, 2.5, 5.0), p -> p.isAlive() && !p.isSpectator() && p.getHealth() < p.getMaxHealth())) {
@@ -179,7 +180,7 @@ public class WatchCatEntity extends CatEntity {
             return;
         }
         if (far < 1.5) {
-            e.damage(world.getDamageSources().mobAttack(this), (float)STRIKES);
+            Through.softly(e, world.getDamageSources().mobAttack(this), (float)STRIKES);
             world.playSound(null, this.getX(), this.getY(), this.getZ(), QuietThings.THROUGH, SoundCategory.NEUTRAL, 0.4F, 1.5F);
             this.prey = null;
             this.leaps = 0;

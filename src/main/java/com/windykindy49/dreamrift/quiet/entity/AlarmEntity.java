@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.quiet.entity;
 
 import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.quiet.Duty;
+import com.windykindy49.dreamrift.quiet.PillowItem;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -163,7 +164,7 @@ public class AlarmEntity extends NightEntity {
         if (nothing(source, amount)) {
             return false;
         }
-        if (source.getAttacker() instanceof PlayerEntity p && p.getMainHandStack().isOf(QuietThings.PILLOW)) {
+        if (source.getAttacker() instanceof PlayerEntity && PillowItem.soft(source)) {
             // a pillow does it no harm: it goes head over heels
             this.topples();
             return !this.getWorld().isClient();
