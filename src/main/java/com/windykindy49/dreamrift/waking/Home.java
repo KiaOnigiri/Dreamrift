@@ -27,8 +27,10 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -358,10 +360,16 @@ final class Home {
         return st.getBlock() instanceof SlabBlock ? st.with(SlabBlock.TYPE, SlabType.DOUBLE).with(SlabBlock.WATERLOGGED, false) : st;
     }
 
+    /** The planks a hatch is made of, if it is of wood. */
+    private static BlockState planks(BlockState st) {
+        Identifier id = Registries.BLOCK.getId(st.getBlock());
+        return Registries.BLOCK.getOrEmpty(id.withPath(id.getPath().replace("_trapdoor", "_planks"))).map(Block::getDefaultState).orElse(st);
+    }
+
     private BlockState common(List<BlockPos> of, BlockState otherwise) {
         Map<BlockState, Integer> n = new HashMap<>();
         for (BlockPos p : of) {
-            BlockState st = whole(this.at(p));
+            BlockState st = this.at(p).getBlock() instanceof TrapdoorBlock ? planks(this.at(p)) : whole(this.at(p));
             if (st.isOpaqueFullCube(this.shot, p) && !st.hasBlockEntity()) {
                 n.merge(st, 1, Integer::sum);
             }

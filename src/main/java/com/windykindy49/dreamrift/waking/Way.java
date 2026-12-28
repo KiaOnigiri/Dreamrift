@@ -10,6 +10,8 @@ import java.util.function.Predicate;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FenceGateBlock;
+import net.minecraft.block.TrapdoorBlock;
+import net.minecraft.block.enums.BlockHalf;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -53,22 +55,26 @@ final class Way {
     }
 
     /** Whether this is a piece of furniture: one does not walk over chests, beds and tables, not even in a dream. */
-    private static boolean thing(BlockState st) {
+    private static boolean thing(Home h, BlockPos at) {
+        BlockState st = h.at(at);
+        if (st.getBlock() instanceof TrapdoorBlock) {
+            // (a hatch that is shut is a table top with the floor one step under it; where there is none under it, it is the floor itself)
+            return !st.get(TrapdoorBlock.OPEN) && st.get(TrapdoorBlock.HALF) == BlockHalf.TOP && h.clear(at.down()) && !h.clear(at.down(2));
+        }
         return st.hasBlockEntity() || st.getBlock() instanceof net.minecraft.block.BedBlock || st.getBlock() instanceof net.minecraft.block.CraftingTableBlock || st.getBlock() instanceof net.minecraft.block.FenceBlock
             || st.getBlock() instanceof net.minecraft.block.AnvilBlock || st.getBlock() instanceof net.minecraft.block.AbstractCauldronBlock || st.getBlock() instanceof net.minecraft.block.ComposterBlock
-            || st.getBlock() instanceof WakingTableBlock || st.getBlock() instanceof WakingTableBlock.Chair || st.getBlock() instanceof WakingBlankBlock.Bed || st.getBlock() instanceof net.minecraft.block.GrindstoneBlock || st.getBlock() instanceof net.minecraft.block.StonecutterBlock || st.getBlock() instanceof net.minecraft.block.CakeBlock
-            || st.getBlock() instanceof net.minecraft.block.TrapdoorBlock && !st.get(net.minecraft.block.TrapdoorBlock.OPEN) && st.get(net.minecraft.block.TrapdoorBlock.HALF) == net.minecraft.block.enums.BlockHalf.TOP;
+            || st.getBlock() instanceof WakingTableBlock || st.getBlock() instanceof WakingTableBlock.Chair || st.getBlock() instanceof WakingBlankBlock.Bed || st.getBlock() instanceof net.minecraft.block.GrindstoneBlock || st.getBlock() instanceof net.minecraft.block.StonecutterBlock || st.getBlock() instanceof net.minecraft.block.CakeBlock;
     }
 
     /** Whether one stands here as one does: on the floor and not on the furniture. */
     static boolean floor(Home h, BlockPos p) {
-        return h.stands(p) && (!thing(h.at(p.down())) || sunk(h, p));
+        return h.stands(p) && (!thing(h, p.down()) || sunk(h, p));
     }
 
     /** Whether there is a rug here over a barrel or a chest that is let into the floor: one walks over it like over the rest. (Over a fence it is a table top.) */
     private static boolean sunk(Home h, BlockPos p) {
         for (Direction d : Direction.Type.HORIZONTAL) {
-            if (h.flat(p) && h.stands(p.offset(d)) && !thing(h.at(p.offset(d).down()))) {
+            if (h.flat(p) && h.stands(p.offset(d)) && !thing(h, p.offset(d).down())) {
                 return true;
             }
         }
