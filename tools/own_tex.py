@@ -238,6 +238,7 @@ def figures():
     return img
 
 # ------------------------------------------------------------------------------------------------ the sheet on the desk
+from even import strokes
 from hotel_gui import planks, frame, brass_line, stud, round_off, rect, INK
 BLUE = tones('122a52', '1c3d70', '28528e', '3768a8', '4c80be', '6c9ad0', '98bce2', n=11)
 CROSS = ('#.....#', '##...##', '.##.##.', '..###..', '.##.##.', '##...##', '#.....#')
@@ -256,8 +257,7 @@ def own_sheet():
     x0, y0 = 8, 24
     for j in range(PLAN):
         for i in range(PLAN):
-            n = nz(i, j, 4, 19, 19, PLAN, PLAN)
-            t = 3.4 + (n - 0.5) * 1.3 - 0.008 * j
+            t = 3.0
             if (i - 7) % 10 == 0 or (j - 6) % 10 == 0:
                 t += 0.75                                                         # its squares
             if (i - 7) % 50 == 0 or (j - 6) % 50 == 0:
@@ -278,10 +278,10 @@ def own_sheet():
         stud(img, x0 + a, y0 + b)
     # ---- the leaf of paper with the doors and the keys
     x1, y1, w1, h1 = 130, 22, 166, 113
+    fibre = strokes(w1, h1, 6, 0.003, (2, 5), 0.6)
     for j in range(h1):
         for i in range(w1):
-            n = nz(i, j, 6, 23, 17, w1, h1) * 0.9 - 0.45
-            t = 8.2 + n - j * 0.006
+            t = 8.0 + fibre[j, i] * 0.5
             e = min(i, j, w1 - 1 - i, h1 - 1 - j)
             if e == 0:
                 t -= 2.6 if (i == w1 - 1 or j == h1 - 1) else 0.6
@@ -313,23 +313,24 @@ def own_sheet():
             for i, ch in enumerate(row):
                 if ch == '#':
                     put(img, ox + 2 + i, 2 + j, ink)
-    # ---- the little board by the inner door: its head (21), one row (23), its foot (7)
-    planks(img, 352, 0, 160, 51, MAH, 4.2, 31, 23)
+    # ---- the little board by the inner door, wide enough for where a door stands: its head (21), one row (23), its foot (7)
+    bx, by, bw = 312, 16, 196
+    planks(img, bx, by, bw, 51, MAH, 4.2, 31, 23)
     for j in range(51):
-        for i, t in ((0, 1.0), (1, 7.0), (2, 5.5), (157, 2.5), (158, 1.5), (159, 0.5)):
-            put(img, 352 + i, j, tone(MAH, t))
-    for i in range(160):
-        put(img, 352 + i, 0, tone(MAH, 1.0)); put(img, 352 + i, 50, tone(MAH, 0.5))
-        if 0 < i < 159:
-            put(img, 352 + i, 1, tone(MAH, 8.0)); put(img, 352 + i, 49, tone(MAH, 1.5))
-    brass_line(img, 354, 17, 156)
-    for x, y in ((356, 4), (506, 4)):
+        for i, t in ((0, 1.0), (1, 7.0), (2, 5.5), (bw - 3, 2.5), (bw - 2, 1.5), (bw - 1, 0.5)):
+            put(img, bx + i, by + j, tone(MAH, t))
+    for i in range(bw):
+        put(img, bx + i, by, tone(MAH, 1.0)); put(img, bx + i, by + 50, tone(MAH, 0.5))
+        if 0 < i < bw - 1:
+            put(img, bx + i, by + 1, tone(MAH, 8.0)); put(img, bx + i, by + 49, tone(MAH, 1.5))
+    brass_line(img, bx + 2, by + 17, bw - 4)
+    for x, y in ((bx + 4, by + 4), (bx + bw - 6, by + 4)):
         stud(img, x, y)
-    round_off(img, 352, 0, 160, 51)
+    round_off(img, bx, by, bw, 51)
     # ---- the slip on which the Porter answers
     for j in range(19):
         for i in range(168):
-            t = 8.4 + (nz(i, j, 8, 21, 7, 168, 19) - 0.5) * 0.9 - j * 0.03
+            t = 8.5
             if j == 0:
                 t = 9.6
             if j == 18 or i == 167:

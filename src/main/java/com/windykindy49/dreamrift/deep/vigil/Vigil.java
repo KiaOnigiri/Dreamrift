@@ -613,7 +613,7 @@ public final class Vigil {
             this.does(deep, here, null);
             return;
         }
-        if (here.isEmpty() && this.carried.isEmpty()) {
+        if (here.isEmpty() && this.arrived(deep)) {
             if (++this.alone > 160) {
                 this.leave(deep);
             }
@@ -768,7 +768,7 @@ public final class Vigil {
                 if (this.t == 120) {
                     this.carry(deep, here, Frame.FACE);
                 }
-                if (this.t >= 138 && this.carried.isEmpty()) {
+                if (this.t >= 138 && this.arrived(deep)) {
                     this.won(deep);
                 }
             }
@@ -995,7 +995,7 @@ public final class Vigil {
         if (this.t == CARRIES_AT) {
             this.carry(deep, here, this.frame + 1);
         }
-        if (this.t >= STARTLED_LASTS && this.carried.isEmpty()) {
+        if (this.t >= STARTLED_LASTS && this.arrived(deep)) {
             this.move(deep, this.frame + 1);
         }
     }
@@ -1036,8 +1036,15 @@ public final class Vigil {
                 p.velocityModified = true;
             });
         }
-        // (whoever leaves in the meantime is not waited for)
-        deep.getServer().execute(() -> this.carried.removeIf(u -> deep.getServer().getPlayerManager().getPlayer(u) == null));
+    }
+
+    /** Whether nobody is on the way any more. Whoever has woken, died or left the game behind the haze does not come, and is not waited for. */
+    private boolean arrived(ServerWorld deep) {
+        this.carried.removeIf(u -> {
+            ServerPlayerEntity p = deep.getServer().getPlayerManager().getPlayer(u);
+            return p == null || !Deep.waits(p);
+        });
+        return this.carried.isEmpty();
     }
 
     // ---- the end

@@ -29,8 +29,9 @@ public final class PaperScreens {
     private PaperScreens() {
     }
 
-    /** Draws the picture of a photograph into a place of the screen, faded as it is. */
-    static void picture(DrawContext context, ItemStack photo, int x, int y, int w, int h) {
+    /** Draws the picture of a photograph dot for dot, faded as it is. */
+    static void picture(DrawContext context, ItemStack photo, int x, int y) {
+        int w = PhotoLab.W, h = PhotoLab.H;
         Identifier id = PhotoLab.texture(PhotoLab.id(photo));
         if (id == null) {
             context.fill(x, y, x + w, y + h, 0xFF4C5A60);
@@ -38,7 +39,7 @@ public final class PaperScreens {
             context.fill(x, y, x + w, y + h, (int)(wave * 40.0F) << 24 | 0xC8DCE0);
             return;
         }
-        context.drawTexture(id, x, y, w, h, 0.0F, 0.0F, PhotoLab.W, PhotoLab.H, PhotoLab.W, PhotoLab.H);
+        context.drawTexture(id, x, y, 0.0F, 0.0F, w, h, w, h);
         float faded = PhotoLab.faded(photo);
         if (faded > 0.01F) {
             context.fill(x, y, x + w, y + h, (int)(faded * 250.0F) << 24 | 0xE6E0D0);
@@ -74,11 +75,14 @@ public final class PaperScreens {
         public void render(DrawContext context, int mouseX, int mouseY, float delta) {
             this.renderBackground(context);
             List<Text> lines = about(this.photo);
-            int w = Math.min(256, this.width - 60), h = w * 3 / 4;
-            while (h + 40 + lines.size() * 11 > this.height - 8) {
-                w -= 16;
-                h = w * 3 / 4;
+            // every dot of it takes as many dots of the window as any other: up to twice what a dot of the game's own pictures takes, or as many as there is room for
+            double own = this.client == null ? 1.0 : this.client.getWindow().getScaleFactor();
+            int n = Math.max(1, (int)(2.0 * own)), room = this.height - 42 - lines.size() * 11;
+            while (n > 1 && (PhotoLab.H * n / own > room || PhotoLab.W * n / own > this.width - 60)) {
+                n--;
             }
+            float k = (float)(n / own);
+            int w = net.minecraft.util.math.MathHelper.ceil(PhotoLab.W * k), h = net.minecraft.util.math.MathHelper.ceil(PhotoLab.H * k);
             int all = h + 34 + lines.size() * 11, x = (this.width - w) / 2, y = (this.height - all) / 2 + 8;
             // the card: white, a little uneven, its shadow under it
             context.fill(x - 7, y - 6, x + w + 11, y + h + 26, 0x50000000);
@@ -86,8 +90,12 @@ public final class PaperScreens {
             context.fill(x - 9, y - 9, x + w + 9, y - 8, 0xFFF7F3E6);
             context.fill(x - 9, y + h + 22, x + w + 9, y + h + 23, 0xFFB9B09A);
             context.fill(x + w + 8, y - 8, x + w + 9, y + h + 23, 0xFFCDC5AF);
-            context.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFFA79F8A);
-            picture(context, this.photo, x, y, w, h);
+            context.getMatrices().push();
+            context.getMatrices().translate(x, y, 0.0F);
+            context.getMatrices().scale(k, k, 1.0F);
+            context.fill(-1, -1, PhotoLab.W + 1, PhotoLab.H + 1, 0xFFA79F8A);
+            picture(context, this.photo, 0, 0);
+            context.getMatrices().pop();
             int line = y + h + 29;
             for (Text t : lines) {
                 context.drawCenteredTextWithShadow(this.textRenderer, t, this.width / 2, line, 0xFFFFFF);
@@ -209,16 +217,16 @@ public final class PaperScreens {
                 int i = this.spread * 2 + side, px = x + (side == 0 ? 11 : WIDE - 11 - PAGE);
                 if (i < all.size()) {
                     ItemStack photo = all.get(i);
-                    int w = 112, h = 84, ax = px + (PAGE - w) / 2, ay = y + 18;
-                    context.fill(ax - 4, ay - 4, ax + w + 4, ay + h + 4, 0xFFEFE9D8);
-                    context.fill(ax - 4, ay + h + 3, ax + w + 4, ay + h + 4, 0xFFC2B89E);
-                    context.fill(ax + w + 3, ay - 4, ax + w + 4, ay + h + 4, 0xFFD2C9B2);
-                    picture(context, photo, ax, ay, w, h);
+                    int w = PhotoLab.W, h = PhotoLab.H, ax = px + (PAGE - w) / 2, ay = y + 14;
+                    context.fill(ax - 2, ay - 2, ax + w + 2, ay + h + 2, 0xFFEFE9D8);
+                    context.fill(ax - 2, ay + h + 1, ax + w + 2, ay + h + 2, 0xFFC2B89E);
+                    context.fill(ax + w + 1, ay - 2, ax + w + 2, ay + h + 2, 0xFFD2C9B2);
+                    picture(context, photo, ax, ay);
                     // four corners of dark paper hold it
                     for (int c = 0; c < 4; c++) {
-                        context.drawTexture(SHEET, c % 2 == 0 ? ax - 6 : ax + w - 4, c < 2 ? ay - 6 : ay + h - 4, 0, 300.0F + c % 2 * 10.0F, c / 2 * 10.0F, 10, 10, 512, 256);
+                        context.drawTexture(SHEET, c % 2 == 0 ? ax - 4 : ax + w - 6, c < 2 ? ay - 4 : ay + h - 6, 0, 300.0F + c % 2 * 10.0F, c / 2 * 10.0F, 10, 10, 512, 256);
                     }
-                    int line = ay + h + 9;
+                    int line = ay + h + 6;
                     List<Text> says = new java.util.ArrayList<>(about(photo));
                     if (!says.isEmpty() && photo.hasNbt() && photo.getNbt().contains("By")) {
                         says.set(0, Text.translatable("item.dreamrift.deep_photo.by.short", photo.getNbt().getString("By"), photo.getNbt().getInt("Day")));

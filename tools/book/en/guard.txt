@@ -29,15 +29,17 @@ Against the great ones no guard stands up. Those who are feared by name everybod
 
 ?midnight The Night Terror has taught them to look: they see farther now, by a quarter.
 
-?eater The Eater has taught them to mend: by morning a beaten guard is whole again.
+?eater_things The Eater has taught them to mend: by morning a beaten guard is whole again.
 
-?hotel_manager The Manager has taught them not to leave their post: they are awake as long as you are within ninety-six blocks.
+?hotel_watch The Manager has taught them not to leave their post: they are awake as long as you are within ninety-six blocks.
 
 ?bed_bogey_after The Bogey has taught them to lose nothing: whoever you take from its place remembers all it had there.
 
-?waking_table The Double has taught them to be in two places at once: you call, and the guard is here.
+?waking_guard The Double has taught them to be in two places at once: you call, and the guard is here.
 
 ?deep_names Insomnia has taught one of them not to doze. Which, you choose.
+
+?quiet_cockerel_beaten The First Cockerel has taught them to sit close: sixteen get along in one place now.
 
 // ------------------------------------------------------------
 @@ guard_owl.title
@@ -161,7 +163,7 @@ Legs of copper, a [[spindle|spindle]] on them, a needle in the eye. Whoever come
 
 @@ guard_spindle.1
 ## Thread
-Hold a ball of [[thread|dream thread]] or a [[spool|spool of moon thread]] to the spindle. How much is left can be seen by how thick it is wound. A ball lasts for eight throws, one notch of the spool for four. Moon thread holds for eight seconds. What was wound on last comes off first. Take the spindle away, and the balls that are still whole fall beside it; the one that was begun is lost.
+Hold a ball of [[thread|dream thread]] or a [[spool|spool of moon thread]] to the spindle. How much is left can be seen by how thick it is wound. A ball lasts for eight throws, one notch of the spool for four. Moon thread holds for eight seconds. What was wound on last comes off first. Take the spindle away, and the balls that are still whole fall beside it; the one that was begun is lost. Of the moon thread nothing is left.
 
 The spindle holds one at a time, and then takes three seconds to gather its thread.
 

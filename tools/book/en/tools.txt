@@ -31,7 +31,7 @@ Obtain an hourglass of sleep
 @@ hourglass
 > The sand has run out: time to wake.
 
-Stand it within three blocks of the bed and turn it before you sleep: for a third of the night, for half, or for all of it. When the sand has run through you wake by yourself, without waiting for the [[sleepless|Sleepless]]. The morning [[gifts|gift]] is still yours.
+Stand it within three blocks of the bed and turn it before you sleep: for a third of the night, for half, or for all of it. When the sand has run through you wake by yourself, without waiting for the [[sleepless|Sleepless]]. Only a [[time|full sleep]] leaves a [[gifts|gift]] in the morning, and a third or half of a night is too short for that.
 
 // ------------------------------------------------------------
 @@ alarm.title
@@ -79,11 +79,11 @@ Obtain a bed leash, a night light or wind chimes
 @@ bedside
 > Order by the bed: order in the dream.
 
-With a **night light** bad dreams come less often, and what somebody has [[seed|slipped into]] your dream does not take by it.
+With a **night light** within three blocks of the bed bad dreams come less often, and what somebody has [[seed|slipped into]] your dream does not take.
 
 **Wind chimes** ring and give a redstone signal when anybody within sixteen blocks falls asleep or wakes.
 
-**A bed leash** keeps the body where it is. One who is tied will not get up and wander in their sleep, whatever is thrown at them.
+**A bed leash** within two blocks of the bed keeps the body where it is. One who is tied will not get up and wander in their sleep, whatever is thrown at them.
 
 // ------------------------------------------------------------
 @@ lulling.title

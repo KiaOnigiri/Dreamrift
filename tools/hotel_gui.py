@@ -5,6 +5,7 @@ import math, os, sys
 from PIL import Image
 from hotel_kit import *
 from hotel_kit import _hash
+from even import strokes
 from px import save
 
 MAH, WAL = WOOD['mahogany'], WOOD['walnut']
@@ -16,14 +17,15 @@ def rect(img, x, y, w, h, c):
             put(img, x + i, y + j, c)
 
 def planks(img, x, y, w, h, r, base, seed, tall=18, along='x'):
-    """Boards laid one under another, each with its own run of grain. Repeats every `tall` rows, so that rows can be left out or added."""
+    """Boards laid one under another, each a little lighter or darker than the next, a dark seam under it and a few strokes of grain along it. Repeats every `tall` rows, so that rows can be left out or
+    added."""
+    high = tall // 2 if tall >= 12 else tall
+    grain = strokes(w if along == 'x' else h, tall, seed, 0.10, (6, 18), 0.4)
     for j in range(h):
         for i in range(w):
             a, b = (i, j) if along == 'x' else (j, i)
             b = b % tall
-            n = _hash(b // 1, 7, seed) * 1.1 - 0.55
-            k = _hash((a + int(_hash(b, 9, seed) * 60)) // (22 + int(_hash(b, 5, seed) * 20)), b, seed + 1)
-            t = base + n * 0.9 + (0.8 if k > 0.78 else -0.7 if k < 0.22 else 0.0)
+            t = base + (0.5 if b // high else 0.0) + (-1.5 if b % high == high - 1 else 0.5 if b % high == 0 else grain[b, a] * 0.8)
             put(img, x + i, y + j, tone(r, round(t * 2) / 2))
 
 def frame(img, x, y, w, h, r, hi, lo, line=None, corner=True):
@@ -54,7 +56,7 @@ def slot(img, x, y, r=INK, dark=True):
             elif edge_light:
                 t = 6.5 if dark else 9.6
             else:
-                t = 1.6 + (i + j) * 0.03 if dark else 6.2 + (i + j) * 0.03
+                t = 2.0 if dark else 6.5
                 if (i == 1 or j == 1):
                     t -= 0.6
             put(img, x - 1 + i, y - 1 + j, tone(r, round(t * 2) / 2))
@@ -120,8 +122,7 @@ def desk():
     # the paper the guest's own things lie on
     for j in range(36, 133):
         for i in range(MID):
-            n = nz(i, j, 5, 23, 17, 176, 97) * 0.9 - 0.45
-            put(img, LEFT + i, j, tone(PAPER, round((8.0 + n - (j - 36) * 0.008) * 2) / 2))
+            put(img, LEFT + i, j, tone(PAPER, 8.0))
     for x0, w in ((0, LEFT), (LEFT + MID, RIGHT)):                             # edges of the side boards
         for j in range(133):
             put(img, x0, j, tone(WAL, 6.0)); put(img, x0 + w - 1, j, tone(WAL, 1.5))
@@ -189,21 +190,21 @@ kKKk....kKKk
 def machine():
     img = new(256, 256)
     r = DYE['red']
-    for j in range(132):
+    H = 122
+    for j in range(H):
         for i in range(176):
-            t = 5.6 - (i + j * 0.8) * 0.011 + nz(i, j, 3, 40, 30, 176, 132) * 0.5
-            put(img, i, j, tone(r, round(t * 2) / 2))
-    frame(img, 1, 1, 174, 130, r, 8.0, 2.0); frame(img, 0, 0, 176, 132, BRASS, 8.0, 3.0); frame(img, 2, 2, 172, 128, r, 6.5, 3.0)
-    round_off(img, 0, 0, 176, 132)
-    for x, y in ((5, 5), (169, 5), (5, 125), (169, 125)):
+            put(img, i, j, tone(r, 5.0 if j < 72 else 4.5))
+    frame(img, 1, 1, 174, H - 2, r, 8.0, 2.0); frame(img, 0, 0, 176, H, BRASS, 8.0, 3.0); frame(img, 2, 2, 172, H - 4, r, 6.5, 3.0)
+    round_off(img, 0, 0, 176, H)
+    for x, y in ((5, 5), (169, 5), (5, H - 7), (169, H - 7)):
         stud(img, x, y)
     # three lit windows, a cup behind each
     for k in range(3):
         x0 = 13 + k * 52
         for j in range(46):
             for i in range(46):
-                d = math.hypot((i - 22.5) / 23.0, (j - 20) / 26.0)
-                put(img, x0 + i, 22 + j, tone(WARM, round((8.6 - d * 3.0) * 2) / 2))
+                e = min(i, 45 - i, j, 45 - j)
+                put(img, x0 + i, 22 + j, tone(WARM, 5.5 if e < 3 else 6.5 if e < 8 else 7.5))
         frame(img, x0 - 1, 21, 48, 48, BRASS, 3.0, 8.5); frame(img, x0 - 2, 20, 50, 50, BRASS, 8.0, 3.5)
         for i in range(3, 43):                                                 # the shelf it stands on
             put(img, x0 + i, 61, tone(BRASS, 8)); put(img, x0 + i, 62, tone(BRASS, 4)); put(img, x0 + i, 63, tone(WARM, 4))
@@ -216,11 +217,11 @@ def machine():
 
 # ================================================================================================ the lift, and the lift that goes elsewhere
 def plate_field(img, x, y, w, h, base=6.0):
-    """Brushed brass."""
+    """Brass with a few strokes of the brush on it."""
+    brush = strokes(w, h, 3, 0.05, (5, 16))
     for j in range(h):
         for i in range(w):
-            t = base + (0.5 - i / w) * 1.6 + (_hash((i + int(_hash(j, 1, 3) * 90)) // 17, j, 4) - 0.5) * 1.1
-            put(img, x + i, y + j, tone(BRASS, round(t * 2) / 2))
+            put(img, x + i, y + j, tone(BRASS, base + brush[j, i] * 0.5))
 
 def round_key(img, x, y, d, state):
     """A round button of the lift: 0 at rest, 1 under the finger, 2 lit."""
@@ -237,9 +238,9 @@ def round_key(img, x, y, d, state):
                 put(img, x + i, y + j, tone(BRASS, 8.5 if i + j < d - 2 else 4.0))
             else:
                 if state == 2:
-                    put(img, x + i, y + j, tone(WARM, round((9.4 - q * 0.45) * 2) / 2))
+                    put(img, x + i, y + j, tone(WARM, 9.5 if q < d * 0.17 else 8.5 if q < d * 0.28 else 7.5))
                 else:
-                    t = 9.0 - (i + j) * 0.10 + (0.8 if state == 1 else 0.0)
+                    t = (9.0 if i + j < d * 0.8 else 8.0 if i + j < d * 1.25 else 7.0) + (0.5 if state == 1 else 0.0)
                     put(img, x + i, y + j, tone(LINEN if state == 0 else PAPER, round(t * 2) / 2))
 
 def lift():
@@ -276,7 +277,7 @@ def buttons():
             d = math.hypot((i - 14.5) / 14.0, (j - 12.5) / 11.0)
             if d < 1.0:
                 x, y = 14 + i, 170 + j
-                put(img, x, y, blend(img.getpixel((x, y)), tone(BRASS, 9.0), 0.42 * (1.0 - d)))
+                put(img, x, y, tone(BRASS, 6.5 if d > 0.62 else 7.0))
     for s in range(3):
         round_key(img, 112, s * 24, 22, s)
     return img
@@ -284,19 +285,20 @@ def buttons():
 # ================================================================================================ paper
 def page(img, x, y, w, h, side, seed):
     """One page of an open book: side -1 is the left one, 1 the right. It goes down towards the spine."""
+    fibre = strokes(w, h, seed, 0.003, (2, 5), 0.4)
     for j in range(h):
         for i in range(w):
             u = (w - 1 - i) if side < 0 else i                                 # from the spine
-            t = 9.4 - 3.6 * math.exp(-u / 7.0) + (nz(i, j, seed, 31, 27, w, h) - 0.5) * 0.9 - (0.7 if j > h - 4 else 0.0) - (0.6 if u > w - 3 else 0.0)
+            t = 9.2 - 3.6 * math.exp(-u / 5.0) - (0.7 if j > h - 4 else 0.0) - (0.6 if u > w - 3 else 0.0) + fibre[j, i] * 0.5
             put(img, x + i, y + j, tone(PAPER, round(t * 2) / 2))
 
 def opened(cover, seed):
     """An open book, 292 by 180, its covers a little larger than its pages."""
     img = new(512, 256)
+    pores = strokes(292, 180, seed, 0.05, (1, 2), 0.3)
     for j in range(180):
         for i in range(292):
-            e = min(i, 291 - i, j, 179 - j)
-            t = 5.0 + (1.6 if j == 0 or i == 0 else -1.8 if j == 179 or i == 291 else 0.0) + (_hash((i + j // 2) // 2, j, seed) - 0.5) * 0.9
+            t = 5.0 + (1.6 if j == 0 or i == 0 else -1.8 if j == 179 or i == 291 else pores[j, i] * 0.5)
             put(img, i, j, tone(cover, round(t * 2) / 2))
     round_off(img, 0, 0, 292, 180)
     for i in range(140, 152):
@@ -349,16 +351,10 @@ def arrows(img, r):
 
 def ledger():
     img = opened(DYE['green'], 57)
-    for x0 in (12, 152):
-        for k in range(8):                                                     # the lines guests write on
-            y = 40 + k * 17
-            for i in range(128):
-                put(img, x0 + i, y, blend(img.getpixel((x0 + i, y)), tone(DYE['light_blue'], 6), 0.55))
+    for x0 in (12, 152):                                                       # (the lines guests write on are ruled by the screen: the lists have other ones than the words)
         for i in range(128):
             for y in (20, 22):
                 put(img, x0 + i, y, blend(img.getpixel((x0 + i, y)), tone(DYE['red'], 6), 0.7))
-        for j in range(24, 164):
-            put(img, x0 + 98, j, blend(img.getpixel((x0 + 98, j)), tone(DYE['red'], 7), 0.45))
     arrows(img, DYE['green'])
     # a ribbon to keep the place
     for j in range(150, 180):
@@ -376,12 +372,13 @@ def number():
     round_off(img, 0, 0, 176, 104)
     for x, y in ((5, 5), (169, 5), (5, 97), (169, 97)):
         stud(img, x, y)
+    brush = strokes(108, 38, 6, 0.05, (5, 14))
     for j in range(38):
         for i in range(108):
             x, y = 34 + i, 26 + j
             if i in (0, 107) and j in (0, 37):
                 continue
-            t = 6.6 - (i + j) * 0.018 + (_hash(i // 9, j, 6) - 0.5) * 0.7
+            t = 4.5 + brush[j, i] * 0.5                                        # (darker than the digits that stand on it)
             if j == 0 or i == 0:
                 t = 9.0
             elif j == 37 or i == 107:
@@ -443,8 +440,8 @@ def velvet_folds(r, w, h, seed, hem=None, base=4.6):
                     if a <= x + s_ < b:
                         u = (x + s_ - a) / (b - a)
                         t = (math.sin(u * math.pi) ** 0.8 * 2.0 - 1.0) * 2.3 * deep[k] + (0.5 - u) * 1.5
-            t += base - v * 1.0 + (_hash(i, j // 3, seed + 3) - 0.5) * 0.35
-            put(img, i, j, tone(r, round(max(0.0, min(10.0, t)) * 2) / 2))
+            t += base - v * 1.0
+            put(img, i, j, tone(r, round(max(0.0, min(10.0, t)))))
     if hem:
         for i in range(w):
             for j in range(h - 14, h):
@@ -493,7 +490,7 @@ def lining():
                 a, b = (x + y) % 16, (x - y) % 16
                 u, v = min(a, 16 - a), min(b, 16 - b)
                 k = min(u, v)
-                t = 3.2 + 2.9 * (1 - math.exp(-k / 2.6)) + (1.1 if (a < 8) == (b >= 8) else -0.5) * (0.4 + k / 12) + (nz(x, y, 851 + part, 9, 9, 64, 64) - 0.5) * 0.8 - (0.5 if part else 0.0)
+                t = (3.0 if k == 1 else 4.0 if k < 4 else 5.0) + (1.0 if (a < 8) == (b >= 8) and k > 1 else 0.0) - (0.5 if part else 0.0)
                 c = tone(DYE['purple'], max(0.0, round(t * 2) / 2))
                 if u + v <= 1:
                     c = tone(BRASS, 8.5 if u + v == 0 else 5.0)
@@ -504,9 +501,9 @@ def lining():
             for x in range(64):
                 j = y if part == 0 else 13 - y
                 if j >= 11:
-                    c = tone(BRASS, (8.5, 6.0, 3.0)[j - 11] + 0.6 * math.sin(x * 0.29))
+                    c = tone(BRASS, (8.5, 6.0, 3.0)[j - 11])
                 else:
-                    t = 4.4 + (nz(x, y, 855 + part, 6, 4, 64, 16) - 0.5) * 2.0 + (1.2 if j == 0 else 0.0) - (1.4 if j == 10 else 0.0)
+                    t = 4.5 + (1.0 if j == 0 else 0.0) - (1.5 if j == 10 else 0.0)
                     c = tone(LEATHER, round(t * 2) / 2)
                     if j in (3, 8) and x % 4 < 3:
                         c = tone(PAPER, 7.5 if x % 4 == 0 else 6.0)
@@ -517,7 +514,7 @@ def lining():
                 e = min(i, 35 - i, j, 19 - j)
                 if e < 2 and min(i, 35 - i) + min(j, 19 - j) < 2:
                     continue
-                t = 9.0 if (i == 0 or j == 0) else 2.5 if (i == 35 or j == 19) else 6.6 - (i + j) * 0.03 + (_hash(i // 7, j, 857) - 0.5) * 0.7
+                t = 9.0 if (i == 0 or j == 0) else 2.5 if (i == 35 or j == 19) else 6.0
                 if e == 2:
                     t = 3.4 if i == 2 or j == 2 else 8.4
                 put(img, 64 + i, y0 + j, tone(BRASS, round(t * 2) / 2))
@@ -534,7 +531,7 @@ def lining():
                     put(img, 76 + i, y0 + 1 + j, tone(STEEL, 8.0 if j < 2 else 6.0 - j * 0.25 if 0 < i < 11 else 3.0))
         for j in range(16):
             for i in range(14):
-                t = 8.4 if i == 0 or j == 0 else 3.0 if i == 13 or j == 15 else 6.2 - (i + j) * 0.06
+                t = 8.5 if i == 0 or j == 0 else 3.0 if i == 13 or j == 15 else 6.0
                 put(img, 102 + i, y0 + j, tone(BRASS, round(t * 2) / 2))
         for x, y in ((104, 3), (111, 3), (104, 11), (111, 11)):
             stud(img, x, y0 + y)
@@ -704,12 +701,13 @@ def note():
     """A card of the house, 176 by 124, folded once across the middle; and beside it the twelve signs that stand over the words, 24 by 24 each."""
     img = new(256, 128)
     w, h = 176, 124
+    fibre = strokes(w, h, 861, 0.003, (2, 5), 0.4)
     for y in range(h):
         for x in range(w):
             if min(x, w - 1 - x) + min(y, h - 1 - y) < 2:
                 continue
-            t = 9.4 - (x + y) * 0.0035 + (nz(x, y, 861, 37, 29, w, h) - 0.5) * 0.9
-            t += -0.9 if y == 62 else 0.7 if y == 63 else -0.35 * math.exp(-abs(y - 62) / 4.0) if y < 62 else 0.25 * math.exp(-abs(y - 63) / 4.0)
+            t = (9.0 if y < 62 else 8.5) + fibre[y, x] * 0.5
+            t += -1.0 if y == 62 else 1.0 if y == 63 else 0.0
             e = min(x, w - 1 - x, y, h - 1 - y)
             if e == 0:
                 t = 4.5

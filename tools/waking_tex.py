@@ -3,6 +3,7 @@ what is wrong in the sky, and the small things in the air. Run after the other t
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageFilter
+from even import strokes
 from px import rgb, save
 from tone import M, tones, blend, at, step
 from skin import _hash as _part, _smooth
@@ -675,9 +676,12 @@ WWww............""".replace('WWWW WW', 'WWWWWW').replace('WtTW wl', 'WtTWwl'), {
 LINEN = tones('6b5c4a', 'a8977c', 'd2c3a6', 'e8dcc4', 'f3ead8', 'fbf5e8')
 
 
-def linen(x, y, seed=3):
-    """A spot of linen: one tone, and clumps of two more, longer than they are high."""
-    k = clumps(x * 0.6, y, seed, 2.2, 0.34, 0.66)
+THREADS = strokes(48, 48, 3, 0.05, (2, 5), 0.6)
+
+
+def linen(x, y):
+    """A spot of linen: one tone, and here and there a thread that is a little lighter or darker."""
+    k = THREADS[y % 48, x % 48]
     return LINEN[6] if k == 0 else blend(LINEN[6], LINEN[7 if k > 0 else 5], 0.5)
 
 
@@ -697,7 +701,7 @@ def talk():
             elif rim == 1:
                 c = LINEN[7] if x == 1 or y == 1 else LINEN[4]
             elif rim < 6:                                                                   # the hem is folded over: a little lighter, and it throws a shade inwards
-                c = LINEN[8] if clumps(x * 0.6, y, 4, 2.6, 0.0, 0.5) else LINEN[7]
+                c = LINEN[8]
             elif rim == 6:
                 c = LINEN[4]
             img.putpixel((x, y), c)
@@ -746,7 +750,7 @@ def talk():
                 rim = min(x, y, 23 - x, 17 - y)
                 if (x in (0, 23)) and (y in (0, 17)):
                     continue
-                c = (LINEN[8] if k else LINEN[5]) if clumps(x * 0.6, y, 5, 2.4, 0.0, 0.42) else (LINEN[7] if k else LINEN[4])
+                c = LINEN[8 if k else 5]
                 if rim == 0:
                     c = thread[0] if k else LINEN[1]
                 elif rim == 1:
@@ -760,9 +764,13 @@ def talk():
 PAPER = tones('5a4630', '9a8260', 'c4ae84', 'dccaa0', 'ecdfbe', 'f6edd4', 'fcf7e8')
 
 
-def sheet(x, y, seed=11):
-    """A spot of cheap paper: even, and here and there a cloudy place."""
-    return blend(PAPER[7], PAPER[6], 0.6) if clumps(x, y, seed, 7.0, 0.30, 0.62) else PAPER[7]
+FIBRES = strokes(64, 64, 11, 0.012, (2, 4), 0.35)
+
+
+def sheet(x, y):
+    """A spot of cheap paper: even, and here and there a fibre in it."""
+    k = FIBRES[y % 64, x % 64]
+    return PAPER[7] if k == 0 else blend(PAPER[7], PAPER[8 if k > 0 else 6], 0.6)
 
 
 @pic('gui/waking_note')
