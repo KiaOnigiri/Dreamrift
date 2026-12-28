@@ -106,13 +106,16 @@ public final class Elsewhere {
                 BedNet.crawl(player, BedNet.BACK, g.what);
             }
         }
-        for (Iterator<Away> it = PLACES.values().iterator(); it.hasNext();) {
-            Away a = it.next();
+        // (one who is bitten to death in one of them wakes in the middle of its tick, and what lies by their room goes with them)
+        for (Away a : new ArrayList<>(PLACES.values())) {
+            if (PLACES.get(key(a.plot, a.strip)) != a) {
+                continue;
+            }
             Map.Entry<UUID, Dreamer> host = Rooms.owner(server, a.plot);
             boolean old = host == null || host.getValue().sleepStart != a.sleep;
             if (a.players().isEmpty() && GOING.values().stream().noneMatch(g -> g.to == a) && (old || a.gone())) {
                 a.close();
-                it.remove();
+                PLACES.remove(key(a.plot, a.strip));
             } else {
                 a.tick();
             }
