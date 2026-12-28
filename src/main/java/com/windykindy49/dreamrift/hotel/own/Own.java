@@ -826,11 +826,22 @@ public final class Own {
 
     // ------------------------------------------------------------------------------------------------ those who fit out the rooms
 
-    /** Has the number put up, or made larger, if it is not yet what has been paid for. Nobody moves walls about somebody who is inside. */
+    /** Has the number put up, or made larger, if it is not yet what has been paid for. Nobody moves walls about somebody who is inside, or on the threshold; whoever has left the game there is in nobody's way. */
     static void fit(Suite s) {
-        if (s.laid != s.size && s.visits().isEmpty() && !FITTING.containsKey(s.slot) && world(current) != null) {
+        Gate g = Gate.of(s);
+        if (s.laid != s.size && !lodges(s) && (g == null || !g.open) && !FITTING.containsKey(s.slot) && world(current) != null) {
             FITTING.put(s.slot, new Fitters(s, world(current)));
         }
+    }
+
+    /** Whether somebody is inside who is on the server: themselves, or their body while they dream. */
+    static boolean lodges(Suite s) {
+        for (Suite.Visit v : s.visits()) {
+            if (here(current, v)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static boolean fitted(Suite s) {
@@ -1228,9 +1239,14 @@ public final class Own {
                 ServerPlayerEntity p = handler.player;
                 Suite s = p.isDisconnected() ? null : inside(p);
                 if (s != null) {
-                    if (!night(server) || !enabled(server) || byVisit(server, s, visit(p, s)) == null) {
+                    if (!night(server) || !enabled(server) || byVisit(server, s, visit(p, s)) == null || FITTING.containsKey(s.slot)) {
                         go(server, s, visit(p, s), !night(server) ? Why.DAWN : Why.BROKEN);
                     } else {
+                        if (!p.hasVehicle() && !p.getWorld().isSpaceEmpty(p)) {
+                            // (the walls have been moved out in the meantime, and something stands where they stood)
+                            Vec3d at = s.entry();
+                            p.requestTeleport(at.x, at.y, at.z);
+                        }
                         welcome(p, s);
                         lodged(s);
                     }
