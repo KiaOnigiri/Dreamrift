@@ -117,23 +117,23 @@ final class Hours {
         List.of(new Band(Who.THIEF, 0, 260, 4, 1, true)),
         List.of(new Band(Who.THIEF, 0, 200, 4, 1, true), new Band(Who.SLEEPLESS, 260, 420, 2, 1, false)),
         List.of(new Band(Who.DROP, 0, 220, 4, 1, true), new Band(Who.THIEF, 160, 260, 3, 1, true)),
-        List.of(new Band(Who.THIEF, 0, 260, 4, 2, false), new Band(Who.MOSQUITO, 200, 320, 2, 1, true)),
-        List.of(new Band(Who.DRAUGHT, 0, 200, 5, 1, true), new Band(Who.THIEF, 200, 330, 2, 1, true)),
-        List.of(new Band(Who.THIEF, 0, 170, 6, 1, true), new Band(Who.SHADOW, 240, 360, 2, 1, true)),
-        List.of(new Band(Who.CAT, 0, 0, 1, 1, true), new Band(Who.THIEF, 140, 200, 4, 1, true), new Band(Who.DRAUGHT, 300, 340, 2, 1, true)),
-        List.of(new Band(Who.THIEF, 0, 120, 8, 1, true), new Band(Who.DRAUGHT, 240, 300, 3, 1, true), new Band(Who.SLEEPLESS, 420, 0, 1, 2, false)));
+        List.of(new Band(Who.THIEF, 0, 220, 5, 2, false), new Band(Who.MOSQUITO, 200, 320, 2, 1, true)),
+        List.of(new Band(Who.DRAUGHT, 0, 180, 5, 1, true), new Band(Who.THIEF, 160, 250, 3, 2, true)),
+        List.of(new Band(Who.THIEF, 0, 170, 6, 2, true), new Band(Who.SHADOW, 240, 300, 3, 1, true)),
+        List.of(new Band(Who.CAT, 0, 0, 1, 1, true), new Band(Who.THIEF, 140, 200, 4, 2, true), new Band(Who.DRAUGHT, 260, 260, 3, 1, true)),
+        List.of(new Band(Who.THIEF, 0, 120, 8, 2, true), new Band(Who.DRAUGHT, 240, 240, 4, 1, true), new Band(Who.SLEEPLESS, 360, 360, 2, 2, false)));
 
     /** By a cocoon: whoever would like to have it open. */
     private static final List<List<Band>> SILK = List.of(
         List.of(new Band(Who.MAGPIE, 0, 300, 3, 1, true)),
         List.of(new Band(Who.MOTH, 0, 260, 3, 1, true), new Band(Who.MAGPIE, 180, 320, 2, 1, true)),
         List.of(new Band(Who.SLEEPLESS, 0, 300, 3, 2, false), new Band(Who.MAGPIE, 260, 0, 1, 2, true)),
-        List.of(new Band(Who.MAGPIE, 0, 210, 5, 1, true), new Band(Who.DRAUGHT, 240, 380, 2, 1, true)),
-        List.of(new Band(Who.DRAUGHT, 0, 220, 4, 1, true), new Band(Who.MOTH, 160, 260, 3, 1, true)),
-        List.of(new Band(Who.MAGPIE, 0, 240, 4, 2, true), new Band(Who.SHADOW, 260, 0, 1, 1, true)),
+        List.of(new Band(Who.MAGPIE, 0, 210, 5, 2, true), new Band(Who.DRAUGHT, 240, 380, 2, 1, true)),
+        List.of(new Band(Who.DRAUGHT, 0, 220, 4, 1, true), new Band(Who.MOTH, 160, 220, 4, 2, true)),
+        List.of(new Band(Who.MAGPIE, 0, 200, 5, 2, true), new Band(Who.SHADOW, 260, 360, 2, 1, true)),
         // four: nothing in the world is as good to a cat as what hangs on a thread
-        List.of(new Band(Who.CAT, 0, 0, 1, 1, true), new Band(Who.MAGPIE, 160, 240, 4, 1, true)),
-        List.of(new Band(Who.MAGPIE, 0, 130, 7, 1, true), new Band(Who.MOTH, 200, 300, 3, 1, true), new Band(Who.SLEEPLESS, 380, 0, 1, 2, false)));
+        List.of(new Band(Who.CAT, 0, 0, 1, 1, true), new Band(Who.MAGPIE, 160, 210, 4, 2, true)),
+        List.of(new Band(Who.MAGPIE, 0, 130, 7, 2, true), new Band(Who.MOTH, 200, 260, 3, 2, true), new Band(Who.SLEEPLESS, 360, 380, 2, 2, false)));
 
     private static final List<List<List<Band>>> ALL = List.of(CRADLE, NIGHT, CANDLE, EGG, GARDEN, BELOW, FORGE, SACK, SILK);
 
