@@ -14,7 +14,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 
+import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.hotel.Found;
 import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.hotel.HotelGuest;
@@ -66,6 +68,11 @@ public final class Gifts {
         return (bit(number) & ~g.raw().getInt(HAD)) != 0;
     }
 
+    /** Whether this dreamer has opened the parcel a part of the chapter waits for: "wing_gift_300" is the one after the three hundredth number. */
+    public static boolean opened(Dreamer d, String part) {
+        return HotelGuest.written(d) && (bit(Integer.parseInt(part.substring(part.lastIndexOf('_') + 1))) & HotelGuest.of(d).raw().getInt(HAD)) != 0;
+    }
+
     /** Somebody comes to a landing: if a parcel is due to them, it stands there. */
     static void landed(Lodger l, Room landing) {
         Room.Place at = landing.spot("gift");
@@ -107,7 +114,12 @@ public final class Gifts {
         DreamerState.of(p.getServer()).markDirty();
         r.sound(pos.toCenterPos(), WingThings.GIFT_OPENS, SoundCategory.BLOCKS, 1.0F, 1.0F);
         r.world().spawnParticles(ModParticles.DREAM_DUST, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 24, 0.25, 0.25, 0.25, 0.02);
-        Hotel.learn(p, "wing_gifts");
+        if (Sonnik.knows(DreamerState.of(p), "wing_gifts")) {
+            // (the chapter is there: there is more in it now)
+            Sonnik.call(p, "wing_gifts");
+        } else {
+            Hotel.learn(p, "wing_gifts");
+        }
         if (g.raw().getInt(HAD) == (1 << AT.length) - 1) {
             Hotel.grant(p, "wing_gifts");
         }

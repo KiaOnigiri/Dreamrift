@@ -7,6 +7,7 @@ from px import rgb, save
 from tone import M, Part as P, draw, blend, at, step, tones, ball, rod, sheet, level, facets, fade, glow, both, puff
 from skin import Skin, _hash, _smooth, cloth, soft
 from stuff import B, CLEAR, nz, ranked, even, tidy, paint, ramp_of, planks_tones, bark_tones, stamp
+from plain import settled
 from tex12 import digits, put, blank, over, ring, TEX
 
 MADE = {}
@@ -778,7 +779,7 @@ for _k in range(3):
 
 @made('environment/far_whale')
 def far_whale():
-    """White, for the game gives it its colour; but round: light on its back, shade under it."""
+    """White, for the game gives it its colour; but round, in four even tones: light on its back, shade under it, and the folds of its throat."""
     a = old('environment/far_whale')
     img = Image.new('RGBA', a.size, CLEAR)
     W, H = a.size
@@ -786,13 +787,13 @@ def far_whale():
         ys = [y for y in range(H) if a.getpixel((x, y))[3]]
         if not ys:
             continue
-        y0, y1 = ys[0], ys[-1]
+        y0, y1 = max(ys[0], 14), ys[-1]                                       # (what stands on its back, a hill and a tree, is all in the light)
         for y in ys:
-            k = (y - y0) / max(1, y1 - y0)
-            v = 255 - int(round(k * k * 5)) * 16 - (10 if _hash(x // 3, y, 361) < 0.18 else 0)
-            if k > 0.72 and (x + 1) % 4 == 0 and x < W * 0.6:
-                v -= 18                                                        # the folds of its throat
-            img.putpixel((x, y), (max(150, v - 6), max(150, v - 3), max(160, v), a.getpixel((x, y))[3]))
+            k = (y - y0) / max(1, y1 - y0) if y >= y0 else 0.0
+            n = 0 if k < 0.45 else 1 if k < 0.75 else 2
+            if n == 2 and (x + 1) % 4 == 0 and x < W * 0.6:
+                n = 3                                                          # the folds of its throat
+            img.putpixel((x, y), ((255, 255, 255), (228, 232, 238), (196, 202, 212), (170, 176, 190))[n] + (a.getpixel((x, y))[3],))
     return img
 
 
@@ -934,7 +935,7 @@ def screen(name, art, ramp='gold'):
         if rows:
             stamp(img, 95, 17, rows, {k: (ramp_of(r), t) for k, (r, t) in pal.items()})
         else:
-            img.alpha_composite(old('block/' + art).crop((0, 0, 16, 16)), (95, 17))                # between the name and the arrow
+            img.alpha_composite(settled(old('block/' + art), 'block/' + art + '.png').crop((0, 0, 16, 16)), (95, 17))                # between the name and the arrow
     return arrow_on(img, 176, 0, ramp)
 
 

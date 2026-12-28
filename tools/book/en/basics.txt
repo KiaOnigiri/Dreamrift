@@ -66,7 +66,7 @@ Of the third place the old interpreters write differently, each in his own way, 
 
 @@ layers.2
 ## What goes with you
-Everything you carried stays on the sleeping body, and not even an End chest will open in a dream. There you have other pockets, and whatever you put in them will wait for the next night.
+Everything you carried stays on the sleeping body, and not even an ender chest will open in a dream. There you have other pockets, and whatever you put in them will wait for the next night.
 
 Dreams gathered in a night melt by morning. Only a [[vial|vial]] saves them: it is one of the few things you can fall asleep with and still have when you wake. There are others. You will know them by their being with you in the morning.
 
@@ -83,7 +83,7 @@ A server can have nearly everything in this book its own way. Two files in the *
 
 **dreamrift-numbers.json** holds the numbers. More of them below.
 
-The same can be said by command, but commands listen to operators only.
+The chief of it can be said by command as well, but commands listen to operators only.
 
 @@ keeper.2
 ## Commands
@@ -96,6 +96,8 @@ All of them begin with **/dreamrift**. Without a second word each tells how thin
 **seepage** on or off: whether rooms change by their headboards. All that had gathered comes back when you turn it on again.
 
 **hotel** on, gentle or off, **waking**, **deep** and **bed** on or off: the chapters beside the way, each of which can be switched off.
+
+**ownrooms** on or off: whether guests of the hotel may have numbers of their own.
 
 **numbers**: about the numbers.
 
@@ -145,16 +147,16 @@ It writes itself. Take a thing in your hand, do a deed, come to a place, and the
 ## How chapters open
 Most often it is enough to take in your hand the thing a chapter is about. The rest wait for a deed or a place. Point at a closed chapter, and it will hint at what it is waiting for. A section where nothing is open yet does not so much as give its name.
 
-Loose pages lie in one old chest of the world in four. Read one, and some closed chapter opens.
+Loose pages lie in chests by monster spawners, in abandoned mineshafts, woodland mansions, ancient cities and the libraries of strongholds, in about one of four. Read one, and some closed chapter opens.
 
 You need not carry the book, it will write everything down without you. But if you do, you will hear it: when something has been added, it rustles, and a golden ribbon hangs out.
 
 ## How to get about in it
-Underlined words lead to other chapters, pale ones to those still closed. **The right mouse button** or Backspace goes back, **the wheel** and the arrows turn the pages. A little star stands by what has not been read. In the corner of a chapter there is a **ribbon** to mark what you need, up to eight of them. And on the first page a chapter can be **looked up** by name.
+Underlined words lead to other chapters, pale ones to those still closed. **The right mouse button** or Backspace goes back, **the wheel** and the arrows turn the pages. A little star stands by what has not been read. In the corner of a chapter there is a **ribbon** to mark what you need, up to eight of them. And on the first page an open chapter can be **looked up** by its name, or by a thing it tells of.
 
 @@ sonnik.2
 ## Where to get a thing
-If no recipe makes a thing, type its name on the first page. Its chapter says who drops it, what chest it lies in, who sells it, how it is caught or grown.
+You have held a thing in your hands, and no recipe makes it? Type its name on the first page. Its chapter says who drops it, what chest it lies in, who sells it, how it is caught or grown.
 
 @@ sonnik.3
 ## Beside EMI, REI and JEI
@@ -187,7 +189,7 @@ You can make a hunting ground of your own: a flower bed and a couple of lanterns
 
 @@ moth.2
 ## What to take from them
-A moth that is killed sheds a pinch or two of pollen, more with Looting. In any recipe that wants dreams, pollen passes for one.
+A moth that is killed sheds a pinch or two of pollen, more with Looting. In almost any recipe that wants dreams, pollen passes for one.
 
 Alive, it is taken with a net. It is needed for the [[lantern|lantern]], which then gathers pollen by itself.
 
@@ -213,7 +215,7 @@ Obtain a moth lantern
 A moth behind glass gives light and sheds a little all the time. It makes both a lamp and a money box.
 
 @@ lantern.1
-Stand it among flowers and forget about it. It will gather up to three pinches of pollen by itself, but only at night, and only if at least one flower grows within four blocks. Take them all out at once with an empty hand.
+Stand it among flowers and forget about it. It will gather up to three pinches of pollen by itself, but only at night, and only if at least one flower grows within four blocks. Use it, and you take them all out at once.
 
 And since it shines, wild moths come to it too.
 
@@ -251,7 +253,7 @@ Thrown, it bursts into a cloud. Whoever is caught in it yawns, and whoever yawns
 @@ sand.1
 An animal or a monster in the cloud sleeps for twenty seconds. It does not see you and does not hunt, but the first blow will wake it. Some will not sleep at all: the dragon, the Wither, the Warden, anything with more than a hundred and fifty health, and those who came out of a dream themselves.
 
-A player takes longer. The first handful makes one drowsy for fifteen seconds; the second, if you are quick, fells them. Whoever has a headboard of their own drops straight [[first_dream|into their dream]], and the [[body|body]] stays lying there. Others simply sleep for eight seconds. An [[brew|invigorating brew]] keeps it off, and a server may forbid putting players to sleep.
+A player takes longer. The first handful makes one drowsy for fifteen seconds; the second, if you are quick, fells them. Whoever has once slept by a headboard drops straight [[first_dream|into their dream]], and the [[body|body]] stays lying there. Others simply sleep for eight seconds. An [[brew|invigorating brew]] keeps it off, and a server may forbid putting players to sleep.
 
 And they say that one who is asleep [[spindle|can be visited]].
 
@@ -268,12 +270,12 @@ Obtain a core of sleep
 @@ core
 > To find a core: new furniture.
 
-Not one device for dreams works without it. One always lies in the chest of a [[shrine|sleeping shrine]], and one [[drowser|drowser]] in five leaves another.
+The heart of the chief devices for dreams. One always lies in the chest of a [[shrine|sleeping shrine]], and one [[drowser|drowser]] in five leaves another.
 
 @@ core.1
 Spend the first on a [[headboard|headboard]]; without that the rest is of no use. Dreaming does not use it up: set it and sleep as much as you like.
 
-The next ones will not be wasted either. Inside everything that works at night there is one like it.
+The next ones will not be wasted either. There is one like it in the [[pillow|travel pillow]], and in a few more things you will come to.
 
 // ------------------------------------------------------------
 @@ headboard.title

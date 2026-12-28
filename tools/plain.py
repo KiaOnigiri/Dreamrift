@@ -97,23 +97,34 @@ def calm(img, wide=1.0):
     return Image.fromarray(a)
 
 
+def _tones(img):
+    a = np.asarray(img.convert('RGBA')).reshape(-1, 4)
+    return len(np.unique(a[a[:, 3] > 0], axis=0))
+
+
+def settled(img, name):
+    """As this pass leaves the picture of that name: it goes through till it loses hardly any more, and one that has been through is left as it is. Whoever draws with the picture of a block before
+    this pass has come to it asks here (the screens of the stations: tex13.py)."""
+    for _ in range(6 if name in THINGS else 0):
+        now = calm(img, WIDE[name])
+        if _tones(img) <= _tones(now) + 3:
+            break
+        img = now
+    if name in THINGS or name in SHEER:
+        a = np.asarray(img.convert('RGBA')).copy(); depth = sheer(a[..., 3])
+        if (depth != a[..., 3]).any():
+            a[..., 3] = depth; img = Image.fromarray(a)
+    return img
+
+
 if __name__ == '__main__':
-    # blocks and things some of the passes save by themselves, without asking px.save; each goes through it till it loses hardly any more, and one that has been through it is left as it is
+    # blocks and things some of the passes save by themselves, without asking px.save
     import os
     from px import OUT
-    tones = lambda i: len(np.unique(np.asarray(i).reshape(-1, 4)[np.asarray(i).reshape(-1, 4)[:, 3] > 0], axis=0))
     done, there = 0, [n for n in sorted(THINGS | SHEER) if os.path.exists(os.path.join(OUT, n))]
     for name in there:
         p = os.path.join(OUT, name)
-        was = img = Image.open(p).convert('RGBA')
-        for _ in range(6 if name in THINGS else 0):
-            now = calm(img, WIDE[name])
-            if tones(img) <= tones(now) + 3:
-                break
-            img = now
-        a = np.asarray(img).copy(); depth = sheer(a[..., 3])
-        if (depth != a[..., 3]).any():
-            a[..., 3] = depth; img = Image.fromarray(a)
+        was = Image.open(p).convert('RGBA'); img = settled(was, name)
         if img is not was:
             img.save(p); done += 1
     print('%d of %d pictures in fewer tones' % (done, len(there)))
