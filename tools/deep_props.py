@@ -1,7 +1,7 @@
 """The small solid things of the deep, each a function that gives a Prop (see deep_prop.py). deep_data.py writes their models, deep_tex.py paints them."""
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from deep_prop import Prop, Stuff, noise
+from deep_prop import Prop
 
 PROPS = {}
 
@@ -11,22 +11,40 @@ def prop(f):
     return f
 
 
-BRASS = Stuff('3e260e', '6b4617', '946a26', 'b98d3a', 'd8b25a', 'f0d48a', 'fdf0c4', look='metal', base=0.64, step=0.115)
-COPPER = Stuff('4a1c12', '74301d', '9c492c', 'bf6841', 'dc8f62', 'f2bd94', look='metal', base=0.56, step=0.115)
-IRON = Stuff('171c28', '262e3d', '3a4556', '536071', '71808f', '97a5b1', 'c4ced4', look='metal', base=0.53, step=0.105)
-DARK = Stuff('0c1220', '141c2e', '1f2a40', '2e3b54', '42516b', '5c6d86', look='smooth')
-WOOD = Stuff('2a180c', '442a15', '5f3e20', '7b5630', '987244', 'b8925e', look='wood', base=0.54)
-OLD_WOOD = Stuff('241d1b', '3a302b', '53473e', '6e6052', '8a7c69', 'a99b84', look='wood')
-SHELL = Stuff('5a4a66', '7f6a82', 'a58c9a', 'c7b0b0', 'e2cfc8', 'f4e8dc', 'fffaf0', base=0.68, step=0.12)
-FLESH = Stuff('6a2a4a', '93405e', 'b96178', 'd98a94', 'f0b6b2', 'fbdcd2', base=0.62, step=0.11)
-PEARL = Stuff('8a86b4', 'b6b0d2', 'd8d2e8', 'f0ecf8', 'ffffff', look='ball', base=0.60, step=0.18)
-LIGHT = Stuff('e08a2c', 'fbb648', 'ffdb7e', 'fff3c4', 'fffdf0', look='glow', base=0.62, step=0.17)
-COLD = Stuff('2c8f9c', '4fc0bc', '8fe6d2', 'd0fbe6', 'fbfff6', look='glow', base=0.62, step=0.17)
-PAPER = Stuff('9a7f58', 'bfa47a', 'dcc49c', 'eedcbc', 'faf0dc', look='smooth', base=0.68, step=0.13)
-RED = Stuff('4a0f18', '751a22', 'a32c2e', 'cc4a3e', 'e87a5e', 'fbb390', base=0.60, step=0.115)
-WHITE = Stuff('8e94a8', 'b0b6c6', 'ced3de', 'e6e9ef', 'f8f9fb', look='smooth', base=0.66, step=0.15)
-NAVY = Stuff('0e1838', '182656', '263a78', '3a559a', '5a79ba', '8aa6d8', look='cloth', base=0.57)
-PLUM = Stuff('2a1230', '452048', '643262', '864a7c', 'aa6a98', 'd098ba', look='cloth', base=0.46)
+class _Late:
+    """What a thing is made of is only worked out when it is painted: the data needs the boxes alone."""
+    def __init__(self, *ramp, **kw):
+        self._hex, self._kw, self._s = ramp, kw, None
+
+    def __getattr__(self, k):
+        if k.startswith('__'):
+            raise AttributeError(k)
+        if self._s is None:
+            from form import Stuff
+            self._s = Stuff(self._hex, **self._kw)
+        return getattr(self._s, k)
+
+    def but(self, **kw):
+        ramp = kw.pop('ramp', self._hex)
+        return _Late(*ramp, **dict(self._kw, **kw))
+
+
+BRASS = _Late('3e260e', '6b4617', '946a26', 'b98d3a', 'd8b25a', 'f0d48a', 'fdf0c4', n=9, round=0.45, contrast=0.95, grain=(3.0, 0.035), rise=0.10, shade=0.30, rim=0.07)
+COPPER = _Late('4a1c12', '74301d', '9c492c', 'bf6841', 'dc8f62', 'f2bd94', n=9, round=0.45, contrast=0.95, grain=(3.0, 0.04), rise=0.10, shade=0.30, rim=0.06)
+IRON = _Late('171c28', '262e3d', '3a4556', '536071', '71808f', '97a5b1', 'c4ced4', n=9, round=0.45, contrast=0.95, grain=(3.0, 0.04), rise=0.08, shade=0.30, rim=0.05)
+DARK = _Late('0c1220', '141c2e', '1f2a40', '2e3b54', '42516b', '5c6d86', n=8, round=0.4, grain=(3.0, 0.04), rise=0.05, shade=0.25)
+WOOD = _Late('2a180c', '442a15', '5f3e20', '7b5630', '987244', 'b8925e', n=9, round=0.3, contrast=0.8, grain=(2.2, 0.08), rise=0.10, shade=0.30, rim=0.05)
+OLD_WOOD = _Late('241d1b', '3a302b', '53473e', '6e6052', '8a7c69', 'a99b84', n=9, round=0.3, contrast=0.8, grain=(2.2, 0.09), rise=0.12, shade=0.30, rim=0.05)
+SHELL = _Late('5a4a66', '7f6a82', 'a58c9a', 'c7b0b0', 'e2cfc8', 'f4e8dc', 'fffaf0', n=10, round=0.6, contrast=0.85, grain=(2.0, 0.05), rise=0.12, shade=0.30)
+FLESH = _Late('6a2a4a', '93405e', 'b96178', 'd98a94', 'f0b6b2', 'fbdcd2', n=8, round=0.6, grain=(2.0, 0.05), rise=0.05, shade=0.25)
+PEARL = _Late('8a86b4', 'b6b0d2', 'd8d2e8', 'f0ecf8', 'ffffff', n=7, round=1.0, contrast=1.3, grain=None, rise=0.0, shade=0.0)
+LIGHT = _Late('e08a2c', 'fbb648', 'ffdb7e', 'fff3c4', 'fffdf0', n=7, round=0.8, contrast=0.5, lift=0.22, grain=None, rise=0.0, shade=0.0, solid=False)
+COLD = _Late('2c8f9c', '4fc0bc', '8fe6d2', 'd0fbe6', 'fbfff6', n=7, round=0.8, contrast=0.5, lift=0.22, grain=None, rise=0.0, shade=0.0, solid=False)
+PAPER = _Late('9a7f58', 'bfa47a', 'dcc49c', 'eedcbc', 'faf0dc', n=8, round=0.2, contrast=0.6, grain=(3.0, 0.05), rise=0.05, shade=0.22, lift=0.08)
+RED = _Late('4a0f18', '751a22', 'a32c2e', 'cc4a3e', 'e87a5e', 'fbb390', n=9, round=0.5, contrast=0.9, grain=(3.0, 0.04), rise=0.10, shade=0.30, rim=0.06)
+WHITE = _Late('8e94a8', 'b0b6c6', 'ced3de', 'e6e9ef', 'f8f9fb', n=8, round=0.4, contrast=0.8, grain=(3.0, 0.03), rise=0.08, shade=0.28, lift=0.06)
+NAVY = _Late('0e1838', '182656', '263a78', '3a559a', '5a79ba', '8aa6d8', n=9, round=0.45, contrast=0.9, grain=(2.5, 0.05), rise=0.10, shade=0.28)
+PLUM = _Late('2a1230', '452048', '643262', '864a7c', 'aa6a98', 'd098ba', n=9, round=0.45, contrast=0.9, grain=(2.5, 0.05), rise=0.10, shade=0.28)
 
 
 # ------------------------------------------------------------------ light
@@ -117,49 +135,59 @@ def photo_table(tray=False):
     p.box('cork', (12.5, 15, 3.5), (13.5, 16, 4.5), PAPER)
     k = {'k': (240, 212, 138, 255), 'd': (62, 38, 14, 255)}
     for s in 'n':
-        p.mark('drawer', s, 0, 0, 'dddddddddd\nd........d\nd...kk...d', {'d': -1, 'k': k['k']})
+        p.mark('drawer', s, 0, 0, 'dddddddddd\nd........d\nd...kk...d', {'d': -0.10, 'k': k['k']})
     # what is in the tray: a dark bath with the red of the lamp lying on it
     def bath(t):
         if t.part == 'tray' and t.side == 'u' and 0 < t.fx < t.fw - 1 and 0 < t.fy < t.fh - 1:
             n = math.hypot(t.x - 9.0, t.z - 11.0)
-            return (96, 26, 40, 255) if n < 3.5 else (66, 22, 42, 255) if n < 6.5 else (44, 20, 44, 255)
+            return (96 - int(n * 5), 26, 40, 255) if n < 6 else (58, 22, 44, 255) if n < 8 else (44, 20, 44, 255)
     p.over(bath, 'tray')
     return p
 
 
-_RUBY = Stuff('a01a1e', 'd8322a', 'ff6a4a', 'ffb08a', look='glow', base=0.5, step=0.2)
+_RUBY = _Late('a01a1e', 'd8322a', 'ff6a4a', 'ffb08a', n=5, round=0.8, contrast=0.5, lift=0.2, grain=None, rise=0.0, shade=0.0, solid=False)
 PROPS['photo_table'] = photo_table
 
 
 # ------------------------------------------------------------------ what grows and lies about
 def _clam(name, open_):
-    """A clam of two valves, broad in front and narrow at the hinge, each with its ribs and one line of growth; shut, its edges bite into each other like teeth. Open, the upper valve stands
-    up behind, and one sees the mantle and what lies on it."""
+    """A clam like a fan: five ribs from the hinge in each valve, the middle one highest. Shut, the upper valve lies on the lower one; open, it stands up behind,
+    and one sees the mantle and what lies on it."""
     p = Prop(name)
-    p.box('hinge', (5, 0, 13), (11, 3, 15), SHELL)
-    p.box('low', (3, 0, 2), (13, 2, 13), SHELL).both('low_e', (1, 0, 4), (3, 2, 11), SHELL)
+    fan = ((0, 0.0, 0.0), (-22.5, 0.35, 0.6), (22.5, 0.35, 0.6), (-45, 0.75, 2.2), (45, 0.75, 2.2))
+    p.box('hinge', (5, 0, 12), (11, 3, 15), SHELL)
+    for i, (turn, low, short) in enumerate(fan):
+        t = ('y', turn, (8, 0, 13)) if turn else None
+        n = {0: 'low', 1: 'low1', 2: "low1'", 3: 'low2', 4: "low2'"}[i]
+        p.box(n, (6, 0, 1.0 + round(short)), (10, 2.0 - low * 0.3, 13), SHELL, turn=t, like=n[:-1] if n.endswith("'") else None)
     if open_:
-        p.box('mantle', (3, 2, 3), (13, 3, 13), FLESH)
-        p.box('up', (3, 3, 13), (13, 13, 15), SHELL).both('up_e', (1, 5, 13), (3, 11, 15), SHELL)
-        p.box('lining', (4, 3, 12), (12, 11, 13), FLESH)
+        p.box('mantle', (3, 1.9, 4), (13, 3, 12), FLESH)
+        p.box('mantle_lip', (5, 1.9, 2.6), (11, 2.7, 4), FLESH)
+        p.box('back', (4, 3, 12.6), (12, 11, 13.4), FLESH)
+        for i, (turn, low, short) in enumerate(fan):
+            t = ('z', turn, (8, 2, 14)) if turn else None
+            n = {0: 'up', 1: 'up1', 2: "up1'", 3: 'up2', 4: "up2'"}[i]
+            p.box(n, (6, 2, 13.4), (10, 14 - round(short), 15.4 - low * 0.8), SHELL, turn=t, like=n[:-1] if n.endswith("'") else None)
     else:
-        p.box('up', (3, 2, 2), (13, 5, 13), SHELL).both('up_e', (1, 2, 4), (3, 4, 11), SHELL)
-        p.box('hump', (5, 5, 5), (11, 6, 13), SHELL)
+        for i, (turn, low, short) in enumerate(fan):
+            t = ('y', turn, (8, 0, 13)) if turn else None
+            n = {0: 'up', 1: 'up1', 2: "up1'", 3: 'up2', 4: "up2'"}[i]
+            p.box(n, (6, 2.15, 0.6 + round(short)), (10, 5.0 - low, 13), SHELL, turn=t, like=n[:-1] if n.endswith("'") else None)
+        p.box('crest', (7, 4.8, 5), (9, 5.6, 13), SHELL)
 
-    def ribs(q):
-        if q.part in ('mantle', 'lining'):
-            return ([1] if q.i in (0, q.w - 1) or q.j == 0 else [0]) if q.side in 'un' else None
-        broad = q.w in (10, 6)
-        if q.side == ('n' if open_ and q.part.startswith('up') else 'u') or q.side == 's' and open_ and q.part.startswith('up'):
-            groove = q.i in ((1, 3, 6, 8) if q.w == 10 else (1, 4)) if broad else q.i == 1
-            return [-1 if groove or q.j == 4 else 1 if q.j == 0 else 0]
-        if q.side in 'nswe' and not open_ and q.part != 'hinge' and q.part != 'hump':
-            # the bite: a dark line that goes up and down
-            tooth = (q.i // 2) % 2 == 0
-            if q.part.startswith('low') and q.j == 0 and tooth or q.part.startswith('up') and q.j == q.h - 1 and not tooth:
-                return [-3]
-        return None
-    p.over(ribs)
+    def rings(q):
+        # a rib is lightest along its back; dark rings of growth run across it, and its lip is pale
+        if q.part.startswith(('up', 'low', 'crest')):
+            along = q.y - 2 if open_ and q.part.startswith('up') else 13.0 - q.z
+            v = -0.07 if int(along) in (4, 8) else 0.0
+            if q.side in 'ud' or open_ and q.side in 'ns' and q.part.startswith('up'):
+                v += 0.05 if 0 < q.fx < q.fw - 1 else -0.06
+            if along > 10.2:
+                v += 0.06
+            return float(v)
+        if q.part.startswith('mantle') and q.side == 'u':
+            return 0.09 if q.fx in (0, q.fw - 1) or q.fy == 0 else (-0.05 if (q.fx + q.fy) % 5 == 0 else None)
+    p.over(rings)
     return p
 
 
@@ -176,27 +204,35 @@ def clam_open():
 @prop
 def clam_pearl():
     p = _clam('clam_pearl', True)
-    p.box('pearl', (6.5, 3, 6), (9.5, 6, 9), PEARL)
+    p.box('pearl', (6.5, 2.8, 6), (9.5, 5.8, 9), PEARL)
     return p
 
 
 # ------------------------------------------------------------------ what somebody lost
-def _umbrella_lying(name, cloth, handle):
-    """An umbrella that was let fall open: it lies on its rim and on the crook of its handle."""
+def _umbrella_lying(name, cloth, handle, dots=None):
+    """An umbrella half open, let fall on its side: eight ribs' worth of cloth about the stick, the point to the west, the crook of its handle to the east."""
     p = Prop(name)
-    t = ('x', -45, (8, 6, 8))
-    p.box('rim', (3, 5, 1), (13, 7, 15), cloth, turn=t).both('rim_e', (1, 5, 3), (3, 7, 13), cloth, turn=t)
-    p.box('mid', (4, 7, 4), (12, 8, 12), cloth, turn=t).box('top', (6, 8, 6), (10, 9, 10), cloth, turn=t)
-    p.box('point', (7.5, 9, 7.5), (8.5, 11, 8.5), IRON, turn=t)
-    p.box('stick', (7.5, -1, 7.5), (8.5, 5, 8.5), handle, turn=t)
-    p.box('crook', (7.5, -2, 5.5), (8.5, -1, 8.5), handle, turn=t).box('crook2', (7.5, -1, 5.5), (8.5, 1, 6.5), handle, turn=t)
+    c = (8, 4, 8)
+    p.box('stick', (1, 3.5, 7.5), (15, 4.5, 8.5), IRON, turn=('y', 22.5, c))
+    p.box('tip', (0, 3.4, 7.4), (2, 4.6, 8.6), handle, turn=('y', 22.5, c))
+    p.box('cloth', (2, 1, 5), (9, 7, 11), cloth, turn=('y', 22.5, c))
+    p.box('cloth2', (4, 0, 4), (10, 8, 12), cloth, turn=('y', 22.5, c))
+    p.box('cloth3', (7, 0.6, 2.6), (11, 9, 13.4), cloth, turn=('y', 22.5, c), sides='n s w e u d')
+    p.box('crook', (14, 3.4, 7.4), (16, 4.6, 8.6), handle, turn=('y', 22.5, c))
+    p.box('crook2', (15, 1.4, 7.4), (16, 3.4, 8.6), handle, turn=('y', 22.5, c))
 
-    def ribs(q):
-        if q.part in ('rim', 'rim_e', 'mid', 'top') and q.side in 'ud':
-            x, z = abs(q.x_ - 8), abs(q.z_ - 8)                          # (as it was before it was turned)
-            seam = abs(x - z) < 0.8 or x < 1 or z < 1
-            return [(-1 if seam else -3) if q.side == 'd' else 0 if seam and q.part != 'top' else 1]
-    p.over(ribs)
+    def folds(q):
+        if q.part.startswith('cloth'):
+            if q.side in 'we':
+                # its ribs, seen from the ends
+                a = math.atan2(q.y - 4.0, q.z - 8.0)
+                return float(0.07 * math.cos(a * 8.0)) - (0.10 if q.side == 'e' else 0.0)
+            k = q.fy if q.side in 'ns' else q.fy
+            v = 0.08 if k % 4 == 1 else -0.10 if k % 4 == 3 else 0.0
+            if dots and q.part != 'cloth' and (q.fx * 5 + q.fy * 3) % 11 == 0:
+                return dots
+            return v
+    p.over(folds)
     return p
 
 
@@ -217,11 +253,11 @@ def lost_letter():
 
     def lines(q):
         if q.part == 'sheet' and q.side == 'u' and q.z < 6 and q.fy % 2 == 0 and 1 <= q.fx <= 7:
-            return -2
+            return -0.22
         if q.part == 'front' and q.side == 'u':
             d = abs(q.fx - (q.fw - 1) / 2)
             if int(d * 0.8) == q.fy or q.fy == 0:
-                return -1
+                return -0.10
     p.over(lines)
     return p
 
@@ -243,11 +279,11 @@ def lost_toy():
 
     def scales(q):
         if q.part == 'body' and q.side in 'ns' and 0 < q.fy < q.fh:
-            return -1 if (q.fx + (q.fy % 2) * 2) % 4 == 2 else None
+            return 0.09 if (q.fx + (q.fy % 2) * 2) % 4 == 0 else -0.05 if (q.fx + (q.fy % 2) * 2) % 4 == 2 else None
         if q.part == 'nose' and q.side in 'ns' and q.fy == 0 and abs(q.x - 3.5) < 0.9:
             return (18, 24, 40, 255)
         if q.part == 'bow' and q.side in 'ns' and q.fy == 1 and q.fx in (1, 2):
-            return -3
+            return -0.30
     p.over(scales)
     return p
 
@@ -266,7 +302,7 @@ def lost_scrap():
 
     def holes(q):
         if q.part == 'plate' and q.side == 'u' and (q.fx, q.fy) in ((1, 1), (7, 1), (1, 8), (7, 8)):
-            return -3
+            return -0.30
         if q.part == 'pipe' and q.side in 'we' and 0 < q.fx < q.fw - 1 and 0 < q.fy < q.fh - 1:
             return (30, 16, 12, 255)
     p.over(holes)
@@ -290,11 +326,12 @@ def lost_her_umbrella():
         if q.part == 'cloth' and q.side in 'nswe':
             if (q.fx, q.fy % 4) in ((1, 1), (3, 3)):
                 return (236, 242, 250, 255)
+            return 0.05 if q.fx in (0, 3) else -0.04
     p.over(dots)
     return p
 
 
-TIN = Stuff('16414c', '1f6470', '2f8a90', '4fb1ac', '86d4c2', 'c8f2dc', look='metal', base=0.54, step=0.12)
+TIN = _Late('16414c', '1f6470', '2f8a90', '4fb1ac', '86d4c2', 'c8f2dc', n=9, round=0.5, contrast=1.0, grain=(3.0, 0.03), rise=0.08, shade=0.28, rim=0.05)
 
 
 # ------------------------------------------------------------------ a table laid
@@ -313,7 +350,7 @@ def table_setting():
     def glaze(q):
         if q.part == 'plate' and q.side == 'u':
             e = min(q.fx, q.fw - 1 - q.fx, q.fy, q.fh - 1 - q.fy)
-            return (72, 118, 176, 255) if e == 0 and (q.fx + q.fy) % 2 == 0 else -1 if e == 1 else None
+            return (72, 118, 176, 255) if e == 0 and (q.fx + q.fy) % 2 == 0 else -0.07 if e == 1 else None
         if q.part == 'cup' and q.side == 'u':
             return (126, 66, 26, 255) if q.fx == 1 and q.fy == 1 else (150, 84, 38, 255) if 0 < q.fx < q.fw else None
         if q.part == 'cup' and q.side in 'nswe' and q.fy == 1:
@@ -335,9 +372,9 @@ def table_setting_letter():
     def glaze(q):
         if q.part == 'plate' and q.side == 'u':
             e = min(q.fx, q.fw - 1 - q.fx, q.fy, q.fh - 1 - q.fy)
-            return (72, 118, 176, 255) if e == 0 and (q.fx + q.fy) % 2 == 0 else -1 if e == 1 else None
+            return (72, 118, 176, 255) if e == 0 and (q.fx + q.fy) % 2 == 0 else -0.07 if e == 1 else None
         if q.part == 'letter' and q.side == 'u' and int(abs(q.fx - (q.fw - 1) / 2) * 0.7) == q.fh - 1 - q.fy:
-            return -1
+            return -0.12
     p.over(glaze)
     return p
 
@@ -359,30 +396,30 @@ def table_setting_middle():
 
     def knit(q):
         if q.part == 'pot' and q.side in 'nswe':
-            return -1 if (q.fx + q.fy // 2) % 2 else None
+            return 0.08 if (q.fx + q.fy) % 2 == 0 else -0.06
     p.over(knit)
     return p
 
 
-STEEL = Stuff('3e4858', '667284', '92a0ae', 'c0cad2', 'eef2f4', look='metal', base=0.64, step=0.13)
-COSY = Stuff('5a1f28', '8a3338', 'b8504a', 'dd7f64', 'f6b890', look='cloth', base=0.52)
+STEEL = _Late('3e4858', '667284', '92a0ae', 'c0cad2', 'eef2f4', n=8, round=0.3, contrast=0.8, grain=None, rise=0.0, shade=0.2, lift=0.08)
+COSY = _Late('5a1f28', '8a3338', 'b8504a', 'dd7f64', 'f6b890', n=9, round=0.6, contrast=0.9, grain=(1.5, 0.05), rise=0.05, shade=0.25)
 
 
 # ------------------------------------------------------------------ pipes, chains, frames
 @prop
 def pipe():
     p = Prop('pipe')
-    p.box('tube', (4, 2, 4), (12, 14, 12), BRASS, sides='n s w e')
+    p.box('tube', (4, 0, 4), (12, 16, 12), BRASS, sides='n s w e u d')
     p.box('flange', (3, 0, 3), (13, 2, 13), BRASS)
     p.box('flange2', (3, 14, 3), (13, 16, 13), BRASS)
 
     def bolts(q):
         if q.part.startswith('flange') and q.side in 'nswe' and q.fy == (0 if q.part == 'flange2' else 1) and q.fx in (1, 4, 5, 8):
-            return 2 if q.fx in (1, 4) else -2
+            return 0.12 if q.fx in (1, 4) else -0.14
         if q.part == 'tube' and q.side in 'nswe':
-            # it is round: a stripe of light on its left, the dark on its right
-            return [(0, 2, 1, 0, 0, 0, -1, -1)[q.i]]
-        if q.part == ('flange2' if q.side == 'u' else 'flange') and q.side in 'ud' and 2 < q.fx < 7 and 2 < q.fy < 7:
+            # it is round: light on the left third, dark to the right
+            return (0.10, 0.12, 0.05, 0.0, -0.02, -0.06, -0.10, -0.12)[q.fw - 1 - q.fx] if q.fw == 8 else None
+        if q.part.startswith('tube') and q.side in 'ud' and 1 < q.fx < 6 and 1 < q.fy < 6:
             return (28, 16, 10, 255)
     p.over(bolts)
     return p
@@ -400,8 +437,11 @@ def chain():
             p.box(n, a, b, IRON, like={1: flat + '0', 3: flat + '2'}.get(j))
 
     def rust(q):
-        if noise(q, 2.2, 5) > 0.72:
-            return (108, 62, 40, 255)
+        from deep_prop import np
+        import form
+        r = form.noise3(np.array([[q.x, q.y, q.z]]), 2.2, 5)[0]
+        if r > 0.70:
+            return (108, 62, 40, 255) if r > 0.78 else (84, 58, 48, 255)
     p.over(rust)
     return p
 
@@ -421,15 +461,15 @@ def frame():
         if q.side == 'n' and (inner and 1 <= q.fx <= 14 or q.part in ('left', 'right') and q.fx == 0):
             return (216, 178, 90, 255) if (q.fx + q.fy) % 3 else (240, 212, 138, 255)
         if q.side == 'n' and q.part in ('top', 'low') and q.fx in (0, 15):
-            return 1
+            return 0.08
     p.over(gilt)
     return p
 
 
 # ------------------------------------------------------------------ what only the arm lifts
-WORN = Stuff('3c3230', '5d4d44', '83705f', 'ab977f', 'cfbea2', 'ebe0c8', base=0.60, step=0.115)
-HAIR = Stuff('4a2a14', '74451e', 'a0682c', 'c9903f', 'e6ba66', 'f6dea0', look='wood', base=0.56, step=0.115)
-GOWN = Stuff('143640', '1f525c', '2f7378', '4c9891', '7dbdac', 'b6dec8', look='cloth', base=0.48, step=0.115)
+WORN = _Late('3c3230', '5d4d44', '83705f', 'ab977f', 'cfbea2', 'ebe0c8', n=9, round=0.45, contrast=0.9, grain=(2.4, 0.07), rise=0.12, shade=0.34, lift=0.02)
+HAIR = _Late('4a2a14', '74451e', 'a0682c', 'c9903f', 'e6ba66', 'f6dea0', n=9, round=0.5, contrast=0.95, grain=(1.6, 0.09), rise=0.10, shade=0.32)
+GOWN = _Late('143640', '1f525c', '2f7378', '4c9891', '7dbdac', 'b6dec8', n=9, round=0.4, contrast=0.9, grain=(2.4, 0.06), rise=0.12, shade=0.32)
 
 
 @prop
@@ -454,13 +494,16 @@ def figurehead():
     def worn(q):
         if q.part == 'head' and q.side == 'n':
             x = q.fw - 1 - q.fx
-            return {(0, 1): -3, (3, 1): -3, (1, 3): (168, 98, 84, 255), (2, 3): (168, 98, 84, 255)}.get((x, q.fy), 1 if q.fy == 2 and x == 1 else None)
+            return {(0, 1): -0.20, (3, 1): -0.20, (0, 0): 0.05, (3, 0): 0.05, (1, 3): (168, 98, 84, 255), (2, 3): (168, 98, 84, 255), (1, 2): 0.06, (2, 2): -0.05}.get((x, q.fy))
         if q.part in ('skirt', 'hip', 'breast') and q.side in 'nswe':
+            v = 0.06 if q.fx % 3 == 0 else -0.06 if q.fx % 3 == 2 else 0.0
             if q.part == 'skirt' and q.fy == q.fh - 1 or q.part == 'breast' and q.fy == 0:
                 return (214, 178, 96, 255)
-            return -1 if q.fx % 3 == 2 else None
+            return float(v)
+        if q.part.startswith('hair'):
+            return 0.07 if (q.fx + q.fy // 3) % 3 == 0 else -0.06 if (q.fx + q.fy // 3) % 3 == 2 else None
         if q.part == 'shell' and q.side in 'nu':
-            return None if q.fx % 2 else -1
+            return 0.06 if q.fx % 2 else -0.05
     p.over(worn)
     return p
 
@@ -482,11 +525,16 @@ def ship_bell():
 
     def years(q):
         # green has come out on the bronze, below more than above; a line cast round it, and a worn name
+        from deep_prop import np
+        import form
         if q.part in ('crown', 'dome', 'body', 'waist', 'lip'):
-            if noise(q, 2.6, 11) > 0.76 - (12 - q.y) * 0.012:
-                return (92, 148, 122, 255)
-            if q.part == 'body' and q.side in 'nswe' and q.fy == 1 or q.part == 'waist' and q.side == 'n' and q.fy == 0 and q.fx in (1, 2, 4, 5):
-                return -1
+            r = form.noise3(np.array([[q.x, q.y, q.z]]), 2.6, 11)[0]
+            if q.part == 'body' and q.side in 'nswe' and q.fy == 1:
+                return -0.10
+            if r > 0.74 - (12 - q.y) * 0.012:
+                return (92, 148, 122, 255) if r > 0.82 else (112, 138, 96, 255)
+            if q.part == 'waist' and q.side == 'n' and q.fy == 0 and q.fx in (1, 2, 4, 5):
+                return -0.18
     p.over(years)
     return p
 
@@ -516,7 +564,7 @@ def tall_clock():
                     return (150, 112, 52, 255)
                 return (24, 26, 40, 255) if x + y != 6 else (60, 74, 96, 255)
             if 1 <= x <= 6 and 0 <= y <= 8:
-                return -1
+                return -0.10
         if q.part == 'hood' and q.side == 'n':
             x, y = q.fw - 1 - q.fx, q.fy
             r = math.hypot(x - 4.0, y - 3.0)
@@ -527,13 +575,14 @@ def tall_clock():
                     return (196, 150, 66, 255)
                 return (120, 86, 48, 255) if (x, y) == (4, 3) else (240, 228, 200, 255) if x + y < 8 else (222, 206, 172, 255)
         if q.part == 'plinth' and q.side == 'n' and (q.fy in (0, 3) or q.fx in (1, 8)):
-            return -1 if q.fy else None
+            return -0.08 if q.fy else 0.05
     p.over(works)
     return p
 
 
-EBONY = Stuff('09090f', '12131b', '1c1d28', '292a37', '3b3c4b', '5c5e70', look='smooth', base=0.50, step=0.12)
-IVORY = Stuff('a89a84', 'cbbfa6', 'e6dcc6', 'f6f0e0', 'fffdf4', look='flat', base=0.76, step=0.16)
+EBONY = _Late('09090f', '12131b', '1c1d28', '292a37', '3b3c4b', '5c5e70', n=9, round=0.35, contrast=0.9, grain=(4.0, 0.02), rise=0.05, shade=0.28, rim=0.07)
+IVORY = _Late('a89a84', 'cbbfa6', 'e6dcc6', 'f6f0e0', 'fffdf4', n=8, round=0.1, contrast=0.4, grain=None, rise=0.0, shade=0.12, lift=0.10)
+PLATE = _Late('5a3a14', '87602a', 'b08a42', 'cfac60', 'e8cf90', n=9, round=0.2, contrast=0.7, grain=(3.0, 0.04), rise=0.0, shade=0.24)
 
 
 @prop
@@ -581,9 +630,9 @@ def piano():
                 return (30, 26, 38, 255) if q.z > 3.6 else (52, 46, 60, 255)
             if n == WANTING:
                 return (232, 196, 134, 255) if q.z > 1.6 else (214, 170, 104, 255)            # yellow and hollow: struck more often than the rest
-            return -1 if n % 2 and q.z < 2.6 else None
+            return -0.10 if n % 2 and q.z < 2.6 else 0.02
         if q.part == 'keys' and q.side == 'n':
-            return -2 if int(18.0 - math.floor(q.x)) % 2 else -1
+            return -0.14 if int(18.0 - math.floor(q.x)) % 2 else 0.0
         if q.part == 'board' and q.side == 'n' and q.fy == 1 and 8 <= q.fx <= 13:
             return (216, 178, 90, 255) if q.fx in (8, 10, 11, 13) else (150, 112, 52, 255)      # the maker's name, worn
         if (q.part.startswith('case') or q.part == 'tail') and q.side == 'u':
@@ -609,7 +658,7 @@ def piano():
             if y in (1, 3) and 0 < x < q.fw - 1:
                 return (92, 84, 84, 255) if (x, y) in ((2, 1), (4, 1), (5, 1), (1, 3), (3, 3), (6, 3)) else (206, 188, 156, 255)
         if q.part == 'desk' and q.side == 'n' and (q.fx in (0, q.fw - 1) or q.fy == 0):
-            return 1
+            return 0.12
     p.over(works)
     return p
 
@@ -639,11 +688,11 @@ def _wheel(name, turned):
 
     def grip(q):
         if q.part.startswith('spoke') and q.side in 'nswe' and (q.fy < 3 or q.fy > q.fh - 4):
-            return 1
+            return 0.12 if q.fy in (0, q.fh - 1) else 0.05
         if q.part.startswith('spokf') and (q.fx < 3 or q.fx > q.fw - 4):
-            return 1
+            return 0.08
         if q.part == 'boss' and q.side == 'n' and q.fx == 1 and q.fy == 1:
-            return -3
+            return -0.25
         if q.part.startswith('stave') and q.side == 'n':
             return (190, 146, 62, 255) if (q.fy == 1 and q.fh == 2 or q.fx == (0 if q.fw == 2 else -1)) and (q.fx + q.fy) % 5 == 0 else None
     p.over(grip)
@@ -696,7 +745,7 @@ def camera_held():
             if 3 <= x <= 8 and 2 <= y <= 5:
                 return (190, 146, 62, 255) if x in (3, 8) or y in (2, 5) else (28, 40, 60, 255)
         if q.part == 'ring' and q.side == 'n' and (q.fx, q.fy) in ((0, 0), (7, 0), (0, 7), (7, 7)):
-            return -3
+            return -0.25
     p.over(lens)
     return p
 
@@ -716,7 +765,7 @@ def _shut(name, cloth, hook, dots=False):
         if q.part == 'cloth' and q.side in 'nswe':
             if dots and (q.fx, q.fy % 4) in ((1, 1), (3, 3)):
                 return (236, 242, 250, 255)
-            return None
+            return 0.06 if q.fx in (0, 3) else -0.05
     p.over(folds)
     return p
 
@@ -741,8 +790,9 @@ def _open(name, cloth, hook, dots=False):
             k = abs(((a / (math.pi / 4)) % 1.0) - 0.5)                         # how near the seam between two ribs
             if q.side == 'u' and dots and (int(q.x) * 3 + int(q.z) * 5) % 13 == 0:
                 return (236, 242, 250, 255)
+            v = 0.07 if k < 0.2 else -0.08 if k > 0.42 else 0.0
             # underneath it is dark, and the ribs show
-            return (2 if k > 0.42 else -1) if q.side == 'd' else -1 if k > 0.42 else None
+            return float(v - (0.22 if q.side == 'd' and k <= 0.42 else 0.0) + (0.20 if q.side == 'd' and k > 0.42 else 0.0))
     p.over(cloth_)
     return p
 

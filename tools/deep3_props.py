@@ -1,10 +1,10 @@
 """The solid things of the last two layers, in the hand of deep_props.py, which reads this file: a letter that lies in the snow, the box at the halt, the bells of the lullaby."""
-from deep_prop import Prop, Stuff
-from deep_props import (prop, PROPS, BRASS, COPPER, IRON, DARK, WOOD, OLD_WOOD, SHELL, PEARL, LIGHT, COLD, PAPER, RED, WHITE, NAVY, PLUM)
+from deep_prop import Prop
+from deep_props import (prop, PROPS, _Late, BRASS, COPPER, IRON, DARK, WOOD, OLD_WOOD, SHELL, PEARL, LIGHT, COLD, PAPER, RED, WHITE, NAVY, PLUM)
 
-NOTE = Stuff('b8aca0', 'd6ccc0', 'ece5da', 'f8f4ec', 'fffefa', base=0.66, step=0.13)
-ENAMEL = Stuff('1c2c52', '2a4274', '3c5e9a', '5a80b8', '86a8d2', 'c2d6ea', look='smooth', base=0.54, step=0.11)
-BRONZE = Stuff('2c1c12', '4a301a', '6e4a24', '966a32', 'be8e48', 'dfb66c', 'f7e2a8', look='metal', base=0.58, step=0.105)
+NOTE = _Late('b8aca0', 'd6ccc0', 'ece5da', 'f8f4ec', 'fffefa', n=8, round=0.1, contrast=0.6, grain=(3.0, 0.03), rise=0.06, shade=0.22)
+ENAMEL = _Late('1c2c52', '2a4274', '3c5e9a', '5a80b8', '86a8d2', 'c2d6ea', n=9, round=0.35, contrast=0.9, grain=(3.0, 0.05), rise=0.10, shade=0.30, rim=0.05)
+BRONZE = _Late('2c1c12', '4a301a', '6e4a24', '966a32', 'be8e48', 'dfb66c', 'f7e2a8', n=10, round=0.6, contrast=1.0, grain=(3.0, 0.05), rise=0.10, shade=0.34, rim=0.10)
 SEAL = ('b84a4c', '5476a6', '66936a', 'c8953c', '8a5aa0', 'd8d2c4')
 
 
