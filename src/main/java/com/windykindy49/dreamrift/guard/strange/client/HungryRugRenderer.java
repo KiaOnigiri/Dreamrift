@@ -11,7 +11,6 @@ import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 
 /**
@@ -82,18 +81,14 @@ public class HungryRugRenderer implements BlockEntityRenderer<HungryRugEntity> {
         }
     }
 
+    /** How far it is from the middle of the lump to its side, from below, for one that is so many texels high. */
+    private static final int[][] ROUND = {{4}, {5, 3}, {5, 4, 2}, {6, 5, 4, 2}, {6, 6, 5, 4, 2}};
+
     /** Something round under the rug: the rug lies over it texel by texel, so that what is drawn on it is lifted, and that is all. */
     private static void lump(Sheet s, int high, int creeps) {
-        int was = 0;
-        for (int y = 0; y < high; y++) {
-            float up = (y + 0.35F) / (high + 0.35F);
-            int half = Math.max(2, Math.round((high > 2 ? 6.2F : 5.0F) * MathHelper.sqrt(1.0F - up * up)));
-            if (y + 1 < high && y > 0 && half == was) {
-                // (a wall of two texels and more would be a box again)
-                half--;
-            }
-            step(s, half, y, y + 1, creeps);
-            was = half;
+        int[] round = ROUND[Math.min(high, ROUND.length) - 1];
+        for (int y = 0; y < round.length; y++) {
+            step(s, round[y], y, y + 1, creeps);
         }
     }
 
