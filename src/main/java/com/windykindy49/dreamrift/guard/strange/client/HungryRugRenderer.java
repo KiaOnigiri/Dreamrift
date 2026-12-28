@@ -11,6 +11,7 @@ import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 
 /**
@@ -81,12 +82,19 @@ public class HungryRugRenderer implements BlockEntityRenderer<HungryRugEntity> {
         }
     }
 
-    /** Something under the rug. The rug lies over it in one step or in two: what is drawn on it is lifted, and that is all. */
+    /** Something round under the rug: the rug lies over it texel by texel, so that what is drawn on it is lifted, and that is all. */
     private static void lump(Sheet s, int high, int creeps) {
-        if (high > 1) {
-            step(s, 5, 0, high / 2, creeps);
+        int was = 0;
+        for (int y = 0; y < high; y++) {
+            float up = (y + 0.35F) / (high + 0.35F);
+            int half = Math.max(2, Math.round((high > 2 ? 6.2F : 5.0F) * MathHelper.sqrt(1.0F - up * up)));
+            if (y + 1 < high && y > 0 && half == was) {
+                // (a wall of two texels and more would be a box again)
+                half--;
+            }
+            step(s, half, y, y + 1, creeps);
+            was = half;
         }
-        step(s, high > 1 ? 3 : 4, high / 2, high, creeps);
     }
 
     private static void step(Sheet s, int half, int from, int to, int creeps) {
