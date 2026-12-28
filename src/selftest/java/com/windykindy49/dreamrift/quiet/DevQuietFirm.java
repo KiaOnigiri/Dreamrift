@@ -524,12 +524,26 @@ final class DevQuietFirm {
             duty = Duty.of(p.getUuid());
             check("with full pockets, too, one has the pillow in one's hands, and a little light, and both guards", p.getMainHandStack().isOf(QuietThings.PILLOW) && have(QuietThings.MOONLIGHT) == Duty.LIGHT
                 && have(QuietThings.THROWER_ITEM) == 1 && have(QuietThings.SINGER_ITEM) == 1);
+            // ---- the night is as good as over, and they are struck down
+            duty.ticks = duty.start(3) + 5;
+            duty.watcher(p.getUuid()).stood = duty.ticks;
             Quiet.owes(p, new ItemStack(QuietGear.HOUR, 2));
-            duty.over();
-            check("what is due to one whose pockets are full is not forgotten", !in(p) && DevQuiet.pockets(p).equals(had) && owed() == 2);
+            p.damage(p.getDamageSources().magic(), 1000.0F);
+        });
+        until("they are on their chair", 5, () -> !in(p));
+        after(1, () -> {
+            check("and of those who keep this watch still", duty.phase == Duty.RUNS && duty.inside().isEmpty() && duty.keepers().contains(p) && duty.stood(p));
+            duty.dawns();
+        });
+        until("morning comes without them", 200, () -> Duty.all().isEmpty());
+        after(2, () -> {
+            check("but they have stood it", DreamerState.of(p).count(Quiet.WATCHES) == 1 && Restless.well(man));
+            var came = ow.getEntitiesByClass(com.windykindy49.dreamrift.quiet.entity.WatchmanEntity.class, new Box(b).expand(40.0), e -> true);
+            check("and the Night Watchman comes to them", came.size() == 1);
+            came.forEach(net.minecraft.entity.Entity::discard);
         });
         after(3, () -> {
-            check("it lies at their feet", lies() == 2 && owed() == 0);
+            check("what is due to one whose pockets are full lies at their feet", lies() == 2 && owed() == 0);
             check("nothing is left of any of it", Duty.all().isEmpty() && DevQuiet.pockets(p).equals(had));
             p.stopRiding();
             man.discard();

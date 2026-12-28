@@ -197,6 +197,18 @@ public final class Duty {
         return this.world.getServer().getPlayerManager().getPlayer(w.id);
     }
 
+    /** Whoever keeps this watch: those who are there, and those who have been struck down a moment ago and nod on their chairs till they are back. */
+    List<ServerPlayerEntity> keepers() {
+        List<ServerPlayerEntity> out = new ArrayList<>();
+        for (Watcher w : this.watchers) {
+            ServerPlayerEntity p = w.state == Watcher.GONE ? null : this.player(w);
+            if (p != null) {
+                out.add(p);
+            }
+        }
+        return out;
+    }
+
     /** Whoever watches at this moment. */
     public List<ServerPlayerEntity> inside() {
         List<ServerPlayerEntity> out = new ArrayList<>();
@@ -631,11 +643,11 @@ public final class Duty {
     /** How light their sleep has been at its lightest. */
     private float least = 1.0F;
 
-    /** An hour is over: whoever has watched through it is paid for it. */
+    /** An hour is over: whoever has watched through it is paid for it, though they may have fallen off the rim just now. */
     private void pays() {
         for (Watcher w : this.watchers) {
-            ServerPlayerEntity p = this.player(w);
-            if (p != null && w.state == Watcher.IN && w.now >= (HOUR + LULL) * Payday.PAID) {
+            ServerPlayerEntity p = w.state == Watcher.GONE ? null : this.player(w);
+            if (p != null && w.now >= (HOUR + LULL) * Payday.PAID) {
                 w.paid++;
                 Quiet.owes(p, new ItemStack(QuietGear.HOUR));
                 QuietLearn.hour(p);
@@ -1241,6 +1253,10 @@ public final class Duty {
             } else if (w.state != Watcher.GONE) {
                 ServerPlayerEntity p = this.player(w);
                 if (p != null) {
+                    if (!w.settled) {
+                        // (whoever has been struck down towards the very end, and is not back yet, has stood it all the same)
+                        this.settles(w, p);
+                    }
                     if (w.state == Watcher.NODDING) {
                         Passage.DROWSY.send(p, null, 0);
                     }
@@ -1292,7 +1308,7 @@ public final class Duty {
     /** Whether they have been here for most of it. */
     boolean stood(ServerPlayerEntity player) {
         Watcher w = this.watcher(player.getUuid());
-        return w != null && w.state == Watcher.IN && w.stood >= this.ticks * STOOD;
+        return w != null && w.stood >= this.ticks * STOOD;
     }
 
     /** The server goes down, or the chapter is switched off. */

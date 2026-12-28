@@ -264,7 +264,7 @@ public final class Daybreak {
     /** He has been got the better of: everybody who has kept this watch, or has had a hand in it, is remembered for it. */
     public static void won(Duty duty, CockerelEntity cock) {
         LightEntity.scatter(duty.world, cock.getPos().add(0.0, 1.6, 0.0), 16);
-        for (ServerPlayerEntity p : duty.inside()) {
+        for (ServerPlayerEntity p : duty.keepers()) {
             if (!cock.fought.contains(p.getUuid()) && !duty.stood(p)) {
                 continue;
             }
