@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "from": [
+        7.5,
+        7.5,
+        14.1
+      ],
+      "to": [
+        8.5,
+        10.5,
+        14.35
+      ],
+      "faces": {
+        "north": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            3.0
+          ]
+        },
+        "east": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            0.0,
+            0.25,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            0.0,
+            0.25,
+            3.0
+          ]
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            1.0,
+            0.0,
+            2.0,
+            0.25
+          ]
+        },
+        "down": {
+          "texture": "#t",
+          "uv": [
+            2.0,
+            0.0,
+            3.0,
+            0.25
+          ]
+        },
+        "south": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            3.0
+          ]
+        }
+      }
+    }
+  ],
+  "textures": {
+    "t": "dreamrift:block/hotel_hand_hour_small",
+    "particle": "dreamrift:block/hotel_hand_hour_small"
+  }
+}

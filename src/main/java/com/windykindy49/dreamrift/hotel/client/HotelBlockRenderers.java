@@ -49,14 +49,21 @@ import org.joml.Matrix4f;
 /** What of the hotel's blocks moves or is made up as one goes: the leaves of doors and their numbers, the light under them, keys on their hooks, hands of clocks, the doll's house. */
 public final class HotelBlockRenderers {
     private static final Identifier DIGITS = Dreamrift.id("textures/gui/hotel_digits.png"), PLATE = Dreamrift.id("textures/entity/hotel_door_plate.png"), UNDER = Dreamrift.id("textures/entity/hotel_door_light.png"), EYE = Dreamrift.id("textures/entity/hotel_door_eye.png"), BEYOND = Dreamrift.id("textures/entity/hotel_beyond.png");
-    private static final Identifier HOUR = Dreamrift.id("block/hotel_hand_hour"), MINUTE = Dreamrift.id("block/hotel_hand_minute"), SECOND = Dreamrift.id("block/hotel_hand_second"), LIFT = Dreamrift.id("block/hotel_hand_lift");
+    /** The hands of the clock on the wall, and shorter ones for the dial of the clock as tall as a man: of the hours, the minutes, the seconds. And the hand of the dial over the lift. */
+    private static final Identifier[] HANDS = {Dreamrift.id("block/hotel_hand_hour"), Dreamrift.id("block/hotel_hand_minute"), Dreamrift.id("block/hotel_hand_second")},
+        SMALL_HANDS = {Dreamrift.id("block/hotel_hand_hour_small"), Dreamrift.id("block/hotel_hand_minute_small"), Dreamrift.id("block/hotel_hand_second_small")};
+    private static final Identifier LIFT = Dreamrift.id("block/hotel_hand_lift");
     private static final float P = 1.0F / 16.0F;
 
     private HotelBlockRenderers() {
     }
 
     static void register() {
-        ModelLoadingPlugin.register(context -> context.addModels(HOUR, MINUTE, SECOND, LIFT, Late.PENDULUM, HotelWorn.OPEN, HotelWorn.ROLLED));
+        ModelLoadingPlugin.register(context -> {
+            context.addModels(HANDS);
+            context.addModels(SMALL_HANDS);
+            context.addModels(LIFT, Late.PENDULUM, HotelWorn.OPEN, HotelWorn.ROLLED);
+        });
         Assembled.register();
     }
 
@@ -393,7 +400,7 @@ public final class HotelBlockRenderers {
                 Late.grand(e, st, world, t, m, consumers, light, overlay);
             }
             if (st.isOf(HotelBlocks.CLOCK)) {
-                clock(st, world, t, m, consumers, light, overlay);
+                clock(HANDS, st, world, t, m, consumers, light, overlay);
             } else if (st.isOf(HotelBlocks.LIFT_DIAL) && !Hotel.is(world)) {
                 // over a lift that somebody has built it shows where the cabin is
                 hand(st, LIFT, 4.0F, -80.0F + 160.0F * (e.data.length == 1 ? MathHelper.clamp(e.data[0] / 1000.0F, 0.0F, 1.0F) : 0.0F), m, consumers, light, overlay);
@@ -412,7 +419,7 @@ public final class HotelBlockRenderers {
             return Math.floorMod(n * 7 + n * n * 3, 9) / 8.0F;
         }
 
-        static void clock(BlockState st, World world, float t, MatrixStack m, VertexConsumerProvider consumers, int light, int overlay) {
+        static void clock(Identifier[] hands, BlockState st, World world, float t, MatrixStack m, VertexConsumerProvider consumers, int light, int overlay) {
             float hour, minute, second;
             if (Hotel.is(world)) {
                 // it is always five to thirteen here, and the clock tries to get on and cannot
@@ -432,9 +439,9 @@ public final class HotelBlockRenderers {
                 int step = MathHelper.floor(s);
                 second = (step + MathHelper.clamp((s - step) * 7.0F, 0.0F, 1.0F)) * 6.0F;
             }
-            hand(st, HOUR, 8.0F, hour, m, consumers, light, overlay);
-            hand(st, MINUTE, 8.0F, minute, m, consumers, light, overlay);
-            hand(st, SECOND, 8.0F, second, m, consumers, light, overlay);
+            hand(st, hands[0], 8.0F, hour, m, consumers, light, overlay);
+            hand(st, hands[1], 8.0F, minute, m, consumers, light, overlay);
+            hand(st, hands[2], 8.0F, second, m, consumers, light, overlay);
         }
 
         /** Turns a hand about a point of the face, clockwise for whoever looks at it. */
@@ -468,22 +475,18 @@ public final class HotelBlockRenderers {
 
         static void grand(Fittings.Face e, BlockState st, World world, float t, MatrixStack m, VertexConsumerProvider consumers, int light, int overlay) {
             if (st.get(Furniture.HALF) == DoubleBlockHalf.UPPER) {
-                // the hands of the clock on the wall, a little smaller, on its dial
+                // the middle of its dial is a little lower than that of the clock on the wall, and nearer
                 m.push();
-                m.translate(0.5F, 7.8F * P, 4.0F * P);
-                m.scale(0.66F, 0.66F, 0.66F);
-                m.translate(-0.5F, -0.5F, -14.3F * P);
-                Faces.clock(st, world, Hotel.is(world) ? t + (e.getPos().asLong() * 31L & 1023L) : t, m, consumers, light, overlay);
+                m.translate(0.0F, -0.2F * P, -10.36F * P);
+                Faces.clock(SMALL_HANDS, st, world, Hotel.is(world) ? t + (e.getPos().asLong() * 31L & 1023L) : t, m, consumers, light, overlay);
                 m.pop();
                 return;
             }
             // (it goes once to and fro in two seconds, and no two of them together)
             m.push();
-            m.translate(0.0F, 1.0F, 1.0F * P);
-            m.translate(0.5F, 8.0F * P - 0.42F, 0.0F);
-            m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(7.5F * MathHelper.sin(t * 0.157F + (e.getPos().asLong() & 7L))));
-            m.scale(0.86F, 0.86F, 0.86F);
-            m.translate(-0.5F, -8.0F * P, 0.0F);
+            m.translate(0.5F, 1.0F + P, P);
+            m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(10.0F * MathHelper.sin(t * 0.157F + (e.getPos().asLong() & 7L))));
+            m.translate(-0.5F, -0.5F, 0.0F);
             part(st, PENDULUM, m, consumers, light, overlay);
             m.pop();
         }
