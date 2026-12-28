@@ -438,6 +438,32 @@ public final class OwnTest2 {
             check("what stands there is kept", ((ChestBlockEntity)room().getBlockEntity(suite.door().add(3, 0, 1))).getStack(4).getCount() == 11);
         });
 
+        // ------------------------------------------------------------------------------------------------ an ordinary bed
+        after(2, () -> OwnTest1.night(13500L));
+        in(() -> vera, () -> DOOR, OwnThings.KEY, "Vera goes in to sleep as one sleeps at home");
+        after(2, () -> {
+            BlockPos foot = suite.door().add(4, 0, 8);
+            for (BlockPos q : BlockPos.iterate(foot.add(-3, 0, -4), foot.add(3, 2, 2))) {
+                room().setBlockState(q, Blocks.AIR.getDefaultState(), 2);
+            }
+            room().setBlockState(foot, Blocks.RED_BED.getDefaultState().with(BedBlock.PART, BedPart.FOOT).with(BedBlock.FACING, Direction.NORTH), 2);
+            room().setBlockState(foot.north(), Blocks.RED_BED.getDefaultState().with(BedBlock.PART, BedPart.HEAD).with(BedBlock.FACING, Direction.NORTH), 2);
+            vera.p.clearStatusEffects();
+            vera.stand(Vec3d.ofBottomCenter(foot.south()), 180.0F);
+            vera.p.trySleep(foot.north());
+            check("she lies in a bed without a headboard", vera.p.isSleeping() && !SleepManager.isAsleep(vera.p));
+        });
+        after(130, () -> {
+            check("as long as the others are up she sleeps on, and it stays night (" + vera.p.getSleepTimer() + ")", vera.p.isSleeping() && Own.night(OwnTest1.server()));
+            // (now one is enough of all those who are up)
+            ow.getGameRules().get(net.minecraft.world.GameRules.PLAYERS_SLEEPING_PERCENTAGE).set(1, OwnTest1.server());
+        });
+        wait("the night goes by as it does at home, and she is before her door", 60, () -> !Own.night(OwnTest1.server()) && vera.p.getWorld() == ow);
+        after(2, () -> {
+            ow.getGameRules().get(net.minecraft.world.GameRules.PLAYERS_SLEEPING_PERCENTAGE).set(100, OwnTest1.server());
+            check("awake, and in the morning (" + ow.getTimeOfDay() % 24000L + ")", !vera.p.isSleeping() && ow.getTimeOfDay() % 24000L < 1000L && suite.visits().isEmpty());
+        });
+
         // ------------------------------------------------------------------------------------------------ on the plane
         after(2, () -> {
             OwnTest1.night(13500L);

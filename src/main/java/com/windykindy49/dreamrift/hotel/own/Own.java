@@ -1061,17 +1061,27 @@ public final class Own {
         }
     }
 
+    /** Whether those who sleep are counted here just now, for the waking world, and not by the game for the world of the numbers alone. */
+    private static boolean counting;
+
     /** Whoever lies in an ordinary bed in their number sleeps the night away as they would at home: the morning comes when all who are up in the world lie down too. */
     private static void slept(MinecraftServer server, ServerWorld room) {
         ServerWorld over = server.getOverworld();
         List<ServerPlayerEntity> all = new ArrayList<>(room.getPlayers());
-        boolean any = all.stream().anyMatch(PlayerEntity::canResetTimeBySleeping);
-        if (!any || !over.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE) || !night(server)) {
+        // (whoever has come here in a dream lies somewhere else)
+        all.removeIf(SleepManager::isAsleep);
+        if (all.stream().noneMatch(PlayerEntity::isSleeping) || !over.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE) || !night(server)) {
             return;
         }
+        counting = true;
+        boolean any = all.stream().anyMatch(PlayerEntity::canResetTimeBySleeping);
         all.addAll(over.getPlayers());
         all.removeIf(PlayerEntity::isSpectator);
         long asleep = all.stream().filter(PlayerEntity::canResetTimeBySleeping).count();
+        counting = false;
+        if (!any) {
+            return;
+        }
         int share = over.getGameRules().getInt(GameRules.PLAYERS_SLEEPING_PERCENTAGE);
         if (share > 100 || asleep * 100L < (long)share * all.size()) {
             return;
@@ -1193,6 +1203,8 @@ public final class Own {
             }
         });
         EntitySleepEvents.ALLOW_SETTING_SPAWN.register((player, pos) -> !is(player.getWorld()));
+        // (the game would have everybody up as soon as all in this world sleep, though it cannot bring the morning from here: see slept)
+        EntitySleepEvents.ALLOW_RESETTING_TIME.register(player -> counting || !is(player.getWorld()));
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
             if (entity instanceof ServerPlayerEntity hurt && source.getAttacker() instanceof LivingEntity by && by != hurt) {
                 if (is(hurt.getWorld()) && by instanceof PlayerEntity) {
