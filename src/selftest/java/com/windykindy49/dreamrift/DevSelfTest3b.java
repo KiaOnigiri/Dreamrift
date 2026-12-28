@@ -387,9 +387,19 @@ final class DevSelfTest3b {
             d().known.remove("trophy.minecraft:wither");
             d().known.add("trophy.dreamrift:deep_insomnia");
             p.teleport(ow, DevSelfTest.bedFoot.getX() + 0.5, Y, DevSelfTest.bedFoot.getZ() + 0.5, 0.0F, 0.0F);
+            // (and with a parrot on the shoulder, which has no business there)
+            net.minecraft.entity.passive.ParrotEntity bird = net.minecraft.entity.EntityType.PARROT.create(ow);
+            bird.refreshPositionAndAngles(p.getX(), p.getY(), p.getZ(), 0.0F, 0.0F);
+            bird.setOwner(p);
+            ow.spawnEntity(bird);
+            p.setOnGround(true);
+            check("a parrot gets up on one's shoulder", bird.mountOnto(p) && !p.getShoulderEntityLeft().isEmpty());
             SleepManager.fallAsleep(p, false);
         });
         after(5, () -> {
+            List<net.minecraft.entity.passive.ParrotEntity> birds = ow.getEntitiesByClass(net.minecraft.entity.passive.ParrotEntity.class, new Box(DevSelfTest.bedFoot).expand(12.0), e -> e.isOwner(p));
+            check("and stays where one lies when one falls asleep", birds.size() == 1 && p.getShoulderEntityLeft().isEmpty() && p.getShoulderEntityRight().isEmpty());
+            birds.forEach(Entity::discard);
             ServerWorld dw = DreamWorld.world(server);
             BlockPos o = DreamWorld.origin(d().plot), hers = null;
             for (BlockPos g : BlockPos.iterate(o.add(-6, -3, -6), o.add(6, 6, 6))) {
