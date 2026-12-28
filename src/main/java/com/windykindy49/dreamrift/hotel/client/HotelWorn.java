@@ -7,7 +7,12 @@ import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.model.Dilation;
+import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.model.ModelPartBuilder;
+import net.minecraft.client.model.ModelPartData;
+import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
@@ -38,7 +43,21 @@ public final class HotelWorn {
         }
 
         public static TexturedModelData texturedModelData() {
-            return HotelForms.robe();
+            ModelData data = new ModelData();
+            data.getRoot().addChild("head", ModelPartBuilder.create(), ModelTransform.NONE);
+            data.getRoot().addChild("hat", ModelPartBuilder.create(), ModelTransform.NONE);
+            ModelPartData body = data.getRoot().addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, new Dilation(0.42F)), ModelTransform.NONE);
+            body.addChild("collar", ModelPartBuilder.create().uv(40, 13).cuboid(-4.0F, -0.6F, -2.0F, 8.0F, 3.0F, 4.0F, new Dilation(0.72F)), ModelTransform.NONE);
+            body.addChild("lapel", ModelPartBuilder.create().uv(24, 15).cuboid(-2.0F, 2.6F, -2.6F, 4.0F, 6.0F, 1.0F, new Dilation(0.05F)), ModelTransform.NONE);
+            body.addChild("belt", ModelPartBuilder.create().uv(0, 16).cuboid(-4.0F, 8.6F, -2.0F, 8.0F, 2.0F, 4.0F, new Dilation(0.66F)), ModelTransform.NONE);
+            body.addChild("tie", ModelPartBuilder.create().uv(56, 0).cuboid(0.5F, 9.4F, -3.1F, 1.0F, 6.0F, 1.0F).uv(56, 7).cuboid(-1.5F, 9.2F, -3.2F, 3.0F, 2.0F, 1.0F), ModelTransform.NONE);
+            ModelPartData right = data.getRoot().addChild("right_arm", ModelPartBuilder.create().uv(24, 0).cuboid(-3.0F, -2.0F, -2.0F, 4.0F, 11.0F, 4.0F, new Dilation(0.46F)), ModelTransform.pivot(-5.0F, 2.0F, 0.0F));
+            right.addChild("right_cuff", ModelPartBuilder.create().uv(34, 20).cuboid(-3.0F, 6.8F, -2.0F, 4.0F, 2.0F, 4.0F, new Dilation(0.72F)), ModelTransform.NONE);
+            ModelPartData left = data.getRoot().addChild("left_arm", ModelPartBuilder.create().uv(24, 0).mirrored().cuboid(-1.0F, -2.0F, -2.0F, 4.0F, 11.0F, 4.0F, new Dilation(0.46F)), ModelTransform.pivot(5.0F, 2.0F, 0.0F));
+            left.addChild("left_cuff", ModelPartBuilder.create().uv(34, 20).mirrored().cuboid(-1.0F, 6.8F, -2.0F, 4.0F, 2.0F, 4.0F, new Dilation(0.72F)), ModelTransform.NONE);
+            data.getRoot().addChild("right_leg", ModelPartBuilder.create().uv(40, 0).cuboid(-2.0F, -0.8F, -2.0F, 4.0F, 9.0F, 4.0F, new Dilation(0.54F)), ModelTransform.pivot(-1.9F, 12.0F, 0.0F));
+            data.getRoot().addChild("left_leg", ModelPartBuilder.create().uv(40, 0).mirrored().cuboid(-2.0F, -0.8F, -2.0F, 4.0F, 9.0F, 4.0F, new Dilation(0.50F)), ModelTransform.pivot(1.9F, 12.0F, 0.0F));
+            return TexturedModelData.of(data, 64, 64);
         }
     }
 
@@ -51,7 +70,13 @@ public final class HotelWorn {
         }
 
         public static TexturedModelData texturedModelData() {
-            return HotelForms.slippers();
+            ModelData data = new ModelData();
+            for (String name : new String[]{"head", "hat", "body", "right_arm", "left_arm"}) {
+                data.getRoot().addChild(name, ModelPartBuilder.create(), ModelTransform.NONE);
+            }
+            data.getRoot().addChild("right_leg", ModelPartBuilder.create().uv(0, 0).cuboid(-2.0F, 11.0F, -3.4F, 4.0F, 1.0F, 6.0F, new Dilation(0.22F)).uv(0, 7).cuboid(-2.0F, 8.9F, -3.4F, 4.0F, 2.0F, 4.0F, new Dilation(0.30F)), ModelTransform.pivot(-1.9F, 12.0F, 0.0F));
+            data.getRoot().addChild("left_leg", ModelPartBuilder.create().uv(0, 0).mirrored().cuboid(-2.0F, 11.0F, -3.4F, 4.0F, 1.0F, 6.0F, new Dilation(0.20F)).uv(0, 7).mirrored().cuboid(-2.0F, 8.9F, -3.4F, 4.0F, 2.0F, 4.0F, new Dilation(0.28F)), ModelTransform.pivot(1.9F, 12.0F, 0.0F));
+            return TexturedModelData.of(data, 32, 32);
         }
     }
 
@@ -64,7 +89,14 @@ public final class HotelWorn {
         }
 
         public static TexturedModelData texturedModelData() {
-            return HotelForms.livery_cap();
+            ModelData data = new ModelData();
+            ModelPartData head = data.getRoot().addChild("head", ModelPartBuilder.create().uv(0, 11).cuboid(-4.0F, -9.4F, -4.0F, 8.0F, 3.0F, 8.0F, new Dilation(0.62F)).uv(0, 0).cuboid(-5.0F, -11.4F, -4.6F, 10.0F, 2.0F, 9.0F, new Dilation(0.30F)), ModelTransform.NONE);
+            head.addChild("peak", ModelPartBuilder.create().uv(32, 11).cuboid(-3.5F, 0.0F, -3.0F, 7.0F, 1.0F, 3.0F), ModelTransform.of(0.0F, -6.7F, -4.4F, 0.35F, 0.0F, 0.0F));
+            head.addChild("badge", ModelPartBuilder.create().uv(32, 15).cuboid(-1.0F, -10.0F, -5.4F, 2.0F, 2.0F, 1.0F), ModelTransform.NONE);
+            for (String name : new String[]{"hat", "body", "right_arm", "left_arm", "right_leg", "left_leg"}) {
+                data.getRoot().addChild(name, ModelPartBuilder.create(), ModelTransform.NONE);
+            }
+            return TexturedModelData.of(data, 64, 32);
         }
     }
 
@@ -80,7 +112,23 @@ public final class HotelWorn {
         }
 
         public static TexturedModelData texturedModelData() {
-            return HotelForms.livery_coat();
+            ModelData data = new ModelData();
+            data.getRoot().addChild("head", ModelPartBuilder.create(), ModelTransform.NONE);
+            data.getRoot().addChild("hat", ModelPartBuilder.create(), ModelTransform.NONE);
+            ModelPartData body = data.getRoot().addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, new Dilation(0.44F)), ModelTransform.NONE);
+            body.addChild("collar", ModelPartBuilder.create().uv(24, 15).cuboid(-3.0F, -1.0F, -2.0F, 6.0F, 2.0F, 4.0F, new Dilation(0.60F)), ModelTransform.NONE);
+            body.addChild("belt", ModelPartBuilder.create().uv(0, 16).cuboid(-4.0F, 9.6F, -2.0F, 8.0F, 2.0F, 4.0F, new Dilation(0.66F)).uv(44, 15).cuboid(-1.0F, 9.6F, -3.2F, 2.0F, 2.0F, 1.0F), ModelTransform.NONE);
+            body.addChild("right_tail", ModelPartBuilder.create().uv(24, 21).cuboid(-2.2F, 0.0F, -0.5F, 4.0F, 9.0F, 1.0F, new Dilation(0.06F)), ModelTransform.pivot(-2.1F, 11.6F, 2.2F));
+            body.addChild("left_tail", ModelPartBuilder.create().uv(24, 21).mirrored().cuboid(-1.8F, 0.0F, -0.5F, 4.0F, 9.0F, 1.0F, new Dilation(0.06F)), ModelTransform.pivot(2.1F, 11.6F, 2.2F));
+            ModelPartData right = data.getRoot().addChild("right_arm", ModelPartBuilder.create().uv(24, 0).cuboid(-3.0F, -2.0F, -2.0F, 4.0F, 11.0F, 4.0F, new Dilation(0.48F)), ModelTransform.pivot(-5.0F, 2.0F, 0.0F));
+            right.addChild("right_epaulette", ModelPartBuilder.create().uv(40, 0).cuboid(-4.4F, -2.9F, -2.5F, 5.0F, 1.0F, 5.0F).uv(40, 6).cuboid(-4.4F, -2.0F, -2.5F, 1.0F, 2.0F, 5.0F, new Dilation(-0.03F)), ModelTransform.NONE);
+            right.addChild("right_cuff", ModelPartBuilder.create().uv(36, 22).cuboid(-3.0F, 6.4F, -2.0F, 4.0F, 2.0F, 4.0F, new Dilation(0.74F)), ModelTransform.NONE);
+            ModelPartData left = data.getRoot().addChild("left_arm", ModelPartBuilder.create().uv(24, 0).mirrored().cuboid(-1.0F, -2.0F, -2.0F, 4.0F, 11.0F, 4.0F, new Dilation(0.48F)), ModelTransform.pivot(5.0F, 2.0F, 0.0F));
+            left.addChild("left_epaulette", ModelPartBuilder.create().uv(40, 0).mirrored().cuboid(-0.6F, -2.9F, -2.5F, 5.0F, 1.0F, 5.0F).uv(40, 6).mirrored().cuboid(3.4F, -2.0F, -2.5F, 1.0F, 2.0F, 5.0F, new Dilation(-0.03F)), ModelTransform.NONE);
+            left.addChild("left_cuff", ModelPartBuilder.create().uv(36, 22).mirrored().cuboid(-1.0F, 6.4F, -2.0F, 4.0F, 2.0F, 4.0F, new Dilation(0.74F)), ModelTransform.NONE);
+            data.getRoot().addChild("right_leg", ModelPartBuilder.create(), ModelTransform.pivot(-1.9F, 12.0F, 0.0F));
+            data.getRoot().addChild("left_leg", ModelPartBuilder.create(), ModelTransform.pivot(1.9F, 12.0F, 0.0F));
+            return TexturedModelData.of(data, 64, 32);
         }
 
         /** The tails hang over the legs, and are pushed back by whichever goes back. */
@@ -100,7 +148,14 @@ public final class HotelWorn {
         }
 
         public static TexturedModelData texturedModelData() {
-            return HotelForms.livery_trousers();
+            ModelData data = new ModelData();
+            for (String name : new String[]{"head", "hat", "right_arm", "left_arm"}) {
+                data.getRoot().addChild(name, ModelPartBuilder.create(), ModelTransform.NONE);
+            }
+            data.getRoot().addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, 8.0F, -2.0F, 8.0F, 4.0F, 4.0F, new Dilation(0.30F)), ModelTransform.NONE);
+            data.getRoot().addChild("right_leg", ModelPartBuilder.create().uv(0, 8).cuboid(-2.0F, -0.2F, -2.0F, 4.0F, 11.0F, 4.0F, new Dilation(0.28F)).uv(16, 8).cuboid(-2.0F, 9.0F, -2.0F, 4.0F, 2.0F, 4.0F, new Dilation(0.42F)), ModelTransform.pivot(-1.9F, 12.0F, 0.0F));
+            data.getRoot().addChild("left_leg", ModelPartBuilder.create().uv(0, 8).mirrored().cuboid(-2.0F, -0.2F, -2.0F, 4.0F, 11.0F, 4.0F, new Dilation(0.26F)).uv(16, 8).mirrored().cuboid(-2.0F, 9.0F, -2.0F, 4.0F, 2.0F, 4.0F, new Dilation(0.40F)), ModelTransform.pivot(1.9F, 12.0F, 0.0F));
+            return TexturedModelData.of(data, 32, 32);
         }
     }
 
@@ -113,7 +168,13 @@ public final class HotelWorn {
         }
 
         public static TexturedModelData texturedModelData() {
-            return HotelForms.livery_shoes();
+            ModelData data = new ModelData();
+            for (String name : new String[]{"head", "hat", "body", "right_arm", "left_arm"}) {
+                data.getRoot().addChild(name, ModelPartBuilder.create(), ModelTransform.NONE);
+            }
+            data.getRoot().addChild("right_leg", ModelPartBuilder.create().uv(0, 0).cuboid(-2.0F, 11.0F, -3.2F, 4.0F, 1.0F, 6.0F, new Dilation(0.34F)).uv(0, 7).cuboid(-2.0F, 9.7F, -3.0F, 4.0F, 1.0F, 3.0F, new Dilation(0.38F)).uv(0, 11).cuboid(-2.0F, 8.0F, -2.0F, 4.0F, 3.0F, 4.0F, new Dilation(0.52F)), ModelTransform.pivot(-1.9F, 12.0F, 0.0F));
+            data.getRoot().addChild("left_leg", ModelPartBuilder.create().uv(0, 0).mirrored().cuboid(-2.0F, 11.0F, -3.2F, 4.0F, 1.0F, 6.0F, new Dilation(0.32F)).uv(0, 7).mirrored().cuboid(-2.0F, 9.7F, -3.0F, 4.0F, 1.0F, 3.0F, new Dilation(0.36F)).uv(0, 11).mirrored().cuboid(-2.0F, 8.0F, -2.0F, 4.0F, 3.0F, 4.0F, new Dilation(0.50F)), ModelTransform.pivot(1.9F, 12.0F, 0.0F));
+            return TexturedModelData.of(data, 32, 32);
         }
     }
 

@@ -199,61 +199,8 @@ def breath():
                 if c != '.': p[n * 16 + x, y] = {'x': (232, 236, 252, 120), 'X': (250, 251, 255, 214), 'o': (196, 200, 232, 230)}[c]
     return im
 
-# ------------------------------------------------------------------ light and steam, in whole pixels: a star, a round shine in four even steps, a puff
-STAR = """
-.....l.....
-.....m.....
-.....h.....
-.....h.....
-....mhm....
-lmhhhhhhhml
-....mhm....
-.....h.....
-.....h.....
-.....m.....
-.....l.....
-"""
-PUFF = """
-......xxxx......
-....xxxxxxx.....
-...xxxxxxxxxx...
-..xxxxxxxxxxxx..
-.xxxxxxxxxxxxx..
-.xxxxxxxxxxxxxx.
-xxxxxxxxxxxxxxx.
-xxxxxxxxxxxxxxxo
-xxxxxxxxxxxxxxoo
-.xxxxxxxxxxxxxoo
-.oxxxxoxxxxxxoo.
-.oooxoooxxxxooo.
-..oooooooxxoooo.
-...ooooooooooo..
-.....ooo.oooo...
-................
-"""
-def star():
-    im = img(16, 16); p = im.load()
-    for y, r in enumerate(STAR.strip('\n').split('\n')):
-        for x, c in enumerate(r):
-            if c != '.': p[x + 2, y + 2] = (255, 255, 255, {'l': 90, 'm': 165, 'h': 255}[c])
-    return im
-def shine():
-    im = img(32, 32); p = im.load()
-    for y in range(32):
-        for x in range(32):
-            d = math.hypot(x - 15.5, y - 15.5); a = next((a for r, a in ((4.2, 200), (7.6, 116), (11.4, 58), (15.4, 24)) if d < r), 0)
-            if a: p[x, y] = (255, 255, 255, a)
-    return im
-def puff():
-    im = img(16, 16); p = im.load()
-    for y, r in enumerate(PUFF.strip('\n').split('\n')):
-        for x, c in enumerate(r):
-            if c != '.': p[x, y] = (255, 255, 255, 255) if c == 'x' else (214, 214, 226, 255)
-    return im
-
 # (nothing at all: what the water of a hanging ball is given to those who draw fluids block by block; the ball itself is drawn whole)
 def clear(): return img(16, 16)
 
-for name, f in (('block/wonder_clear', clear), ('entity/wonder_swing', swing), ('misc/wonder_feather', feather), ('misc/wonder_lantern', lantern), ('misc/wonder_paper', paper), ('misc/wonder_moth', moth), ('misc/wonder_breath', breath),
-                ('misc/wonder_star', star), ('misc/wonder_shine', shine), ('misc/wonder_puff', puff)):
+for name, f in (('block/wonder_clear', clear), ('entity/wonder_swing', swing), ('misc/wonder_feather', feather), ('misc/wonder_lantern', lantern), ('misc/wonder_paper', paper), ('misc/wonder_moth', moth), ('misc/wonder_breath', breath)):
     save(f(), name + '.png')

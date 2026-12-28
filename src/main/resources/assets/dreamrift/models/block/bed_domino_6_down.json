@@ -33,10 +33,22 @@
           "texture": "#s"
         },
         "up": {
-          "texture": "#f"
+          "texture": "#f",
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ]
         },
         "down": {
           "texture": "#f",
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ],
           "cullface": "down"
         }
       }

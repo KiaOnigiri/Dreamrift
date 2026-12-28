@@ -3,7 +3,6 @@ what is wrong in the sky, and the small things in the air. Run after the other t
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageFilter
-from even import strokes
 from px import rgb, save
 from tone import M, tones, blend, at, step
 from skin import _hash as _part, _smooth
@@ -891,15 +890,6 @@ def cup():
 LINEN = tones('6b5c4a', 'a8977c', 'd2c3a6', 'e8dcc4', 'f3ead8', 'fbf5e8')
 
 
-THREADS = strokes(48, 48, 3, 0.05, (2, 5), 0.6)
-
-
-def even_linen(x, y):
-    """A spot of linen: one tone, and here and there a thread that is a little lighter or darker."""
-    k = THREADS[y % 48, x % 48]
-    return LINEN[6] if k == 0 else blend(LINEN[6], LINEN[7 if k > 0 else 5], 0.5)
-
-
 def linen(x, y, seed=3):
     """A spot of plain weave: threads over and under, and here and there one that is thicker."""
     over = (x + y) % 2
@@ -917,15 +907,17 @@ def talk():
             rim = min(x, y, 47 - x, 47 - y)
             if (x in (0, 47)) and (y in (0, 47)):
                 continue
-            c = even_linen(x, y)
+            c = linen(x, y)
             if rim == 0:
                 c = LINEN[2] if y < 47 and x < 47 else LINEN[1]
             elif rim == 1:
                 c = LINEN[7] if x == 1 or y == 1 else LINEN[4]
             elif rim < 6:                                                                   # the hem is folded over: a little lighter, and it throws a shade inwards
-                c = LINEN[8]
+                c = blend(c, LINEN[8], 0.45)
             elif rim == 6:
-                c = LINEN[4]
+                c = blend(c, LINEN[1], 0.38)
+            elif rim == 7:
+                c = blend(c, LINEN[2], 0.16)
             img.putpixel((x, y), c)
     # the running stitch that holds the hem
     for k in range(6, 42):
@@ -972,27 +964,18 @@ def talk():
                 rim = min(x, y, 23 - x, 17 - y)
                 if (x in (0, 23)) and (y in (0, 17)):
                     continue
-                c = LINEN[8 if k else 5]
+                c = blend(linen(x + 5, y + 9, 5), LINEN[8] if k else LINEN[4], 0.55 if k else 0.30)
                 if rim == 0:
-                    c = thread[0] if k else LINEN[1]
+                    c = blend(LINEN[1], thread[1], 0.35 if k else 0.0)
                 elif rim == 1:
-                    c = (LINEN[8] if k else LINEN[7]) if y == 1 or x == 1 else (LINEN[5] if k else LINEN[3])
+                    c = blend(c, LINEN[8], 0.5) if y == 1 or x == 1 else blend(c, LINEN[2], 0.35)
                 elif rim == 2 and ((x if y in (2, 15) else y) % 4 < 2 or k and (x if y in (2, 15) else y) % 4 == 2):
-                    c = thread[2] if k else LINEN[2]
+                    c = thread[2] if k else blend(c, LINEN[1], 0.75)
                 img.putpixel((k * 24 + x, 48 + y), c)
     return img
 
 
 PAPER = tones('5a4630', '9a8260', 'c4ae84', 'dccaa0', 'ecdfbe', 'f6edd4', 'fcf7e8')
-
-
-FIBRES = strokes(64, 64, 11, 0.012, (2, 4), 0.35)
-
-
-def even_sheet(x, y):
-    """A spot of cheap paper: even, and here and there a fibre in it."""
-    k = FIBRES[y % 64, x % 64]
-    return PAPER[7] if k == 0 else blend(PAPER[7], PAPER[8 if k > 0 else 6], 0.6)
 
 
 def sheet(x, y, seed=11):
@@ -1021,7 +1004,7 @@ def note():
             # the corner that is turned down
             if x - (side - 1) + 11 > y + 0:
                 continue
-            c = even_sheet(x, y)
+            c = sheet(x, y)
             if x == left:
                 c = PAPER[7]
             elif x == left + 1:
@@ -1209,33 +1192,33 @@ def wisp(rows):
     for y, r in enumerate(rows.strip('\n').split('\n')):
         for x, ch in enumerate(r):
             if ch != '.':
-                img.putpixel((x, y), {'b': (222, 218, 212, 255), 'c': (250, 247, 241, 255)}[ch])
+                img.putpixel((x, y), (255, 252, 246, {'a': 70, 'b': 130, 'c': 190}[ch]))
     return img
 
 
 @pic('particle/waking_steam_0')
 def steam0():
     return wisp("""
-........
-...b....
-..bc....
-...cb...
-....bb..
-...bc...
-..bc....
-...b....""")
+...a....
+..ab....
+..bca...
+...bca..
+...abb..
+..abca..
+..bca...
+...a....""")
 
 
 @pic('particle/waking_steam_1')
 def steam1():
     return wisp("""
-........
-....bb..
-....cb..
-...bb...
-..bc....
-...bb...
-....b...
+....a...
+...bba..
+...cba..
+..abb...
+..bca...
+...bba..
+....ba..
 ........""")
 
 

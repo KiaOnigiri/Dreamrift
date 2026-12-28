@@ -83,6 +83,10 @@ def read_model(path, cls=None):
                 span = (a + m.start(4) + t.start(2), a + m.start(4) + t.end(2))
             elif what == 'mirrored':
                 mirror = args.strip() != 'false'
+            elif re.search(r'\b(HIND|OTHER|UNDER)$', args.strip()):
+                # the other side of a sheet, laid a hair behind the first: the two are one box here, in the middle between them
+                q = next(b for b in reversed(boxes) if (b.u, b.v) == (u, v))
+                q.at = (q.at + np.array([_num(x) for x in args.split(',')[:3]])) / 2
             else:
                 g = re.search(r'new Dilation\(([^)]*)\)', args)
                 grow = _num(g.group(1)) if g else 0.0

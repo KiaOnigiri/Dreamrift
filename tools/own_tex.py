@@ -222,7 +222,6 @@ def figures():
     return img
 
 # ------------------------------------------------------------------------------------------------ the sheet on the desk
-from even import strokes
 from hotel_gui import planks, frame, brass_line, stud, round_off, rect, INK
 BLUE = tones('122a52', '1c3d70', '28528e', '3768a8', '4c80be', '6c9ad0', '98bce2', n=11)
 CROSS = ('#.....#', '##...##', '.##.##.', '..###..', '.##.##.', '##...##', '#.....#')
@@ -241,7 +240,8 @@ def own_sheet():
     x0, y0 = 8, 24
     for j in range(PLAN):
         for i in range(PLAN):
-            t = 3.0
+            n = nz(i, j, 4, 19, 19, PLAN, PLAN)
+            t = 3.4 + (n - 0.5) * 1.3 - 0.008 * j
             if (i - 7) % 10 == 0 or (j - 6) % 10 == 0:
                 t += 0.75                                                         # its squares
             if (i - 7) % 50 == 0 or (j - 6) % 50 == 0:
@@ -262,10 +262,10 @@ def own_sheet():
         stud(img, x0 + a, y0 + b)
     # ---- the leaf of paper with the doors and the keys
     x1, y1, w1, h1 = 130, 22, 166, 113
-    fibre = strokes(w1, h1, 6, 0.003, (2, 5), 0.6)
     for j in range(h1):
         for i in range(w1):
-            t = 8.0 + fibre[j, i] * 0.5
+            n = nz(i, j, 6, 23, 17, w1, h1) * 0.9 - 0.45
+            t = 8.2 + n - j * 0.006
             e = min(i, j, w1 - 1 - i, h1 - 1 - j)
             if e == 0:
                 t -= 2.6 if (i == w1 - 1 or j == h1 - 1) else 0.6
@@ -314,7 +314,7 @@ def own_sheet():
     # ---- the slip on which the Porter answers
     for j in range(19):
         for i in range(168):
-            t = 8.5
+            t = 8.4 + (nz(i, j, 8, 21, 7, 168, 19) - 0.5) * 0.9 - j * 0.03
             if j == 0:
                 t = 9.6
             if j == 18 or i == 167:

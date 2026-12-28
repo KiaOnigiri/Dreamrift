@@ -283,6 +283,43 @@ dl = doll()
 MISC['entity/rag_guardian'] = dl
 BLOCKS['rag_guardian'] = dl
 
+def shard_sheet():
+    """Left half: the splinter. Right half: its glow."""
+    img = Image.new('RGBA', (32, 16), T)
+    px = img.load()
+    for y in range(16):
+        half = max(0.0, 3.4 - abs(y - 7.5) * 0.45)
+        for x in range(16):
+            d = abs(x - 7.5)
+            if d <= half:
+                t = d / max(half, 0.01)
+                c = mix(rgb('ffffff'), rgb('d8d8e8'), t)
+                if x < 7.5 and y < 9:
+                    c = rgb('ffffff')
+                px[x, y] = (c[0], c[1], c[2], 255)
+            r = math.hypot(x - 7.5, y - 7.5) / 8.0
+            if r < 1.0:
+                px[16 + x, y] = (255, 255, 255, int((1.0 - r) ** 2.0 * 200))
+    return img
+MISC['entity/memory_shard'] = shard_sheet()
+
+def echo():
+    """A standing shape with no features: a head, shoulders, and a body that thins out towards the ground."""
+    img = Image.new('RGBA', (16, 32), T)
+    px = img.load()
+    for y in range(32):
+        for x in range(16):
+            if y < 9:
+                d = math.hypot(x - 7.5, y - 4.5) / 4.0
+            else:
+                width = 5.6 if y < 14 else 5.6 - (y - 14) * 0.13
+                d = abs(x - 7.5) / max(width, 0.5)
+            if d < 1.0:
+                a = (1.0 - d) ** 0.8 * (1.0 if y < 20 else max(0.0, 1.0 - (y - 20) / 13.0))
+                px[x, y] = (255, 255, 255, int(a * 235))
+    return img
+MISC['entity/echo'] = echo()
+
 for name, img in ITEMS.items():
     save(img, f'item/{name}.png')
 for name, img in BLOCKS.items():
@@ -293,5 +330,5 @@ out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build')
 os.makedirs(out, exist_ok=True)
 sheet([ITEMS[k] for k in ('dream_key', 'dreamer_amulet', 'sleep_thread', 'viewing_mirror', 'memory_shard', 'dream_catcher', 'moon_compass_08', 'moon_compass_11', 'moon_compass_14', 'moon_compass_02')]
       + [BLOCKS[k] for k in ('dream_catcher', 'dream_catcher_disturbed', 'watch_mirror', 'watch_mirror_dream', 'dream_mail_side', 'dream_mail_front', 'dream_mail_top')]
-      + [MISC['entity/rag_guardian']], cols=10, scale=8).save(os.path.join(out, 'sheet5d.png'))
+      + [MISC['entity/rag_guardian'], MISC['entity/memory_shard'], MISC['entity/echo']], cols=10, scale=8).save(os.path.join(out, 'sheet5d.png'))
 print('stage 5d textures written:', len(ITEMS) + len(BLOCKS) + len(MISC))

@@ -144,7 +144,7 @@ final class Papers {
                 m.translate((i & 1) == 0 ? -0.93F : 0.93F, (i & 2) == 0 ? 0.93F : -0.93F, 0.008F);
                 m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(((i & 1) == (i >> 1 & 1) ? 45.0F : -45.0F) + (i * 37 + e.getId() * 13) % 14 - 7));
                 MatrixStack.Entry p = m.peek();
-                float[][] k = {{-0.25F, -0.09375F, 0, 1}, {0.25F, -0.09375F, 1, 1}, {0.25F, 0.09375F, 1, 0}, {-0.25F, 0.09375F, 0, 0}};
+                float[][] k = {{-0.26F, -0.085F, 0, 1}, {0.26F, -0.085F, 1, 1}, {0.26F, 0.085F, 1, 0}, {-0.26F, 0.085F, 0, 0}};
                 for (float[] v : k) {
                     Look.corner(c, p.getPositionMatrix(), p.getNormalMatrix(), v[0], v[1], 0.0F, v[2], v[3], 0xFFFFFFFF, light, OverlayTexture.DEFAULT_UV, 0, 0, 1);
                 }
@@ -223,12 +223,7 @@ final class Papers {
             }
             m.pop();
             if (shines) {
-                // the wax they are drawn with catches their own light, now here and now there
-                for (int i = 0; i < 3; i++) {
-                    float turn = age * 0.017F + i * 0.37F + e.getId() * 0.13F;
-                    int spot = MathHelper.floor(turn) * 3 + i;
-                    Glints.star(m, to, this.dispatcher.getRotation(), (spot * 0.618F % 1.0F - 0.5F) * 1.1F, (0.35F + spot * 0.383F % 1.0F * 1.2F) * up, 0.0F, MathHelper.sin(MathHelper.fractionalPart(turn) * 3.1415927F) * 1.7F - 0.7F, 0xFFFFDC8C);
-                }
+                Glints.halo(m, to, this.dispatcher.getRotation(), 0.0F, 0.95F * up, 0.0F, 1.7F, 0x66FFD878);
             }
             super.render(e, yaw, delta, m, to, light);
         }

@@ -311,8 +311,8 @@ final class Sleeper {
             MatrixStack.Entry p = m.peek();
             VertexConsumer c = to.getBuffer(RenderLayer.getEyes(RUG));
             int a = (int)(255.0F * glow), rgb = 0xFF000000 | a << 16 | a * 205 / 255 << 8 | a * 128 / 255;
-            // the bed is one wide and two long, its middle here; the rug of light goes two blocks out from it on every side, a texel to a pixel of the world
-            float[][] rug = {{-2.5F, -3.0F, 0, 0}, {-2.5F, 3.0F, 0, 0.75F}, {2.5F, 3.0F, 0.625F, 0.75F}, {2.5F, -3.0F, 0.625F, 0}};
+            // the bed is one wide and two long, its middle here; the rug of light goes two blocks out from it on every side
+            float[][] rug = {{-2.4F, -2.9F, 0, 0}, {-2.4F, 2.9F, 0, 1}, {2.4F, 2.9F, 1, 1}, {2.4F, -2.9F, 1, 0}};
             for (float[] v : rug) {
                 Look.corner(c, p.getPositionMatrix(), p.getNormalMatrix(), v[0], 0.012F, v[1], v[2], v[3], rgb, Look.BRIGHT, OverlayTexture.DEFAULT_UV, 0, 1, 0);
             }
@@ -321,9 +321,7 @@ final class Sleeper {
             float[][][] sides = {{{-0.5F, -1.0F}, {-0.5F, 1.0F}, {-0.55F, 0.0F}}, {{0.5F, 1.0F}, {0.5F, -1.0F}, {0.55F, 0.0F}}, {{-0.5F, 1.0F}, {0.5F, 1.0F}, {0.0F, 0.55F}}, {{0.5F, -1.0F}, {-0.5F, -1.0F}, {0.0F, -0.55F}}};
             for (float[][] s : sides) {
                 float x0 = s[0][0], z0 = s[0][1], x1 = s[1][0], z1 = s[1][1], ox = s[2][0], oz = s[2][1];
-                // (along the bed it is thirty-two pixels wide, across it sixteen; either is fourteen high)
-                float u0 = 80.0F / 128.0F, u1 = (ox != 0.0F ? 112.0F : 96.0F) / 128.0F, v0 = ox != 0.0F ? 0.0F : 16.0F / 128.0F, v1 = v0 + 14.0F / 128.0F;
-                float[][] k = {{x0, 0.01F, z0, u0, v1}, {x1, 0.01F, z1, u1, v1}, {x1 + ox * 1.16F, 0.61F, z1 + oz * 1.16F, u1, v0}, {x0 + ox * 1.16F, 0.61F, z0 + oz * 1.16F, u0, v0}};
+                float[][] k = {{x0, 0.01F, z0, 0.12F, 0.5F}, {x1, 0.01F, z1, 0.88F, 0.5F}, {x1 + ox * 1.2F, 0.62F, z1 + oz * 1.2F, 1.0F, 0.0F}, {x0 + ox * 1.2F, 0.62F, z0 + oz * 1.2F, 0.0F, 0.0F}};
                 for (float[] v : k) {
                     Look.corner(c, p.getPositionMatrix(), p.getNormalMatrix(), v[0], v[1], v[2], v[3], v[4], ray, Look.BRIGHT, OverlayTexture.DEFAULT_UV, 0, 1, 0);
                 }

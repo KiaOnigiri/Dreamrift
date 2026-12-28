@@ -17,11 +17,12 @@ import net.minecraft.util.math.MathHelper;
 
 /**
  * One of the Sleepless: a bent figure in a heavy hood, and deep in the hood two eyes that have not been shut for years. Its arms hang to its knees,
- * and its hem has come apart into threads.
+ * and tangled threads trail after it from its cuffs and its hem.
  */
 public class SleeplessModel extends EntityModel<SleeplessEntity> {
-    public static final EntityModelLayer LAYER = new EntityModelLayer(Dreamrift.id("sleepless"), "main"), TOY = new EntityModelLayer(Dreamrift.id("sleepless_toy"), "main");
-    private final ModelPart body, skirt, head, tip, tipEnd, rightArm, leftArm, rightFore, leftFore, rightHand, leftHand, rightLeg, leftLeg;
+    public static final EntityModelLayer LAYER = new EntityModelLayer(Dreamrift.id("sleepless"), "main");
+    private final ModelPart body, skirt, head, tip, tipEnd, rightArm, leftArm, rightFore, leftFore, rightHand, leftHand, rightStrands, leftStrands, rightLeg, leftLeg;
+    private final ModelPart[] train = new ModelPart[3];
     private float sunk;
 
     public SleeplessModel(ModelPart root) {
@@ -36,8 +37,13 @@ public class SleeplessModel extends EntityModel<SleeplessEntity> {
         this.leftFore = this.leftArm.getChild("fore");
         this.rightHand = this.rightFore.getChild("hand");
         this.leftHand = this.leftFore.getChild("hand");
+        this.rightStrands = this.rightArm.getChild("strands");
+        this.leftStrands = this.leftArm.getChild("strands");
         this.rightLeg = root.getChild("right_leg");
         this.leftLeg = root.getChild("left_leg");
+        for (int i = 0; i < 3; i++) {
+            this.train[i] = this.skirt.getChild("train" + i);
+        }
     }
 
     public static TexturedModelData texturedModelData() {
@@ -45,8 +51,12 @@ public class SleeplessModel extends EntityModel<SleeplessEntity> {
         ModelPartData top = data.getRoot();
         ModelPartData body = top.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, -14.0F, -2.5F, 8.0F, 15.0F, 5.0F)
             .uv(53, 15).cuboid(-5.5F, -15.0F, -3.5F, 11.0F, 7.0F, 7.0F), ModelTransform.of(0.0F, 13.0F, 0.5F, 0.24F, 0.0F, 0.0F));
-        body.addChild("skirt", ModelPartBuilder.create().uv(90, 0).cuboid(-4.5F, -1.5F, -3.0F, 9.0F, 9.0F, 6.0F),
+        // the skirt of the robe, and the threads that drag behind it
+        ModelPartData skirt = body.addChild("skirt", ModelPartBuilder.create().uv(90, 0).cuboid(-4.5F, -1.5F, -3.0F, 9.0F, 9.0F, 6.0F),
             ModelTransform.of(0.0F, -0.5F, 0.0F, -0.24F, 0.0F, 0.0F));
+        skirt.addChild("train0", ModelPartBuilder.create().uv(120, 11).cuboid(-1.5F, 0.0F, -0.01F, 3.0F, 11.0F, 0.0F, Figures.FORE).cuboid(-1.5F, 0.0F, 0.01F, 3.0F, 11.0F, 0.0F, Figures.HIND), ModelTransform.of(-2.6F, 6.0F, 2.8F, 1.1F, 0.0F, 0.12F));
+        skirt.addChild("train1", ModelPartBuilder.create().uv(120, 11).cuboid(-1.5F, 0.0F, -0.01F, 3.0F, 11.0F, 0.0F, Figures.FORE).cuboid(-1.5F, 0.0F, 0.01F, 3.0F, 11.0F, 0.0F, Figures.HIND), ModelTransform.of(0.4F, 5.6F, 2.9F, 1.2F, 0.0F, -0.04F));
+        skirt.addChild("train2", ModelPartBuilder.create().uv(120, 11).cuboid(-1.5F, 0.0F, -0.01F, 3.0F, 11.0F, 0.0F, Figures.FORE).cuboid(-1.5F, 0.0F, 0.01F, 3.0F, 11.0F, 0.0F, Figures.HIND), ModelTransform.of(3.0F, 6.0F, 2.8F, 1.1F, 0.0F, -0.16F));
         // the face lies deep in the hood: between them a hollow that is painted dark
         ModelPartData head = body.addChild("head", ModelPartBuilder.create().uv(21, 17).cuboid(-3.5F, -7.0F, -3.5F, 7.0F, 7.0F, 5.0F)
             .uv(26, 0).cuboid(-4.5F, -8.0F, -5.0F, 9.0F, 9.0F, 8.0F).uv(60, 0).cuboid(-4.0F, -7.5F, -4.6F, 8.0F, 8.0F, 7.0F, new Dilation(-0.1F))
@@ -59,6 +69,7 @@ public class SleeplessModel extends EntityModel<SleeplessEntity> {
             ModelTransform.of(0.0F, 6.4F, 0.0F, -0.35F, 0.0F, 0.0F));
         fore.addChild("hand", ModelPartBuilder.create().uv(83, 0).cuboid(-1.5F, 0.0F, -1.2F, 3.0F, 2.0F, 2.0F).uv(0, 0).cuboid(-1.5F, 1.6F, -1.5F, 1.0F, 4.0F, 1.0F)
             .uv(0, 0).cuboid(0.5F, 1.6F, -1.5F, 1.0F, 4.0F, 1.0F).uv(21, 0).cuboid(-0.5F, 1.6F, 0.0F, 1.0F, 4.0F, 1.0F), ModelTransform.of(0.0F, 8.4F, 0.0F, 0.15F, 0.0F, 0.0F));
+        rightArm.addChild("strands", ModelPartBuilder.create().uv(45, 17).cuboid(-2.0F, 0.0F, -0.01F, 4.0F, 9.0F, 0.0F, Figures.FORE).cuboid(-2.0F, 0.0F, 0.01F, 4.0F, 9.0F, 0.0F, Figures.HIND), ModelTransform.pivot(0.0F, 6.8F, 1.6F));
         ModelPartData leftArm = body.addChild("left_arm", ModelPartBuilder.create().uv(89, 15).mirrored().cuboid(-2.0F, -1.5F, -2.0F, 4.0F, 9.0F, 4.0F),
             ModelTransform.of(5.0F, -12.6F, -0.5F, -0.4F, 0.0F, -0.08F));
         ModelPartData leftArmFore = leftArm.addChild("fore", ModelPartBuilder.create().uv(120, 0).mirrored().cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 9.0F, 2.0F),
@@ -66,30 +77,12 @@ public class SleeplessModel extends EntityModel<SleeplessEntity> {
         leftArmFore.addChild("hand", ModelPartBuilder.create().uv(83, 0).mirrored().cuboid(-1.5F, 0.0F, -1.2F, 3.0F, 2.0F, 2.0F)
             .uv(0, 0).cuboid(-1.5F, 1.6F, -1.5F, 1.0F, 4.0F, 1.0F).uv(0, 0).cuboid(0.5F, 1.6F, -1.5F, 1.0F, 4.0F, 1.0F).uv(21, 0).cuboid(-0.5F, 1.6F, 0.0F, 1.0F, 4.0F, 1.0F),
             ModelTransform.of(0.0F, 8.4F, 0.0F, 0.15F, 0.0F, 0.0F));
+        leftArm.addChild("strands", ModelPartBuilder.create().uv(45, 17).mirrored().cuboid(-2.0F, 0.0F, -0.01F, 4.0F, 9.0F, 0.0F, Figures.FORE).cuboid(-2.0F, 0.0F, 0.01F, 4.0F, 9.0F, 0.0F, Figures.HIND), ModelTransform.pivot(0.0F, 6.8F, 1.6F));
         top.addChild("right_leg", ModelPartBuilder.create().uv(105, 15).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 9.0F, 3.0F).uv(41, 26).cuboid(-1.5F, 9.0F, -2.8F, 3.0F, 2.0F, 4.0F),
             ModelTransform.pivot(-2.1F, 13.0F, 0.5F));
         top.addChild("left_leg", ModelPartBuilder.create().uv(105, 15).mirrored().cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 9.0F, 3.0F)
             .uv(41, 26).cuboid(-1.5F, 9.0F, -2.8F, 3.0F, 2.0F, 4.0F), ModelTransform.pivot(2.1F, 13.0F, 0.5F));
         return TexturedModelData.of(data, 128, 64);
-    }
-
-    /** What it is by a drawing pin: of the same parts, so that it moves as it always does, but thirteen pixels high and in no more pixels than that. */
-    public static TexturedModelData toyModelData() {
-        ModelData data = new ModelData();
-        ModelPartData top = data.getRoot();
-        ModelPartData body = top.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-2.0F, -5.0F, -1.5F, 4.0F, 6.0F, 3.0F).uv(14, 0).cuboid(-2.5F, -6.0F, -2.0F, 5.0F, 3.0F, 4.0F), ModelTransform.of(0.0F, 20.0F, 0.0F, 0.24F, 0.0F, 0.0F));
-        body.addChild("skirt", ModelPartBuilder.create().uv(32, 0).cuboid(-2.5F, -1.0F, -1.5F, 5.0F, 3.0F, 3.0F), ModelTransform.rotation(-0.24F, 0.0F, 0.0F));
-        ModelPartData head = body.addChild("head", ModelPartBuilder.create().uv(0, 9).cuboid(-2.5F, -5.0F, -2.5F, 5.0F, 5.0F, 4.0F), ModelTransform.pivot(0.0F, -5.0F, -1.0F));
-        ModelPartData tip = head.addChild("tip", ModelPartBuilder.create().uv(18, 9).cuboid(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 2.0F), ModelTransform.pivot(0.0F, -4.0F, 1.5F));
-        tip.addChild("tip_end", ModelPartBuilder.create().uv(26, 9).cuboid(-0.5F, -0.5F, 0.0F, 1.0F, 1.0F, 2.0F), ModelTransform.pivot(0.0F, 0.0F, 2.0F));
-        for (int side = -1; side < 2; side += 2) {
-            ModelPartBuilder sleeve = ModelPartBuilder.create().uv(32, 6), leg = ModelPartBuilder.create().uv(48, 6);
-            ModelPartData arm = body.addChild(side < 0 ? "right_arm" : "left_arm", (side < 0 ? sleeve : sleeve.mirrored()).cuboid(-1.0F, -0.5F, -1.0F, 2.0F, 3.0F, 2.0F), ModelTransform.pivot(side * 3.0F, -5.0F, 0.0F));
-            ModelPartData fore = arm.addChild("fore", ModelPartBuilder.create().uv(40, 6).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.pivot(0.0F, 2.0F, 0.0F));
-            fore.addChild("hand", ModelPartBuilder.create().uv(44, 6).cuboid(-0.5F, -0.2F, -0.5F, 1.0F, 1.0F, 1.0F), ModelTransform.pivot(0.0F, 3.0F, 0.0F));
-            top.addChild(side < 0 ? "right_leg" : "left_leg", (side < 0 ? leg : leg.mirrored()).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 2.0F), ModelTransform.pivot(side, 21.0F, 0.0F));
-        }
-        return TexturedModelData.of(data, 64, 32);
     }
 
     @Override
@@ -164,6 +157,14 @@ public class SleeplessModel extends EntityModel<SleeplessEntity> {
             this.rightHand.pitch = this.leftHand.pitch = -0.45F;
             this.rightLeg.pitch = -0.28F;
             this.leftLeg.pitch = 0.34F;
+        }
+        // threads hang from the cuffs whatever the arms do, and those at the hem drag along the ground after it
+        this.rightStrands.pitch = -this.rightArm.pitch - this.body.pitch + 0.10F + walk * 0.35F + MathHelper.sin(t * 0.08F) * 0.05F;
+        this.leftStrands.pitch = -this.leftArm.pitch - this.body.pitch + 0.10F + walk * 0.35F + MathHelper.sin(t * 0.08F + 1.0F) * 0.05F;
+        for (int i = 0; i < 3; i++) {
+            float w = t * 0.06F + limbAngle * 0.35F + i * 1.9F;
+            this.train[i].pitch = 1.14F + (i == 1 ? 0.10F : 0.0F) + walk * 0.20F + MathHelper.sin(w) * (0.02F + walk * 0.06F);
+            this.train[i].roll = (1 - i) * 0.14F + MathHelper.sin(w * 0.8F + 1.0F) * (0.05F + walk * 0.10F);
         }
     }
 
