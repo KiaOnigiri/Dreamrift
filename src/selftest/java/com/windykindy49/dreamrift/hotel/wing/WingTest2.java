@@ -556,10 +556,10 @@ public final class WingTest2 {
         });
         after(25, () -> {
             net.minecraft.nbt.NbtCompound raw = HotelOpen.record(jonas).raw(), at = raw.getCompound("wingCatAt").copy();
-            check("where he has been told to stay is written down (" + at + ")", BlockPos.fromLong(at.getLong("Pos")).isWithinDistance(cat.getPos(), 2.0) && ThirteenCat.waits(server(), raw));
+            check("where he has been told to stay is written down (" + at + ")", BlockPos.fromLong(at.getLong("Pos")).isWithinDistance(cat.getPos(), 2.0) && ThirteenCat.waits(server(), raw, jonas.p.getUuid()));
             life = raw.getInt("wingCatLife");
             cat.discard();
-            check("and struck out if he is not there any more", raw.getCompound("wingCatAt").isEmpty() && !ThirteenCat.waits(server(), raw));
+            check("and struck out if he is not there any more", raw.getCompound("wingCatAt").isEmpty() && !ThirteenCat.waits(server(), raw, jonas.p.getUuid()));
             // (as if he lay asleep at the other end of the world, where nobody is)
             at.putLong("Pos", new BlockPos(90000, Y, 90000).asLong());
             raw.put("wingCatAt", at);

@@ -136,7 +136,7 @@ public class ThirteenCat extends HotelCatEntity {
             for (ThirteenCat c : loaded()) {
                 near |= p.getUuid().equals(c.owner) && c.life == raw.getInt("wingCatLife") && (c.stays || c.getWorld() == p.getWorld() && c.squaredDistanceTo(p) < 96.0 * 96.0);
             }
-            if (!near && !waits(server, raw)) {
+            if (!near && !waits(server, raw, p.getUuid())) {
                 come(p, raw);
             }
             DreamerState.of(server).markDirty();
@@ -144,12 +144,12 @@ public class ThirteenCat extends HotelCatEntity {
     }
 
     /** Whether he is where he has been told to stay: he is, as long as nobody comes there and finds that he is not. */
-    static boolean waits(MinecraftServer server, NbtCompound raw) {
+    static boolean waits(MinecraftServer server, NbtCompound raw, UUID owner) {
         NbtCompound at = raw.getCompound("wingCatAt");
         Identifier id = at.isEmpty() ? null : Identifier.tryParse(at.getString("World"));
         ServerWorld w = id == null ? null : server.getWorld(RegistryKey.of(RegistryKeys.WORLD, id));
         BlockPos pos = BlockPos.fromLong(at.getLong("Pos"));
-        return w != null && (!w.isChunkLoaded(ChunkPos.toLong(pos)) || !w.getEntitiesByClass(ThirteenCat.class, new Box(pos).expand(16.0), c -> c.stays && c.life == raw.getInt("wingCatLife")).isEmpty());
+        return w != null && (!w.isChunkLoaded(ChunkPos.toLong(pos)) || !w.getEntitiesByClass(ThirteenCat.class, new Box(pos).expand(16.0), c -> c.stays && owner.equals(c.owner) && c.life == raw.getInt("wingCatLife")).isEmpty());
     }
 
     /** What is written down of him among the papers of whoever he belongs to: where he has been told to stay, and what he is called. */
