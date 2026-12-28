@@ -158,8 +158,8 @@ final class Gate {
     }
 
     private boolean ready() {
-        // (the number itself has to be there; of the world outside what is near is enough when it takes too long)
-        return this.suite.laid == this.suite.size && Own.fitted(this.suite) && Sight.there(this.room(), this.suite.shell(this.suite.laid))
+        // (the number itself has to be there, as large as it is to be, or as it is for as long as somebody is inside; of the world outside what is near is enough when it takes too long)
+        return Own.fitted(this.suite) && (this.suite.laid == this.suite.size || Own.lodges(this.suite)) && Sight.there(this.room(), this.suite.shell(this.suite.laid))
             && this.place.world().getChunkManager().getWorldChunk(this.place.pos().getX() >> 4, this.place.pos().getZ() >> 4) != null && (this.ticks > 40 || Sight.there(this.place.world(), this.before()));
     }
 
