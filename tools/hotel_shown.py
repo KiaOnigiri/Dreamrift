@@ -77,7 +77,7 @@ def whole(parts, squeeze=None):
     """One model out of several pieces, each at a place of its own: (piece, offset, dye). Elements may lie between -16 and 32."""
     els, tex = [], {}
     for i, (n, by, d) in enumerate(parts):
-        k = 'abcd'[i]
+        k = 'abcde'[i]
         els += _moved(PIECES[n].els, by, '#' + k)
         tex[k] = _T(n + (f'_{d}' if d else ''))
     tex['particle'] = tex['a']
@@ -126,11 +126,14 @@ for _n, _m, _kw in (('nightstand', 'nightstand_closed', {}), ('dresser', 'dresse
     as_block(_n, _m, PIECES[_m].els, **_kw)
 shows('hearth', [('hearth_lit', (0, 0, 0), None)])
 # (five to thirteen: the hands are pieces of their own)
+def tells(els, hand, middle):
+    """Turns the hand of the minutes to where it always is."""
+    for e in els:
+        if any(f['texture'] == '#' + hand for f in e['faces'].values()):
+            e['rotation'] = {'origin': middle, 'axis': 'z', 'angle': -22.5}
+    return els
 _els, _tex = whole([('clock', (0, 0, 0), None), ('hand_hour', (0, 0, 0), None), ('hand_minute', (0, 0, 0), None), ('hand_second', (0, 0, 0), None)])
-for _e in _els:
-    if any(f['texture'] == '#c' for f in _e['faces'].values()):
-        _e['rotation'] = {'origin': [8, 8, 14], 'axis': 'z', 'angle': -22.5}
-hitem('clock', {'gui_light': 'side', 'textures': _tex, 'display': shown(PIECES['clock'].els, wall=True), 'elements': _els})
+hitem('clock', {'gui_light': 'side', 'textures': _tex, 'display': shown(PIECES['clock'].els, wall=True), 'elements': tells(_els, 'c', [8, 8, 14])})
 dyed('armchair', lambda n, d: as_block(n, f'armchair_plain_{d}', PIECES['armchair_plain'].els))
 dyed('banquette', lambda n, d: as_block(n, f'banquette_single_{d}', PIECES['banquette_single'].els))
 dyed('table_lamp', lambda n, d: as_block(n, f'table_lamp_lit_{d}', PIECES['table_lamp_lit'].els))
@@ -165,7 +168,8 @@ as_block('latch', 'latch', PIECES['latch'].els, wall=True); as_block('shelf', 's
 dyed('quilted', lambda n, d: as_block(n, f'quilted_{d}')); as_block('brass')
 shows('wire', [('wire_west', (0, 0, 0), None), ('wire_hold', (0, 0, 0), None), ('wire_crank', (0, 0, 0), None), ('wire_down', (0, 0, 0), None)], wall=True)
 shows('boards', [('boards_lower', (0, -8, 0), None), ('boards_upper', (0, 8, 0), None)], wall=True)
-shows('grand_clock', [('grand_clock_lower', (0, -8, 0), None), ('grand_clock_upper', (0, 8, 0), None), ('pendulum', (0, 0, 0), None)])
+_els, _tex = whole([('grand_clock_lower', (0, -8, 0), None), ('grand_clock_upper', (0, 8, 0), None), ('pendulum', (0, 1, 1), None), ('hand_hour_small', (0, 7.8, -10.36), None), ('hand_minute_small', (0, 7.8, -10.36), None)])
+hitem('grand_clock', {'gui_light': 'side', 'textures': _tex, 'display': shown(_els), 'elements': tells(_els, 'e', [8, 15.8, 3.64])})
 _bel, _btx = whole([('balustrade_side', (0, 0, 0), None)])
 hitem('balustrade', {'gui_light': 'side', 'textures': _btx, 'display': shown(PIECES['balustrade_post'].els), 'elements': _bel + [
     {**e, 'faces': {('south' if k == 'north' else 'north' if k == 'south' else k): f for k, f in e['faces'].items()}, 'from': [e['from'][0], e['from'][1], 16 - e['to'][2]], 'to': [e['to'][0], e['to'][1], 16 - e['from'][2]]} for e in _bel]})

@@ -25,7 +25,7 @@ THINGS = {f'block/{n}.png' for n in '''
     first_dream_orb moon_bridge dream_globe_glass deep_dream_glass moon_glass deep_paper_ice deep_glass'''.split()} | {
     f'block/bed_wax_{c}_body.png' for c in _WOOL} | {f'block/hotel_wallpaper_{k}_{c}_torn.png' for k in ('lozenge', 'stripe', 'damask', 'fan', 'sprig', 'moth') for c in _WOOL} | {f'item/{n}.png' for n in '''
     bed_fur hotel_through_door bed_broken_car dream_mobile bed_broken_soldier hotel_watch bed_travel_fort hotel_livery_trousers hotel_umbrella bed_broken_bear wind_chimes bed_sticker_pirates_water sleep_fish
-    wing_postcard_4 hotel_hairpin'''.split()}
+    wing_postcard_4 hotel_hairpin'''.split()} | {f'misc/wonder_{n}.png' for n in ('lantern', 'feather', 'paper')}
 # creatures and lights that are half clear in more depths than three
 SHEER = {f'entity/{n}.png' for n in ('passerby', 'underbed/swirl', 'underbed/stream')}
 # how wide a step is, for each

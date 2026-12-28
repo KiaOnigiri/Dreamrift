@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.plane;
 
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.entity.DoubleEntity;
@@ -173,7 +174,7 @@ public final class Doubles {
                 if (second && waiting(d)) {
                     List<Vec3d> way = way(d.memory.getCompound("walk_before"));
                     Vec3d from = way.get(0);
-                    if (player.squaredDistanceTo(from) <= SHOWS * SHOWS && plane.isChunkLoaded(MathHelper.floor(from.x) >> 4, MathHelper.floor(from.z) >> 4)) {
+                    if (player.squaredDistanceTo(from) <= SHOWS * SHOWS && Ground.lies(plane, MathHelper.floor(from.x) >> 4, MathHelper.floor(from.z) >> 4)) {
                         show(plane, player, way);
                     }
                 }

@@ -176,135 +176,106 @@ def service_door():
         img.putpixel((x, y), rgb(c))
     save(img, 'entity/hotel_service_passage.png')
 
+# (a man running, and what is behind him; two eyes in the dark; a door ajar; a shaft, and down it; a bell struck out; a clock; two who are one; a foot in the mire; a house)
 FEAR_SIGNS = ['''
-....xxx...
-....xxx...
-.xx..x....
-x..xxxx.x.
-...xxx.xx.
-...xx.....
-..xxxx....
-.xx..xx...
-x.....xx..
-........x.
-rr.r..r...
+....xx..
+r...xx..
+..xxx...
+.x.xxxx.
+r..xx...
+..xxxx..
+xxx..x..
+r....xx.
 ''', '''
-.xxxxxxxx.
-xxxxxxxxxx
-xxxxxxxxxx
-xxxxxxxxxx
-x...xx...x
-x.r.xx.r.x
-x...xx...x
-xxxxxxxxxx
-xxxxxxxxxx
-xxxxxxxxxx
-.xxxxxxxx.
+.xxxxxx.
+xxxxxxxx
+xxxxxxxx
+x..xx..x
+x..xx..x
+xxxxxxxx
+xxxxxxxx
+.xxxxxx.
 ''', '''
-xxxxxxxx..
-x.....xx..
-x....xxx..
-x...xxxx..
-x...xxxx..
-x...xrxx..
-x...xxxx..
-x...xxxx..
-x...xxxx..
-x....xxx..
-xxxxxxxxxx
+.xxxxxx.
+.x..xxx.
+.x..xxx.
+.x..xxx.
+.x..rxx.
+.x..xxx.
+.x..xxx.
+.xxxxxx.
 ''', '''
-.....x..x.
-...x..xx..
-..x...x...
-...xxxxx..
-.....xx.x.
-..xxxx...x
-.x..x.....
-x..x......
-..........
-.r..r..r..
-..r..r..r.
+x..rr..x
+x..rr..x
+x..rr..x
+x..rr..x
+xrrrrrrx
+x.rrrr.x
+x..rr..x
+xx....xx
 ''', '''
-....xx...r
-...xxxx.rr
-..xxxx.rr.
-..xxx.rr..
-..xx.rr...
-.xx.rr.xx.
-xx.rr.xxxx
-..rr......
-.rr.xx....
-rr..xx....
-r.........
+...xx..r
+..xxxxr.
+..xxxr..
+..xxrx..
+.xxrxxx.
+.xrxxxx.
+.r......
+r..xx...
 ''', '''
-...xxxx...
-.xx....xx.
-.x...r..x.
-x....r...x
-x....r...x
-x....rrr.x
-x........x
-.x......x.
-.xx....xx.
-...xxxx...
-..x....x..
+..xxxx..
+.x....x.
+x..r...x
+x..r...x
+x..rrr.x
+x......x
+.x....x.
+..xxxx..
 ''', '''
-.xx....rr.
-xxxx..rrrr
-xxxx..rrrr
-.xx....rr.
-xxxx..rrrr
-xxxxxrrrrr
-xxxxxrrrrr
-xxxx..rrrr
-.xx....rr.
-.xx....rr.
-.xx....rr.
+.xx..rr.
+.xx..rr.
+........
+xxxxrrrr
+xxxxrrrr
+.xx..rr.
+.xx..rr.
+.xx..rr.
 ''', '''
-...xxx....
-...xxx....
-...xxx....
-...xxxx...
-...xxxxxx.
-...xxxxxxx
-rr..rr..rr
-..rr..rr..
-rr..rr..rr
-..rr..rr..
-..........
+...xx...
+...xx...
+...xxx..
+...xxxx.
+rr.rr.rr
+.rr.rr..
+rr.rr.rr
+........
 ''', '''
-....xx....
-...xxxx...
-..xxxxxx..
-.xxxxxxxx.
-xxxxxxxxxx
-.x......x.
-.x.rr.xxx.
-.x.rr.x.x.
-.x....x.x.
-.x....x.x.
-.xxxxxxxx.
+...xx...
+..xxxx..
+.xxxxxx.
+xxxxxxxx
+.x....x.
+.x.rr.x.
+.x.rr.x.
+.xxxxxx.
 ''']
 
 @pic
 def fear_plates():
-    """A sign to a fear, as it hangs on the handle of the door behind which it is: 16 by 24, half a pixel to a texel, as whatever has to be read."""
-    violet, gold, paper_, red, ink = [rgb('3a2566'), rgb('5a3c94')], [rgb('9c6a1c'), rgb('e8bd4a')], [rgb('e4d3aa'), rgb('f5ebcf')], [rgb('7e1a24'), rgb('a8222e')], rgb('2a1f30')
-    img = Image.new('RGBA', (80, 48), (0, 0, 0, 0))
+    """A sign to a fear, as it hangs on the handle of the door behind which it is: a cord and a plate, 10 by 13, a texel to a pixel of the world, five to a row."""
+    gold, paper_, red, ink = [rgb('9c6a1c'), rgb('e8bd4a')], rgb('f5ebcf'), [rgb('7e1a24'), rgb('a8222e')], rgb('2a1f30')
+    img = Image.new('RGBA', (64, 32), (0, 0, 0, 0))
     for n, art_ in enumerate(FEAR_SIGNS):
-        x0, y0 = n % 5 * 16, n // 5 * 24
-        for y in range(3, 24):
-            for x in range(16):
-                if (x in (0, 15)) and (y in (3, 23)):
-                    continue
-                e = min(x, 15 - x, y - 3, 23 - y)
-                img.putpixel((x0 + x, y0 + y), violet[x < 15 and y < 23] if e == 0 else gold[x < 14 and y < 22] if e == 1 else paper_[0 if y == 21 or x == 13 else 1])
-        for x, y, c in [(6, j, red[1]) for j in (1, 2, 3)] + [(9, j, red[0]) for j in (1, 2, 3)] + [(7, 0, red[1]), (8, 0, red[0])] + [(i, 4, gold[0]) for i in (6, 7, 8, 9)]:       # the cord, and the eye it goes through
+        x0, y0 = n % 5 * 10, n // 5 * 13
+        for y in range(3, 13):
+            for x in range(10):
+                img.putpixel((x0 + x, y0 + y), gold[x < 9 and y < 12] if x in (0, 9) or y in (3, 12) else paper_)
+        for x, y, c in ((4, 0, red[1]), (5, 0, red[0]), (3, 1, red[1]), (6, 1, red[0]), (3, 2, red[1]), (6, 2, red[0])):       # the cord
             img.putpixel((x0 + x, y0 + y), c)
         for j, row in enumerate(art_.strip('\n').split('\n')):
             for i, ch in enumerate(row):
                 if ch in 'xr':
-                    img.putpixel((x0 + 3 + i, y0 + 9 + j), ink if ch == 'x' else red[1])
+                    img.putpixel((x0 + 1 + i, y0 + 4 + j), ink if ch == 'x' else red[1])
     save(img, 'entity/hotel_fear_plates.png')
 
 def big_digits(img, cx, cy, s, c, size=1, shade_=None):

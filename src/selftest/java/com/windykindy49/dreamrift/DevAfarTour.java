@@ -320,6 +320,7 @@ final class DevAfarTour {
 
     /** A night awake on the bare ground, with one of each of the guards and a nail that holds the moon: One has set them out, and both see them at it. */
     private static void night() {
+        add("night_ahead", 1200, (one, two) -> { }, (one, two) -> com.windykindy49.dreamrift.core.Ground.comes(one.getServer().getOverworld(), new BlockPos(296, 64, 200), 2));
         add("night_yard", 160, (one, two) -> {
             ServerWorld w = one.getServer().getOverworld();
             w.setTimeOfDay(w.getTimeOfDay() / 24000L * 24000L + 15000L);

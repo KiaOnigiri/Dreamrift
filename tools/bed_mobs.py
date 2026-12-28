@@ -343,6 +343,59 @@ m.glow = tin_glow
 m = tin_man('captain', 'bicorne', True)
 m.paint(lambda s, v: tin_paint(s, 2, 'bicorne'))
 
+# ================================================================== the soldier as he goes with one at home: a toy, thirteen pixels from his boots to his plume, and each of them as large as anybody's
+m = Model('tinling', 64, 32)
+C_ = {k: rgb(v) for k, v in {'blue': '2f57a5', 'light': '4a76c4', 'dark': '24427f', 'gold': 'e0b040', 'white': 'ece8de', 'shade': 'c2beb4', 'red': 'b8303a', 'black': '1c1a24', 'grey': '34323e', 'skin': 'd2a07e', 'cheek': 'e08a7c', 'eye': '1e1a28',
+                             'steel': 'b4bcc8', 'bright': 'dfe5ee', 'wood': '6a4428', 'hide': '7a4e2c'}.items()}
+m.part('body', None, (0, 21, 0))
+m.box('body', 'coat', (-1.5, -3, -1), (3, 3, 2), [C_['blue']], plain)
+m.box('body', 'pack', (-1, -3, 1), (2, 2, 1), [C_['hide']], plain)
+m.part('head', 'body', (0, -3, 0))
+m.box('head', 'face', (-1.5, -3, -1.5), (3, 3, 3), [C_['skin']], plain)
+m.box('head', 'shako', (-1.5, -6, -1.5), (3, 3, 3), [C_['black']], plain, grow=0.25)
+m.part('plume', 'head', (0, -6, -1.5))
+m.box('plume', 'feather', (-0.5, -2, 0), (1, 2, 1), [C_['red']], plain)
+for side, s_ in (('l', 1), ('r', -1)):
+    m.part('arm_' + side, 'body', (2 * s_, -2.5, 0))
+    m.box('arm_' + side, 'sleeve' + ('' if s_ > 0 else '_'), (-0.5, -0.5, -1), (1, 4, 2), [C_['blue']], plain, **({} if s_ > 0 else {'like': 'sleeve', 'mirror': True}))
+    m.part('leg_' + side, None, (s_, 21, 0))
+    m.box('leg_' + side, 'leg' + ('' if s_ > 0 else '_'), (-0.5, 0, -1), (1, 3, 2), [C_['white']], plain, **({} if s_ > 0 else {'like': 'leg', 'mirror': True}))
+m.part('rifle', 'arm_r', (0, 3, 0))
+m.box('rifle', 'stock', (-0.5, -0.5, 0), (1, 1, 3), [C_['wood']], plain)
+m.box('rifle', 'barrel', (-0.5, -0.5, -6), (1, 1, 6), [C_['steel']], plain)
+m.part('key', 'body', (0, -2, 2))
+m.box('key', 'bow', (-1.5, -0.5, 0), (3, 1, 1), [C_['gold']], plain)
+m.part('spring', 'body')
+
+
+@m.paint
+def _(s, v):
+    rows = {'coat': ('lwl', 'wgw', 'bgb'), 'face': ('sss', 'ese', 'crc'), 'shako': ('kkk', 'kgk', 'ggg'), 'sleeve': 'gblw', 'leg': 'wwk', 'pack': 'hh', 'feather': 'rr'}
+    ink = {'l': 'light', 'b': 'blue', 'w': 'white', 'g': 'gold', 's': 'skin', 'e': 'eye', 'c': 'cheek', 'r': 'red', 'k': 'black', 'h': 'hide'}
+    for name, r in rows.items():
+        for face, (_, _, fw, fh) in s.faces(name).items():
+            for y in range(fh):
+                for x in range(fw):
+                    if face in ('top', 'bottom'):
+                        c = {'coat': 'dark', 'face': 'skin', 'shako': 'grey' if face == 'top' else 'black', 'sleeve': 'gold' if face == 'top' else 'white', 'leg': 'white' if face == 'top' else 'black', 'pack': 'hide', 'feather': 'red'}[name]
+                    elif name == 'coat':
+                        c = ink[r[y][x]] if face == 'front' else 'blue' if y < 2 else 'dark'
+                    elif name == 'face':
+                        c = ink[r[y][x]] if face == 'front' else 'skin'
+                    elif name == 'shako':
+                        c = ink[r[y][x]] if face == 'front' else 'gold' if y == 2 else 'black'
+                    else:
+                        c = ink[r[y]]
+                        if c == 'white' and name == 'leg' and face == 'back':
+                            c = 'shade'
+                    s.put(name, face, x, y, C_[c])
+    s.put('face', 'front', 1, 2, rgb('8a4a3a'))
+    for face, (_, _, fw, fh) in s.faces('barrel').items():                               # it is bright along the edge, and brightest at the point
+        for y in range(fh):
+            for x in range(fw):
+                s.put('barrel', face, x, y, C_['bright' if face in ('top', 'front') else 'steel'])
+
+
 # ================================================================== the bear
 FUR = cols('7a4a2a', '946038', 'ae7a4a', 'c4935e', 'd8ae7c', 'eacaa2')
 PALE = cols('b08c62', 'ceae84', 'e6caa2', 'f4e2c4', 'fcf2dc')
@@ -891,11 +944,12 @@ def look(out, names):
     o.save(out); print(out, o.size)
 
 
-SCALE.update({'engine': 4, 'wagon': 4, 'car': 5, 'bear': 5, 'tin': 6, 'captain': 6, 'branch': 4, 'musicbox': 7, 'sock': 7})
+SCALE.update({'tinling': 16, 'engine': 4, 'wagon': 4, 'car': 5, 'bear': 5, 'tin': 6, 'captain': 6, 'branch': 4, 'musicbox': 7, 'sock': 7})
 POSES.update({
     'sock': [{'length': {'move': (0, 0, 9)}, 'tail': {'move': (0, 0, 20)}, 'pair': {'move': (26, 0, 0)}, 'jaw': {'rot': (14, 0, 0)}}],
     'tin': [{'arm_r': {'rot': (-52, 0, 0)}, 'rifle': {'rot': (52, 0, 0)}, 'arm_l': {'rot': (-60, 24, 0)}, 'spring': H}, {'arm_r': {'rot': (-80, 0, 0)}, 'rifle': {'rot': (80, 0, 0)}, 'arm_l': {'rot': (-80, 30, 0)}, 'leg_l': {'rot': (40, 0, 0)}, 'leg_r': {'rot': (-40, 0, 0)}, 'key': H}],
     'captain': [{'arm_r': {'rot': (0, 0, 8)}, 'arm_l': {'rot': (0, 0, -8)}}],
+    'tinling': [{'arm_r': {'rot': (-20, 0, 0)}, 'rifle': {'rot': (-63, 0, 0)}, 'arm_l': {'rot': (-20, 0, 0)}}, {'arm_r': {'rot': (-80, 0, 0)}, 'rifle': {'rot': (80, 0, 0)}, 'arm_l': {'rot': (-78, 28, 0)}, 'leg_l': {'rot': (30, 0, 0)}, 'leg_r': {'rot': (-30, 0, 0)}}],
     'car': [{'wheel': {'move': (12, 19, -16)}}],
     'engine': [{'wheel': {'move': (13, 16, 6)}, 'small': {'move': (13, 19, -22)}, 'rod': {'move': (15, 16, 6)}}],
     'wagon': [{'wheel': {'move': (13, 18, -18)}}],

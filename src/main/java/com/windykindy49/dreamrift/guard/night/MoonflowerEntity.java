@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.guard.night;
 
 import com.windykindy49.dreamrift.core.Deeds;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.guard.Comer;
 import com.windykindy49.dreamrift.guard.Dreamt;
@@ -207,7 +208,7 @@ public class MoonflowerEntity extends BlockEntity implements Dreamt, Fitted {
         List<BlockPos> near = new ArrayList<>();
         if (all != null) {
             for (BlockPos p : all.toArray(new BlockPos[0])) {
-                if (p.isWithinDistance(at, reach) && world.isChunkLoaded(p) && Moonflower.blooms(world.getBlockState(p.up()))) {
+                if (p.isWithinDistance(at, reach) && Ground.lies(world, p) && Moonflower.blooms(world.getBlockState(p.up()))) {
                     near.add(p);
                 }
             }

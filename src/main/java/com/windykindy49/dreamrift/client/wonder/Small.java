@@ -188,7 +188,7 @@ final class Small {
         void light(Pen pen) {
             Vec3d cup = middle(this.a.at).add(-3.0, 1.0, -1.0).subtract(pen.eye());
             float t = this.time() + pen.delta();
-            Light.cover(Light.HALO, b -> {
+            Light.cover(Light.PUFF, b -> {
                 for (int k = 0; k < 11; k++) {
                     float s = (t * 0.0045F + k / 11.0F) % 1.0F;
                     double turn = t * 0.012 + k * 2.4;

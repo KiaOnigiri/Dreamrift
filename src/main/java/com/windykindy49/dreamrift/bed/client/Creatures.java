@@ -246,10 +246,13 @@ final class Creatures {
     }
 
     static final class Tin extends Body<SoldierEntity> {
-        private static final Identifier SKIN = Look.skin("tin_0");
+        private static final Identifier SKIN = Look.skin("tin_0"), TOY = Look.skin("tinling");
+        /** As he is at home: a toy, told in pixels as large as anybody's. */
+        private final Look.Form toy;
 
         Tin(EntityRendererFactory.Context ctx) {
             super(ctx, "tin", 0.4F);
+            this.toy = new Look.Form(ctx.getPart(Look.layer("tinling")));
         }
 
         @Override
@@ -259,10 +262,9 @@ final class Creatures {
 
         @Override
         void draw(SoldierEntity e, float delta, MatrixStack m, VertexConsumerProvider to, int light, int overlay) {
-            float s = e.small() ? 0.24F : 1.0F, age = e.age + delta;
-            m.scale(s, s, s);
+            float age = e.age + delta;
             Look.stand(m);
-            Look.Form f = this.form.rest();
+            Look.Form f = (e.small() ? this.toy : this.form).rest();
             march(f, e, delta, false);
             f.part("body/spring").visible = false;
             f.part("body/key").roll = age * (0.05F + 0.35F * Math.min(1.0F, e.limbAnimator.getSpeed(delta)));
@@ -277,7 +279,7 @@ final class Creatures {
             l.pitch = MathHelper.lerp(aim, MathHelper.lerp(rest, -0.95F, -0.35F), -1.35F) + kick * 0.2F;
             l.yaw = MathHelper.lerp(aim, 0.55F, 0.5F);
             rifle.pitch = -r.pitch + MathHelper.lerp(aim, MathHelper.lerp(rest, -0.55F, -1.45F), 0.0F) - kick * 0.2F;
-            f.draw(m, to, SKIN, light, overlay);
+            f.draw(m, to, this.getTexture(e), light, overlay);
         }
 
         @Override
@@ -287,7 +289,7 @@ final class Creatures {
 
         @Override
         public Identifier getTexture(SoldierEntity e) {
-            return SKIN;
+            return e.small() ? TOY : SKIN;
         }
     }
 

@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.deep;
 
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.deep.entity.AnchormanEntity;
 import com.windykindy49.dreamrift.deep.entity.AnglerEntity;
@@ -91,7 +92,7 @@ public final class DeepLife {
 
     /** Whether the place is awake, and those who were left there with it: they are read a moment after the ground is, and must not be taken for gone till then. */
     static boolean there(ServerWorld deep, BlockPos at) {
-        return deep.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4) && deep.isChunkLoaded(ChunkPos.toLong(at));
+        return Ground.lies(deep, at.getX() >> 4, at.getZ() >> 4) && deep.isChunkLoaded(ChunkPos.toLong(at));
     }
 
     /** One of these and no more. False if there is none. */
@@ -279,7 +280,7 @@ public final class DeepLife {
         for (int t = 0; t < 12; t++) {
             double a = deep.getRandom().nextDouble() * Math.PI * 2.0, r = least + deep.getRandom().nextDouble() * (most - least);
             BlockPos p = BlockPos.ofFloored(player.getX() + Math.cos(a) * r, player.getY() + deep.getRandom().nextInt(up * 2 + 1) - up / 2, player.getZ() + Math.sin(a) * r);
-            if (p.getY() < Deep.SURFACE - 3 && Deep.layer(p.getY()) == Deep.layer(player.getY()) && deep.isChunkLoaded(p.getX() >> 4, p.getZ() >> 4) && deep.getBlockState(p).isOf(net.minecraft.block.Blocks.AIR)
+            if (p.getY() < Deep.SURFACE - 3 && Deep.layer(p.getY()) == Deep.layer(player.getY()) && Ground.lies(deep, p.getX() >> 4, p.getZ() >> 4) && deep.getBlockState(p).isOf(net.minecraft.block.Blocks.AIR)
                 && deep.getBlockState(p.up()).isOf(net.minecraft.block.Blocks.AIR) && deep.getBlockState(p.down()).isOf(net.minecraft.block.Blocks.AIR)) {
                 return p;
             }

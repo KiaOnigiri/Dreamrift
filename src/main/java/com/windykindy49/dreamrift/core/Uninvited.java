@@ -322,7 +322,7 @@ public final class Uninvited {
             trail(server, player, d, camp);
             return;
         }
-        if (!world.isChunkLoaded(camp.getX() >> 4, camp.getZ() >> 4)) {
+        if (!Ground.lies(world, camp.getX() >> 4, camp.getZ() >> 4)) {
             return;
         }
         body = ModEntities.UNINVITED.create(world);

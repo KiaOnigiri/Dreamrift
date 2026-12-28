@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.hotel.room;
 
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.Snapshot;
 import com.windykindy49.dreamrift.core.Visits;
 import com.windykindy49.dreamrift.hotel.HotelBlocks;
@@ -127,7 +128,7 @@ public final class OwnRoom extends RoomKind {
             Room.Place a = this.room.spot("home");
             this.self = HotelEntities.SLEEPER.create(this.room.world());
             BlockState bed = null;
-            if (w.isChunkLoaded(this.body)) {
+            if (Ground.lies(w, this.body)) {
                 bed = w.getBlockState(this.body);
             }
             BlockPos at = a.pos().add(this.side, 0, this.side);
@@ -157,7 +158,7 @@ public final class OwnRoom extends RoomKind {
         boolean all = true;
         for (int cx = a.x; cx <= b.x; cx++) {
             for (int cz = a.z; cz <= b.z; cz++) {
-                if (!this.from.isChunkLoaded(cx, cz)) {
+                if (!Ground.lies(this.from, cx, cz)) {
                     all = false;
                     this.from.getChunkManager().addTicket(LOOKS, new ChunkPos(cx, cz), 1, new ChunkPos(cx, cz));
                 }
@@ -170,13 +171,13 @@ public final class OwnRoom extends RoomKind {
         BlockPos to = this.room.spot("home").pos().down(this.down);
         for (int n = 0; n < AT_ONCE && this.cell < w * h * w; n++, this.cell++) {
             BlockPos d = new BlockPos(this.cell % w, this.cell / (w * w), this.cell / w % w), p = this.body.add(d.getX() - this.side, d.getY() - this.down, d.getZ() - this.side);
-            BlockState st = this.from.isChunkLoaded(p) ? tame(this.from.getBlockState(p)) : Blocks.AIR.getDefaultState();
+            BlockState st = Ground.lies(this.from, p) ? tame(this.from.getBlockState(p)) : Blocks.AIR.getDefaultState();
             if (d.getY() < this.down && st.isAir()) {
                 continue;
             }
             BlockPos q = to.add(d);
             this.room.set(q, st);
-            if (st.hasBlockEntity() && this.from.isChunkLoaded(p)) {
+            if (st.hasBlockEntity() && Ground.lies(this.from, p)) {
                 BlockEntity be = this.from.getBlockEntity(p), copy = this.room.world().getBlockEntity(q);
                 // (what a sign says and what is on a banner; never what is in a chest)
                 if (copy != null && be != null && (be instanceof SignBlockEntity || be instanceof BannerBlockEntity || be instanceof SkullBlockEntity) && be.getType() == copy.getType()) {

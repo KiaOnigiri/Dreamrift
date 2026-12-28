@@ -7,6 +7,7 @@ import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.Gaze;
 import com.windykindy49.dreamrift.core.Gifts;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.registry.ModBlocks;
@@ -119,7 +120,7 @@ public final class PlanePlaces {
         }
         BlockPos from = BlockPos.fromLong(fire.getNbt().getLong("From"));
         ServerWorld world = holder.getServerWorld();
-        if (world.isChunkLoaded(from.getX() >> 4, from.getZ() >> 4) && !lit(world, from)) {
+        if (Ground.lies(world, from.getX() >> 4, from.getZ() >> 4) && !lit(world, from)) {
             return "out";
         }
         ServerPlayerEntity keeper = holder.getServer().getPlayerManager().getPlayer(fire.getNbt().getUuid("Keeper"));
@@ -432,7 +433,7 @@ public final class PlanePlaces {
     public static int strew(ServerWorld plane, PlaneField.Island shoal) {
         DreamerState state = DreamerState.of(plane.getServer());
         BlockPos middle = new BlockPos(shoal.x(), PlaneField.level(shoal) + 1, shoal.z());
-        if (state.lostDreams <= 0 || !plane.isChunkLoaded(middle)
+        if (state.lostDreams <= 0 || !Ground.lies(plane, middle)
             || plane.getEntitiesByClass(ItemEntity.class, new net.minecraft.util.math.Box(middle).expand(shoal.radius() + 2.0, 4.0, shoal.radius() + 2.0), e -> e.getStack().isOf(ModItems.DREAM)).size() >= 6) {
             return 0;
         }

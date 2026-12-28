@@ -42,62 +42,19 @@ SILVER = tones('14162a', '2c3050', '4e567e', '7c85aa', 'aab2cc', 'd2d6e2', 'f0f0
 GOLD = M['gold']
 
 # ------------------------------------------------------------------ the coin
-ROUND = [4, 8, 10, 10, 12, 12, 12, 12, 10, 10, 8, 4]
-# heads: the sun of the waking world; tails: the moon. In a dream it falls on neither. A digit is a tone of the silver, '.' leaves the metal as it is
-SUN = """
-............
-............
-.....77.....
-...7....7...
-.....87.....
-..7.8887.6..
-..7.8877.6..
-.....77.....
-...6....6...
-.....66.....
-............
-............"""
-MOON = """
-............
-............
-....777.....
-...887......
-..887...7...
-..887..787..
-..887...7...
-..7887......
-...7877.76..
-....7776....
-............
-............"""
-
-
-def face(motif):
-    img = Image.new('RGBA', (12, 12), (0, 0, 0, 0))
-    rows = motif.strip('\n').split('\n')
-    for y in range(12):
-        half = ROUND[y] // 2
-        for x in range(6 - half, 6 + half):
-            dx, dy = (x + 0.5 - 6) / 6.0, (y + 0.5 - 6) / 6.0
-            r = math.hypot(dx, dy)
-            light = -(dx * 0.55 + dy * 0.75)
-            if x in (6 - half, 5 + half) or y in (0, 11) or r > 0.9:
-                t = 5.7 + light * 1.9                                     # the raised border
-            else:
-                t = 3.05 + light * 0.85                                     # the field, sunk and tarnished: what is struck on it stands out
-            m = rows[y][x]
-            img.putpixel((x, y), SILVER[int(m)] if m != '.' and r < 0.9 else SILVER[max(0, min(8, int(round(t))))])
-    return img
-
-
+# (heads: the sun of the waking world; tails: the moon. In a dream it falls on neither)
 @pic('entity/waking_coin')
 def coin_faces():
-    img = Image.new('RGBA', (32, 16), (0, 0, 0, 0))
-    img.paste(face(SUN), (0, 0))
-    img.paste(face(MOON), (12, 0))
-    for y in range(16):
-        img.putpixel((24, y), SILVER[6 if y < 5 else 5 if y < 9 else 4])
-        img.putpixel((25, y), SILVER[3 if y < 5 else 2])
+    """As it lies about the world, a texel to a pixel of it: seven by seven, the sun, and beside it the moon with its star; then the rim, light and dark by turns."""
+    img = Image.new('RGBA', (16, 8), (0, 0, 0, 0))
+    for k, rows in enumerate((('..776..', '.73835.', '7388835', '7888885', '6388834', '.53834.', '..544..'), ('..776..', '.78825.', '7882225', '7882825', '6882224', '.58884.', '..544..'))):
+        for y, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                if ch != '.':
+                    img.putpixel((k * 7 + x, y), SILVER[int(ch)])
+    for y in range(8):
+        img.putpixel((14, y), SILVER[6 if y < 3 else 5 if y < 5 else 4])
+        img.putpixel((15, y), SILVER[3 if y < 3 else 2])
     return img
 
 
@@ -859,18 +816,14 @@ def note():
 
 @pic('entity/waking_note')
 def note_small():
-    """The same as it lies on a table: twelve by sixteen, written over, the rest of the picture empty."""
+    """The same as it lies on a table: seven by nine, a texel to a pixel of the world, written over, the rest of the picture empty."""
     img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
     ink = tones('4a1826', '74293b', '9c5a62', n=4)
-    rows = ['.PPPPPPPPP..', '.PPPPPPPPPd.', 'PPPPPPPPPPdd', '.PIiIPIiPPPP', 'PPPPPPPPPPPP', '.PPIiIiPiIPP', '.PPPPPPPPPPP', 'PPIiPIiIPPPP', '.PPPPPPPPPPP', '.PPIPIiIiPPP', 'PPPPPPPPPPPP', '.PIiIPiPPPPP', '.PPPPPPPPPPP', 'PPPIiIPPPPPP', '.PPPPPPPPPPP', '.EEEEEEEEEEE']
-    for y, r in enumerate(rows):
+    tone_ = {'P': PAPER[7], 'p': PAPER[6], 'd': PAPER[3], 'E': PAPER[2], 'I': ink[1], 'i': ink[2]}
+    for y, r in enumerate(('.PPPPPd', 'PPPPPpp', 'PIiIiPp', 'PPPPPPp', 'pIIPiIp', 'PPPPPpp', 'PIiIPPp', 'pPPPppp', '.EEEEEE')):
         for x, ch in enumerate(r):
-            if ch == '.':
-                continue
-            c = sheet(x * 3, y * 3) if ch == 'P' else PAPER[3] if ch == 'd' else PAPER[2] if ch == 'E' else blend(ink[1 if ch == 'I' else 2], PAPER[6], 0.12)
-            if ch == 'P' and x == 11:
-                c = blend(c, PAPER[2], 0.5)
-            img.putpixel((x, y), c)
+            if ch != '.':
+                img.putpixel((x, y), tone_[ch])
     return img
 
 

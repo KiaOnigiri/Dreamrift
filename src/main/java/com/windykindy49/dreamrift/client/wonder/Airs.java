@@ -1099,7 +1099,7 @@ final class Airs {
         @Override
         void light(Pen pen) {
             Vec3d at = this.at().add(3.0, 1.4, -2.0).subtract(pen.eye());
-            Light.glow(Light.GLINT, b -> Light.facing(b, pen.matrices().peek().getPositionMatrix(), at, 2.6, 1.0F, 0.70F, 0.36F, 0.7F));
+            Light.glow(Light.HALO, b -> Light.facing(b, pen.matrices().peek().getPositionMatrix(), at, 2.6, 1.0F, 0.70F, 0.36F, 0.7F));
         }
 
         @Override

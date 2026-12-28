@@ -294,7 +294,7 @@ public final class HomeShot implements BlockView {
         // one who was seen before and is not where they were any more, though that place can be seen, has gone
         this.folk.values().removeIf(n -> {
             NbtList pos = n.getList("Pos", NbtElement.DOUBLE_TYPE);
-            return world.isChunkLoaded(BlockPos.ofFloored(pos.getDouble(0), pos.getDouble(1), pos.getDouble(2)));
+            return com.windykindy49.dreamrift.core.Ground.lies(world, BlockPos.ofFloored(pos.getDouble(0), pos.getDouble(1), pos.getDouble(2)));
         });
         for (Entity e : near) {
             if (this.folk.size() >= FOLK_MOST) {

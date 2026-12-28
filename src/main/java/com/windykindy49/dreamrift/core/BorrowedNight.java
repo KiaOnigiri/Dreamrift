@@ -388,7 +388,7 @@ public final class BorrowedNight extends PersistentState {
         this.nail = null;
         this.decoy = null;
         this.trail.clear();
-        if (other != null && world.isChunkLoaded(other) && world.getBlockState(other).getBlock() instanceof MoonNailBlock) {
+        if (other != null && Ground.lies(world, other) && world.getBlockState(other).getBlock() instanceof MoonNailBlock) {
             world.setBlockState(other, Blocks.AIR.getDefaultState(), 3);
             glass(world, other);
         }
@@ -399,7 +399,7 @@ public final class BorrowedNight extends PersistentState {
             this.slide = (int)Math.max(0L, TimeRules.DAYBREAK - tod);
         }
         this.markDirty();
-        if (world.isChunkLoaded(pos) && world.getBlockState(pos).getBlock() instanceof MoonNailBlock) {
+        if (Ground.lies(world, pos) && world.getBlockState(pos).getBlock() instanceof MoonNailBlock) {
             world.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
         }
         world.spawnParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 40, 0.15, 0.4, 0.15, 0.12);
@@ -616,7 +616,7 @@ public final class BorrowedNight extends PersistentState {
     /** Five ticks of who comes, who pulls, and who is there to see it. */
     private void guard(ServerWorld world) {
         Vec3d at = this.nail.toCenterPos();
-        boolean here = world.isChunkLoaded(this.nail);
+        boolean here = Ground.lies(world, this.nail);
         if (here && !(world.getBlockState(this.nail).getBlock() instanceof MoonNailBlock)) {
             this.out(world, true);
             return;

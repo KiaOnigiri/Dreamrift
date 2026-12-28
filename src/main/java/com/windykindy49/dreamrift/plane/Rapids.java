@@ -4,6 +4,7 @@ import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.block.PlaneThings;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.entity.RaftEntity;
 import com.windykindy49.dreamrift.registry.ModBlocks;
@@ -657,12 +658,12 @@ public final class Rapids {
      * missing, what belongs to the course is put up in whatever of it is awake: the posts and the chest always, a stone only into air.
      */
     private static void mend(ServerWorld world, Course c) {
-        if (c.chest == null || !world.isChunkLoaded(c.chest) || world.getBlockState(c.chest).isOf(ModBlocks.RAPIDS_CHEST)) {
+        if (c.chest == null || !Ground.lies(world, c.chest) || world.getBlockState(c.chest).isOf(ModBlocks.RAPIDS_CHEST)) {
             return;
         }
         for (Placed p : c.placed) {
             BlockPos pos = new BlockPos(p.x(), p.y(), p.z());
-            if (world.isChunkLoaded(pos) && (p.what() != ROCK || world.getBlockState(pos).isAir())) {
+            if (Ground.lies(world, pos) && (p.what() != ROCK || world.getBlockState(pos).isAir())) {
                 world.setBlockState(pos, p.state(), 3);
             }
         }
