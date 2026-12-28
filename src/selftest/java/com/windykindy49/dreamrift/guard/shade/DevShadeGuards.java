@@ -671,6 +671,12 @@ public final class DevShadeGuards {
         });
         after(45, () -> {
             check("while nobody is about it is silent", !stand().telling() && stand().fresh() && ow.getBlockState(at).getComparatorOutput(ow, at) == 0);
+            guests(1, 6.0);
+            guests.get(0).getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(300.0);
+        });
+        after(45, () -> {
+            check("nor does it begin for one as great as the Wither", !stand().telling());
+            guests.get(0).discard();
             guests(5, 8.0);
         });
         until("enemies come, and it begins to read", 60, () -> stand().telling());
