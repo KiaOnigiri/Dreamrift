@@ -463,6 +463,9 @@ public final class DevKeptThings {
             with = tuft(true);
             p.interactionManager.tryBreakBlock(with);
             check("whoever looks into the right one has a seed", dropped(KeptThings.SEED) == 1);
+            ow.setBlockState(with, Blocks.GRASS.getDefaultState());
+            p.interactionManager.tryBreakBlock(with);
+            check("and no second one, though grass is set there again", dropped(KeptThings.SEED) == 1);
             // one tuft is left with a seed in it, and a moth a few steps off
             with = tuft(true);
             for (BlockPos q : BlockPos.iterate(at.add(-20, 0, -20), at.add(20, 0, 20))) {

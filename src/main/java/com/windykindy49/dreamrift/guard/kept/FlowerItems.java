@@ -4,6 +4,8 @@ import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.guard.night.Grounds;
 import com.windykindy49.dreamrift.registry.ModEffects;
+import java.util.HashSet;
+import java.util.Set;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Block;
@@ -17,6 +19,7 @@ import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -28,6 +31,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.UseAction;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.PersistentState;
 import net.minecraft.world.World;
 
 /** What one has of the flower: its seed, and what is in it. */
@@ -46,6 +50,7 @@ public final class FlowerItems {
             if (world instanceof ServerWorld w && player instanceof ServerPlayerEntity p && !p.isCreative() && moonlit(w) && hides(w, pos, state)) {
                 Dreamer d = DreamerState.peek(w.getServer(), p.getUuid());
                 if (d != null && d.awakened) {
+                    Found.of(w).add(root(pos, state));
                     Block.dropStack(w, pos, new ItemStack(KeptThings.SEED));
                     w.playSound(null, pos, KeptThings.FLOWER_PICKED, SoundCategory.BLOCKS, 0.7F, 1.2F);
                 }
@@ -64,9 +69,58 @@ public final class FlowerItems {
         if (!state.isIn(KeptThings.HIDES_SEED)) {
             return false;
         }
-        BlockPos root = state.contains(Properties.DOUBLE_BLOCK_HALF) && state.get(Properties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER ? pos.down() : pos;
-        long h = (root.asLong() ^ world.getSeed()) * 0x9E3779B97F4A7C15L + world.getTimeOfDay() / 192000L * 0x2545F4914F6CDD1DL;
-        return Math.floorMod((h ^ h >>> 29) * 0xBF58476D1CE4E5B9L >>> 17, (long)SEED_ONE_IN) == 0L;
+        BlockPos root = root(pos, state);
+        long h = (root.asLong() ^ world.getSeed()) * 0x9E3779B97F4A7C15L + month(world) * 0x2545F4914F6CDD1DL;
+        return Math.floorMod((h ^ h >>> 29) * 0xBF58476D1CE4E5B9L >>> 17, (long)SEED_ONE_IN) == 0L && !Found.of(world).has(root);
+    }
+
+    private static BlockPos root(BlockPos pos, BlockState state) {
+        return state.contains(Properties.DOUBLE_BLOCK_HALF) && state.get(Properties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER ? pos.down() : pos;
+    }
+
+    private static long month(ServerWorld world) {
+        return world.getTimeOfDay() / 192000L;
+    }
+
+    /** Where a seed has been found this month. Grass can be set there again, and there is nothing in it. */
+    private static final class Found extends PersistentState {
+        private final Set<Long> where = new HashSet<>();
+        private long month;
+
+        static Found of(ServerWorld w) {
+            Found f = w.getPersistentStateManager().getOrCreate(Found::read, Found::new, "dreamrift_found_seeds");
+            if (f.month != month(w)) {
+                f.month = month(w);
+                f.where.clear();
+                f.markDirty();
+            }
+            return f;
+        }
+
+        private static Found read(NbtCompound n) {
+            Found f = new Found();
+            f.month = n.getLong("month");
+            for (long at : n.getLongArray("where")) {
+                f.where.add(at);
+            }
+            return f;
+        }
+
+        @Override
+        public NbtCompound writeNbt(NbtCompound n) {
+            n.putLong("month", this.month);
+            n.putLongArray("where", this.where.stream().mapToLong(Long::longValue).toArray());
+            return n;
+        }
+
+        boolean has(BlockPos root) {
+            return this.where.contains(root.asLong());
+        }
+
+        void add(BlockPos root) {
+            this.where.add(root.asLong());
+            this.markDirty();
+        }
     }
 
     /** Somebody falls asleep: whether this sleep is to be a quiet one. Each of them is one less; and a nightmare that was sent to them is gone with it. */
