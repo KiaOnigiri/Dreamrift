@@ -8,6 +8,11 @@ abstract class Scene {
     void bake(Morning m) {
     }
 
+    /** Whether it has anything to show in this home, once it is laid out. One that has not would come again every night, and nobody would ever see through it. */
+    boolean shows() {
+        return true;
+    }
+
     /** Where the dreamer is when they come to, in the coordinates of the home; null: by the bed, as on any morning. */
     net.minecraft.util.math.Vec3d wakes(Morning m) {
         return null;

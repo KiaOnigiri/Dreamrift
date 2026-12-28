@@ -79,10 +79,12 @@ record Passage(BlockPos at, BlockPos inner, BlockPos outer, Direction out, boole
         }
         List<Home.Wall> walls = new ArrayList<>(h.walls);
         java.util.Collections.shuffle(walls, r);
+        // (those by the bed last: in a cellar three blocks wide there are no others)
+        walls.sort(Comparator.comparing(w -> w.at().offset(w.in()).getSquaredDistance(h.bed) < 9.0));
         for (Home.Wall w : walls) {
             BlockPos in = w.at().offset(w.in());
             Direction out = w.in().getOpposite();
-            if (!far.containsKey(in) || in.getSquaredDistance(h.bed) < 9.0 || h.at(w.at()).hasBlockEntity() || h.at(w.at().up()).hasBlockEntity() || !h.solid(w.at().down())) {
+            if (!far.containsKey(in) || in.getSquaredDistance(h.bed) < 3.0 || h.at(w.at()).hasBlockEntity() || h.at(w.at().up()).hasBlockEntity() || !h.solid(w.at().down())) {
                 continue;
             }
             put(h, w.at(), door, out);

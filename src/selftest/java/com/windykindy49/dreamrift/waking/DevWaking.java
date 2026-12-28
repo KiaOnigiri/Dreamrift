@@ -521,7 +521,32 @@ public final class DevWaking {
         after(5, () -> laid("on a rug from wall to wall", server, Blocks.WHITE_CARPET.getDefaultState(), null, Set.of("bed_second", "carpet_shift", "grass_indoors", "tree_indoors", "cake_bitten")));
         after(5, () -> laid("on two layers of snow", server, Blocks.SNOW.getDefaultState().with(net.minecraft.block.SnowBlock.LAYERS, 2), null, Set.of("bed_second", "carpet_shift", "grass_indoors", "tree_indoors", "cake_bitten")));
         after(5, () -> laid("on lower slabs", server, Blocks.AIR.getDefaultState(), Blocks.SPRUCE_SLAB.getDefaultState(), Set.of("carpet_shift", "grass_indoors", "tree_indoors", "cake_bitten")));
+        after(5, () -> cellar(server));
         after(5, DevWaking::end);
+    }
+
+    /** Whoever sleeps in a hole in the rock, three blocks by two, with no door: every one of the mornings has something to show there, and none comes again for ever. */
+    private static void cellar(MinecraftServer server) {
+        HomeShot shot = shot(server);
+        for (int kind = 1; kind <= Waking.MORNINGS; kind++) {
+            HomeShot s = shot.again(0);
+            for (BlockPos q : BlockPos.iterate(home.head.add(-14, -3, -14), home.head.add(14, 6, 14))) {
+                BlockPos in = q.subtract(home.head);
+                boolean free = in.getX() >= 0 && in.getX() <= 2 && in.getZ() >= 0 && in.getZ() <= 1 && in.getY() >= 0 && in.getY() <= 1;
+                if (!q.equals(home.head) && !q.equals(home.foot)) {
+                    s.put(q, (free ? Blocks.AIR : Blocks.STONE).getDefaultState());
+                }
+            }
+            Morning m = Morning.laid(p, s, kind, 40L + kind);
+            note("in a hole in the rock the morning of kind " + kind + " is " + m.scene.getClass().getSimpleName());
+            if (kind == 2) {
+                check("where nobody could go his rounds the second morning is a plain one, and counts as the second", () -> m.kind == 2 && m.scene instanceof PlainMorning && m.odd.size() == 3);
+            } else if (kind == 3) {
+                check("where there is no door yesterday goes out through the wall by the bed", () -> m.scene instanceof Yesterday y && y.track() != null && y.door() != null);
+            } else {
+                check("the morning of kind " + kind + " has something to show there", () -> m.scene.shows());
+            }
+        }
     }
 
     /** Looks the home over with this on its floor, or with another floor. It is laid in the shot of it: the house itself stays as it is. */
