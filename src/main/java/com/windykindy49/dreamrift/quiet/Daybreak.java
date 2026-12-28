@@ -43,7 +43,9 @@ public final class Daybreak {
             e.discard();
         }
         duty.foes.clear();
-        Vec3d perch = perch(duty), from = Vec3d.ofCenter(duty.island.here).add(44.0, 22.0, -8.0);
+        // (from no farther off than where whatever is there goes about: beyond that he would hang in the air on a server that keeps to a few chunks about everybody, and the night would never end)
+        int east = Math.min(44, ((duty.island.here.getX() >> 4) + Island.KEPT - 1 << 4) - 2 - duty.island.here.getX());
+        Vec3d perch = perch(duty), from = Vec3d.ofCenter(duty.island.here).add(east, 22.0, -8.0);
         cock.sets(from, perch, duty.inside().size());
         duty.cock = cock;
         if (!duty.world.spawnEntity(cock)) {
