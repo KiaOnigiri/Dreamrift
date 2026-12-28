@@ -350,6 +350,7 @@ public final class DevShadeGuards {
         after(6, () -> {
             check("and then it is as they were", Math.abs(it().getYaw() - 137.0F) < 1.0F && Math.abs(it().getPitch() - 20.0F) < 1.0F && it().is(PinnedShadowEntity.SNEAKS));
             check("while nobody is about it lies", !it().up());
+            check("an arrow flies through it", it().canHit() && !it().canBeHitByProjectile());
             p.setSneaking(false);
             p.setYaw(0.0F);
             p.setPitch(0.0F);

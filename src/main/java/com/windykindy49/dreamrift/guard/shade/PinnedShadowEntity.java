@@ -582,6 +582,12 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
         return this.going() == STAYS;
     }
 
+    /** (A hand can take hold of the pin; an arrow flies through.) */
+    @Override
+    public boolean canBeHitByProjectile() {
+        return false;
+    }
+
     @Override
     public boolean handleAttack(Entity attacker) {
         return true;
