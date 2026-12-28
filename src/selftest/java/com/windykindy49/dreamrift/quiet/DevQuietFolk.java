@@ -189,6 +189,19 @@ final class DevQuietFolk {
             p.setSneaking(false);
             check("and he goes under one's arm", plush.isRemoved() && p.getInventory().count(QuietThings.PLUSH_ITEM) == 1);
             p.getInventory().clear();
+            // (in a world where beasts leave nothing)
+            ow.getGameRules().get(net.minecraft.world.GameRules.DO_MOB_LOOT).set(false, server);
+            plush = QuietThings.PLUSH.create(ow);
+            plush.sets(p, Vec3d.ofBottomCenter(b.add(0, 0, 3)), 0.0F);
+            ow.spawnEntity(plush);
+        });
+        after(3, () -> plush.damage(ow.getDamageSources().genericKill(), 1000.0F));
+        after(3, () -> {
+            ow.getGameRules().get(net.minecraft.world.GameRules.DO_MOB_LOOT).set(true, server);
+            List<net.minecraft.entity.ItemEntity> left = ow.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new net.minecraft.util.math.Box(b).expand(8.0), e -> e.getStack().isOf(QuietThings.PLUSH_ITEM));
+            check("torn, he is there to be sewn up again, whatever the rules of the world are: " + left.size(), left.size() == 1);
+            left.forEach(net.minecraft.entity.Entity::discard);
+            p.getInventory().clear();
             DevSelfTest.night();
         });
         // ---- oneself
