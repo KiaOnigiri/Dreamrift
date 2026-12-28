@@ -404,6 +404,10 @@ public final class Duty {
         }
         this.alone = 0;
         QuietNet.clock(player, this);
+        if (!this.gates.isEmpty() && (this.gatesFor > this.hour() || this.ticks - this.start(this.hour()) < (HOUR + LULL) / 2)) {
+            // (whoever comes in the middle of an hour, or back into it, is to see as well where the dark is)
+            QuietNet.gates(player, this);
+        }
         this.world.playSound(null, BlockPos.ofFloored(to), com.windykindy49.dreamrift.registry.ModSounds.FALL_ASLEEP, SoundCategory.PLAYERS, 0.5F, 1.0F);
         Quiet.first(player, this);
     }
