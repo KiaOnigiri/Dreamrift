@@ -1002,11 +1002,11 @@ Guards learn. For every watch kept till morning, those that stand about the bed 
 ?guard_moonflower - The seed of a moonflower flies on through the first of them
 ?guard_spindle - The spindle ties up two
 ?guard_hollow - The empty armour covers whoever is beside it
-?guard_door - The door is locked for half as long
-?guard_rug - The rug is hungry again in half the time
-?guard_scarecrow - The scarecrow bides its time for half as long
-?guard_shadow - The shadow strikes all but as hard as you do
-?guard_storyteller - If one who listens is struck, the others hear the story out
+?guard_door - Whoever has come out of the door does not know for a long while what they were after
+?guard_rug - The rug reaches for enemies who only go by as well
+?guard_scarecrow - When the scarecrow has taken one, the others near by shy away
+?guard_shadow - Whoever the shadow strikes, every guard has an eye on
+?guard_storyteller - Even those who sit down towards the end understand the story
 ?quiet_thrower - The thrower throws two at a time
 ?quiet_box - The box runs twice as long
 ?quiet_watch_cat - The cat hardly rests between leaps
@@ -1020,7 +1020,7 @@ Guards learn. For every watch kept till morning, those that stand about the bed 
 **Red**, and it serves grimly: it strikes half as hard again.
 ?guard_owl - The owl roots them to the spot with a look
 ?guard_spindle - The spindle cuts with its thread
-?guard_door - The door pinches whoever goes through
+?guard_door - The door falls shut on the heels of whoever goes through
 ?guard_scarecrow - The scarecrow goes for stouter ones too
 ?guard_storyteller - The story is a frightful one, and every page of it hurts
 

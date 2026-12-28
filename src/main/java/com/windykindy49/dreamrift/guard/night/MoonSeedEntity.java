@@ -137,8 +137,9 @@ public class MoonSeedEntity extends ProjectileEntity {
                 this.through--;
                 LivingEntity next = Foes.first(w, e.getPos().add(0.0, e.getHeight() * 0.5, 0.0), 6.0, x -> x != e && Foes.monster(x, com.windykindy49.dreamrift.guard.Comer.Blow.LIGHT));
                 if (next != null) {
-                    // through this one, and on to the next
+                    // through this one, and on to the next, with half its strength
                     this.passed = e;
+                    this.harder *= 0.5F;
                     this.dataTracker.set(AT, next.getId());
                     this.setVelocity(MoonflowerEntity.middle(next).subtract(this.getPos()).normalize().multiply(FLIES));
                     w.spawnParticles(NightGuards.MOTE, hit.getPos().x, hit.getPos().y, hit.getPos().z, 6, 0.08, 0.08, 0.08, 0.05);

@@ -364,7 +364,7 @@ final class Playthings {
 
     /** A dart of paper, folded: its own form, since no box is as thin as that. */
     static final class Plane extends EntityRenderer<PlaneEntity> {
-        private static final Identifier PAPER = new Identifier("dreamrift", "textures/entity/bed/plane.png");
+        private static final Identifier PAPER = new Identifier("dreamrift", "textures/entity/underbed/plane.png");
 
         Plane(EntityRendererFactory.Context ctx) {
             super(ctx);

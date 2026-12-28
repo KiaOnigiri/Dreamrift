@@ -730,8 +730,13 @@ public class BookScreen extends Screen {
         }
     }
 
+    /** With more than seventeen sections both pages of the contents begin a little higher, so that the last of them does not stand on the edge. */
+    private int raised() {
+        return this.data.categories.stream().filter(c -> !c.apart()).count() > 17 ? 3 : 0;
+    }
+
     private void renderHome(DrawContext context, int mouseX, int mouseY, int x, int y) {
-        int lx = x + LX, ly = y + TOP;
+        int lx = x + LX, ly = y + TOP - this.raised();
         this.title(context, this.title, lx, ly, GOLD);
         context.fill(lx, ly + 11, lx + PW, ly + 12, 0x60806A9A);
         this.hand(context, I18n.translate("sonnik.dreamrift.rank." + this.rank), lx, ly + 16, INK, true);
@@ -819,11 +824,12 @@ public class BookScreen extends Screen {
     private String renderList(DrawContext context, int mouseX, int mouseY, int px, int py, List<BookData.Chapter> list, int from, int rows) {
         String hint = null;
         if (list == null) {
+            py -= this.raised();
             this.title(context, Text.translatable("screen.dreamrift.book.sections"), px, py, GOLD);
             context.fill(px, py + 11, px + PW, py + 12, 0x60806A9A);
             // with more sections than sixteen the rows stand a little closer, so that the last is still on the page
             List<BookData.Category> all = this.data.categories.stream().filter(c -> !c.apart()).toList();
-            this.sections(context, mouseX, mouseY, px, py + 16, all, all.size() > 16 ? 9 : 10);
+            this.sections(context, mouseX, mouseY, px, py + (all.size() > 17 ? 14 : 16), all, all.size() > 16 ? 9 : 10);
             return null;
         }
         for (int i = 0; i < rows && from + i < list.size(); i++) {

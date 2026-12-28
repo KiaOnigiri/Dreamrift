@@ -783,7 +783,8 @@ public class HollowGuardEntity extends PathAwareEntity implements Dreamt {
         this.dreamt = true;
         this.home = this.home.add(off);
         this.post = this.stood = BlockPos.ofFloored(this.home);
-        this.light = null;
+        // (the light it had with it has come along as well, and goes on with it)
+        this.light = this.light == null ? null : this.light.add((int)Math.round(off.x), (int)Math.round(off.y), (int)Math.round(off.z));
         this.candle = UUID.randomUUID();
         this.stand.remove("UUID");
     }

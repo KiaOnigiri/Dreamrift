@@ -139,8 +139,8 @@ final class Kit {
     }
 
     private static RenderLayer picture(String of) {
-        return LAYERS.computeIfAbsent("*" + of, k -> of.startsWith("~") ? RenderLayer.getEyes(new Identifier("dreamrift", "textures/entity/bed/" + of.substring(1) + ".png"))
-            : of.startsWith("=") ? RenderLayer.getEntityTranslucent(new Identifier("dreamrift", "textures/entity/bed/" + of.substring(1) + ".png")) : RenderLayer.getEntityCutoutNoCull(new Identifier("dreamrift", "textures/entity/bed/" + of + ".png")));
+        return LAYERS.computeIfAbsent("*" + of, k -> of.startsWith("~") ? RenderLayer.getEyes(new Identifier("dreamrift", "textures/entity/underbed/" + of.substring(1) + ".png"))
+            : of.startsWith("=") ? RenderLayer.getEntityTranslucent(new Identifier("dreamrift", "textures/entity/underbed/" + of.substring(1) + ".png")) : RenderLayer.getEntityCutoutNoCull(new Identifier("dreamrift", "textures/entity/underbed/" + of + ".png")));
     }
 
     void draw(VertexConsumerProvider to) {

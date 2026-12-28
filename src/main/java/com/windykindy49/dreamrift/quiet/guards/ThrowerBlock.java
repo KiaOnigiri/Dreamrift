@@ -124,6 +124,9 @@ public class ThrowerBlock extends GuardBlock {
             this.fires(world);
             if (this.again) {
                 this.load = 9;
+            } else if (Stripes.knows(world, this.pos)) {
+                // (and then it is out of breath for longer)
+                this.load = LOADS * 7 / 5;
             }
         }
 

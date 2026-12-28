@@ -8,6 +8,7 @@ import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.guard.strange.HungryRugBlock.Mood;
 import com.windykindy49.dreamrift.guard.watch.HollowGuardEntity;
 import com.windykindy49.dreamrift.guard.watch.Owls;
+import com.windykindy49.dreamrift.quiet.Stripes;
 import java.util.UUID;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -169,10 +170,12 @@ public class HungryRugEntity extends StrangeBlockEntity {
 
     private void waits(ServerWorld world) {
         Vec3d c = this.middle();
-        double half = 0.44 + (this.keen() - 1.0) * 1.2;
+        // (one that has learnt it reaches for enemies who only go by as well)
+        double half = 0.44 + (this.keen() - 1.0) * 1.2, far = Stripes.knows(world, this.pos) ? half + 0.5 : half;
         LivingEntity best = null;
-        for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new Box(this.pos).expand(0.5, 0.2, 0.5), this::likes)) {
-            if (Math.abs(e.getX() - c.x) < half && Math.abs(e.getZ() - c.z) < half && e.getY() > c.y - 0.2 && e.getY() < c.y + 0.35 && (best == null || Foes.monster(e) && !Foes.monster(best))) {
+        for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new Box(this.pos).expand(Math.max(0.5, far), 0.2, Math.max(0.5, far)), this::likes)) {
+            double reach = Foes.monster(e) ? far : half;
+            if (Math.abs(e.getX() - c.x) < reach && Math.abs(e.getZ() - c.z) < reach && e.getY() > c.y - 0.2 && e.getY() < c.y + 0.35 && (best == null || Foes.monster(e) && !Foes.monster(best))) {
                 best = e;
             }
         }
@@ -185,7 +188,7 @@ public class HungryRugEntity extends StrangeBlockEntity {
         this.in = e;
         this.since = 0;
         this.foe = !this.wild && (Foes.monster(e) || Owls.dreamt(world) && Foes.uninvited(e) || this.minds(e));
-        this.until = world.getTime() + (this.foe ? HOLDS : LETS);
+        this.until = world.getTime() + (this.foe ? (int)(HOLDS * Stripes.better(world, this.pos)) : LETS);
         // (a texel or two of room about them, and up to the shoulders; whoever walks upright has arms, and those are not counted in how wide they are)
         this.wide = Math.max(8, MathHelper.ceil((e.getWidth() * 16.0F + (e.getHeight() > e.getWidth() * 1.8F ? 9.0F : 3.0F)) / 2.0F) * 2);
         this.high = MathHelper.clamp(Math.round(e.getHeight() * 16.0F * 0.7F), 6, 30);
@@ -224,8 +227,9 @@ public class HungryRugEntity extends StrangeBlockEntity {
         if (this.since % 20 == 0) {
             world.addSyncedBlockEvent(this.pos, this.getCachedState().getBlock(), SQUEEZES, 0);
             this.say(world, Strange.RUG_SQUEEZES, 0.7F, 0.9F + world.random.nextFloat() * 0.2F);
-            if (this.foe && SQUEEZE > 0.0 && e.getHealth() > SQUEEZE + 0.5) {
-                Through.softly(e, world.getDamageSources().create(Strange.SQUEEZED), (float)SQUEEZE);
+            double hard = SQUEEZE * Stripes.grim(world, this.pos);
+            if (this.foe && hard > 0.0 && e.getHealth() > hard + 0.5) {
+                Through.softly(e, world.getDamageSources().create(Strange.SQUEEZED), (float)hard);
             }
         }
         if (world.getTime() >= this.until) {

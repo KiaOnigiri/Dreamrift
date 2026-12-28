@@ -1421,6 +1421,18 @@ public final class Duty {
         }
     }
 
+    /** What has done them good last, by its kind, and when. */
+    private final java.util.Map<String, Integer> soothed = new java.util.HashMap<>();
+
+    /** The same of something that does so once in so many ticks: two of a kind by one bed do whoever lies in it no more good than one. */
+    public void soothes(String kind, int every, float much) {
+        Integer last = this.soothed.get(kind);
+        if (last == null || last > this.ticks || this.ticks - last >= every) {
+            this.soothed.put(kind, this.ticks);
+            this.soothes(much);
+        }
+    }
+
     /** Whether some other shadow sits on whoever sleeps already. */
     public boolean weighed(MobEntity who) {
         return this.sitter != null && this.sitter != who && this.sitter.isAlive() && !this.sitter.isRemoved() && this.ticks - this.sat < 5;

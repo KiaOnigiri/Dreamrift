@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.quiet.entity;
 
 import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.quiet.Duty;
+import com.windykindy49.dreamrift.quiet.PillowItem;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import java.util.ArrayList;
 import java.util.List;
@@ -203,7 +204,7 @@ public class ChillEntity extends NightEntity {
         }
         boolean torch = source.getAttacker() instanceof PlayerEntity p && source.getSource() == p && ShadowEntity.lamp(p.getMainHandStack());
         boolean hurt = super.damage(source, source.isIn(DamageTypeTags.IS_FIRE) ? amount * (float)MELTS : torch ? amount + 5.0F : amount);
-        if (hurt && !torch && source.getAttacker() instanceof ServerPlayerEntity p && source.getSource() == p && !p.getMainHandStack().isOf(QuietThings.PILLOW)) {
+        if (hurt && !torch && source.getAttacker() instanceof ServerPlayerEntity p && source.getSource() == p && !PillowItem.soft(source)) {
             p.setFrozenTicks(Math.min(p.getMinFreezeDamageTicks() + 40, p.getFrozenTicks() + FREEZES));
         }
         return hurt;

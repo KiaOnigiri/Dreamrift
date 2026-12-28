@@ -700,21 +700,19 @@ def dot(n, f):
 
 
 def motes():
-    def soft(x, y, r, c, top=255):
-        d = math.hypot(x, y) / r
-        return c[:3] + (top * max(0.0, 1 - d) ** 0.9,) if d < 1 else (0, 0, 0, 0)
-    save(dot(4, lambda x, y: (235, 250, 246, 255 if abs(x) < 1 and abs(y) < 1 else 110 if abs(x) < 1 or abs(y) < 1 else 0)), 'particle/deep_mote_0.png')
-    save(dot(3, lambda x, y: (226, 244, 240, 255 if x == 0 and y == 0 else 130 if x == 0 or y == 0 else 0)), 'particle/deep_mote_1.png')
-    save(dot(2, lambda x, y: (240, 246, 232, 210)), 'particle/deep_mote_2.png')
+    # (whole pixels in two tones, as the game's own: how clear a mote is, the particle itself says)
+    none = (0, 0, 0, 0)
+    save(dot(4, lambda x, y: (235, 250, 246, 255) if abs(x) < 1 and abs(y) < 1 else (182, 208, 206, 255) if abs(x) < 1 or abs(y) < 1 else none), 'particle/deep_mote_0.png')
+    save(dot(3, lambda x, y: (226, 244, 240, 255) if x == 0 and y == 0 else (174, 200, 198, 255) if x == 0 or y == 0 else none), 'particle/deep_mote_1.png')
+    save(dot(2, lambda x, y: (240, 246, 232, 255)), 'particle/deep_mote_2.png')
     for i, r in enumerate((2.6, 3.4, 4.0, 4.0)):
         n = tile_noise(8, 8, 4, 4, 5 + i)
-        # (three tones with hard edges, as the game's own smoke)
         thick = lambda x, y: max(0, 1 - math.hypot(x, y) / r) * (0.6 + 0.8 * n[int(y + 3.5), int(x + 3.5)])
-        save(dot(8, lambda x, y: (232, 240, 240, 150 if thick(x, y) > 0.5 else 100 if thick(x, y) > 0.26 else 52 if thick(x, y) > 0.07 else 0)), f'particle/deep_steam_{i}.png')
+        save(dot(8, lambda x, y: (240, 246, 246, 255) if thick(x, y) > 0.46 else (208, 220, 222, 255) if thick(x, y) > 0.20 else none), f'particle/deep_steam_{i}.png')
     for i, (r, w) in enumerate(((2.2, 1.2), (3.6, 1.1), (5.2, 1.0), (6.8, 0.9))):
-        save(dot(16, lambda x, y: (190, 232, 255, 220 if abs(math.hypot(x, y) - r) < w * 0.5 else 90 if abs(math.hypot(x, y) - r) < w * 0.8 else 0)), f'particle/deep_song_{i}.png')
-    save(dot(8, lambda x, y: (255, 226, 150, 255 if abs(x) + abs(y) < 1.6 else 150 if abs(x) + abs(y) < 2.6 else 60 if abs(x) < 1 or abs(y) < 1 else 0)), 'particle/deep_trail_0.png')
-    save(dot(8, lambda x, y: (255, 240, 200, 255 if abs(x) + abs(y) < 1.6 else 110 if abs(x) < 1 or abs(y) < 1 else 0)), 'particle/deep_trail_1.png')
+        save(dot(16, lambda x, y: (190, 232, 255, 255) if abs(math.hypot(x, y) - r) < w * 0.5 else none), f'particle/deep_song_{i}.png')
+    save(dot(8, lambda x, y: (255, 240, 196, 255) if abs(x) + abs(y) < 1.6 else (244, 200, 112, 255) if abs(x) + abs(y) < 2.6 else none), 'particle/deep_trail_0.png')
+    save(dot(8, lambda x, y: (255, 246, 214, 255) if abs(x) + abs(y) < 1.6 else (236, 206, 142, 255) if (abs(x) < 1 or abs(y) < 1) and abs(x) + abs(y) < 3.6 else none), 'particle/deep_trail_1.png')
     # a pale moth, its wings open and shut
     pale = {'a': (206, 214, 222, 255), 'b': (236, 238, 232, 255), 'c': (255, 250, 226, 255), 'd': (150, 162, 178, 255)}
     for i, rows in enumerate(('.a....a.\nabb..bba\nabbccbba\n.abccba.\n..dccd..\n.abddba.\n..a..a..\n........', '...aa...\n..abba..\n..abba..\n...cc...\n...cc...\n...dd...\n........\n........')):

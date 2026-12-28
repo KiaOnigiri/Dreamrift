@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.quiet.entity;
 
 import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.quiet.Duty;
+import com.windykindy49.dreamrift.quiet.PillowItem;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import java.util.List;
 import net.minecraft.block.BlockState;
@@ -222,7 +223,7 @@ public class SnailEntity extends NightEntity {
             return false;
         }
         boolean kills = source.isOf(DamageTypes.GENERIC_KILL) || source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY);
-        boolean soft = source.getAttacker() instanceof PlayerEntity p && source.getSource() == p && p.getMainHandStack().isOf(QuietThings.PILLOW) || source.getSource() instanceof PillowShotEntity;
+        boolean soft = PillowItem.soft(source);
         if (!kills && !this.getWorld().isClient()) {
             if (soft && this.turned <= 0) {
                 // over it goes

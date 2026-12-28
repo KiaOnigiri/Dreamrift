@@ -201,6 +201,10 @@ public final class DevSelfTest5v {
                     }
                 }
                 check("nothing says under its name where it comes from; of all the things of the mod only a few have a word of their own there", lines == 0 && hinted <= 24);
+                // (the game packs whatever lies in a folder of this name into one picture with its own beds, chests and so on, and one that does not fit makes those coarser far off)
+                java.util.List<String> packed = java.util.stream.Stream.of("bed", "chest", "banner", "shield", "shulker", "signs", "conduit", "decorated_pot", "bell")
+                    .filter(n -> net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(Dreamrift.ID).orElseThrow().findPath("assets/dreamrift/textures/entity/" + n).isPresent()).toList();
+                check("no skin of ours lies where the game would pack it in with its own", packed.isEmpty());
                 // ---- what the mods that show recipes are given
                 java.util.List<com.windykindy49.dreamrift.compat.Views.View> views = com.windykindy49.dreamrift.compat.Views.all(server.getRecipeManager());
                 java.util.Map<com.windykindy49.dreamrift.compat.Views.Kind, Integer> byKind = new java.util.EnumMap<>(com.windykindy49.dreamrift.compat.Views.Kind.class);

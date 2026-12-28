@@ -8,6 +8,7 @@ import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.guard.night.Grounds;
 import com.windykindy49.dreamrift.quiet.Guards;
 import com.windykindy49.dreamrift.quiet.QuietWorld;
+import com.windykindy49.dreamrift.quiet.Stripes;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Optional;
@@ -97,6 +98,9 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
     private boolean dreamt;
     private boolean swung, alone, asleep;
     private double farther = 1.0;
+    /** What it has learnt by standing guard in the quiet hour: whoever it strikes every guard has an eye on; and how much harder it strikes. */
+    private boolean points;
+    private float harder = 1.0F;
     /** For the eyes: how far it has got up, how far its arm is in a blow, and how much of it there is to be seen. */
     public float rise, wasRise, shown, wasShown;
     public int swing = 100;
@@ -285,6 +289,8 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
         this.alone = !Muster.attended(w, this.getPos(), this.owner());
         this.asleep = Grounds.nightmare(w, this.getBlockPos());
         this.farther = Grounds.sight(w, this.getBlockPos(), this.owner());
+        this.points = Stripes.knows(w, this.getBlockPos());
+        this.harder = (float)Stripes.grim(w, this.getBlockPos());
         if (this.age % 200 == 0) {
             this.enters(w);
         }
@@ -413,9 +419,12 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
         }
         this.turnsTo(e, 7);
         // as hard as the arm was rested, like any blow
-        float rested = 0.2F + s.rested * s.rested * 0.8F, hurts = (s.might * rested + EnchantmentHelper.getAttackDamage(s.hand, e.getGroup()) * s.rested) * STRENGTH;
+        float rested = 0.2F + s.rested * s.rested * 0.8F, hurts = (s.might * rested + EnchantmentHelper.getAttackDamage(s.hand, e.getGroup()) * s.rested) * STRENGTH * this.harder;
         w.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(), ShadeGuards.SHADOW_STRIKES, SoundCategory.NEUTRAL, 0.8F, 0.92F + w.random.nextFloat() * 0.16F);
         if (Through.softly(e, ShadeGuards.byShadow(w), hurts)) {
+            if (this.points) {
+                Foes.mark(e, 60);
+            }
             Vec3d v = e.getPos().subtract(this.getPos());
             e.takeKnockback(0.2 + (0.4 * s.rested + 0.5 * EnchantmentHelper.getLevel(net.minecraft.enchantment.Enchantments.KNOCKBACK, s.hand)) * STRENGTH, -v.x, -v.z);
             int fire = EnchantmentHelper.getLevel(net.minecraft.enchantment.Enchantments.FIRE_ASPECT, s.hand);
@@ -458,7 +467,7 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
         }
         this.turnsTo(e, 10);
         Vec3d from = this.getPos().add(0.0, 1.45, 0.0);
-        w.spawnEntity(new ShadowShotEntity(w, from, e, shot.hurts * STRENGTH));
+        w.spawnEntity(new ShadowShotEntity(w, from, e, shot.hurts * STRENGTH * this.harder));
         w.playSound(null, from.x, from.y, from.z, ShadeGuards.SHADOW_SHOOTS, SoundCategory.NEUTRAL, 0.8F, 0.95F + w.random.nextFloat() * 0.1F);
     }
 

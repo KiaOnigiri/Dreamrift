@@ -46,9 +46,9 @@ public final class Stripes extends PersistentState {
     /** After how many nights there is a stripe. */
     public static int FIRST = 3, SECOND = 7, THIRD = 15;
     /** How much better one with a stripe does what it does; how much harder one strikes that goes about it grimly; and how much deeper a sleep grows in a second for each that stands by the bed and goes about it quietly. */
-    public static double BETTER = 1.2, GRIMMER = 1.5, SOOTHES = 0.12;
+    public static double BETTER = 1.2, GRIMMER = 1.5, SOOTHES = 0.06;
     /** What a door does that goes about it grimly to whoever goes through; and a story of that kind, with every page of it, to whoever sits and listens. In halves of a heart. */
-    public static double PINCHES = 6.0, SCARES = 3.0;
+    public static double PINCHES = 6.0, SCARES = 2.0;
     public static final int NEITHER = 0, QUIETLY = 1, GRIMLY = 2;
     /** How near the bed one has to stand for that, in blocks; and from how far off one sees the flags. */
     private static final double BY = 7.0, SEEN = 40.0;

@@ -55,7 +55,7 @@ public class PlushEntity extends PathAwareEntity implements Dreamt {
     /** How near somebody has to come for him to get up; how near for him to lay his arms about them; and how far from his place he goes for that, in blocks. */
     public static double NOTICES = 7.0, REACHES = 2.2, GOES = 3.5;
     /** How many he can hold at once, for how long, and how long his arms rest then, in ticks; and how hard he hugs, in halves of a heart a second. */
-    public static int AT_ONCE = 2, HOLDS = 100, RESTS = 40;
+    public static int AT_ONCE = 2, HOLDS = 100, RESTS = 90;
     public static double HUGS = 2.0;
 
     public static final int SITS = 0, STANDS = 1, HOLDING = 2, CARRIES = 3;

@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.quiet.entity;
 
 import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.quiet.Duty;
+import com.windykindy49.dreamrift.quiet.PillowItem;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import com.windykindy49.dreamrift.quiet.Stride;
 import net.minecraft.block.BlockState;
@@ -12,7 +13,6 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -232,7 +232,7 @@ public class MothEntity extends NightEntity {
 
     @Override
     public boolean damage(DamageSource source, float amount) {
-        boolean soft = source.getAttacker() instanceof PlayerEntity p && source.getSource() == p && p.getMainHandStack().isOf(QuietThings.PILLOW) || source.getSource() instanceof PillowShotEntity;
+        boolean soft = PillowItem.soft(source);
         boolean hurt = super.damage(source, this.down > 0 ? amount * 1.6F : amount);
         if (hurt && this.isAlive()) {
             this.chewed = 0;

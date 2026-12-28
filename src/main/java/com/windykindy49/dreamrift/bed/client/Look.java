@@ -69,7 +69,7 @@ final class Look {
     }
 
     static Identifier skin(String name) {
-        return Dreamrift.id("textures/entity/bed/" + name + ".png");
+        return Dreamrift.id("textures/entity/underbed/" + name + ".png");
     }
 
     /** A form of the chapter with its parts by name. Before it is drawn it is laid in the pose it was made in. */

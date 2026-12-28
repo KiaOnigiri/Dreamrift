@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.quiet;
 import com.windykindy49.dreamrift.quiet.entity.PillowShotEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -40,12 +41,17 @@ public class PillowItem extends Item {
         return TypedActionResult.success(ItemStack.EMPTY, world.isClient());
     }
 
+    /** Whether it is a pillow that strikes: in somebody's hand, or out of it, or out of what throws them. */
+    public static boolean soft(DamageSource source) {
+        return source.getSource() instanceof PillowShotEntity || source.getSource() instanceof PlayerEntity p && source.getAttacker() == p && p.getMainHandStack().isOf(QuietThings.PILLOW);
+    }
+
     /** It hits somebody out of the air: {@code hard} beside a full blow by hand, and it throws them the way it flew. */
     public static void lands(ServerWorld world, Entity pillow, ServerPlayerEntity by, Entity whom, Vec3d way, float hard) {
         Hearing.hush = true;
         try {
             whom.timeUntilRegen = 0;
-            if (!whom.isAttackable() || !whom.damage(by == null ? world.getDamageSources().thrown(pillow, null) : by.getDamageSources().playerAttack(by), (float)HARM * hard)) {
+            if (!whom.isAttackable() || !whom.damage(world.getDamageSources().thrown(pillow, by), (float)HARM * hard)) {
                 return;
             }
             if (whom instanceof LivingEntity living) {

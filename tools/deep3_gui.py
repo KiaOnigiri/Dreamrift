@@ -53,8 +53,9 @@ def motes():
 .cccccc.
 ........''')):
         save(image(pic(rows, p)), f'particle/deep_scrap_mote_{i}.png')
-    for i, (r, top) in enumerate(((1.3, 255), (2.3, 190))):
-        save(dot(4 if i == 0 else 8, lambda x, y: (255, 255, 255, top * max(0.0, 1.15 - math.hypot(x, y) / (r + 0.9)) if math.hypot(x, y) < r + 0.9 else 0)), f'particle/deep_warm_{i}.png')
+    # a warm mote, small and large: white in the middle, a tone darker about it (it takes its colour from the light)
+    for i, n in enumerate((4, 8)):
+        save(dot(n, lambda x, y: (255, 255, 255, 255) if abs(x) < 1 and abs(y) < 1 else (206, 206, 206, 255) if abs(x) + abs(y) < 2.4 + i else (0, 0, 0, 0)), f'particle/deep_warm_{i}.png')
     # a scale of a wing: long, pale, notched at the end; it turns as it falls
     q = {'a': (236, 226, 240, 255), 'b': (198, 180, 206, 255), 'c': (150, 128, 164, 255), 'g': (250, 222, 164, 255)}
     for i, rows in enumerate(('''

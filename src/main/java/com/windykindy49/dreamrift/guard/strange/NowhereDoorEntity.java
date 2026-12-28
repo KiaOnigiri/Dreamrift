@@ -3,12 +3,15 @@ package com.windykindy49.dreamrift.guard.strange;
 import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.guard.watch.HollowGuardEntity;
 import com.windykindy49.dreamrift.guard.watch.Owls;
 import com.windykindy49.dreamrift.quiet.Duty;
+import com.windykindy49.dreamrift.quiet.QuietMore;
 import com.windykindy49.dreamrift.quiet.QuietWorld;
+import com.windykindy49.dreamrift.quiet.Stripes;
 import com.windykindy49.dreamrift.registry.ModParticles;
 import java.util.HashMap;
 import java.util.Map;
@@ -48,6 +51,8 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
     static final double WIDEST = 1.2, HIGHEST = 3.0;
 
     static final int KNOCKS = 1, OPENS = 2, RATTLES = 3;
+    /** For how long whoever has come out of one that has learnt it does not know what they came for, in ticks. */
+    private static final int WONDERS = 240;
     /** So long somebody who has been called may take to come; so long whoever has not come is let be; so long from the opening to the moment they are gone; and so long it stands open in all. */
     private static final int PATIENT = 200, SHY = 400, STEPS = 11, OPEN = 20;
 
@@ -321,6 +326,14 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
             return;
         }
         there.setVelocity(there.getRotationVector().multiply(0.18, 0.0, 0.18));
+        if (foe && Stripes.knows(world, this.pos)) {
+            // (behind one that has learnt it they stand about for a good while longer)
+            Mind.of(there).forget(WONDERS);
+        }
+        if (foe && Stripes.grimly(world, this.pos)) {
+            // (and one that goes about it grimly falls shut on their heels)
+            Through.softly(there, into.getDamageSources().create(QuietMore.GRIM), (float)Stripes.PINCHES);
+        }
         // (both at once: or whoever has just come out would be asked in again)
         this.locked(world);
         world.spawnParticles(ModParticles.NIGHT_DUST, was.x, was.y + 0.9, was.z, 14, 0.2, 0.5, 0.2, 0.02);
