@@ -28,69 +28,40 @@ def noise(x, y, seed, cell):
 # ------------------------------------------------------------------ small lights
 @pic('misc/bed_halo')
 def halo():
-    """The light about the moon in the window: of the sky, far behind everything, and so the one thing here that has no edge."""
     img = Image.new('RGBA', (32, 32), CLEAR)
     for y in range(32):
         for x in range(32):
-            v = max(0.0, 1.0 - math.hypot(x - 15.5, y - 15.5) / 15.5)
-            c = int(255 * v * v * (0.55 + 0.45 * v))
+            q = math.hypot(x - 15.5, y - 15.5) / 15.5
+            v = max(0.0, 1.0 - q)
+            v = v * v * (0.55 + 0.45 * v)
+            c = int(255 * v)
             img.putpixel((x, y), (c, c, c, c))
     return img
 
 
-GLINTS = ("""
-.m.
-mhm
-.m.
-""", """
-...m...
-...h...
-..mhm..
-mhhhhhm
-..mhm..
-...h...
-...m...
-""", """
-.....l.....
-.....m.....
-.....h.....
-.....h.....
-....hhh....
-lmhhhhhhhml
-....hhh....
-.....h.....
-.....h.....
-.....m.....
-.....l.....
-""")
-
-
 @pic('misc/bed_glint')
 def glint():
-    """The wink of a thing: it begins, it grows, it is all there. Three in a row, 16 by 16 each, a texel to a pixel of the world. What shines is added to what is behind it, so the darker is the thinner."""
-    img = Image.new('RGBA', (48, 16), CLEAR)
-    for k, art in enumerate(GLINTS):
-        rows = art.strip('\n').split('\n')
-        d = 7 - len(rows) // 2
-        for y, row in enumerate(rows):
-            for x, ch in enumerate(row):
-                if ch != '.':
-                    v = {'l': 90, 'm': 170, 'h': 255}[ch]
-                    img.putpixel((k * 16 + d + x, d + y), (v, v, v, 255))
+    img = Image.new('RGBA', (32, 32), CLEAR)
+    for y in range(32):
+        for x in range(32):
+            a, b = abs(x - 15.5), abs(y - 15.5)
+            q = math.hypot(a, b) / 15.5
+            ray = max(math.exp(-b * 1.5) * max(0.0, 1.0 - a / 15.5), math.exp(-a * 1.5) * max(0.0, 1.0 - b / 15.5))
+            d = abs(a - b) * 0.7
+            ray = max(ray, 0.45 * math.exp(-d * 1.8) * max(0.0, 1.0 - (a + b) / 18.0))
+            v = min(1.0, ray * 0.9 + max(0.0, 1.0 - q * 3.2) ** 1.5)
+            c = int(255 * v)
+            img.putpixel((x, y), (c, c, c, c))
     return img
-
-
-STEPS = ((0.52, 176), (0.29, 118), (0.13, 66), (0.045, 28))
 
 
 @pic('misc/bed_underlight')
 def underlight():
-    """Light on the floor round a bed of one block by two, not two blocks out from it: warm by the frame, soon gone, in four steps with an edge of whole pixels to each, uneven as light is that comes past
-    feet and slippers. A texel to a pixel of the world: five blocks by six; then to the right of it what leans out of the gap, along the bed and across it."""
-    img = Image.new('RGBA', (128, 128), CLEAR)
-    for y in range(96):
-        for x in range(80):
-            wx, wz = (x + 0.5) / 16 - 2.5, (y + 0.5) / 16 - 3.0
+    """Light on the floor round a bed of one block by two, two blocks and a half out from it: warm by the frame, soon gone, uneven as light is that comes past feet and slippers."""
+    img = Image.new('RGBA', (96, 116), CLEAR)
+    for y in range(116):
+        for x in range(96):
+            wx, wz = (x + 0.5) / 96 * 4.8 - 2.4, (y + 0.5) / 116 * 5.8 - 2.9
             dx, dz = max(0.0, abs(wx) - 0.5), max(0.0, abs(wz) - 1.0)
             d = math.hypot(dx, dz)
             a = math.atan2(wz, wx)
@@ -101,19 +72,8 @@ def underlight():
                     ang = math.atan2(wz - lz * 0.4, wx - lx * 0.4) - math.atan2(lz * 0.6, lx * 0.6)
                     ang = (ang + math.pi) % (2 * math.pi) - math.pi
                     v *= 1.0 - 0.55 * math.exp(-(ang * 9.0) ** 2) * min(1.0, d * 6)
-            c = next((c for least, c in STEPS if v > least), 0)
-            if c:
-                img.putpixel((x, y), (c, c, c, 255))
-    for x0, y0, w in ((80, 0, 32), (80, 16, 16)):
-        for x in range(w):
-            # (sheaves of light three pixels wide or four, no two of them as long)
-            k = x * 2 // 7
-            long_ = 5 + int(_hash(k, w, 41) * 9)
-            for y in range(14):
-                up = 13 - y
-                c = 0 if up > long_ or x in (0, w - 1) else 92 if up < 3 else 60 if up < long_ - 3 else 28
-                if c and k % 2 == 0:
-                    img.putpixel((x0 + x, y0 + y), (c, c, c, 255))
+            c = int(255 * max(0.0, min(1.0, v)))
+            img.putpixel((x, y), (c, c, c, 255))
     return img
 
 
@@ -261,12 +221,13 @@ def hem():
 
 @pic('misc/bed_tape_strip')
 def tape_strip():
-    """A strip of tape, eight by three: torn at both ends, and what is under it is seen through it."""
-    img = Image.new('RGBA', (8, 3), CLEAR)
-    for y in range(3):
-        for x in range(8):
-            if (x, y) not in ((0, 1), (7, 0), (7, 2)):
-                img.putpixel((x, y), (*((250, 242, 200) if y == 0 else (240, 230, 186)), 150))
+    img = Image.new('RGBA', (16, 5), CLEAR)
+    for y in range(5):
+        for x in range(16):
+            if x in (0, 15) and (y + (x == 0)) % 2:
+                continue
+            v = 236 + (8 if y == 0 else -10 if y == 4 else 0) + (6 if (x + y) % 7 == 0 else 0)
+            img.putpixel((x, y), (min(255, v + 6), min(255, v), v - 44, 150 if 0 < x < 15 else 120))
     return img
 
 
