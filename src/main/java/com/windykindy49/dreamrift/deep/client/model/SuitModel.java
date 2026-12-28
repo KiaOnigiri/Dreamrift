@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.deep.client.model;
 
 import com.windykindy49.dreamrift.Dreamrift;
+import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.ModelPartBuilder;
@@ -45,20 +46,20 @@ public class SuitModel extends BipedEntityModel<LivingEntity> {
         helmet.addChild("window", ModelPartBuilder.create().uv(68, 25).cuboid(-3.5F, -8.0F, -6.4F, 7.0F, 7.0F, 2.0F), ModelTransform.NONE);
         helmet.addChild("window_left", ModelPartBuilder.create().uv(108, 0).cuboid(4.2F, -7.0F, -3.0F, 2.0F, 6.0F, 6.0F), ModelTransform.NONE);
         helmet.addChild("window_right", ModelPartBuilder.create().uv(108, 0).mirrored().cuboid(-6.2F, -7.0F, -3.0F, 2.0F, 6.0F, 6.0F), ModelTransform.NONE);
-        ModelPartData coat = body.addChild("coat", ModelPartBuilder.create().uv(40, 0).cuboid(-4.5F, -0.4F, -2.5F, 9.0F, 12.0F, 5.0F), ModelTransform.NONE);
+        ModelPartData coat = body.addChild("coat", ModelPartBuilder.create().uv(40, 0).cuboid(-4.5F, -0.4F, -2.5F, 9.0F, 12.0F, 5.0F, new Dilation(0.04F)), ModelTransform.NONE);
         coat.addChild("collar", ModelPartBuilder.create().uv(68, 14).cuboid(-5.5F, -0.8F, -3.5F, 11.0F, 4.0F, 7.0F), ModelTransform.NONE);
         coat.addChild("weight", ModelPartBuilder.create().uv(32, 26).cuboid(-2.0F, 4.0F, -4.0F, 4.0F, 5.0F, 2.0F), ModelTransform.NONE);
         coat.addChild("weight_back", ModelPartBuilder.create().uv(86, 25).cuboid(-3.0F, 3.4F, 2.2F, 6.0F, 7.0F, 2.0F), ModelTransform.NONE);
-        body.addChild("belt", ModelPartBuilder.create().uv(0, 20).cuboid(-5.0F, 9.4F, -3.0F, 10.0F, 3.0F, 6.0F), ModelTransform.NONE);
+        body.addChild("belt", ModelPartBuilder.create().uv(0, 20).cuboid(-5.0F, 9.4F, -3.0F, 10.0F, 3.0F, 6.0F, new Dilation(0.04F)), ModelTransform.NONE);
         ModelPartData rightSleeve = rightArm.addChild("right_sleeve", ModelPartBuilder.create().uv(68, 0).cuboid(-3.5F, -2.4F, -2.5F, 5.0F, 9.0F, 5.0F), ModelTransform.NONE);
         rightSleeve.addChild("right_cuff", ModelPartBuilder.create().uv(102, 25).cuboid(-4.0F, 6.0F, -3.0F, 6.0F, 2.0F, 6.0F), ModelTransform.NONE);
         ModelPartData leftSleeve = leftArm.addChild("left_sleeve", ModelPartBuilder.create().uv(68, 0).mirrored().cuboid(-1.5F, -2.4F, -2.5F, 5.0F, 9.0F, 5.0F), ModelTransform.NONE);
         leftSleeve.addChild("left_cuff", ModelPartBuilder.create().uv(102, 25).mirrored().cuboid(-2.0F, 6.0F, -3.0F, 6.0F, 2.0F, 6.0F), ModelTransform.NONE);
-        rightLeg.addChild("right_trouser", ModelPartBuilder.create().uv(88, 0).cuboid(-2.45F, -0.5F, -2.5F, 5.0F, 9.0F, 5.0F), ModelTransform.NONE);
+        rightLeg.addChild("right_trouser", ModelPartBuilder.create().uv(88, 0).cuboid(-2.45F, -0.5F, -2.5F, 5.0F, 9.0F, 5.0F, new Dilation(0.04F)), ModelTransform.NONE);
         leftLeg.addChild("left_trouser", ModelPartBuilder.create().uv(88, 0).mirrored().cuboid(-2.55F, -0.5F, -2.5F, 5.0F, 9.0F, 5.0F), ModelTransform.NONE);
-        ModelPartData rightBoot = rightLeg.addChild("right_boot", ModelPartBuilder.create().uv(104, 14).cuboid(-2.9F, 7.0F, -3.0F, 6.0F, 5.0F, 6.0F), ModelTransform.NONE);
-        rightBoot.addChild("right_toe", ModelPartBuilder.create().uv(44, 26).cuboid(-2.4F, 9.0F, -5.0F, 5.0F, 3.0F, 3.0F), ModelTransform.NONE);
-        ModelPartData leftBoot = leftLeg.addChild("left_boot", ModelPartBuilder.create().uv(104, 14).mirrored().cuboid(-3.1F, 7.0F, -3.0F, 6.0F, 5.0F, 6.0F), ModelTransform.NONE);
+        ModelPartData rightBoot = rightLeg.addChild("right_boot", ModelPartBuilder.create().uv(104, 14).cuboid(-2.9F, 7.0F, -3.0F, 6.0F, 5.0F, 6.0F, new Dilation(0.08F)), ModelTransform.NONE);
+        rightBoot.addChild("right_toe", ModelPartBuilder.create().uv(44, 26).cuboid(-2.4F, 9.0F, -5.0F, 5.0F, 3.0F, 3.0F, new Dilation(0.04F)), ModelTransform.NONE);
+        ModelPartData leftBoot = leftLeg.addChild("left_boot", ModelPartBuilder.create().uv(104, 14).mirrored().cuboid(-3.1F, 7.0F, -3.0F, 6.0F, 5.0F, 6.0F, new Dilation(0.04F)), ModelTransform.NONE);
         leftBoot.addChild("left_toe", ModelPartBuilder.create().uv(44, 26).mirrored().cuboid(-2.6F, 9.0F, -5.0F, 5.0F, 3.0F, 3.0F), ModelTransform.NONE);
         return TexturedModelData.of(data, 128, 64);
     }

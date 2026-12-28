@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.deep.client.model;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.deep.entity.DiverEntity;
+import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.ModelPartBuilder;
@@ -47,7 +48,7 @@ public class DiverModel extends SinglePartEntityModel<DiverEntity> {
         // the trunk hangs from the hips up: nought of the body is where the legs begin
         ModelPartData body = root.addChild("body", ModelPartBuilder.create().uv(40, 0).cuboid(-5.0F, -12.0F, -3.0F, 10.0F, 12.0F, 6.0F), ModelTransform.pivot(0.0F, 11.0F, 0.0F));
         body.addChild("belt", ModelPartBuilder.create().uv(0, 20).cuboid(-5.5F, -2.5F, -3.5F, 11.0F, 3.0F, 7.0F), ModelTransform.NONE);
-        body.addChild("collar", ModelPartBuilder.create().uv(72, 0).cuboid(-6.0F, -13.0F, -4.0F, 12.0F, 4.0F, 8.0F), ModelTransform.NONE);
+        body.addChild("collar", ModelPartBuilder.create().uv(72, 0).cuboid(-6.0F, -13.0F, -4.0F, 12.0F, 4.0F, 8.0F, new Dilation(0.04F)), ModelTransform.NONE);
         body.addChild("weight", ModelPartBuilder.create().uv(116, 12).cuboid(-2.0F, -8.0F, -5.0F, 4.0F, 5.0F, 2.0F), ModelTransform.NONE);
         body.addChild("weight_back", ModelPartBuilder.create().uv(0, 30).cuboid(-3.0F, -9.0F, 3.0F, 6.0F, 7.0F, 2.0F), ModelTransform.NONE);
         body.addChild("tag", ModelPartBuilder.create().uv(84, 24).cuboid(-1.5F, 0.0F, -0.5F, 3.0F, 4.0F, 1.0F), ModelTransform.pivot(3.6F, -9.0F, -4.0F));
@@ -57,14 +58,14 @@ public class DiverModel extends SinglePartEntityModel<DiverEntity> {
         head.addChild("window", ModelPartBuilder.create().uv(36, 29).cuboid(-3.5F, -8.5F, -6.5F, 7.0F, 7.0F, 2.0F), ModelTransform.NONE);
         head.addChild("window_left", ModelPartBuilder.create().uv(112, 0).cuboid(4.2F, -8.0F, -3.0F, 2.0F, 6.0F, 6.0F), ModelTransform.NONE);
         head.addChild("window_right", ModelPartBuilder.create().uv(112, 0).mirrored().cuboid(-6.2F, -8.0F, -3.0F, 2.0F, 6.0F, 6.0F), ModelTransform.NONE);
-        ModelPartData hose = head.addChild("hose", ModelPartBuilder.create().uv(106, 33).cuboid(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 5.0F), ModelTransform.of(0.0F, -7.0F, 4.6F, 0.5F, 0.0F, 0.0F));
+        ModelPartData hose = head.addChild("hose", ModelPartBuilder.create().uv(106, 33).cuboid(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 5.0F, new Dilation(0.04F)), ModelTransform.of(0.0F, -7.0F, 4.6F, 0.5F, 0.0F, 0.0F));
         hose.addChild("hose_end", ModelPartBuilder.create().uv(70, 33).cuboid(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 6.0F), ModelTransform.of(0.0F, 0.0F, 4.5F, -0.9F, 0.0F, 0.0F));
-        ModelPartData rightArm = body.addChild("right_arm", ModelPartBuilder.create().uv(40, 18).cuboid(-4.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F), ModelTransform.pivot(-5.0F, -10.0F, 0.0F));
+        ModelPartData rightArm = body.addChild("right_arm", ModelPartBuilder.create().uv(40, 18).cuboid(-4.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F, new Dilation(0.04F)), ModelTransform.pivot(-5.0F, -10.0F, 0.0F));
         ModelPartData rightFore = rightArm.addChild("right_fore", ModelPartBuilder.create().uv(16, 30).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F), ModelTransform.pivot(-2.0F, 4.5F, 0.0F));
         rightFore.addChild("right_cuff", ModelPartBuilder.create().uv(86, 33).cuboid(-2.5F, 3.5F, -2.5F, 5.0F, 2.0F, 5.0F), ModelTransform.NONE);
         rightFore.addChild("right_mitt", ModelPartBuilder.create().uv(56, 18).cuboid(-2.0F, 5.0F, -1.5F, 3.0F, 3.0F, 3.0F), ModelTransform.NONE);
-        rightFore.addChild("tag_shown", ModelPartBuilder.create().uv(84, 24).cuboid(-1.5F, 0.0F, -0.5F, 3.0F, 4.0F, 1.0F), ModelTransform.pivot(-0.5F, 7.5F, 0.0F));
-        ModelPartData leftArm = body.addChild("left_arm", ModelPartBuilder.create().uv(40, 18).mirrored().cuboid(0.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F), ModelTransform.pivot(5.0F, -10.0F, 0.0F));
+        rightFore.addChild("tag_shown", ModelPartBuilder.create().uv(84, 24).cuboid(-1.5F, 0.0F, -0.5F, 3.0F, 4.0F, 1.0F, new Dilation(0.04F)), ModelTransform.pivot(-0.5F, 7.5F, 0.0F));
+        ModelPartData leftArm = body.addChild("left_arm", ModelPartBuilder.create().uv(40, 18).mirrored().cuboid(0.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F, new Dilation(0.04F)), ModelTransform.pivot(5.0F, -10.0F, 0.0F));
         ModelPartData leftFore = leftArm.addChild("left_fore", ModelPartBuilder.create().uv(16, 30).mirrored().cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F), ModelTransform.pivot(2.0F, 4.5F, 0.0F));
         leftFore.addChild("left_cuff", ModelPartBuilder.create().uv(86, 33).mirrored().cuboid(-2.5F, 3.5F, -2.5F, 5.0F, 2.0F, 5.0F), ModelTransform.NONE);
         leftFore.addChild("left_mitt", ModelPartBuilder.create().uv(56, 18).mirrored().cuboid(-1.0F, 5.0F, -1.5F, 3.0F, 3.0F, 3.0F), ModelTransform.NONE);
