@@ -171,15 +171,22 @@ public final class OneNightFlowerEntity extends BlockEntity implements Comers.Pr
 
     // ------------------------------------------------------------------------------------------------ the tick
 
+    /** It is there to be reckoned with. (One that is only dreamt of, in a dream or on an island, is a picture of a flower: nobody comes for it, and nothing about it is kept as it is.) */
+    private static void lives(World world, OneNightFlowerEntity e) {
+        if (world.getRegistryKey() == World.OVERWORLD) {
+            ALL.add(e);
+        }
+    }
+
     static void seen(World world, BlockPos pos, BlockState state, OneNightFlowerEntity e) {
-        ALL.add(e);
+        lives(world, e);
         if (OneNightFlower.open(state) && (world.getTime() + pos.hashCode()) % 96L == 0L) {
             world.playSound(pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, KeptThings.FLOWER_HUMS, SoundCategory.BLOCKS, 0.8F, 0.97F + world.random.nextFloat() * 0.06F, false);
         }
     }
 
     static void tick(World world, BlockPos pos, BlockState state, OneNightFlowerEntity e) {
-        ALL.add(e);
+        lives(world, e);
         if (world instanceof ServerWorld w && (w.getTime() + (pos.hashCode() & 15)) % 5L == 0L && w.getRegistryKey() == World.OVERWORLD) {
             e.fifth(w, state.get(OneNightFlower.STAGE));
         }

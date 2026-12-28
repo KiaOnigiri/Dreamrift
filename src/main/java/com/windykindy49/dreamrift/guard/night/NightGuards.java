@@ -1,6 +1,8 @@
 package com.windykindy49.dreamrift.guard.night;
 
 import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.guard.Fitted;
+import com.windykindy49.dreamrift.quiet.QuietGear;
 import com.windykindy49.dreamrift.registry.ModEffects;
 import com.windykindy49.dreamrift.registry.ModSoundGroups;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
@@ -105,6 +107,7 @@ public final class NightGuards {
     }
 
     public static void init() {
+        Fitted.knows(QuietGear.FEED);
         CompostingChanceRegistry.INSTANCE.add(PETAL, 0.5F);
         CompostingChanceRegistry.INSTANCE.add(BULB, 0.65F);
         CompostingChanceRegistry.INSTANCE.add(MOONFLOWER_ITEM, 0.85F);

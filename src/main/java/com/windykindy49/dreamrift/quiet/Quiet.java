@@ -226,7 +226,7 @@ public final class Quiet {
             if (state.isOf(Blocks.ENDER_CHEST) || own(state) && !state.isIn(QuietThings.WORKS)) {
                 return player.isSneaking() && !player.getStackInHand(hand).isEmpty() ? ActionResult.PASS : ActionResult.SUCCESS;
             }
-            return Guards.sets(player, world, hand, hit);
+            return Guards.sets(player, world, hand, hit.getPos());
         });
         UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack held = player.getStackInHand(hand);
@@ -260,6 +260,9 @@ public final class Quiet {
         UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (QuietWorld.is(world) && !player.isSpectator() && entity instanceof CockerelEntity && throwsAt(player, player.getStackInHand(hand))) {
                 return ActionResult.SUCCESS;
+            }
+            if (QuietWorld.is(world) && !player.isSpectator() && entity instanceof net.minecraft.entity.decoration.ArmorStandEntity && player.getStackInHand(hand).isIn(QuietThings.GUARDS)) {
+                return Guards.sets(player, world, hand, entity.getPos());
             }
             if (!QuietWorld.is(world) || player.isSpectator() || !player.getStackInHand(hand).isOf(QuietThings.MOONLIGHT) || !(entity instanceof LivingEntity guard) || !Guards.is(guard)) {
                 return ActionResult.PASS;

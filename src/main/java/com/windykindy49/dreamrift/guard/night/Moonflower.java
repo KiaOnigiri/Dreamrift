@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.guard.night;
 
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.quiet.Firm;
 import com.windykindy49.dreamrift.registry.ModItems;
 import java.util.List;
 import net.minecraft.block.Block;
@@ -226,10 +227,13 @@ public class Moonflower extends BlockWithEntity {
         if (age > GROWN || age == 2 && !room(world, pos, 2)) {
             return false;
         }
-        world.setBlockState(pos, state.with(AGE, age), Block.NOTIFY_ALL);
-        if (age >= 2) {
-            world.setBlockState(pos.up(), state.with(AGE, age).with(HALF, DoubleBlockHalf.UPPER), Block.NOTIFY_ALL);
-        }
+        // (nobody builds here: it grows, and does so on an island as well, while nothing can be set there by hand)
+        Firm.own(() -> {
+            world.setBlockState(pos, state.with(AGE, age), Block.NOTIFY_ALL);
+            if (age >= 2) {
+                world.setBlockState(pos.up(), state.with(AGE, age).with(HALF, DoubleBlockHalf.UPPER), Block.NOTIFY_ALL);
+            }
+        });
         world.playSound(null, pos, NightGuards.FLOWER_GROWS, SoundCategory.BLOCKS, 0.7F, 0.9F + 0.08F * age + world.random.nextFloat() * 0.05F);
         world.spawnParticles(NightGuards.MOTE, pos.getX() + 0.5, pos.getY() + 0.4 + 0.25 * age, pos.getZ() + 0.5, 10, 0.22, 0.25, 0.22, 0.01);
         return true;

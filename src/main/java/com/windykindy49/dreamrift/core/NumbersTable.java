@@ -733,6 +733,7 @@ final class NumbersTable {
         Numbers.expose("bed.plough_wound", com.windykindy49.dreamrift.bed.entity.PloughEntity.class, "WINDS", "How long the clockwork triceratops goes when it is wound to the end, in ticks.", 40.0, 6000.0);
         Numbers.expose("guard.owl_sees", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "SEES", "How far a stone owl notices an enemy at night, in blocks.", 4.0, 64.0);
         Numbers.expose("guard.owl_sees_by_day", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "SEES_BY_DAY", "And by day, when it is half asleep.", 0.0, 64.0);
+        Numbers.expose("guard.owl_lens", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "LENS", "How much farther an owl sees with a lens before its eye: 1.5 for half as far again.", 1.0, 4.0);
         Numbers.expose("guard.owl_hears", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "HEARS", "How near an enemy has to be for an owl to notice it through a wall, in blocks.", 0.0, 32.0);
         Numbers.expose("guard.owl_marks", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "MARKS", "How long whoever an owl has noticed stays pointed out to the other guards, in ticks.", 20.0, 1200.0);
         Numbers.expose("guard.owl_hoots", com.windykindy49.dreamrift.guard.watch.StoneOwlBlockEntity.class, "HOOTS", "How many times an owl hoots at the most, however many have come.", 0.0, 12.0);
@@ -780,8 +781,8 @@ final class NumbersTable {
         Numbers.expose("guard.straw_harm", com.windykindy49.dreamrift.guard.strange.ScarecrowEntity.class, "HARM", "What it costs a player its master does not know, if it has been told to mind them, in halves of a heart.", 0.0, 40.0);
         Numbers.expose("guard.straw_every", com.windykindy49.dreamrift.guard.strange.ScarecrowEntity.class, "EVERY", "How long after one of them it goes for the next, in ticks.", 20.0, 24000.0);
         Numbers.expose("guard.straw_field", com.windykindy49.dreamrift.guard.strange.ScarecrowEntity.class, "FIELD", "How far about it nobody tramples a field, no rabbit eats what grows there and no phantom comes down on anybody, in blocks.", 0.0, 32.0);
-        Numbers.expose("guard.straw_first", com.windykindy49.dreamrift.waking.Straw.class, "FIRST", "After how many false mornings that have been seen through a scarecrow stands in the field for the first time.", 0.0, 100.0);
-        Numbers.expose("guard.straw_again", com.windykindy49.dreamrift.waking.Straw.class, "AGAIN", "How many false mornings go by without it after somebody has taken one home.", 0.0, 1000.0);
+        Numbers.expose("waking.straw_first", com.windykindy49.dreamrift.waking.Straw.class, "FIRST", "After how many false mornings that have been seen through a scarecrow stands in the field for the first time.", 0.0, 100.0);
+        Numbers.expose("waking.straw_again", com.windykindy49.dreamrift.waking.Straw.class, "AGAIN", "How many false mornings go by without it after somebody has taken one home.", 0.0, 1000.0);
         Numbers.expose("guard.shadow_late", com.windykindy49.dreamrift.guard.shade.PinnedShadowEntity.class, "LATE", "By how many ticks a pinned shadow is behind whoever it belongs to.", 0.0, 60.0);
         Numbers.expose("guard.shadow_strength", com.windykindy49.dreamrift.guard.shade.PinnedShadowEntity.class, "STRENGTH", "How hard it strikes and shoots, of what its owner would do: 1 is as hard.", 0.0, 10.0);
         Numbers.expose("guard.shadow_reaches", com.windykindy49.dreamrift.guard.shade.PinnedShadowEntity.class, "REACH", "How far it strikes, in blocks.", 1.0, 16.0);
@@ -790,6 +791,7 @@ final class NumbersTable {
         Numbers.expose("guard.story_page", com.windykindy49.dreamrift.guard.shade.StorytellerEntity.class, "PAGE", "For how long a storyteller reads one page, in ticks.", 20.0, 2400.0);
         Numbers.expose("guard.story_pages", com.windykindy49.dreamrift.guard.shade.StorytellerEntity.class, "MOST", "How many pages of a book it reads at the most: a story has as many places in a night as pages are read of it.", 1.0, 16.0);
         Numbers.expose("guard.story_heard_at", com.windykindy49.dreamrift.guard.shade.StorytellerEntity.class, "HEARS", "How far it is heard, in blocks.", 2.0, 32.0);
+        Numbers.expose("guard.story_voice", com.windykindy49.dreamrift.guard.shade.StorytellerEntity.class, "VOICE", "For how many listeners a night one storyteller has a voice, whatever books are put on it.", 1.0, 1000.0);
         Numbers.expose("guard.story_letters", com.windykindy49.dreamrift.guard.shade.Tales.class, "LETTERS", "A page with fewer letters than this holds nobody.", 1.0, 500.0);
         Numbers.expose("guard.star_falls_one_night_in", com.windykindy49.dreamrift.guard.kept.FallenStar.class, "EVERY", "On one clear night of so many a star comes down near somebody; 0 and none ever does.", 0.0, 1000.0);
         Numbers.expose("guard.star_pieces", com.windykindy49.dreamrift.guard.kept.FallenStar.class, "PIECES", "Of how many pieces it is when it has fallen.", 1.0, 200.0);
@@ -843,6 +845,7 @@ final class NumbersTable {
         Numbers.expose("quiet.loud_block_broken", com.windykindy49.dreamrift.quiet.Hearing.class, "BROKEN", "How much of the depth of a sleep a block takes that is broken.", 0.0, 100.0);
         Numbers.expose("quiet.loud_door", com.windykindy49.dreamrift.quiet.Hearing.class, "DOOR", "How much of the depth of a sleep a door takes.", 0.0, 100.0);
         Numbers.expose("quiet.loud_bang", com.windykindy49.dreamrift.quiet.Hearing.class, "BANG", "How much of the depth of a sleep a blast takes.", 0.0, 100.0);
+        Numbers.expose("quiet.soft_blow", com.windykindy49.dreamrift.quiet.Hearing.class, "SOFT", "How loud it is beside a blow of iron when light strikes, or wool, or a shadow.", 0.0, 1.0);
         Numbers.expose("quiet.guard_costs", com.windykindy49.dreamrift.quiet.Guards.class, "PRICE", "How many drops of moonlight it takes to set a guard down on the island.", 0.0, 64.0);
         Numbers.expose("quiet.guard_mended", com.windykindy49.dreamrift.quiet.Guards.class, "MENDS", "How much strength a drop of moonlight gives back to a guard that lives.", 0.0, 200.0);
         Numbers.expose("quiet.pillow_hurts", com.windykindy49.dreamrift.quiet.PillowItem.class, "HARM", "How much harm a pillow does.", 0.0, 100.0);

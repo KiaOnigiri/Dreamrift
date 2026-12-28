@@ -9,6 +9,7 @@ import com.windykindy49.dreamrift.core.Onirite;
 import com.windykindy49.dreamrift.core.Rules;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.quiet.QuietWorld;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -44,9 +45,9 @@ public final class Grounds {
     private Grounds() {
     }
 
-    /** Whether somebody may set a guard here: in no world of the mod but their own dream, and not under the nose of anything great. */
+    /** Whether somebody may set a guard here: in no world of the mod but their own dream and the island they watch on (when, is for the island to say), and not under the nose of anything great. */
     public static boolean open(World world, BlockPos pos, PlayerEntity player) {
-        if (player == null || player.getAbilities().creativeMode) {
+        if (player == null || player.getAbilities().creativeMode || QuietWorld.is(world)) {
             return true;
         }
         if (world.getRegistryKey().getValue().getNamespace().equals(Dreamrift.ID)) {

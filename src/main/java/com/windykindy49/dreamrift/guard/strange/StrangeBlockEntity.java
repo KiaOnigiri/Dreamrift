@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.guard.strange;
 
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.Rules;
+import com.windykindy49.dreamrift.guard.Dreamt;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.watch.Owls;
@@ -10,7 +11,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
@@ -18,13 +18,11 @@ import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.RaycastContext;
 
 /** What the strange ones have in common: whose each of them is, whether it is awake, how far it sees, and its line on the roll. */
-abstract class StrangeBlockEntity extends BlockEntity {
+abstract class StrangeBlockEntity extends BlockEntity implements Dreamt {
     private UUID owner;
     /** It does nothing at all: a boss is about, there is nobody near for it to guard, or this is a nightmare, or a dream that is not its master's own. */
     private boolean sleeps, dozes;
@@ -60,6 +58,13 @@ abstract class StrangeBlockEntity extends BlockEntity {
         return false;
     }
 
+    /** (What is nobody's yet stands guard there like any other: nothing can be found on an island.) */
+    @Override
+    public void dreamt(NbtCompound kept) {
+        kept.remove("Wild");
+        kept.remove("Gone");
+    }
+
     /** Puts itself on the roll, if that is its place. Said again and again, it changes nothing. */
     abstract void enroll(ServerWorld world);
 
@@ -82,7 +87,7 @@ abstract class StrangeBlockEntity extends BlockEntity {
                 this.enroll(world);
                 this.dozes = !Muster.attended(world, this.eyes(), this.owner);
             }
-            this.keen = Muster.sight(world.getServer(), this.owner);
+            this.keen = Muster.sight(world, this.pos, this.owner);
         }
         boolean sleeps = hushed || this.dozes;
         if (sleeps != this.sleeps) {
@@ -106,16 +111,6 @@ abstract class StrangeBlockEntity extends BlockEntity {
         if (this.world instanceof ServerWorld w) {
             w.updateListeners(this.pos, this.getCachedState(), this.getCachedState(), Block.NOTIFY_LISTENERS);
         }
-    }
-
-    /** Whether it has somebody before its eyes, whole or in part. */
-    static boolean sees(ServerWorld world, Vec3d eyes, LivingEntity e) {
-        for (double h : new double[]{e.getStandingEyeHeight(), e.getHeight() * 0.4}) {
-            if (world.raycast(new RaycastContext(eyes, e.getPos().add(0.0, h, 0.0), RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, e)).getType() == HitResult.Type.MISS) {
-                return true;
-            }
-        }
-        return false;
     }
 
     @Override

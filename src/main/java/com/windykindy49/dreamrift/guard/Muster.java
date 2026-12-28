@@ -12,6 +12,8 @@ import com.windykindy49.dreamrift.hotel.Master;
 import com.windykindy49.dreamrift.item.MidnightItems;
 import com.windykindy49.dreamrift.net.Net;
 import com.windykindy49.dreamrift.plane.Nest;
+import com.windykindy49.dreamrift.quiet.Firm;
+import com.windykindy49.dreamrift.quiet.QuietWorld;
 import com.windykindy49.dreamrift.registry.ModParticles;
 import com.windykindy49.dreamrift.registry.ModSounds;
 import com.windykindy49.dreamrift.waking.WakingData;
@@ -22,6 +24,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -139,6 +142,11 @@ public final class Muster extends PersistentState {
     }
 
     private final Map<String, Map<Long, Post>> posts = new HashMap<>();
+    /**
+     * Those that somebody has set down on the island of a watch. There is as much room for them there as awake, but they are counted by themselves, are written down nowhere, and are gone with the night: nobody has a place
+     * the fewer for them at home. What stands there from the first, because it stands by that house, is counted there and not here.
+     */
+    private static final Map<Long, Post> NIGHT = new HashMap<>();
 
     private Muster() {
     }
@@ -189,6 +197,19 @@ public final class Muster extends PersistentState {
                 of(server).bring(server);
             }
         });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> NIGHT.clear());
+    }
+
+    /** Who is on the roll in this world, by where they stand. */
+    private static Map<Long, Post> in(ServerWorld world) {
+        return QuietWorld.is(world) ? NIGHT : of(world.getServer()).posts.getOrDefault(name(world), Map.of());
+    }
+
+    /** A watch is over, and with it all that stood there, and whatever was told. */
+    public static void over(int place) {
+        NIGHT.values().removeIf(p -> QuietWorld.placeAt(p.pos.getX()) == place);
+        com.windykindy49.dreamrift.guard.shade.Tales.over(place);
+        Foes.over(place);
     }
 
     private static String name(ServerWorld world) {
@@ -207,6 +228,12 @@ public final class Muster extends PersistentState {
         if (owner == null) {
             return;                                                          // one that is only dreamt of is nobody's
         }
+        if (QuietWorld.is(world)) {
+            if (!Firm.first(world, pos)) {
+                NIGHT.put(pos.asLong(), new Post(name(world), pos, owner, name, till));
+            }
+            return;
+        }
         Muster m = of(world.getServer());
         Map<Long, Post> there = m.posts.computeIfAbsent(name(world), k -> new HashMap<>());
         Post was = there.get(pos.asLong());
@@ -221,6 +248,10 @@ public final class Muster extends PersistentState {
 
     /** It is gone from here, however that has come about. */
     public static void leave(ServerWorld world, BlockPos pos) {
+        if (QuietWorld.is(world)) {
+            NIGHT.remove(pos.asLong());
+            return;
+        }
         Muster m = of(world.getServer());
         Map<Long, Post> there = m.posts.get(name(world));
         if (there != null && there.remove(pos.asLong()) != null) {
@@ -246,13 +277,13 @@ public final class Muster extends PersistentState {
 
     /** What is on the roll with this very place, by the name it has in the game; null if nothing is. Each has a place of its own there: one that walks about has to look for one that is free. */
     public static String who(ServerWorld world, BlockPos pos) {
-        Post p = of(world.getServer()).posts.getOrDefault(name(world), Map.of()).get(pos.asLong());
+        Post p = in(world).get(pos.asLong());
         return p == null ? null : p.name;
     }
 
     /** Whether the one that stands here is the one of its master's that never dozes, neither by day nor where there is nobody. */
     public static boolean sleepless(ServerWorld world, BlockPos pos) {
-        Post p = of(world.getServer()).posts.getOrDefault(name(world), Map.of()).get(pos.asLong());
+        Post p = in(world).get(pos.asLong());
         return p != null && p.sleepless;
     }
 
@@ -269,15 +300,23 @@ public final class Muster extends PersistentState {
                 }
             }
         }
+        ServerWorld night = QuietWorld.world(server);
+        NIGHT.values().removeIf(p -> night == null || !night.isChunkLoaded(p.pos) || (p.till > 0L ? now > p.till : !night.getBlockState(p.pos).isIn(GUARDS)));
     }
 
     /** How many stand within a place about this spot; and how many of this player's there are in all, but for those they have set up in a dream, which are gone with it. */
     public static int here(ServerWorld world, BlockPos pos) {
         int n = 0;
-        for (Post p : of(world.getServer()).posts.getOrDefault(name(world), Map.of()).values()) {
+        for (Post p : in(world).values()) {
             n += p.pos.isWithinDistance(pos, HERE) && !p.pos.equals(pos) ? 1 : 0;
         }
         return n;
+    }
+
+    /** How many of this player's count where somebody would set one more: all they have, or, on an island, those they have set down there. */
+    private static int count(ServerWorld world, BlockPos pos, UUID owner) {
+        return !QuietWorld.is(world) ? of(world.getServer(), owner)
+            : (int)NIGHT.values().stream().filter(p -> p.owner.equals(owner) && QuietWorld.placeAt(p.pos.getX()) == QuietWorld.placeAt(pos.getX())).count();
     }
 
     public static int of(MinecraftServer server, UUID owner) {
@@ -301,13 +340,15 @@ public final class Muster extends PersistentState {
         }
         String stands = Still.why(world, pos, world.getBlockState(pos), true);
         if (stands != null) {
-            player.sendMessage(Text.translatable(stands), true);
+            if (!stands.isEmpty()) {
+                player.sendMessage(Text.translatable(stands), true);
+            }
             return false;
         }
         of(world.getServer()).look(world.getServer());
         Dreamer d = DreamerState.of(player);
         int close = MOST_HERE + (Won.COCKEREL.by(d) ? 4 : 0), all = places(d);
-        String no = here(world, pos) >= close ? "full_here" : of(world.getServer(), player.getUuid()) >= all ? "full" : null;
+        String no = here(world, pos) >= close ? "full_here" : count(world, pos, player.getUuid()) >= all ? "full" : null;
         if (no != null) {
             player.sendMessage(Text.translatable("message.dreamrift.guard." + no, no.equals("full") ? all : close), true);
         }
@@ -324,10 +365,10 @@ public final class Muster extends PersistentState {
 
     /**
      * Whether the guard has somebody to guard: its owner or a friend of theirs is near, awake or asleep. Where there is nobody it dozes. One that is only dreamt of ({@code owner} is null) minds the
-     * dream, and is awake as long as the dream is dreamt.
+     * dream, and is awake as long as the dream is dreamt; and on the island of a watch there is always somebody, for that is what it is there for.
      */
     public static boolean attended(ServerWorld world, Vec3d at, UUID owner) {
-        if (owner == null) {
+        if (owner == null || QuietWorld.is(world)) {
             return true;
         }
         Post one = of(world.getServer()).posts.getOrDefault(name(world), Map.of()).get(BlockPos.ofFloored(at).asLong());
@@ -354,18 +395,19 @@ public final class Muster extends PersistentState {
         return (server.getOverworld().getTimeOfDay() + 1000L) / 24000L;
     }
 
-    /** All of this player's, the nearest first: what it is, where, whether it is awake, and, of one that is far off, a word to call it by. */
+    /** All of this player's, the nearest first: what it is, where, whether it is awake, and, of one that is far off, a word to call it by. Whoever keeps a watch reads there of those they have set down on the island. */
     public static Text roll(ServerPlayerEntity player) {
         MinecraftServer server = player.getServer();
         Muster m = of(server);
         m.look(server);
         List<Post> mine = new ArrayList<>();
-        m.posts.values().forEach(there -> there.values().stream().filter(p -> p.owner.equals(player.getUuid())).forEach(mine::add));
-        ServerWorld here = SleepManager.isAsleep(player) && SleepManager.body(player.getUuid()) != null ? (ServerWorld)SleepManager.body(player.getUuid()).getWorld() : player.getServerWorld();
-        Vec3d at = SleepManager.isAsleep(player) && SleepManager.body(player.getUuid()) != null ? SleepManager.body(player.getUuid()).getPos() : player.getPos();
+        boolean night = QuietWorld.is(player.getServerWorld()), away = !night && SleepManager.isAsleep(player) && SleepManager.body(player.getUuid()) != null;
+        (night ? List.of(NIGHT) : m.posts.values()).forEach(there -> there.values().stream().filter(p -> p.owner.equals(player.getUuid())).forEach(mine::add));
+        ServerWorld here = away ? (ServerWorld)SleepManager.body(player.getUuid()).getWorld() : player.getServerWorld();
+        Vec3d at = away ? SleepManager.body(player.getUuid()).getPos() : player.getPos();
         mine.sort(Comparator.comparingDouble(p -> p.world.equals(name(here)) ? p.pos.getSquaredDistance(at) : Double.MAX_VALUE));
         MutableText out = Text.translatable("sonnik.dreamrift.guard_muster.note", mine.size(), places(DreamerState.of(player)));
-        boolean picks = Won.INSOMNIA.by(DreamerState.of(player));
+        boolean picks = !night && Won.INSOMNIA.by(DreamerState.of(player));
         for (Post p : mine) {
             double dx = p.pos.getX() + 0.5 - at.x, dz = p.pos.getZ() + 0.5 - at.z;
             int far = (int)Math.round(Math.sqrt(dx * dx + dz * dz) / 10.0) * 10;

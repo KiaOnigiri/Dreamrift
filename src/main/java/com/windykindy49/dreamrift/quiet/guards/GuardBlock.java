@@ -1,8 +1,10 @@
 package com.windykindy49.dreamrift.quiet.guards;
 
 import com.windykindy49.dreamrift.core.DreamWorld;
+import com.windykindy49.dreamrift.guard.Dreamt;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.night.Grounds;
 import com.windykindy49.dreamrift.quiet.QuietWorld;
 import java.util.UUID;
 import net.minecraft.block.Block;
@@ -20,7 +22,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.DirectionProperty;
@@ -52,7 +53,8 @@ public abstract class GuardBlock extends BlockWithEntity {
 
     @Override
     public BlockState getPlacementState(ItemPlacementContext context) {
-        return context.getPlayer() instanceof ServerPlayerEntity p && !dreamt(context.getWorld()) && !Muster.room(p, context.getBlockPos()) ? null : this.getDefaultState().with(FACING, context.getHorizontalPlayerFacing().getOpposite());
+        return Grounds.refused(context.getWorld(), context.getBlockPos(), context.getPlayer()) || Grounds.full(context.getPlayer(), context.getBlockPos()) ? null
+            : this.getDefaultState().with(FACING, context.getHorizontalPlayerFacing().getOpposite());
     }
 
     /** Where nothing is anybody's for good. */
@@ -64,7 +66,7 @@ public abstract class GuardBlock extends BlockWithEntity {
     public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         super.onPlaced(world, pos, state, placer, stack);
         if (world instanceof ServerWorld w && world.getBlockEntity(pos) instanceof Post p) {
-            p.owner = placer instanceof PlayerEntity && !dreamt(world) ? placer.getUuid() : null;
+            p.owner = placer instanceof PlayerEntity ? placer.getUuid() : null;
             p.enters(w);
             p.markDirty();
         }
@@ -109,7 +111,7 @@ public abstract class GuardBlock extends BlockWithEntity {
     }
 
     /** What each of them knows: whose it is, and whether it has anything to do just now. */
-    public abstract static class Post extends BlockEntity {
+    public abstract static class Post extends BlockEntity implements Dreamt {
         protected UUID owner;
 
         protected Post(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -134,7 +136,7 @@ public abstract class GuardBlock extends BlockWithEntity {
         /** Whether it is on duty: there is somebody to guard, and none of the great ones is about. */
         protected boolean minds(ServerWorld world) {
             Vec3d at = Vec3d.ofCenter(this.pos);
-            return !Foes.hushed(world, at) && (dreamt(world) || Muster.attended(world, at, this.owner));
+            return !Foes.hushed(world, at) && !Grounds.nightmare(world, this.pos) && Muster.attended(world, at, this.owner);
         }
 
         @Override

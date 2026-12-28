@@ -185,6 +185,12 @@ public class DraughtEntity extends NightEntity {
         return super.damage(source, amount);
     }
 
+    /** (There is nothing there to be cut, and light goes through it as well.) */
+    @Override
+    public boolean feels(Blow with) {
+        return with == Blow.DOWN;
+    }
+
     /** One cannot take hold of a draught; but it goes wherever something draws it. */
     @Override
     public float yields(Mind.Way way) {

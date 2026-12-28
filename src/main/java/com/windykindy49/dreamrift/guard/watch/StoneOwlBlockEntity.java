@@ -3,8 +3,12 @@ package com.windykindy49.dreamrift.guard.watch;
 import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
+import com.windykindy49.dreamrift.guard.Dreamt;
+import com.windykindy49.dreamrift.guard.Fitted;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.Through;
+import com.windykindy49.dreamrift.quiet.QuietGear;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -26,19 +30,20 @@ import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.util.hit.HitResult;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationPropertyHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 
 /** What the stone owl knows and does: whom it has noticed, how often it has to hoot for them, and how it holds its head. */
-public class StoneOwlBlockEntity extends BlockEntity {
+public class StoneOwlBlockEntity extends BlockEntity implements Dreamt, Fitted {
     /** How far the owl notices an enemy, in blocks: by night, and by day, when it is half asleep. */
     public static double SEES = 24.0, SEES_BY_DAY = 12.0;
+    /** How much farther one sees that has a lens before its eye. By day it sees with it as well as by night. */
+    public static double LENS = 1.5;
     /** How near an enemy has to be to be noticed through a wall, in blocks. */
     public static double HEARS = 7.0;
     /** For how long whoever it has noticed stays pointed out to the other guards, in ticks. */
@@ -72,6 +77,8 @@ public class StoneOwlBlockEntity extends BlockEntity {
     private boolean shows, nails;
     /** It comes out of a pocket where it has kept in mind that it minded strangers. */
     private boolean minded;
+    /** It has a lens before one eye. */
+    private boolean lens;
     // ---- how it is seen: the head turned about, bent and tilted; the lids; the ears, the wings, the light in its eyes
     private float yaw, wasYaw, pitch, wasPitch, roll, wasRoll, ears, wasEars, wings, wasWings, glow, wasGlow;
     private float fromYaw, fromPitch, fromRoll, toYaw, toPitch, toRoll;
@@ -98,6 +105,24 @@ public class StoneOwlBlockEntity extends BlockEntity {
 
     boolean shows() {
         return this.shows;
+    }
+
+    public boolean lens() {
+        return this.lens;
+    }
+
+    /** Somebody puts a lens before its eye. */
+    @Override
+    public boolean fits(ItemStack what, ServerPlayerEntity by) {
+        if (this.lens || !what.isOf(QuietGear.LENS) || !(this.world instanceof ServerWorld w) || Owls.dreamt(w)) {
+            return false;
+        }
+        this.lens = true;
+        this.markDirty();
+        w.updateListeners(this.pos, this.getCachedState(), this.getCachedState(), Block.NOTIFY_LISTENERS);
+        w.addSyncedBlockEvent(this.pos, this.getCachedState().getBlock(), TOUCHED, 0);
+        w.playSound(null, this.pos, SoundEvents.ITEM_SPYGLASS_USE, SoundCategory.BLOCKS, 1.0F, 1.0F);
+        return true;
     }
 
     /** How many of them it has an eye on now. */
@@ -145,7 +170,7 @@ public class StoneOwlBlockEntity extends BlockEntity {
         if (!owl.stirs(world, state, dream, now % 10 == 0)) {
             return;
         }
-        boolean day = !dream && !owl.wakeful && world.isDay();
+        boolean day = !dream && !owl.wakeful && !owl.lens && world.isDay();
         if (now % (day ? 40 : 10) == 0) {
             owl.look(world, state, day);
         }
@@ -202,7 +227,7 @@ public class StoneOwlBlockEntity extends BlockEntity {
     }
 
     private void look(ServerWorld world, BlockState state, boolean day) {
-        double r = (day ? SEES_BY_DAY : SEES) * this.keen, ear = HEARS * this.keen;
+        double r = (day ? SEES_BY_DAY : SEES) * this.keen * (this.lens ? LENS : 1.0), ear = HEARS * this.keen;
         boolean dream = Owls.dreamt(world), strangers = this.owner != null && (dream || state.get(StoneOwlBlock.STRANGERS));
         Vec3d eyes = this.eyes();
         long now = world.getTime();
@@ -211,7 +236,7 @@ public class StoneOwlBlockEntity extends BlockEntity {
             double d = e.getPos().add(0.0, e.getHeight() * 0.5, 0.0).squaredDistanceTo(eyes);
             // (it hears through a wall whoever is on its own floor; what goes on in the caves below is none of its business)
             boolean near = d < ear * ear && Math.abs(e.getY() - this.pos.getY()) < 4.0;
-            if (d <= r * r && (near || sees(world, eyes, e))) {
+            if (d <= r * r && (near || Through.makesOut(world, eyes, e))) {
                 this.seen.add(e);
             }
         }
@@ -240,15 +265,6 @@ public class StoneOwlBlockEntity extends BlockEntity {
         }
     }
 
-    private static boolean sees(ServerWorld world, Vec3d eyes, LivingEntity e) {
-        for (double h : new double[]{e.getStandingEyeHeight(), e.getHeight() * 0.4}) {
-            if (world.raycast(new RaycastContext(eyes, e.getPos().add(0.0, h, 0.0), RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, e)).getType() == HitResult.Type.MISS) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     /** As many have come at once, so many times it hoots; and whoever has set it here hears it in their sleep. */
     private void hoot(ServerWorld world) {
         if (this.fresh > 0 && this.hoots == 0 && world.getTime() >= this.hootAt) {
@@ -275,15 +291,26 @@ public class StoneOwlBlockEntity extends BlockEntity {
 
     // ------------------------------------------------------------------------------------------------ what is kept and told
 
-    /** One that is taken up by whoever has got the better of the Bogey keeps in mind whom it minded; there is nothing to be seen on it if that was only monsters. */
-    static void keep(ItemStack stack) {
-        stack.getOrCreateSubNbt(BlockItem.BLOCK_ENTITY_TAG_KEY).putBoolean("Strangers", true);
+    /** One that is taken up by whoever has got the better of the Bogey keeps in mind whom it minded, and has its lens on; there is nothing to be seen on it if it minded only monsters, and with its own eyes. */
+    static void keep(ItemStack stack, boolean strangers, boolean lens) {
+        if (strangers) {
+            stack.getOrCreateSubNbt(BlockItem.BLOCK_ENTITY_TAG_KEY).putBoolean("Strangers", true);
+        }
+        if (lens) {
+            stack.getOrCreateSubNbt(BlockItem.BLOCK_ENTITY_TAG_KEY).putBoolean("Lens", true);
+        }
     }
 
     /** Whether one in a pocket has that in mind: its ears stand up. */
     public static boolean kept(ItemStack stack) {
         NbtCompound n = BlockItem.getBlockEntityNbt(stack);
         return n != null && n.getBoolean("Strangers");
+    }
+
+    /** And whether it has a lens on. */
+    public static boolean lens(ItemStack stack) {
+        NbtCompound n = BlockItem.getBlockEntityNbt(stack);
+        return n != null && n.getBoolean("Lens");
     }
 
     /** Whether it has come out of a pocket with that in mind. It is asked once. */
@@ -299,6 +326,9 @@ public class StoneOwlBlockEntity extends BlockEntity {
         if (this.owner != null) {
             nbt.putUuid("Owner", this.owner);
         }
+        if (this.lens) {
+            nbt.putBoolean("Lens", true);
+        }
     }
 
     @Override
@@ -308,6 +338,7 @@ public class StoneOwlBlockEntity extends BlockEntity {
             this.owner = nbt.getUuid("Owner");
         }
         this.minded = nbt.getBoolean("Strangers");
+        this.lens = nbt.getBoolean("Lens");
         if (nbt.contains("Foe")) {
             this.foe = nbt.getInt("Foe");
             this.sleeps = nbt.getBoolean("Sleeps");
@@ -321,6 +352,7 @@ public class StoneOwlBlockEntity extends BlockEntity {
         n.putInt("Foe", this.foe);
         n.putBoolean("Sleeps", this.sleeps);
         n.putBoolean("Wakeful", this.wakeful);
+        n.putBoolean("Lens", this.lens);
         return n;
     }
 
@@ -364,9 +396,9 @@ public class StoneOwlBlockEntity extends BlockEntity {
             this.slumber();
             return;
         }
-        boolean day = !this.wakeful && sunny(world);
+        boolean day = !this.wakeful && !this.lens && sunny(world);
         Entity enemy = this.foe == 0 ? null : world.getEntityById(this.foe);
-        if (enemy != null && (!enemy.isAlive() || enemy.squaredDistanceTo(this.eyes()) > 40.0 * 40.0)) {
+        if (enemy != null && (!enemy.isAlive() || enemy.squaredDistanceTo(this.eyes()) > 64.0 * 64.0)) {
             enemy = null;
         }
         boolean awake = !day || enemy != null || this.touched > 0;

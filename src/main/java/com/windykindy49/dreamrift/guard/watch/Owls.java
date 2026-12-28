@@ -7,6 +7,7 @@ import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.mixin.guard.OwlPhantomAccessor;
+import com.windykindy49.dreamrift.quiet.QuietWorld;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -59,9 +60,9 @@ public final class Owls {
         return false;
     }
 
-    /** Whether this is a world of the mod's own, one that is only dreamt. */
+    /** Whether this is a world of the mod's own, one that is only dreamt. (The island of a watch is not reckoned among them: what stands guard there has been brought along by those who are awake in it, or stands there as it does at home.) */
     public static boolean dreamt(World world) {
-        return world.getRegistryKey().getValue().getNamespace().equals(Dreamrift.ID);
+        return world.getRegistryKey().getValue().getNamespace().equals(Dreamrift.ID) && !QuietWorld.is(world);
     }
 
     /** Whose own dream this spot lies in, if it is being dreamt now; null anywhere else. */
@@ -81,7 +82,7 @@ public final class Owls {
         return null;
     }
 
-    /** Whether this player may set an owl down here, or any other guard: anywhere awake, and asleep in a dream of their own. Not where a boss is about. */
+    /** Whether this player may set an owl down here, or any other guard: anywhere awake, on an island they watch on, and asleep in a dream of their own. Not where a boss is about. */
     public static boolean allowed(ServerPlayerEntity p, ServerWorld world, BlockPos pos) {
         return !Foes.hushed(world, Vec3d.ofCenter(pos)) && (!dreamt(world) || dreamer(world, pos) == p && DreamerState.of(p).nightmare.isEmpty());
     }

@@ -2,9 +2,11 @@ package com.windykindy49.dreamrift.quiet.guards;
 
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Slumber;
+import com.windykindy49.dreamrift.guard.Dreamt;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.quiet.Duty;
 import com.windykindy49.dreamrift.quiet.Guards;
 import com.windykindy49.dreamrift.quiet.QuietLearn;
@@ -49,7 +51,7 @@ import net.minecraft.world.World;
  * The plush giant: a golem, as somebody has sewn him who was fond of him. Of an evening he sits down in the doorway with a sigh. Whoever comes who has no business there is taken into both arms, and he does not let go of them for
  * a good while. Nobody has ever heard him do it. By day one may sit on his shoulders and be carried about, and by night sleep in his lap.
  */
-public class PlushEntity extends PathAwareEntity {
+public class PlushEntity extends PathAwareEntity implements Dreamt {
     /** How near somebody has to come for him to get up; how near for him to lay his arms about them; and how far from his place he goes for that, in blocks. */
     public static double NOTICES = 7.0, REACHES = 2.2, GOES = 3.5;
     /** How many he can hold at once, for how long, and how long his arms rest then, in ticks; and how hard he hugs, in halves of a heart a second. */
@@ -71,7 +73,9 @@ public class PlushEntity extends PathAwareEntity {
     private double longer = 1.0, harder = 1.0;
     private int more;
     private int since, rests, lets, still;
-    private boolean alone, there;
+    private boolean alone;
+    /** He is only dreamt of, because he sits by that house awake: there is no moonlight in him, and he is on no roll. */
+    private boolean dreamt;
     /** On the side of whoever looks: how far he sits, how far his arms are about somebody, and how he breathes; each now and a tick ago. */
     public float sits = 1.0F, sitsBefore = 1.0F, arms, armsBefore;
 
@@ -134,9 +138,16 @@ public class PlushEntity extends PathAwareEntity {
         this.enroll();
     }
 
+    @Override
+    public void dreamt(Vec3d off) {
+        this.dreamt = true;
+        this.home = this.home == null ? null : this.home.add(off);
+        this.post = null;
+    }
+
     /** One line on the roll of those who stand guard; it is written anew now and then, for he has no block to stand for him. */
     private void enroll() {
-        if (this.getWorld() instanceof ServerWorld world && !QuietWorld.is(world)) {
+        if (this.getWorld() instanceof ServerWorld world && !this.dreamt) {
             BlockPos at = BlockPos.ofFloored(this.home);
             if (this.post == null || !ROLL.equals(Muster.who(world, this.post)) || !this.post.isWithinDistance(at, 3.0)) {
                 this.leaves(world);
@@ -165,12 +176,10 @@ public class PlushEntity extends PathAwareEntity {
         this.since++;
         this.rests = Math.max(0, this.rests - 1);
         boolean dream = QuietWorld.is(world);
-        if (this.home == null || dream && !this.there) {
-            // (he has been dreamt of as well, with the place he sits in: what he knows of it is where it is in the waking world)
+        if (this.home == null) {
             this.home = this.getPos();
             this.homeYaw = this.getYaw();
         }
-        this.there = true;
         if (this.age % 600 == 1) {
             this.enroll();
         }
@@ -197,7 +206,7 @@ public class PlushEntity extends PathAwareEntity {
             this.state(STANDS);
         }
         if (this.age % 10 == 0) {
-            this.alone = !dream && !Muster.attended(world, this.getPos(), this.owner);
+            this.alone = !Muster.attended(world, this.getPos(), this.owner);
         }
         if (this.age % 80 == 0 && this.getHealth() < this.getMaxHealth() && this.state() == SITS) {
             this.heal(1.0F);
@@ -211,7 +220,7 @@ public class PlushEntity extends PathAwareEntity {
             this.hugs(world);
             return;
         }
-        LivingEntity who = this.rests > 0 && this.state() != SITS ? null : this.finds(world, dream);
+        LivingEntity who = this.rests > 0 && this.state() != SITS ? null : this.finds(world);
         if (who == null) {
             if (this.rests <= 0) {
                 this.goesHome();
@@ -270,10 +279,10 @@ public class PlushEntity extends PathAwareEntity {
 
     /** Whom he would rather have in his arms than in the house. What only flies past overhead is none of his. */
     private boolean minds(LivingEntity e) {
-        return e != this && Foes.monster(e) && !this.held.contains(e) && !e.hasVehicle() && e.getWidth() < 1.9F && e.getY() < this.getY() + 2.6 && e.getY() > this.getY() - 1.6;
+        return e != this && Foes.monster(e) && Mind.lets(e, Mind.Way.HELD) && !this.held.contains(e) && !e.hasVehicle() && e.getWidth() < 1.9F && e.getY() < this.getY() + 2.6 && e.getY() > this.getY() - 1.6;
     }
 
-    private LivingEntity finds(ServerWorld world, boolean dream) {
+    private LivingEntity finds(ServerWorld world) {
         if (this.age % 4 != 0 && this.state() == SITS) {
             return null;
         }
@@ -281,7 +290,7 @@ public class PlushEntity extends PathAwareEntity {
         double least = NOTICES * NOTICES;
         for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, this.getBoundingBox().expand(NOTICES, 2.0, NOTICES), this::minds)) {
             double far = e.squaredDistanceTo(this);
-            if (far < least && (dream || far < 9.0 || this.getVisibilityCache().canSee(e))) {
+            if (far < least && (far < 9.0 && Through.shown(e) || Through.sees(world, this.getEyePos(), e))) {
                 least = far;
                 best = e;
             }
@@ -325,7 +334,7 @@ public class PlushEntity extends PathAwareEntity {
                 c.setFuseSpeed(-1);
             }
             if (this.since % 20 == 10) {
-                e.damage(this.getDamageSources().mobAttack(this), (float)(HUGS * this.harder));
+                Through.softly(e, this.getDamageSources().mobAttack(this), (float)(HUGS * this.harder));
             }
         }
         if (this.since % 34 == 20) {
@@ -446,8 +455,8 @@ public class PlushEntity extends PathAwareEntity {
         if (!p.getAbilities().creativeMode || p.getInventory().count(QuietThings.PLUSH_ITEM) == 0) {
             p.getInventory().offerOrDrop(s);
         }
-        if (dream && !this.getCommandTags().contains("dreamt") && !p.getAbilities().creativeMode) {
-            p.getInventory().insertStack(new ItemStack(QuietThings.MOONLIGHT, Guards.PRICE));
+        if (!this.dreamt) {
+            Guards.back(p);
         }
         world.playSound(null, this.getX(), this.getY(), this.getZ(), QuietThings.PLUSH_HUGS, SoundCategory.NEUTRAL, 0.8F, 1.2F);
         world.spawnParticles(QuietThings.FLUFF, this.getX(), this.getBodyY(0.5), this.getZ(), 12, 0.5, 0.7, 0.5, 0.02);

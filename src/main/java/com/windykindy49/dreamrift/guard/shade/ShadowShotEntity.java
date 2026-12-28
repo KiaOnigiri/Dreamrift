@@ -7,7 +7,6 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.hit.EntityHitResult;
@@ -21,7 +20,6 @@ public class ShadowShotEntity extends ProjectileEntity {
     private static final int LIVES = 30;
     private float hurts;
     private int at = -1;
-    private boolean inWall;
 
     public ShadowShotEntity(EntityType<? extends ShadowShotEntity> type, World world) {
         super(type, world);
@@ -54,24 +52,14 @@ public class ShadowShotEntity extends ProjectileEntity {
 
     @Override
     public void tick() {
-        super.tick();
+        // (nobody hears the shadow of an arrow fly)
+        this.baseTick();
         Vec3d v = this.getVelocity();
         if (this.getWorld() instanceof ServerWorld w) {
-            HitResult hit;
-            if (Through.walls(w)) {
-                Vec3d to = this.getPos().add(v);
-                boolean now = Through.within(w, to);
-                if (now != this.inWall) {
-                    Through.ripple(w, to);
-                    this.inWall = now;
-                }
-                hit = ProjectileUtil.getEntityCollision(w, this, this.getPos(), to, this.getBoundingBox().stretch(v).expand(1.0), this::canHit);
-            } else {
-                hit = ProjectileUtil.getCollision(this, this::canHit);
-            }
+            HitResult hit = Through.strikes(this, this::canHit);
             if (hit != null && hit.getType() != HitResult.Type.MISS || this.age > LIVES) {
                 if (hit instanceof EntityHitResult e && e.getEntity() instanceof LivingEntity l && !Foes.hushed(w, this.getPos())) {
-                    l.damage(ShadeGuards.byShadow(w), this.hurts);
+                    Through.softly(l, ShadeGuards.byShadow(w), this.hurts);
                 }
                 w.playSound(null, this.getX(), this.getY(), this.getZ(), ShadeGuards.SHADOW_STRIKES, SoundCategory.NEUTRAL, 0.5F, 1.4F);
                 this.discard();

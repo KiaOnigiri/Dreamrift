@@ -13,7 +13,6 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -35,7 +34,6 @@ public class MoonSeedEntity extends ProjectileEntity {
     private int through;
     private float harder = 1.0F;
     private Entity passed;
-    private boolean inWall;
 
     public MoonSeedEntity(EntityType<? extends MoonSeedEntity> type, World world) {
         super(type, world);
@@ -83,7 +81,7 @@ public class MoonSeedEntity extends ProjectileEntity {
             }
         }
         if (!this.getWorld().isClient()) {
-            HitResult hit = Through.walls(this.getWorld()) ? this.through() : ProjectileUtil.getCollision(this, this::canHit);
+            HitResult hit = Through.strikes(this, this::canHit);
             if (hit != null && hit.getType() != HitResult.Type.MISS) {
                 this.onCollision(hit);
                 if (this.isRemoved()) {
@@ -104,17 +102,10 @@ public class MoonSeedEntity extends ProjectileEntity {
         this.turnTo(v);
     }
 
-    /** Where walls are nothing to it: only whoever is in its way, and a ripple where it goes into something and where it comes out. */
-    private HitResult through() {
-        Vec3d from = this.getPos(), to = from.add(this.getVelocity());
-        if (this.getWorld() instanceof ServerWorld w) {
-            boolean now = Through.within(w, to);
-            if (now != this.inWall) {
-                Through.ripple(w, to);
-                this.inWall = now;
-            }
-        }
-        return ProjectileUtil.getEntityCollision(this.getWorld(), this, from, to, this.getBoundingBox().stretch(this.getVelocity()).expand(1.0), this::canHit);
+    /** (It bursts without a sound that anybody would wake of.) */
+    @Override
+    public boolean occludeVibrationSignals() {
+        return true;
     }
 
     /** Whoever it was meant for; and any monster that gets in its way. */
@@ -133,7 +124,7 @@ public class MoonSeedEntity extends ProjectileEntity {
                 this.burst(hit.getPos());
                 return;
             }
-            if (e.damage(NightGuards.bySeed(w), MoonflowerEntity.HURTS * this.harder)) {
+            if (Through.softly(e, NightGuards.bySeed(w), MoonflowerEntity.HURTS * this.harder)) {
                 e.takeKnockback(0.12, -v.x, -v.z);
                 if (MoonflowerEntity.GLOWS > 0) {
                     e.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, MoonflowerEntity.GLOWS, 0, false, false, false));
@@ -144,7 +135,7 @@ public class MoonSeedEntity extends ProjectileEntity {
             }
             if (this.through > 0) {
                 this.through--;
-                LivingEntity next = Foes.first(w, e.getPos().add(0.0, e.getHeight() * 0.5, 0.0), 6.0, x -> x != e && Foes.monster(x));
+                LivingEntity next = Foes.first(w, e.getPos().add(0.0, e.getHeight() * 0.5, 0.0), 6.0, x -> x != e && Foes.monster(x, com.windykindy49.dreamrift.guard.Comer.Blow.LIGHT));
                 if (next != null) {
                     // through this one, and on to the next
                     this.passed = e;

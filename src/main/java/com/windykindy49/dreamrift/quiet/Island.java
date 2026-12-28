@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.quiet;
 
+import com.windykindy49.dreamrift.guard.Dreamt;
 import com.windykindy49.dreamrift.waking.HomeShot;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -204,7 +205,7 @@ public final class Island {
         // a chunk that will not come is left out: there is nothing there in the dream
         if (this.todo.isEmpty() || ++this.waited > 300) {
             this.todo.clear();
-            for (Entity e : world.getOtherEntities(null, new Box(this.home).expand(REACH, 24.0, REACH), e -> (e instanceof AbstractDecorationEntity && !(e instanceof LeashKnotEntity) || e instanceof ArmorStandEntity || e instanceof com.windykindy49.dreamrift.quiet.guards.PlushEntity && !e.hasPassengers()) && e.isAlive()
+            for (Entity e : world.getOtherEntities(null, new Box(this.home).expand(REACH, 24.0, REACH), e -> (e instanceof AbstractDecorationEntity && !(e instanceof LeashKnotEntity) || e instanceof ArmorStandEntity || e instanceof Dreamt && !e.hasPassengers()) && e.isAlive()
                 && !this.barred.test(e.getBlockPos()))) {
                 NbtCompound n = new NbtCompound();
                 if (e.saveSelfNbt(n)) {
@@ -258,6 +259,12 @@ public final class Island {
     private NbtCompound thing(BlockEntity be) {
         if (be.isRemoved()) {
             return null;
+        }
+        if (be instanceof Dreamt guard) {
+            // whoever stands guard by the house stands here with all it has: it is a picture of that, and nothing of it leads anywhere
+            NbtCompound has = be.createNbtWithIdentifyingData();
+            guard.dreamt(has);
+            return has;
         }
         NbtCompound bare = new NbtCompound();
         bare.putString("id", "DUMMY");
@@ -596,7 +603,7 @@ public final class Island {
         return true;
     }
 
-    /** What hung and stood in the rooms. */
+    /** What hung and stood in the rooms; and whoever stands guard there on feet of their own. */
     void furnish(ServerWorld into) {
         for (NbtCompound was : this.hung) {
             NbtCompound n = was.copy();
@@ -615,10 +622,10 @@ public final class Island {
             }
             n.remove("UUID");
             net.minecraft.entity.EntityType.getEntityFromNbt(n, into).ifPresent(e -> {
-                e.setInvulnerable(true);
-                if (e instanceof com.windykindy49.dreamrift.quiet.guards.PlushEntity) {
-                    // (he has been here from the first, and no moonlight is in him)
-                    e.addCommandTag("dreamt");
+                if (e instanceof Dreamt d) {
+                    d.dreamt(new Vec3d(this.dx, this.dy, this.dz));
+                } else {
+                    e.setInvulnerable(true);
                 }
                 Firm.own(() -> into.spawnEntity(e));
             });

@@ -8,6 +8,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
@@ -80,6 +81,13 @@ public final class Firm implements Still.Keeper {
         return duty == null ? NOTHING : duty.time();
     }
 
+    /** Whether what stands here has stood here from the first, and nobody has brought it along. */
+    public static boolean first(World world, BlockPos pos) {
+        Duty duty = Duty.at(world, pos.getX());
+        BlockState is = world.getBlockState(pos);
+        return duty != null && !is.isAir() && duty.island.state(pos).isOf(is.getBlock());
+    }
+
     private static boolean may(BlockState what, byte time) {
         return time != NOTHING && what.isIn(time == ALL ? SETS : POSTS);
     }
@@ -142,9 +150,13 @@ public final class Firm implements Still.Keeper {
         return may(what, time(world, pos.getX())) ? 1.0F : 0.0F;
     }
 
-    /** Somebody takes something up: it goes straight into their pockets, with whatever it keeps. */
+    /** Somebody takes something up: it goes straight into their pockets, with whatever it keeps. What is two blocks high is one thing, wherever one takes hold of it, and what it keeps is in its foot. */
     static void takes(ServerPlayerEntity player, BlockPos pos, BlockState state, BlockEntity keeps) {
         ServerWorld world = player.getServerWorld();
+        if (state.contains(Properties.DOUBLE_BLOCK_HALF) && state.get(Properties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER && world.getBlockState(pos.down()).isOf(state.getBlock())) {
+            takes(player, pos.down(), world.getBlockState(pos.down()), world.getBlockEntity(pos.down()));
+            return;
+        }
         List<ItemStack> all = Block.getDroppedStacks(state, world, pos, keeps, player, ItemStack.EMPTY);
         if (all.isEmpty() && state.getBlock().asItem() != net.minecraft.item.Items.AIR) {
             all = List.of(new ItemStack(state.getBlock()));

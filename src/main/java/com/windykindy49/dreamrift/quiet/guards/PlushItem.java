@@ -1,8 +1,7 @@
 package com.windykindy49.dreamrift.quiet.guards;
 
-import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.night.Grounds;
 import com.windykindy49.dreamrift.quiet.QuietThings;
-import com.windykindy49.dreamrift.quiet.QuietWorld;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemPlacementContext;
@@ -34,7 +33,7 @@ public class PlushItem extends Item {
             return ActionResult.FAIL;
         }
         if (context.getWorld() instanceof ServerWorld world && context.getPlayer() instanceof ServerPlayerEntity p) {
-            if (!QuietWorld.is(world) && !Muster.room(p, at)) {
+            if (Grounds.refused(world, at, p) || Grounds.full(p, at)) {
                 return ActionResult.FAIL;
             }
             PlushEntity e = QuietThings.PLUSH.create(world);

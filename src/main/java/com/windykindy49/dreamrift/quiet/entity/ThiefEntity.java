@@ -131,6 +131,13 @@ public class ThiefEntity extends NightEntity {
         this.spills(duty);
     }
 
+    /** (And whoever sends him off has that of him first.) */
+    @Override
+    public void leaves() {
+        this.spills(Duty.of(this));
+        super.leaves();
+    }
+
     private void spills(Duty duty) {
         if (!this.laden() || !(this.getWorld() instanceof ServerWorld w)) {
             return;

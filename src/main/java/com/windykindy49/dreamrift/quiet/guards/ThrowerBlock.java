@@ -1,6 +1,8 @@
 package com.windykindy49.dreamrift.quiet.guards;
 
+import com.windykindy49.dreamrift.guard.Comer;
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import com.windykindy49.dreamrift.quiet.Stripes;
 import com.windykindy49.dreamrift.quiet.entity.MosquitoEntity;
@@ -137,7 +139,7 @@ public class ThrowerBlock extends GuardBlock {
             Vec3d from = this.muzzle();
             LivingEntity best = null;
             double least = Double.MAX_VALUE, most = FAR * Stripes.better(world, this.pos);
-            List<LivingEntity> all = world.getEntitiesByClass(LivingEntity.class, new Box(this.pos).expand(most), e -> e.isAlive() && Foes.monster(e));
+            List<LivingEntity> all = world.getEntitiesByClass(LivingEntity.class, new Box(this.pos).expand(most), e -> Foes.monster(e, Comer.Blow.DOWN));
             for (LivingEntity e : all) {
                 double far = Math.sqrt(e.squaredDistanceTo(from));
                 if (far < NEAR || far > most || !this.sees(world, from, e)) {
@@ -153,9 +155,7 @@ public class ThrowerBlock extends GuardBlock {
         }
 
         private boolean sees(ServerWorld world, Vec3d from, LivingEntity e) {
-            // (on an island walls are nothing to it, as they are nothing to them)
-            return !e.isInvisible() && (com.windykindy49.dreamrift.quiet.QuietWorld.is(world) || world.raycast(new net.minecraft.world.RaycastContext(from, e.getEyePos(), net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, e))
-                .getType() == net.minecraft.util.hit.HitResult.Type.MISS);
+            return Through.shown(e) && Through.clear(world, from, e.getEyePos(), e);
         }
 
         /** Somebody has sat down in the spoon: up they go, the way they look, and come down as softly as down does. */
