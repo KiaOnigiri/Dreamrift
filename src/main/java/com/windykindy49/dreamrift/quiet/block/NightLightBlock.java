@@ -25,14 +25,14 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 /**
- * A night light: a paper shade with holes pricked in it, and by night stars wander over the walls. There is no flame in it, so no draught puts it out. Whoever sleeps near one does not have a bad night.
+ * A night light: a globe of tin with holes cut in it, and by night stars wander over the walls. There is no flame in it, so no draught puts it out. Whoever sleeps near one does not have a bad night.
  * A touch turns the shade to another picture: stars, moons, or fish.
  */
 public class NightLightBlock extends Block {
     public static final IntProperty SHADE = IntProperty.of("shade", 0, 2);
     /** How near it one sleeps well. */
     public static int CALMS = 7;
-    private static final VoxelShape SHAPE = VoxelShapes.union(createCuboidShape(5.0, 0.0, 5.0, 11.0, 2.0, 11.0), createCuboidShape(4.0, 2.0, 4.0, 12.0, 10.0, 12.0));
+    private static final VoxelShape SHAPE = VoxelShapes.union(createCuboidShape(4.0, 0.0, 4.0, 12.0, 3.0, 12.0), createCuboidShape(3.0, 3.0, 3.0, 13.0, 12.0, 13.0));
 
     public NightLightBlock(Settings settings) {
         super(settings);
