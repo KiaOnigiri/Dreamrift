@@ -127,13 +127,15 @@ final class DevQuietMore {
         });
         after(1, () -> {
             check("that was one, and nobody has woken", duty.more == 1 && duty.phase == Duty.RUNS && duty.foes.isEmpty());
+            seated(one);
+        });
+        until("one of them goes on", 60, () -> duty.more == 2);
+        after(2, () -> {
             duty.rises(two);
             duty.rises(two);
         });
-        until("one of them has had enough", 40, () -> !in(two));
-        after(3, () -> check("and has what has come on top: " + two.getInventory().count(QuietGear.HOUR), two.getInventory().count(QuietGear.HOUR) >= 2));
-        after(1, () -> seated(one));
-        until("the other goes on", 60, () -> duty.more == 2);
+        until("the other has had enough", 40, () -> !in(two));
+        after(3, () -> check("and has what has come on top, for nobody had come yet: " + two.getInventory().count(QuietGear.HOUR), two.getInventory().count(QuietGear.HOUR) >= 2));
         until("till they come again", 200, () -> !duty.foes.isEmpty());
         after(2, () -> duty.ward.beset(1000.0F));
         after(3, () -> check("now they have woken: it is over, and the night is won all the same", duty.phase == Duty.ENDS && !duty.well && duty.won));

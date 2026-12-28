@@ -512,7 +512,7 @@ public final class Duty {
         if (!w.settled) {
             this.settles(w, player);
         }
-        List<ItemStack> own = player != null && (this.phase == RUNS ? this.asks > 0 : this.well) ? this.heaped.remove(w.id) : null;
+        List<ItemStack> own = player != null && (this.phase == RUNS ? this.between() : this.well) ? this.heaped.remove(w.id) : null;
         if (own != null) {
             own.forEach(s -> Quiet.owes(player, s));
         }
@@ -1662,7 +1662,7 @@ public final class Duty {
         for (Duty d : all()) {
             try {
                 // (a night that has been stood to its end has been stood, though the game goes down before everybody is home)
-                d.well = d.phase == ENDS ? d.well : d.won && d.asks > 0;
+                d.well = d.phase == ENDS ? d.well : d.won && d.between();
                 d.over();
             } catch (RuntimeException e) {
                 Dreamrift.LOG.error("A watch could not be put away", e);
