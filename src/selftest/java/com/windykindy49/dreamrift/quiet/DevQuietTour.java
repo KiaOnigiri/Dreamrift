@@ -206,6 +206,8 @@ public final class DevQuietTour {
     /** What is told of the morning after, and the man with the cart, if he has come. */
     public static void morning(ServerPlayerEntity one) {
         ServerWorld w = one.getServer().getOverworld();
+        // (the hours of this night have been put forward, so that nobody has stood it: he is sent for)
+        Payday.comes(w, CHAIRS[0]);
         WatchmanEntity man = w.getEntitiesByClass(WatchmanEntity.class, new net.minecraft.util.math.Box(b).expand(40.0), e -> true).stream().findFirst().orElse(null);
         say(one, "the man with the cart: " + (man == null ? "nowhere" : man.getBlockPos().toShortString()) + ", sits " + one.hasVehicle());
         if (man != null) {
