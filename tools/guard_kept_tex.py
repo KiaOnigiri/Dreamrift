@@ -358,7 +358,7 @@ def bloom(parts='full'):
     def lifted(side, by):
         return {'axis': 'z', 'angle': by if side == 'e' else -by} if side in 'ew' else {'axis': 'x', 'angle': by if side == 'n' else -by}
     for s_ in there[0]:
-        e.append(lies(s_, 8, 12, 8.6, 0, {'axis': 'y', 'angle': 45}))
+        e.append(lies(s_, 8, 12, 8.6 if s_ in 'ns' else 8.64, 0, {'axis': 'y', 'angle': 45}))                    # (in the middle they lie over one another, and in one plane they would flicker)
     for s_ in there[1]:
         e.append(lies(s_, 12, 12, 9, 8, lifted(s_, 22.5)))
     for s_ in there[2]:

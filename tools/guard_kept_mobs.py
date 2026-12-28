@@ -27,9 +27,10 @@ thief.box('head', 'nose', (-1, -4, -7), (2, 3, 2))
 thief.note('what it carries its sack with, and what it takes hold of things with')
 thief.pair('arm', 'body', (4, -7, 0), (0, 0, 0), [('arm', (0, -1, -1), (3, 8, 3))])
 thief.pair('leg', None, (2, 20, 0), (0, 0, 0), [('leg', (-1, 0, -1), (3, 4, 3))])
+# (a hair to one side, so that its flanks do not flicker through the hem's)
 thief.note('the sack, while there is nothing in it, and when there is')
 thief.part('empty', 'body', (0, -7, 3)); thief.box('empty', 'empty', (-3, 0, 0), (6, 7, 2))
-thief.part('full', 'body', (0, -8, 3)); thief.box('full', 'full', (-5, 0, 0), (10, 9, 8)); thief.box('full', 'neck', (-2, -3, 1), (4, 3, 4))
+thief.part('full', 'body', (0.03, -8, 3)); thief.box('full', 'full', (-5, 0, 0), (10, 9, 8)); thief.box('full', 'neck', (-2, -3, 1), (4, 3, 4))
 
 
 @thief.body
@@ -67,8 +68,9 @@ hare = Great('DuskHareModel', 64, 32, JAVA)
 hare.part('body', None, (0, 17, 1)); hare.box('body', 'body', (-3, -3, -5), (6, 6, 10)); hare.box('body', 'tail', (-1, -4, 5), (2, 3, 2))
 hare.part('head', None, (0, 14, -4)); hare.box('head', 'head', (-2.5, -4, -5), (5, 5, 6))
 hare.pair('ear', 'head', (1.5, -4, 0), (-14, 0, 9), [('ear', (-1, -8, 0), (2, 8, 1))])
-hare.pair('fore', None, (2, 18, -3), (0, 0, 0), [('fore', (-1, 0, -1), (2, 6, 2))])
-hare.pair('hind', None, (3, 17, 3), (0, 0, 0), [('haunch', (-1, -1, -2), (2, 6, 5)), ('foot', (-1, 5, -4), (2, 2, 6))])
+# (its legs stand a hair within its body: in one plane with it they would flicker)
+hare.pair('fore', None, (1.97, 18, -2.97), (0, 0, 0), [('fore', (-1, 0, -1), (2, 6, 2))])
+hare.pair('hind', None, (3, 17, 2.97), (0, 0, 0), [('haunch', (-1, -1, -2), (2, 6, 5)), ('foot', (-1, 5, -4), (2, 2, 6))])
 
 
 @hare.body
