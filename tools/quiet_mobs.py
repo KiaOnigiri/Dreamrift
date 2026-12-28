@@ -192,7 +192,7 @@ def _(s, v):
                 s.put(f'top{i}', f, x, 0, own[2 if end else 4 if x % 3 else 3]); s.put(f'top{i}', f, x, 1, own[2 if end or x % 3 == 0 else 1])
         fx, fy, fw, fh = s.faces(f'top{i}')['bottom']
         for y in range(fh):
-            for x in range(fw): s.px[fx + x, fy + y] = cream[2 if x % 6 == 0 or y == 0 else 4 if (x % 6, y) in ((2, 2), (3, 2), (2, 3), (5, 4)) else 3]
+            for x in range(fw): s.px[fx + x, fy + y] = cream[2 if x % 6 == 0 or y == 0 else 4 if 2 <= x % 6 <= 4 and 2 <= y <= 3 and (x + y * 3 + i) % 5 else 3]
     # the hem hangs in folds, and ends in lace
     for f in ROUNDS: flat(s, 'hem', own[2], (f,))
     art(s, 'hem', 'top', ['432c', '543e', '321d', '543e', '432c'], key(own, c=cream[4], d=cream[3], e=cream[6]))
