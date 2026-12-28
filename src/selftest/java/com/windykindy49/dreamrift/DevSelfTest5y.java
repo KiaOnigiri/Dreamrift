@@ -411,8 +411,12 @@ public final class DevSelfTest5y {
             check("and a clock that is set to nought is not taken for a bed", was > 0L && !BorrowedNight.nailed(server) && ow.getTimeOfDay() < 20L);
             ow.setTimeOfDay(Math.max(was, 16000L));
             ow.setBlockState(AT, Blocks.AIR.getDefaultState());
-            // ---- a tower with nothing about it but air: nobody can come up, and somebody pulls all the same
             forgive();
+            hour(16000L);
+        });
+        // (it is dark a tick after the clock says so)
+        after(3, () -> {
+            // ---- a tower with nothing about it but air: nobody can come up, and somebody pulls all the same
             hour(16000L);
             for (int y = 0; y < 40; y++) {
                 ow.setBlockState(AT.up(y), Blocks.STONE_BRICKS.getDefaultState(), 2);

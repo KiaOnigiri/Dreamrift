@@ -234,6 +234,8 @@ final class DevScenes {
             Morning probe = Morning.probe(p, shot.again(0), 77L);
             Yesterday y = new Yesterday();
             y.bake(probe);
+            com.windykindy49.dreamrift.Dreamrift.LOG.info("SELFTEST note: yesterday made up: remembered " + y.remembered + ", door " + (y.door() == null ? null : y.door().at().toShortString()) + ", track " + (y.track() == null ? null : y.track().ticks() + " ticks, from "
+                + y.track().pos.get(0) + ", " + y.track().acts.values().stream().flatMap(List::stream).map(e -> e.kind() + " " + e.at().subtract(home.o).toShortString()).toList()) + "; furniture " + probe.home.furniture.stream().map(q -> probe.home.at(q).getBlock().toString().replaceAll(".*:|}", "") + " " + q.subtract(home.o).toShortString()).toList());
             check("where nothing is remembered it does what one does in a house: goes about it, opens the chests, and out", () -> !y.remembered && y.track() != null && y.track().ticks() > 200 && y.track().acts.values().stream().flatMap(List::stream).anyMatch(e -> e.kind() == Track.Kind.OPEN) && y.door() != null);
             Morning bare = Morning.probe(p, new HomeShot(p.getUuid(), ow, WakingWorld.world(server), new BlockPos(20, DevWakingDoorDay.ground(), 20), 1, 0, q -> true), 5L);
             // (a chunk or two of open ground, with nothing on it)
