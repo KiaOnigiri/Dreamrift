@@ -120,9 +120,9 @@ public final class Foes {
         return till != null && till >= e.getWorld().getTime();
     }
 
-    /** A monster that is up and about: not one that is asleep or listens to a story, nor one that has been tamed; and never a boss of this mod. */
+    /** A monster that is up and about: not one that is asleep or listens to a story, nor one that has been tamed, or been given a name; and never a boss of this mod. */
     public static boolean monster(LivingEntity e) {
-        return e instanceof Monster && !boss(e) && e.isAlive() && !e.isSpectator() && !Slumber.sleeps(e) && !Tales.listens(e) && !(e instanceof Tameable t && t.getOwnerUuid() != null);
+        return e instanceof Monster && !boss(e) && e.isAlive() && !e.isSpectator() && !e.hasCustomName() && !Slumber.sleeps(e) && !Tales.listens(e) && !(e instanceof Tameable t && t.getOwnerUuid() != null);
     }
 
     /** The same, for one who strikes with this: a monster that feels it. */

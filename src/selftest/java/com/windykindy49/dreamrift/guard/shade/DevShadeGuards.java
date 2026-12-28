@@ -371,6 +371,13 @@ public final class DevShadeGuards {
             check("nobody stands behind that blow, and beasts are let be", one.getAttacker() == null && one.getPrimeAdversary() == null && two.getHealth() == two.getMaxHealth());
             check("that is a deed", deed("shadow_struck"));
             one.discard();
+            one = stand(EntityType.HUSK, 2.0, 0.0, false);
+            one.setCustomName(net.minecraft.text.Text.literal("Fred"));
+        });
+        after(30, DevShadeGuards::swing);
+        after(PinnedShadowEntity.LATE + 4, () -> {
+            check("whoever has a name is somebody's, and no guard lays a hand on them", !Foes.monster(one) && one.getHealth() == one.getMaxHealth());
+            one.discard();
         });
         // ---- a tired arm
         after(30, DevShadeGuards::swing);
