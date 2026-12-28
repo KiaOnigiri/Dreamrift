@@ -781,12 +781,12 @@ public class HollowGuardEntity extends PathAwareEntity {
         double least = Double.MAX_VALUE, reach = this.keen * Math.max(STAYS_MARKED, this.shoots() ? SHOOTS : STAYS);
         for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, Box.of(mid, reach * 2.0, 16.0, reach * 2.0), this::wants)) {
             int presses = Foes.pressing(e);
-            if (Math.sqrt(e.squaredDistanceTo(mid)) > this.keeps(e) || this.beyond.containsKey(e.getUuid()) || presses == 0 && !this.getVisibilityCache().canSee(e)) {
+            if (Math.sqrt(e.squaredDistanceTo(mid)) > this.keeps(e) || this.beyond.containsKey(e.getUuid())) {
                 continue;
             }
-            // (it does not run from one to the next: whoever it has begun with is as near again as they are)
+            // (it does not run from one to the next: whoever it has begun with is as near again as they are. And it looks only at whoever would be the first)
             double d = e.squaredDistanceTo(this) * (e == had ? 0.4 : 1.0) - presses * 10000.0;
-            if (d < least) {
+            if (d < least && (presses > 0 || this.getVisibilityCache().canSee(e))) {
                 least = d;
                 best = e;
             }

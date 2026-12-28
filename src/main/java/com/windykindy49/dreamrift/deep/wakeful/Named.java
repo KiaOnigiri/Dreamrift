@@ -270,7 +270,8 @@ public final class Named {
                     // (it is not worn out to nothing by what one has not struck oneself)
                     if (f.with.isDamageable() && f.with.getMaxDamage() - f.with.getDamage() <= 2) {
                         f.next.clear();
-                    } else if (same && at.isWithinDistance(p.getPos(), 48.0)) {
+                    } else if (same && at.isWithinDistance(p.getPos(), 48.0) && f.world.canPlayerModifyAt(p, at)) {
+                        // (the game asks whether one may dig there only of what one strikes oneself: about the spawn of a server, say, one may not)
                         p.interactionManager.tryBreakBlock(at);
                         f.world.syncWorldEvent(net.minecraft.world.WorldEvents.BLOCK_BROKEN, at, Block.getRawIdFromState(s));
                     }
@@ -284,7 +285,7 @@ public final class Named {
     // ---- a hoe: what stands about ripens
     static void reaped(ServerPlayerEntity p, ServerWorld world, BlockPos pos, ItemStack tool) {
         int now = p.getServer().getTicks();
-        if (!is(p, tool, Kind.HOE) || now < RIPENED.getOrDefault(p.getUuid(), 0)) {
+        if (p.isSneaking() || !is(p, tool, Kind.HOE) || now < RIPENED.getOrDefault(p.getUuid(), 0)) {
             return;
         }
         boolean any = false;

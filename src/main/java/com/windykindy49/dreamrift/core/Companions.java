@@ -16,7 +16,6 @@ import com.windykindy49.dreamrift.registry.ModSounds;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LightBlock;
@@ -73,7 +72,7 @@ public final class Companions {
 
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register(Companions::tick);
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+        Leaving.stopping(server -> {
             if (server.getPlayerManager() == null) {
                 return;                                                      // it did not come up at all
             }

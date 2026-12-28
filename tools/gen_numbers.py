@@ -80,7 +80,7 @@ OWN = {
     'SleepManager.FALLING_ASLEEP': (None, 'How long one lies before one is asleep, in ticks.'),
     'SleepManager.LOCK': (None, 'For so long after falling asleep one cannot wake by will, in ticks.'),
     'SleepManager.FULL_SLEEP': (None, 'A sleep this long, in ticks, is a full sleep: once a day it rests one fully.'),
-    'SleepManager.MAX_SLEEP': (None, 'The longest sleep, in ticks: after it one wakes of oneself.'),
+    'SleepManager.MAX_SLEEP': (None, 'The longest sleep, in ticks: after it one wakes of oneself. In the hotel one sleeps till its own dawn.'),
     'SleepManager.AGREEMENT': (None, 'For how long an asking and an agreement between two players hold, in ticks.'),
     'Slumber.MOB_SLEEP': (None, 'For how long a creature put to sleep from outside sleeps, in ticks.'),
     'SleepWalk.BODY_SPEED': ('sleep.sleepwalk_body_speed', 'How fast a sleepwalking body walks, in blocks a tick.'),

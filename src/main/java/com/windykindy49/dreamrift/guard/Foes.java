@@ -89,9 +89,9 @@ public final class Foes {
         return till != null && till >= e.getWorld().getTime();
     }
 
-    /** A monster that is up and about: not one that is asleep, nor one that has been tamed; and never a boss of this mod. */
+    /** A monster that is up and about: not one that is asleep, nor one that has been tamed, or been given a name; and never a boss of this mod. */
     public static boolean monster(LivingEntity e) {
-        return e instanceof Monster && !boss(e) && e.isAlive() && !e.isSpectator() && !Slumber.sleeps(e) && !(e instanceof Tameable t && t.getOwnerUuid() != null);
+        return e instanceof Monster && !boss(e) && e.isAlive() && !e.isSpectator() && !e.hasCustomName() && !Slumber.sleeps(e) && !(e instanceof Tameable t && t.getOwnerUuid() != null);
     }
 
     /** Whoever has walked into a dream unasked. He harms nobody with his hands; it is what he takes away. */
@@ -142,13 +142,14 @@ public final class Foes {
     public static LivingEntity first(ServerWorld world, Vec3d from, double reach, Predicate<LivingEntity> who) {
         LivingEntity best = null;
         double least = Double.MAX_VALUE;
-        for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, Box.of(from, reach * 2.0, reach * 2.0, reach * 2.0), who)) {
+        for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, Box.of(from, reach * 2.0, reach * 2.0, reach * 2.0), LivingEntity::isAlive)) {
             double d = e.getPos().add(0.0, e.getHeight() * 0.5, 0.0).squaredDistanceTo(from);
             if (d > reach * reach) {
                 continue;
             }
             d -= pressing(e) * 4.0 * reach * reach;
-            if (d < least) {
+            // (whether they can be seen is what costs most, and most of those who ask want to know that: it is asked only of whoever would be the first)
+            if (d < least && who.test(e)) {
                 least = d;
                 best = e;
             }

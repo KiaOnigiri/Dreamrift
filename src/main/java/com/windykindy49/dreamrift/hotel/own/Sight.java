@@ -41,6 +41,8 @@ public final class Sight {
     static int AHEAD = 28, ASIDE = 20, BEHIND = 5, BELOW = 6, ABOVE = 14;
     /** The most of its creatures and pictures that are told, and the most that may be said of one, in signs. */
     private static final int FIGURES = 64, WORDS = 6000;
+    /** So much is told of what the blocks have to say, and so much of the creatures, in bytes: the game puts no more than a million into a letter, and whoever tries stops the server. */
+    static int MOST = 600000, MOST_OF_THEM = 250000;
     private static int next = 1;
 
     /** By what it is called between the server and those who look. */
@@ -165,14 +167,20 @@ public final class Sight {
         buf.writeIdentifier(biome.getKey().map(key -> key.getValue()).orElse(new net.minecraft.util.Identifier("plains")));
         buf.writeInt(biome.value().getFogColor());
         buf.writeInt(biome.value().getSkyColor());
-        buf.writeVarInt(speaking.size());
+        PacketByteBuf said = new PacketByteBuf(Unpooled.buffer()), figures = new PacketByteBuf(Unpooled.buffer());
+        int spoke = 0, many = 0;
         for (BlockEntity e : speaking) {
-            buf.writeBlockPos(e.getPos());
-            buf.writeVarInt(Registries.BLOCK_ENTITY_TYPE.getRawId((BlockEntityType<?>)e.getType()));
+            if (said.readableBytes() > MOST) {
+                break;
+            }
+            said.writeBlockPos(e.getPos());
+            said.writeVarInt(Registries.BLOCK_ENTITY_TYPE.getRawId((BlockEntityType<?>)e.getType()));
             NbtCompound n = e.toInitialChunkDataNbt();
-            buf.writeNbt(n.toString().length() > WORDS ? new NbtCompound() : n);
+            said.writeNbt(n.toString().length() > WORDS ? new NbtCompound() : n);
+            spoke++;
         }
-        List<NbtCompound> figures = new ArrayList<>();
+        buf.writeVarInt(spoke);
+        buf.writeBytes(said);
         for (Entity e : world.getOtherEntities(null, new Box(b[0], b[1], b[2], b[3] + 1.0, b[4] + 1.0, b[5] + 1.0), Sight::shown)) {
             if (e instanceof com.windykindy49.dreamrift.hotel.wing.ViewEntity v && v.getDecorationBlockPos().equals(door) && v.getHorizontalFacing() == way) {
                 // (the very window one looks out of: one would see nothing but the back of its panes)
@@ -184,14 +192,15 @@ public final class Sight {
             n.remove("Items");
             n.remove("Inventory");
             if (n.toString().length() <= WORDS) {
-                figures.add(n);
+                figures.writeNbt(n);
+                many++;
             }
-            if (figures.size() >= FIGURES) {
+            if (many >= FIGURES || figures.readableBytes() > MOST_OF_THEM) {
                 break;
             }
         }
-        buf.writeVarInt(figures.size());
-        figures.forEach(buf::writeNbt);
+        buf.writeVarInt(many);
+        buf.writeBytes(figures);
         byte[] told = new byte[buf.readableBytes()];
         buf.readBytes(told);
         return new Sight(told);

@@ -174,7 +174,7 @@ public class HotelCatEntity extends HotelStaff {
         }
         BlockPos before = r.exit.pos.offset(r.exit.facing.getOpposite());
         BlockPos beside = before.offset(r.exit.facing.rotateYClockwise());
-        BlockPos at = this.getWorld().getBlockState(beside).getCollisionShape(this.getWorld(), beside).isEmpty() ? beside : before;
+        BlockPos at = com.windykindy49.dreamrift.core.Ground.open(this.getWorld(), beside) ? beside : before;
         this.sitBy(Vec3d.ofBottomCenter(at), r.exit.middle());
         Lodger l = this.guest(16.0);
         if (l != null) {

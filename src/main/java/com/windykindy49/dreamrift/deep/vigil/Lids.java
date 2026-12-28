@@ -39,6 +39,18 @@ public final class Lids {
         return dv < edge(du, open) + 0.2 || dv > wide(du) - 0.6;
     }
 
+    /** Whether the ground under the whole of a lid lies there. */
+    public static boolean there(ServerWorld deep, Ocean ocean, int frame) {
+        for (int i = -ACROSS; i <= ACROSS; i += ACROSS / 2) {
+            for (int k = -ALONG; k <= ALONG; k += ALONG) {
+                if (!Ground.lies(deep, Frame.block(ocean, frame, (int)Frame.U + i, (int)Frame.V + k, (int)Math.round(Frame.TOP)))) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     /** Lays what bears one, as the lid goes from one height to another; and lights the water before the eye, the more the farther it is open. */
     public static void lay(ServerWorld deep, Ocean ocean, int frame, double was, double open) {
         BlockState bears = DeepThings.BEARS.getDefaultState(), water = Blocks.AIR.getDefaultState();

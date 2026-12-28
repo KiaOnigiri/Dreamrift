@@ -705,7 +705,7 @@ Every thirteen seconds the hall becomes another, and a second and a half before 
 He stands in the middle of the hall and counts down from thirteen. With every count one division breaks off the floor, and the long hand sweeps over the rest: jump over it. Each time you open the door, three divisions come back. At nought [[hotel_out|everybody is put out]].
 
 @@ hotel_manager.5
-Lose, and nothing but this night is lost. He can be called on another.
+Lose, or wake in the middle of it, and this night's finds are gone, and nothing else. He can be called on another.
 
 ?!hotel_watch And what happens if he stops, the house rules do not say.
 

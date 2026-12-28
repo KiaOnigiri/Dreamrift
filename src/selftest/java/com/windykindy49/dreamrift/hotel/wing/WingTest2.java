@@ -65,6 +65,7 @@ public final class WingTest2 {
     private static HotelBot jonas, lotte;
     private static Room room;
     private static ThirteenCat cat;
+    private static int life;
     private static String looked = "";
     private static RevolvingDoor door;
     private static Path pack;
@@ -89,6 +90,21 @@ public final class WingTest2 {
             Room.Place at = room.spot("gift");
             check("after number " + number + " there is a parcel on the landing", at != null && room.world().getBlockState(at.pos()).isOf(WingThings.GIFT) && !room.world().getBlockState(at.pos()).get(Gifts.Parcel.OPEN));
             jonas.moveTo(HotelBot.beside(room.world(), jonas.p.getPos(), at.pos()), 0.0F, 0.0F);
+            if (number == 300) {
+                // (somebody whose pockets are full to the last)
+                List<ItemStack> main = jonas.p.getInventory().main;
+                List<Integer> filled = new ArrayList<>();
+                for (int i = 0; i < main.size(); i++) {
+                    if (main.get(i).isEmpty()) {
+                        main.set(i, new ItemStack(Items.COBBLESTONE, 64));
+                        filled.add(i);
+                    }
+                }
+                jonas.use(at.pos());
+                check("with full pockets one is told so, and it stays shut and waits", jonas.count(what) == 0 && !room.world().getBlockState(at.pos()).get(Gifts.Parcel.OPEN) && Gifts.due(HotelOpen.record(jonas), number)
+                    && room.world().getEntitiesByClass(ItemEntity.class, new Box(at.pos()).expand(6.0), e -> e.getStack().isOf(what)).isEmpty());
+                filled.forEach(i -> main.set(i, ItemStack.EMPTY));
+            }
             jonas.use(at.pos());
             check("with " + many + " of what is due", jonas.count(what) == many);
             jonas.use(at.pos());
@@ -396,6 +412,16 @@ public final class WingTest2 {
         until("the whole hotel is taken down", 4000, HotelOpen::clean);
         after(1, () -> {
             check("nothing of the cabin is left hanging in the air", HotelOpen.hotel().getEntitiesByClass(ItemFrameEntity.class, new Box(-30000, 0, -30000, 30000, 256, 30000), e -> true).isEmpty());
+            // (somebody puts a lobby of their own in the place of the one there is, and it cannot be read; and another room, and it cannot stand)
+            check("two crooked rooms come under the names of two of the house", crooked("lobby", "{\"kind\": \"lobby\", \"size\": \"large\"}") && crooked("service", "{\"kind\": \"plain\", \"args\": {\"staff\": \"bellhop\"}, \"size\": [1, 1, 1], \"palette\": {}, \"layers\": [[\" \"]]}"));
+            List<String> all = new ArrayList<>(packs);
+            all.add("file/" + pack.getFileName());
+            read = server().reloadResources(all);
+        });
+        until("the data packs are read once more", 4000, () -> read.isDone());
+        after(1, () -> {
+            check("both are told of, and what they were to take the place of stands there still " + HotelOpen.troubles(), !read.isCompletedExceptionally() && HotelOpen.troubles().stream().anyMatch(t -> t.startsWith("dreamrift:lobby")) && HotelOpen.troubles().stream().anyMatch(t -> t.startsWith("dreamrift:service"))
+                && HotelOpen.plans().stream().filter(p -> p.id.equals(Dreamrift.id("lobby")) && p.sx > 5 || p.id.equals(Dreamrift.id("service")) && p.sx > 1).count() == 2);
             read = server().reloadResources(packs);
         });
         until("the data packs are what they were", 4000, () -> read.isDone());
@@ -427,7 +453,12 @@ public final class WingTest2 {
             }
             int there = HotelOpen.record(jonas).store().stream().filter(s -> s.isOf(Items.DIAMOND)).mapToInt(ItemStack::getCount).sum();
             check("and put in, it lies there and not here: " + jonas.count(Items.DIAMOND) + ", " + there, jonas.count(Items.DIAMOND) == 0 && there == 5);
+            // (while the case stands open somebody of the house hangs something up)
+            List<ItemStack> now = new ArrayList<>(HotelOpen.record(jonas).store());
+            now.set(rows - 1, new ItemStack(Items.GOLD_INGOT, 2));
+            HotelOpen.record(jonas).setStore(now);
             jonas.p.closeHandledScreen();
+            check("and what has been hung there meanwhile is there when it is shut", HotelOpen.record(jonas).store().get(rows - 1).getCount() == 2 && HotelOpen.record(jonas).store().stream().filter(s -> s.isOf(Items.DIAMOND)).mapToInt(ItemStack::getCount).sum() == 5);
             HotelOpen.hold(lotte, new ItemStack(WingThings.CASE));
             lotte.p.interactionManager.interactItem(lotte.p, ow, lotte.p.getMainHandStack(), Hand.MAIN_HAND);
             boolean empty = true;
@@ -504,6 +535,15 @@ public final class WingTest2 {
         });
         until("whoever stands before the one is shown what is before the other", 200, () -> ow.getEntitiesByClass(ViewEntity.class, new Box(WALL).expand(2.0), e -> true).get(0).shows() != 0 && jonas.word("own_sight") != null);
         after(2, () -> {
+            // (what has been seen last is good for as long as this takes)
+            ViewEntity.FRESH = 100000;
+            jonas.heard.remove("own_sight");
+            jonas.stand(Vec3d.ofBottomCenter(WALL.add(110, -1, 3)), 180.0F);
+        });
+        after(10, () -> jonas.stand(Vec3d.ofBottomCenter(WALL.add(0, -1, 3)), 180.0F));
+        until("whoever has been away and comes back sees in it what they saw, though nobody has looked anew", 80, () -> jonas.word("own_sight") != null);
+        after(2, () -> {
+            ViewEntity.FRESH = 200;
             Dreamrift.LOG.info("SELFTEST note: a look through a window with a view weighs " + jonas.heard.get("own_sight").stream().mapToInt(x -> x.length).sum() / 1024 + " KB");
             ViewEntity a = ow.getEntitiesByClass(ViewEntity.class, new Box(WALL).expand(2.0), e -> true).get(0);
             int pair = a.pair();
@@ -513,10 +553,38 @@ public final class WingTest2 {
             lies.forEach(net.minecraft.entity.Entity::discard);
             ow.getEntitiesByClass(ViewEntity.class, new Box(FAR).expand(2.0), e -> true).forEach(net.minecraft.entity.Entity::discard);
         });
+
+        // ------------------------------------------------------------------------------------------------ a cat that has been told to stay
         after(2, () -> {
-            if (cat != null) {
-                ThirteenCat.loaded().forEach(net.minecraft.entity.Entity::discard);
-            }
+            com.windykindy49.dreamrift.DevSelfTest.day();
+            ThirteenCat.loaded().forEach(net.minecraft.entity.Entity::discard);
+            HotelOpen.record(jonas).raw().putLong("wingCatDay", Math.floorDiv(ow.getTimeOfDay() + 1000L, 24000L));
+            cat = ThirteenCat.come(jonas.p, HotelOpen.record(jonas).raw());
+            cat.setCustomName(net.minecraft.text.Text.literal("Dreizehn"));
+            HotelOpen.hold(jonas, ItemStack.EMPTY);
+            jonas.p.interact(cat, Hand.MAIN_HAND);
+        });
+        after(25, () -> {
+            net.minecraft.nbt.NbtCompound raw = HotelOpen.record(jonas).raw(), at = raw.getCompound("wingCatAt").copy();
+            check("where he has been told to stay is written down (" + at + ")", BlockPos.fromLong(at.getLong("Pos")).isWithinDistance(cat.getPos(), 2.0) && ThirteenCat.waits(server(), raw, jonas.p.getUuid()));
+            life = raw.getInt("wingCatLife");
+            cat.discard();
+            check("and struck out if he is not there any more", raw.getCompound("wingCatAt").isEmpty() && !ThirteenCat.waits(server(), raw, jonas.p.getUuid()));
+            // (as if he lay asleep at the other end of the world, where nobody is)
+            at.putLong("Pos", new BlockPos(90000, Y, 90000).asLong());
+            raw.put("wingCatAt", at);
+            raw.remove("wingCatDay");
+        });
+        after(45, () -> {
+            net.minecraft.nbt.NbtCompound raw = HotelOpen.record(jonas).raw();
+            check("told to stay, he stays, though his own wake far from him", raw.contains("wingCatDay") && raw.getInt("wingCatLife") == life);
+            raw.getCompound("wingCatAt").putLong("Pos", jonas.p.getBlockPos().asLong());
+            raw.remove("wingCatDay");
+        });
+        until("if he is not where he should be he has got lost, and is there in the morning", 60, () -> HotelOpen.record(jonas).raw().getInt("wingCatLife") == life + 1);
+        after(2, () -> {
+            check("and is called what he was called", ThirteenCat.loaded().stream().anyMatch(c -> jonas.p.getUuid().equals(c.owner()) && c.hasCustomName() && c.getCustomName().getString().equals("Dreizehn")));
+            ThirteenCat.loaded().forEach(net.minecraft.entity.Entity::discard);
             jonas.leaveGame();
             lotte.leaveGame();
         });
@@ -547,6 +615,19 @@ public final class WingTest2 {
                     Files.write(to, in.readAllBytes());
                 }
             }
+            return true;
+        } catch (IOException e) {
+            Dreamrift.LOG.error("SELFTEST note: " + e);
+            return false;
+        }
+    }
+
+    /** Puts a room of our own making into the pack, under the name of one of the mod's. */
+    private static boolean crooked(String name, String file) {
+        try {
+            Path to = pack.resolve("data/dreamrift/dreamrift_hotel_rooms/" + name + ".json");
+            Files.createDirectories(to.getParent());
+            Files.writeString(to, file);
             return true;
         } catch (IOException e) {
             Dreamrift.LOG.error("SELFTEST note: " + e);
@@ -585,6 +666,10 @@ public final class WingTest2 {
         says("a wall across the room", good.replace("[[\"###\", \"###\", \"###\"], [\"# #\", \"# #\", \"# #\"]", "[[\"###\", \"###\", \"###\"], [\"# #\", \"###\", \"# #\"]").replace("\"# #\", \"# #\", \"# #\"], [\"###\"", "\"# #\", \"###\", \"# #\"], [\"###\""), "there is no way on foot from \"in\" to \"out\"");
         says("a hole in the wall", good.replace("[\"# #\", \"# #\", \"# #\"], [\"###\"", "[\"# #\", \"#  \", \"# #\"], [\"###\"").replace("[\"###\", \"###\", \"###\"], [\"# #\", \"# #\", \"# #\"]", "[\"###\", \"###\", \"###\"], [\"# #\", \"#  \", \"# #\"]"), "one can walk out of it through its wall at 2 1 1");
         says("a part nobody asks for", good.replace("\"size\"", "\"args\": {\"part\": \"attic\"}, \"size\""), "no floor asks for the part \"attic\"");
+        says("one name where a list of them belongs", good.replace("\"size\"", "\"args\": {\"staff\": \"bellhop\"}, \"size\""), "Expected staff to be a JsonArray");
+        says("a word where a number belongs", good.replace("\"size\"", "\"args\": {\"rise\": \"high\"}, \"size\""), "Expected rise to be a Int");
+        says("a room of a kind that goes by spots it has not", good.replace("\"size\"", "\"kind\": \"long\", \"size\""), "a room of the kind \"long\" needs the spot \"gate\"");
+        says("a cat that lies as high as a word", good.replace("[\"out\", 1, 1, 2]", "[\"out\", 1, 1, 2], [\"cat\", 1, 1, 1, \"south\", \"asleep\"]"), "a number, and not \"asleep\"");
         says("a sound there is none of", good.replace("\"size\"", "\"behind\": \"hotel.behind.nothing\", \"size\""), "there is no sound \"hotel.behind.nothing\"");
         says("a kind nobody runs", good.replace("\"size\"", "\"kind\": \"swimming\", \"size\""), "nobody runs a room of the kind \"swimming\"");
         says("a decor there is none of", good.replace("\"size\"", "\"decor\": \"attic\", \"size\""), "there is no decor \"attic\"");

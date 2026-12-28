@@ -1432,7 +1432,7 @@ public final class Fight {
         for (double k = 1.0; k > 0.0; k -= 0.12) {
             Vec3d q = this.middle().add((at.x - this.middle().x) * k, 0.0, (at.z - this.middle().z) * k);
             BlockPos b = BlockPos.ofFloored(q);
-            if (!this.world.getBlockState(b.down()).isAir() && this.world.getBlockState(b).getCollisionShape(this.world, b).isEmpty()) {
+            if (!this.world.getBlockState(b.down()).isAir() && com.windykindy49.dreamrift.core.Ground.open(this.world, b)) {
                 return new Vec3d(q.x, Math.max(at.y, this.middle().y), q.z);
             }
         }
@@ -1694,9 +1694,12 @@ public final class Fight {
             ServerPlayerEntity p = l.player();
             if (!l.crossing() && this.stage == 2 && p.getY() < this.up.y - 5.0) {
                 p.fallDistance = 0.0F;
-                p.damage(p.getDamageSources().magic(), Hotel.gentle() ? FALL / 2.0F : FALL);
-                Tremble.fright(l, 12.0F);
-                if (p.isAlive()) {
+                if (this.state == 1) {
+                    // (when he has been stopped there are holes in the floor yet, but it costs nobody anything to fall through one)
+                    p.damage(p.getDamageSources().magic(), Hotel.gentle() ? FALL / 2.0F : FALL);
+                    Tremble.fright(l, 12.0F);
+                }
+                if (p.isAlive() && Hotel.is(p.getWorld())) {
                     double a = this.random.nextDouble() * Math.PI * 2.0;
                     l.stay.carry(l, this.room, this.up.add(Math.cos(a) * 3.4, 0.0, Math.sin(a) * 3.4), p.getYaw(), HotelNet.DARK, null);
                 }

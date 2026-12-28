@@ -601,12 +601,19 @@ public final class DevDeep11 {
             ow.setTimeOfDay(24000L * 51 + 13000L);
             check("for one night", () -> Murmur.night(server) == 0);
             ow.setTimeOfDay(then);
+            net.minecraft.world.GameRules.BooleanRule turns = ow.getGameRules().get(net.minecraft.world.GameRules.DO_WEATHER_CYCLE);
+            boolean did = turns.get();
+            turns.set(true, server);
             d.murmured = -1L;
             check("rain", () -> Murmur.says(p, Murmur.RAIN) && ow.getLevelProperties().isRaining() && !ow.getLevelProperties().isThundering());
             d.murmured = -1L;
             check("thunder", () -> Murmur.says(p, Murmur.THUNDER) && ow.getLevelProperties().isThundering());
             d.murmured = -1L;
             check("and a clear sky", () -> Murmur.says(p, Murmur.CLEAR) && !ow.getLevelProperties().isRaining());
+            turns.set(false, server);
+            d.murmured = -1L;
+            check("where the weather is to stand still nobody talks him into rain, and one may ask for something else", () -> !Murmur.says(p, Murmur.RAIN) && !ow.getLevelProperties().isRaining() && Murmur.hears(p));
+            turns.set(did, server);
             check("he does not hear what cannot be said", () -> {
                 d.murmured = -1L;
                 return !Murmur.says(p, 7) && !Murmur.says(p, -1);

@@ -77,8 +77,11 @@ public final class Kept {
         }
         if (found.size() + vials.size() == 1) {
             if (vials.isEmpty()) {
-                // it is in their hand yet: it goes with them as if they had come up
-                player.getInventory().insertStack(found.get(0));
+                // it is in their hand yet: it goes with them as if they had come up (it may have been in the other hand, and no room for it anywhere else)
+                PlayerInventory inv = player.getInventory();
+                if (!inv.insertStack(found.get(0)) && inv.getStack(PlayerInventory.OFF_HAND_SLOT).isEmpty()) {
+                    inv.setStack(PlayerInventory.OFF_HAND_SLOT, found.get(0));
+                }
             } else {
                 DreamVialItem.startSleep(vials.get(0));
             }

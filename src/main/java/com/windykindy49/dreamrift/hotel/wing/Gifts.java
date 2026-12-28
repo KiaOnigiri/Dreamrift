@@ -10,6 +10,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
@@ -92,6 +93,15 @@ public final class Gifts {
         };
     }
 
+    /** Whether somebody has room for so many things. What is given only once is not laid on a floor that will be gone: they are told so, and it waits where it is. */
+    static boolean room(ServerPlayerEntity p, int things) {
+        if (p.isCreative() || p.getInventory().main.stream().filter(ItemStack::isEmpty).count() >= things) {
+            return true;
+        }
+        p.sendMessage(Text.translatable("message.dreamrift.hotel.full"), true);
+        return false;
+    }
+
     /** The parcel is touched. Everybody of the company has one of their own in it. */
     static boolean used(Lodger l, Room r, BlockPos pos, BlockState st) {
         if (!st.isOf(WingThings.GIFT)) {
@@ -102,8 +112,12 @@ public final class Gifts {
         if (st.get(Parcel.OPEN) || !due(g, r.number)) {
             return true;
         }
+        List<ItemStack> what = of(r.number);
+        if (!room(p, what.size())) {
+            return true;
+        }
         g.raw().putInt(HAD, g.raw().getInt(HAD) | bit(r.number));
-        for (ItemStack s : of(r.number)) {
+        for (ItemStack s : what) {
             r.give(p, Found.keep(s));
         }
         if (r.number == 1000) {

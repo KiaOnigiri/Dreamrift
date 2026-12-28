@@ -96,10 +96,10 @@ public class MoonSeedEntity extends ProjectileEntity {
         this.turnTo(v);
     }
 
-    /** Whoever it was meant for; and any monster that gets in its way. */
+    /** Whoever it was meant for, and any enemy that gets in its way; but it goes past whoever is none, for they sleep, or are somebody's. */
     @Override
     protected boolean canHit(Entity e) {
-        return super.canHit(e) && (e.getId() == this.dataTracker.get(AT) || e instanceof Monster);
+        return super.canHit(e) && e instanceof net.minecraft.entity.LivingEntity l && (l instanceof Monster ? com.windykindy49.dreamrift.guard.Foes.monster(l) : l.getId() == this.dataTracker.get(AT));
     }
 
     @Override
