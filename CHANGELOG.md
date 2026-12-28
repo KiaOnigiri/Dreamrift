@@ -120,15 +120,22 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
 
 - The staff of the hotel and Mr Thirteen, the bogeyman and everybody else under the bed, what other children are afraid of, the great ones of the deep, one's double, the mouse and the Wing's things: few boxes, few tones, pixels as large as
   those of the game's own creatures, and larger ones on giants. They move and behave as before.
-- The furniture of the hotel and of the houses in the deep, and every block and thing that had more tones than a block of the game has, in four or five flat ones, laid in patches.
+- The furniture of the hotel and of the houses in the deep, and every block and thing that had more tones than a block of the game has, in four or five flat ones, laid in patches, as planks and wool are. An umbrella somebody let fall
+  lies open.
+- Dust, sparks, steam, footprints and small lights are a few whole pixels, without a halo. A rift is a crack of three flat tones, and a dream that drifts in the air a star that opens and shuts.
+- A wandering nightmare looks with two eyes. Its cub, the calf of a whale, the firefly, the small bogey and the tin soldier who go with one have bodies of their own, in pixels as large as anybody's, and are not large ones made small.
+  A companion's collar is a band about its neck.
+- The screens lie on even paper, boards and brass, as those of the game do, and every word on them is of the size the game writes in. What is too long goes to and fro, as on the game's own buttons.
 - Wings, fringes and ribbons do not flicker any more: a dream moth's, a woven guardian's, those of the Sleepless.
-The blocks and the furniture of the hotel and of the deep, and what one carries from there, are laid in four or five tones to a stuff and in patches, as planks and wool are; an umbrella somebody let fall lies open.
+- The game's own beds are as fine from far off again as they are without the mod.
 
 **The dream book is another book.**
 
 - Written anew from the first page to the last, in both languages, and shorter. It says less than it knows: what lies ahead of its reader is hinted at or left out, and is written in when they get there. A ribbon marks where.
 - It has faces of its own, one for words, one for headings and one for the large first letter, and creatures hang in the middle of their page.
 - A section about a chapter beside the way is not there at all till one has come upon that chapter.
+- The search on its first page finds a chapter by the things it tells of as well, and not only by its name.
+- Every line of it has been held against what the mod really does.
 - Next to nothing is said in chat or over the hotbar any more: whoever wants to know looks into the book.
 
 **The plane and the dream.**
@@ -136,7 +143,9 @@ The blocks and the furniture of the hotel and of the deep, and what one carries 
 - No island of the plane lies over another, or over a quiet backwater, and no islet of a dream, no wonder and no path over any other piece of it.
 - The nest hangs where nothing of the plane reaches up into its air, and nobody has to wait while a place for it is looked for.
 - An ender chest stays shut in a dream.
-- Falling asleep and waking go from world to world as every other step does: one's level, what one is under and what one can do are right from the first moment, and the server waits for nothing.
+- A monster that is frightened off makes for the farthest place it can find, and not for one a step away.
+- The ground of a dream is laid while its dreamer lies down, and the place behind the haze of the deep while the haze is closed. Nothing of the mod has the server stand still till a piece of land is there.
+- Falling asleep and waking go from world to world as every other step does: one's level, what one is under and what one can do are right from the first moment.
 - What dreams, places, days and forge pairings are made of is written down in `docs/DATA.md`.
 
 ## 1.3.1
