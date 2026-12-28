@@ -24,6 +24,9 @@ final class Way {
 
     /** At what height one's feet are in this spot: on the floor, on a rug, on a step. */
     static double feet(Home h, BlockPos p) {
+        if (h.flat(p)) {
+            return p.getY() + h.at(p).getCollisionShape(h.shot, p).getMax(Direction.Axis.Y);
+        }
         BlockPos under = p.down();
         VoxelShape s = h.at(under).getCollisionShape(h.shot, under);
         return s.isEmpty() ? p.getY() : under.getY() + s.getMax(Direction.Axis.Y);
@@ -33,7 +36,7 @@ final class Way {
         return new Vec3d(p.getX() + 0.5, feet(h, p), p.getZ() + 0.5);
     }
 
-    /** In which spot one is whose feet are here: on a rug it is the one over the rug. Null if in none, as in the middle of a leap. */
+    /** In which spot one is whose feet are here: on a rug it is the one the rug lies in. Null if in none, as in the middle of a leap. */
     static BlockPos spot(Home h, Vec3d at) {
         BlockPos in = BlockPos.ofFloored(at.x, at.y + 0.3, at.z);
         for (BlockPos p : new BlockPos[]{in, in.up(), in.down()}) {
@@ -59,7 +62,17 @@ final class Way {
 
     /** Whether one stands here as one does: on the floor and not on the furniture. */
     static boolean floor(Home h, BlockPos p) {
-        return h.stands(p) && !thing(h.at(p.down()));
+        return h.stands(p) && (!thing(h.at(p.down())) || sunk(h, p));
+    }
+
+    /** Whether there is a rug here over a barrel or a chest that is let into the floor: one walks over it like over the rest. (Over a fence it is a table top.) */
+    private static boolean sunk(Home h, BlockPos p) {
+        for (Direction d : Direction.Type.HORIZONTAL) {
+            if (h.flat(p) && h.stands(p.offset(d)) && !thing(h.at(p.offset(d).down()))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static boolean open(Home h, BlockPos p, boolean doors) {

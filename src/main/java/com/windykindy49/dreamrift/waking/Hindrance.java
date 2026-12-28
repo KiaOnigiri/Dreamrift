@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.waking;
 
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.Onirite;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.entity.DreamEaterEntity;
@@ -391,7 +392,7 @@ public final class Hindrance {
         }
         net.minecraft.world.World world = run.eater().getWorld();
         int near = Math.min(1, r);
-        return BlockPos.stream(b.add(-near, 1, -near), b.add(near, 2, near)).allMatch(p -> world.getBlockState(p).getCollisionShape(world, p).isEmpty());
+        return BlockPos.stream(b.add(-near, 1, -near), b.add(near, 2, near)).allMatch(p -> Ground.open(world, p));
     }
 
     /** For checks: whoever is out in this fight. */

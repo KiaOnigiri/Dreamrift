@@ -529,8 +529,22 @@ final class DevLate {
             check("and one's things are one's own", () -> p.getInventory().count(Items.DIAMOND) == 7 && p.getInventory().count(Items.IRON_SWORD) == 1);
             check("and the house at home is as it was", DevWaking::untouched);
         });
-        // and all nine as they are: then there is nobody to fight
+        // and all nine as they are: then there is nobody to fight. This time there is a rug in the house from wall to wall
+        after(1, () -> rug(true));
         seated(was);
+        after(2, () -> {
+            Table t = table();
+            int shown = ww().getEntitiesByType(net.minecraft.entity.EntityType.BLOCK_DISPLAY, new net.minecraft.util.math.Box(m().shot.dreamt(t.table())).expand(2.0), e -> true).size();
+            check("in a house with a rug from wall to wall the table stands in the house, and the rug lies there under it", () -> m().home.room(t.table()) && t.table().getY() == home.head.getY() && t.rugs().size() == 3 && shown == 3);
+            p.stopRiding();
+        });
+        after(2, () -> {
+            Vec3d chair = Vec3d.ofBottomCenter(m().shot.dreamt(table().own())), to = p.getPos().subtract(chair);
+            note("whoever gets up stands " + to + " from the chair");
+            check("whoever gets up stands beside the chair, and not on it", () -> !p.hasVehicle() && to.horizontalLength() > 0.8 && to.horizontalLength() < 2.6 && Math.abs(to.y) < 0.2);
+            DevWaking.use(ww(), m().shot.dreamt(table().own()));
+        });
+        after(3, () -> check("and sits down again", () -> p.hasVehicle() && table().phase() == Table.Phase.ASKS));
         for (int i = 0; i < Table.NINE; i++) {
             after(2, () -> table().answered(m(), p, table().truth()));
             after(62, () -> {
@@ -542,11 +556,30 @@ final class DevLate {
             t.touched(m(), p, t.he());
             t.answered(m(), p, 0);
         });
-        after(70, () -> check("and one is awake", () -> !SleepManager.isAsleep(p) && p.getWorld() == ow && WakingData.passed(d())));
+        after(70, () -> {
+            check("and one is awake", () -> !SleepManager.isAsleep(p) && p.getWorld() == ow && WakingData.passed(d()));
+            check("and the house with the rug is as it was", DevWaking::untouched);
+        });
         after(5, () -> {
+            rug(false);
             owned(false);
             DevWaking.end();
         });
+    }
+
+    private static final java.util.List<BlockPos> RUG = new java.util.ArrayList<>();
+
+    /** A rug from wall to wall, wherever the floor of the house is bare; or none again. */
+    private static void rug(boolean lies) {
+        for (BlockPos q : BlockPos.iterate(home.o.add(1, 0, 1), home.o.add(11, 0, 8))) {
+            if (lies && ow.getBlockState(q).isAir() && ow.getBlockState(q.down()).isOpaqueFullCube(ow, q.down())) {
+                RUG.add(q.toImmutable());
+            }
+        }
+        RUG.forEach(q -> ow.setBlockState(q, (lies ? net.minecraft.block.Blocks.WHITE_CARPET : net.minecraft.block.Blocks.AIR).getDefaultState(), net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE));
+        if (!lies) {
+            RUG.clear();
+        }
     }
 
     /** A fish that swims before a window, through every window there is: whether it is there, and if not, what became of it. Asked for with -Ddreamrift.waking.fish=true. */
