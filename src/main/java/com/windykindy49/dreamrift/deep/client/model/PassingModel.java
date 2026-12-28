@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.deep.client.model;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.deep.entity.PassingEntity;
+import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.ModelPartBuilder;
@@ -93,7 +94,7 @@ public class PassingModel extends SinglePartEntityModel<PassingEntity> {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
         // the head: broad at the back and running out into a beak, with a slope over the brow
-        ModelPartData head = root.addChild("head", ModelPartBuilder.create().uv(0, 809).cuboid(-46.0F, -30.0F, 92.0F, 92.0F, 37.0F, 58.0F).uv(201, 180).cuboid(-40.0F, -30.0F, 52.0F, 80.0F, 33.0F, 44.0F).uv(750, 750).cuboid(-26.0F, -25.2F, 16.0F, 52.0F, 28.0F, 40.0F).uv(458, 450).cuboid(-20.0F, -18.0F, -3.0F, 40.0F, 22.0F, 25.0F).uv(0, 904).cuboid(-31.0F, -43.0F, 88.0F, 62.0F, 14.0F, 62.0F), ModelTransform.pivot(0.0F, -28.0F, 0.0F));
+        ModelPartData head = root.addChild("head", ModelPartBuilder.create().uv(0, 809).cuboid(-46.0F, -30.0F, 92.0F, 92.0F, 37.0F, 58.0F).uv(201, 180).cuboid(-40.0F, -30.0F, 52.0F, 80.0F, 33.0F, 44.0F, new Dilation(0.2F)).uv(750, 750).cuboid(-26.0F, -25.2F, 16.0F, 52.0F, 28.0F, 40.0F).uv(458, 450).cuboid(-20.0F, -18.0F, -3.0F, 40.0F, 22.0F, 25.0F).uv(0, 904).cuboid(-31.0F, -43.0F, 88.0F, 62.0F, 14.0F, 62.0F), ModelTransform.pivot(0.0F, -28.0F, 0.0F));
         head.addChild("slope_0", ModelPartBuilder.create().uv(374, 863).cuboid(-27.0F, 0.0F, 0.0F, 54.0F, 12.0F, 54.0F), ModelTransform.of(0.0F, -28.0F, 39.0F, 0.3F, 0.0F, 0.0F));
         head.addChild("slope_1", ModelPartBuilder.create().uv(0, 0).cuboid(-19.0F, 0.0F, 0.0F, 38.0F, 10.0F, 44.0F), ModelTransform.of(0.0F, -18.6F, 0.0F, 0.235F, 0.0F, 0.0F));
         head.addChild("crest0", ModelPartBuilder.create().uv(0, 515).cuboid(-9.0F, -4.0F, 0.0F, 18.0F, 6.0F, 28.0F).uv(590, 333).cuboid(-4.0F, -7.0F, 6.8F, 8.0F, 4.0F, 21.0F).uv(910, 82).cuboid(-2.0F, -11.0F, 12.6F, 4.0F, 6.0F, 15.0F), ModelTransform.of(0.0F, -20.0F, 12.0F, 0.3F, 0.0F, 0.0F));
@@ -123,8 +124,8 @@ public class PassingModel extends SinglePartEntityModel<PassingEntity> {
         head.addChild("ball_right", ModelPartBuilder.create().uv(0, 332).mirrored().cuboid(-3.0F, -14.0F, -14.0F, 9.0F, 28.0F, 28.0F), ModelTransform.pivot(-45.0F, -11.0F, 85.0F));
         head.addChild("lid_left", ModelPartBuilder.create().uv(571, 113).cuboid(-6.0F, 0.0F, -17.0F, 11.0F, 9.0F, 34.0F), ModelTransform.pivot(46.0F, -28.0F, 85.0F));
         head.addChild("lid_right", ModelPartBuilder.create().uv(571, 113).mirrored().cuboid(-5.0F, 0.0F, -17.0F, 11.0F, 9.0F, 34.0F), ModelTransform.pivot(-46.0F, -28.0F, 85.0F));
-        head.addChild("underlid_left", ModelPartBuilder.create().uv(0, 475).cuboid(-6.0F, -7.0F, -16.0F, 11.0F, 8.0F, 32.0F), ModelTransform.pivot(45.4F, 6.0F, 85.0F));
-        head.addChild("underlid_right", ModelPartBuilder.create().uv(0, 475).mirrored().cuboid(-5.0F, -7.0F, -16.0F, 11.0F, 8.0F, 32.0F), ModelTransform.pivot(-45.4F, 6.0F, 85.0F));
+        head.addChild("underlid_left", ModelPartBuilder.create().uv(0, 475).cuboid(-6.0F, -7.0F, -16.0F, 11.0F, 8.0F, 32.0F, new Dilation(0.2F)), ModelTransform.pivot(45.4F, 6.0F, 85.0F));
+        head.addChild("underlid_right", ModelPartBuilder.create().uv(0, 475).mirrored().cuboid(-5.0F, -7.0F, -16.0F, 11.0F, 8.0F, 32.0F, new Dilation(0.2F)), ModelTransform.pivot(-45.4F, 6.0F, 85.0F));
         // behind them the gills: dark arches, and two plates that open and shut over them
         head.addChild("arches_left", ModelPartBuilder.create().uv(695, 162).cuboid(-3.0F, -16.0F, 0.0F, 6.0F, 36.0F, 3.0F).uv(226, 180).cuboid(-3.0F, -17.0F, 9.0F, 6.0F, 38.0F, 3.0F).uv(373, 332).cuboid(-3.0F, -16.0F, 18.0F, 6.0F, 36.0F, 3.0F).uv(526, 44).cuboid(-3.0F, -14.0F, 27.0F, 6.0F, 32.0F, 3.0F), ModelTransform.pivot(47.0F, -6.0F, 112.0F));
         head.addChild("arches_right", ModelPartBuilder.create().uv(695, 162).mirrored().cuboid(-3.0F, -16.0F, 0.0F, 6.0F, 36.0F, 3.0F).uv(226, 180).mirrored().cuboid(-3.0F, -17.0F, 9.0F, 6.0F, 38.0F, 3.0F).uv(373, 332).mirrored().cuboid(-3.0F, -16.0F, 18.0F, 6.0F, 36.0F, 3.0F).uv(526, 44).mirrored().cuboid(-3.0F, -14.0F, 27.0F, 6.0F, 32.0F, 3.0F), ModelTransform.pivot(-47.0F, -6.0F, 112.0F));
