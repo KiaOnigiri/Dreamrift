@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from form import Form, Stuff, noise3, moved, FACES
 from skin import Skin, _hash, _smooth
-from tone import tones, blend, at, step
+from tone import tones, blend, at, step, lab
 from px import rgb
 
 SKINS = {}
@@ -461,6 +461,21 @@ def bell():
         if k > 0.70:
             return blend(f.px[t.u, t.v], green if k < 0.80 else pale, 0.34 if k < 0.76 else 0.50)
     f.over(patina, P('wall', 'dome', 'domed', 'crown', 'skirt', 'cornice', 'head', 'sill', 'collar'))
+
+    moss = tones('24483f', '356a5c', '4c8c78', '6fae94', '9ccbb0', n=7)
+
+    def eaten(t):
+        """And where it stands, by the seams of the plates and along their foot, it has eaten into the copper in patches."""
+        if t.face not in ('front', 'top'):
+            return None
+        seam = max(0.0, 1.0 - min(t.fx, t.fw - 1 - t.fx) / 4.0); foot = t.fy / max(1.0, t.fh - 1.0)
+        n = noise3(np.array([[t.x * 1.0, t.y * 1.3, t.z * 0.8]]), 3.4, 31)[0]
+        k = n + 0.22 * seam + (0.30 if t.face == 'front' else 0.12) * foot * foot
+        if k > 0.82:
+            light = lab(f.px[t.u, t.v])[0]
+            tone = moss[int(max(0, min(len(moss) - 1, round(light * 6.0 + (1 if k > 1.0 else 0)))))]
+            return blend(f.px[t.u, t.v], tone, 0.68 if k < 0.88 else 0.90)
+    f.over(eaten, P('wall', 'dome', 'domed', 'crown'))
 
     def rivet(x, y, light=0.11):
         o = f.px[x, y]
