@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.quiet;
 
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.quiet.block.UnfadingCandleBlock;
 import com.windykindy49.dreamrift.quiet.block.VigilBlock;
 import com.windykindy49.dreamrift.quiet.entity.WardEntity;
@@ -42,7 +43,7 @@ public final class Flame extends Thing {
 
     @Override
     boolean still(ServerWorld from) {
-        return !from.isChunkLoaded(this.home) || is(from.getBlockState(this.home));
+        return !Ground.lies(from, this.home) || is(from.getBlockState(this.home));
     }
 
     /** It crackles, and draws itself in. */
@@ -158,7 +159,7 @@ public final class Flame extends Thing {
     /** In the morning it burns with another flame, and that one nobody puts out. If it has been blown out there, it is out here as well: it can be lit again. */
     @Override
     void leave(ServerWorld from, boolean well) {
-        if (!from.isChunkLoaded(this.home)) {
+        if (!Ground.lies(from, this.home)) {
             return;
         }
         BlockState now = from.getBlockState(this.home);

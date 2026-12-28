@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.quiet.guards;
 
 import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.quiet.Duty;
@@ -70,7 +71,7 @@ public class WatchCatEntity extends CatEntity {
     public void mobTick() {
         super.mobTick();
         ServerWorld world = (ServerWorld)this.getWorld();
-        if (this.post != null && !world.isChunkLoaded(this.post)) {
+        if (this.post != null && !Ground.lies(world, this.post)) {
             return;
         }
         // (and there is one of them to a cushion: if another has come in its place while it was away, that one is on duty)

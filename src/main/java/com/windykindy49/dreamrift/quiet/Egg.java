@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.quiet;
 
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.quiet.entity.DawnChickEntity;
 import com.windykindy49.dreamrift.quiet.entity.WardEntity;
 import net.minecraft.block.BlockState;
@@ -40,7 +41,7 @@ public final class Egg extends Thing {
 
     @Override
     boolean still(ServerWorld from) {
-        return !from.isChunkLoaded(this.home) || is(from.getBlockState(this.home));
+        return !Ground.lies(from, this.home) || is(from.getBlockState(this.home));
     }
 
     @Override
@@ -122,7 +123,7 @@ public final class Egg extends Thing {
 
     @Override
     void leave(ServerWorld from, boolean well) {
-        if (!well || !this.duty.well || !from.isChunkLoaded(this.home) || !is(from.getBlockState(this.home))) {
+        if (!well || !this.duty.well || !Ground.lies(from, this.home) || !is(from.getBlockState(this.home))) {
             return;
         }
         from.syncWorldEvent(2001, this.home, net.minecraft.block.Block.getRawIdFromState(from.getBlockState(this.home)));
