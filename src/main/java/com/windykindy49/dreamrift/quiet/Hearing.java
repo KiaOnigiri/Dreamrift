@@ -159,6 +159,10 @@ public final class Hearing implements GameEventListener {
         if (on != null && on.isIn(BlockTags.DAMPENS_VIBRATIONS)) {
             return false;
         }
+        if (event == GameEvent.HIT_GROUND && who instanceof NightComer && !(who instanceof com.windykindy49.dreamrift.quiet.entity.DropEntity)) {
+            // (who comes through walls comes down off a step without a thud: only the drops fall so that one hears it)
+            return false;
+        }
         double loud = loud(event), far = at.distanceTo(Vec3d.ofCenter(this.bed));
         boolean step = event == GameEvent.STEP || event == GameEvent.SWIM || event == GameEvent.FLAP;
         if (far > (step ? NEAR : FAR)) {
