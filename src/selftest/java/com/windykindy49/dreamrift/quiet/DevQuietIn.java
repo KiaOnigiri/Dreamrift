@@ -89,11 +89,21 @@ final class DevQuietIn {
         after(Duty.NODS + 40, () -> {
             check("by a grown man nobody nods off who has not watched over a child yet", !SleepManager.isAsleep(p) && Duty.all().isEmpty() && p.getVehicle() instanceof SeatEntity);
             p.stopRiding();
+            // (with a parrot on their shoulder)
+            net.minecraft.entity.passive.ParrotEntity parrot = net.minecraft.entity.EntityType.PARROT.create(ow);
+            parrot.refreshPositionAndAngles(p.getX(), p.getY(), p.getZ(), 0.0F, 0.0F);
+            parrot.setOwner(p);
+            ow.spawnEntity(parrot);
+            p.setOnGround(true);
+            check("a parrot gets up on their shoulder", parrot.mountOnto(p) && !p.getShoulderEntityLeft().isEmpty());
             sit(p, chair);
         });
         until("one nods off by a child", 400, () -> in(p));
         after(2, () -> {
             duty = Duty.of(p.getUuid());
+            List<net.minecraft.entity.passive.ParrotEntity> birds = ow.getEntitiesByClass(net.minecraft.entity.passive.ParrotEntity.class, new net.minecraft.util.math.Box(at).expand(12.0), e -> e.isOwner(p));
+            check("the parrot has stayed by the chair", birds.size() == 1 && p.getShoulderEntityLeft().isEmpty() && p.getShoulderEntityRight().isEmpty());
+            birds.forEach(net.minecraft.entity.Entity::discard);
             check("and is on the island, on the same chair", duty != null && duty.phase == Duty.RUNS && p.getVehicle() instanceof SeatEntity s && s.chair().equals(duty.island.dreamt(chair)));
             BlockPos here = duty.island.dreamt(at);
             check("the house is there", duty.world.getBlockState(here.add(4, 1, 1)).isOf(Blocks.OAK_PLANKS) && duty.world.getBlockState(here.add(6, 0, 6)).isOf(Blocks.BRICKS) && duty.world.getBlockState(here.add(0, 0, 4)).isOf(Blocks.OAK_DOOR));

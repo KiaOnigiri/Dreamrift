@@ -23,6 +23,7 @@
     "PotionOnBodyMixin",
     "QuietHandMixin",
     "SettingMixin",
+    "ShoulderAccessor",
     "SlipOffMixin",
     "StillBlastMixin",
     "StillHandMixin",
