@@ -179,6 +179,8 @@ public final class DevBed17 {
                 ow().setBlockState(field.add(k, 0, 9), Blocks.FARMLAND.getDefaultState());
                 ow().setBlockState(field.add(k, 1, 9), ((CropBlock)Blocks.WHEAT).withAge(7));
             }
+            ow().setBlockState(field.add(1, 0, 13), Blocks.FARMLAND.getDefaultState());
+            ow().setBlockState(field.add(1, 1, 13), Blocks.MELON_STEM.getDefaultState());
             for (int cz = field.getZ() - 3 >> 4; cz <= field.getZ() + 30 >> 4; cz++) {
                 for (int cx = field.getX() - 3 >> 4; cx <= field.getX() + 3 >> 4; cx++) {
                     ow().setChunkForced(cx, cz, true);
@@ -216,6 +218,7 @@ public final class DevBed17 {
             int sheaves = near(ow(), ItemEntity.class, Vec3d.ofCenter(field.add(0, 1, 9)), 5.0).stream().filter(e -> e.getStack().isOf(Items.WHEAT)).mapToInt(e -> e.getStack().getCount()).sum();
             note("ploughed " + ploughed + " places, " + wide + " of them beside the way; he stands " + (tin.getZ() - field.getZ()) + " blocks on; sheaves " + sheaves + ", the corn " + corn);
             good("behind him lies ploughed land three wide", ploughed >= 60 && wide == 0 && tin.getZ() - field.getZ() > 24.0);
+            good("and what somebody has planted there he goes over and leaves standing", ow().getBlockState(field.add(1, 1, 13)).isOf(Blocks.MELON_STEM));
             good("the ripe corn he has cut and sown again", corn.getBlock() instanceof CropBlock c && c.getAge(corn) < 7 && sheaves >= 3);
             p.setSneaking(true);
             stand(p, ow(), tin.getX(), tin.getY(), tin.getZ() - 1.5, 0.0F, 0.0F);
