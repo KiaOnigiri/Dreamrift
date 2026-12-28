@@ -375,6 +375,10 @@ def walled(g, t, v):
     layers = []; van = t.name.startswith('van')
     # the paint has been out in all weathers as well: rubbed in spots, washed down along the boards; and each board has a nail under the roof and one over the sill
     rp = g.stuff[t.name].ramp; way = flecks(t, 101, 0.85, 0.55, (5, 5)) * 1.0; way = np.where(drips(t, 103, 0.09, (3, 9), 3), -1.0, way); v = seen(v, rp, np.where((side | end) & (board != 0), way, 0.0) * 11.0, t.n)
+    # the platform behind is laid with boards across, and trodden where one steps off
+    deck = (t.n[:, 1] < -0.9) & (t.name == 'coach_body.1'); k = np.floor(z + 600).astype(int); x = t.p[:, 0]; plank = k % 4; foot = noise3(t.p * np.array([1.0, 1.0, 0.6]), 5.0, 109) - np.abs(x) / 40.0
+    v = np.where(deck, v + (dice(k // 4, seed=107) - 0.5) * 0.07 + np.where(plank == 0, -0.15, 0.0) - 0.05 * (foot > 0.42) - 0.04 * (foot > 0.55), v); v = seen(v, rp, np.where(deck & (plank != 0), flecks(t, 111, 0.8, 0.5, (6, 4)), 0) * 10.0, t.n)
+    layers.append((deck & (plank == 2) & np.isin(np.floor(np.abs(x)).astype(int), (4, 14)), rp, seen(v, rp, -26.0, t.n)))
     nail = (side | end) & (board == 3); row = np.floor(y).astype(int); layers.append((nail & np.isin(row, (-21, 1)), rp, seen(v, rp, 13.0, t.n))); layers.append((nail & np.isin(row, (-20, 2)), rp, seen(v, rp, -9.0, t.n)))
     layers.append(((side | end) & (np.abs(y + 23.5) < 0.6), BRASS, 0.70)); layers.append(((side | end) & (np.abs(y - 3.5) < 0.6), BRASS, 0.62))
     if van and t.name == 'van_body':
