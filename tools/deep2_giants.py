@@ -418,10 +418,12 @@ def gaping(g, t, v):
     if base in ('lip_left', 'lip_right', 'rim_left', 'rim_right') or t.name in ('head.3', 'jaw', 'jaw.2'):
         edge = (t.fy == 0) if base.startswith(('rim', 'jaw')) else (t.fy == t.fh - 1)
         v = v + np.where(edge & (np.abs(t.n[:, 1]) < 0.5), 0.12, 0.03)
-    if base.startswith(('body', 'flank', 'temple', 'stalk', 'taper', 'back', 'chamfer', 'arch')):
+    if base.startswith(('body', 'flank', 'temple', 'stalk', 'taper', 'back', 'chamfer', 'arch', 'head', 'lip', 'rim', 'jaw')):
         # where it lives there is hardly any light: its flanks are a shade paler than its back would have them, and flecked, large flecks and small ones, in crowds, so that one makes out what it is that hangs there
-        up = np.abs(t.n[:, 1]) < 0.6; large = flecks(t, 241, 0.75, 0.70, (9, 7), 1.0); large = np.where(large != 0, large, flecks(t, 243, 0.60, 0.70, (9, 7), 1.0)); small = flecks(t, 247, 0.70, 0.62, (6, 5), 0.8)
-        v = v + np.where(up, 0.11, 0.0); v = seen(v, DARK, np.where(large != 0, large * 17.0, small * 12.0) * np.where(up, 1.0, 0.75), t.n)
+        up = np.abs(t.n[:, 1]) < 0.6; face = base.startswith(('head', 'lip', 'rim', 'jaw')); large = flecks(t, 241, 0.75, 0.70, (9, 7), 1.0); large = np.where(large != 0, large, flecks(t, 243, 0.60, 0.70, (9, 7), 1.0)); small = flecks(t, 247, 0.70, 0.62, (6, 5), 0.8)
+        if face: v = v + np.where(side, 0.08, np.where(t.n[:, 1] > 0.6, 0.06, 0.0)); much = np.where(t.n[:, 1] < -0.6, 0.0, np.where(side, 0.9, 0.75))   # (the top of the head is lively enough as it is)
+        else: v = v + np.where(up, 0.11, 0.0); much = np.where(up, 1.0, 0.75)
+        v = seen(v, DARK, np.where(large != 0, large * 17.0, small * 12.0) * much, t.n)
     # what is inside
     black = np.zeros(len(v), bool)
     if t.name.split('.')[0] == 'head': black |= t.n[:, 1] > 0.9
