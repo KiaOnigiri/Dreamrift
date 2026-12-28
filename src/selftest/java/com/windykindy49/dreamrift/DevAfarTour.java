@@ -372,10 +372,10 @@ final class DevAfarTour {
         add("night_morning", 300, (one, two) -> { }, null);
     }
 
-    /** The quiet hour, in five parts: a child, and a smith, the one through the first half of a night and the other through the second, and both wake; the First Cockerel, and the man with the cart in the morning; an egg; a bed of plants. */
+    /** The quiet hour, in twelve parts: a child, and a smith, the one through the first half of a night and the other through the second, and both wake; the First Cockerel, and the man with the cart in the morning; an egg; a bed of plants. And for old hands: somebody of iron, who has five minutes more twice; he who sleeps below, and wakes; a forge, a sack, a cocoon; oneself, and a friend; what all of it has brought. */
     private static void quiet() {
-        for (int part = 0; part < 5; part++) {
-            if (!mine(part, 5)) {
+        for (int part = 0; part < 12; part++) {
+            if (!mine(part, 12)) {
                 continue;
             }
             int kind = part;
@@ -384,6 +384,14 @@ final class DevAfarTour {
             add(k + "ahead", 1200, (one, two) -> { }, (one, two) -> com.windykindy49.dreamrift.core.Ground.comes(one.getServer().getOverworld(), at, 3));
             add(k + "lays", 60, (one, two) -> DevQuietTour.lays(one, kind, at), null);
             each(k + "goes", 100, DevQuietTour::goes, null);
+            if (kind == DevQuietTour.THINGS) {
+                add(k + "stands", 160, (one, two) -> DevQuietTour.things(one), null);
+                each(k + "carried", 200, DevQuietTour::carried, null);
+                each(k + "reads", 120, DevQuietTour::reads, null);
+                each(k + "flies", 260, DevQuietTour::flies, null);
+                each(k + "lands", 60, DevQuietTour::lands, null);
+                continue;
+            }
             each(k + "sits", 700, DevQuietTour::sits, DevQuietTour::there);
             each(k + "there", 200, p -> { }, null);
             if (part < 2) {
@@ -402,6 +410,15 @@ final class DevAfarTour {
                 add(k + "cock", 520, (one, two) -> DevQuietTour.cock(one), null);
                 add(k + "beats", 700, (one, two) -> DevQuietTour.beats(one), (one, two) -> !DevQuietTour.there(one) && !DevQuietTour.there(two));
             } else {
+                if (kind == DevQuietTour.BELOW) {
+                    add(k + "roused", 500, (one, two) -> DevQuietTour.roused(one), null);
+                } else if (kind == DevQuietTour.GOLEM || kind == DevQuietTour.SELF) {
+                    add(k + "asks", 60, (one, two) -> DevQuietTour.asks(one), null);
+                    if (kind == DevQuietTour.GOLEM) {
+                        add(k + "yes", 300, (one, two) -> DevQuietTour.yes(one), null);
+                    }
+                    each(k + "more", 300, DevQuietTour::more, null);
+                }
                 add(k + "ends", 700, (one, two) -> {
                     if (kind < DevQuietTour.COCK) {
                         DevQuietTour.wakes(one);
