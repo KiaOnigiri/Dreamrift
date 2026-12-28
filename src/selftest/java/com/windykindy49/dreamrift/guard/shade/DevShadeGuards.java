@@ -319,6 +319,11 @@ public final class DevShadeGuards {
         after(25, () -> {
             check("and stays there, on a carpet as on the bare ground", out());
             check("every pin that was pulled out has come back", pins() == 5);
+            Muster.enter(ow, at, p.getUuid(), "block.dreamrift.hungry_rug");
+            it().enters(ow);
+            check("where another guard is on the roll with this place that one keeps its line", "block.dreamrift.hungry_rug".equals(Muster.who(ow, at)));
+            Muster.leave(ow, at);
+            it().enters(ow);
             it().interact(p, Hand.MAIN_HAND);
             ow.setBlockState(at, Blocks.CHEST.getDefaultState());
             check("a chest is no floor", !pin(at, 0.5, 0.5) && !out());

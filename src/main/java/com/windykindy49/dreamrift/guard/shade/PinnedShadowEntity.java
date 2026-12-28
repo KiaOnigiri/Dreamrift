@@ -294,9 +294,15 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
         return false;
     }
 
+    /** Whether the line of this place on the roll is free, or its own: where a flower stands or a rug lies it is theirs, and with it what is written there of them. */
+    private boolean lined(ServerWorld w) {
+        String who = Muster.who(w, this.getBlockPos());
+        return who == null || who.equals(this.getType().getTranslationKey());
+    }
+
     /** It is on the roll; off it by itself a minute after nobody has said so any more. */
     void enters(ServerWorld w) {
-        if (this.dreamt) {
+        if (this.dreamt || !this.lined(w)) {
             return;
         }
         Muster.enter(w, this.getBlockPos(), this.owner(), this.getType().getTranslationKey(), w.getServer().getOverworld().getTime() + 1200L);
@@ -468,7 +474,7 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
         this.dataTracker.set(GOING, how);
         this.say(AT, -1);
         this.say(UP, how == WIPED);
-        if (!this.dreamt) {
+        if (!this.dreamt && this.lined(w)) {
             Muster.leave(w, this.getBlockPos());
         }
     }
