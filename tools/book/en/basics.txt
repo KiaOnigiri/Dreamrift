@@ -66,7 +66,7 @@ Of the third place the old interpreters write differently, each in his own way, 
 
 @@ layers.2
 ## What goes with you
-Everything you carried stays on the sleeping body, and not even an End chest will open in a dream. There you have other pockets, and whatever you put in them will wait for the next night.
+Everything you carried stays on the sleeping body, and not even an ender chest will open in a dream. There you have other pockets, and whatever you put in them will wait for the next night.
 
 Dreams gathered in a night melt by morning. Only a [[vial|vial]] saves them: it is one of the few things you can fall asleep with and still have when you wake. There are others. You will know them by their being with you in the morning.
 
