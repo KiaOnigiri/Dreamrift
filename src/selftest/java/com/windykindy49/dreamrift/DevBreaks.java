@@ -46,6 +46,8 @@ import net.minecraft.world.GameMode;
  */
 public final class DevBreaks {
     private static final int SITES = 12, APART = 48, R = 5, HIGH = 140, X = 2000, Z = 2000;
+    /** By its tool, by hand, by one who creates, with its support gone, by something that goes off, and by a piston from two sides. */
+    private static final String TOOLS = "thcsepq";
     private static final String[] WAYS = {"floor", "grass", "wall", "ceiling", "sand", "farmland", "water", "post", "put"};
     /** What gives something else than itself, and what nobody can break: the seal, the altar and the like are only to be had by one who creates. */
     private static final java.util.Set<String> OTHERWISE = java.util.Set.of("dream_lode", "onirite_ore", "sleep_leaves", "offering_bowl", "crypt_seal", "vigil_brazier", "black_altar", "trial_board");
@@ -271,6 +273,28 @@ public final class DevBreaks {
             if (this.tool < 3) {
                 p.interactionManager.tryBreakBlock(at);
                 this.wait = 6;
+            } else if (this.tool == 4) {
+                // something goes off right beside it
+                p.setInvulnerable(true);
+                w.createExplosion(null, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 4.0F, net.minecraft.world.World.ExplosionSourceType.TNT);
+                p.setInvulnerable(false);
+                this.wait = 6;
+            } else if (this.tool >= 5) {
+                // a piston runs into it: once it is pushed against what it stands on, hangs from or leans against, and once from the side
+                Direction to = WAYS[this.way].equals("wall") ? Direction.EAST : WAYS[this.way].equals("ceiling") ? Direction.UP : Direction.DOWN;
+                for (Direction d : this.tool == 5 ? new Direction[]{to} : new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST}) {
+                    BlockPos from = at.offset(d.getOpposite());
+                    while (this.parts.contains(from)) {
+                        from = from.offset(d.getOpposite());
+                    }
+                    BlockPos behind = from.offset(d.getOpposite());
+                    if (!this.parts.contains(behind) && w.getBlockState(from).isReplaceable() && w.getBlockState(behind).isReplaceable()) {
+                        w.setBlockState(from, Blocks.PISTON.getDefaultState().with(net.minecraft.state.property.Properties.FACING, d), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                        w.setBlockState(behind, Blocks.REDSTONE_BLOCK.getDefaultState(), Block.NOTIFY_ALL);
+                        break;
+                    }
+                }
+                this.wait = 14;
             } else {
                 // what it stood on, hung from or leant against is gone
                 String by = WAYS[this.way];
@@ -293,10 +317,11 @@ public final class DevBreaks {
                 Identifier id = Registries.ITEM.getId(e.getStack().getItem());
                 out.merge(id.getNamespace().equals("dreamrift") ? id.getPath() : id.toString(), e.getStack().getCount(), Integer::sum);
             }
-            long left = this.parts.stream().filter(q -> Registries.BLOCK.getId(w.getBlockState(q).getBlock()).getNamespace().equals("dreamrift")).count();
+            // (a piston may have moved it: it is looked for all about)
+            long left = (this.tool >= 5 ? BlockPos.stream(this.o.add(-R, -2, -R), this.o.add(R, 7, R)).map(BlockPos::toImmutable) : this.parts.stream()).filter(q -> Registries.BLOCK.getId(w.getBlockState(q).getBlock()).getNamespace().equals("dreamrift")).count();
             List<String> live = w.getOtherEntities(p, this.box(), e -> !(e instanceof ItemEntity) && !(e instanceof PlayerEntity) && !(e instanceof net.minecraft.entity.ExperienceOrbEntity)).stream()
                 .map(e -> Registries.ENTITY_TYPE.getId(e.getType()).getPath()).toList();
-            this.said.append(this.part).append("thcs".charAt(this.tool)).append(out).append(left > 0 ? " left " + left : "").append(live.isEmpty() ? "" : " alive " + live)
+            this.said.append(this.part).append(TOOLS.charAt(this.tool)).append(out).append(left > 0 ? " left " + left : "").append(live.isEmpty() ? "" : " alive " + live)
                 .append(this.in == null ? "" : " in it " + this.inCount + " by " + this.filled).append(" | ");
             String id = Registries.ITEM.getId(this.item).getPath();
             if (!OTHERWISE.contains(id)) {
@@ -309,13 +334,13 @@ public final class DevBreaks {
                     default -> own == 0 && left == this.parts.size() || own == 1 && left == 0 && kept;
                 };
                 if (!right) {
-                    BAD.add(id + " " + this.part + "thcs".charAt(this.tool) + " " + out + " left " + left + (kept ? "" : ", and what was in it is not all there"));
+                    BAD.add(id + " " + this.part + TOOLS.charAt(this.tool) + " " + out + " left " + left + (kept ? "" : ", and what was in it is not all there"));
                 }
                 if (this.part == 0 && this.tool == 0 && this.parts.size() > 1 && this.whole.contains("N")) {
                     BAD.add(id + ": a piston takes one part of it away from the other (" + this.whole + ")");
                 }
             }
-            if (++this.tool > 3 || this.tool == 3 && this.part > 0) {
+            if (++this.tool >= TOOLS.length() || this.tool == 3 && this.part > 0) {
                 this.tool = 0;
                 if (++this.part >= Math.min(6, this.parts.size())) {
                     this.done();

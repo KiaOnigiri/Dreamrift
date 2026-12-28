@@ -642,6 +642,11 @@ public final class HomeShot implements BlockView {
         return n == null ? null : this.shifted(n);
     }
 
+    /** The upper half of a thing: what there is to keep the lower one keeps. */
+    static boolean keepsNothing(BlockState state, BlockPos at) {
+        return state.getBlock() instanceof net.minecraft.block.BlockEntityProvider b && b.createBlockEntity(at, state) == null;
+    }
+
     /** What the dream has changed in this chunk. */
     void over(Chunk chunk, ChunkPos home) {
         ChunkSection[] into = chunk.getSectionArray();
@@ -651,6 +656,9 @@ public final class HomeShot implements BlockView {
                 into[s].setBlockState(p.getX() & 15, p.getY() & 15, p.getZ() & 15, state, false);
                 if (state.hasBlockEntity()) {
                     NbtCompound thing = this.laidThings.get(p);
+                    if (thing == null && keepsNothing(state, p)) {
+                        return;
+                    }
                     if (thing == null) {
                         thing = new NbtCompound();
                         thing.putInt("x", p.getX());

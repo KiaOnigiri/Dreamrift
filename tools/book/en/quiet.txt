@@ -153,7 +153,11 @@ It lies on the chair, and on the island it is in your hands at once. It strikes 
 @@ quiet_pillow.1
 With the right button a pillow can be **thrown**. It comes back to you.
 
-Against some it is better than a sword. It scatters a draught, it smothers an alarm clock, and it stops [[quiet_cockerel|a cockerel's]] beak.
+Against some it is better than a sword.
+
+?quiet_draught It scatters [[quiet_draught|a draught]].
+?quiet_alarm It smothers [[quiet_alarm|an alarm clock]].
+?quiet_cockerel It stops [[quiet_cockerel|a cockerel's]] beak.
 
 // ------------------------------------------------------------
 @@ quiet_light.title
@@ -177,7 +181,9 @@ Walls are nothing to them either: they see and strike right through.
 
 A guard that has been knocked about is mended with a drop: use one on it.
 
-In the morning all your guards are with you again, and whole. But while [[quiet_cockerel|the cockerel]] is there, none of them stirs.
+In the morning all your guards are with you again, and whole.
+
+?quiet_cockerel But while [[quiet_cockerel|the cockerel]] is there, none of them stirs.
 
 // ------------------------------------------------------------
 @@ quiet_clock.title
@@ -193,14 +199,15 @@ An hour lasts a minute, and between hours there is half a minute of quiet. Befor
 
 @@ quiet_clock.1
 **22:00.** The Sleepless.
-**23:00.** Mosquitoes.
-**0:00.** Drops.
-**1:00.** Somebody walks about the house.
-**2:00.** A draught, and shadows.
-**3:00.** Thoughts.
-**4:00.** The cat.
-**5:00.** Alarm clocks.
-**6:00.** The cockerel.
+?quiet_mosquito **23:00.** Mosquitoes.
+?quiet_drop **0:00.** Drops.
+?quiet_creak **1:00.** Somebody walks about the house.
+?quiet_draught **2:00.** A draught, and shadows.
+?quiet_thought **3:00.** Thoughts.
+?quiet_cat **4:00.** The cat.
+?quiet_alarm **5:00.** Alarm clocks.
+?quiet_cockerel **6:00.** The cockerel.
+?!quiet_cockerel The rest the book writes down once you have heard it.
 
 By things the night goes otherwise: each has visitors of its own.
 
@@ -453,7 +460,11 @@ Watch by a child to the end
 An ordinary candle that burns, of any colour. It has to be brought through till morning, and that is all.
 
 @@ quiet_candle.1
-Those come who put things out: [[quiet_draught|draughts]] and [[quiet_shadow|shadows]]. The Sleepless pinch the wick between two fingers. Drops hiss, if they fall right into the flame.
+Those come whom a flame disturbs. The Sleepless pinch the wick between two fingers.
+
+?quiet_draught [[quiet_draught|Draughts]] blow at it from the doorstep.
+?quiet_shadow [[quiet_shadow|Shadows]] lie down on top of it.
+?quiet_drop [[quiet_drop|Drops]] hiss, if they fall right into it.
 
 **Hold your hands about the flame:** keep the right button down. Behind two hands a gust is hardly felt.
 
@@ -477,7 +488,9 @@ They say a cock lays an egg once in his life. This one does it now and then. The
 @@ quiet_egg.1
 Set it on the floor, a chair beside it, and sit down by night. An egg needs **warmth**: a fire or a bright lamp no more than three blocks off, or better, your hands.
 
-[[quiet_chill|The Chill]] comes for that warmth. And the Sleepless come simply to break it.
+?quiet_chill [[quiet_chill|The Chill]] comes for that warmth.
+?!quiet_chill Somebody else will come for that warmth.
+And the Sleepless come simply to break it.
 
 If it grows cold, no harm is done: it waits for another night.
 
@@ -504,11 +517,11 @@ Watch by a child to the end
 Wheat, carrots, potatoes, beetroot or nether wart, up to twenty-four plants. In the dream all of it is ripe already, and so the hungry come here.
 
 @@ quiet_garden.1
-[[quiet_moth|Moths]] and [[quiet_snail|snails]] eat one plant after another, in three mouthfuls each. **What is left is yours:** in the morning every one of them grows to twice its size, and bears twice as much.
+[[quiet_moth|Some]] come flying and [[quiet_snail|some]] come creeping, and each plant is three mouthfuls to them. **What is left is yours:** in the morning every one of them grows to twice its size, and bears twice as much.
 
 A plant that has been nibbled can be nursed: crouch down to it and keep the right button down. Bone meal helps at once.
 
-At midnight [[quiet_drop|drops]] come. Do not drive them off: a drop that falls on the bed waters it.
+?quiet_drop At midnight [[quiet_drop|drops]] come. Do not drive them off: a drop that falls on the bed waters it.
 
 // ------------------------------------------------------------
 @@ quiet_chill.title
@@ -595,7 +608,7 @@ On the morning after a watch he comes to the chair with his cart. He takes silve
 @@ quiet_watchman.1
 **Carpets**, **dream threads** and **bottles of night**, to save you the errand.
 
-**A night light.** Near it one sleeps in peace, and no draught blows it out. Touch it, and there are stars on the walls, or moons, or fish.
+**The watchman's night light.** Near it one sleeps in peace, and no draught blows it out. Touch it, and there are stars on the walls, or moons, or fish.
 
 **Felt soles.** Use them in your hand, and your boots are silent. A guard that walks can have them as well.
 

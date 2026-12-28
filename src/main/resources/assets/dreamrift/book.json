@@ -10940,7 +10940,12 @@
           "k": "book.dreamrift.quiet_pillow.1"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "quiet_alarm",
+        "quiet_cockerel",
+        "quiet_draught"
+      ]
     },
     {
       "id": "quiet_light",
@@ -10957,7 +10962,10 @@
           "k": "book.dreamrift.quiet_light.1"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "quiet_cockerel"
+      ]
     },
     {
       "id": "quiet_clock",
@@ -10974,7 +10982,17 @@
           "k": "book.dreamrift.quiet_clock.1"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "quiet_alarm",
+        "quiet_cat",
+        "quiet_cockerel",
+        "quiet_creak",
+        "quiet_draught",
+        "quiet_drop",
+        "quiet_mosquito",
+        "quiet_thought"
+      ]
     },
     {
       "id": "quiet_sleepless",
@@ -11241,6 +11259,11 @@
       ],
       "items": [
         "dreamrift:quiet_unfading_candle"
+      ],
+      "grows": [
+        "quiet_draught",
+        "quiet_drop",
+        "quiet_shadow"
       ]
     },
     {
@@ -11264,6 +11287,9 @@
       ],
       "items": [
         "dreamrift:quiet_egg"
+      ],
+      "grows": [
+        "quiet_chill"
       ]
     },
     {
@@ -11281,7 +11307,10 @@
           "k": "book.dreamrift.quiet_garden.1"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "quiet_drop"
+      ]
     },
     {
       "id": "quiet_chill",

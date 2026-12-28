@@ -121,8 +121,12 @@ public final class StrangeTest2 {
             away(anna);
         });
         // (the ground there has to be awake first)
-        after(1, () -> com.windykindy49.dreamrift.DevBedDoor.hold(() -> ow.shouldTickBlockPos(AT)));
-        after(12, () -> onto(EntityType.ZOMBIE));
+        after(1, () -> com.windykindy49.dreamrift.DevBedDoor.hold(() -> ow.getWorldChunk(AT).getLevelType().isAfter(net.minecraft.server.world.ChunkLevelType.ENTITY_TICKING) && ow.shouldTickEntity(AT)));
+        // (and it is as full as when it was laid, however long that has taken)
+        after(12, () -> {
+            StrangeRug.sated(ow, AT, HungryRugEntity.FULL);
+            onto(EntityType.ZOMBIE);
+        });
         after(15, () -> {
             check("so nobody is rolled up at once", mood() == Mood.FULL && !Sway.has(guest));
             check("and a comparator beside it says so", ow.getBlockState(AT).getComparatorOutput(ow, AT) >= 10 && ow.getBlockState(AT).getComparatorOutput(ow, AT) <= 14);
@@ -260,6 +264,20 @@ public final class StrangeTest2 {
         });
         after(3, () -> {
             check("laid again it is hungry at once", mood() == Mood.HUNGRY && ow.getBlockState(AT).get(HungryRugBlock.STRANGERS) && Muster.of(server, anna.getUuid()) == 1);
+            onto(EntityType.ZOMBIE);
+        });
+        after(8, () -> {
+            check("somebody is in it", mood() == Mood.HOLDS && Sway.has(guest));
+            List<ItemStack> as = drops();
+            ow.breakBlock(AT, false);
+            check("if it is taken away under them they are free, and none the worse", !Sway.has(guest) && guest.isAlive() && guest.getHealth() == guest.getMaxHealth());
+            clear();
+            hold(anna, as.size() == 1 ? as.get(0) : ItemStack.EMPTY);
+            click(anna, AT.down(), Direction.UP);
+        });
+        after(3, () -> {
+            check("and laid again it is as full as after any meal", mood() == Mood.FULL && rug().left() > HungryRugEntity.FULL - 20);
+            hungry();
             DreamerState.of(anna).memory.remove("bogey");
             hold(anna, ItemStack.EMPTY);
             click(anna, AT, Direction.UP);
@@ -289,6 +307,13 @@ public final class StrangeTest2 {
             note("in the dream it " + mood(StrangeDream.world(anna), dreamt) + ", the guest is " + guest.getPos().distanceTo(Vec3d.ofBottomCenter(dreamt)) + " off, " + guest);
             check("whoever has walked into a dream unasked is held there as a monster is", mood(StrangeDream.world(anna), dreamt) == Mood.HOLDS && guest.isAlive());
             check("broken there it leaves nothing", Block.getDroppedStacks(StrangeDream.world(anna).getBlockState(dreamt), StrangeDream.world(anna), dreamt, StrangeDream.world(anna).getBlockEntity(dreamt), anna, ItemStack.EMPTY).isEmpty());
+            ServerWorld dw = StrangeDream.world(anna);
+            BlockPos over = dreamt.up(8);
+            for (Block b : new Block[]{com.windykindy49.dreamrift.quiet.QuietThings.THROWER, com.windykindy49.dreamrift.quiet.QuietThings.SINGER, com.windykindy49.dreamrift.quiet.QuietThings.CAT_POST}) {
+                dw.setBlockState(over, b.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                check("nor does " + b.getTranslationKey() + " that is only dreamt", Block.getDroppedStacks(dw.getBlockState(over), dw, over, dw.getBlockEntity(over), anna, ItemStack.EMPTY).isEmpty());
+                dw.setBlockState(over, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
+            }
             DreamerState.of(anna).nightmare = "darkness";
         });
         after(20, () -> {

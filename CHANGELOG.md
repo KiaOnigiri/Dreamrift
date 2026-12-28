@@ -70,6 +70,10 @@ What changed from version to version, the newest first. The in-game book says ho
 - Whoever goes by and does not care for either has lost nothing: nothing of theirs is touched, and by morning there is nothing to see.
 - 114 sounds, 4 deeds, 4 chapters of the book, 32 numbers for a server to set.
 
+**Mended.**
+
+- What hangs on a wall or from a ceiling breaks off when a piston runs into it, as it does in the game: lamps, mirrors, pictures, radiators, ivy, chandeliers and the like came out double.
+
 ## 1.4.0
 
 **The Thirteenth Hour, to the top of the house.** Behind the landing after No. 60 the door opens now, and there are forty numbers more. The last of them is No. 100, and in No. 100 stands a clock.

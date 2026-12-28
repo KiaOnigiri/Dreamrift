@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.core;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.bed.block.BedThings;
 import com.windykindy49.dreamrift.deep.DeepThings;
+import com.windykindy49.dreamrift.guard.night.NightGuards;
 import com.windykindy49.dreamrift.hotel.HotelBlocks;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import com.windykindy49.dreamrift.registry.ModBlocks;
@@ -25,7 +26,7 @@ public final class Burning {
     public static void init() {
         // (how easily it catches, and how fast it is gone: the game's own numbers for its logs, planks, bookshelves, wool, carpets, vines and grass)
         burn(5, 5, ModBlocks.SLEEP_LOG);
-        burn(5, 20, ModBlocks.SLEEP_PLANKS, HotelBlocks.GILT, HotelBlocks.BOARDS, HotelBlocks.SHELF, HotelBlocks.TABLE, HotelBlocks.COAT_RACK);
+        burn(5, 20, ModBlocks.SLEEP_PLANKS, HotelBlocks.GILT, HotelBlocks.BOARDS, HotelBlocks.SHELF, HotelBlocks.TABLE, HotelBlocks.COAT_RACK, NightGuards.MOON_TUB);
         burn(60, 20, ModBlocks.NEST_WATTLE, ModBlocks.NEST_TWIGS, HotelBlocks.CURTAIN, HotelBlocks.PORTIERE, HotelBlocks.SHEET, HotelBlocks.COATS, DeepThings.DRIFT, DeepThings.DRIFT_LAYER);
         burn(30, 60, ModBlocks.SLEEP_LEAVES, ModBlocks.CLOUD_WOOL, ModBlocks.MATTED_DREAM, HotelBlocks.VELVET, HotelBlocks.LINEN, HotelBlocks.LINING, HotelBlocks.QUILTED, DeepThings.PAPER_LEAVES,
             DeepThings.LINEN, DeepThings.FLANNEL, DeepThings.HAIR, DeepThings.STITCH, DeepThings.PIPING);
@@ -33,7 +34,7 @@ public final class Burning {
         burn(15, 100, HotelBlocks.IVY);
         burn(60, 100, ModBlocks.SLEEP_GRASS);
         // (and in a stove as well: wood as long as planks, cloth as long as wool)
-        heats(300, HotelBlocks.GILT, HotelBlocks.BOARDS, HotelBlocks.SHELF, HotelBlocks.TABLE, HotelBlocks.COAT_RACK, HotelBlocks.ARMCHAIR, HotelBlocks.BANQUETTE, BedThings.BOOK_PILE, QuietThings.CHAIR);
+        heats(300, HotelBlocks.GILT, HotelBlocks.BOARDS, HotelBlocks.SHELF, HotelBlocks.TABLE, HotelBlocks.COAT_RACK, HotelBlocks.ARMCHAIR, HotelBlocks.BANQUETTE, BedThings.BOOK_PILE, NightGuards.MOON_TUB, QuietThings.CHAIR);
         heats(100, ModBlocks.CLOUD_WOOL, HotelBlocks.VELVET, HotelBlocks.LINEN, HotelBlocks.LINING, HotelBlocks.QUILTED, DeepThings.LINEN, DeepThings.FLANNEL, DeepThings.HAIR, DeepThings.STITCH, DeepThings.PIPING);
         for (Block b : Registries.BLOCK) {
             String id = Registries.BLOCK.getId(b).getNamespace().equals(Dreamrift.ID) ? Registries.BLOCK.getId(b).getPath() : "";

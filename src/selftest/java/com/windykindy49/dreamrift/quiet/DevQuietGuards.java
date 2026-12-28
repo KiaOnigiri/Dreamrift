@@ -337,12 +337,15 @@ public final class DevQuietGuards {
             check("nobody has a place the fewer for any of them", Muster.here(duty.world, isl(0, 30, 0)) == 0 && Muster.of(server, p.getUuid()) == awake);
             calm(true);
             foe = comes(Hours.Who.CREAK, isl(12, 0, 6), false);
-            // (there are others about who would make short work of it)
-            foe.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(400.0);
-            foe.setHealth(400.0F);
+            // (there are others about who would make short work of it; but whoever has more life in them than this is too great to be held)
+            foe.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(140.0);
+            foe.setHealth(140.0F);
         });
         until("the owl of the house points out one whom nobody sees", 60, () -> calm(Foes.marked(foe)));
-        until("the spindle of the house holds them", 200, () -> calm(((Comer)foe).mind().way() == Mind.Way.HELD));
+        until("the spindle of the house holds them", 200, () -> {
+            foe.setHealth(foe.getMaxHealth());
+            return calm(((Comer)foe).mind().way() == Mind.Way.HELD);
+        });
         until("and a cat like the one at home sits on its cushion", 100, () -> calm(near(duty.world, WatchCatEntity.class, isl(-9, 0, 0), 3.0) != null));
         after(1, () -> {
             clear();
@@ -414,7 +417,8 @@ public final class DevQuietGuards {
         all.add(new Kind("the spindle", () -> NightGuards.SPINDLE_ITEM, Hours.Who.SLEEPLESS, behind, false, () -> clicks(p, duty.world, new ItemStack(ModItems.DREAM_THREAD), here(), false), 200, () -> ((Comer)foe).mind().way() == Mind.Way.HELD));
         all.add(new Kind("the door to nowhere", () -> Strange.NOWHERE_DOOR_ITEM, Hours.Who.SLEEPLESS, new BlockPos(8, 0, 8), true, nothing, 900, DevQuietGuards::jumps));
         all.add(new Kind("the hungry rug", () -> Strange.HUNGRY_RUG_ITEM, Hours.Who.SLEEPLESS, HERE, true, nothing, 100, () -> ((Comer)foe).mind().way() == Mind.Way.HELD && hurt()));
-        all.add(new Kind("the scarecrow", () -> Strange.SCARECROW_ITEM, Hours.Who.SLEEPLESS, behind, false, nothing, 200, () -> foe.isRemoved()));
+        // (whoever has no will of their own it takes for a figure somebody has set up)
+        all.add(new Kind("the scarecrow", () -> Strange.SCARECROW_ITEM, Hours.Who.SLEEPLESS, behind, true, nothing, 200, () -> foe.isRemoved()));
         all.add(new Kind("the pinned shadow", () -> ShadeGuards.SHADOW_PIN, Hours.Who.SLEEPLESS, new BlockPos(12, 0, 3), false, () -> wall(Blocks.STONE.getDefaultState()), 200, () -> {
             // (nobody plays them, and so nobody lets their arm sink again)
             if (duty.world.getTime() % 40L == 20L) {
@@ -632,7 +636,66 @@ public final class DevQuietGuards {
             }
             return true;
         });
+        // ---- and awake: what is taken up, and what becomes of them all when something goes off beside them, whatever they have in them
         after(1, () -> {
+            clicks(p, ow, ItemStack.EMPTY, about(8), false);
+            Dreamer d = DreamerState.of(p);
+            boolean had = d.memory.contains("bogey");
+            String bogey = d.memory.getString("bogey");
+            d.memory.putString("bogey", "");
+            check("a box is taken up as if it were new", ItemStack.canCombine(taken(about(8)), new ItemStack(QuietThings.SINGER_ITEM)));
+            d.memory.putString("bogey", "beaten");
+            int left = keeps(ow, about(8)).getInt("Left");
+            ItemStack wound = taken(about(8));
+            ow.breakBlock(about(8), false);
+            clicks(p, ow, wound, about(8).down(), true);
+            check("but with the Bogey beaten it is wound as far as it was, and sings on", left > 0 && ow.getBlockState(about(8)).isOf(QuietThings.SINGER) && keeps(ow, about(8)).getInt("Left") == left
+                && p.getUuid().equals(keeps(ow, about(8)).getUuid("Owner")));
+            if (had) {
+                d.memory.putString("bogey", bogey);
+            } else {
+                d.memory.remove("bogey");
+            }
+            ow.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new Box(b).expand(30.0), e -> true).forEach(Entity::discard);
+            p.teleport(ow, b.getX() + 0.5, b.getY() + 40.0, b.getZ() + 0.5, 0.0F, 0.0F);
+            p.setNoGravity(true);
+        });
+        after(3, () -> {
+            java.util.Map<Item, Integer> all = new java.util.HashMap<>();
+            CatEntity own = null;
+            boolean well = false;
+            for (int n = 0; n < ABOUT.length; n++) {
+                Vec3d at = Vec3d.ofCenter(about(n));
+                ow.createExplosion(null, at.x, at.y, at.z, 2.5F, net.minecraft.world.World.ExplosionSourceType.TNT);
+                for (net.minecraft.entity.ItemEntity e : ow.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new Box(b).expand(30.0), e -> e.isAlive())) {
+                    all.merge(e.getStack().getItem(), e.getStack().getCount(), Integer::sum);
+                    e.discard();
+                }
+                if (own == null) {
+                    // (it is out as soon as its cushion is gone; what goes off after that beside it is its own business)
+                    own = ow.getEntitiesByClass(CatEntity.class, new Box(about(9)).expand(8.0), e -> e.isAlive() && !(e instanceof WatchCatEntity)).stream().findFirst().orElse(null);
+                    well = own != null && own.getHealth() == own.getMaxHealth();
+                }
+            }
+            note("blown up they leave " + all);
+            StringBuilder wrong = new StringBuilder();
+            for (Item i : things()) {
+                int n = all.getOrDefault(i, 0) + (i == NightGuards.MOONFLOWER_ITEM ? all.getOrDefault(NightGuards.BULB, 0) : 0);
+                if (n != 1) {
+                    wrong.append(' ').append(n).append(' ').append(i);
+                }
+            }
+            check("blown up each of them is there once" + wrong, wrong.isEmpty());
+            check("and the book with them", all.getOrDefault(Items.WRITTEN_BOOK, 0) == 1);
+            boolean none = true;
+            for (int n = 0; n < ABOUT.length; n++) {
+                none &= !ow.getBlockState(about(n)).isIn(Muster.GUARDS) && !ow.getBlockState(about(n).up()).isIn(Muster.GUARDS);
+            }
+            check("no half of any is left", none);
+            check("and one's own cat sits where its cushion was, and nothing has happened to it", own != null && own.isOwner(p) && well);
+        });
+        after(1, () -> {
+            p.setNoGravity(false);
             NowhereDoorEntity.LOCKED = locked;
             HungryRugEntity.FULL = full;
             ScarecrowEntity.EVERY = every;
@@ -646,6 +709,13 @@ public final class DevQuietGuards {
                 ow.setBlockState(about(n), Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
             }
             DevHouses.hold(ow, b, false);
+            DevSelfTest.day();
         });
+    }
+
+    /** What whoever breaks this has of it. */
+    private static ItemStack taken(BlockPos q) {
+        List<ItemStack> all = Block.getDroppedStacks(ow.getBlockState(q), ow, q, ow.getBlockEntity(q), p, ItemStack.EMPTY);
+        return all.size() == 1 ? all.get(0) : ItemStack.EMPTY;
     }
 }

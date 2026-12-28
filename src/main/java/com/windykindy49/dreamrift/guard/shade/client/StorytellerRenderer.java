@@ -70,7 +70,7 @@ final class StorytellerRenderer implements BlockEntityRenderer<StorytellerEntity
                 float licks = 1.0F + 0.12F * MathHelper.sin((e.getWorld() == null ? 0.0F : e.getWorld().getTime() % 24000L + delta) * 0.9F);
                 m.translate(2.5F / 16.0F, 14.0F / 16.0F, 5.5F / 16.0F);
                 m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-1.6F * rocks));
-                m.scale(1.0F, licks, 1.0F);
+                m.scale(1.08F, licks, 1.08F);
                 m.translate(-2.5F / 16.0F, -14.0F / 16.0F, -5.5F / 16.0F);
                 this.blocks.getModelRenderer().render(m.peek(), new Alight(to.getBuffer(TexturedRenderLayers.getEntityCutout()), up.x, up.y, up.z), state, flame, 1.0F, 1.0F, 1.0F, FULL, overlay);
                 m.pop();
@@ -84,7 +84,7 @@ final class StorytellerRenderer implements BlockEntityRenderer<StorytellerEntity
                 m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(22.5F));
                 m.translate(0.05 * (1.0F - open), 0.0, -0.19 * (1.0F - open));
                 m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-90.0F * (1.0F - open)));
-                this.book.setPageAngles(0.0F, 0.1F, 0.9F - 0.8F * flip * (flip < 1.0F ? 1.0F : 0.0F), 1.2F * open);
+                this.book.setPageAngles(0.0F, 0.1F, 0.9F - 0.8F * flip * (flip < 1.0F ? 1.0F : 0.0F), 0.12F + 1.08F * open);
                 this.book.renderBook(m, to.getBuffer(RenderLayer.getEntitySolid(BOOK)), e.telling() ? Math.max(light & 0xFFFF, 0xC0) | light & 0xFFFF0000 : light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
             }
             m.pop();

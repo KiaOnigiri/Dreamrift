@@ -27,7 +27,7 @@ public final class Straw {
     /** After how many false mornings that have been seen through it is there for the first time; and how many go by without it when somebody has taken it along. */
     public static int FIRST = 1, AGAIN = 3;
     /** How far from the house it stands the first time, the second, and so on: at the least, and at the most. */
-    private static final int[][] NEAR = {{26, 35}, {18, 25}, {12, 17}, {8, 11}, {5, 7}};
+    static final int[][] NEAR = {{26, 35}, {18, 25}, {12, 17}, {8, 11}, {5, 7}};
     private static final String TIMES = "straw", COMES = "straw_comes";
 
     private Straw() {
@@ -59,9 +59,30 @@ public final class Straw {
         Random dice = new Random(m.owner.getLeastSignificantBits() * 31L + m.straw);
         Vec3d house = m.home.middle();
         BlockPos best = null;
+        // (where there is no place so far off, for the house lies on a slope, by the water or in a wood, it stands a little nearer, or else farther away; otherwise it would never be seen there at all)
+        for (int k = 0; best == null && k < NEAR.length; k++) {
+            best = m.straw + k < NEAR.length ? place(m, dice, m.straw + k) : null;
+            best = best == null && k > 0 && m.straw >= k ? place(m, dice, m.straw - k) : best;
+        }
+        if (best == null) {
+            m.straw = -1;
+            return;
+        }
+        Vec3d by = house.subtract(Vec3d.ofBottomCenter(best));
+        net.minecraft.block.BlockState s = Strange.SCARECROW.getDefaultState().with(ScarecrowBlock.FACING, Direction.getFacing(by.x, 0.0, by.z));
+        NbtCompound n = new NbtCompound();
+        n.putString("id", "dreamrift:scarecrow");
+        n.putBoolean("Wild", true);
+        m.shot.put(best, s, n);
+        m.shot.put(best.up(), s.with(ScarecrowBlock.HALF, DoubleBlockHalf.UPPER));
+    }
+
+    /** Somewhere so far from the house where it can stand; null if there is no such place. */
+    private static BlockPos place(Morning m, Random dice, int near) {
+        BlockPos best = null;
         double most = -1.0;
         for (int i = 0; i < 40; i++) {
-            BlockPos p = m.home.ground(dice, NEAR[m.straw][0], NEAR[m.straw][1]);
+            BlockPos p = m.home.ground(dice, NEAR[near][0], NEAR[near][1]);
             if (p == null) {
                 break;
             }
@@ -79,17 +100,7 @@ public final class Straw {
                 most = seen;
             }
         }
-        if (best == null) {
-            m.straw = -1;
-            return;
-        }
-        Vec3d by = house.subtract(Vec3d.ofBottomCenter(best));
-        net.minecraft.block.BlockState s = Strange.SCARECROW.getDefaultState().with(ScarecrowBlock.FACING, Direction.getFacing(by.x, 0.0, by.z));
-        NbtCompound n = new NbtCompound();
-        n.putString("id", "dreamrift:scarecrow");
-        n.putBoolean("Wild", true);
-        m.shot.put(best, s, n);
-        m.shot.put(best.up(), s.with(ScarecrowBlock.HALF, DoubleBlockHalf.UPPER));
+        return best;
     }
 
     /** The dreamer is in a morning in which it stands: the next time it is nearer. */

@@ -56,7 +56,7 @@ public final class Slumber {
 
     /**
      * Animals sleep at night; the undead sleep by day where it is dark. So there are sleepers about without anyone throwing sand.
-     * A creature that is hunting, in love, ridden or on a lead stays awake; running close by wakes a sleeper.
+     * A creature that is hunting, in love, ridden or on a lead stays awake, and so does one that somebody who stands guard calls or holds; running close by wakes a sleeper.
      */
     private static void natural(net.minecraft.server.MinecraftServer server) {
         if (server.getTicks() % 10 == 0) {
@@ -91,7 +91,7 @@ public final class Slumber {
                 boolean animal = mob instanceof net.minecraft.entity.passive.AnimalEntity a && !a.isInLove();
                 boolean undead = mob.isUndead() && mob.getWorld().getLightLevel(mob.getBlockPos()) <= 5 && !mob.getWorld().isSkyVisible(mob.getBlockPos());
                 if (!(animal && !day || undead && day) || immune(mob) || mob.getTarget() != null || mob.isLeashed() || mob.hasPassengers() || mob.hasVehicle()
-                    || mob.isAiDisabled() || mob.getAttacker() != null || mob.isTouchingWater() || mob.getRandom().nextInt(4) != 0 || mob.squaredDistanceTo(player) < 9.0) {
+                    || mob.isAiDisabled() || mob.getAttacker() != null || mob.isTouchingWater() || com.windykindy49.dreamrift.guard.Mind.busy(mob) || mob.getRandom().nextInt(4) != 0 || mob.squaredDistanceTo(player) < 9.0) {
                     continue;
                 }
                 sleep(mob, 12000);

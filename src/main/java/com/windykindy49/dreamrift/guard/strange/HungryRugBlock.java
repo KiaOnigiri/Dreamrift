@@ -139,7 +139,8 @@ public class HungryRugBlock extends BlockWithEntity {
         if (builder.getOptional(LootContextParameters.BLOCK_ENTITY) instanceof HungryRugEntity r && Muster.won(builder.getWorld().getServer(), r.owner(), Muster.Won.BOGEY)) {
             for (ItemStack s : as) {
                 if (s.isOf(Strange.HUNGRY_RUG_ITEM)) {
-                    s.getOrCreateSubNbt(BlockItem.BLOCK_ENTITY_TAG_KEY).putInt("Left", r.left());
+                    // (one that still had somebody in it has had its meal)
+                    s.getOrCreateSubNbt(BlockItem.BLOCK_ENTITY_TAG_KEY).putInt("Left", state.get(MOOD) == Mood.HOLDS ? HungryRugEntity.FULL : r.left());
                     if (state.get(STRANGERS)) {
                         s.getOrCreateSubNbt(BlockItem.BLOCK_ENTITY_TAG_KEY).putBoolean("Strangers", true);
                     }
