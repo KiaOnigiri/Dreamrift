@@ -557,6 +557,8 @@ public final class DevKeptThings {
         after(1, () -> {
             next = new Comers();
             check("somebody comes for the next flower too, forty blocks off", next.walks(ow, KeptThings.DUSK_HARE, beyond(), 1, 100000));
+            // (a flower that is open has long been leading somebody when the first of them comes)
+            next.tick(ow, beyond());
         });
         until("a hare has got in through the glass and had its bite", 500, () -> {
             if (ow.getTime() % 5L == 0L) {
