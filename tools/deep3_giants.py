@@ -37,6 +37,7 @@ def edge(w, x):
 D.BODIES['InsomniaModel.java'] = ('.*', r'fore\d|hind\d|.*ball|.*iris|.*lid|.*vein|train|feeler|horn|tuft|link|watch|brush|over|under|coil|foot|shin')
 
 D.BODIES['TrainModel.java'] = (r'drive|idle|rod|piston|cab|link|pad|buffer|lamp|step', r'drive|idle|rod|piston|rail|coach_post|coach_rail|step|link|pad|buffer|lamp|tail_lamp|van_lamp|chimney|fire')
+D.SEEN['TrainModel.java'] = {'van_door': 'bottom', 'bunker': 'front'}
 
 FUR = ramp('16131f', '28243a', '433e58', '67627d', '908b9f', 'b8b3bd', 'd9d4d5', 'f0ebe4', 'fdf9f0', n=26)
 ASH = ramp('17111d', '291f33', '40324b', '5b4a63', '78667b', '988692', 'b8a9ab', 'd6cbc4', 'efe7da', n=26)
@@ -335,7 +336,7 @@ def cabbed(g, t, v):
     layers.append((line, BRASS, 0.72))
     if n == 'cab':                                                             # two round windows look ahead over the boiler
         d = np.hypot(x - 9.5, y + 23.5); layers.append((d < 4.2, BRASS, 0.62)); layers.append((d < 3.2, LAMP, 0.72 - 0.05 * d))
-    if n == 'cab.10':
+    if n == 'cab.11':                                                          # a lit window looks back over the coal
         layers.append(((np.abs(x) < 9) & (y > -22) & (y < -10), LAMP, 0.58 - 0.012 * np.abs(x) * 2)); layers.append(((np.abs(x) < 9) & (y > -22) & (y < -10) & ((np.floor(x) == 0) | (np.floor(x) == 8)), WOOD, 0.4))
     return snowed(t, v, layers)
 
@@ -397,7 +398,7 @@ def train():
     # what of it gives light: the panes, the lamps, the fire
     img = g.img.copy(); keep = np.zeros(img.shape[:2], bool)
     for n in g.geo:
-        if not re.match(r'coach_body$|coach_door|lamp|van_lamp|tail_lamp|fire|cab$|cab\.10', n): continue
+        if not re.match(r'coach_body$|coach_door|lamp|van_lamp|tail_lamp|fire|cab$|cab\.11', n): continue
         t = g.texels(n); c = img[t.v, t.u].astype(int); keep[t.v, t.u] |= (c[:, 0] > 190) & (c[:, 1] > 120) & (c[:, 2] < 240) & (c[:, 0] - c[:, 2] > 20) & ((c[:, 1] > 150) | bool(re.match('fire|tail', n)))
     img[~keep] = 0; g.img = img; g.save('train_glow'); print('train', g.w, g.h)
 
