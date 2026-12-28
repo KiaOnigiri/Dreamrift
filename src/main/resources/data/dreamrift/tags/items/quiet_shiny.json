@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "dreamrift:quiet_moonlight",
+    "dreamrift:quiet_silver_hour",
+    "minecraft:gold_nugget",
+    "minecraft:iron_nugget",
+    "minecraft:gold_ingot",
+    "minecraft:diamond",
+    "minecraft:emerald",
+    "minecraft:glowstone_dust",
+    "minecraft:amethyst_shard"
+  ]
+}

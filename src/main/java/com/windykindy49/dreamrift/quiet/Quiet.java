@@ -76,13 +76,13 @@ public final class Quiet {
         return d.memory.getCompound(DATA);
     }
 
-    private static NbtCompound peek(Dreamer d) {
+    static NbtCompound peek(Dreamer d) {
         return d == null ? new NbtCompound() : d.memory.getCompound(DATA);
     }
 
     /**
      * Whom one may watch over. A child in its cradle from the first (0); once a child has slept through a whole night by one, grown people, cats, and things that need a quiet night (1); once
-     * the Night Terror is beaten, the golem, a friend, the forge, the sack of the Sandman (2); once the Eater of Dreams is, oneself, the lighthouse and the cocoon (3); and an old hand, the Warden (4).
+     * the Night Terror is beaten, the golem, a friend, the forge, the sack of the Sandman (2); once the Eater of Dreams is, oneself and the cocoon (3); and an old hand, the Warden (4).
      */
     static boolean open(MinecraftServer server, UUID who, int stage) {
         if (stage <= 0) {
@@ -106,6 +106,49 @@ public final class Quiet {
         return d != null && d.count(WATCHES) >= OLD_HAND;
     }
 
+    /** Whether somebody watches over the sleep of this player just now. */
+    public static boolean watched(UUID who) {
+        return ON != 0 && Duty.over(who);
+    }
+
+    /** From now on they are not weary for a day and a night, whatever they have dreamt, and nothing comes down out of the sky for want of sleep. */
+    static void unwearied(MinecraftServer server, UUID who) {
+        Dreamer d = DreamerState.peek(server, who);
+        if (d != null) {
+            data(d).putLong("unwearied", server.getOverworld().getTime() + 24000L);
+            DreamerState.of(server).markDirty();
+        }
+    }
+
+    /** Whether the Sandman has not forgotten yet that they have watched over his sack. */
+    static boolean favoured(ServerPlayerEntity player) {
+        return peek(DreamerState.peek(player.getServer(), player.getUuid())).getLong("favour") > player.getServer().getOverworld().getTime();
+    }
+
+    /** What he asks of them at his stall then. */
+    public static void favours(ServerPlayerEntity player, net.minecraft.village.TradeOfferList goods) {
+        Sack.cheaper(player, goods);
+    }
+
+    /** Whether they still are so. */
+    static boolean fresh(ServerPlayerEntity player) {
+        return peek(DreamerState.peek(player.getServer(), player.getUuid())).getLong("unwearied") > player.getServer().getOverworld().getTime();
+    }
+
+    /** Once a second. */
+    private static void freshens(MinecraftServer server) {
+        if (ON == 0 || server.getTicks() % 20 != 9) {
+            return;
+        }
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            if (fresh(p)) {
+                p.removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);
+                p.resetStat(net.minecraft.stat.Stats.CUSTOM.getOrCreateStat(net.minecraft.stat.Stats.TIME_SINCE_REST));
+            }
+            Sack.pays(p);
+        }
+    }
+
     /** Whether this one has stood so many watches that their chair folds up. */
     public static boolean veteran(ServerPlayerEntity player) {
         return ON != 0 && DreamerState.of(player).count(WATCHES) >= VETERAN;
@@ -117,7 +160,9 @@ public final class Quiet {
         Firm.init();
         Restless.init();
         QuietLearn.init();
+        Stripes.init();
         ServerTickEvents.END_SERVER_TICK.register(Duty::tick);
+        ServerTickEvents.END_SERVER_TICK.register(Quiet::freshens);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> Duty.stop());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> QuietWorld.forget());
         // whoever is struck down there starts up on their chair, and has lost nothing

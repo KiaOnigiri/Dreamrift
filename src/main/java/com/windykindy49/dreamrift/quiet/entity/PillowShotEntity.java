@@ -76,6 +76,13 @@ public class PillowShotEntity extends Entity {
     }
 
     private static final double WEIGHT = 0.032;
+    /** How many times as hard as others it strikes. */
+    private float harder = 1.0F;
+
+    public PillowShotEntity harder(double much) {
+        this.harder = (float)much;
+        return this;
+    }
 
     /** Whether it is on its way back. */
     public boolean home() {
@@ -170,7 +177,7 @@ public class PillowShotEntity extends Entity {
             double near = 1.0 - Math.min(1.0, off.length() / (BURSTS + 0.8));
             // (a large thought that lies about there would only go to pieces)
             if (near > 0.0 && com.windykindy49.dreamrift.guard.Foes.monster(e, com.windykindy49.dreamrift.guard.Comer.Blow.DOWN)) {
-                PillowItem.lands(world, this, null, e, off.lengthSquared() < 0.01 ? this.getVelocity() : off, (float)(0.45 + 0.55 * near) * (float)(BLOWS / PillowItem.HARM));
+                PillowItem.lands(world, this, null, e, off.lengthSquared() < 0.01 ? this.getVelocity() : off, (float)(0.45 + 0.55 * near) * (float)(BLOWS / PillowItem.HARM) * this.harder);
                 // (down in its wings: whatever flies comes down with it)
                 if (e instanceof MosquitoEntity m) {
                     m.addVelocity(0.0, -0.5, 0.0);

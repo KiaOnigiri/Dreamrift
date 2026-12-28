@@ -247,8 +247,11 @@ public final class Forge {
     /** How many sockets the properties of the thing take up: a small one takes one, a big one two. */
     public static int used(ItemStack stack) {
         int n = 0;
-        for (Prop p : props(stack)) {
-            n += p.big ? 2 : 1;
+        NbtCompound tag = tag(stack);
+        for (NbtElement e : tag == null ? new NbtList() : tag.getList("Props", NbtElement.COMPOUND_TYPE)) {
+            NbtCompound p = (NbtCompound)e;
+            // (what it has been given into the bargain takes up none)
+            n += p.getBoolean("Gift") ? 0 : p.getBoolean("Big") ? 2 : 1;
         }
         return n;
     }
@@ -305,6 +308,28 @@ public final class Forge {
         tag.put("Props", list);
     }
 
+    /** A small property besides those that have been set in it, which it has no socket for and which nobody can take out again: any that suits it and that it has not yet. A thing has one such at the most. */
+    public static Prop gift(ItemStack stack, net.minecraft.util.math.random.Random random) {
+        if (!forgeable(stack) || count(stack, "gift") > 0) {
+            return null;
+        }
+        List<Combo> all = COMBOS.stream().filter(c -> !c.big && c.essence.isEmpty() && c.vial == 0 && fits(c.target, stack) && !has(stack, c.property)).toList();
+        if (all.isEmpty()) {
+            return null;
+        }
+        Prop p = new Prop(all.get(random.nextInt(all.size())).property, false, null);
+        add(stack, p);
+        NbtList list = stack.getOrCreateSubNbt(TAG).getList("Props", NbtElement.COMPOUND_TYPE);
+        list.getCompound(list.size() - 1).putBoolean("Gift", true);
+        setCount(stack, "gift", 1);
+        return p;
+    }
+
+    /** Whether there is a property in it that can be taken out again. */
+    public static boolean removable(ItemStack stack) {
+        return used(stack) > 0;
+    }
+
     /** Takes the property set last out of the thing. The socket stays open. Returns what was taken, or null. */
     public static Prop removeLast(ItemStack stack) {
         NbtCompound tag = tag(stack);
@@ -312,10 +337,14 @@ public final class Forge {
             return null;
         }
         NbtList list = tag.getList("Props", NbtElement.COMPOUND_TYPE);
-        if (list.isEmpty()) {
+        int last = list.size() - 1;
+        while (last >= 0 && list.getCompound(last).getBoolean("Gift")) {
+            last--;
+        }
+        if (last < 0) {
             return null;
         }
-        NbtCompound p = (NbtCompound)list.remove(list.size() - 1);
+        NbtCompound p = (NbtCompound)list.remove(last);
         tag.put("Props", list);
         return new Prop(p.getString("Id"), p.getBoolean("Big"), p.contains("Mob") ? p.getString("Mob") : null);
     }

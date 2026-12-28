@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:quiet_ember"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.quiet.returned.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.quiet.returned.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:quiet/thief"
+}

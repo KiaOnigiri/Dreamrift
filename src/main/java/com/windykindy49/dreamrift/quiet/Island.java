@@ -143,6 +143,11 @@ public final class Island {
         return home.add(this.dx, this.dy, this.dz);
     }
 
+    /** And where something of the island is in the waking world. */
+    BlockPos waking(BlockPos here) {
+        return here.add(-this.dx, -this.dy, -this.dz);
+    }
+
     Vec3d dreamt(Vec3d home) {
         return home.add(this.dx, this.dy, this.dz);
     }
@@ -200,7 +205,7 @@ public final class Island {
         // a chunk that will not come is left out: there is nothing there in the dream
         if (this.todo.isEmpty() || ++this.waited > 300) {
             this.todo.clear();
-            for (Entity e : world.getOtherEntities(null, new Box(this.home).expand(REACH, 24.0, REACH), e -> (e instanceof AbstractDecorationEntity && !(e instanceof LeashKnotEntity) || e instanceof ArmorStandEntity || e instanceof Dreamt) && e.isAlive()
+            for (Entity e : world.getOtherEntities(null, new Box(this.home).expand(REACH, 24.0, REACH), e -> (e instanceof AbstractDecorationEntity && !(e instanceof LeashKnotEntity) || e instanceof ArmorStandEntity || e instanceof Dreamt && !e.hasPassengers()) && e.isAlive()
                 && !this.barred.test(e.getBlockPos()))) {
                 NbtCompound n = new NbtCompound();
                 if (e.saveSelfNbt(n)) {

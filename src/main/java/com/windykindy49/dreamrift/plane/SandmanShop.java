@@ -111,6 +111,7 @@ public final class SandmanShop {
             list.add(sell(d, fair ? 30 : 40, new ItemStack(ModItems.NIGHTMARE_TROPHY), 2));
             list.add(sell(d, fair ? 48 : 64, new ItemStack(ModItems.MATURE_ONIRITE), 1));
         }
+        com.windykindy49.dreamrift.quiet.Quiet.favours(player, list);
         return list;
     }
 

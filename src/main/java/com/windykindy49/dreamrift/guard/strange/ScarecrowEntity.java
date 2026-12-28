@@ -7,6 +7,7 @@ import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.guard.watch.Owls;
+import com.windykindy49.dreamrift.quiet.Stripes;
 import com.windykindy49.dreamrift.waking.Straw;
 import java.util.HashSet;
 import java.util.Map;
@@ -57,6 +58,8 @@ public class ScarecrowEntity extends StrangeBlockEntity {
     static final double HIGH = 2.2;
     /** For so many ticks nobody must have looked at it before it goes back, or holds itself another way. */
     private static final int STAYS = 100;
+    /** How near to it whoever shies away from it has stood, if it is one that frightens the others too. */
+    private static final double SHIES = 6.0;
     /** The first four of its poses are for the poles, the rest are for the ground. */
     public static final int RESTS = 4, POSES = 8;
     /** From how far off one makes it out, and how much of the world one has before one's eyes: that of the widest view there is, and a little more. */
@@ -235,7 +238,7 @@ public class ScarecrowEntity extends StrangeBlockEntity {
         boolean foe = e instanceof MobEntity m ? (Foes.monster(e) || Owls.dreamt(world) && Foes.uninvited(e)) && !e.hasCustomName() && !e.hasVehicle() && !m.isLeashed() && !m.isAiDisabled()
             && !(e instanceof ZombieVillagerEntity z && z.isConverting())
             : this.getCachedState().get(ScarecrowBlock.STRANGERS) && Foes.stranger(e, this.owner()) && fair(world.getServer());
-        return foe && !Foes.boss(e) && !Sway.has(e) && e.getHealth() <= MIGHT && ground(world, e) != null && Through.sees(world, this.eyes(), e) && !watched(world, e.getPos(), e.getHeight(), e);
+        return foe && !Foes.boss(e) && !Sway.has(e) && e.getHealth() <= MIGHT * Stripes.grim(world, this.pos) && ground(world, e) != null && Through.sees(world, this.eyes(), e) && !watched(world, e.getPos(), e.getHeight(), e);
     }
 
     /** What this one stands on, or flies a little above; null if there is nothing of the kind. */
@@ -253,7 +256,7 @@ public class ScarecrowEntity extends StrangeBlockEntity {
             // it stands behind them when they turn round
             Vec3d back = Vec3d.fromPolar(0.0F, e.getHeadYaw()).multiply(-1.1);
             at = world.isSpaceEmpty(e, e.getBoundingBox().offset(back.x, 0.1, back.z)) ? at.add(back.x, 0.0, back.z) : at;
-            e.damage(world.getDamageSources().create(Strange.STRAWED), (float)HARM);
+            e.damage(world.getDamageSources().create(Strange.STRAWED), (float)(HARM * Stripes.grim(world, this.pos)));
             near = null;
         } else {
             // (nobody has seen what became of them: there is nothing left, and nothing to be had for it)
@@ -261,6 +264,12 @@ public class ScarecrowEntity extends StrangeBlockEntity {
             Mind.of((MobEntity)e).leave();
         }
         this.straw = at;
+        if (Stripes.knows(world, this.pos)) {
+            // (one that has learnt it: whoever stood beside them shies away from what stands there now)
+            for (MobEntity m : world.getEntitiesByClass(MobEntity.class, new Box(at, at).expand(SHIES, 3.0, SHIES), x -> x != e && Foes.monster(x))) {
+                Mind.of(m).turn(at, 50);
+            }
+        }
         this.say(world, at, Strange.STRAW_TAKES, 0.9F);
         if (first) {
             this.say(world, this.foot(), Strange.STRAW_RUSTLES, 0.6F);

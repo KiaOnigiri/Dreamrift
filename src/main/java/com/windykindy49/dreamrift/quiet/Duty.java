@@ -63,6 +63,10 @@ public final class Duty {
     public static double STOOD = 0.5;
     /** So many of them at a time and no more. */
     public static int CROWD = 40;
+    /** Whether whoever has slept till morning asks for five minutes more (0: they do not); for how long they wait for an answer, and how long it is quiet then before it goes on, in ticks. */
+    public static int FIVE = 1, ASKS = 300, QUIETER = 400;
+    /** By how much sharper their ears are in those minutes, and by how much more each time they ask again. */
+    public static double SHARPER = 0.5, AND_SHARPER = 0.15;
 
     static final int LOOKS = 0, CUTS = 1, LAYS = 2, READY = 3, RUNS = 4, ENDS = 5, OVER = 6;
     /** Between two strokes of the clock, in ticks. */
@@ -120,6 +124,22 @@ public final class Duty {
     private Hearing hearing;
     private CompletableFuture<Void> work;
     int phase = LOOKS;
+    /** The night itself has been stood to its end: that nobody can take away any more. */
+    boolean won;
+    /** Which time it is that whoever sleeps has five minutes more; 0 as long as it is still the night itself. */
+    int more;
+    /** How many ticks there are left to say yes to it; and at which tick those five minutes begin. */
+    private int asks, from5;
+    private List<Hours.Band> bands = List.of();
+    /** How often they have had five minutes more by now, from one end to the other; how often they had one eye open already, and whether they have now; and who has sat here at any time. */
+    private int held, eyes;
+    private boolean opens;
+    private final java.util.Set<String> kept = new java.util.LinkedHashSet<>();
+    private final java.util.Set<UUID> watched = new java.util.HashSet<>();
+    /** For how many ticks each of them has been there since they had five minutes more for the last time. */
+    private final Map<UUID, Integer> lately = new java.util.HashMap<>();
+    /** What each of them has got together in those minutes, and has in truth only when they are over and nobody has woken. */
+    private final Map<UUID, List<ItemStack>> heaped = new java.util.HashMap<>();
     /** How long it has been going on, in ticks; and how long nobody has been there. */
     int ticks;
     private int alone, ending;
@@ -164,6 +184,28 @@ public final class Duty {
         for (Duty d : ALL.values()) {
             if (d.watcher(player) != null) {
                 return d;
+            }
+        }
+        return null;
+    }
+
+    /** Whether a watch over this one, or this thing, goes on, or is about to. */
+    static boolean kept(UUID ward) {
+        Duty d = ALL.get(ward);
+        return d != null && d.phase < ENDS;
+    }
+
+    /** Whether somebody watches over this one just now. */
+    static boolean over(UUID who) {
+        Duty d = ALL.get(who);
+        return d != null && d.phase == RUNS && !d.inside().isEmpty();
+    }
+
+    /** Whom somebody by this chair watches over already, of those who have only themselves to watch over; null if nobody does. */
+    static Ward own(ServerWorld world, BlockPos chair) {
+        for (Duty d : ALL.values()) {
+            if (d.ward.endless() && d.phase < ENDS && d.ward.from == world.getRegistryKey() && d.ward.home.getSquaredDistance(chair) <= (Ward.BY + 1.2) * (Ward.BY + 1.2) + 1.0) {
+                return d.ward;
             }
         }
         return null;
@@ -228,6 +270,21 @@ public final class Duty {
         return out;
     }
 
+    private Field back;
+
+    /** The ways out, to where they come up: for whoever has got hold of something and wants to be gone with it. */
+    Field back() {
+        if (this.back == null) {
+            this.back = new Field(this.ground, this.outs(), Field.Gait.FOOT);
+        }
+        return this.back;
+    }
+
+    private int[] outs() {
+        Field foot = this.field(Field.Gait.FOOT);
+        return this.gates.isEmpty() ? new int[]{Math.max(0, foot.last())} : this.gates.stream().mapToInt(Gate::spot).toArray();
+    }
+
     Field field(Field.Gait gait) {
         return this.fields.computeIfAbsent(gait, g -> new Field(this.ground, this.goals, g));
     }
@@ -255,6 +312,17 @@ public final class Duty {
         return world.getDimension().bedWorks() && world.getDimension().hasSkyLight() && tod >= 12600L && tod < 23200L;
     }
 
+    /** Whether it is time to be in bed there. */
+    public static boolean dark(ServerWorld world) {
+        return night(world);
+    }
+
+    /** Whether whoever stands guard can be set down and taken up at that place of the quiet world just now. */
+    public static boolean sets(ServerWorld world, double x) {
+        Duty d = at(world, x);
+        return d != null && d.time() != Firm.NOTHING;
+    }
+
     /** Somebody sits on the chair of a watch. Asked every tick for as long as they do. */
     public static void seated(ServerPlayerEntity player, SeatEntity seat) {
         if (Quiet.ON == 0 || seat.spent || player.isSpectator() || !player.isAlive() || SleepManager.isAsleep(player) || !(player.getWorld() instanceof ServerWorld world) || QuietWorld.is(world)) {
@@ -277,6 +345,10 @@ public final class Duty {
                 return;
             }
             duty = ALL.get(ward.id);
+            if (duty != null && duty.ward.endless() != ward.endless()) {
+                // (others still sit where this one watched over themselves; they have lain down since, in another bed, and have only one night)
+                return;
+            }
             if (duty == null) {
                 if (Tonight.had(world, ward.id)) {
                     // whoever has been watched over once tonight, for better or worse, has had their night
@@ -294,6 +366,7 @@ public final class Duty {
                 Island island = new Island(world, ward.home, QuietWorld.place(), p -> Compat.guarded(world, p, player), p -> alone || machine(world, p) && !Compat.guarded(world, p, player));
                 duty = new Duty(ward, island, into);
                 ALL.put(ward.id, duty);
+                ward.begins(world);
             }
             if (duty.phase >= ENDS || duty.watchers.stream().filter(o -> o.state != Watcher.GONE).count() >= MOST) {
                 return;
@@ -408,6 +481,8 @@ public final class Duty {
             Tonight.has(this.from(), this.ward.id);
         }
         this.alone = 0;
+        this.kept.add(player.getGameProfile().getName());
+        this.watched.add(player.getUuid());
         QuietNet.clock(player, this);
         if (!this.gates.isEmpty() && (this.gatesFor > this.hour() || this.ticks - this.start(this.hour()) < (HOUR + LULL) / 2)) {
             // (whoever comes in the middle of an hour, or back into it, is to see as well where the dark is)
@@ -453,15 +528,30 @@ public final class Duty {
             player.sendMessage(Text.translatable("message.dreamrift.quiet.leaves"), true);
             return;
         }
+        this.earns(w, player);
         this.out(w, SleepManager.Wake.RISEN, false);
     }
 
     /** Somebody wakes, by whatever it is, when the night is over already, and before they have been sent home: what they have earned they have. */
     static void earned(ServerPlayerEntity player) {
         Duty duty = of(player.getUuid());
-        Watcher w = duty == null || duty.phase != ENDS ? null : duty.watcher(player.getUuid());
-        if (w != null && w.state == Watcher.IN && !w.settled) {
-            duty.settles(w, player);
+        Watcher w = duty == null ? null : duty.watcher(player.getUuid());
+        if (w != null && w.state == Watcher.IN) {
+            duty.earns(w, player);
+        }
+    }
+
+    /** Once the night has been stood: what it has brought them; and what has been heaped up since, if nobody could wake of it just now. */
+    private void earns(Watcher w, ServerPlayerEntity player) {
+        if (!this.won) {
+            return;
+        }
+        if (!w.settled) {
+            this.settles(w, player);
+        }
+        List<ItemStack> own = player != null && (this.phase == RUNS ? this.between() : this.well) ? this.heaped.remove(w.id) : null;
+        if (own != null) {
+            own.forEach(s -> Quiet.owes(player, s));
         }
     }
 
@@ -519,6 +609,10 @@ public final class Duty {
         if (from == null || Quiet.ON == 0 || this.phase < RUNS && this.watchers.isEmpty() && !probes) {
             this.over();
             return;
+        }
+        if (this.phase < READY && this.world.getServer().getTicks() % 20 == 0) {
+            // (whoever has been sung to sleep for this is not to wake before it is all there: on a slow server that takes its time)
+            this.holds(from);
         }
         switch (this.phase) {
             case LOOKS -> {
@@ -585,9 +679,16 @@ public final class Duty {
     }
 
     private void live(ServerWorld from) {
+        if (this.ward.up()) {
+            this.hides(from);
+            return;
+        }
         this.ticks++;
         this.world.resetIdleTimeout();
         this.fields.values().forEach(f -> f.tick(waits));
+        if (this.back != null) {
+            this.back.tick(waits);
+        }
         this.foes.values().removeIf(e -> e.isRemoved() || !e.isAlive());
         for (Watcher w : this.watchers) {
             ServerPlayerEntity p = w.state == Watcher.IN ? this.player(w) : null;
@@ -596,6 +697,9 @@ public final class Duty {
             }
             w.stood++;
             w.now++;
+            if (this.more > 0) {
+                this.lately.merge(w.id, 1, Integer::sum);
+            }
             w.up |= !p.hasVehicle();
             if (p.getY() < this.island.here.getY() - Island.DOWN - 6) {
                 this.out(w, SleepManager.Wake.WOKEN, true);
@@ -618,10 +722,19 @@ public final class Duty {
             }
         }
         if (this.ticks % 20 == 0 && !this.holds(from)) {
-            this.end(false);
+            // (whoever gets up by themselves in the middle of the minutes they have asked for has not slept through them)
+            this.end(this.ward.slept() && (!this.won || this.between()));
             return;
         }
+        if (this.ticks % 20 == 0 && this.ticks > this.ten) {
+            this.soothes(Stripes.soothes(this));
+        }
         this.least = Math.min(this.least, this.ward.left());
+        if (this.opens ? this.ward.left() > 0.30F : this.ward.left() < 0.16F) {
+            // (all but awake, and off again)
+            this.opens = !this.opens;
+            this.eyes += this.opens ? 1 : 0;
+        }
         if (this.ticks < this.bell() - 21 && this.ticks % 5 == 0 && this.seated()) {
             // everybody has sat down again: they are ready, and it is ten
             this.ticks = this.bell() - 21;
@@ -647,9 +760,11 @@ public final class Duty {
         this.alone = this.inside().isEmpty() && !probes ? this.alone + 1 : 0;
         if (this.alone > ALONE || this.watchers.isEmpty() && !probes && this.alone > 100 || this.ward.left() <= 0.0F) {
             this.end(false);
+        } else if (this.won) {
+            this.goesOn();
         } else if (this.ticks >= this.start(this.hours) && !probes) {
-            if (this.ward.cradle()) {
-                this.end(true);
+            if (!this.ward.crows()) {
+                this.dawns();
             } else if (this.cock == null) {
                 Daybreak.comes(this);
             } else if (this.cock.isRemoved()) {
@@ -658,6 +773,62 @@ public final class Duty {
             }
         }
     }
+
+    /** Whoever was watched over has got up. Till they lie down again it does not get any later, nobody comes, and there is nothing to be done but to be quieter than they hear. */
+    private void hides(ServerWorld from) {
+        this.world.resetIdleTimeout();
+        this.hid++;
+        for (Watcher w : this.watchers) {
+            ServerPlayerEntity p = w.state == Watcher.IN ? this.player(w) : null;
+            if (p == null) {
+                continue;
+            }
+            w.tend = w.tends = w.hands = 0;
+            if (p.getY() < this.island.here.getY() - Island.DOWN - 6) {
+                this.out(w, SleepManager.Wake.WOKEN, true);
+                continue;
+            }
+            if (this.hid % 40 == 0) {
+                SleepManager.nodding(p);
+            }
+        }
+        if (this.hid % 20 == 0 && !this.holds(from)) {
+            this.end(this.ward.slept());
+            return;
+        }
+        this.least = 0.0F;
+        this.ward.tick();
+        if (this.inside().isEmpty() && !probes) {
+            // (he has found them all)
+            this.end(false);
+        } else if (!this.ward.up()) {
+            this.tells();
+        }
+    }
+
+    /** All who have come are gone at one stroke, as when somebody claps their hands; and the clock stands. */
+    void hushes() {
+        this.clears();
+        // (what has been heaped up in the minutes they have asked for is gone with their sleep)
+        this.heaped.clear();
+        this.tells();
+    }
+
+    private void clears() {
+        for (MobEntity e : new ArrayList<>(this.foes.values())) {
+            QuietThings.melt(this.world, e);
+            e.discard();
+        }
+        this.foes.clear();
+    }
+
+    /** Everybody who is here hears how late it is, and what can be set down now. */
+    private void tells() {
+        this.said = this.time();
+        this.inside().forEach(p -> QuietNet.clock(p, this));
+    }
+
+    private int hid;
 
     /** How light their sleep has been at its lightest. */
     private float least = 1.0F;
@@ -675,9 +846,180 @@ public final class Duty {
         this.been.values().forEach(w -> w.now = 0);
     }
 
-    /** The sun is up. */
+    /** The sun is up. Whoever has slept so well does not want to hear of it. */
     public void dawns() {
-        this.end(true);
+        if (this.phase == RUNS && this.ward.endless()) {
+            // (there is no end to it: it has struck six, and then it strikes seven)
+            if (this.won) {
+                this.heap();
+            } else {
+                this.won = true;
+                this.goesOnFor();
+            }
+            return;
+        }
+        if (this.phase != RUNS || this.won) {
+            return;
+        }
+        if (FIVE == 0 || !this.ward.dozes() || this.inside().isEmpty()) {
+            this.end(true);
+            return;
+        }
+        this.won = true;
+        this.ask();
+    }
+
+    // ------------------------------------------------------------------------------------------------ five minutes more
+
+    /** Whether they have been asked for just now, and not yet answered. */
+    boolean asksNow() {
+        return this.phase == RUNS && this.asks > 0;
+    }
+
+    /** Whether nobody comes just now, between six and the next five minutes: whoever goes then, or gets up, takes along what has been heaped up. */
+    private boolean between() {
+        return this.asks > 0 || this.ticks < this.from5;
+    }
+
+    /** By how much sharper the ears of whoever sleeps are just now. */
+    float sharper() {
+        return this.more == 0 ? 1.0F : (float)(1.0 + SHARPER + AND_SHARPER * (this.more - 1));
+    }
+
+    /** They mumble it into the pillow. Whoever sits down on their chair has said yes; whoever waits has said no. */
+    private void ask() {
+        this.asks = ASKS;
+        this.said = -1;
+        this.ward.shown.stir();
+        this.ward.mumbles(this.more);
+        for (Watcher w : this.watchers) {
+            ServerPlayerEntity p = w.state == Watcher.IN ? this.player(w) : null;
+            if (p != null) {
+                w.up = !p.hasVehicle();
+                QuietNet.clock(p, this);
+                QuietLearn.five(p);
+            }
+        }
+    }
+
+    /** What goes on when it is six, and it is not over: five minutes to six, and again five minutes to six. */
+    private void goesOn() {
+        for (Watcher w : this.watchers) {
+            if (w.state == Watcher.IN && !w.settled) {
+                // (what they have earned with the night itself they have, whatever comes now)
+                this.settles(w, this.player(w));
+                return;
+            }
+        }
+        if (this.asks > 0) {
+            boolean yes = false;
+            for (Watcher w : this.watchers) {
+                ServerPlayerEntity p = w.state == Watcher.IN ? this.player(w) : null;
+                yes |= p != null && w.up && p.getVehicle() instanceof SeatEntity;
+                if (this.asks % 24 == 0 && w.state == Watcher.IN) {
+                    Vec3d at = SeatEntity.place(this.island.dreamt(w.chair));
+                    this.world.spawnParticles(QuietThings.MOON, at.x, at.y + 0.3, at.z, 3, 0.22, 0.12, 0.22, 0.008);
+                }
+            }
+            if (yes) {
+                this.goesOnFor();
+            } else if (--this.asks == 0) {
+                this.end(true);
+            }
+            return;
+        }
+        int into = this.ticks - this.from5;
+        if (into == -Math.min(120, QUIETER - 1)) {
+            this.gatesFor = -1;
+            this.choose(this.hours + this.more);
+        }
+        if (into < 0) {
+            return;
+        }
+        if (into == 0 && this.ward.endless()) {
+            this.strike(0, 1, 1);
+        }
+        if (this.ward.endless() && this.more % this.hours == 0) {
+            // (and every eighth hour somebody else does so, from the roof)
+            if (this.cock == null) {
+                Daybreak.comes(this);
+            } else if (this.cock.isRemoved()) {
+                this.heap();
+            }
+            return;
+        }
+        if (into >= HOUR) {
+            this.heap();
+            return;
+        }
+        this.beats(this.hours, into);
+        this.mist(into);
+        this.sends(this.bands, into);
+    }
+
+    /** The clock goes back to five minutes to six, and they pull the blanket over their head. */
+    private void goesOnFor() {
+        this.asks = 0;
+        this.more++;
+        this.lately.clear();
+        this.from5 = this.ticks + QUIETER;
+        this.said = -1;
+        this.bands = Hours.more(this.more, this.world.random);
+        if (this.cock != null) {
+            // (he has done what he came for, and it grows dark again behind him)
+            QuietThings.melt(this.world, this.cock);
+            this.cock.discard();
+            this.cock = null;
+        }
+        this.ward.dozesOff(this.more);
+        for (ServerPlayerEntity p : this.inside()) {
+            if (!this.ward.endless()) {
+                this.fromSky(p, QuietThings.TICKS_BACK, 1.0F, 1.0F);
+            }
+            QuietNet.clock(p, this);
+        }
+    }
+
+    /** How many full hours they have slept while somebody watched. */
+    int lasted() {
+        return !this.won || this.ward.slept() ? MathHelper.clamp(this.hour(), 0, this.hours) : this.ward.endless() ? this.hours + this.held : this.hours;
+    }
+
+    /** Those who have been there for most of these five minutes, though they may have been struck down a moment ago: whoever only looks in when they are all but over has had no hand in it. */
+    List<ServerPlayerEntity> stayed() {
+        List<ServerPlayerEntity> out = new ArrayList<>();
+        double most = (this.ticks - this.from5 + QUIETER) * Payday.PAID;
+        for (Watcher w : this.watchers) {
+            ServerPlayerEntity p = w.state == Watcher.GONE ? null : this.player(w);
+            if (p != null && this.lately.getOrDefault(w.id, 0) >= most) {
+                out.add(p);
+            }
+        }
+        return out;
+    }
+
+    /** Another five minutes are over, and nobody has woken: the heap by the bed grows. */
+    private void heap() {
+        this.held = this.more;
+        if (this.ward.endless()) {
+            for (ServerPlayerEntity p : this.stayed()) {
+                Quiet.owes(p, new ItemStack(QuietGear.HOUR, 1 + this.more / 4));
+                QuietLearn.alone(p, this.hours + this.more);
+            }
+            this.goesOnFor();
+            return;
+        }
+        List<ItemStack> all = Payday.more(this.more, this.ward);
+        Vec3d at = this.head();
+        for (ServerPlayerEntity p : this.stayed()) {
+            List<ItemStack> own = this.heaped.computeIfAbsent(p.getUuid(), id -> new ArrayList<>());
+            all.forEach(s -> own.add(s.copy()));
+            QuietLearn.held(p, this.more);
+        }
+        this.world.spawnParticles(new net.minecraft.particle.ItemStackParticleEffect(net.minecraft.particle.ParticleTypes.ITEM, new ItemStack(QuietGear.HOUR)), at.x, at.y + 0.5, at.z, 6 + this.more * 3, 0.25, 0.1, 0.25, 0.12);
+        this.world.playSound(null, at.x, at.y, at.z, QuietThings.COINS, SoundCategory.PLAYERS, 1.0F, 0.85F + 0.05F * Math.min(6, this.more));
+        this.clears();
+        this.ask();
     }
 
     // ------------------------------------------------------------------------------------------------ by the clock
@@ -694,6 +1036,12 @@ public final class Duty {
 
     /** What can be set down here at this moment, and taken up: see {@link Firm}. */
     byte time() {
+        if (this.ward.up()) {
+            return Firm.NOTHING;
+        }
+        if (this.phase == RUNS && this.more > 0) {
+            return this.asks == 0 && this.ticks < this.from5 ? Firm.GUARDS : Firm.NOTHING;
+        }
         if (this.phase != RUNS || this.cock != null) {
             return Firm.NOTHING;
         }
@@ -721,6 +1069,12 @@ public final class Duty {
 
     /** What the clock says, in minutes after ten in the evening; less than nothing before that. */
     float minutes() {
+        if (this.more > 0 && this.ward.endless()) {
+            return 60.0F * (this.hours + this.more - 1) + 60.0F * MathHelper.clamp((this.ticks - this.from5 + QUIETER) / (float)(HOUR + QUIETER), 0.0F, 1.0F);
+        }
+        if (this.phase == RUNS && this.more > 0 && this.asks == 0) {
+            return 60.0F * this.hours - 5.0F + 5.0F * MathHelper.clamp((this.ticks - this.from5) / (float)HOUR, 0.0F, 1.0F);
+        }
         if (this.phase > RUNS) {
             return this.well ? 60.0F * this.hours : this.minutesAt(this.ticks);
         }
@@ -729,6 +1083,11 @@ public final class Duty {
 
     private float minutesAt(int t) {
         return Math.min(60.0F * this.hours, 60.0F * (t - this.ten) / (HOUR + LULL));
+    }
+
+    /** How much later it gets in a tick. */
+    float pace() {
+        return this.phase != RUNS || this.ward.up() ? 0.0F : this.more == 0 ? 60.0F / (HOUR + LULL) : this.ward.endless() ? 60.0F / (HOUR + QUIETER) : this.asks == 0 && this.ticks >= this.from5 ? 5.0F / HOUR : 0.0F;
     }
 
     /** Whether so many minutes past some hour have just gone. */
@@ -757,7 +1116,7 @@ public final class Duty {
             }
         }
         int hour = this.hour();
-        if (hour < 0 || hour >= this.hours) {
+        if (hour < 0 || hour >= this.hours || this.won) {
             return;
         }
         if (this.gatesFor < hour) {
@@ -766,10 +1125,15 @@ public final class Duty {
         int into = this.ticks - this.start(hour);
         this.beats(hour, into);
         this.mist(into);
+        this.sends(Hours.of(this.ward.night(), hour), into);
+    }
+
+    /** Those of an hour whose time it is set out. */
+    private void sends(List<Hours.Band> hour, int into) {
         int watchers = Math.max(1, this.watchers.size());
         double more = 1.0 + COMPANY * (watchers - 1);
         int b = 0;
-        for (Hours.Band band : Hours.of(this.ward.night(), hour)) {
+        for (Hours.Band band : hour) {
             b++;
             int since = into - band.first();
             if (since < 0 || band.every() == 0 && since != 0 || band.every() > 0 && (since % band.every() != 0 || since / band.every() >= band.times())) {
@@ -852,6 +1216,9 @@ public final class Duty {
                 this.gates.add(new Gate(best, Vec3d.ofBottomCenter(this.island.at(best))));
             }
         }
+        if (this.back != null) {
+            this.back.aims(this.outs());
+        }
         for (ServerPlayerEntity p : this.inside()) {
             QuietNet.gates(p, this);
         }
@@ -883,13 +1250,15 @@ public final class Duty {
             case CHILL -> QuietThings.CHILL;
             case MOTH -> QuietThings.MOTH;
             case SNAIL -> QuietThings.SNAIL;
+            case THIEF -> QuietMore.THIEF;
+            case MAGPIE -> QuietMore.MAGPIE;
         };
         MobEntity e = type.create(this.world);
         if (e == null) {
             return null;
         }
         Vec3d at = gate.at.add((this.world.random.nextDouble() - 0.5) * 0.6, 0.0, (this.world.random.nextDouble() - 0.5) * 0.6);
-        if (who == Hours.Who.MOSQUITO || who == Hours.Who.MOTH) {
+        if (who == Hours.Who.MOSQUITO || who == Hours.Who.MOTH || who == Hours.Who.MAGPIE) {
             at = at.add(0.0, 2.0 + this.world.random.nextDouble() * 3.0, 0.0);
         }
         Vec3d bed = this.ward.head();
@@ -1069,6 +1438,20 @@ public final class Duty {
         return this.phase == RUNS ? this.ward.piece(who) : null;
     }
 
+    /** A thief has reached into it: what he has got hold of; nothing if there is nothing to be had. */
+    public ItemStack scoops() {
+        return this.phase == RUNS ? this.ward.scooped() : ItemStack.EMPTY;
+    }
+
+    /** With what they come for it, and with what they go; and whether what they go off with is sand. */
+    public net.minecraft.item.Item tool(boolean full) {
+        return this.ward.tool(full);
+    }
+
+    public boolean sandy() {
+        return this.ward.kind() == WardEntity.SACK;
+    }
+
     /** It takes a mouthful; false if there is nothing to be had there any more. */
     public boolean bites(Vec3d at) {
         return this.phase == RUNS && this.ward.bitten(at);
@@ -1187,6 +1570,9 @@ public final class Duty {
                 } else {
                     d.fields.values().forEach(Field::stale);
                 }
+                if (d.back != null) {
+                    d.back.stale();
+                }
             }
         }
     }
@@ -1200,13 +1586,12 @@ public final class Duty {
         }
         this.phase = ENDS;
         this.well = well;
+        this.won |= well;
         this.ending = 0;
-        this.ward.shown.mood(well ? WardEntity.RESTED : WardEntity.WAKES);
-        for (MobEntity e : new ArrayList<>(this.foes.values())) {
-            QuietThings.melt(this.world, e);
-            e.discard();
+        if (!this.ward.up()) {
+            this.ward.shown.mood(well ? WardEntity.RESTED : WardEntity.WAKES);
         }
-        this.foes.clear();
+        this.clears();
         if (this.cock != null && !well) {
             this.cock.discard();
         }
@@ -1237,13 +1622,22 @@ public final class Duty {
 
     /** Where the last of those sits who have stood this watch to its good end; null if nobody has. */
     private BlockPos stoodBy;
+    /** Whoever has been here the longest of those who were there at the end of it: what comes out of such a night is somebody's, though several have had a part of it each and nobody the whole. */
+    UUID stayer;
+    private int stayerStood;
+    /** Who has had this night to their name already: it is one night, however often they sit down to it yet. */
+    private final java.util.Set<UUID> remembered = new java.util.HashSet<>();
 
     /** What one of them has earned is put by for them, and what they have done is remembered. */
     private void settles(Watcher w, ServerPlayerEntity by) {
         long t = System.nanoTime();
         w.settled = true;
+        if (by != null && w.stood > this.stayerStood) {
+            this.stayerStood = w.stood;
+            this.stayer = w.id;
+        }
         // (whoever has only looked in towards the end has not stood it)
-        if (this.well && by != null && w.stood >= this.ticks * STOOD) {
+        if (this.won && by != null && w.stood >= this.ticks * STOOD && this.remembered.add(w.id)) {
             Quiet.stood(by, this.ward, this.least >= Payday.CALM);
             if (this.least >= Payday.CALM && w.paid > 0) {
                 // not once have they opened an eye: that is paid double
@@ -1256,9 +1650,7 @@ public final class Duty {
 
     /** One of them is sent home, with what is theirs, and what they have earned. */
     private void home(Watcher w) {
-        if (!w.settled) {
-            this.settles(w, this.player(w));
-        }
+        this.earns(w, this.player(w));
         long t = System.nanoTime();
         this.out(w, this.well ? SleepManager.Wake.SELF : SleepManager.Wake.WOKEN, false);
         took("over: whoever watched", t);
@@ -1277,10 +1669,8 @@ public final class Duty {
             } else if (w.state != Watcher.GONE) {
                 ServerPlayerEntity p = this.player(w);
                 if (p != null) {
-                    if (!w.settled) {
-                        // (whoever has been struck down towards the very end, and is not back yet, has stood it all the same)
-                        this.settles(w, p);
-                    }
+                    // (whoever has been struck down towards the very end, and is not back yet, has stood it all the same)
+                    this.earns(w, p);
                     if (w.state == Watcher.NODDING) {
                         Passage.DROWSY.send(p, null, 0);
                     }
@@ -1299,7 +1689,7 @@ public final class Duty {
         ServerWorld from = this.from();
         this.island.stop(from);
         if (from != null && ran) {
-            this.ward.leave(from, this.well);
+            this.ward.leave(from, this.won);
         } else if (from != null) {
             this.ward.leave(from, true);
         }
@@ -1318,6 +1708,12 @@ public final class Duty {
             } else {
                 e.discard();
             }
+        }
+        if (ran && this.won && from != null) {
+            Stripes.served(from, this.ward.home, this.watched);
+        }
+        if (ran && !this.kept.isEmpty()) {
+            Logbook.writes(this.world.getServer(), this.ward.kind(), this.ward.name, this.kept, this.lasted(), this.eyes, this.won, this.ward.endless() ? 0 : this.held);
         }
         this.island.lift(this.world);
         com.windykindy49.dreamrift.guard.Muster.over(this.island.place);
@@ -1340,7 +1736,7 @@ public final class Duty {
         for (Duty d : all()) {
             try {
                 // (a night that has been stood to its end has been stood, though the game goes down before everybody is home)
-                d.well &= d.phase == ENDS;
+                d.well = d.phase == ENDS ? d.well : d.won && d.between();
                 d.over();
             } catch (RuntimeException e) {
                 Dreamrift.LOG.error("A watch could not be put away", e);

@@ -721,3 +721,362 @@ With one leap it catches whatever is small and flies or creeps. Creepers keep aw
 At four in the morning it forgets for a while that it is on duty.
 
 Take the cushion away, and it is simply your cat again.
+
+// ============================================================ the second part
+@@ quiet_five.title
+Five Minutes More
+
+@@ quiet_five.hint
+Watch by somebody's bed until it is morning in earnest
+
+@@ quiet_five
+> Five minutes more: you will sleep till noon.
+
+The cockerel is beaten, it grows light, and the sleeper mumbles into the pillow: just five minutes more. And the hand on the moon jumps back.
+
+@@ quiet_five.1
+**Sit down on your chair**, and the night goes on. Wait a little, and it is morning.
+
+The pay for the night and its present are yours already. But with every five minutes more a **bonus** grows: silver hours, and something besides.
+
+Only they sleep lightly now, and more lightly every time. If they wake before the time is up, the bonus is gone as if it had never been.
+
+Before each five minutes there is a little quiet in which to move your guards. If you have had enough, get up then, and what you have gathered is yours. And then they will ask again.
+
+// ------------------------------------------------------------
+@@ quiet_logbook.title
+The Book of Watches
+
+@@ quiet_logbook.hint
+Meet whoever comes to the chair in the morning
+
+@@ quiet_logbook
+> Your own name in somebody else's book: you are remembered.
+
+There is one for all: whoever's copy it is, every watch is written down in it. The first one is a present from [[quiet_watchman|the watchman]].
+
+@@ quiet_logbook.1
+**A moon** is an hour the sleeper has slept through. **An eye half open**: they all but woke. **Two wide open**: they woke.
+
+Under the red ribbon are the nights, under the blue one those who have watched the longest over themselves.
+
+// ------------------------------------------------------------
+@@ quiet_friend.title
+The Sleep of a Friend
+
+@@ quiet_friend.hint
+Set the chair beside the body of a sleeping player
+
+@@ quiet_friend
+> Watch over a friend: both of you will sleep sound.
+
+When a friend sleeps by a [[headboard|headboard]], their body lies in the bed. Set the chair beside it and sit down. This is open after the Night Terror has been beaten.
+
+@@ quiet_friend.1
+**As long as you sit there, no stranger comes into their dream**, neither awake nor through a [[rifts|rift]]. Friends come in as they always did.
+
+If they wake of themselves after four hours of the watch, the night counts. But if they are woken by those who come, they are thrown out of their own dream too.
+
+For a whole night both of you have a day **without weariness**: whatever you have dreamt, you may lie down again at once, and no phantoms come.
+
+// ------------------------------------------------------------
+@@ quiet_self.title
+You Yourself
+
+@@ quiet_self.hint
+Set the chair beside your own empty bed
+
+@@ quiet_self
+> To see yourself asleep: look more closely.
+
+The chair by your own bed, and nobody in it. You nod off, and it is you who lies there.
+
+@@ quiet_self.1
+**There is no morning here.** Hour follows upon hour, and with every one there are more of them.
+
+?quiet_cockerel At six [[quiet_cockerel|the cockerel]] comes, and at seven it all begins again. Every eighth hour he is back, and stronger.
+
+Every hour is paid for, and the later the better. And nobody takes that away.
+
+@@ quiet_self.2
+It ends in one way only: you wake. How many hours you have held out is written into [[quiet_logbook|the book of watches]], under the blue ribbon.
+
+It is open after the Eater of Dreams has been beaten. Friends may sit down beside you.
+
+The thoughts here are your own.
+
+// ------------------------------------------------------------
+@@ quiet_golem.title
+The Iron Golem
+
+@@ quiet_golem.hint
+Sit down on the chair beside an iron golem
+
+@@ quiet_golem
+> Iron creaks in its sleep: it dreams of something soft.
+
+He has never slept in his life: nobody ever sat down beside him. Set the chair by a golem, sit down at night, and his head sinks by itself. This is open after the Night Terror has been beaten.
+
+@@ quiet_golem.1
+**All but deaf.** Stamp as much as you like. But he is huge, and now and then **he turns over**. First the iron groans, and then the whole house leaps: you, the foes and the crockery. Leap in time yourself, and you are not thrown.
+
+Guards fall over then. Those stay up that have **something soft** under them: wool, a hay bale, a slime block. Lay it there by day.
+
+**He dreads water:** it makes him rust, and that itches. Hold the right button, and your sleeve does the rest.
+?quiet_drop Keep the [[quiet_drop|drops]] off him.
+
+?quiet_plush For such a night he gives [[quiet_plush|a giant of plush]], and till the evening he goes along with you himself. With a poppy.
+?!quiet_plush For such a night he will not stay in your debt.
+
+// ------------------------------------------------------------
+@@ quiet_plush.title
+The Plush Giant
+
+@@ quiet_plush.hint
+Watch over an iron golem until morning
+
+@@ quiet_plush
+> An old toy by the door: no stranger will come in.
+
+He sits in the doorway and sighs. If a foe comes near he gets up, opens his arms and hugs them. He holds them long, two at a time, and nobody hears it.
+
+@@ quiet_plush.1
+**A door that lives.** He lets no stranger pass, and draws in his belly before a friend.
+
+By day press him with an empty hand, and he **carries you on his shoulders**. Press him at night, and you fall asleep **in his lap**, without any bed, if you have slept by a [[headboard|headboard]] before.
+
+To take him along, sneak and press. If he is torn, mend him with wool.
+
+// ------------------------------------------------------------
+@@ quiet_warden.title
+The Warden
+
+@@ quiet_warden.hint
+Stand ten watches, and set the chair by a shrieker in the deep dark
+
+@@ quiet_warden
+> A heart beats under the floor: take off your boots.
+
+**He hears everything.** Set the chair by a shrieker that has grown there by itself: the Warden sleeps under it. He lets nobody near who has not stood **ten watches**.
+
+@@ quiet_warden.1
+A step, a drop, the clank of iron, the click of a sensor: he hears it all **louder and from farther off** than anybody. Carpets help, [[quiet_gear|felt and earplugs]], and guards that are quiet.
+
+How well he sleeps you hear by his heart: the quicker it beats, the worse.
+
+Hold the right button to scratch him behind the feelers. He likes that.
+
+@@ quiet_warden.2
+**He has woken, and it is not over yet.** He goes down into the ground, and climbs out of it. The foes run, the clock stops, and for **half a minute** it is you who is looked for. Crouch, and make no noise. A [[quiet_gear|rattle]] draws him off into another corner.
+
+If anybody is left, he lies down again and the night goes on. The next time he looks for longer.
+
+At six it is over by itself.
+?quiet_cockerel [[quiet_cockerel|The cockerel]] does not go down as far as that.
+
+?quiet_heart For such a night he leaves a [[quiet_heart|sleeping heart]], and that shrieker calls nobody any more.
+?!quiet_heart What he leaves whoever has let him sleep his fill, only he knows.
+
+// ------------------------------------------------------------
+@@ quiet_heart.title
+The Sleeping Heart
+
+@@ quiet_heart.hint
+Watch over the Warden until morning
+
+@@ quiet_heart
+> To carry somebody's heart is to speak in a whisper.
+
+The Warden leaves it when he has slept his fill. Set it down, and it grows quiet for **twelve blocks** around.
+
+@@ quiet_heart.1
+**The sculk is deaf there.** No sensor, no shrieker and no Warden hears a step there, nor a blast. And to yourself it all sounds as if from far away.
+
+Touch it, and it wakes: the noises are back. Touch it again, and it sleeps. Redstone wakes it as well.
+
+Where it stands near the bed you watch by, the sleeper hears **little more than half as much**.
+
+// ------------------------------------------------------------
+@@ quiet_forge.title
+The Forge at the Quiet Hour
+
+@@ quiet_forge.hint
+Beat the Night Terror, and set the chair by a forge of yours that is all laid out
+
+@@ quiet_forge
+> To blow on another's fire: a thing of your own will be the better for it.
+
+The [[forge|oniric forge]] works while its owner sleeps. But when everything is laid out, one can sit down and keep watch by it instead: by morning it has managed by itself.
+
+@@ quiet_forge.1
+**The fire goes down of itself.** Hold the right button to work the bellows.
+
+?quiet_thief It is [[quiet_thief|thieves]] who come for its embers.
+?!quiet_thief You are not the only one who has a use for its embers.
+?quiet_drop [[quiet_drop|Drops]] put it out.
+?quiet_chill [[quiet_chill|The Chill]] warms himself at it.
+?quiet_draught [[quiet_draught|A draught]], for once, fans it.
+
+@@ quiet_forge.2
+By morning there are **two new properties** in the thing: the one you have ordered, and a small one besides, whichever it turns out to be. It takes up no socket, and cannot be taken out. No thing is as lucky twice.
+
+If the forge goes cold, all lies there as it lay.
+
+// ------------------------------------------------------------
+@@ quiet_sack.title
+The Sandman's Sack
+
+@@ quiet_sack.hint
+Beat the Night Terror, and set the chair by the Sandman when he comes in the waking world
+
+@@ quiet_sack
+> The Sandman has nodded off: somebody has a hand in the sack.
+
+He puts everybody to sleep, and nobody ever put him to bed. Set the chair by [[sandman|the Sandman]] when he comes to a village by night, sit down, and he sits down as well. Only for a minute.
+
+@@ quiet_sack.1
+Nothing wakes him. It is **the sack** that has to be watched. Hold the right button to heap the sand up again.
+
+?quiet_thief [[quiet_thief|Thieves]] come for it with spoons.
+?!quiet_thief Somebody is on tiptoe to it already.
+?quiet_draught [[quiet_draught|A draught]] blows the sand out.
+?quiet_cat At four comes [[quiet_cat|the cat]] and thinks it is there for her.
+
+@@ quiet_sack.2
+In the morning he pays **in dreams**, and the fuller the sack, the better. Look for them in the pockets you have when you dream. And for a week everything at his stall is **a quarter cheaper**.
+
+If they have scooped it empty he starts up, gasps, and is gone.
+
+// ------------------------------------------------------------
+@@ quiet_thief.title
+Thieves
+
+@@ quiet_thief.hint
+Meet a thief on the island
+
+@@ quiet_thief
+> They come on tiptoe: count the spoons.
+
+They are dirty from head to foot. Up to it, a good grab, a snigger, and off at a run to where they climbed out.
+
+@@ quiet_thief.1
+**Catch up with him and strike**: he drops what he has. Pick it up, go back and hold the right button, and it is all where it was.
+
+It does not lie on the floor for long, and what they have carried off is gone.
+
+A thread or a hug makes him open his hands as well.
+
+?quiet_forge At [[quiet_forge|the forge]] they are black with soot and have tongs.
+?quiet_sack At [[quiet_sack|the sack]] they are full of sand and have spoons.
+
+// ------------------------------------------------------------
+@@ quiet_cocoon.title
+The Cocoon
+
+@@ quiet_cocoon.hint
+Make a cocoon
+
+@@ quiet_cocoon
+> Silk on your fingers: do not hurry whoever is inside.
+
+Give the moth out of a [[lantern|lantern]] some thread, and it wraps itself up. But nobody comes out of a cocoon by themselves: it takes **one quiet night**. One can sit by it once the Eater of Dreams has been beaten.
+
+@@ quiet_cocoon.1
+**It likes the dark.** A lamp nearer than eight blocks opens a cocoon before its time. Take torches and lanterns up before ten, and glowstone out of the walls while it is still day.
+
+Wind thread over the holes: hold the right button.
+
+?quiet_magpie [[quiet_magpie|Magpies]] do it the most harm.
+?!quiet_magpie You are not the only one who wonders what is inside.
+?quiet_cat At four in the morning [[quiet_cat|the cat]] finds that something interesting hangs there.
+
+@@ quiet_cocoon.2
+?quiet_moon_moth If it lasts till morning, a [[quiet_moon_moth|moon moth]] comes out.
+?!quiet_moon_moth If it lasts till morning, it is not at all the one who crept in that comes out.
+
+If it opens before that, it is the same moth that was in the lantern.
+
+// ------------------------------------------------------------
+@@ quiet_magpie.title
+The Magpie
+
+@@ quiet_magpie.hint
+Meet a magpie on the island
+
+@@ quiet_magpie
+> A magpie at the window: something glittered.
+
+It comes out of somebody else's dream to see what is inside. It sits down on the cocoon and pecks. Struck, it is off with a screech, and soon back.
+
+@@ quiet_magpie.1
+**Throw down something that glitters**: a drop of moonlight, a nugget, a silver hour. It snatches it, and does not come again.
+
+Moonlight nobody has picked up it takes for its own as well.
+
+// ------------------------------------------------------------
+@@ quiet_moon_moth.title
+The Moon Moth
+
+@@ quiet_moon_moth.hint
+Watch over a cocoon until morning
+
+@@ quiet_moon_moth
+> To ride a moth: the moon knows the way.
+
+It heeds whoever sat with it that night. Use it, and **fly where you look**.
+
+@@ quiet_moon_moth.1
+**It flies by night**, and under the ground, and where there is no day. In the sun and in the rain it folds its wings and comes down softly, with you on it.
+
+Its wings bear you for **forty-five seconds**, and then it has to sit. Pollen, honey, sugar and small flowers give it back its strength, and mend it.
+
+Crouch and use it, and it stays and waits.
+
+// ------------------------------------------------------------
+@@ quiet_stripes.title
+Stripes
+
+@@ quiet_stripes.hint
+Have a guard stand three watches with you
+
+@@ quiet_stripes
+> A stripe on the sleeve: an old friend will not let you down.
+
+Guards learn. For every watch kept till morning, those that stand about the bed in the waking world have a night more to their name. At the **third, the seventh and the fifteenth** there is a small flag at their feet, with a stripe on it.
+
+@@ quiet_stripes.1
+**One:** it sees farther, and holds longer.
+
+**Two:** it can do more.
+?guard_owl - Whoever the owl has noticed, everybody sees
+?guard_moonflower - The seed of a moonflower flies on through the first of them
+?guard_spindle - The spindle ties up two
+?guard_hollow - The empty armour covers whoever is beside it
+?guard_door - Whoever has come out of the door does not know for a long while what they were after
+?guard_rug - The rug reaches for enemies who only go by as well
+?guard_scarecrow - When the scarecrow has taken one, the others near by shy away
+?guard_shadow - Whoever the shadow strikes, every guard has an eye on
+?guard_storyteller - Even those who sit down towards the end understand the story
+?quiet_thrower - The thrower throws two at a time
+?quiet_box - The box runs twice as long
+?quiet_watch_cat - The cat hardly rests between leaps
+?quiet_plush - The giant hugs three
+
+@@ quiet_stripes.2
+**Three:** choose its way for it.
+
+**Blue dye**, and it serves quietly: nobody hears it, and whoever sleeps beside it sleeps the better.
+
+**Red**, and it serves grimly: it strikes half as hard again.
+?guard_owl - The owl roots them to the spot with a look
+?guard_spindle - The spindle cuts with its thread
+?guard_door - The door falls shut on the heels of whoever goes through
+?guard_scarecrow - The scarecrow goes for stouter ones too
+?guard_storyteller - The story is a frightful one, and every page of it hurts
+
+Take a guard up, and it forgets it all.
+?bed_bogey_after Only those of whoever has beaten [[bed_bogey_after|the Bogeyman]] remember.
+
+?guard_hollow The empty armour remembers by itself: it has to get up anew every night.
+
+?guard_shadow Nor does your own shadow forget: it is yours, after all.

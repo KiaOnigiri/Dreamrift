@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "dreamrift:block/quiet_cocoon"
+    },
+    "hanging=true": {
+      "model": "dreamrift:block/quiet_cocoon_hanging"
+    }
+  }
+}

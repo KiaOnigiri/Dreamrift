@@ -123,7 +123,7 @@ public final class Egg extends Thing {
 
     @Override
     void leave(ServerWorld from, boolean well) {
-        if (!well || !this.duty.well || !Ground.lies(from, this.home) || !is(from.getBlockState(this.home))) {
+        if (!well || !this.duty.won || !Ground.lies(from, this.home) || !is(from.getBlockState(this.home))) {
             return;
         }
         from.syncWorldEvent(2001, this.home, net.minecraft.block.Block.getRawIdFromState(from.getBlockState(this.home)));
@@ -131,7 +131,7 @@ public final class Egg extends Thing {
         DawnChickEntity chick = QuietThings.CHICK.create(from);
         if (chick != null) {
             chick.refreshPositionAndAngles(this.home.getX() + 0.5, this.home.getY() + 0.05, this.home.getZ() + 0.5, from.random.nextFloat() * 360.0F, 0.0F);
-            chick.hatches(this.by);
+            chick.hatches(this.whose());
             from.spawnEntity(chick);
         }
         from.playSound(null, this.home, QuietThings.HATCHES, SoundCategory.NEUTRAL, 1.0F, 1.0F);

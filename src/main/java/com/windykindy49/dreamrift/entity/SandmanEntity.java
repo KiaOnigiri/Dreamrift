@@ -49,10 +49,34 @@ public class SandmanEntity extends MerchantEntity {
     private static final net.minecraft.entity.data.TrackedData<Boolean> LOST = net.minecraft.entity.data.DataTracker.registerData(SandmanEntity.class,
         net.minecraft.entity.data.TrackedDataHandlerRegistry.BOOLEAN);
 
+    /** Whether he has nodded off beside his sack, for once in his life: somebody watches over it, on a chair of the quiet hour. It is not written down: whenever the game is begun again he is awake. */
+    private static final net.minecraft.entity.data.TrackedData<Boolean> NAPS = net.minecraft.entity.data.DataTracker.registerData(SandmanEntity.class,
+        net.minecraft.entity.data.TrackedDataHandlerRegistry.BOOLEAN);
+
     @Override
     protected void initDataTracker() {
         super.initDataTracker();
         this.dataTracker.startTracking(LOST, false);
+        this.dataTracker.startTracking(NAPS, false);
+    }
+
+    /** (For whoever draws him asleep on an island: his sack stands before him there, and is not on his back.) */
+    public boolean without;
+
+    public boolean naps() {
+        return this.dataTracker.get(NAPS);
+    }
+
+    public void naps(boolean now) {
+        if (this.naps() != now) {
+            this.dataTracker.set(NAPS, now);
+            this.getNavigation().stop();
+        }
+    }
+
+    /** His sack is empty: he starts up, and is gone. */
+    public void robbed() {
+        this.vanish();
     }
 
     public boolean tradesLost() {
@@ -102,6 +126,16 @@ public class SandmanEntity extends MerchantEntity {
     @Override
     protected void initGoals() {
         this.goalSelector.add(0, new SwimGoal(this));
+        this.goalSelector.add(0, new net.minecraft.entity.ai.goal.Goal() {
+            {
+                this.setControls(java.util.EnumSet.of(Control.MOVE, Control.LOOK, Control.JUMP));
+            }
+
+            @Override
+            public boolean canStart() {
+                return SandmanEntity.this.naps();
+            }
+        });
         this.goalSelector.add(1, new StopFollowingCustomerGoal(this));
         this.goalSelector.add(1, new EscapeDangerGoal(this, 1.2));
         this.goalSelector.add(2, new LookAtCustomerGoal(this));
@@ -132,6 +166,9 @@ public class SandmanEntity extends MerchantEntity {
 
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
+        if (this.naps()) {
+            return ActionResult.PASS;
+        }
         if (this.isAlive() && !this.hasCustomer()) {
             if (!this.getWorld().isClient() && this.tradesLost()) {
                 // he lays out what this one has let fall, and nothing else
@@ -167,6 +204,9 @@ public class SandmanEntity extends MerchantEntity {
     @Override
     protected void mobTick() {
         super.mobTick();
+        if (this.naps()) {
+            return;
+        }
         // he belongs to the night; on the plane of dreams it is always night
         if (this.stall != null) {
             if (this.age % 20 == 0 && this.getCommandTags().contains("dreamrift.fair") && !com.windykindy49.dreamrift.plane.Fair.up()) {

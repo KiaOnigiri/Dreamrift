@@ -21,9 +21,10 @@ final class Tonight extends PersistentState {
         return world.getServer().getOverworld().getPersistentStateManager().getOrCreate(Tonight::read, Tonight::new, "dreamrift_quiet_hour");
     }
 
-    /** Which night it is: one and the same from one noon to the next. */
+    /** Which night it is: one and the same from one noon to the next; and where the rules of the world let the sun stand still, for as long as a day is elsewhere. */
     static long night(ServerWorld world) {
-        return Math.floorDiv(world.getTimeOfDay() - 6000L, 24000L);
+        long time = world.getGameRules().getBoolean(net.minecraft.world.GameRules.DO_DAYLIGHT_CYCLE) ? world.getTimeOfDay() : world.getTime();
+        return Math.floorDiv(time - 6000L, 24000L);
     }
 
     static boolean had(ServerWorld world, UUID ward) {

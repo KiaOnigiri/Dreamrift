@@ -160,7 +160,7 @@ public class ForgeBlock extends BlockWithEntity {
                 return a.isEmpty() && b.isEmpty() && Forge.canNotch(thing, crystal) ? NOTCH : NOTCH_ORDER;
             }
             if (crystal.isEmpty() && a.isEmpty() && b.isEmpty()) {
-                return Forge.props(thing).isEmpty() ? EMPTY : REMOVE;
+                return Forge.removable(thing) ? REMOVE : EMPTY;
             }
             Forge.Combo combo = Forge.match(thing, crystal, a, b);
             if (combo == null) {
@@ -226,13 +226,36 @@ public class ForgeBlock extends BlockWithEntity {
             if (this.owner == null || !this.owner.equals(sleeper.getUuid()) || this.status(sleeper) != READY) {
                 return false;
             }
+            this.done(sleeper.getServerWorld());
+            return true;
+        }
+
+        /** What was laid is in the thing, whether its owner is here to see it or not. */
+        private void done(ServerWorld world) {
             ItemStack thing = this.items.get(THING);
             Forge.Combo combo = Forge.match(thing, this.items.get(CRYSTAL), this.items.get(FIRST), this.items.get(SECOND));
             Forge.set(thing, combo, this.items.get(CRYSTAL), this.items.get(FIRST), this.items.get(SECOND));
             this.markDirty();
             this.rang(ModSounds.FORGE_DONE);
-            DreamerState.of(sleeper).bump("properties_forged", 1);
-            Sonnik.learn(sleeper, combo.big() ? "big_properties" : combo.essence().isEmpty() ? "small_properties" : "essence_properties");
+            com.windykindy49.dreamrift.core.Dreamer d = DreamerState.peek(world.getServer(), this.owner);
+            if (d != null) {
+                d.bump("properties_forged", 1);
+                DreamerState.of(world.getServer()).markDirty();
+            }
+            ServerPlayerEntity here = world.getServer().getPlayerManager().getPlayer(this.owner);
+            if (here != null) {
+                Sonnik.learn(here, combo.big() ? "big_properties" : combo.essence().isEmpty() ? "small_properties" : "essence_properties");
+            }
+        }
+
+        /** Somebody has kept its fire up through a whole night: what was laid is in the thing, and a small property besides that nobody has laid there, once in every thing. Returns whether it is. */
+        public boolean watched(ServerWorld world) {
+            if (this.owner == null || this.status(null) != READY) {
+                return false;
+            }
+            this.done(world);
+            Forge.gift(this.items.get(THING), world.getRandom());
+            this.markDirty();
             return true;
         }
 

@@ -122,7 +122,9 @@ public final class Foes {
 
     /** A monster that is up and about: not one that is asleep or listens to a story, nor one that has been tamed, or been given a name; and never a boss of this mod. */
     public static boolean monster(LivingEntity e) {
-        return e instanceof Monster && !boss(e) && e.isAlive() && !e.isSpectator() && !e.hasCustomName() && !Slumber.sleeps(e) && !Tales.listens(e) && !(e instanceof Tameable t && t.getOwnerUuid() != null);
+        return e instanceof Monster && !boss(e) && e.isAlive() && !e.isSpectator() && !e.hasCustomName() && !Slumber.sleeps(e) && !Tales.listens(e) && !(e instanceof Tameable t && t.getOwnerUuid() != null)
+            // (he whom one has woken on an island is no business of theirs: they stand as still as everybody else there)
+            && !(e instanceof net.minecraft.entity.mob.WardenEntity && com.windykindy49.dreamrift.quiet.QuietWorld.is(e.getWorld()));
     }
 
     /** The same, for one who strikes with this: a monster that feels it. */

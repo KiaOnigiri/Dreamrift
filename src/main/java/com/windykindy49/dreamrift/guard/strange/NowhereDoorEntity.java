@@ -4,14 +4,18 @@ import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.guard.watch.HollowGuardEntity;
 import com.windykindy49.dreamrift.guard.watch.Owls;
 import com.windykindy49.dreamrift.quiet.Duty;
+import com.windykindy49.dreamrift.quiet.QuietMore;
 import com.windykindy49.dreamrift.quiet.QuietWorld;
+import com.windykindy49.dreamrift.quiet.Stripes;
 import com.windykindy49.dreamrift.registry.ModParticles;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.block.Block;
@@ -32,6 +36,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.GlobalPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -51,6 +56,8 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
     /** In a dream nobody comes out nearer to it than so, in blocks. */
     static final double NO_NEARER = 10.0;
     static final int KNOCKS = 1, OPENS = 2, RATTLES = 3;
+    /** For how long whoever has come out of one that has learnt it does not know what they came for, in ticks. */
+    private static final int WONDERS = 240;
     /** So long somebody who has been called may take to come; so long whoever has not come is let be; so long from the opening to the moment they are gone; and so long it stands open in all. */
     private static final int PATIENT = 200, SHY = 400, STEPS = 11, OPEN = 20;
     /** And so long whoever is on the threshold waits at the most for the ground on the other side. */
@@ -130,6 +137,22 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
 
     private static boolean stands(BlockState state) {
         return state.getBlock() instanceof NowhereDoorBlock && state.get(NowhereDoorBlock.HALF) == DoubleBlockHalf.LOWER;
+    }
+
+    /**
+     * Two of them have one line on the roll. If one of them stands here and the line is that of the other, this is where that one is: null for any that has a line of its own, and for whatever is no door. What
+     * is written down of a pair is written down there.
+     */
+    public static GlobalPos line(ServerWorld world, BlockPos pos) {
+        NowhereDoors doors = NowhereDoors.of(world.getServer());
+        NowhereDoors.Leaf l = doors.at(world, pos), other = l == null || l.counts() ? null : doors.other(world, pos);
+        ServerWorld there = other == null ? null : other.in(world.getServer());
+        return there == null ? null : GlobalPos.create(there.getRegistryKey(), other.pos);
+    }
+
+    /** Those that stand so near a spot while their line on the roll is somewhere else. */
+    public static List<Muster.Stand> strays(ServerWorld world, BlockPos about, double reach) {
+        return NowhereDoors.of(world.getServer()).about(world, about, reach).stream().filter(l -> !l.counts()).map(l -> new Muster.Stand(l.pos, l.owner, "block.dreamrift.nowhere_door")).toList();
     }
 
     /** The one that stood here is gone, however that has come about. The one it leaves behind stands on the roll in its place. */
@@ -337,6 +360,14 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
             return;
         }
         there.setVelocity(there.getRotationVector().multiply(0.18, 0.0, 0.18));
+        if (foe && Stripes.knows(world, this.pos)) {
+            // (behind one that has learnt it they stand about for a good while longer)
+            Mind.of(there).forget(WONDERS);
+        }
+        if (foe && Stripes.grimly(world, this.pos)) {
+            // (and one that goes about it grimly falls shut on their heels)
+            Through.presses(there, into.getDamageSources().create(QuietMore.GRIM), (float)Stripes.PINCHES);
+        }
         // (both at once: or whoever has just come out would be asked in again)
         this.locked(world);
         world.spawnParticles(ModParticles.NIGHT_DUST, was.x, was.y + 0.9, was.z, 14, 0.2, 0.5, 0.2, 0.02);

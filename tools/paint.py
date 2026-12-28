@@ -18,7 +18,7 @@ PASSES = ('gen_textures tex3 tex4 tex5 tex5b tex5c tex5d tex5e tex5f tex5g tex5h
           'night_tex guard_watch_tex '                    # a night that is borrowed: the bottle, the nails; those who stand watch: the stone owl, the candle in an empty helmet
           'own_tex own_tex2 own_roofs own_cards '                    # a number of one's own, and the wing beyond the hundredth
           'waking_tex '                                    # the chapter «A false awakening»
-          'quiet_tex quiet_lamp_tex quiet_mobs '                          # the quiet hour: the chair, the clock in the sky, whoever comes
+           'quiet_tex quiet_lamp_tex quiet_mobs quiet2_tex quiet2_things_tex '     # the quiet hour: the chair, the clock in the sky, whoever comes
           'deep_tex deep_mobs deep_bell deep_gui '         # deep sleep: its grounds, things small and solid, creatures, the bell, screens
           'bed_tex bed_tex2 bed_tex3 bed_doll bed_tex4 bed_tex5 bed_stick bed_mobs bed_page5 bed_draw2 bed_draw3 bed_leaves '     # under the bed: what the room is made of, things, bricks, creatures
           'guard_night_tex '                               # and those who stand guard by night: the moonflower, the sentinel spindle

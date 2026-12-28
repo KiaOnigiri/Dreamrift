@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.quiet;
 
 import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.core.Slumber;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
@@ -91,6 +92,7 @@ public final class Restless {
         if (Quiet.ON == 0 || world.getTime() % 40L != 17L || QuietWorld.is(world) || !world.getDimension().bedWorks()) {
             return;
         }
+        grateful(world);
         SOME.clear();
         world.collectEntitiesByType(TypeFilter.instanceOf(VillagerEntity.class), v -> v.isAlive(), SOME);
         long tod = world.getTimeOfDay(), day = (tod + 12000L) / 24000L;
@@ -123,6 +125,51 @@ public final class Restless {
             }
         }
         SOME.clear();
+    }
+
+    // ------------------------------------------------------------------------------------------------ somebody of iron, who has slept for the first time in his life
+
+    private static final String GOES = "dreamrift.goes_with.";
+
+    /** Till the evening he goes along with whoever has sat by him, and first of all he has a poppy for them. */
+    static void goesWith(net.minecraft.entity.passive.IronGolemEntity g, java.util.UUID whom) {
+        long tod = g.getWorld().getTimeOfDay() % 24000L;
+        g.getCommandTags().removeIf(s -> s.startsWith(GOES));
+        g.addCommandTag(GOES + whom + "/" + (g.getWorld().getTime() + (tod < 12500L ? 12500L - tod : 36500L - tod)));
+        g.setLookingAtVillager(true);
+    }
+
+    private static final List<net.minecraft.entity.passive.IronGolemEntity> IRON = new ArrayList<>();
+
+    private static void grateful(ServerWorld world) {
+        IRON.clear();
+        world.collectEntitiesByType(TypeFilter.instanceOf(net.minecraft.entity.passive.IronGolemEntity.class), g -> g.isAlive() && g.getCommandTags().stream().anyMatch(s -> s.startsWith(GOES)), IRON);
+        for (net.minecraft.entity.passive.IronGolemEntity g : IRON) {
+            String tag = g.getCommandTags().stream().filter(s -> s.startsWith(GOES)).findFirst().orElse("");
+            int cut = tag.lastIndexOf('/');
+            java.util.UUID whom = null;
+            long till = 0L;
+            try {
+                whom = java.util.UUID.fromString(tag.substring(GOES.length(), cut));
+                till = Long.parseLong(tag.substring(cut + 1));
+            } catch (IllegalArgumentException | StringIndexOutOfBoundsException e) {
+                // (somebody has written something else there)
+            }
+            if (whom == null || till < world.getTime()) {
+                g.removeScoreboardTag(tag);
+                continue;
+            }
+            ServerPlayerEntity p = world.getServer().getPlayerManager().getPlayer(whom);
+            if (p == null || p.getWorld() != world || !p.isAlive() || p.isSpectator() || g.squaredDistanceTo(p) > 56.0 * 56.0 || Slumber.sleeps(g)) {
+                continue;
+            }
+            if (g.getTarget() == null && p.getAttacker() != null && p.getAttacker().isAlive() && p.getAttacker() != g && !(p.getAttacker() instanceof ServerPlayerEntity) && p.age - p.getLastAttackedTime() < 200) {
+                g.setTarget(p.getAttacker());
+            } else if (g.getTarget() == null && g.squaredDistanceTo(p) > 30.0) {
+                g.getNavigation().startMovingTo(p, 1.05);
+            }
+        }
+        IRON.clear();
     }
 
     private static boolean falls(VillagerEntity v, long day) {

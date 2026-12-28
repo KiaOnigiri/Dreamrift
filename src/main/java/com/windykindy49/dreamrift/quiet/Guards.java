@@ -95,7 +95,7 @@ public final class Guards {
 
     /** Whoever is of this chapter and has something to do by night: they do not nod off as other beasts do. */
     public static boolean wakeful(Entity e) {
-        return e instanceof com.windykindy49.dreamrift.quiet.guards.WatchCatEntity || e instanceof com.windykindy49.dreamrift.quiet.entity.RushCatEntity || e instanceof com.windykindy49.dreamrift.quiet.entity.DawnChickEntity
+        return e instanceof com.windykindy49.dreamrift.quiet.guards.WatchCatEntity || e instanceof com.windykindy49.dreamrift.quiet.guards.PlushEntity || e instanceof com.windykindy49.dreamrift.quiet.entity.RushCatEntity || e instanceof com.windykindy49.dreamrift.quiet.entity.DawnChickEntity
             || e instanceof com.windykindy49.dreamrift.quiet.entity.WatchmanEntity;
     }
 

@@ -55,7 +55,7 @@ import net.minecraft.village.VillagerProfession;
  *
  * <pre>
  * a night is  who[.guards][.skill][.kit]     several of them with a + between them, and *3 after one for three of its kind
- *   who       child man smith cat candle egg garden
+ *   who       child man smith cat candle egg garden, golem warden forge sack cocoon; five and self go on after six for as long as it holds, and have nothing to do with the Cockerel
  *   guards    a letter for each: m moonflower  s spindle  o owl  h helmet with a candle  t pillow thrower  b lullaby box  c cat on duty  w scarecrow  d door to nowhere  r rug  y storyteller;  - for none
  *   skill     low mid high
  *   two       a friend of the same skill sits on a second chair, and does what they can as well
@@ -127,7 +127,7 @@ final class DevQuietBot {
 
     private static final class Night {
         final String name, who, guards;
-        final boolean child, kit, two;
+        final boolean child, kit, on, two;
         /** Whoever sat down there first; null if that is they. */
         final Night first;
         final int skill;
@@ -172,6 +172,7 @@ final class DevQuietBot {
             this.kit = k;
             this.two = t;
             this.child = this.who.equals("child");
+            this.on = this.who.equals("self") || this.who.equals("five");
         }
 
         // -------------------------------------------------------------------------------------------- the house
@@ -188,11 +189,13 @@ final class DevQuietBot {
             }
             DevHouses.hold(ow, b, true);
             DevHouses.land(ow, b, 33);
-            boolean candle = who.equals("candle"), egg = who.equals("egg"), garden = who.equals("garden");
+            boolean candle = who.equals("candle"), egg = who.equals("egg"), garden = who.equals("garden"), more = who.matches("golem|warden|forge|sack|cocoon");
             if (!garden) {
                 DevHouses.room(ow, b, true);
             }
-            if (candle || egg) {
+            if (more) {
+                chair = b.add(1, 0, -2);
+            } else if (candle || egg) {
                 // (what one watches stands where the bed would stand)
                 ow.setBlockState(b.add(-1, 0, -2), candle ? Blocks.CANDLE.getDefaultState().with(Properties.LIT, true) : QuietThings.EGG.getDefaultState());
                 chair = b.add(1, 0, -2);
@@ -222,8 +225,47 @@ final class DevQuietBot {
             ow.setBlockState(chair, QuietThings.CHAIR.getDefaultState().with(ChairBlock.FACING, garden ? Direction.SOUTH : Direction.WEST));
             ((ChairBlock.Kept)ow.getBlockEntity(chair)).owner = p.getUuid();
             Quiet.data(DreamerState.of(p)).putInt(Quiet.CRADLES, 1);
-            if (child || who.equals("man") || who.equals("smith")) {
+            if (more || on) {
+                DreamerState.of(p).bump(com.windykindy49.dreamrift.item.MidnightItems.WINS, 1);
+                DreamerState.of(p).bump(com.windykindy49.dreamrift.plane.Nest.WINS, 1);
+                DreamerState.of(p).bump(Quiet.WATCHES, Quiet.OLD_HAND);
+            }
+            if (more) {
+                this.second(b.add(-1, 0, -2));
+            } else if (who.equals("self")) {
+                p.setSpawnPoint(ow.getRegistryKey(), b.add(-1, 0, -2), 0.0F, true, false);
+            } else if (child || who.equals("man") || who.equals("smith") || who.equals("five")) {
                 DevHouses.sleeper(ow, b.add(-1, 0, -2), child, who.equals("smith") ? VillagerProfession.TOOLSMITH : VillagerProfession.FARMER);
+            }
+        }
+
+        /** What is watched over in the second part. */
+        private void second(BlockPos at) {
+            if (who.equals("golem")) {
+                net.minecraft.entity.passive.IronGolemEntity g = net.minecraft.entity.EntityType.IRON_GOLEM.create(ow);
+                g.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
+                ow.spawnEntity(g);
+                g.setOnGround(true);
+            } else if (who.equals("sack")) {
+                com.windykindy49.dreamrift.entity.SandmanEntity m = com.windykindy49.dreamrift.registry.ModEntities.SANDMAN.create(ow);
+                m.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
+                ow.spawnEntity(m);
+                m.setOnGround(true);
+            } else if (who.equals("warden")) {
+                ow.setBlockState(at, Blocks.SCULK_SHRIEKER.getDefaultState().with(net.minecraft.block.SculkShriekerBlock.CAN_SUMMON, true));
+            } else if (who.equals("cocoon")) {
+                ow.setBlockState(at, QuietMore.COCOON.getDefaultState());
+            } else {
+                ow.setBlockState(at, com.windykindy49.dreamrift.registry.ModBlocks.ONIRIC_FORGE.getDefaultState());
+                com.windykindy49.dreamrift.forge.ForgeBlock.Entity f = (com.windykindy49.dreamrift.forge.ForgeBlock.Entity)ow.getBlockEntity(at);
+                f.owner = p.getUuid();
+                ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+                com.windykindy49.dreamrift.forge.Forge.open(sword, 1);
+                com.windykindy49.dreamrift.forge.Forge.Combo easy = com.windykindy49.dreamrift.forge.Forge.combos().stream().filter(c -> !c.big() && c.essence().isEmpty() && c.vial() == 0 && c.catalysts().size() == 1
+                    && com.windykindy49.dreamrift.forge.Forge.fits(c.target(), sword)).findFirst().orElseThrow();
+                f.setStack(com.windykindy49.dreamrift.forge.ForgeBlock.THING, sword);
+                f.setStack(com.windykindy49.dreamrift.forge.ForgeBlock.CRYSTAL, new ItemStack(com.windykindy49.dreamrift.registry.ModItems.MATURE_ONIRITE));
+                f.setStack(com.windykindy49.dreamrift.forge.ForgeBlock.FIRST, easy.catalysts().get(0).getMatchingStacks()[0].copyWithCount(1));
             }
         }
 
@@ -308,6 +350,25 @@ final class DevQuietBot {
                 }
                 return;
             }
+            if (on) {
+                if (!duty.won && duty.ticks >= duty.start(duty.hours) - 2) {
+                    duty.dawns();
+                }
+                if (duty.cock != null) {
+                    // (he is another matter)
+                    duty.cock.discard();
+                }
+                if (duty.asksNow() && in(p)) {
+                    // (yes, and yes, and yes)
+                    com.windykindy49.dreamrift.quiet.entity.SeatEntity seat = com.windykindy49.dreamrift.quiet.entity.SeatEntity.at(duty.world, duty.island.dreamt(chair), 0.0F);
+                    seat.spent = true;
+                    p.startRiding(seat, true);
+                    return;
+                }
+                if (p.hasVehicle() && in(p)) {
+                    p.stopRiding();
+                }
+            }
             // (nobody else sees to it that their wounds close and that they feel what they have on)
             p.playerTick();
             // (struck down they are on their chair for ten seconds, and nod off again)
@@ -316,7 +377,7 @@ final class DevQuietBot {
                 if (!there) {
                     p.stopRiding();
                 }
-                if (duty.cock != null) {
+                if (duty.cock != null && !on) {
                     six();
                 } else {
                     plays();
@@ -388,7 +449,7 @@ final class DevQuietBot {
         }
 
         String tells() {
-            return "BOT " + name + ": " + (won ? "KEPT" : six >= 0 ? "LOST to the cockerel" : "LOST at " + hour) + ", at six " + (six < 0 ? "-" : six) + ", least " + Math.round(least * 100.0F) + ", crows " + crows + ", struck down " + falls
+            return "BOT " + name + ": " + (on ? "till " + duty.lasted() + " hours, " + duty.more + " more" : won ? "KEPT" : six >= 0 ? "LOST to the cockerel" : "LOST at " + hour) + ", at six " + (six < 0 ? "-" : six) + ", least " + Math.round(least * 100.0F) + ", crows " + crows + ", struck down " + falls
                 + ", came " + all + " (by hand " + byHand + ", otherwise " + byGuards + ") " + came + ", by the hour" + told + ", hurts (tenths) " + hurts + ", takes (hundredths) " + takes + ", heard " + DevHark.of(duty);
         }
 
@@ -419,7 +480,25 @@ final class DevQuietBot {
             return false;
         }
 
+        /** Whether something lies about that has been carried off: then they are on their way to it, or with it on their way back. */
+        private boolean fetches() {
+            for (net.minecraft.entity.ItemEntity e : duty.world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new net.minecraft.util.math.Box(duty.island.here).expand(16.0), e -> e.getStack().isOf(QuietMore.EMBER) || e.getStack().isOf(QuietMore.SPOONFUL))) {
+                if (e.getPos().subtract(p.getPos()).horizontalLength() < 1.2) {
+                    p.getInventory().insertStack(e.getStack().copy());
+                    e.discard();
+                } else {
+                    walks(e.getPos(), 0.2);
+                }
+                return true;
+            }
+            return false;
+        }
+
         private void plays() {
+            if (duty.ward.up()) {
+                // (where they are, and not a step)
+                return;
+            }
             Vec3d head = duty.head();
             MobEntity who = null;
             double least = 1.0E9;
@@ -433,11 +512,15 @@ final class DevQuietBot {
                 if (seen < (e instanceof CreakEntity c && !c.seen() ? 90 : 14)) {
                     continue;
                 }
-                double score = far + 0.4 * e.getPos().distanceTo(p.getPos()) - (e instanceof NightComer && e instanceof com.windykindy49.dreamrift.guard.Comer c && c.there() ? 7.0 : 0.0) + (e instanceof RushCatEntity ? 20.0 : 0.0);
+                double score = far + 0.4 * e.getPos().distanceTo(p.getPos()) - (e instanceof NightComer && e instanceof com.windykindy49.dreamrift.guard.Comer c && c.there() ? 7.0 : 0.0) + (e instanceof RushCatEntity ? 20.0 : 0.0)
+                    - (e instanceof com.windykindy49.dreamrift.quiet.entity.ThiefEntity t && t.laden() ? 6.0 : 0.0);
                 if (score < least) {
                     least = score;
                     who = e;
                 }
+            }
+            if (who == null && fetches()) {
+                return;
             }
             walks(who != null ? who.getPos() : head.add(1.3, 0.0, 0.6), who == null ? 0.2 : 1.8);
             blow--;
@@ -464,7 +547,7 @@ final class DevQuietBot {
             } else if (who instanceof RushCatEntity cat) {
                 cat.interactMob(p, Hand.MAIN_HAND);
                 blow = 16;
-            } else if (child || who.getPos().distanceTo(head) < HUSHES[skill] || who instanceof DraughtEntity || who instanceof AlarmEntity || who instanceof MothEntity m && m.state() != MothEntity.LIES || who instanceof SnailEntity n && n.state() != SnailEntity.LIES) {
+            } else if (child || who.getPos().distanceTo(head) < HUSHES[skill] || who instanceof DraughtEntity || who instanceof AlarmEntity || who instanceof MothEntity m && m.state() != MothEntity.LIES || who instanceof SnailEntity n && n.state() != SnailEntity.LIES || who instanceof com.windykindy49.dreamrift.quiet.entity.MagpieEntity) {
                 p.setStackInHand(Hand.MAIN_HAND, new ItemStack(QuietThings.PILLOW));
                 if (who instanceof AlarmEntity a && a.state() == AlarmEntity.OVER) {
                     a.interactMob(p, Hand.MAIN_HAND);

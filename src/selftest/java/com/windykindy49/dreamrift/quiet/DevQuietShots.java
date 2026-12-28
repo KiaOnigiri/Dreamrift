@@ -32,7 +32,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.VillagerProfession;
 
-/** The quiet hour as the game draws it: quiet:way+sky+sleep+foes+late+gate+wall+light+end+woken, and grown, smith or cat for whoever sleeps. */
+/** The quiet hour as the game draws it: quiet:way+sky+sleep+foes+late+gate+wall+light+end+woken, and grown, smith or cat for whoever sleeps; the things and the second part each by themselves, see the other two. */
 public final class DevQuietShots {
     static BlockPos chair;
     static Duty duty;
@@ -229,7 +229,7 @@ public final class DevQuietShots {
     }
 
     public static void all(List<String> what) {
-        if (DevQuietShots2.things(what)) {
+        if (DevQuietShots2.things(what) | DevQuietShots3.things(what)) {
             return;
         }
         room(what);

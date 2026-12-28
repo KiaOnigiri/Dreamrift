@@ -150,6 +150,27 @@ public class SandmanModel extends EntityModel<SandmanEntity> {
         this.pointMid.roll = 0.12F - step * 0.12F;
         this.pointTip.pitch = -0.60F + late - Math.abs(step) * 0.2F;
         this.pointTip.roll = -step * 0.2F;
+        this.sack.visible = !entity.without;
+        if (entity.naps()) {
+            // for once it is he who sleeps: his legs before him, his beard on his chest, his hands in his lap
+            float deep = MathHelper.sin(t * 0.055F);
+            this.rightLeg.pitch = -1.46F;
+            this.leftLeg.pitch = -1.46F;
+            this.body.pitch = (entity.without ? 0.42F : 0.06F) + deep * 0.015F;
+            this.body.roll = 0.0F;
+            this.head.pitch = (entity.without ? 0.78F : 0.62F) + deep * 0.04F;
+            this.head.yaw = 0.0F;
+            this.head.roll = 0.10F;
+            this.rightArm.pitch = this.leftArm.pitch = -0.42F;
+            this.rightArm.roll = 0.05F;
+            this.leftArm.roll = -0.05F;
+            this.rightFore.pitch = this.leftFore.pitch = -0.72F;
+            this.rightFore.yaw = -0.42F;
+            this.leftFore.yaw = 0.42F;
+            this.skirtRight.pitch = this.skirtLeft.pitch = -1.30F;
+            this.beard.pitch = -0.30F;
+            this.beardTip.pitch = 0.08F + deep * 0.05F;
+        }
     }
 
     @Override
