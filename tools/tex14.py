@@ -116,7 +116,7 @@ def mask():
     f = Form.read(MODEL, 'Mask')
     plaster = Stuff(('4e4238', '7d6f5a', 'b0a184', 'd8ccae', 'f2ead4', 'fffaf0'), n=10, round=0.40, contrast=0.8, grain=(3.0, 0.035), rise=0.20, shade=0.12, lift=0.12, seed=7)
     f.lay('head', plaster)
-    f.lay([r'head\.[4-9]'], Stuff(('3a2412', '5e3c20', '85592f', 'ad7c48', 'd0a470'), n=8, round=0.3, grain=None, rise=0, shade=0.1, lift=0.0))
+    f.lay([r'head\.4', r'head\.5', r'head\.6', r'head\.7'], Stuff(('3a2412', '5e3c20', '85592f', 'ad7c48', 'd0a470'), n=8, round=0.3, grain=None, rise=0, shade=0.1, lift=0.0))
     f.paint()
     k, m, d = rgb('2c1d3e'), rgb('6d5a66'), BONE[4]
     f.stamp('head', 'front', 0, 0, """
@@ -142,8 +142,7 @@ def mask():
     f.over(lambda t: -0.16 if t.face == 'back' else 'clear' if t.face in ('top', 'bottom') and t.fx in (0, 8) or t.face == 'bottom' and t.fx in (1, 7) or t.face in ('left', 'right') and t.fy in (0, 8) else None, ['head'])
     cord = [rgb('5e3c20'), rgb('85592f'), rgb('ad7c48'), rgb('6e4826')]
     f.over(lambda t: 'clear' if t.face in ('top', 'bottom', 'front') else cord[(t.fx + (2 if t.face == 'back' else 0)) % 4], ['head.4'])
-    # (each of the two ends that hang is two boxes, one to a side: 6 and 7, 8 and 9)
-    f.over(lambda t: cord[(t.fy + t.fx) % 3], ['head.6', 'head.8'])
+    f.over(lambda t: cord[(t.fy + t.fx) % 3], ['head.6', 'head.7'])
     f.save('entity/worn_mask.png')
 
 
@@ -168,12 +167,11 @@ def amulet():
     v = tones('4b2f8e', '7a55c8', 'a985ea', 'd6bdf8', n=6)
     for face in ('front', 'back'):
         f.stamp('body', face, 0, 0, 'a.....b\nb.....a\n.b...a.\n..b.a..', {'a': v[4], 'b': v[3]})
-    # (what has no thickness is two boxes, one to a side: the front of the cord is 0 and 1, and what goes round the neck 2 and 3)
     for z in range(5):
         for x in (0, 6):
-            f.put('body.2', 'top', x, z, v[4 - z % 2]); f.put('body.2', 'bottom', x, z, v[2])
+            f.put('body.1', 'top', x, z, v[4 - z % 2]); f.put('body.1', 'bottom', x, z, v[2])
     for x in range(1, 6):
-        f.put('body.2', 'top', x, 0, v[3]); f.put('body.2', 'bottom', x, 0, v[2])
+        f.put('body.1', 'top', x, 0, v[3]); f.put('body.1', 'bottom', x, 0, v[2])
     f.stamp('eye', 'front', 0, 0, 'gEg\nheh', {'g': GOLD[6], 'h': GOLD[4], 'E': rgb('6ff0d2'), 'e': rgb('1f9a86')})
     f.save('entity/worn_amulet.png')
 
