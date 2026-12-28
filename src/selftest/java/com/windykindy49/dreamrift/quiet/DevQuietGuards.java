@@ -295,6 +295,9 @@ public final class DevQuietGuards {
             awake = Muster.of(server, p.getUuid());
             note("awake " + awake + " of theirs are on the roll");
             check("eleven of theirs are on the roll", awake == 11);
+            for (int n = 0; n < Stripes.FIRST; n++) {
+                Stripes.served(ow, b, Set.of(p.getUuid(), host.getUuid()));
+            }
             p.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
             p.getInventory().clear();
             host.teleport(ow, b.getX() + 0.5, b.getY(), b.getZ() + 2.5, 0.0F, 0.0F);
@@ -330,6 +333,7 @@ public final class DevQuietGuards {
             check("the armour that has got up from its stand, and it has its post there", g != null && g.home().squaredDistanceTo(Vec3d.ofBottomCenter(isl(-9, 0, -4))) < 0.01 && g.has(EquipmentSlot.MAINHAND).isOf(Items.IRON_SWORD));
             PinnedShadowEntity s = near(duty.world, PinnedShadowEntity.class, isl(-6, 0, -8), 2.0);
             check("and the shadow of somebody who is not there themselves", s != null && host.getUuid().equals(s.owner()));
+            check("each has the stripe there that it has at home", Stripes.count(duty.world, isl(8, 0, 0)) == 1 && Stripes.count(duty.world, isl(-9, 0, -4)) == 1 && Stripes.count(duty.world, isl(-6, 0, -8)) == 1);
             check("nobody has a place the fewer for any of them", Muster.here(duty.world, isl(0, 30, 0)) == 0 && Muster.of(server, p.getUuid()) == awake);
             calm(true);
             foe = comes(Hours.Who.CREAK, isl(12, 0, 6), false);
@@ -354,6 +358,9 @@ public final class DevQuietGuards {
                 || e instanceof net.minecraft.entity.ItemEntity)) {
                 e.discard();
             }
+            duty.world.setBlockState(isl(8, 0, 0), QuietThings.SINGER.getDefaultState());
+            check("whatever is set down in the place of one of them has not learnt what that one has", Stripes.count(duty.world, isl(8, 0, 0)) == 0);
+            duty.world.setBlockState(isl(8, 0, 0), Blocks.AIR.getDefaultState());
             // a wall three thick between whoever stands guard and whoever comes
             for (BlockPos q : BlockPos.iterate(isl(8, 0, 4), isl(16, 5, 6))) {
                 duty.world.setBlockState(q, Blocks.STONE.getDefaultState());

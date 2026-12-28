@@ -256,8 +256,9 @@ public final class Muster extends PersistentState {
         Map<Long, Post> there = m.posts.get(name(world));
         if (there != null && there.remove(pos.asLong()) != null) {
             m.markDirty();
-            com.windykindy49.dreamrift.quiet.Stripes.leaves(world, pos);
         }
+        // (one may have been struck off long ago, because nobody was near it: what it has learnt it has learnt all the same)
+        com.windykindy49.dreamrift.quiet.Stripes.leaves(world, pos);
     }
 
     /** One that stands somewhere, for whoever asks: where, whose it is, and by what name. */
@@ -279,6 +280,12 @@ public final class Muster extends PersistentState {
     public static String who(ServerWorld world, BlockPos pos) {
         Post p = in(world).get(pos.asLong());
         return p == null ? null : p.name;
+    }
+
+    /** The same, and whose it is; on an island only of those that have been set down there. */
+    public static Stand stand(ServerWorld world, BlockPos pos) {
+        Post p = in(world).get(pos.asLong());
+        return p == null ? null : new Stand(p.pos, p.owner, p.name);
     }
 
     /** Whether the one that stands here is the one of its master's that never dozes, neither by day nor where there is nobody. */

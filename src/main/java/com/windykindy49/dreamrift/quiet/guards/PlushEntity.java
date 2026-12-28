@@ -161,7 +161,8 @@ public class PlushEntity extends PathAwareEntity implements Dreamt {
     }
 
     private void leaves(ServerWorld world) {
-        if (this.post != null && ROLL.equals(Muster.who(world, this.post))) {
+        String who = this.post == null ? null : Muster.who(world, this.post);
+        if (this.post != null && (who == null || ROLL.equals(who))) {
             Muster.leave(world, this.post);
         }
         this.post = null;

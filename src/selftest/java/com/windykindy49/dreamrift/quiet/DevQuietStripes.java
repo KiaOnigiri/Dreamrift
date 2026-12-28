@@ -131,6 +131,28 @@ final class DevQuietStripes {
             p.getInventory().clear();
             other.getInventory().clear();
         });
+        // ---- those that are gone by every morning, and those that nobody has been near for a while
+        after(3, () -> {
+            String shadow = "entity.dreamrift.pinned_shadow", giant = "entity.dreamrift.quiet_plush_giant";
+            long now = server.getOverworld().getTime();
+            Muster.enter(ow, owl, p.getUuid(), shadow, now + 6000L);
+            Muster.enter(ow, thrower, p.getUuid(), giant, now + 2L);
+            for (int n = 0; n < Stripes.FIRST; n++) {
+                Stripes.served(ow, b, Set.of(p.getUuid()));
+            }
+            Muster.leave(ow, owl);
+        });
+        after(10, () -> {
+            long now = server.getOverworld().getTime();
+            Muster.enter(ow, owl.south(2), p.getUuid(), "entity.dreamrift.pinned_shadow", now + 6000L);
+            check("somebody's shadow remembers by itself", Stripes.count(ow, owl.south(2)) == 1);
+            Muster.leave(ow, owl.south(2));
+            Muster.roll(p);
+            check("one whose time is up is struck off", Muster.who(ow, thrower) == null);
+            Muster.enter(ow, thrower, p.getUuid(), "entity.dreamrift.quiet_plush_giant", now + 6000L);
+            check("and has forgotten nothing when it is back", Stripes.count(ow, thrower) == 1);
+            Muster.leave(ow, thrower);
+        });
         late();
     }
 

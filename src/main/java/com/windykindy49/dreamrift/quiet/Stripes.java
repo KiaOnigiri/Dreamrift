@@ -6,6 +6,7 @@ import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.strange.NowhereDoorEntity;
 import com.windykindy49.dreamrift.guard.watch.HollowGuardEntity;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -55,8 +56,8 @@ public final class Stripes extends PersistentState {
     public static final int NEITHER = 0, QUIETLY = 1, GRIMLY = 2;
     /** How near the bed one has to stand for that, in blocks; and from how far off one sees the flags. */
     private static final double BY = 7.0, SEEN = 40.0;
-    /** One whose candle is out by morning, and who has learnt it all the same: what it wears remembers it. */
-    private static final String HOLLOW = "entity.dreamrift.hollow_guard";
+    /** Those that are gone by every morning, and get up anew: a suit of armour whose candle is out, and somebody's own shadow. They remember by themselves. */
+    private static final Set<String> COME_BACK = Set.of("entity.dreamrift.hollow_guard", "entity.dreamrift.pinned_shadow");
     public static final Identifier FLAGS = Dreamrift.id("quiet_flags");
 
     /** What one of them has to its name. */
@@ -135,7 +136,10 @@ public final class Stripes extends PersistentState {
 
     // ------------------------------------------------------------------------------------------------ set down, and taken up
 
-    /** Somebody else stands here from now on. If it is one that its owner has had in their pocket, it is the one that has learnt most of those. */
+    /**
+     * Somebody else stands here from now on. If it is one that its owner has had in their pocket, it is the one that has learnt most of those. And if nobody has taken up the one that stood here last, it is the same again: one
+     * that goes by itself and has been far from everybody for a while is struck off the roll, and has forgotten nothing by that.
+     */
     public static void enters(ServerWorld world, BlockPos pos, UUID owner, String name) {
         Stripes s = of(world.getServer());
         long now = world.getServer().getOverworld().getTime();
@@ -147,6 +151,10 @@ public final class Stripes extends PersistentState {
             }
         }
         Map<Long, Served> there = s.stand.computeIfAbsent(key(world), k -> new HashMap<>());
+        Served here = there.get(pos.asLong());
+        if (here != null && here.owner.equals(owner) && here.name.equals(name) && (best == null || best.nights <= here.nights)) {
+            return;
+        }
         if (best != null) {
             s.pocket.remove(best);
             there.put(pos.asLong(), best);
@@ -163,7 +171,7 @@ public final class Stripes extends PersistentState {
         Served was = there == null ? null : there.remove(pos.asLong());
         if (was != null) {
             was.laid = world.getServer().getOverworld().getTime();
-            was.keeps = was.name.equals(HOLLOW) || Muster.won(world.getServer(), was.owner, Muster.Won.BOGEY);
+            was.keeps = COME_BACK.contains(was.name) || Muster.won(world.getServer(), was.owner, Muster.Won.BOGEY);
             s.pocket.add(was);
             s.markDirty();
         }
@@ -171,14 +179,21 @@ public final class Stripes extends PersistentState {
 
     // ------------------------------------------------------------------------------------------------ what it has learnt
 
-    /** What stands here has to its name; and what is only dreamt of on an island, what it has in the waking world. */
+    /** What stands here has to its name. What is only dreamt of on an island has what it has in the waking world; what somebody has brought there along has what it remembers, if it is one that does. */
     private static Served at(ServerWorld world, BlockPos pos) {
-        if (QuietWorld.is(world)) {
-            Duty d = Duty.at(world, pos.getX());
-            ServerWorld from = d == null ? null : d.from();
-            return from == null ? null : of(world.getServer()).kept(from, d.island.waking(pos));
+        Stripes s = of(world.getServer());
+        if (!QuietWorld.is(world)) {
+            return s.kept(world, pos);
         }
-        return of(world.getServer()).kept(world, pos);
+        Muster.Stand set = Muster.stand(world, pos);
+        if (set != null) {
+            return s.pocket.stream().filter(p -> p.keeps && p.owner.equals(set.owner()) && p.name.equals(set.name())).max(Comparator.comparingInt(p -> p.nights)).orElse(null);
+        }
+        Duty d = Duty.at(world, pos.getX());
+        ServerWorld from = d == null ? null : d.from();
+        Served was = from == null ? null : s.kept(from, d.island.waking(pos));
+        // (where one has been taken up that stands there at home, something else may be)
+        return was == null || was.name.startsWith("entity.") || world.getBlockState(pos).getBlock().getTranslationKey().equals(was.name) ? was : null;
     }
 
     private Served kept(ServerWorld world, BlockPos pos) {
@@ -365,16 +380,16 @@ public final class Stripes extends PersistentState {
         List<long[]> all = new ArrayList<>();
         int sum = from == null ? 0 : key(world).hashCode();
         for (Muster.Stand g : from == null || Quiet.ON == 0 ? List.<Muster.Stand>of() : Muster.about(from, at, SEEN)) {
-            int n = count(from, g.pos());
+            BlockPos shown = duty == null ? g.pos() : duty.island.dreamt(g.pos());
+            int n = count(world, shown);
             if (n > 0) {
-                BlockPos shown = duty == null ? g.pos() : duty.island.dreamt(g.pos());
                 // (nobody need be at home while one dreams of it: the island knows what stood there)
                 BlockState s = duty != null ? duty.island.state(shown) : from.isChunkLoaded(g.pos()) ? from.getBlockState(g.pos()) : null;
                 if (s == null) {
                     continue;
                 }
                 Direction d = s.contains(Properties.HORIZONTAL_FACING) ? s.get(Properties.HORIZONTAL_FACING) : Direction.SOUTH;
-                int how = n | road(from, g.pos()) << 2 | d.getHorizontal() << 4;
+                int how = n | road(world, shown) << 2 | d.getHorizontal() << 4;
                 all.add(new long[]{shown.asLong(), how});
                 sum += Long.hashCode(shown.asLong() * 31L + how);
             }

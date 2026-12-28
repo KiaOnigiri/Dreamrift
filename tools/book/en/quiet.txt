@@ -1033,3 +1033,7 @@ Guards learn. For every watch kept till morning, those that stand about the bed 
 ?guard_storyteller - The story is a frightful one, and every page of it hurts
 
 Take a guard up, and it forgets it all. Only those of whoever has beaten the Bogeyman remember.
+
+?guard_hollow The empty armour remembers by itself: it has to get up anew every night.
+
+?guard_shadow Nor does your own shadow forget: it is yours, after all.
