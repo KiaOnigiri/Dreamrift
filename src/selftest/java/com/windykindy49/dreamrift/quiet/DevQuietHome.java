@@ -269,6 +269,7 @@ final class DevQuietHome {
             List<WatchmanEntity> all = ow.getEntitiesByClass(WatchmanEntity.class, new Box(b).expand(40.0), e -> true);
             man = all.isEmpty() ? null : all.get(0);
             check("in the morning he comes along with his cart", man != null);
+            check("from some way off: " + Math.sqrt(man.squaredDistanceTo(Vec3d.ofCenter(chair))), man.squaredDistanceTo(Vec3d.ofCenter(chair)) > 64.0);
             Payday.comes(ow, chair);
             check("and only one of him", ow.getEntitiesByClass(WatchmanEntity.class, new Box(b).expand(40.0), e -> true).size() == 1);
         });
@@ -283,7 +284,23 @@ final class DevQuietHome {
             p.closeHandledScreen();
             check("nobody harms him", !man.damage(ow.getDamageSources().playerAttack(p), 4.0F) || man.getHealth() > 0.0F);
         });
-        after(2, () -> man.discard());
+        after(2, () -> {
+            man.discard();
+            // a low room with carpets from wall to wall, and nowhere a door that is open
+            BlockPos low = b.add(-14, 0, -14);
+            for (BlockPos q : BlockPos.iterate(low.add(-4, -1, -4), low.add(4, 3, 4))) {
+                int y = q.getY() - low.getY();
+                boolean wall = Math.abs(q.getX() - low.getX()) == 4 || Math.abs(q.getZ() - low.getZ()) == 4;
+                ow.setBlockState(q, (y == -1 || y == 3 || wall ? Blocks.OAK_PLANKS : y == 0 ? Blocks.BLUE_CARPET : Blocks.AIR).getDefaultState());
+            }
+            ow.setBlockState(low, QuietThings.CHAIR.getDefaultState());
+            Payday.comes(ow, low);
+            List<WatchmanEntity> all = ow.getEntitiesByClass(WatchmanEntity.class, new Box(low).expand(40.0), e -> true);
+            check("where every door is shut there is one of him all the same", all.size() == 1);
+            Vec3d off = all.get(0).getPos().subtract(Vec3d.ofBottomCenter(low));
+            check("in the room, on its carpet, and neither on the roof nor on the chair: " + off, Math.abs(off.y) < 0.2 && off.horizontalLength() > 0.9 && Math.abs(off.x) < 4.0 && Math.abs(off.z) < 4.0);
+            all.forEach(Entity::discard);
+        });
     }
 
     // ------------------------------------------------------------------------------------------------ what one wears
