@@ -140,8 +140,8 @@ final class InsideOut extends Scene implements HomeShot.Ground {
         String wood = "oak";
         for (BlockState st : new BlockState[]{this.upper, this.floor}) {
             String n = Registries.BLOCK.getId(st.getBlock()).getPath();
-            if (n.endsWith("_planks")) {
-                wood = n.substring(0, n.length() - 7);
+            if (n.endsWith("_planks") || st.isIn(BlockTags.WOODEN_SLABS)) {
+                wood = n.substring(0, n.lastIndexOf('_'));
             }
         }
         this.door = named(wood + "_door", Blocks.OAK_DOOR).getDefaultState();
@@ -221,7 +221,7 @@ final class InsideOut extends Scene implements HomeShot.Ground {
         this.shot = m.shot;
         this.seed = r.nextLong();
         this.stuff(h, r);
-        BlockPos stand = Way.near(h, Vec3d.ofCenter(h.bed).add(0.0, 0.6, 0.0), 3);
+        BlockPos stand = Way.bedside(h, 3);
         this.out = h.housed() && stand != null ? Passage.find(h, stand, r, false) : null;
         this.floorY = this.out != null ? this.out.outer().getY() - 1 : h.bed.getY() - 1;
         boolean housed = h.housed() && this.out != null;

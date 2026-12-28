@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.waking;
 
+import com.windykindy49.dreamrift.core.Ground;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -17,8 +18,11 @@ import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.PaneBlock;
+import net.minecraft.block.SlabBlock;
+import net.minecraft.block.SnowBlock;
 import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.block.enums.SlabType;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
@@ -85,6 +89,7 @@ final class Home {
     final List<Soul> folk = new ArrayList<>();
     BlockPos low, high;
     private final Map<Long, Integer> tops = new HashMap<>();
+    private Set<BlockPos> afoot;
 
     private Home(HomeShot shot) {
         this.shot = shot;
@@ -100,18 +105,38 @@ final class Home {
         return this.shot.getBlockState(p);
     }
 
+    /** Whether something lies flat on the floor here, as a rug does: one stands on it, and is no higher for it. */
+    boolean flat(BlockPos p) {
+        return Ground.open(this.shot, p) && !this.at(p).getCollisionShape(this.shot, p).isEmpty();
+    }
+
+    /** Whether nothing stands here: for whatever hangs in the air or goes by, a rug may lie there. */
+    boolean clear(BlockPos p) {
+        return this.empty(p) || this.flat(p);
+    }
+
+    /** Whether something can be set down here as the game itself lets one set it down: there is nothing, or a little snow, which gives way. A rug does not. */
+    boolean empty(BlockPos p) {
+        BlockState st = this.at(p);
+        return st.isAir() || st.isOf(Blocks.SNOW) && st.get(SnowBlock.LAYERS) == 1;
+    }
+
     /** Whether there is a roof over this spot. */
     boolean covered(BlockPos p) {
         return p.getY() < this.top(p.getX(), p.getZ());
     }
 
     boolean free(BlockPos p) {
-        BlockState st = this.at(p);
-        return st.getFluidState().isEmpty() && st.getCollisionShape(this.shot, p).isEmpty();
+        return this.at(p).getFluidState().isEmpty() && Ground.open(this.shot, p);
     }
 
     boolean solid(BlockPos p) {
         return this.at(p).isOpaqueFullCube(this.shot, p);
+    }
+
+    /** Whether a thing stands level on this, over all of it. */
+    boolean bears(BlockPos p) {
+        return this.at(p).isSideSolidFullSquare(this.shot, p, Direction.UP);
     }
 
     /** Whether this spot is out of doors: under the sky, or under no more than an eave or a doorway with the sky a step or two away. */
@@ -128,9 +153,13 @@ final class Home {
         return false;
     }
 
-    /** Whether one can stand in this spot: free to the height of a man, with something under the feet. */
+    /**
+     * Whether one can stand in this spot: free to the height of a man, with something under the feet. Whoever stands on a rug is in the spot the rug lies in, and not in the one over it; and a rug bears
+     * one by itself, whatever it has been laid over. At the height of one's head it is in the way like anything else.
+     */
     boolean stands(BlockPos p) {
-        return this.free(p) && this.free(p.up()) && !this.at(p.down()).getCollisionShape(this.shot, p.down()).isEmpty() && this.at(p.down()).getFluidState().isEmpty();
+        BlockState over = this.at(p.up()), under = this.at(p.down());
+        return this.free(p) && over.getFluidState().isEmpty() && over.getCollisionShape(this.shot, p.up()).isEmpty() && (this.flat(p) || !Ground.open(this.shot, p.down()) && under.getFluidState().isEmpty());
     }
 
     boolean room(BlockPos p) {
@@ -252,7 +281,7 @@ final class Home {
                     this.trunks.add(p.toImmutable());
                 } else if (on.isIn(BlockTags.CROPS)) {
                     this.crops.add(over);
-                } else if ((ground.isIn(BlockTags.DIRT) || ground.isIn(BlockTags.SAND) || ground.isOf(Blocks.DIRT_PATH) || ground.isOf(Blocks.GRAVEL) || ground.isOf(Blocks.SNOW_BLOCK)) && on.getCollisionShape(this.shot, over).isEmpty() && on.getFluidState().isEmpty()) {
+                } else if ((ground.isIn(BlockTags.DIRT) || ground.isIn(BlockTags.SAND) || ground.isOf(Blocks.DIRT_PATH) || ground.isOf(Blocks.GRAVEL) || ground.isOf(Blocks.SNOW_BLOCK)) && this.free(over)) {
                     this.open.add(over);
                 }
                 if (ground.isIn(BlockTags.CAMPFIRES)) {
@@ -324,10 +353,15 @@ final class Home {
         return this.common(this.floor.stream().map(BlockPos::down).toList(), Blocks.OAK_PLANKS.getDefaultState());
     }
 
+    /** Two slabs in one for a slab: so much of what a floor is made of. */
+    static BlockState whole(BlockState st) {
+        return st.getBlock() instanceof SlabBlock ? st.with(SlabBlock.TYPE, SlabType.DOUBLE).with(SlabBlock.WATERLOGGED, false) : st;
+    }
+
     private BlockState common(List<BlockPos> of, BlockState otherwise) {
         Map<BlockState, Integer> n = new HashMap<>();
         for (BlockPos p : of) {
-            BlockState st = this.at(p);
+            BlockState st = whole(this.at(p));
             if (st.isOpaqueFullCube(this.shot, p) && !st.hasBlockEntity()) {
                 n.merge(st, 1, Integer::sum);
             }
@@ -348,11 +382,40 @@ final class Home {
         return fit.isEmpty() ? null : fit.get(r.nextInt(fit.size()));
     }
 
-    /** A free spot of floor, not right by the bed and not in a doorway. */
+    /** Where one can go on foot in the house, from the bed and from every door of it: up a step and onto a counter, but not onto a shelf. With no house, about the bed. */
+    Set<BlockPos> afoot() {
+        if (this.afoot == null) {
+            this.afoot = new java.util.HashSet<>();
+            java.util.function.Predicate<BlockPos> may = this.housed() ? q -> this.room(q) || Way.leaf(this.at(q)) : q -> q.isWithinDistance(this.bed, 16.0);
+            List<BlockPos> from = new ArrayList<>();
+            from.add(Way.bedside(this, 3));
+            for (Door d : this.doors) {
+                from.add(d.at().offset(d.out()));
+                from.add(d.at().offset(d.out().getOpposite()));
+            }
+            for (BlockPos p : from) {
+                if (p != null && !this.afoot.contains(p) && this.stands(p) && may.test(p)) {
+                    this.afoot.addAll(Way.reach(this, p, may, true, 90).keySet());
+                }
+            }
+        }
+        return this.afoot;
+    }
+
+    /** A free spot of floor, not right by the bed and not in a doorway: bare floor, for something is to stand there. */
     BlockPos corner(java.util.Random r) {
+        return this.spot(r, p -> this.empty(p) && this.bears(p.down()));
+    }
+
+    /** The same for what hangs there and has nothing to do with the floor: a rug may lie under it. */
+    BlockPos nook(java.util.Random r) {
+        return this.spot(r, p -> this.clear(p) && Way.floor(this, p));
+    }
+
+    private BlockPos spot(java.util.Random r, java.util.function.Predicate<BlockPos> what) {
         List<BlockPos> fit = new ArrayList<>();
         for (BlockPos p : this.floor) {
-            boolean ok = p.getSquaredDistance(this.bed) > 4.0 && this.at(p).isAir() && this.at(p.up()).isAir() && this.solid(p.down());
+            boolean ok = p.getSquaredDistance(this.bed) > 4.0 && this.at(p.up()).isAir() && what.test(p);
             for (Door d : this.doors) {
                 ok &= d.at().getManhattanDistance(p) > 1;
             }

@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.core;
 import com.windykindy49.dreamrift.block.SleepHourglassBlock;
 import com.windykindy49.dreamrift.entity.SleepingBodyEntity;
 import com.windykindy49.dreamrift.item.DreamVialItem;
+import com.windykindy49.dreamrift.mixin.ShoulderAccessor;
 import com.windykindy49.dreamrift.net.Net;
 import com.windykindy49.dreamrift.registry.ModBlocks;
 import com.windykindy49.dreamrift.registry.ModEffects;
@@ -459,9 +460,29 @@ public final class SleepManager {
         return false;
     }
 
+    private static boolean ours(World world) {
+        return world.getRegistryKey().getValue().getNamespace().equals(com.windykindy49.dreamrift.Dreamrift.ID);
+    }
+
+    /** A bird on their shoulder stays where they lie or sit: in a dream it would be off at the first leap, and gone for good when the dream is over. */
+    private static void letsDown(ServerPlayerEntity player) {
+        ShoulderAccessor on = (ShoulderAccessor)player;
+        if (!player.getShoulderEntityLeft().isEmpty()) {
+            on.dreamrift$letsDown(player.getShoulderEntityLeft());
+            on.dreamrift$left(new net.minecraft.nbt.NbtCompound());
+        }
+        if (!player.getShoulderEntityRight().isEmpty()) {
+            on.dreamrift$letsDown(player.getShoulderEntityRight());
+            on.dreamrift$right(new net.minecraft.nbt.NbtCompound());
+        }
+    }
+
     /** Takes somebody from one world to another without that counting as leaving sleep: into a dream, from one layer of sleep to another, and back to their bed. Whoever goes from world to world goes this way. */
     public static void move(ServerPlayerEntity player, ServerWorld to, double x, double y, double z, float yaw, float pitch) {
         boolean over = player.getWorld() != to;
+        if (over && ours(to) && !ours(player.getWorld())) {
+            letsDown(player);
+        }
         // (what one has stood on stays behind: else it would be looked for in this world, at the place where it was in the other, and the whole server would wait till the ground there is made)
         player.supportingBlockPos = java.util.Optional.empty();
         moving = true;

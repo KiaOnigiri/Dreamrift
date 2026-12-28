@@ -24,6 +24,9 @@ final class Way {
 
     /** At what height one's feet are in this spot: on the floor, on a rug, on a step. */
     static double feet(Home h, BlockPos p) {
+        if (h.flat(p)) {
+            return p.getY() + h.at(p).getCollisionShape(h.shot, p).getMax(Direction.Axis.Y);
+        }
         BlockPos under = p.down();
         VoxelShape s = h.at(under).getCollisionShape(h.shot, under);
         return s.isEmpty() ? p.getY() : under.getY() + s.getMax(Direction.Axis.Y);
@@ -33,7 +36,7 @@ final class Way {
         return new Vec3d(p.getX() + 0.5, feet(h, p), p.getZ() + 0.5);
     }
 
-    /** In which spot one is whose feet are here: on a rug it is the one over the rug. Null if in none, as in the middle of a leap. */
+    /** In which spot one is whose feet are here: on a rug it is the one the rug lies in. Null if in none, as in the middle of a leap. */
     static BlockPos spot(Home h, Vec3d at) {
         BlockPos in = BlockPos.ofFloored(at.x, at.y + 0.3, at.z);
         for (BlockPos p : new BlockPos[]{in, in.up(), in.down()}) {
@@ -53,13 +56,23 @@ final class Way {
     private static boolean thing(BlockState st) {
         return st.hasBlockEntity() || st.getBlock() instanceof net.minecraft.block.BedBlock || st.getBlock() instanceof net.minecraft.block.CraftingTableBlock || st.getBlock() instanceof net.minecraft.block.FenceBlock
             || st.getBlock() instanceof net.minecraft.block.AnvilBlock || st.getBlock() instanceof net.minecraft.block.AbstractCauldronBlock || st.getBlock() instanceof net.minecraft.block.ComposterBlock
-            || st.getBlock() instanceof net.minecraft.block.GrindstoneBlock || st.getBlock() instanceof net.minecraft.block.StonecutterBlock || st.getBlock() instanceof net.minecraft.block.CakeBlock
+            || st.getBlock() instanceof WakingTableBlock || st.getBlock() instanceof WakingTableBlock.Chair || st.getBlock() instanceof net.minecraft.block.GrindstoneBlock || st.getBlock() instanceof net.minecraft.block.StonecutterBlock || st.getBlock() instanceof net.minecraft.block.CakeBlock
             || st.getBlock() instanceof net.minecraft.block.TrapdoorBlock && !st.get(net.minecraft.block.TrapdoorBlock.OPEN) && st.get(net.minecraft.block.TrapdoorBlock.HALF) == net.minecraft.block.enums.BlockHalf.TOP;
     }
 
     /** Whether one stands here as one does: on the floor and not on the furniture. */
     static boolean floor(Home h, BlockPos p) {
-        return h.stands(p) && !thing(h.at(p.down()));
+        return h.stands(p) && (!thing(h.at(p.down())) || sunk(h, p));
+    }
+
+    /** Whether there is a rug here over a barrel or a chest that is let into the floor: one walks over it like over the rest. (Over a fence it is a table top.) */
+    private static boolean sunk(Home h, BlockPos p) {
+        for (Direction d : Direction.Type.HORIZONTAL) {
+            if (h.flat(p) && h.stands(p.offset(d)) && !thing(h.at(p.offset(d).down()))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static boolean open(Home h, BlockPos p, boolean doors) {
@@ -163,14 +176,23 @@ final class Way {
         return far;
     }
 
+    /** The spot by the bed where one stands who has got up out of it: on the floor, and not on the headboard. Null if there is none so far about it. */
+    static BlockPos bedside(Home h, int about) {
+        return near(h, Vec3d.ofBottomCenter(h.bed), about, p -> feet(h, p) < h.bed.getY() + 0.6);
+    }
+
     /** The spot nearest to this place that one can stand in, looked for so far about it; null if there is none. */
     static BlockPos near(Home h, Vec3d at, int about) {
+        return near(h, at, about, p -> true);
+    }
+
+    private static BlockPos near(Home h, Vec3d at, int about, Predicate<BlockPos> will) {
         BlockPos mid = BlockPos.ofFloored(at.x, at.y + 0.2, at.z), best = null;
         double least = Double.MAX_VALUE;
         for (BlockPos p : BlockPos.iterate(mid.add(-about, -2, -about), mid.add(about, 2, about))) {
             if (h.stands(p)) {
                 // (on the furniture only if there is nowhere else)
-                double far = stand(h, p).squaredDistanceTo(at) + (floor(h, p) ? 0.0 : 20.0);
+                double far = stand(h, p).squaredDistanceTo(at) + (floor(h, p) && will.test(p) ? 0.0 : 20.0);
                 if (far < least) {
                     least = far;
                     best = p.toImmutable();

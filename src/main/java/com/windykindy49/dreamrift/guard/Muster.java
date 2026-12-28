@@ -383,7 +383,7 @@ public final class Muster extends PersistentState {
     // ------------------------------------------------------------------------------------------------ what the book tells, and what one can ask of it
 
     private static long day(MinecraftServer server) {
-        return (server.getOverworld().getTimeOfDay() + 1000L) / 24000L;
+        return com.windykindy49.dreamrift.guard.night.Grounds.morning(server.getOverworld());
     }
 
     /** All of this player's, the nearest first: what it is, where, whether it is awake, and, of one that is far off, a word to call it by. Whoever keeps a watch reads there of those they have set down on the island. */
@@ -462,9 +462,10 @@ public final class Muster extends PersistentState {
     /** Those that have been called come in the first light of the next day, and lie by whoever has called them; and some of them at once. */
     private void bring(MinecraftServer server) {
         long day = day(server);
-        boolean light = server.getOverworld().getTimeOfDay() % 24000L <= 12000L;
+        // (a clock that has been set back is another day as well, and where the sun stands still nobody waits for its light)
+        boolean light = server.getOverworld().getTimeOfDay() % 24000L <= 12000L || !server.getGameRules().getBoolean(net.minecraft.world.GameRules.DO_DAYLIGHT_CYCLE);
         List<Post> due = new ArrayList<>();
-        this.posts.values().forEach(there -> there.values().stream().filter(p -> p.called >= 0L && (p.now || light && p.called < day)).forEach(due::add));
+        this.posts.values().forEach(there -> there.values().stream().filter(p -> p.called >= 0L && (p.now || light && p.called != day)).forEach(due::add));
         hurried = false;
         for (Post p : due) {
             ServerPlayerEntity owner = server.getPlayerManager().getPlayer(p.owner);
