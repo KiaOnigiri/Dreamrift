@@ -97,6 +97,15 @@ public final class StrangeTest1 {
         return e.isAlive() && e.getPos().distanceTo(Vec3d.ofBottomCenter(pos)) < r;
     }
 
+    /** Lays carpets all about the other door, or takes them up. */
+    private static void carpets(boolean down) {
+        for (BlockPos q : BlockPos.iterate(FAR.add(-4, 0, -4), FAR.add(4, 0, 4))) {
+            if (!q.equals(FAR)) {
+                ow.setBlockState(q, (down ? Blocks.WHITE_CARPET : Blocks.AIR).getDefaultState(), 2);
+            }
+        }
+    }
+
     public static void script(MinecraftServer s) {
         server = WatchTest1.server = s;
         after(2, () -> {
@@ -124,12 +133,6 @@ public final class StrangeTest1 {
         });
         after(20, () -> {
             check("one that has only just been set up is locked", !lit(FAR) && door(FAR).left() > NowhereDoorEntity.LOCKED - 60);
-            // (there are carpets from wall to wall where the other one stands)
-            for (BlockPos q : BlockPos.iterate(FAR.add(-3, 0, -3), FAR.add(3, 0, 3))) {
-                if (ow.getBlockState(q).isAir()) {
-                    ow.setBlockState(q, Blocks.BLUE_CARPET.getDefaultState());
-                }
-            }
             check("and the first of the two is free, for it leads somewhere now", lit(AT) && ow.getBlockState(AT).getComparatorOutput(ow, AT) == 15 && ow.getBlockState(FAR).getComparatorOutput(ow, FAR) == 0);
             open(FAR);
         });
@@ -147,11 +150,6 @@ public final class StrangeTest1 {
         after(4, () -> {
             note("came out at " + guest.getPos().subtract(Vec3d.ofBottomCenter(FAR)) + ", target " + guest.getTarget());
             check("they come out at the other door, and do not know what they came for", at(guest, FAR, 2.6) && guest.getTarget() == null);
-            for (BlockPos q : BlockPos.iterate(FAR.add(-3, 0, -3), FAR.add(3, 0, 3))) {
-                if (ow.getBlockState(q).isOf(Blocks.BLUE_CARPET)) {
-                    ow.setBlockState(q, Blocks.AIR.getDefaultState());
-                }
-            }
             check("and are not asked in again there: both are dark at once", !lit(AT) && !lit(FAR) && !Sway.has(guest));
             check("the deed is done", deed());
         });
@@ -185,10 +183,12 @@ public final class StrangeTest1 {
             bob.teleport(ow, AT.getX() + 90.5, Y, AT.getZ() + 0.5, 90.0F, 0.0F);
             // ---- a beast that is led to it, one that has a master, and one that is too large
             guest = put(EntityType.COW, ow, AT.getX() + 0.5, Y, AT.getZ() + 0.9, false);
+            carpets(true);
         });
         until("the cow has gone in", 60, () -> guest.getX() > AT.getX() + 30);
         after(2, () -> {
-            check("a cow that is pushed against it goes through", at(guest, FAR, 2.6));
+            check("a cow that is pushed against it goes through, and a carpet before the other door is no wall", at(guest, FAR, 2.6) && ow.getBlockState(guest.getBlockPos()).isOf(Blocks.WHITE_CARPET));
+            carpets(false);
             clear();
             open(AT, FAR);
         });

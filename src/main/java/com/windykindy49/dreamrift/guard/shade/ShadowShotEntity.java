@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.guard.shade;
 
+import com.windykindy49.dreamrift.guard.Comer;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Through;
 import net.minecraft.entity.Entity;
@@ -70,9 +71,10 @@ public class ShadowShotEntity extends ProjectileEntity {
         this.turns();
     }
 
+    /** Whoever it was meant for, and any enemy that gets in its way; but it goes past whoever is none, for they sleep, or listen to a story, or are somebody's. */
     @Override
     protected boolean canHit(Entity e) {
-        return super.canHit(e) && (e.getId() == this.at || e instanceof Monster);
+        return super.canHit(e) && e instanceof LivingEntity l && (l instanceof Monster ? Foes.monster(l, Comer.Blow.IRON) : l.getId() == this.at);
     }
 
     @Override

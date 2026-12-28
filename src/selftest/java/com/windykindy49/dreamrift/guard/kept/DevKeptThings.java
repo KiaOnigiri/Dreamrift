@@ -14,6 +14,7 @@ import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.core.Stars;
 import com.windykindy49.dreamrift.entity.DreamMothEntity;
 import com.windykindy49.dreamrift.entity.SleeplessEntity;
+import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.Still;
 import com.windykindy49.dreamrift.registry.ModEntities;
 import java.util.ArrayList;
@@ -258,6 +259,7 @@ public final class DevKeptThings {
             BlockPos beside = star.ground().add(9, 0, 0), off = star.ground().add(FallenStar.STILL + 2, 0, 0);
             check("beside it nothing can be broken or set", Still.why(ow, beside, ow.getBlockState(beside), false) != null && Still.why(ow, beside.up(), ow.getBlockState(beside.up()), true) != null && Still.is(ow, beside));
             check("farther off everything can", Still.why(ow, off, ow.getBlockState(off), false) == null);
+            check("no guard is set up there, but a shadow is no building", !Muster.room(p, beside.up()) && Muster.room(p, beside.up(), false));
             p.getInventory().clear();
             DevDeepDoor.told(p);
             star.seen().interact(p, Hand.MAIN_HAND);
@@ -286,6 +288,7 @@ public final class DevKeptThings {
         after(6, () -> {
             check("it has it in its sack, and is slower for that", one != null && one.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MOVEMENT_SPEED) < 0.26);
             check("one sees that a piece is gone", star.seen().parts() == star.left());
+            check("if the world were shut now the piece would be back", FallenStar.read(ow, star.writeNbt(new NbtCompound())).left() == star.left() + 1);
             check("lava does it nothing", one != null && !one.damage(ow.getDamageSources().lava(), 40.0F));
             count = star.left();
             if (one != null) {
@@ -361,9 +364,12 @@ public final class DevKeptThings {
             n.put("old", old);
             check("a hole of a night long past is remembered", FallenStar.read(ow, n).writeNbt(new NbtCompound()).getList("old", 10).size() == 1);
             star.remembers(Crater.read(ow, old.getCompound(0)));
+            // (somebody has made use of it meanwhile)
+            ow.setBlockState(at.add(1, -1, 0), Blocks.CHEST.getDefaultState());
         });
         until("and closes as soon as somebody is there", 200, () -> ow.getBlockState(at.down()).isOf(Blocks.GRASS_BLOCK) && ow.getBlockState(at.add(0, -4, 0)).isOf(Blocks.DIRT));
         after(3, () -> {
+            check("what somebody has set down in it stays where it is", ow.getBlockState(at.add(1, -1, 0)).isOf(Blocks.CHEST));
             FallenStar.NEAR = near;
             FallenStar.FAR = far;
             FallenStar.FIRST = first;
@@ -374,6 +380,39 @@ public final class DevKeptThings {
     }
 
     // ------------------------------------------------------------------------------------------------ the flower
+
+    private static Comers next;
+    private static final List<MobEntity> lost = new ArrayList<>();
+    private static long asked;
+
+    /** What grows in the next garden, for those who come for it: there is always some of it left. */
+    private static Comers.Prize beyond() {
+        return new Comers.Prize() {
+            @Override
+            public Vec3d at() {
+                return Vec3d.ofBottomCenter(DevKeptThings.at.add(0, 0, 40));
+            }
+
+            @Override
+            public int left() {
+                return 9;
+            }
+
+            @Override
+            public int takes(int n) {
+                return 0;
+            }
+
+            @Override
+            public void back(int n) {
+            }
+
+            @Override
+            public net.minecraft.particle.ParticleEffect spark() {
+                return KeptThings.POLLEN;
+            }
+        };
+    }
 
     private static OneNightFlowerEntity it() {
         return ow.getBlockEntity(at) instanceof OneNightFlowerEntity e ? e : null;
@@ -426,6 +465,9 @@ public final class DevKeptThings {
             with = tuft(true);
             p.interactionManager.tryBreakBlock(with);
             check("whoever looks into the right one has a seed", dropped(KeptThings.SEED) == 1);
+            ow.setBlockState(with, Blocks.GRASS.getDefaultState());
+            p.interactionManager.tryBreakBlock(with);
+            check("and no second one, though grass is set there again", dropped(KeptThings.SEED) == 1);
             // one tuft is left with a seed in it, and a moth a few steps off
             with = tuft(true);
             for (BlockPos q : BlockPos.iterate(at.add(-20, 0, -20), at.add(20, 0, 20))) {
@@ -450,6 +492,11 @@ public final class DevKeptThings {
             boolean two = use(new ItemStack(KeptThings.SEED), at.add(6, -1, 0)).isAccepted();
             check("a second one beside it is not", !two && said("near") && ow.getBlockState(at.add(6, 0, 0)).isAir());
             check("whoever has held its seed has a chapter about it", () -> Sonnik.knows(DreamerState.of(p), "guard_flower"));
+            MobEntity foot = Comers.out(ow, KeptThings.DUSK_HARE, Vec3d.ofBottomCenter(at.up(30)), 20.0, 27.0, true);
+            check("for one on a tower somebody comes from the foot of it", foot != null && foot.getY() < at.getY() + 3);
+            if (foot != null) {
+                foot.discard();
+            }
         });
         after(60, () -> {
             check("on the day it is planted it does not grow", stage() == 0);
@@ -457,11 +504,29 @@ public final class DevKeptThings {
         });
         after(90, () -> {
             check("in three nights it has grown", stage() == 1);
-            ow.setTimeOfDay(ow.getTimeOfDay() + 24000L * 4);
+            ow.setTimeOfDay(ow.getTimeOfDay() - 24000L * 8);
+        });
+        after(10, () -> ow.setTimeOfDay(ow.getTimeOfDay() + 24000L * 3));
+        after(60, () -> {
+            check("a clock that is set back does not hold it up", stage() == 2);
+            ow.setTimeOfDay(ow.getTimeOfDay() + 24000L * 9);
         });
         after(150, () -> {
             check("in a week it has a bud", stage() == OneNightFlower.BUD);
             hour(14000L);
+            // two that were on their way when the world was shut
+            DuskHareEntity hare = KeptThings.DUSK_HARE.create(ow);
+            hare.refreshPositionAndAngles(at.getX() + 9.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
+            hare.pullAt(at.add(12, 0, 0));
+            HungryPhantomEntity wings = KeptThings.HUNGRY_PHANTOM.create(ow);
+            wings.refreshPositionAndAngles(at.getX() + 9.5, at.getY() + 8.0, at.getZ() + 0.5, 0.0F, 0.0F);
+            lost.clear();
+            for (MobEntity e : List.of(hare, wings)) {
+                e.setPersistent();
+                e.age = 1021;
+                lost.add(e);
+                ow.spawnEntity(e);
+            }
         });
         after(20, () -> {
             check("under any other moon it stays shut", stage() == OneNightFlower.BUD && ow.getMoonPhase() != 0);
@@ -470,6 +535,7 @@ public final class DevKeptThings {
         });
         after(20, () -> {
             check("it stays shut under a full one while nobody is there to see it", ow.getMoonPhase() == 0 && stage() == OneNightFlower.BUD);
+            check("whoever has come for something and is led by nobody any more is gone", lost.size() == 2 && lost.stream().allMatch(Entity::isRemoved));
             stands(0.0, 10.0);
         });
         until("somebody is there, and it opens", 40, () -> it() != null && it().blooms());
@@ -486,8 +552,22 @@ public final class DevKeptThings {
             List<MobEntity> all = it().comers().mobs();
             check("hares come, and a phantom", all.stream().filter(e -> e instanceof DuskHareEntity).count() == 2 && all.stream().filter(e -> e instanceof HungryPhantomEntity).count() == 1);
             all.stream().filter(e -> e instanceof HungryPhantomEntity).forEach(Entity::discard);
+            asked = ow.getTime();
         });
-        until("a hare has got in through the glass and had its bite", 500, () -> it().left() < OneNightFlowerEntity.DROPS);
+        after(1, () -> {
+            next = new Comers();
+            check("somebody comes for the next flower too, forty blocks off", next.walks(ow, KeptThings.DUSK_HARE, beyond(), 1, 100000));
+        });
+        until("a hare has got in through the glass and had its bite", 500, () -> {
+            if (ow.getTime() % 5L == 0L) {
+                next.tick(ow, beyond());
+            }
+            return it().left() < OneNightFlowerEntity.DROPS && ow.getTime() - asked > 105L;
+        });
+        after(1, () -> {
+            check("two that are open in one night do not send each other's guests away", next.here() == 1 && next.mobs().get(0).isAlive());
+            next.off(ow);
+        });
         after(5, () -> {
             it().comers().mobs().forEach(e -> e.damage(ow.getDamageSources().playerAttack(p), 1000.0F));
         });

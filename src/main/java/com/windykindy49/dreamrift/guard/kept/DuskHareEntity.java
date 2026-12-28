@@ -50,6 +50,14 @@ public class DuskHareEntity extends SleeplessEntity {
     }
 
     @Override
+    protected void mobTick() {
+        super.mobTick();
+        if (this.pulls()) {
+            Comers.forgets(this);
+        }
+    }
+
+    @Override
     public void onDeath(DamageSource source) {
         super.onDeath(source);
         if (this.getWorld() instanceof ServerWorld w) {

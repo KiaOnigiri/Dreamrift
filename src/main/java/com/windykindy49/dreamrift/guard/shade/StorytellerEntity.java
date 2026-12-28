@@ -236,12 +236,17 @@ public class StorytellerEntity extends BlockEntity implements Dreamt {
             return all;
         }
         if (Grounds.keeps(this.world, this.owner)) {
+            boolean kept = false;
             for (ItemStack s : all) {
                 if (s.isOf(ShadeGuards.STORYTELLER_ITEM)) {
                     BlockItem.setBlockEntityNbt(s, ShadeGuards.STORYTELLER_ENTITY, this.writeWhatStays(new NbtCompound()));
+                    kept = true;
                 }
             }
-            return all;
+            if (kept) {
+                return all;
+            }
+            // (nothing is left of the stand itself, for something has gone off beside it: the book lies there none the less)
         }
         List<ItemStack> with = new ArrayList<>(all);
         with.add(this.book.copy());
@@ -335,7 +340,7 @@ public class StorytellerEntity extends BlockEntity implements Dreamt {
     }
 
     private static long night(ServerWorld w) {
-        return QuietWorld.is(w) ? -2L : Grounds.day(w);
+        return QuietWorld.is(w) ? -2L : Grounds.morning(w);
     }
 
     /** All who sit here have had their share of it. */
@@ -520,9 +525,12 @@ public class StorytellerEntity extends BlockEntity implements Dreamt {
 
     // ------------------------------------------------------------------------------------------------ whoever listens
 
-    /** An enemy who has ears, and feet to come on. (Whoever comes for something has a way of their own to come, and is in nobody's way.) */
+    /** Whoever has more life in them than this does not sit down for a story: a Warden, a Wither. */
+    private static final float GREAT = 150.0F;
+
+    /** An enemy who has ears, and feet to come on, and is not so great that no story sends them home. (Whoever comes for something has a way of their own to come, and is in nobody's way.) */
     private boolean foe(ServerWorld w, LivingEntity e) {
-        return e instanceof PathAwareEntity m && Foes.monster(e) && !(e instanceof GuardianEntity) && (e instanceof Comer || !e.hasNoGravity()) && this.may(w, m);
+        return e instanceof PathAwareEntity m && Foes.monster(e) && !(e instanceof GuardianEntity) && e.getMaxHealth() <= GREAT && (e instanceof Comer || !e.hasNoGravity()) && this.may(w, m);
     }
 
     private boolean may(ServerWorld w, MobEntity e) {

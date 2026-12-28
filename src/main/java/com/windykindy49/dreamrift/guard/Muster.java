@@ -320,11 +320,16 @@ public final class Muster extends PersistentState {
 
     /** Whether one more may be set here by this player; if not, they are told in a word. Whoever builds in creative mode is not counted. */
     public static boolean room(ServerPlayerEntity player, BlockPos pos) {
+        return room(player, pos, true);
+    }
+
+    /** The same of one that is not {@code built}: there is room for it also where nothing can be built just now. (On the island of a watch there is a time for everything that stands guard, whatever it is.) */
+    public static boolean room(ServerPlayerEntity player, BlockPos pos, boolean built) {
         ServerWorld world = player.getServerWorld();
         if (player.getAbilities().creativeMode) {
             return true;
         }
-        String stands = Still.why(world, pos, world.getBlockState(pos), true);
+        String stands = built || QuietWorld.is(world) ? Still.why(world, pos, world.getBlockState(pos), true) : null;
         if (stands != null) {
             if (!stands.isEmpty()) {
                 player.sendMessage(Text.translatable(stands), true);

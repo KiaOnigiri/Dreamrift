@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.guard.night;
 
+import com.windykindy49.dreamrift.guard.Comer;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Through;
 import java.util.UUID;
@@ -102,10 +103,10 @@ public class MoonSeedEntity extends ProjectileEntity {
         return true;
     }
 
-    /** Whoever it was meant for; and any monster that gets in its way. */
+    /** Whoever it was meant for, and any enemy that gets in its way; but it goes past whoever is none, for they sleep, or listen to a story, or are somebody's. */
     @Override
     protected boolean canHit(Entity e) {
-        return super.canHit(e) && (e.getId() == this.dataTracker.get(AT) || e instanceof Monster);
+        return super.canHit(e) && e instanceof LivingEntity l && (l instanceof Monster ? Foes.monster(l, Comer.Blow.LIGHT) : l.getId() == this.dataTracker.get(AT));
     }
 
     @Override

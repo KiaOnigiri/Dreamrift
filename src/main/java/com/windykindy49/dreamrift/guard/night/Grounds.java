@@ -32,6 +32,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -80,7 +81,12 @@ public final class Grounds {
 
     /** Whether there are as many guards in this place, or as many of this player's, as there may be. That is said too, by the roll itself; whoever only looks on leaves it to the one who knows. */
     public static boolean full(PlayerEntity player, BlockPos pos) {
-        if (!(player instanceof ServerPlayerEntity p) || Muster.room(p, pos)) {
+        return full(player, pos, true);
+    }
+
+    /** The same; and where nothing can be built just now there is still room for what is not {@code built}. */
+    public static boolean full(PlayerEntity player, BlockPos pos, boolean built) {
+        if (!(player instanceof ServerPlayerEntity p) || Muster.room(p, pos, built)) {
             return false;
         }
         p.currentScreenHandler.syncState();
@@ -117,6 +123,12 @@ public final class Grounds {
     /** Which day it is. A new one begins with the first light, as it does for the roll. */
     public static long day(ServerWorld world) {
         return (world.getServer().getOverworld().getTimeOfDay() + 1000L) / 24000L;
+    }
+
+    /** By what whoever is good for nothing till the morning knows that it has come: it is another as soon as a new day has begun, and where the sun has been told to stand still after as long a time. */
+    public static long morning(ServerWorld world) {
+        ServerWorld over = world.getServer().getOverworld();
+        return over.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE) ? day(world) : (1L << 40) + over.getTime() / 24000L;
     }
 
     /** Something has gone off, and all these blocks go with it. The guards of whoever has got the better of the Eater of Dreams do not, nor what they stand on; but they are good for nothing till the morning. */

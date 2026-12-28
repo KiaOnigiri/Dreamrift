@@ -172,6 +172,11 @@ final class Crater {
         w.setBlockState(p, now, Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
     }
 
+    /** Whether what stands here is of its making, or of no account: what somebody has set down in the hole meanwhile, where that can be done, is theirs and stays. */
+    private static boolean own(BlockState is) {
+        return is.isAir() || is.isReplaceable() || is.isOf(Blocks.LIGHT) || is.isOf(Blocks.BLACKSTONE) || is.isOf(Blocks.MAGMA_BLOCK) || is.isOf(Blocks.TUFF) || is.isOf(Blocks.COARSE_DIRT);
+    }
+
     /** Whether all of it is where something can be done to it. */
     boolean here(ServerWorld w) {
         return Ground.lies(w, this.floor.add(-6, 0, -6)) && Ground.lies(w, this.floor.add(6, 0, 6)) && Ground.lies(w, this.floor.add(-6, 0, 6)) && Ground.lies(w, this.floor.add(6, 0, -6));
@@ -189,6 +194,9 @@ final class Crater {
             BlockPos p = e.getKey();
             BlockState to = e.getValue();
             this.was.remove(p);
+            if (!own(w.getBlockState(p))) {
+                continue;
+            }
             if (!to.getCollisionShape(w, p).isEmpty()) {
                 // whoever stands there stands on it then
                 for (Entity in : w.getOtherEntities(null, new Box(p), x -> !x.noClip && !x.hasVehicle())) {
