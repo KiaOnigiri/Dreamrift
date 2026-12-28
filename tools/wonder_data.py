@@ -54,7 +54,7 @@ if WONDER == 'deeds':
     t(f'advancement.{M}.wonders_10.desc', 'Meet 10 different wonders in your dreams', 'Встретьте в своих снах 10 разных чудес')
     t(f'advancement.{M}.wonders_all.title', 'Nothing left to dream of', 'Всё уже снилось')
     t(f'advancement.{M}.wonders_all.desc', f'Meet all {len(_WONDERS)} wonders', f'Встретьте все {len(_WONDERS)} чудес')
-    _deed('wonders', 'rank_1', mc('ender_eye'), f'book.{M}.wonders.title', f'book.{M}.wonders.hint', 'task', _never)
+    _deed('wonders', 'rank_1', mc('ender_eye'), f'sonnik.{M}.wonders.title', f'book.{M}.wonders.hint', 'task', _never)
     _deed('wonders_10', 'wonders', mc('spyglass'), f'advancement.{M}.wonders_10.title', f'advancement.{M}.wonders_10.desc', 'goal', _never)
     _deed('wonders_all', 'wonders_10', mc('end_crystal'), f'advancement.{M}.wonders_all.title', f'advancement.{M}.wonders_all.desc', 'challenge', _never)
 

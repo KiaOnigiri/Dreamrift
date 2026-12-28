@@ -41,7 +41,7 @@ public final class ServiceDoor {
             for (double dy : new double[]{0.0, 1.0, -1.0}) {
                 Vec3d at = p.getPos().add(look.multiply(r)).add(0.0, dy, 0.0);
                 BlockPos b = BlockPos.ofFloored(at);
-                if (w.getBlockState(b).getCollisionShape(w, b).isEmpty() && w.getBlockState(b.up()).getCollisionShape(w, b.up()).isEmpty() && (dy != 0.0 || !w.getBlockState(b.down()).isAir() || !p.isOnGround())) {
+                if (com.windykindy49.dreamrift.core.Ground.open(w, b) && com.windykindy49.dreamrift.core.Ground.open(w, b.up()) && (dy != 0.0 || !w.getBlockState(b.down()).isAir() || !p.isOnGround())) {
                     ServiceDoorEntity e = HotelEntities.SERVICE_DOOR.create(w);
                     if (e == null) {
                         return false;

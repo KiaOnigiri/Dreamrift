@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.hotel.waking;
 
+import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.hotel.Decor;
 import com.windykindy49.dreamrift.hotel.Hotel;
@@ -30,6 +31,7 @@ import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -39,6 +41,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.MinecraftServer;
@@ -47,7 +50,9 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.village.Merchant;
 import net.minecraft.world.PersistentState;
 
 /**
@@ -134,7 +139,7 @@ public final class Lodging {
         }
     }
 
-    /** Great ones are not taken away, only out of sight: till when, and how they were before. */
+    /** Great ones, and those who are led by somebody, are not taken away, only out of sight: till when, and how they were before. */
     private static final Map<LivingEntity, long[]> HIDDEN = new HashMap<>();
 
     private Lodging() {
@@ -168,6 +173,11 @@ public final class Lodging {
         HIDDEN.clear();
     }
 
+    /** Whether they stand in such a corridor yet. There are other ways out of it than its door: whoever was asleep there wakes in their bed, or somebody has sent for them. */
+    private static boolean in(ServerPlayerEntity p) {
+        return Hotel.is(p.getWorld()) && p.getZ() < FAR + 200;
+    }
+
     /** Whether somebody stands in a corridor of the hotel now, awake and against their will. */
     public static boolean stays(ServerPlayerEntity p) {
         return guest(p) != null;
@@ -199,9 +209,14 @@ public final class Lodging {
         }
         who.stopRiding();
         who.removeAllPassengers();
+        if (who instanceof Merchant m && m.getCustomer() != null) {
+            // (whoever was dealing with them would go on dealing with nobody, and what was sold would be for sale again afterwards)
+            m.setCustomer(null);
+        }
         door(w, who.getPos(), who.getYaw(), number, true);
-        if (who.getMaxHealth() > GREAT_LIFE || who.getType() == EntityType.WITHER || who.getType() == EntityType.ENDER_DRAGON) {
-            HIDDEN.put(who, new long[]{now + GREAT, who.isInvisible() ? 1L : 0L, who.isInvulnerable() ? 1L : 0L, ((MobEntity)who).isAiDisabled() ? 1L : 0L});
+        boolean great = who.getMaxHealth() > GREAT_LIFE || who.getType() == EntityType.WITHER || who.getType() == EntityType.ENDER_DRAGON;
+        if (great || led(who, w)) {
+            HIDDEN.put(who, new long[]{now + (great ? GREAT : STAYS), who.isInvisible() ? 1L : 0L, who.isInvulnerable() ? 1L : 0L, ((MobEntity)who).isAiDisabled() ? 1L : 0L});
             who.addCommandTag(TAG);
             who.setInvisible(true);
             who.setInvulnerable(true);
@@ -225,8 +240,17 @@ public final class Lodging {
         Register r = Register.of(w.getServer());
         r.guests.add(g);
         r.markDirty();
-        who.remove(Entity.RemovalReason.DISCARDED);
+        // (it goes somewhere else, and is no more dead than whoever goes through a portal: whatever lets fall what it carries when it is done away with keeps it)
+        who.remove(Entity.RemovalReason.CHANGED_DIMENSION);
         return true;
+    }
+
+    /**
+     * Whether this creature must not come back as another, though it be the same to look at: whoever leads it, a fight, a night or its master, would not know it again. That holds for the mod's own; for
+     * whatever is not to be written down at all; and for everything in a dream, which may be over by then, and somebody else's lie in the same place.
+     */
+    private static boolean led(LivingEntity who, ServerWorld w) {
+        return Registries.ENTITY_TYPE.getId(who.getType()).getNamespace().equals(Dreamrift.ID) || w.getRegistryKey().getValue().getNamespace().equals(Dreamrift.ID) || !who.shouldSave();
     }
 
     /** A door of the house where somebody goes in, or comes out. */
@@ -245,6 +269,12 @@ public final class Lodging {
 
     private static BlockPos cell(int i) {
         return new BlockPos(64 * i, 128, FAR);
+    }
+
+    /** Where the corridor of this cell stands, from corner to corner. */
+    private static int[] box(RoomPlan plan, int cell) {
+        BlockPos at = cell(cell).add(-plan.sx / 2, -1, 0);
+        return new int[]{at.getX(), at.getY(), at.getZ(), at.getX() + plan.sx - 1, at.getY() + plan.sy - 1, at.getZ() + plan.sz - 1};
     }
 
     private static boolean player(ServerWorld w, ServerPlayerEntity p, String number, long now) {
@@ -281,6 +311,8 @@ public final class Lodging {
             numbers.add(Integer.toString(i));
         }
         Collections.shuffle(numbers, new Random(now ^ p.getUuid().getLeastSignificantBits()));
+        // (somebody may have come out of this very corridor a moment ago, and it is still being taken down)
+        Works.settle(hotel, box(plan, cell));
         Room.lay(hotel, plan, decor, at, new ArrayList<>());
         int k = 0;
         for (RoomPlan.Spot s : plan.spots) {
@@ -339,7 +371,18 @@ public final class Lodging {
         Register r = Register.of(server);
         r.guests.remove(g);
         r.markDirty();
+        if (!in(p)) {
+            // (nobody is fetched back from where they have gone since: least of all into a dream they have woken from)
+            raze(g);
+            return;
+        }
         ServerWorld w = world(server, g.world);
+        if (g.cell < 0) {
+            // (which of the corridors it was is not written down, but is to be seen by where they stand; unless somebody else has been put there since)
+            int c = (int)Math.round(p.getX() / 64.0);
+            g.cell = r.guests.stream().anyMatch(o -> o.cell == c) ? -1 : c;
+        }
+        things(g, w);
         door(w, new Vec3d(g.x, g.y, g.z), g.yaw, g.number, false);
         com.windykindy49.dreamrift.core.SleepManager.move(p, w, g.x, g.y, g.z, g.yaw, 0.0F);
         p.fallDistance = 0.0F;
@@ -349,11 +392,24 @@ public final class Lodging {
         raze(g);
     }
 
+    /** What they have let fall in the corridor goes out with them: it would be taken down with it. */
+    private static void things(Guest g, ServerWorld w) {
+        RoomPlan plan = g.cell < 0 ? null : RoomPlans.plan("strange_corridor");
+        ServerWorld hotel = Hotel.world(w.getServer());
+        if (plan == null || hotel == null) {
+            return;
+        }
+        int[] b = box(plan, g.cell);
+        for (ItemEntity e : hotel.getEntitiesByClass(ItemEntity.class, new Box(b[0], b[1], b[2], b[3] + 1.0, b[4] + 1.0, b[5] + 1.0), Entity::isAlive)) {
+            w.spawnEntity(new ItemEntity(w, g.x, g.y + 0.3, g.z, e.getStack().copy()));
+            e.discard();
+        }
+    }
+
     private static void raze(Guest g) {
         RoomPlan plan = g.cell < 0 ? null : RoomPlans.plan("strange_corridor");
         if (plan != null) {
-            BlockPos at = cell(g.cell).add(-plan.sx / 2, -1, 0);
-            Works.clear(new int[]{at.getX(), at.getY(), at.getZ(), at.getX() + plan.sx - 1, at.getY() + plan.sy - 1, at.getZ() + plan.sz - 1});
+            Works.clear(box(plan, g.cell));
         }
     }
 
@@ -389,14 +445,15 @@ public final class Lodging {
             return;
         }
         for (Guest g : new ArrayList<>(r.guests)) {
-            if (now < g.until && g.until - now <= STAYS * 2L) {
-                continue;
-            }
+            boolean stays = now < g.until && g.until - now <= STAYS * 2L;
             if (g.player != null) {
                 ServerPlayerEntity p = server.getPlayerManager().getPlayer(g.player);
-                if (p != null && p.isAlive()) {
+                if (p != null && p.isAlive() && !(stays && in(p))) {
                     back(server, p, g, true);
                 }
+                continue;
+            }
+            if (stays) {
                 continue;
             }
             ServerWorld w = world(server, g.world);

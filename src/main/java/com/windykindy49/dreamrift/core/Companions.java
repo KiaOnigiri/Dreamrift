@@ -667,7 +667,7 @@ public final class Companions {
                     BlockPos o = DreamWorld.origin(d.plot);
                     BlockPos spot = null;
                     for (BlockPos p : BlockPos.iterate(o.add(-4, -1, -4), o.add(4, 2, 4))) {
-                        if (p.getSquaredDistance(o) >= 5.0 && dreams.getBlockState(p).isAir() && dreams.getBlockState(p.up()).isAir() && !dreams.getBlockState(p.down()).getCollisionShape(dreams, p.down()).isEmpty()
+                        if (p.getSquaredDistance(o) >= 5.0 && Ground.bare(dreams, p) && dreams.getBlockState(p.up()).isAir() && !Ground.open(dreams, p.down())
                             && (spot == null || p.getSquaredDistance(o) < spot.getSquaredDistance(o))) {
                             spot = p.toImmutable();
                         }

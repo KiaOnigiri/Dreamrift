@@ -286,8 +286,8 @@ public final class DiaryEvents {
         for (int dz = -r; dz <= r; dz++) {
             for (int dx = -r; dx <= r; dx++) {
                 BlockPos s = at.add(dx, 0, dz);
-                if (dx * dx + dz * dz <= (r - 1) * (r - 1) && plan.world.getBlockState(s).getCollisionShape(plan.world, s).isEmpty()
-                    && plan.world.getBlockState(s.up()).getCollisionShape(plan.world, s.up()).isEmpty() && !plan.world.getBlockState(s.down()).getCollisionShape(plan.world, s.down()).isEmpty()) {
+                if (dx * dx + dz * dz <= (r - 1) * (r - 1) && Ground.open(plan.world, s)
+                    && Ground.open(plan.world, s.up()) && !plan.world.getBlockState(s.down()).getCollisionShape(plan.world, s.down()).isEmpty()) {
                     spots.add(s);
                 }
             }

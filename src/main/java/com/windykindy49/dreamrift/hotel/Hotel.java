@@ -184,6 +184,10 @@ public final class Hotel {
                 if (l != null && l.crossing != null) {
                     return false;
                 }
+                if (l == null && com.windykindy49.dreamrift.hotel.waking.Lodging.stays(p) && !source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                    // (nor to whoever is checked in against their will: what they would leave behind in that corridor nobody would ever find)
+                    return false;
+                }
                 return !(source.getAttacker() instanceof ServerPlayerEntity by && by != p);
             }
             return true;

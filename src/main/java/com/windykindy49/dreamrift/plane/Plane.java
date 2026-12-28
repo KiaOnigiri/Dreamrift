@@ -394,6 +394,9 @@ public final class Plane {
             known.until = server.getTicks() + 200;
             return;
         }
+        if (!thought(bx, bz)) {
+            return;
+        }
         if (known != null) {
             known.ground.letGo();
         }
@@ -412,6 +415,25 @@ public final class Plane {
                 }
             }
         }
+    }
+
+    /** Which parts of the plane have been thought out, or are being thought out just now. */
+    private static final Map<Long, java.util.concurrent.CompletableFuture<Void>> THOUGHT = new HashMap<>();
+    private static long thoughtFor;
+
+    /**
+     * Whether it is known already what stands about this spot of the plane. For every part of it that has to be reckoned out once, rapids and waysides for five hundred blocks round, and that takes
+     * a second or more: it is done beside the game, from when somebody lies down over there, and nobody stands still for it.
+     */
+    public static boolean thought(int x, int z) {
+        if (thoughtFor != PlaneField.salt || THOUGHT.size() > 512) {
+            THOUGHT.clear();
+            thoughtFor = PlaneField.salt;
+        }
+        return THOUGHT.computeIfAbsent(net.minecraft.util.math.ChunkPos.toLong(x >> 6, z >> 6), k -> java.util.concurrent.CompletableFuture.runAsync(() -> {
+            Rapids.near((double)x, (double)z);
+            Waysides.stands(x, z);
+        }, net.minecraft.util.Util.getMainWorkerExecutor())).isDone();
     }
 
     /** Whether the ground this dreamer will come out on is there already. (For checks.) */

@@ -330,7 +330,7 @@ public final class Onirite {
         place.pinned = true;
         ServerWorld world = player.getServerWorld();
         BlockPos at = player.getBlockPos();
-        if (world.getBlockState(at).isAir() && world.getBlockState(at.down()).isSideSolidFullSquare(world, at.down(), Direction.UP)) {
+        if (Ground.bare(world, at) && world.getBlockState(at.down()).isSideSolidFullSquare(world, at.down(), Direction.UP)) {
             world.setBlockState(at, ModBlocks.MEMORY_PIN.getDefaultState(), 3);
         }
         world.playSound(null, at, ModSounds.FASTENER_SET, SoundCategory.PLAYERS, 1.0F, 1.0F);

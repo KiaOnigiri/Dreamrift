@@ -88,6 +88,40 @@ public final class Ground {
         return lies(world, at.getX() >> 4, at.getZ() >> 4);
     }
 
+    /** What lies flat on a floor and is walked over: a carpet, a repeater, two layers of snow. */
+    private static final double FLAT = 0.13;
+
+    /** Whether there is room at this spot: nothing one would run into, or only what lies flat on the floor. (Somebody's bedroom has a carpet from wall to wall more often than not.) */
+    public static boolean open(net.minecraft.world.BlockView world, net.minecraft.util.math.BlockPos at) {
+        net.minecraft.util.shape.VoxelShape s = world.getBlockState(at).getCollisionShape(world, at);
+        return s.isEmpty() || s.getMax(net.minecraft.util.math.Direction.Axis.Y) <= FLAT;
+    }
+
+    /** Whether this bears somebody as a floor does: whole ground, slabs of either kind, glass, a trodden path; and not a chest, a fence or the head of a bed. */
+    public static boolean firm(net.minecraft.world.BlockView world, net.minecraft.util.math.BlockPos at) {
+        net.minecraft.block.BlockState s = world.getBlockState(at);
+        return s.isSolidBlock(world, at) || s.getBlock() instanceof net.minecraft.block.SlabBlock || s.isOf(net.minecraft.block.Blocks.DIRT_PATH) || s.isOf(net.minecraft.block.Blocks.FARMLAND)
+            || s.isSideSolidFullSquare(world, at, net.minecraft.util.math.Direction.UP);
+    }
+
+    /** How far above the floor of this spot one stands who stands in it: a carpet's height, or nothing. */
+    public static double over(net.minecraft.world.BlockView world, net.minecraft.util.math.BlockPos at) {
+        net.minecraft.util.shape.VoxelShape s = world.getBlockState(at).getCollisionShape(world, at);
+        return s.isEmpty() ? 0.0 : s.getMax(net.minecraft.util.math.Direction.Axis.Y);
+    }
+
+    /** Whether something can be set down here: there is nothing but air, or what gives way to it, or what lies flat on the floor. */
+    public static boolean bare(net.minecraft.world.BlockView world, net.minecraft.util.math.BlockPos at) {
+        net.minecraft.block.BlockState s = world.getBlockState(at);
+        if (s.isAir()) {
+            return true;
+        }
+        if (!s.getFluidState().isEmpty() || s.isIn(net.minecraft.registry.tag.BlockTags.FIRE)) {
+            return false;
+        }
+        return s.isReplaceable() || s.isIn(net.minecraft.registry.tag.BlockTags.WOOL_CARPETS) || s.getBlock() instanceof net.minecraft.block.CarpetBlock;
+    }
+
     /** Asks for the ground about a spot, and says whether it lies there: so many chunks to every side. It is to be asked again until it does, and nobody stands still for it. */
     public static boolean comes(ServerWorld world, net.minecraft.util.math.BlockPos spot, int around) {
         ChunkPos at = new ChunkPos(spot);

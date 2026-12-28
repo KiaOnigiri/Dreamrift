@@ -99,6 +99,7 @@ public final class SleepManager {
                 Passage.DROWSY.send(player, null, FALLING_ASLEEP);
                 Dreamer d = DreamerState.of(player);
                 DreamWorld.ahead(player.getServer(), d, player.getUuid());
+                com.windykindy49.dreamrift.plane.Plane.thought(pos.getX(), pos.getZ());
                 if (com.windykindy49.dreamrift.plane.Anchor.at(d) != null) {
                     // (they are not going to stay in their own dream, but come out by their anchor)
                     com.windykindy49.dreamrift.plane.Plane.ahead(player, d, true);

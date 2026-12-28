@@ -111,6 +111,10 @@ public final class PutBack {
                 k.health.clear();
                 k.struck.clear();
             }
+            if (!p.isAlive()) {
+                // (the place where they lie dead is not one to be put back to, once they are up again somewhere else)
+                continue;
+            }
             Trace.Step s = new Trace.Step();
             s.of(p, k.steps.peekLast());
             k.steps.addLast(s);

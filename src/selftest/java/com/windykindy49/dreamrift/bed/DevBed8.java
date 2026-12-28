@@ -340,6 +340,7 @@ final class DevBed8 {
             d().bump("nightmares_solved", 1);
             DevCoinDoor.lay(p, DevBedDoor.bedHead());
             DevBedDoor.night();
+            carpet(true);
         });
         // (it is night a tick after it has been made so)
         after(5, () -> {
@@ -393,8 +394,21 @@ final class DevBed8 {
             List<BundleEntity> parcels = near(DevBedDoor.overworld(), BundleEntity.class, p.getPos(), 8.0);
             check("bed: and only then the parcel lies under the bed: what was in the shoe box, and the badge for the night", parcels.size() == 1 && parcels.get(0).in().stream().anyMatch(s -> s.isOf(BedItems.BUTTON))
                 && parcels.get(0).in().stream().filter(s -> java.util.Arrays.asList(BedItems.BADGES).contains(s.getItem())).count() == 1);
+            check("bed: on the floor beside it, carpet or no carpet, and not on the pillow", parcels.size() == 1 && parcels.get(0).getY() < DevBedDoor.bedHead().getY() + 0.2 && parcels.get(0).getY() > DevBedDoor.bedHead().getY() + 0.05);
             parcels.forEach(Entity::discard);
+            carpet(false);
             DevCoinDoor.forget(p);
         });
+    }
+
+    /** Lays a carpet about the bed, or takes it up again. */
+    private static void carpet(boolean lies) {
+        net.minecraft.server.world.ServerWorld w = DevBedDoor.overworld();
+        BlockPos bed = DevBedDoor.bedHead();
+        for (BlockPos q : BlockPos.iterate(bed.add(-3, 0, -3), bed.add(3, 0, 3))) {
+            if (lies ? w.getBlockState(q).isAir() && w.getBlockState(q.down()).isSolidBlock(w, q.down()) : w.getBlockState(q).isOf(net.minecraft.block.Blocks.WHITE_CARPET)) {
+                w.setBlockState(q, (lies ? net.minecraft.block.Blocks.WHITE_CARPET : net.minecraft.block.Blocks.AIR).getDefaultState(), 2);
+            }
+        }
     }
 }
