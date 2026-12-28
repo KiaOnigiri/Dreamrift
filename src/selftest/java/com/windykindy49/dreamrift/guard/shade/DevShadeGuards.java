@@ -276,6 +276,14 @@ public final class DevShadeGuards {
             check("two pins are made of iron and the scraps of nightmares, and the cup of the Double stays whole", () -> made.isOf(ShadeGuards.SHADOW_PIN) && made.getCount() == 2 && r.getRemainder(grid).get(1).isOf(Registries.ITEM.get(Dreamrift.id("double_trophy"))));
             DevDeepDoor.told(p);
             boolean pinned = pin(0, 0);
+            // (into what a pin goes: a floor, a path, half a block, a carpet; and not into a chest, or into grass)
+            BlockPos into = at.add(8, 0, 0);
+            java.util.function.Predicate<net.minecraft.block.Block> holds = b -> {
+                ow.setBlockState(into, b.getDefaultState(), 2);
+                return ShadowPinItem.holds(ow, into);
+            };
+            check("a pin holds in any floor, and in a carpet", holds.test(Blocks.STONE) && holds.test(Blocks.GLASS) && holds.test(Blocks.DIRT_PATH) && holds.test(Blocks.OAK_SLAB) && holds.test(Blocks.WHITE_CARPET));
+            check("but not in a chest, nor in grass", !holds.test(Blocks.CHEST) && !holds.test(Blocks.GRASS) && !holds.test(Blocks.AIR));
             check("whoever has not made peace with their double has a shadow that does not hold", !pinned && said("not yet") && it() == null && pins() == 1);
             peace(true);
             hour(6000L);

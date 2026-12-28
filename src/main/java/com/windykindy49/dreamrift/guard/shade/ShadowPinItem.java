@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.guard.shade;
 
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.night.Grounds;
 import net.minecraft.block.Block;
@@ -16,6 +17,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.WorldView;
 
 /** A long pin with a black head. Put through one's own shadow, into the floor, it keeps it there; but only that of one who has made peace with themselves. */
 final class ShadowPinItem extends Item {
@@ -26,7 +28,7 @@ final class ShadowPinItem extends Item {
     @Override
     public ActionResult useOnBlock(ItemUsageContext ctx) {
         BlockPos floor = ctx.getBlockPos(), at = floor.up();
-        if (ctx.getSide() != Direction.UP || ctx.getPlayer() == null || !Block.sideCoversSmallSquare(ctx.getWorld(), floor, Direction.UP)) {
+        if (ctx.getSide() != Direction.UP || ctx.getPlayer() == null || !holds(ctx.getWorld(), floor)) {
             return ActionResult.PASS;
         }
         if (!(ctx.getPlayer() instanceof ServerPlayerEntity p) || !(ctx.getWorld() instanceof ServerWorld world)) {
@@ -55,5 +57,11 @@ final class ShadowPinItem extends Item {
             ctx.getStack().decrement(1);
         }
         return ActionResult.CONSUME;
+    }
+
+    /** Whether a pin holds in this, and a shadow has something to lie on: any floor there is, half a block and a path as well, and a carpet on one of them. */
+    static boolean holds(WorldView world, BlockPos floor) {
+        return Block.sideCoversSmallSquare(world, floor, Direction.UP) || Ground.firm(world, floor)
+            || Ground.over(world, floor) > 0.0 && Ground.open(world, floor) && Ground.firm(world, floor.down());
     }
 }
