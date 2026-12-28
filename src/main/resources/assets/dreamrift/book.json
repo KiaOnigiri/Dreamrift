@@ -11018,28 +11018,32 @@
           "items": [
             "dreamrift:wing_case"
           ],
-          "k": "book.dreamrift.wing_gifts.2"
+          "k": "book.dreamrift.wing_gifts.2",
+          "if": "wing_gift_200"
         },
         {
           "t": "item",
           "items": [
             "dreamrift:wing_view"
           ],
-          "k": "book.dreamrift.wing_gifts.3"
+          "k": "book.dreamrift.wing_gifts.3",
+          "if": "wing_gift_300"
         },
         {
           "t": "item",
           "items": [
             "dreamrift:wing_chain"
           ],
-          "k": "book.dreamrift.wing_gifts.4"
+          "k": "book.dreamrift.wing_gifts.4",
+          "if": "wing_gift_500"
         },
         {
           "t": "item",
           "items": [
             "dreamrift:wing_exit"
           ],
-          "k": "book.dreamrift.wing_gifts.5"
+          "k": "book.dreamrift.wing_gifts.5",
+          "if": "wing_gift_1000"
         }
       ],
       "items": [
@@ -11047,6 +11051,12 @@
         "dreamrift:wing_view",
         "dreamrift:wing_chain",
         "dreamrift:wing_exit"
+      ],
+      "grows": [
+        "wing_gift_1000",
+        "wing_gift_200",
+        "wing_gift_300",
+        "wing_gift_500"
       ]
     },
     {

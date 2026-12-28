@@ -187,6 +187,9 @@ def book_finish():
     entries = _re.search(r'ENTRIES = List\.of\((.*?)\);', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'java', 'com', 'windykindy49', 'dreamrift',
                                                                   'core', 'Sonnik.java'), encoding='utf-8').read(), _re.S).group(1)
     entries = _re.findall(r'"([a-z_0-9]+)"', entries)
+    # (some words wait for what is no chapter: Sonnik.PARTS)
+    parts = _re.findall(r'"([a-z_0-9]+)"', _re.search(r'PARTS = List\.of\((.*?)\);', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'java', 'com', 'windykindy49',
+                                                                                              'dreamrift', 'core', 'Sonnik.java'), encoding='utf-8').read(), _re.S).group(1))
     for c in BOOK_CH:
         made = {name for name, j in _RECIPES.items() if isinstance(j.get('result'), dict) and j['result'].get('item') in c['items']}
         for name in sorted(made - c.get('_shown', set())):
@@ -224,12 +227,12 @@ def book_finish():
         waits = set()
         for p in c['pages']:
             if 'if' in p:
-                if p['if'] not in entries:
+                if p['if'] not in entries + parts:
                     sys.exit(f'book: {c["id"]} waits for a chapter that never opens: {p["if"]}')
                 waits.add(p['if'])
             for d in (EN, RU):
                 for no, g in _re.findall(r'^\?(!?)([a-z_0-9]+) ', d.get(p.get('k', ''), ''), _re.M):
-                    if g not in entries:
+                    if g not in entries + parts:
                         sys.exit(f'book: {c["id"]} waits for a chapter that never opens: {g}')
                     if not no:
                         waits.add(g)
