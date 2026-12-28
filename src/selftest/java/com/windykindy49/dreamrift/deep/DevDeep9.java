@@ -431,9 +431,12 @@ public final class DevDeep9 {
         });
         again();
         after(1, () -> {
-            // with one thing only there is nothing to choose
+            // with one thing only there is nothing to choose; and there may be no room for it but in the hand it is in
             p.getInventory().clear();
-            p.getInventory().insertStack(new ItemStack(DeepThings.PEARL, 2));
+            for (int i = 0; i < 36; i++) {
+                p.getInventory().setStack(i, new ItemStack(Items.IRON_SWORD));
+            }
+            p.setStackInHand(Hand.OFF_HAND, new ItemStack(DeepThings.PEARL, 2));
             forgets();
         });
         until("one wakes a third time", 200, () -> !SleepManager.isAsleep(p));
