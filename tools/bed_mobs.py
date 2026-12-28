@@ -850,15 +850,15 @@ def skins():
     for name, m in MODELS.items():
         for v in range(getattr(m, 'variants', 1)):
             s = m.skin(v)
-            s.save(f'entity/bed/{name}' + (f'_{v}' if getattr(m, 'variants', 1) > 1 else '') + '.png')
+            s.save(f'entity/underbed/{name}' + (f'_{v}' if getattr(m, 'variants', 1) > 1 else '') + '.png')
             n += 1
             if getattr(m, 'whole', None) and s.glow.img.getbbox():
-                s.glow.save(f'entity/bed/{name}' + (f'_{v}' if v else '') + '_glow.png'); n += 1
+                s.glow.save(f'entity/underbed/{name}' + (f'_{v}' if v else '') + '_glow.png'); n += 1
         if hasattr(m, 'glow'):
-            m.glow(m.skin(getattr(m, 'variants', 1) - 1)).save(f'entity/bed/{name}_glow.png')
+            m.glow(m.skin(getattr(m, 'variants', 1) - 1)).save(f'entity/underbed/{name}_glow.png')
             n += 1
         for more, f in getattr(m, 'more', {}).items():
-            f(m.skin(0)).save(f'entity/bed/{name}_{more}.png')
+            f(m.skin(0)).save(f'entity/underbed/{name}_{more}.png')
             n += 1
     print(n, 'skins of the chapter')
 

@@ -232,7 +232,7 @@ def tape_strip():
     return img
 
 
-@pic('entity/bed/plane')
+@pic('entity/underbed/plane')
 def plane():
     """A page out of an exercise book, folded: ruled in blue, a red line for a margin, sums that came out wrong."""
     img = Image.new('RGBA', (64, 64), CLEAR)

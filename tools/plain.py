@@ -8,7 +8,7 @@ from PIL import Image
 
 STEP, HUE, LONE = 0.05, 0.022, 1.6
 CALM = {f'entity/{n}.png' for n in '''
-    bed/doll_0 bed/doll_1 bed/paper_folk bed/paper_flaps bed/paper_behind bed/paper_door
+    underbed/doll_0 underbed/doll_1 underbed/paper_folk underbed/paper_flaps underbed/paper_behind underbed/paper_door
     stone_owl wonder_swing sky_whale sky_whale_withered wing_door wing_door_light lost_trader woven_guardian sandman nightmare sleepwalker sleepwalker_awake crypt_guard
     great_nightmare wandering_nightmare sleepless drowser uninvited first_dreamer rag_guardian dream_moth raft worn_cloak'''.split()}
 # those who are to have fewer still: as many tones as a villager has
@@ -27,7 +27,7 @@ THINGS = {f'block/{n}.png' for n in '''
     bed_fur hotel_through_door bed_broken_car dream_mobile bed_broken_soldier hotel_watch bed_travel_fort hotel_livery_trousers hotel_umbrella bed_broken_bear wind_chimes bed_sticker_pirates_water sleep_fish
     wing_postcard_4 hotel_hairpin'''.split()}
 # creatures and lights that are half clear in more depths than three
-SHEER = {f'entity/{n}.png' for n in ('passerby', 'bed/swirl', 'bed/stream')}
+SHEER = {f'entity/{n}.png' for n in ('passerby', 'underbed/swirl', 'underbed/stream')}
 # how wide a step is, for each
 WIDE = {**dict.fromkeys(CALM, 1.0), **dict.fromkeys(PLAINER, 1.5), **dict.fromkeys(THINGS, 1.0), 'gui/deep_pearl_table.png': 0.8, 'block/bed_wax_white_body.png': 0.3,
     'entity/great_nightmare.png': 1.3, 'entity/rag_guardian.png': 1.3, 'entity/sleepless.png': 0.8, 'entity/drowser.png': 0.8, 'entity/worn_cloak.png': 0.8}

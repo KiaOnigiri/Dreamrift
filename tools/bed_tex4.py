@@ -939,7 +939,7 @@ def stars():
                 if c != '.':
                     v = (0, 70, 120, 170, 215, 255)[int(c)]
                     img.putpixel((ox + x, y), (v, v, v, 255))
-    save(img, 'entity/bed/stars.png')
+    save(img, 'entity/underbed/stars.png')
 
 
 def effects():
