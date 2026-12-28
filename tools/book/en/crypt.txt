@@ -147,7 +147,7 @@ A blow on a sleeper brings a bad dream. In another's dream it strikes 4 harder, 
 Falls one time in five.
 
 @@ midnight.terror_trophy
-A head for the shelf. For the first victory it is always given, after that one time in ten. Use it while holding it, and it goes into your dream and stays there for good.
+A head for the shelf. For the first victory it is always given, after that one time in ten. Use it while you look at nothing, and it goes into your dream and stays there for good.
 
 @@ midnight.vigil_lantern
 While it burns in the hand, nobody within 8 blocks can be put to sleep, and 4 blocks further with each level. Use it to light it or put it out.

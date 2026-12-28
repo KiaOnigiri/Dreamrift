@@ -84,7 +84,7 @@ A wide [[streams|tear]] will save you too. A narrow one it jumps, but before a w
 One that is killed always drops four to eight dreams. If you killed it yourself, one time in three it leaves a trophy, and one time in five a scrap of nightmare. At the new moon every one of them carries a trophy.
 
 @@ wanderers.nightmare_trophy
-All that is left of the beast. Of use in the [[big_properties|oniric forge]].
+All that is left of the beast. Together with reinforced [[onirite|onirite]] it opens the third [[sockets|socket]] in a thing, and the plainest [[moon_nail|nail for the moon]] is made after its likeness.
 
 // ------------------------------------------------------------
 
@@ -100,7 +100,7 @@ Slay a wandering nightmare
 Where a [[wanderers|wandering nightmare]] has passed the [[fireflies|fireflies]] go out, and every few steps one lies dark on the stream. The trail lasts five minutes. Follow it, and you come upon the beast. You can also, of course, go the other way.
 
 @@ hunt.nightmare_sting
-This comes from larger game. The [[terror|Night Terror]] leaves it every time it is beaten, and it is good for [[needle|one thing]].
+This comes from larger game. The [[terror|Night Terror]] leaves it every time it is beaten. It is good for [[needle|one thing]], and [[big_properties|in the forge]] for another.
 
 // ------------------------------------------------------------
 
