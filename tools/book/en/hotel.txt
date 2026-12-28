@@ -560,7 +560,7 @@ Stroke the Cat without a Number
 @@ hotel_cat
 > A black cat on the carpet: sit down beside it.
 
-It has a brass tag on its collar, there is nothing on the tag, and it is not on the staff. It sleeps on landings and in [[hotel_cozy|warm rooms]].
+It has a brass tag on its collar, there is nothing on the tag, and it is not on the staff. It sleeps on landings and in [[hotel_cozy|cosy rooms]].
 
 @@ hotel_cat.1
 Where it sleeps, it is safe. If it has woken, arched its back and hisses, then somebody is coming, and there is still time to find a place by the wall.
@@ -611,14 +611,14 @@ Meet an Oversleeper
 A guest who has slept for so long that he and his armchair have grown together. Where the snoring comes from, there he sits, or hangs in a bed that floats. While he sleeps he harms nobody.
 
 @@ hotel_oversleeper.1
-Go by crouching, or [[hotel_robe|in the hotel slippers]], and with nothing in your hands that shines. Steps, a jump, a blow, a bell, a lamp lit near him: he hears and sees it from twelve blocks. First he mutters and tosses. Stand still then, and he settles.
+Go by crouching, or [[hotel_robe|in the hotel slippers]], and with nothing in your hands that shines. Steps, running, a jump, a blow, a bell, a lamp lit near him: he hears and sees it from twelve blocks, and the nearer, the better. First he mutters and tosses. Stand still then, and he settles.
 
 @@ hotel_oversleeper.2
-Once awake he gets up together with the armchair and goes to the light, in your hand or in the nearest lamp. If there is no light, he comes to you. With every touch you walk slower. The third puts you to sleep: you come to yourself three numbers back, and the night is a minute shorter.
+Once awake he gets up together with the armchair and goes to the light, in your hand or in the nearest lamp. If there is no light, he comes to you. With every touch you walk slower, and your eyes close for a moment. The third puts you to sleep: you come to yourself three numbers back, and the night is a minute shorter.
 
 He falls asleep again by a burning lamp, if nobody makes a noise for three seconds.
 
-Or you can fight him. He has eighteen hearts and is slow, and something is left of him.
+Or you can fight him. There is hardly anybody else to fight in the hotel, and he has eighteen hearts and is slow. Something is left of him, tips among other things.
 
 // ------------------------------------------------------------
 @@ hotel_neighbour.title
@@ -1132,7 +1132,7 @@ The way is shut: boards are nailed across, plaster lies on the floor, and where 
 @@ hotel_room_two_times.1
 Touch a clock, and it is yesterday. The room is the same, but the boards are not nailed up yet, and something else is in the way instead. Touch it again, and it is today once more.
 
-Go round an obstacle in the day in which it is not there.
+You stay where you are, and only the day changes. Go round an obstacle in the day in which it is not there.
 
 // ------------------------------------------------------------
 @@ hotel_room_cords.title
@@ -1271,12 +1271,12 @@ Obtain a hotel robe or hotel slippers
 @@ hotel_robe
 > To receive guests in a robe: you are at home.
 
-They lie in wardrobes and suitcases, and one is calmer in them.
+They lie in wardrobes and suitcases. They protect from nothing, and yet one is calmer in them.
 
 @@ hotel_robe.1
 **In the robe** you do not grow hungry, in any dream, and you are a quarter braver [[hotel_tremble|in the hotel]].
 
-**In the slippers** your steps are not heard: they wake no sleepers, and creatures notice you from a fifth less far.
+**In the slippers** your steps are not heard: they give off no vibrations, wake no sleepers, and creatures notice you from a fifth less far.
 
 Neither ever wears out. An enchanting table will not take them, but an enchanted book on an anvil will do.
 
