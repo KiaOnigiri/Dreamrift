@@ -327,7 +327,8 @@ public final class SleepManager {
             if (server.getTicks() % 40 == 0 && Stars.has(d, "guardian", 1) && Garden.inOwn(player, d)) {
                 player.addStatusEffect(new StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.STRENGTH, 100, 0, true, false, false));
             }
-            if (slept >= MAX_SLEEP) {
+            // (the hotel has a dawn of its own, and it may be a late one: mornings are for sale there, nights are poured out, and none goes by while its master is fought)
+            if (slept >= MAX_SLEEP && !com.windykindy49.dreamrift.hotel.Hotel.is(player.getWorld())) {
                 wake(player, Wake.TIMEOUT, 0.0F, null);
                 continue;
             }
