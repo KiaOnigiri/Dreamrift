@@ -101,7 +101,8 @@ final class DevQuietIn {
         until("one nods off by a child", 400, () -> in(p));
         after(2, () -> {
             duty = Duty.of(p.getUuid());
-            List<net.minecraft.entity.passive.ParrotEntity> birds = ow.getEntitiesByClass(net.minecraft.entity.passive.ParrotEntity.class, new net.minecraft.util.math.Box(at).expand(12.0), e -> e.isOwner(p));
+            // (asked by name: whoever is in another world is nobody's owner here)
+            List<net.minecraft.entity.passive.ParrotEntity> birds = ow.getEntitiesByClass(net.minecraft.entity.passive.ParrotEntity.class, new net.minecraft.util.math.Box(at).expand(12.0), e -> p.getUuid().equals(e.getOwnerUuid()));
             check("the parrot has stayed by the chair", birds.size() == 1 && p.getShoulderEntityLeft().isEmpty() && p.getShoulderEntityRight().isEmpty());
             birds.forEach(net.minecraft.entity.Entity::discard);
             check("and is on the island, on the same chair", duty != null && duty.phase == Duty.RUNS && p.getVehicle() instanceof SeatEntity s && s.chair().equals(duty.island.dreamt(chair)));
