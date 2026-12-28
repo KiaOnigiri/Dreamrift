@@ -399,7 +399,7 @@ final class DevAfarTour {
             reload("quiet" + (part + 1));
             if (kind == DevQuietTour.COCK) {
                 each(k + "late", 40, p -> DevQuietTour.late(p, 470), null);
-                add(k + "cock", 900, (one, two) -> DevQuietTour.cock(one), null);
+                add(k + "cock", 520, (one, two) -> DevQuietTour.cock(one), null);
                 add(k + "beats", 700, (one, two) -> DevQuietTour.beats(one), (one, two) -> !DevQuietTour.there(one) && !DevQuietTour.there(two));
             } else {
                 add(k + "ends", 700, (one, two) -> {

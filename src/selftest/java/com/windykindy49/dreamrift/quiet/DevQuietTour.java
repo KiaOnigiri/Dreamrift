@@ -27,6 +27,7 @@ public final class DevQuietTour {
     public static final int CHILD = 0, SMITH = 1, COCK = 2, EGG = 3, GARDEN = 4;
     /** Nobody wakes of anything while there is still something to be seen. */
     public static boolean steady;
+    private static boolean beaten;
     private static BlockPos b = BlockPos.ORIGIN;
     private static final BlockPos[] CHAIRS = new BlockPos[2];
 
@@ -155,6 +156,11 @@ public final class DevQuietTour {
         if (duty != null && duty.ward instanceof Sleeper s) {
             s.depth = Math.max(45.0F, s.depth);
         }
+        // (he can be hurt only while he is down, or lies)
+        if (beaten && duty != null && duty.cock != null && duty.cock.damage(one.getDamageSources().playerAttack(one), 2000.0F)) {
+            beaten = false;
+            say(one, "he lies: " + !duty.cock.isAlive());
+        }
     }
 
     public static void cock(ServerPlayerEntity one) {
@@ -165,11 +171,7 @@ public final class DevQuietTour {
     }
 
     public static void beats(ServerPlayerEntity one) {
-        Duty duty = Duty.of(one.getUuid());
-        if (duty != null && duty.cock != null) {
-            duty.cock.damage(one.getDamageSources().playerAttack(one), 2000.0F);
-            say(one, "he lies: " + !duty.cock.isAlive());
-        }
+        beaten = true;
     }
 
     /** Whoever sleeps opens their eyes. */
