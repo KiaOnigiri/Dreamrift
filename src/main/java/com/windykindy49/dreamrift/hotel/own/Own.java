@@ -45,6 +45,7 @@ import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
 import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.core.Compat;
 import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
@@ -414,6 +415,10 @@ public final class Own {
         }
         if (held.isOf(OwnThings.PLATE)) {
             if (player instanceof ServerPlayerEntity p) {
+                if (Compat.guarded(world, low, p)) {
+                    // (on land that is guarded whoever guards it has the word, though this has been heard first)
+                    return ActionResult.PASS;
+                }
                 String no = hang(p, p.getServerWorld(), low, hit.getSide(), held);
                 if (no != null) {
                     refuse(p, no, low);
