@@ -3,7 +3,7 @@
 What changed from version to version, the newest first. The in-game book says how each thing works; this says only what is new.
 (Versions before 0.28.0 are not listed here.)
 
-## After 1.4.0
+## 1.5.0
 
 **A chapter beside the way: The Quiet Hour.** Somebody sleeps badly, and there is a chair from which that can be mended. It stands open early, before the first boss, to whoever has slept by a headboard once.
 
