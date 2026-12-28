@@ -108,7 +108,7 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
 - **The moonflower** grows out of a bulb and stands two blocks high. By day it hangs its head; at dusk it opens, and goes with the moon across the sky, so that one can tell the hour by it. It is a lamp,
   moths come to it, and whatever monster comes within fourteen blocks is shot at with seeds of light. Watered with moon water it shoots twice as often till the morning. Shears take a petal or two off it in a night: for dye, for another
   bulb, for a tea by whose light one sees under the open sky till dawn. Where there is no earth it grows in a tub.
-- **The sentinel spindle** stands on four legs of copper and throws its needle at whoever comes within twelve blocks. The thread goes round them, the needle into the ground behind their back, and for five seconds they come no nearer, are half
+- **The sentinel spindle** stands on three legs of brass and throws its needle at whoever comes within twelve blocks. The thread goes round them, the needle into the ground behind their back, and for five seconds they come no nearer, are half
   as fast and cannot jump; by moon thread it is eight. A click tells it whom to mind: monsters, beasts that stray from the herd, strangers where players may fight, or whoever has no owner. How much thread is left one sees by how thick it is.
 - None of them lays a hand on friends, animals, villagers or whoever has been given a name.
 - What stands by one's house stands in one's own dream of it, too, and watches there; the hollow guard stays with the body. In a nightmare all of them are asleep. None of them has any business with the great ones: where one of those is, they
