@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.guard.strange;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.nbt.NbtCompound;
@@ -67,6 +68,12 @@ final class NowhereDoors extends PersistentState {
     Leaf other(ServerWorld world, BlockPos pos) {
         Leaf l = this.at(world, pos);
         return l == null || l.other == null ? null : this.all.get(l.other);
+    }
+
+    /** All in this world that stand so near a spot. */
+    List<Leaf> about(ServerWorld world, BlockPos pos, double reach) {
+        String in = world.getRegistryKey().getValue().toString();
+        return this.all.values().stream().filter(l -> l.world.equals(in) && l.pos.isWithinDistance(pos, reach)).toList();
     }
 
     /** The one of this master's that has no other yet: the one that has waited longest. */

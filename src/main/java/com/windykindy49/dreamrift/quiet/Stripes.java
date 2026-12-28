@@ -3,9 +3,11 @@ package com.windykindy49.dreamrift.quiet;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.strange.NowhereDoorEntity;
 import com.windykindy49.dreamrift.guard.watch.HollowGuardEntity;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -35,6 +37,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.GlobalPos;
 import net.minecraft.world.PersistentState;
 
 /**
@@ -173,9 +176,16 @@ public final class Stripes extends PersistentState {
         if (QuietWorld.is(world)) {
             Duty d = Duty.at(world, pos.getX());
             ServerWorld from = d == null ? null : d.from();
-            return from == null ? null : of(world.getServer()).stand.getOrDefault(key(from), Map.of()).get(d.island.waking(pos).asLong());
+            return from == null ? null : of(world.getServer()).kept(from, d.island.waking(pos));
         }
-        return of(world.getServer()).stand.getOrDefault(key(world), Map.of()).get(pos.asLong());
+        return of(world.getServer()).kept(world, pos);
+    }
+
+    private Served kept(ServerWorld world, BlockPos pos) {
+        Served s = this.stand.getOrDefault(key(world), Map.of()).get(pos.asLong());
+        // (of two doors that belong together one stands on the roll for both)
+        GlobalPos g = s != null || this.stand.isEmpty() ? null : NowhereDoorEntity.line(world, pos);
+        return g == null ? s : this.stand.getOrDefault(g.getDimension().getValue().toString(), Map.of()).get(g.getPos().asLong());
     }
 
     private static int stripes(int nights) {
@@ -222,11 +232,18 @@ public final class Stripes extends PersistentState {
     /** A watch has been kept to its end: whoever stood guard about the place, and belongs to one of those who watched, has a night more. */
     static void served(ServerWorld from, BlockPos about, Set<UUID> watched) {
         Stripes s = of(from.getServer());
-        for (Muster.Stand g : Muster.about(from, about, Island.REACH)) {
+        List<Muster.Stand> all = new ArrayList<>(Muster.about(from, about, Island.REACH));
+        Set<Served> had = new HashSet<>();
+        all.addAll(NowhereDoorEntity.strays(from, about, Island.REACH));
+        for (Muster.Stand g : all) {
             if (!watched.contains(g.owner())) {
                 continue;
             }
-            Served one = s.stand.computeIfAbsent(key(from), k -> new HashMap<>()).computeIfAbsent(g.pos().asLong(), k -> new Served(g.owner(), g.name()));
+            GlobalPos line = NowhereDoorEntity.line(from, g.pos());
+            Served one = s.stand.computeIfAbsent(line == null ? key(from) : line.getDimension().getValue().toString(), k -> new HashMap<>()).computeIfAbsent((line == null ? g.pos() : line.getPos()).asLong(), k -> new Served(g.owner(), g.name()));
+            if (!had.add(one)) {
+                continue;
+            }
             int was = stripes(one.nights), now = stripes(++one.nights);
             s.markDirty();
             if (now > was) {

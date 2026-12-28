@@ -200,6 +200,7 @@ final class DevQuietStripes {
             sets(p, Strange.NOWHERE_DOOR, second);
         });
         after(60, () -> {
+            check("what one of two doors has learnt the other knows as well", Stripes.count(ow, second) == 3 && Stripes.grimly(ow, second));
             foe(door.add(0, 0, 4));
             was = FOES.get(0).getHealth();
         });

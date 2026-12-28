@@ -14,6 +14,7 @@ import com.windykindy49.dreamrift.quiet.QuietWorld;
 import com.windykindy49.dreamrift.quiet.Stripes;
 import com.windykindy49.dreamrift.registry.ModParticles;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.block.Block;
@@ -34,6 +35,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.GlobalPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -130,6 +132,22 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
 
     private static boolean stands(BlockState state) {
         return state.getBlock() instanceof NowhereDoorBlock && state.get(NowhereDoorBlock.HALF) == DoubleBlockHalf.LOWER;
+    }
+
+    /**
+     * Two of them have one line on the roll. If one of them stands here and the line is that of the other, this is where that one is: null for any that has a line of its own, and for whatever is no door. What
+     * is written down of a pair is written down there.
+     */
+    public static GlobalPos line(ServerWorld world, BlockPos pos) {
+        NowhereDoors doors = NowhereDoors.of(world.getServer());
+        NowhereDoors.Leaf l = doors.at(world, pos), other = l == null || l.counts() ? null : doors.other(world, pos);
+        ServerWorld there = other == null ? null : other.in(world.getServer());
+        return there == null ? null : GlobalPos.create(there.getRegistryKey(), other.pos);
+    }
+
+    /** Those that stand so near a spot while their line on the roll is somewhere else. */
+    public static List<Muster.Stand> strays(ServerWorld world, BlockPos about, double reach) {
+        return NowhereDoors.of(world.getServer()).about(world, about, reach).stream().filter(l -> !l.counts()).map(l -> new Muster.Stand(l.pos, l.owner, "block.dreamrift.nowhere_door")).toList();
     }
 
     /** The one that stood here is gone, however that has come about. The one it leaves behind stands on the roll in its place. */
