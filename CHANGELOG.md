@@ -121,6 +121,7 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
 
 - The bogeyman, large and small, and his pencils, the one on the chair, the moth and the hamster are built of fewer and larger pieces, with fur in strands, folds and shadows in pixels one can see, one eye on each side of the head.
 - The diving bell is cast anew: copper gone green under its ledges, rivets one can count, a lamp behind bars.
+- The stitches by which one climbs up the quilt are long and thick, and do not swarm from afar.
 - Insomnia folded up looks like her: her face, her ruff, and on each wing an eye that is shut.
 - The dust of a dream is sparks, that of a nightmare crumbs and that of the night ash, each in a few whole pixels, and no soft round spots.
 - A companion's collar is a band about its neck, and does not hang in the air beside it.
@@ -162,6 +163,8 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
 - A parrot on the shoulder of whoever nods off by a spindle, a pillow or a potion stays where they are, and is not lost in the dream.
 - A false awakening finds its way about in a home with rugs on all floors, with floors of slabs or with a little snow, and never comes back for ever to one in which it has nothing to show.
 - A trophy that stands in a dream is not lost under a path that is laid there after it.
+- Whoever is taken on the moment a dream begins opens their eyes where they are, and not ten seconds later.
+- The door that yesterday goes out by stands open for whoever goes after it, though a neighbour should shut it.
 - What stands about a spot of the plane is thought out beside the game: the first step onto it, a raft or a ruin no longer have the server stand still for a second or more.
 
 ## 1.3.1
