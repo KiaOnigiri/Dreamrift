@@ -328,6 +328,16 @@ public final class DevDeep9 {
             check("he gives one one's own for it", () -> !letter(Post.SELF).isEmpty());
             check("in it stands who one is", () -> letter(Post.SELF).getNbt().getString("Name").equals(p.getGameProfile().getName()) && letter(Post.SELF).getNbt().contains("Walked"));
             check("the train does not go yet", () -> train.goes() == 0 && !ocean.gone);
+        });
+        // whoever wakes before they have read it has it at home, and there it is of no use
+        after(45, () -> {
+            check("while one has it there is none in the box", () -> !deep.getBlockState(Post.box(ocean)).get(BottomBlocks.Mailbox.FULL));
+            letter(Post.SELF).decrement(1);
+        });
+        until("one's own waits in the box when one has it no more", 100, () -> deep.getBlockState(Post.box(ocean)).get(BottomBlocks.Mailbox.FULL));
+        after(1, () -> {
+            use(Post.box(ocean));
+            check("and there it is, with who one is in it", () -> !letter(Post.SELF).isEmpty() && letter(Post.SELF).getNbt().getString("Name").equals(p.getGameProfile().getName()));
             p.setStackInHand(Hand.OFF_HAND, letter(Post.SELF).copyAndEmpty());
             p.getOffHandStack().use(deep, p, Hand.OFF_HAND);
             check("when it has been read the train makes ready", () -> train.goes() < 0);

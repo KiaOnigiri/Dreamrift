@@ -91,7 +91,7 @@ public final class Post {
         BlockPos box = box(ocean);
         BlockState is = Ground.lies(deep, box.getX() >> 4, box.getZ() >> 4) ? deep.getBlockState(box) : null;
         if (is != null && is.isOf(DeepThings.MAILBOX)) {
-            boolean ought = (ocean.post & FOUR) == FOUR && !given(ocean, POSTMAN) && !carried(deep, ocean, POSTMAN);
+            boolean ought = boxed(deep, ocean) >= 0;
             if (is.get(BottomBlocks.Mailbox.FULL) != ought) {
                 deep.setBlockState(box, is.with(BottomBlocks.Mailbox.FULL, ought));
                 if (ought) {
@@ -135,6 +135,15 @@ public final class Post {
         }
     }
 
+    /**
+     * Whose letter lies in the box, or -1: the postman's, once the four have theirs; and after him one's own, as long as nobody has it on them and it has not been read. Whoever wakes with it unread takes it home,
+     * and from there nothing brings it back.
+     */
+    private static int boxed(ServerWorld deep, Ocean ocean) {
+        int who = (ocean.post & FOUR) != FOUR ? -1 : !given(ocean, POSTMAN) ? POSTMAN : !given(ocean, SELF) ? SELF : -1;
+        return who < 0 || carried(deep, ocean, who) ? -1 : who;
+    }
+
     private static TrainEntity train(ServerWorld deep, Ocean ocean) {
         BlockPos rails = new BlockPos(ocean.x() + TrainEntity.STANDS, White.TOP + 1, ocean.z() + White.RAILS);
         List<TrainEntity> all = deep.getEntitiesByClass(TrainEntity.class, new Box(rails).expand(60.0, 12.0, 12.0), t -> !t.isRemoved());
@@ -153,8 +162,9 @@ public final class Post {
     public static void box(ServerPlayerEntity player, BlockPos pos, BlockState state) {
         player.getWorld().playSound(null, pos, DeepSounds.MAILBOX, SoundCategory.BLOCKS, 0.9F, state.get(BottomBlocks.Mailbox.FULL) ? 1.0F : 1.15F);
         if (state.get(BottomBlocks.Mailbox.FULL)) {
+            Ocean ocean = Deep.is(player.getWorld()) ? Ocean.at(player.getX()) : null;
             player.getWorld().setBlockState(pos, state.with(BottomBlocks.Mailbox.FULL, false));
-            player.getInventory().offerOrDrop(letter(POSTMAN));
+            player.getInventory().offerOrDrop(ocean != null && given(ocean, POSTMAN) ? own(player) : letter(POSTMAN));
         }
     }
 
