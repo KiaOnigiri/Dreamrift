@@ -9,6 +9,7 @@ import com.windykindy49.dreamrift.DevBedDoor;
 import com.windykindy49.dreamrift.bed.Rooms;
 import com.windykindy49.dreamrift.bed.block.GlowStar;
 import com.windykindy49.dreamrift.bed.block.Marks;
+import com.windykindy49.dreamrift.bed.entity.BedEntities;
 import com.windykindy49.dreamrift.bed.entity.PloughEntity;
 import com.windykindy49.dreamrift.bed.entity.ShipEntity;
 import com.windykindy49.dreamrift.bed.entity.StickerEntity;
@@ -34,6 +35,7 @@ import net.minecraft.util.math.Vec3d;
 /** b17: what one brings home from there. Stickers on a block and on a helmet; a page read aloud, a bookmark; the ship out of the bottle, stars, the shield that is a wall, the dinosaur that ploughs, jam. */
 public final class DevBed17 {
     private static PloughEntity tin;
+    private static ShipEntity aground;
     private static BlockPos field;
     private static float fear;
 
@@ -127,6 +129,10 @@ public final class DevBed17 {
                     e.discard();
                 });
             }
+            // (and one that lies on land for now)
+            aground = new ShipEntity(BedEntities.SHIP, ow());
+            aground.refreshPositionAndAngles(12.5, y, 12.5, 0.0F, 0.0F);
+            ow().spawnEntity(aground);
             // ---- stars
             BlockPos beam = new BlockPos(22, y + 3, 22);
             ow().setBlockState(beam, Blocks.OAK_PLANKS.getDefaultState());
@@ -202,6 +208,10 @@ public final class DevBed17 {
                     wide += is && Math.abs(x) > 1 ? 1 : 0;
                 }
             }
+            aground.fallDistance = 12.0F;
+            aground.move(net.minecraft.entity.MovementType.SELF, new Vec3d(0.0, -0.1, 0.0));
+            good("a ship that comes down hard on land is whole", !aground.isRemoved() && aground.isOnGround() && aground.fallDistance == 0.0F);
+            aground.discard();
             var corn = ow().getBlockState(field.add(0, 1, 9));
             int sheaves = near(ow(), ItemEntity.class, Vec3d.ofCenter(field.add(0, 1, 9)), 5.0).stream().filter(e -> e.getStack().isOf(Items.WHEAT)).mapToInt(e -> e.getStack().getCount()).sum();
             note("ploughed " + ploughed + " places, " + wide + " of them beside the way; he stands " + (tin.getZ() - field.getZ()) + " blocks on; sheaves " + sheaves + ", the corn " + corn);
