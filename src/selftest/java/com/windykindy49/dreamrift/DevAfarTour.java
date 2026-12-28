@@ -421,11 +421,13 @@ final class DevAfarTour {
                 each(k + "layer" + (n + 1), 250, p -> DeepCommands.set(p, layer), null);
             }
             if (part == 1) {
+                each(k + "halt_ahead", 1200, p -> { }, DevDeepAfar::haltLies);
                 each(k + "halt", 300, DevDeepAfar::halt, DevDeepAfar::wait);
                 each(k + "halt_there", 160, p -> { }, null);
                 each(k + "letters", 700, DevDeepAfar::letters, DevDeepAfar::gone);
             }
             if (part >= 2) {
+                each(k + "face_ahead", 1200, p -> { }, DevDeepAfar::faceLies);
                 each(k + "face", 300, DevDeepAfar::face, DevDeepAfar::there);
                 each(k + "she_begins", part == 2 ? 100 : 40, DevDeepAfar::begins, null);
             }

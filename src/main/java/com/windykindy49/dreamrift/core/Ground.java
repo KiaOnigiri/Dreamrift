@@ -76,6 +76,11 @@ public final class Ground {
         return this.world.getChunkManager().getWorldChunk(x, z) != null;
     }
 
+    /** Whether this is the stretch about that chunk. */
+    public boolean about(ChunkPos middle) {
+        return this.middle.equals(middle);
+    }
+
     public void letGo() {
         if (!this.whole) {
             this.off.of(this.spot, FIRST);
