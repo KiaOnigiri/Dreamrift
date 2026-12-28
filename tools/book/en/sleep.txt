@@ -22,7 +22,7 @@ The room really is yours, just as it stood when you were falling asleep. Around 
 [[dreams|Dreams]] float in the air. Here, too, comes [[diary|what happened by day]]. And not only that.
 
 ## How to wake
-Use the bed, or press the **wake key**, which is R unless you have changed it. That is waking of one's own will, and the morning brings a [[gifts|gift]] for it.
+Use the bed, or press the **wake key**, which is R unless you have changed it. That is waking of one's own will, and if you have slept [[time|long enough]], the morning brings a [[gifts|gift]] for it.
 
 You can also simply step off the edge. But then all you gathered in the night is lost, and for a minute and a half you cannot fall asleep again.
 
@@ -45,7 +45,7 @@ They hang in the air of a dream as motes and lie in its ground as lodes. A mote 
 @@ dreams.1
 A mote is one dream, a lode gives two or three. There are more of them by a headboard [[seepage|long slept by]].
 
-Only a [[vial|vial]] carries them out. In the waking world [[moth|moth pollen]] is much the same thing, and takes their place in recipes.
+Only a [[vial|vial]] carries them out. In the waking world [[moth|moth pollen]] is much the same thing, and takes their place in almost every recipe.
 
 ## What they are for
 Dreams are spun into [[thread|thread]], and things for the bedroom are made of them. Whoever gathers thirty motes in one night wakes [[gifts|rested]].
@@ -98,7 +98,7 @@ Awake, it gives them back, sixteen at a time, or all at once if you crouch. Drea
 
 But a vial is not a safe. Whoever [[first_dream|falls]] out of a dream or dies in it loses all they gathered that night, in the vial as well. What had been in it from other nights is spared. So once you have your fill, wake up properly.
 
-Empty vials turn up in the old chests of the world, in about one of five.
+Empty vials turn up where the [[sonnik|pages of this book]] do, in about one chest of five.
 
 // ------------------------------------------------------------
 @@ body.title
@@ -124,7 +124,7 @@ Dying in a dream is nothing to fear. You wake as whole as you lay down, only wit
 Time
 
 @@ time.hint
-Wake from a dream
+Wake from a long sleep
 
 @@ time
 > To look at a clock in a dream: you will be late.
@@ -190,13 +190,13 @@ The more dreadful the one it was taken from, the longer the nail holds.
 
 ?bed_bogey_after **The giant drawing pin** holds for seven. Within ten steps of it all who come for it are no larger than toys, and no stronger.
 
-?eater **An Eater's nail** holds for ten, and sits fast.
+?eater_things **An Eater's nail** holds for ten, and sits fast.
 
-?waking_table **The nail with two heads** holds for ten as well. While it is in the ground another just like it sticks out not far off, and half of the guests pull at the wrong one.
+?waking_guard **The nail with two heads** holds for ten as well. While it is in the ground another just like it sticks out not far off, and half of the guests pull at the wrong one.
 
 ?quiet_cockerel **The nail of the third cocks** holds for twelve. When it is all but drawn it crows, and whoever was at it is gone as if blown away. That happens twice. With the third cocks it is morning.
 
-?hotel_manager **The thirteenth** holds for thirteen. If it is torn out, time goes back five seconds for it, once a night, and it is in the ground again.
+?hotel_watch **The thirteenth** holds for thirteen. If it is torn out, time goes back five seconds for it, once a night, and it is in the ground again.
 
 ?deep_names **A sleepless nail** holds for fifteen, and needs nobody to watch by it: it has an eye of its own.
 
@@ -226,7 +226,7 @@ Bring home a trophy of a great enemy
 @@ keepsakes
 > To hang one's fear on the wall: guests.
 
-A trophy can stand on the floor or hang on a wall. Or you can give it to your dream: use it while you hold it, and it stays there for good.
+One trophy belongs on a shelf, another on a wall. Or you can give a trophy to your dream: use it while you look at nothing, and it stays there for good.
 
 For the first victory it is always given, after that by luck. And after the likeness of each a [[moon_nail|nail for the moon]] is made.
 
@@ -240,6 +240,8 @@ Pull at a pencil. The horns say "Boo!", and everything that has come out of the 
 
 @@ keepsakes.deep_folded
 She has folded her wings and sleeps. While she hangs on the wall, no phantom comes for anybody within forty-eight blocks: not even they want to wake her.
+
+She is given once. And you cannot give her to your dream: sleep does not take Insomnia.
 
 @@ keepsakes.double_trophy
 However long you wait, it does not get cold. One sip a day, and it is as if you had never been tired.
@@ -313,7 +315,7 @@ A [[time|full sleep]] from which you woke by yourself leaves something for the m
 
 @@ gifts.2
 ## How not to oversleep it
-You have to wake by yourself: by the bed in the dream, by the key, [[hourglass|by the hourglass]], or by just sleeping the night through. Whoever was woken by a blow or a bell, or fell off the edge, goes without.
+You have to wake by yourself: by the bed in the dream, by the key, [[hourglass|by the hourglass]], or by sleeping on till the [[time|twentieth minute]]. Whoever was woken by a blow or a bell, or fell off the edge, goes without.
 
 If you have earned several, you find a note in the morning and pick one. The note can always be read again by touching the headboard with an empty hand. A gift taken after noon works for only a couple of minutes.
 
@@ -370,7 +372,7 @@ Here and there in the world dreams come right up to the surface. By day such pla
 @@ places.1
 **A moon glade** is a ring of white flowers. [[moth|Moths]] stay here all night, and whoever lies down with a [[pillow|pillow]] is given an [[omen|omen]].
 
-**A sleepy well** stands under a pointed roof of old boards. At night its water is moon water. Throw some pollen in, and it will whisper where to look for a place of dreams.
+**A sleepy well** stands under a pointed roof of old boards. At night its water is moon water. Use some pollen on it, and the well will whisper where to look for a place of dreams.
 
 **A circle of dreamers** is a stone couch with four gates of standing stones around it. All who fall asleep inside see one dream.
 
@@ -425,12 +427,12 @@ If it falls into the void, it is gone until the next night. Nothing happens to t
 A dream for two
 
 @@ together.hint
-Offer another player a dream for two, or be offered one
+Agree with another player on a dream for two
 
 @@ together
 > One dream for two: something to talk about at breakfast.
 
-Crouch and touch another dreamer with an empty hand. If they answer in kind, you are agreed: whoever falls asleep second, within four blocks of the first, comes into the first one's dream as an ally. The dream belongs to the first and goes out when they wake.
+Crouch and touch another dreamer with an empty hand. If they answer in kind, you are agreed, but only for two minutes: whoever falls asleep second in that time, within four blocks of the first, comes into the first one's dream as an ally. The dream belongs to the first and goes out when they wake.
 
 // ------------------------------------------------------------
 @@ dream_storm.title
@@ -442,7 +444,7 @@ Fall asleep in a thunderstorm
 @@ dream_storm
 > Thunder outside the window: strange islands.
 
-A storm sews dreams together two by two. Behind your own places rise two more islands, out of the dream of another sleeper, and bridges lead to them. If nobody else is asleep, they come from the dreams of animals.
+A storm sews dreams together two by two. Behind your own places rise two more islands, out of the dream of another dreamer, and bridges lead to them. If there is nobody else about, they come from the dreams of creatures.
 
 // ------------------------------------------------------------
 @@ garden.title

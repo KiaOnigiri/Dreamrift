@@ -159,20 +159,19 @@ public final class Crawl {
             dark(context);
             return;
         }
-        float edge, scale;
+        float edge;
+        int scale = 1;
         if (state == 1) {
             float t = MathHelper.clamp((at + delta) / CLOSES, 0.0F, 1.0F);
             edge = h * 1.12F * t * t;
-            scale = 0.75F;
         } else {
-            // seen from beneath the edge is far larger, and goes up slowly, the more slowly the higher
+            // seen from beneath the edge is twice as large, and goes up slowly, the more slowly the higher
             float t = MathHelper.clamp((at + delta) / rises(), 0.0F, 1.0F);
             float left = 1.0F - t;
-            scale = home ? 0.75F : 1.6F;
-            edge = (h + 128.0F * scale) * left * left * (1.0F + 0.6F * t);
+            scale = home ? 1 : 2;
+            edge = (h + 116.0F * scale) * left * left * (1.0F + 0.6F * t);
         }
-        float high = 64.0F * scale;
-        int top = Math.round(edge - high);
+        int top = Math.round(edge) - 64 * scale;
         if (top > 0) {
             context.fill(0, 0, w, top, what == 2 ? 0xFFF1E6CC : 0xFF05040A);
         }
@@ -182,8 +181,8 @@ public final class Crawl {
         context.getMatrices().push();
         context.getMatrices().translate(0.0F, top, 0.0F);
         context.getMatrices().scale(scale, scale, 1.0F);
-        for (float x = 0.0F; x * scale < w; x += 256.0F) {
-            context.drawTexture(what == 1 ? COATS : what == 2 ? PAGE : HEM, (int)x, 0, 0.0F, 0.0F, 256, 64, 256, 64);
+        for (int x = 0; x * scale < w; x += 256) {
+            context.drawTexture(what == 1 ? COATS : what == 2 ? PAGE : HEM, x, 0, 0.0F, 0.0F, 256, 64, 256, 64);
         }
         context.getMatrices().pop();
     }

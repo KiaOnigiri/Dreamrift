@@ -101,14 +101,15 @@ public final class GoldfishScreen extends Screen {
             int cx = this.cardX(i), cy = this.cardY();
             context.drawTexture(SHEET, cx, cy, 0, (can ? hot ? 2 : 1 : 0) * 52.0F, 96.0F, CARD, TALL, 256, 256);
             context.getMatrices().push();
-            context.getMatrices().translate(cx + 13.0F, cy + 5.0F, 0.0F);
-            context.getMatrices().scale(1.5F, 1.5F, 1.0F);
+            context.getMatrices().translate(cx + 9, cy + 1, 0.0F);
+            context.getMatrices().scale(2.0F, 2.0F, 1.0F);
             context.drawItem(t.out(), 0, 0);
             context.getMatrices().pop();
             if (t.out().getCount() > 1) {
                 context.getMatrices().push();
                 context.getMatrices().translate(0.0F, 0.0F, 300.0F);
-                context.drawTextWithShadow(this.textRenderer, Integer.toString(t.out().getCount()), cx + 34, cy + 22, 0xFFFFFF);
+                String many = Integer.toString(t.out().getCount());
+                context.drawTextWithShadow(this.textRenderer, many, cx + 43 - this.textRenderer.getWidth(many), cy + 25, 0xFFFFFF);
                 context.getMatrices().pop();
             }
             int px = cx + (CARD - t.in().length * 18) / 2 + 1;

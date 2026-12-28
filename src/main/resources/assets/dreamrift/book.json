@@ -866,7 +866,7 @@
         },
         {
           "k": "",
-          "if": "eater",
+          "if": "eater_things",
           "t": "craft",
           "wide": 3,
           "grid": [
@@ -901,7 +901,7 @@
         },
         {
           "k": "",
-          "if": "waking_table",
+          "if": "waking_guard",
           "t": "craft",
           "wide": 3,
           "grid": [
@@ -971,7 +971,7 @@
         },
         {
           "k": "",
-          "if": "hotel_manager",
+          "if": "hotel_watch",
           "t": "craft",
           "wide": 3,
           "grid": [
@@ -1055,11 +1055,11 @@
       "grows": [
         "bed_bogey_after",
         "deep_names",
-        "eater",
-        "hotel_manager",
+        "eater_things",
+        "hotel_watch",
         "midnight",
         "quiet_cockerel",
-        "waking_table"
+        "waking_guard"
       ]
     },
     {
@@ -1094,7 +1094,7 @@
             "dreamrift:double_trophy"
           ],
           "k": "book.dreamrift.keepsakes.3",
-          "if": "waking_table"
+          "if": "waking_guard"
         },
         {
           "t": "item",
@@ -1102,7 +1102,7 @@
             "dreamrift:manager_trophy"
           ],
           "k": "book.dreamrift.keepsakes.4",
-          "if": "hotel_manager"
+          "if": "hotel_watch"
         }
       ],
       "items": [
@@ -1113,8 +1113,8 @@
       "grows": [
         "bed_bogey_after",
         "deep_names",
-        "hotel_manager",
-        "waking_table"
+        "hotel_watch",
+        "waking_guard"
       ]
     },
     {
@@ -10675,7 +10675,10 @@
           "k": "book.dreamrift.waking_lucid.2"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "eater"
+      ]
     },
     {
       "id": "waking_double",
@@ -10778,6 +10781,9 @@
       ],
       "items": [
         "dreamrift:waking_face"
+      ],
+      "grows": [
+        "eater"
       ]
     },
     {
@@ -11838,28 +11844,32 @@
           "items": [
             "dreamrift:wing_case"
           ],
-          "k": "book.dreamrift.wing_gifts.2"
+          "k": "book.dreamrift.wing_gifts.2",
+          "if": "wing_gift_200"
         },
         {
           "t": "item",
           "items": [
             "dreamrift:wing_view"
           ],
-          "k": "book.dreamrift.wing_gifts.3"
+          "k": "book.dreamrift.wing_gifts.3",
+          "if": "wing_gift_300"
         },
         {
           "t": "item",
           "items": [
             "dreamrift:wing_chain"
           ],
-          "k": "book.dreamrift.wing_gifts.4"
+          "k": "book.dreamrift.wing_gifts.4",
+          "if": "wing_gift_500"
         },
         {
           "t": "item",
           "items": [
             "dreamrift:wing_exit"
           ],
-          "k": "book.dreamrift.wing_gifts.5"
+          "k": "book.dreamrift.wing_gifts.5",
+          "if": "wing_gift_1000"
         }
       ],
       "items": [
@@ -11867,6 +11877,12 @@
         "dreamrift:wing_view",
         "dreamrift:wing_chain",
         "dreamrift:wing_exit"
+      ],
+      "grows": [
+        "wing_gift_1000",
+        "wing_gift_200",
+        "wing_gift_300",
+        "wing_gift_500"
       ]
     },
     {
@@ -15651,10 +15667,10 @@
       "grows": [
         "bed_bogey_after",
         "deep_names",
-        "eater",
-        "hotel_manager",
+        "eater_things",
+        "hotel_watch",
         "midnight",
-        "waking_table"
+        "waking_guard"
       ]
     },
     {

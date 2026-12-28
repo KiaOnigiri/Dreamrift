@@ -65,6 +65,8 @@ public final class Sonnik {
         "page_10", "page_11", "page_12", "last_pier", "first_island");
     /** The entries of chapters apart, which are no part of the whole book, and which no loose page tells of before their own door has been found. */
     public static final java.util.function.Predicate<String> APART = e -> e.startsWith("hotel_") || e.startsWith("own_") || e.startsWith("wing_") || e.startsWith("waking_") || e.startsWith("deep_") || e.startsWith("bed_") || e.startsWith("quiet_");
+    /** What is no chapter, though some words of one wait for it: the book tells of a parcel once it has been opened, and not of the one farther on. */
+    public static final List<String> PARTS = List.of("wing_gift_200", "wing_gift_300", "wing_gift_500", "wing_gift_1000");
     private static final Map<Item, String> BY_ITEM = new LinkedHashMap<>();
 
     private Sonnik() {
@@ -332,6 +334,11 @@ public final class Sonnik {
         List<String> known = new ArrayList<>();
         for (String e : ENTRIES) {
             if (knows(d, e)) {
+                known.add(e);
+            }
+        }
+        for (String e : PARTS) {
+            if (com.windykindy49.dreamrift.hotel.wing.Gifts.opened(d, e)) {
                 known.add(e);
             }
         }
