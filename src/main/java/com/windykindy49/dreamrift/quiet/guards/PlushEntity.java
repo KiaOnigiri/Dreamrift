@@ -340,7 +340,7 @@ public class PlushEntity extends PathAwareEntity implements Dreamt {
                 c.setFuseSpeed(-1);
             }
             if (this.since % 20 == 10) {
-                Through.softly(e, this.getDamageSources().mobAttack(this), (float)(HUGS * this.harder));
+                Through.presses(e, this.getDamageSources().mobAttack(this), (float)(HUGS * this.harder));
             }
         }
         if (this.since % 34 == 20) {

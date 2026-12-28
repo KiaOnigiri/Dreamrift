@@ -364,7 +364,7 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
         }
         if (foe && Stripes.grimly(world, this.pos)) {
             // (and one that goes about it grimly falls shut on their heels)
-            Through.softly(there, into.getDamageSources().create(QuietMore.GRIM), (float)Stripes.PINCHES);
+            Through.presses(there, into.getDamageSources().create(QuietMore.GRIM), (float)Stripes.PINCHES);
         }
         // (both at once: or whoever has just come out would be asked in again)
         this.locked(world);

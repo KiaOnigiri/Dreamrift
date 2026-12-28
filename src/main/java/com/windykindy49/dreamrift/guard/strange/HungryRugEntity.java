@@ -229,7 +229,7 @@ public class HungryRugEntity extends StrangeBlockEntity {
             this.say(world, Strange.RUG_SQUEEZES, 0.7F, 0.9F + world.random.nextFloat() * 0.2F);
             double hard = SQUEEZE * Stripes.grim(world, this.pos);
             if (this.foe && hard > 0.0 && e.getHealth() > hard + 0.5) {
-                Through.softly(e, world.getDamageSources().create(Strange.SQUEEZED), (float)hard);
+                Through.presses(e, world.getDamageSources().create(Strange.SQUEEZED), (float)hard);
             }
         }
         if (world.getTime() >= this.until) {

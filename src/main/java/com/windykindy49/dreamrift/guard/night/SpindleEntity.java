@@ -610,7 +610,7 @@ public class SpindleEntity extends BlockEntity implements Dreamt {
             if (com.windykindy49.dreamrift.quiet.Stripes.knows(world, this.pos)) {
                 this.both(world, e);
             }
-            if (this.since % 20 == 0 && com.windykindy49.dreamrift.quiet.Stripes.grimly(world, this.pos) && !(e instanceof PlayerEntity) && !(e instanceof AnimalEntity)) {
+            if (this.since % 20 == 0 && com.windykindy49.dreamrift.quiet.Stripes.grimly(world, this.pos) && (!(e instanceof Comer c) || c.feels(Comer.Blow.IRON)) && !(e instanceof PlayerEntity) && !(e instanceof AnimalEntity)) {
                 // (it is drawn so tight that it cuts)
                 e.damage(NightGuards.bySeed(world), 1.0F);
             }

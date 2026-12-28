@@ -504,7 +504,7 @@ public class StorytellerEntity extends BlockEntity implements Dreamt {
             for (Map.Entry<MobEntity, Seat> s : this.seats.entrySet()) {
                 MobEntity e = s.getKey();
                 if (s.getValue().sits && !(e instanceof VillagerEntity) && e.getHealth() > much + 0.5) {
-                    Through.softly(e, w.getDamageSources().create(QuietMore.GRIM), (float)much);
+                    Through.presses(e, w.getDamageSources().create(QuietMore.GRIM), (float)much);
                 }
             }
         } finally {
