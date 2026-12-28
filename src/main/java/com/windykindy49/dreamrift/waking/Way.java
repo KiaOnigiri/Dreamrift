@@ -56,7 +56,7 @@ final class Way {
     private static boolean thing(BlockState st) {
         return st.hasBlockEntity() || st.getBlock() instanceof net.minecraft.block.BedBlock || st.getBlock() instanceof net.minecraft.block.CraftingTableBlock || st.getBlock() instanceof net.minecraft.block.FenceBlock
             || st.getBlock() instanceof net.minecraft.block.AnvilBlock || st.getBlock() instanceof net.minecraft.block.AbstractCauldronBlock || st.getBlock() instanceof net.minecraft.block.ComposterBlock
-            || st.getBlock() instanceof WakingTableBlock || st.getBlock() instanceof WakingTableBlock.Chair || st.getBlock() instanceof net.minecraft.block.GrindstoneBlock || st.getBlock() instanceof net.minecraft.block.StonecutterBlock || st.getBlock() instanceof net.minecraft.block.CakeBlock
+            || st.getBlock() instanceof WakingTableBlock || st.getBlock() instanceof WakingTableBlock.Chair || st.getBlock() instanceof WakingBlankBlock.Bed || st.getBlock() instanceof net.minecraft.block.GrindstoneBlock || st.getBlock() instanceof net.minecraft.block.StonecutterBlock || st.getBlock() instanceof net.minecraft.block.CakeBlock
             || st.getBlock() instanceof net.minecraft.block.TrapdoorBlock && !st.get(net.minecraft.block.TrapdoorBlock.OPEN) && st.get(net.minecraft.block.TrapdoorBlock.HALF) == net.minecraft.block.enums.BlockHalf.TOP;
     }
 
