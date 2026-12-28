@@ -606,6 +606,15 @@ public final class DevKeptThings {
         until("and swoops down on it through the roof", 700, () -> it().left() == OneNightFlowerEntity.DROPS - 2);
         until("and is off", 700, () -> it().comers().here() == 0);
         after(2, () -> {
+            it().comes(ow, 2);
+            it().comers().mobs().stream().filter(e -> !(e instanceof DreamMothEntity)).forEach(Entity::discard);
+            check("moths have a nose as well", it().comers().mobs().stream().filter(e -> !e.isRemoved()).count() == 2);
+            count = it().left();
+        });
+        until("and glass is nothing to them either", 1200, () -> it().left() < count);
+        after(2, () -> {
+            check("once in there they fly as they always do", it().comers().mobs().stream().filter(e -> e.squaredDistanceTo(it().at()) < 9.0).noneMatch(e -> e.noClip));
+            it().comers().mobs().forEach(Entity::discard);
             it().comes(ow, 4);
             check("late in the night the Sleepless come", it().comers().mobs().stream().anyMatch(e -> e instanceof SleeplessEntity && !(e instanceof DuskHareEntity)));
             it().comers().mobs().forEach(Entity::discard);

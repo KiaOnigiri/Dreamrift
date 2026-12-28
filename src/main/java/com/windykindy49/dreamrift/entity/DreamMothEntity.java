@@ -14,17 +14,19 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 
 /** A moth of dreams. Comes out at night to flowers and lights, is shy of anyone running, and is gone by morning. Its pollen is dreams in the waking world. */
 public class DreamMothEntity extends AmbientEntity {
     private BlockPos target;
     private BlockPos lure;
-    /** Whether what draws it is a seed. */
-    private boolean seed;
+    /** Whether what draws it is a seed; and whether somebody else has told it of what draws it. */
+    private boolean seed, called;
     private int lureCheck;
     private int leaving;
 
@@ -36,11 +38,17 @@ public class DreamMothEntity extends AmbientEntity {
         return MobEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 4.0);
     }
 
-    /** Something draws it that it has not found by itself, till it is told otherwise (null). */
+    /** Something draws it that it has not found by itself, till it is told otherwise (null). To that it finds its way through walls and roofs, as everybody does who comes for the like; at a lit window it stays outside. */
     public void lured(BlockPos to) {
         this.lure = to;
         this.seed = false;
         this.lureCheck = to == null ? 0 : 200;
+        this.called = to != null;
+        if (this.called) {
+            // (and it is through a wall only when all of it is)
+            this.noClip = this.getWorld().raycast(new RaycastContext(this.getPos().add(0.0, 0.1, 0.0), Vec3d.ofCenter(to), RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, this)).getType() != HitResult.Type.MISS
+                || this.noClip && !this.getWorld().isSpaceEmpty(this);
+        }
     }
 
     public static boolean isLure(World world, BlockPos pos) {
@@ -61,6 +69,9 @@ public class DreamMothEntity extends AmbientEntity {
     protected void mobTick() {
         super.mobTick();
         World world = this.getWorld();
+        if (this.noClip && !this.called && world.isSpaceEmpty(this)) {
+            this.noClip = false;
+        }
         if (world.isDay() && !this.isPersistent()) {
             // morning: up and away
             this.leaving++;
@@ -78,6 +89,7 @@ public class DreamMothEntity extends AmbientEntity {
             if (this.lureCheck-- <= 0) {
                 this.lureCheck = 60;
                 this.lure = null;
+                this.called = false;
                 BlockPos here = this.getBlockPos();
                 // (under a full moon there may be something better than a flower: a tuft of grass with a seed in it)
                 boolean moonlit = FlowerItems.moonlit(world);
@@ -115,10 +127,6 @@ public class DreamMothEntity extends AmbientEntity {
         double speed = scare != null ? 0.55 : 0.32;
         Vec3d v = this.getVelocity();
         Vec3d want = v.add((Math.signum(dx) * speed - v.x) * 0.1, (Math.signum(dy) * 0.6 - v.y) * 0.1, (Math.signum(dz) * speed - v.z) * 0.1);
-        if (this.horizontalCollision && this.lure != null) {
-            // (what draws it is behind that: up along it, and over)
-            want = new Vec3d(want.x, 0.3, want.z);
-        }
         this.setVelocity(want);
         float yaw = (float)(MathHelper.atan2(want.z, want.x) * 180.0F / (float)Math.PI) - 90.0F;
         this.forwardSpeed = 0.5F;
