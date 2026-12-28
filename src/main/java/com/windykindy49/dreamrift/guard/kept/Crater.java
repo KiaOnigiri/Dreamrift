@@ -5,12 +5,14 @@ import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.Still;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.SpreadableBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
@@ -25,6 +27,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
+import net.minecraft.world.chunk.WorldChunk;
 
 /**
  * A hole that something has made in the ground, for one night. It is only ever made in ground that nobody has touched, a long way from whatever anybody has built; what was there is written down block by block, and is
@@ -93,14 +96,23 @@ final class Crater {
                 }
             }
         }
-        // every other block: whoever builds seldom sets down one alone
+        // each column of it, for a row of torches is a handful of blocks in a whole field; but only where the chunk knows of anything of the kind at all
         BlockPos.Mutable p = new BlockPos.Mutable();
-        for (int dx = -LONELY; dx <= LONELY; dx += 2) {
-            for (int dz = -LONELY; dz <= LONELY; dz += 2) {
-                int top = w.getTopY(Heightmap.Type.WORLD_SURFACE, at.getX() + dx, at.getZ() + dz);
-                for (int y = Math.max(w.getBottomY(), top - 4); y <= top; y++) {
-                    if (w.getBlockState(p.set(at.getX() + dx, y, at.getZ() + dz)).isIn(KeptThings.BUILT)) {
-                        return false;
+        for (int cx = a.x; cx <= b.x; cx++) {
+            for (int cz = a.z; cz <= b.z; cz++) {
+                WorldChunk c = w.getChunk(cx, cz);
+                if (Arrays.stream(c.getSectionArray()).allMatch(s -> s.isEmpty() || !s.hasAny(st -> st.isIn(KeptThings.BUILT)))) {
+                    continue;
+                }
+                for (int x = Math.max(c.getPos().getStartX(), at.getX() - LONELY); x <= Math.min(c.getPos().getEndX(), at.getX() + LONELY); x++) {
+                    for (int z = Math.max(c.getPos().getStartZ(), at.getZ() - LONELY); z <= Math.min(c.getPos().getEndZ(), at.getZ() + LONELY); z++) {
+                        // (under a tree as well: from a little below the ground up to its crown)
+                        int top = c.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, x & 15, z & 15), under = Math.min(top, c.sampleHeightmap(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15)) - 3;
+                        for (int y = Math.max(w.getBottomY(), under); y <= top; y++) {
+                            if (c.getBlockState(p.set(x, y, z)).isIn(KeptThings.BUILT)) {
+                                return false;
+                            }
+                        }
                     }
                 }
             }
@@ -143,6 +155,8 @@ final class Crater {
                     if (r.nextInt(5) < 3 && w.getBlockState(g.up()).isReplaceable() && w.getFluidState(g.up()).isEmpty()) {
                         clears(w, g.up(2), was);
                         puts(w, g.up(), Blocks.COARSE_DIRT.getDefaultState(), was);
+                        // (no grass lives through a night under that: it is written down as well)
+                        was.putIfAbsent(g.toImmutable(), w.getBlockState(g));
                     }
                     continue;
                 }
@@ -173,8 +187,8 @@ final class Crater {
     }
 
     /** Whether what stands here is of its making, or of no account: what somebody has set down in the hole meanwhile, where that can be done, is theirs and stays. */
-    private static boolean own(BlockState is) {
-        return is.isAir() || is.isReplaceable() || is.isOf(Blocks.LIGHT) || is.isOf(Blocks.BLACKSTONE) || is.isOf(Blocks.MAGMA_BLOCK) || is.isOf(Blocks.TUFF) || is.isOf(Blocks.COARSE_DIRT);
+    private static boolean own(BlockState is, BlockState to) {
+        return is.isOf(Blocks.DIRT) && to.getBlock() instanceof SpreadableBlock || is.isAir() || is.isReplaceable() || is.isOf(Blocks.LIGHT) || is.isOf(Blocks.BLACKSTONE) || is.isOf(Blocks.MAGMA_BLOCK) || is.isOf(Blocks.TUFF) || is.isOf(Blocks.COARSE_DIRT);
     }
 
     /** Whether all of it is where something can be done to it. */
@@ -189,12 +203,14 @@ final class Crater {
     /** The ground closes, a little of it at a time, from the bottom and the rim. Says whether it is whole again. */
     boolean heals(ServerWorld w, int blocks) {
         List<Map.Entry<BlockPos, BlockState>> all = new ArrayList<>(this.was.entrySet());
+        // (what has a heap on it waits till that is gone: grass would be dirt again before then)
+        all.removeIf(e -> this.was.containsKey(e.getKey().up()) && w.getBlockState(e.getKey().up()).isOf(Blocks.COARSE_DIRT));
         all.sort(java.util.Comparator.comparingInt(e -> e.getKey().getY() * 100 - (int)(e.getKey().getSquaredDistance(this.floor.getX(), e.getKey().getY(), this.floor.getZ()))));
         for (Map.Entry<BlockPos, BlockState> e : all.subList(0, Math.min(blocks, all.size()))) {
             BlockPos p = e.getKey();
             BlockState to = e.getValue();
             this.was.remove(p);
-            if (!own(w.getBlockState(p))) {
+            if (!own(w.getBlockState(p), to)) {
                 continue;
             }
             if (!to.getCollisionShape(w, p).isEmpty()) {
