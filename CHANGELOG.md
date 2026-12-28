@@ -28,7 +28,7 @@ What changed from version to version, the newest first. The in-game book says ho
 
 **Three more on the watch: out of the hotel, from under the bed, and out of a false morning.**
 
-- **A door to nowhere.** The Porter had a pair of them under his desk, for which there was no number. They need no wall. When somebody who means ill comes by, one of them knocks from within; they go in, come out at its fellow, wherever
+- **A door to nowhere.** The Porter had a pair of them under his desk, for which there was no number. They need no wall. A light in the window says that they are ready. When somebody who means ill comes by, one of them knocks from within; they go in, come out at its fellow, wherever
   that stands, and do not remember what they had come for. Then both are locked for half a minute. A cow on a lead goes through as well; people do not.
 - **A hungry rug** is a piece off a larger one. Whoever treads on it is rolled up to the shoulders, and its owner fares no better. Those who sneak it does not hear, and a pull at its fringe has it let go. It can be carried off while it is full.
 - **A scarecrow** stands in a field in a false morning, and nearer in the next one. While nobody looks it takes one monster out of the yard, and half a minute later another; and by it nobody tramples a crop.
@@ -41,7 +41,7 @@ What changed from version to version, the newest first. The in-game book says ho
 
 - **One's own shadow** can be pinned to the floor by whoever has made peace with their double. It stays at its post and does what its owner does, wherever they are, half a second later: strikes with the same weapon and half as hard, shoots,
   presses a button with an empty hand. Until morning its owner has no shadow, and everybody can see that. Bright light wipes it out, and in the morning it comes home by itself.
-- **The storyteller** is a cushion with a signed book on it that reads itself aloud when somebody comes who was not asked. As many as it has pages sit down round it and listen, and those who have heard it to the end go home. In one
+- **The storyteller** is a rocking chair with a signed book in it that reads itself aloud when somebody comes who was not asked. As many as it has pages sit down round it and listen, and those who have heard it to the end go home. In one
   night a story has no more places than that, and its reader a voice for two dozen; and whoever strikes a listener has all of them on their feet. Villagers like to listen, too.
 - **A star falls** now and then on a clear night, not far off and never near anything somebody has built: a line across the sky, a blow, a crater. Until dawn it is too hot to touch, and small thieves with sacks come and break it up, moths
   lick at it, and later the Sleepless come. Walls are nothing to them. Whoever is struck down on the way loses what they had, and it flies back. What is left in the morning is a star for the constellations and splinters that shine under water;
