@@ -51,6 +51,10 @@ BODIES = {'PassingModel.java': ('jaw|head|cover|arches|ball|sail|web|span|.*fan|
           'FallenWhaleModel.java': ('.*', r'weed|sprig|bloom|moss|tuft|comb'),
           'AnglerModel.java': ('.*', 'stake|post|inner|fang|tusk|under|eye|fringe|forelock|beard|cheek|rod|line|bulb|hair|fan|sail|crest|anal|arm|hand|finger|web|tassel')}
 
+# faces that lie inside others as the body stands, and come to light when it bends or when one looks up at it from close by
+SEEN = {'PassingModel.java': {'throat': 'bottom front', 'trunk': 'front', 'under0': 'front', 'under2': 'front', 'under3': 'front', 'flew0': 'left front', 'flew1': 'left bottom front back', 'socket': 'front bottom', 'hump1': 'front', 'side0': 'front', 'platet': 'front',
+                              'keelt': 'bottom', 'nostril': 'left', 'board0': 'front'}}
+
 
 class Giant(Form):
     """A body whose boxes share their places on the sheet: those of one kind are painted once, and faces nobody sees have no place at all."""
@@ -80,6 +84,8 @@ class Giant(Form):
             if 0 in b.size:                                                    # of a sheet without thickness one face is drawn (client/model/Flat.java)
                 mine = set(FACES) - {('right', 'top', 'front')[b.size.index(0)]}
             out[k] = out[k] & mine if k in out else mine
+        for k in out:
+            out[k] = out[k] - set(SEEN.get(java, {}).get(k[0].split('_*')[0], '').split())
         f.skip = out                                                           # kind -> the faces that nobody sees of any of them
         return f
 
