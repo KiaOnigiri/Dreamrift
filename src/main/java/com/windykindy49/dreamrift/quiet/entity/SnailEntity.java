@@ -36,7 +36,7 @@ import net.minecraft.world.World;
  */
 public class SnailEntity extends NightEntity {
     /** How long it is at one mouthful, how long it stays indoors after a blow, and how long it lies on its back, in ticks. */
-    public static int CHEWS = 46, INDOORS = 80, TURNED = 110;
+    public static int CHEWS = 34, INDOORS = 80, TURNED = 110;
     public static final byte CREEPS = 0, EATS = 1, HIDES = 2, LIES = 3, HELD = 4, THROWN = 5;
     private static final TrackedData<Byte> STATE = DataTracker.registerData(SnailEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final TrackedData<Integer> BY = DataTracker.registerData(SnailEntity.class, TrackedDataHandlerRegistry.INTEGER);

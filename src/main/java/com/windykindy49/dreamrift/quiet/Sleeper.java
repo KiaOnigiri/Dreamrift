@@ -317,7 +317,8 @@ public final class Sleeper extends Ward {
     @Override
     public void beset(float harm) {
         this.calm = 0;
-        this.lose(harm);
+        // (a child sleeps soundly, whoever bends over it)
+        this.lose(harm * Math.min(1.0F, this.kind.ear));
     }
 
     @Override

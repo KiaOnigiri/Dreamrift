@@ -944,6 +944,11 @@ public final class Duty {
         }
     }
 
+    /** Whether it is a child they have come to: by a cradle none of them strikes back, for that is where everybody learns it. */
+    public boolean gentle() {
+        return this.ward.cradle();
+    }
+
     /** Where the head of the one who sleeps is. */
     public Vec3d head() {
         return this.ward.head();

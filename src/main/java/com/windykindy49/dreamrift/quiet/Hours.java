@@ -23,11 +23,11 @@ final class Hours {
 
     private static final List<List<Band>> NIGHT = List.of(
         // ten: the house grows quiet
-        List.of(new Band(Who.SLEEPLESS, 0, 260, 3, 2, false), new Band(Who.SLEEPLESS, 820, 0, 1, 1, false)),
+        List.of(new Band(Who.SLEEPLESS, 0, 0, 1, 2, false), new Band(Who.SLEEPLESS, 420, 400, 2, 1, false)),
         // eleven: something rings by one's ear
-        List.of(new Band(Who.MOSQUITO, 0, 150, 6, 1, true), new Band(Who.SLEEPLESS, 300, 420, 2, 2, false)),
+        List.of(new Band(Who.MOSQUITO, 0, 150, 6, 1, true), new Band(Who.SLEEPLESS, 300, 420, 2, 1, false)),
         // twelve: a tap is not shut
-        List.of(new Band(Who.DROP, 0, 180, 5, 2, false), new Band(Who.SLEEPLESS, 420, 0, 1, 2, false)),
+        List.of(new Band(Who.DROP, 0, 230, 4, 2, false), new Band(Who.SLEEPLESS, 420, 0, 1, 2, false)),
         // one: somebody walks about the house
         List.of(new Band(Who.CREAK, 0, 260, 4, 1, true), new Band(Who.MOSQUITO, 200, 280, 3, 1, true)),
         // two: a draught puts out the lamps, and where it has grown dark something sits down on one's chest
@@ -63,7 +63,7 @@ final class Hours {
 
     /** By an egg: those who are cold, and those who break it out of spite. */
     private static final List<List<Band>> EGG = List.of(
-        List.of(new Band(Who.SLEEPLESS, 0, 320, 3, 2, false)),
+        List.of(new Band(Who.SLEEPLESS, 0, 0, 1, 2, false), new Band(Who.SLEEPLESS, 420, 400, 2, 1, false)),
         List.of(new Band(Who.CHILL, 0, 290, 4, 1, true)),
         List.of(new Band(Who.DROP, 0, 200, 4, 1, true), new Band(Who.SLEEPLESS, 300, 420, 2, 2, false)),
         List.of(new Band(Who.CHILL, 0, 340, 3, 1, true), new Band(Who.DRAUGHT, 160, 420, 2, 1, true)),
@@ -77,11 +77,11 @@ final class Hours {
         List.of(new Band(Who.SNAIL, 0, 330, 3, 1, true)),
         List.of(new Band(Who.MOTH, 0, 170, 6, 1, true)),
         List.of(new Band(Who.DROP, 0, 240, 4, 1, true), new Band(Who.SNAIL, 160, 330, 3, 1, true)),
-        List.of(new Band(Who.MOTH, 0, 200, 5, 1, true), new Band(Who.SNAIL, 260, 420, 2, 1, true)),
-        List.of(new Band(Who.DRAUGHT, 0, 330, 3, 1, true), new Band(Who.MOTH, 120, 240, 4, 1, true)),
-        List.of(new Band(Who.SNAIL, 0, 170, 6, 1, true), new Band(Who.MOTH, 480, 320, 2, 1, true)),
-        List.of(new Band(Who.CAT, 0, 0, 1, 1, true), new Band(Who.MOTH, 140, 190, 5, 1, true), new Band(Who.DROP, 320, 300, 2, 1, true)),
-        List.of(new Band(Who.MOTH, 0, 120, 8, 1, true), new Band(Who.SNAIL, 100, 260, 4, 1, true)));
+        List.of(new Band(Who.MOTH, 0, 200, 5, 2, true), new Band(Who.SNAIL, 260, 420, 2, 1, true)),
+        List.of(new Band(Who.DRAUGHT, 0, 330, 3, 1, true), new Band(Who.MOTH, 120, 180, 6, 2, true)),
+        List.of(new Band(Who.SNAIL, 0, 170, 6, 2, true), new Band(Who.MOTH, 300, 220, 4, 2, true)),
+        List.of(new Band(Who.CAT, 0, 0, 1, 1, true), new Band(Who.MOTH, 140, 150, 7, 2, true), new Band(Who.DROP, 320, 300, 2, 1, true)),
+        List.of(new Band(Who.MOTH, 0, 90, 11, 2, true), new Band(Who.SNAIL, 100, 220, 5, 2, true)));
 
     private static final List<List<List<Band>>> ALL = List.of(CRADLE, NIGHT, CANDLE, EGG, GARDEN);
 

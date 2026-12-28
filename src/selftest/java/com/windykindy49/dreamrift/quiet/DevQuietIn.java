@@ -175,6 +175,13 @@ final class DevQuietIn {
             was = duty.ward.left();
             foe.damage(p.getDamageSources().playerAttack(p), 5.0F);
             check("any other blow is heard", duty.ward.left() < was);
+            p.setHealth(p.getMaxHealth());
+            foe.setAiDisabled(false);
+            p.teleport(duty.world, foe.getX() + 0.9, foe.getY(), foe.getZ(), 90.0F, 0.0F);
+        });
+        after(4, () -> foe.setAttacker(p));
+        after(26, () -> {
+            check("by a cradle whoever is struck does not strike back", foe.getTarget() == null && p.getHealth() == p.getMaxHealth());
             foe.timeUntilRegen = 0;
             foe.damage(p.getDamageSources().playerAttack(p), 100.0F);
             check("whoever is driven off is gone", !duty.foes.containsKey(foe.getUuid()));

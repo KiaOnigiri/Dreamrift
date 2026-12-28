@@ -25,7 +25,7 @@ import net.minecraft.world.World;
  */
 public class MothEntity extends NightEntity {
     /** How long it is at one mouthful, in ticks; after how many it can hardly fly; how far off it sees a lamp, and for how long one keeps it. */
-    public static int CHEWS = 38, FULL = 6, SEES = 12, KEPT = 170, DOWN = 46;
+    public static int CHEWS = 26, FULL = 6, SEES = 12, KEPT = 170, DOWN = 46;
     public static final byte FLIES = 0, EATS = 1, LIES = 2;
     private static final TrackedData<Byte> STATE = DataTracker.registerData(MothEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final TrackedData<Byte> FED = DataTracker.registerData(MothEntity.class, TrackedDataHandlerRegistry.BYTE);
