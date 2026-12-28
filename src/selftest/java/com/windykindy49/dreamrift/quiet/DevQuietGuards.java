@@ -29,6 +29,7 @@ import com.windykindy49.dreamrift.guard.watch.HollowGuardEntity;
 import com.windykindy49.dreamrift.guard.watch.Watch;
 import com.windykindy49.dreamrift.quiet.entity.LightEntity;
 import com.windykindy49.dreamrift.quiet.entity.SeatEntity;
+import com.windykindy49.dreamrift.quiet.guards.PlushEntity;
 import com.windykindy49.dreamrift.quiet.guards.WatchCatEntity;
 import com.windykindy49.dreamrift.registry.ModItems;
 import java.util.ArrayList;
@@ -415,6 +416,7 @@ public final class DevQuietGuards {
         all.add(new Kind("the pillow thrower", () -> QuietThings.THROWER_ITEM, Hours.Who.DRAUGHT, behind, false, nothing, 300, DevQuietGuards::hurt));
         all.add(new Kind("the lullaby box", () -> QuietThings.SINGER_ITEM, Hours.Who.SLEEPLESS, new BlockPos(12, 0, 7), false, () -> clicks(p, duty.world, ItemStack.EMPTY, here(), false), 300, () -> Slumber.sleeps(foe)));
         all.add(new Kind("the cat on duty", () -> QuietThings.CAT_POST_ITEM, Hours.Who.MOSQUITO, new BlockPos(12, 1, 7), false, nothing, 400, () -> !foe.isAlive()));
+        all.add(new Kind("the plush giant", () -> QuietThings.PLUSH_ITEM, Hours.Who.SLEEPLESS, inside, false, nothing, 300, () -> ((Comer)foe).mind().way() == Mind.Way.HELD && hurt()));
         return all;
     }
 
@@ -424,7 +426,7 @@ public final class DevQuietGuards {
 
     private static void one(MinecraftServer server, Kind k) {
         boolean armour = k.name.equals("the hollow guard"), shadow = k.name.equals("the pinned shadow"), rug = k.name.equals("the hungry rug"), tale = k.name.equals("the storyteller"), crow = k.name.equals("the scarecrow"),
-            door = k.name.equals("the door to nowhere");
+            door = k.name.equals("the door to nowhere"), plush = k.name.equals("the plush giant");
         after(2, () -> {
             clear();
             calm(true);
@@ -441,7 +443,8 @@ public final class DevQuietGuards {
             }
         });
         after(2, () -> {
-            boolean stands = armour ? near(duty.world, HollowGuardEntity.class, here(), 2.0) != null : shadow ? near(duty.world, PinnedShadowEntity.class, here(), 2.0) != null : at(here()).isIn(Muster.GUARDS);
+            boolean stands = armour ? near(duty.world, HollowGuardEntity.class, here(), 2.0) != null : shadow ? near(duty.world, PinnedShadowEntity.class, here(), 2.0) != null
+                : plush ? near(duty.world, PlushEntity.class, here(), 2.0) != null : at(here()).isIn(Muster.GUARDS);
             check(k.name + " is set down on the island", stands);
             check("for " + Guards.PRICE + " drops of light", have(QuietThings.MOONLIGHT) == light - Guards.PRICE && have(k.what.get()) == 0);
             check("it is on the roll there, and on none at home", roll() == 1 && Muster.of(server, p.getUuid()) == awake);
@@ -487,6 +490,10 @@ public final class DevQuietGuards {
                 p.setSneaking(false);
             } else if (shadow) {
                 near(duty.world, PinnedShadowEntity.class, here(), 2.0).interact(p, Hand.MAIN_HAND);
+            } else if (plush) {
+                p.setSneaking(true);
+                near(duty.world, PlushEntity.class, here(), 8.0).interact(p, Hand.MAIN_HAND);
+                p.setSneaking(false);
             } else {
                 // (one may take hold of it wherever one likes)
                 p.interactionManager.tryBreakBlock(at(here().up()).isOf(at(here()).getBlock()) ? here().up() : here());
