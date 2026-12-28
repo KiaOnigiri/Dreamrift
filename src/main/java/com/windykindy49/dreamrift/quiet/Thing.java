@@ -155,6 +155,27 @@ public abstract class Thing extends Ward {
         return true;
     }
 
+    /** What a thief has let fall is there for whoever comes to where it lies, however full their pockets are: what is of the least use there makes room for it. */
+    void lifts(net.minecraft.item.Item what) {
+        if (this.duty.ticks % 4 != 0) {
+            return;
+        }
+        for (ServerPlayerEntity p : this.duty.inside()) {
+            if (p.getInventory().getEmptySlot() >= 0 || p.getInventory().getOccupiedSlotWithRoomForStack(new net.minecraft.item.ItemStack(what)) >= 0) {
+                // (then they pick it up like anything else)
+                continue;
+            }
+            for (net.minecraft.entity.ItemEntity e : this.duty.world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, p.getBoundingBox().expand(1.0, 0.5, 1.0), e -> e.isAlive() && !e.cannotPickup() && e.getStack().isOf(what))) {
+                net.minecraft.item.ItemStack s = e.getStack().copy();
+                Pockets.gives(p, s);
+                if (s.isEmpty()) {
+                    p.sendPickup(e, e.getStack().getCount());
+                    e.discard();
+                }
+            }
+        }
+    }
+
     /** It is set down, of this kind. */
     void shows(ServerWorld into, int kind) {
         Vec3d at = Vec3d.ofBottomCenter(this.duty.island.here);

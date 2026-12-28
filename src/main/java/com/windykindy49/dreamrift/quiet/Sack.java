@@ -218,6 +218,7 @@ public final class Sack extends Thing {
     @Override
     void tick() {
         this.calm++;
+        this.lifts(QuietMore.SPOONFUL);
         if (this.hands > 0) {
             this.hands--;
         } else {

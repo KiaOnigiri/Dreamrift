@@ -144,6 +144,7 @@ public final class Heat extends Thing {
     @Override
     void tick() {
         this.calm++;
+        this.lifts(QuietMore.EMBER);
         if (this.hands > 0) {
             this.hands--;
         } else {

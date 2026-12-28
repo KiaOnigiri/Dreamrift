@@ -169,6 +169,14 @@ final class DevQuietGoods {
                 duty.ward.tended(p, n);
             }
             check("what is brought back is where it was: " + was + " " + duty.ward.left(), p.getInventory().count(QuietMore.EMBER) == 0 && duty.ward.left() > was + 0.1F);
+            for (int n = 0; n < 36; n++) {
+                p.getInventory().setStack(n, new ItemStack(Items.COBBLESTONE, 64));
+            }
+            ItemStack ember = new ItemStack(QuietMore.EMBER);
+            Pockets.gives(p, ember);
+            check("with full pockets one can carry it back as well", ember.isEmpty() && p.getInventory().count(QuietMore.EMBER) == 1);
+            check("and open a door with it in one's hand", Pockets.works(new ItemStack(QuietMore.EMBER)));
+            p.getInventory().clear();
             thief = come(Hours.Who.THIEF, 0, 9);
         });
         until("another gets hold of something", 700, () -> thief.laden());

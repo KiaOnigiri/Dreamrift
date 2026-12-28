@@ -51,7 +51,12 @@ final class Pockets {
      * itself: what it would do would be done for good, or to what is kept elsewhere.
      */
     static boolean works(ItemStack s) {
-        return comes(s) || s.isOf(QuietThings.PILLOW) || s.isOf(QuietThings.MOONLIGHT) || s.getItem() instanceof BlockItem b && b.getBlock().getDefaultState().isIn(Firm.SETS);
+        return comes(s) || s.isOf(QuietThings.PILLOW) || s.isOf(QuietThings.MOONLIGHT) || loot(s) || s.getItem() instanceof BlockItem b && b.getBlock().getDefaultState().isIn(Firm.SETS);
+    }
+
+    /** What a thief has let fall there, and one carries back. */
+    private static boolean loot(ItemStack s) {
+        return s.isOf(QuietMore.EMBER) || s.isOf(QuietMore.SPOONFUL);
     }
 
     /** Somebody has come: with all that comes along, with the pillow off their chair in their hands, and a little moonlight. */
@@ -79,7 +84,7 @@ final class Pockets {
 
     /** Of what use something is there: 0 is what cannot even be set down, 1 whatever else one has about one, 2 what one can do with, and 3 what one goes there for. */
     private static int worth(ItemStack s) {
-        if (s.isIn(QuietThings.GUARDS) || s.isIn(QuietThings.BRINGS) || s.isOf(QuietThings.PILLOW) || s.isOf(QuietThings.MOONLIGHT)) {
+        if (s.isIn(QuietThings.GUARDS) || s.isIn(QuietThings.BRINGS) || s.isOf(QuietThings.PILLOW) || s.isOf(QuietThings.MOONLIGHT) || loot(s)) {
             return 3;
         }
         if (s.getItem() instanceof BlockItem b) {
