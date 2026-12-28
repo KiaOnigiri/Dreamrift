@@ -114,6 +114,8 @@ public final class NightRun {
     }
 
     private boolean fresh, laid;
+    /** Who has come in first tonight, till the drawing of this evening hangs by the crack. */
+    private String drew;
 
     public ServerWorld world() {
         return Rooms.world(this.server);
@@ -237,7 +239,7 @@ public final class NightRun {
                 com.windykindy49.dreamrift.bed.draw.Scribbles.morning(this);
                 this.finds.scatter();
                 this.bogeyman.strews();
-                com.windykindy49.dreamrift.bed.draw.PictureEntity.tells(this, player.getGameProfile().getName());
+                this.drew = player.getGameProfile().getName();
                 Gifts.own(this);
             } else {
                 com.windykindy49.dreamrift.bed.draw.Scribbles.recall(this);
@@ -287,6 +289,9 @@ public final class NightRun {
             return;
         }
         this.alone = 0;
+        if (this.drew != null && com.windykindy49.dreamrift.bed.draw.PictureEntity.tells(this, this.drew)) {
+            this.drew = null;
+        }
         if (this.stands(in)) {
             // (what they see goes by itself between two words of the server, so it is told all the same)
             if (++this.stood % 10 == 0) {
