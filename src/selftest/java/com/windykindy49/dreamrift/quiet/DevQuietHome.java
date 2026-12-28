@@ -360,6 +360,10 @@ final class DevQuietHome {
         });
         until("at six it crows, and a comparator hears it", 60, () -> ow.getBlockState(b).get(VaneBlock.CROWS) && ow.getBlockState(b).getComparatorOutput(ow, b) > 0);
         until("once", 80, () -> !ow.getBlockState(b).get(VaneBlock.CROWS));
+        after(1, DevSelfTest::night);
+        // (as it is when everybody has slept)
+        after(5, () -> ow.setTimeOfDay((ow.getTimeOfDay() / 24000L + 1L) * 24000L));
+        until("and so it does on a morning somebody has slept into", 20, () -> ow.getBlockState(b).get(VaneBlock.CROWS));
         after(1, () -> {
             ow.removeBlock(b, false);
             DevSelfTest.night();
