@@ -1361,6 +1361,21 @@ def _whale(withered):
     f.lay(['crown', 'bush'], leaf)
     f.paint()
 
+    # ---- nobody has looked after the hide of the withered one: flecks of two to four texels where it is rubbed pale or has darkened, just so strong that one sees them from near by
+    if withered:
+        from deep2_giants import flecks, lit
+        light = lambda c: c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114
+        for n in parts:
+            if n.startswith(('eye', 'rim', 'jaw')):
+                continue
+            t = f.texels(n); side = np.abs(t.n[:, 1]) < 0.5
+            k = np.where(side, flecks(t, 231, many=0.8 if n.startswith('head') else 1.0, pale=0.6, cell=(5, 4), crowd=0.2), flecks(t, 237, many=0.9, pale=0.55, cell=(6, 5), crowd=0.4))
+            by = np.where(np.abs(t.n[:, 0]) > 0.5, 12.0, 10.0) / lit(t.n)
+            for i in np.flatnonzero(k):
+                at = int(t.u[i]), int(t.v[i]); was = light(f.px[at])
+                want = was + by[i] if k[i] > 0 or was - by[i] < light(hide[0]) else was - by[i]                    # (what is next to black cannot darken any more)
+                f.px[at] = tuple(min(hide, key=lambda c: abs(light(c) - want))[:3]) + (255,)
+
     # ---- the grooves of the throat: from the chin back along the belly, each as long as it likes
     def groove(t):
         if t.face == 'back' or t.face == 'top':
