@@ -2016,7 +2016,7 @@
   "screen.dreamrift.own.ask.free": "No. %s is free",
   "screen.dreamrift.own.ask.taken": "No. %s is taken",
   "screen.dreamrift.own.ask.yours": "No. %s is yours",
-  "screen.dreamrift.own.ask.none": "The house has no No. %s",
+  "screen.dreamrift.own.ask.none": "No. %s does not exist",
   "screen.dreamrift.own.larger": "Make larger",
   "screen.dreamrift.own.larger.to": "%s, %s. Tips: %s, dreams: %s",
   "screen.dreamrift.own.plate": "More",
