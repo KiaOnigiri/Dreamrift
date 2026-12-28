@@ -298,7 +298,9 @@ final class DevHotelUpper {
         fight();
 
         // ---- the screens, as somebody sees them who has been everywhere
-        seen("su_desk", 40, () -> {
+        int[] turned = new int[1];
+        when("su_desk", 40, true, () -> {
+            turned[0] = 0;
             guest();
             viewer.getInventory().clear();
             room = eye.lodger().stay.anchor(90);
@@ -307,7 +309,16 @@ final class DevHotelUpper {
             g.reach(90);
             g.setCard(GuestCards.BLACK);
             viewer.getInventory().insertStack(new ItemStack(HotelItems.TIP, 23));
-            HotelScreens.openDesk(viewer, 90);
+        }, () -> {
+            // (the book is turned round only for whoever stands on the landing, and the house knows that a moment after they have been set there)
+            if (turned[0] > 0) {
+                return ++turned[0] > 30;
+            }
+            if (Stay.lodger(viewer) != null && Stay.lodger(viewer).room == room) {
+                turned[0] = 1;
+                HotelScreens.openDesk(viewer, 90);
+            }
+            return false;
         });
         seen("su_lift", 20, () -> {
             HotelGuest.of(viewer).reach(100);
