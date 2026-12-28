@@ -133,4 +133,10 @@ public class SkyWhaleModel extends EntityModel<SkyWhaleEntity> {
     public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
         this.root.render(matrices, vertices, light, overlay, red, green, blue, alpha);
     }
+
+    /** Puts the stack where its body stands: a calf, which is the same whale and a small one, may have a collar. */
+    public void toNeck(MatrixStack matrices) {
+        this.root.rotate(matrices);
+        this.body.rotate(matrices);
+    }
 }

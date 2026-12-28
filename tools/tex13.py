@@ -580,19 +580,44 @@ def omen():
 
 @made('entity/companion_collar')
 def companion_collar():
-    a = old('entity/companion_collar')
-    img = blank()
-    t, g = M['teal'], M['gold']
-    for y in range(16):
-        for x in range(16):
-            c = a.getpixel((x, y))
-            if not c[3]:
-                continue
-            d = math.hypot(x - 7.5, y - 7.5)
-            v = 5.8 - ((x - 7.5) * 0.62 + (y - 7.5) * 0.78) / max(d, 0.1) * 1.7 + (0.7 if (x + y) % 3 == 0 else -0.3)
-            bead = c[:3] == (0xff, 0xf0, 0xb0)
-            q = (g if bead else t)[max(1, min(8, int(v + 0.5)))]
-            img.putpixel((x, y), (q[0], q[1], q[2], c[3]))
+    """The collars of the companions (client/model/CollarModel.java): a thread twisted out of two, light above and dark below, as onirite shines, and one bead of gold for all of them. Of a ring only
+    the thread itself is painted, and there is nothing in the middle. On the right below, the thread of a firefly, who is a picture."""
+    img = blank(128, 64)
+    thread = [rgb(c) for c in ('1fa29b', '2ec1af', '5cddc1', '9ef4d5', 'f8fff0')]
+    gold = [rgb(c) for c in ('c98117', 'e09e21', 'f2be3a', 'fce069', 'fffde4')]
+
+    def faces(u, v, w, h, d):
+        return {'top': (u + d, v, w, d), 'bottom': (u + d + w, v, w, d), 'right': (u, v + d, d, h), 'front': (u + d, v + d, w, h), 'left': (u + d + w, v + d, d, h), 'back': (u + d + w + d, v + d, w, h)}
+
+    def ring(u, v, w, h, d, through):
+        """through: the two faces one looks through."""
+        lit = {'top': 2, 'front': 2, 'right': 2, 'left': 1, 'back': 1, 'bottom': 1}
+        for f, (x, y, fw, fh) in faces(u, v, w, h, d).items():
+            for j in range(fh):
+                for i in range(fw):
+                    if f in through and through[f] <= i < fw - through[f] and through[f] <= j < fh - through[f]:
+                        continue
+                    t = lit[f] + (1, 0, -1)[(i + j) % 3]
+                    img.putpixel((x + i, y + j), thread[4 if (i * 7 + j * 5) % 23 == 3 else t])
+
+    ring(0, 0, 28, 22, 2, {'front': 1, 'back': 1})
+    ring(66, 0, 18, 15, 2, {'front': 1, 'back': 1})
+    ring(66, 18, 22, 10, 2, {'front': 1, 'back': 1})
+    ring(0, 28, 12, 2, 12, {'top': 2, 'bottom': 2})
+    # the bead: a glint at one corner, and dark at the other
+    for f, (x, y, fw, fh) in faces(50, 28, 3, 3, 3).items():
+        for j in range(fh):
+            for i in range(fw):
+                t = {'top': 3, 'front': 2, 'right': 3, 'left': 2, 'back': 1, 'bottom': 0}[f] + (1 if (i, j) == (0, 0) else -1 if (i, j) == (2, 2) else 0)
+                img.putpixel((x + i, y + j), gold[max(0, min(4, t))])
+    # and a firefly's, under its head
+    for y, row in enumerate(('3232132321', '2121321212')):
+        for x, ch in enumerate(row):
+            img.putpixel((96 + 11 + x, 32 + 7 + y), thread[int(ch)])
+    for y, row in enumerate(('4332', '3221', '.10.')):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                img.putpixel((96 + 14 + x, 32 + 9 + y), gold[int(ch)])
     return img
 
 
@@ -1230,7 +1255,7 @@ if __name__ == '__main__':
     for n in (sys.argv[1:] or list(MADE)):
         img = MADE[n]()
         was = old(n) if os.path.exists(os.path.join(TEX, n + '.png')) else img
-        if img.size != was.size and n != 'entity/dream_firefly':             # (that one is laid out anew)
+        if img.size != was.size and n not in ('entity/dream_firefly', 'entity/companion_collar'):             # (those are laid out anew)
             raise SystemExit('%s is %s, was %s' % (n, img.size, was.size))
         save(img, n + '.png')
     if len(sys.argv) < 2:

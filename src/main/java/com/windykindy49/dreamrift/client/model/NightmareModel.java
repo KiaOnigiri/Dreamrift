@@ -225,4 +225,11 @@ public class NightmareModel extends EntityModel<NightmareEntity> {
         this.rightLeg.render(matrices, vertices, light, overlay, red, green, blue, alpha);
         this.leftLeg.render(matrices, vertices, light, overlay, red, green, blue, alpha);
     }
+
+    /** Puts the stack on its shoulders: there its collar lies, if it is a small one and has somebody. */
+    public void toNeck(MatrixStack matrices) {
+        this.pelvis.rotate(matrices);
+        this.waist.rotate(matrices);
+        this.chest.rotate(matrices);
+    }
 }
