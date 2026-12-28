@@ -546,13 +546,13 @@ public final class BorrowedNight extends PersistentState {
             return false;
         }
         long now = world.getTimeOfDay();
-        if (Math.abs(now - this.stopped) > 100L && now % 24000L > 2L) {
+        if (Math.abs(now - this.stopped) > 100L && (now % 24000L > 2L || now < this.stopped)) {
             // somebody who has the right to has set the clock: their word goes before the nail
             this.stopped = now;
             this.out(world, false);
             return false;
         }
-        // (and a bed that would bring the morning does not)
+        // (and a bed that would bring the morning, which is always the one to come, does not)
         world.setTimeOfDay(this.stopped);
         if (server.getTicks() % 20 == 0) {
             sync(world, false);
