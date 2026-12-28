@@ -438,6 +438,7 @@ public final class DevSelfTest {
         });
         DevWakingDoor.script(server, java.util.Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
         com.windykindy49.dreamrift.quiet.DevQuiet.script(server, java.util.Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
+        com.windykindy49.dreamrift.quiet.DevQuietGuards.script(server, java.util.Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
         after(5, () -> done = true);
     }
 
@@ -1147,6 +1148,7 @@ public final class DevSelfTest {
         com.windykindy49.dreamrift.guard.night.DevNightGuards.script(server, skip);
         com.windykindy49.dreamrift.guard.shade.DevShadeGuards.script(server, skip);
         com.windykindy49.dreamrift.guard.kept.DevKeptThings.script(server, skip);
+        com.windykindy49.dreamrift.quiet.DevQuietGuards.script(server, skip);
         if (!skip.contains("6")) {
             DevSelfTest6.script(server);
         }
