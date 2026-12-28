@@ -261,6 +261,66 @@ def _own(name):
     return sum(ord(c) * (i + 3) for i, c in enumerate(name))
 
 
+def shaggy(name, tones, fringe, low=1.0, rise=2.2, short=3):
+    """Hair that hangs: dark where it comes out from under what is above it, paler down to its ends, which are of every length."""
+    n, top = _own(name), len(tones) - 1
+
+    def f(t):
+        if t.face == 'bottom':
+            return 'clear'
+        if t.face == 'top':
+            h = _hash(t.fx, t.fy // 3 + (t.fx % 2), n + 1)
+            return tones[min(top, 3 if h > 0.74 else 1 if h < 0.22 else 2)]
+        c = t.fx + AROUND[t.face]
+        cut = int(fringe * (0.55 * _hash(c // 2, 3, n) + 0.55 * _hash(c, 4, n)))
+        if t.fy >= t.fh - cut:
+            return 'clear'
+        lock = _hash(c, (t.fy + int(4 * _hash(c, 5, n))) // short, n + 7)
+        v = low + rise * t.fy / max(1, t.fh - 1) + (1.0 if lock > 0.72 else -1.0 if lock < 0.30 else 0.0)
+        return tones[max(0, min(top, int(round(v))))]
+    return f
+
+
+def sleeve(name, tones, fringe, z0, deep, low=1.0, rise=2.2, short=3):
+    """The same on something that lies: the hair points ahead, to where z is least, and ends there. z0, deep: where the box begins, and how long it is."""
+    n, top = _own(name), len(tones) - 1
+
+    def f(t):
+        if t.face in ('front', 'back'):
+            return tones[0]
+        ahead = int(t.lz - z0)                                            # 0 at its front end
+        c = int(math.floor(t.lx if t.face in ('top', 'bottom') else t.ly)) + {'top': 0, 'left': 100, 'bottom': 200, 'right': 300}[t.face]
+        if ahead < int(fringe * (0.55 * _hash(c // 2, 3, n) + 0.55 * _hash(c, 4, n))):
+            return 'clear'
+        lock = _hash(c, (ahead + int(4 * _hash(c, 5, n))) // short, n + 7)
+        v = low + rise * (1.0 - ahead / max(1, deep - 1)) + (1.0 if lock > 0.72 else -1.0 if lock < 0.30 else 0.0)
+        return tones[max(0, min(top, int(round(v))))]
+    return f
+
+
+def spotted(name, tones, base=1, cell=2):
+    """Something plain: one tone, with a few spots of the next ones; lighter above and darker below."""
+    n = sum(ord(c) * (i + 5) for i, c in enumerate(name))
+
+    def f(t):
+        h = _hash(t.fx // cell, t.fy // cell, n)
+        v = base + (1 if h > 0.80 else -1 if h < 0.18 else 0) + (1 if t.face == 'top' else -1 if t.face == 'bottom' else 0)
+        return tones[max(0, min(len(tones) - 1, v))]
+    return f
+
+
+def pelt(name, tones, base=2, much=0.13):
+    """Short hair: one tone, and here and there a dash of the next, two pixels long; lighter above and darker below."""
+    n = _own(name)
+
+    def f(t):
+        c = t.fx + AROUND.get(t.face, 400)
+        h = _hash(c, (t.fy + c % 2) // 2, n + 3)
+        v = base + (1 if h > 1.0 - much else -1 if h < much else 0) + (1 if t.face == 'top' else -1 if t.face == 'bottom' else 0)
+        return tones[max(0, min(len(tones) - 1, v))]
+    return f
+
+
 # ---- alive: the light of tools/form.py on the whole body, and over it what the thing is covered with, told by the pixel. A cover is laid as the grain of
 # its Stuff (it pushes the light up and down by whole tones) and is asked again afterwards where it ends: over(cover.cut).
 SIDES4 = ('right', 'front', 'left', 'back')
