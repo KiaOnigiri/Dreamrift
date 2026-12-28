@@ -8,10 +8,13 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
+import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.Identifier;
@@ -23,18 +26,24 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LightType;
 import org.joml.Vector3f;
 
-/** The door in its frame, the light that comes from under it, and, when it stands open, what is behind it: another door frame, and another behind that. */
+/** The door in its frame, the light in its window and from under it, and, when it stands open, the corridor behind it. */
 public class NowhereDoorRenderer implements BlockEntityRenderer<NowhereDoorEntity> {
     private static final Identifier SKIN = Dreamrift.id("textures/entity/nowhere_door.png");
-    private static final float P = 1.0F / 16.0F;
+    /** Its front looks north, and the hinges are at greater x; both are made half a block lower than they stand, for a model may not reach higher than two blocks. */
+    static final Identifier FRAME = Dreamrift.id("block/nowhere_door_frame"), LEAF = Dreamrift.id("block/nowhere_door_leaf");
+    private static final float P = 1.0F / 16.0F, LOW = 0.5F;
     /** A corner of the sheet that is plain white. */
     private static final float WHITE = 62.0F / 64.0F;
+    /** Half the opening in the frame; and half how thick the leaf is, and by how many degrees it swings. */
+    private static final int HALF = Hall.WIDE / 2;
+    private static final float THICK = 1.0F, SWINGS = 84.0F;
     /** The slit under the leaf: towards its ends, in its middle, and where somebody stands before it. */
     private static final int GLOW = 0xFFD98A, BRIGHT = 0xFFF3C4, FEET = 0x5A3A2C;
-    private final NowhereDoorModel model;
+    private final BlockRenderManager blocks;
+    private final Hall hall = new Hall();
 
     public NowhereDoorRenderer(BlockEntityRendererFactory.Context c) {
-        this.model = new NowhereDoorModel(c.getLayerModelPart(NowhereDoorModel.LAYER));
+        this.blocks = c.getRenderManager();
     }
 
     @Override
@@ -56,29 +65,76 @@ public class NowhereDoorRenderer implements BlockEntityRenderer<NowhereDoorEntit
         m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-f.asRotation()));
         // (from here on z runs away from its front, and x from left to right for whoever stands before it)
         Vector3f up = m.peek().getNormalMatrix().transform(new Vector3f(0.0F, 1.0F, 0.0F));
-        Flat plain = new Flat(new Alight(to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), up.x, up.y, up.z), m.peek());
         if (open > 0.002F) {
-            Vec3d eye = MinecraftClient.getInstance().gameRenderer.getCamera().getPos().subtract(door.getPos().getX() + 0.5, door.getPos().getY(), door.getPos().getZ() + 0.5).rotateY(f.asRotation() * MathHelper.RADIANS_PER_DEGREE);
-            new Behind(plain, eye).draw();
+            this.behind(door, f, m.peek(), to, up);
         } else if (shines > 0.02F) {
-            slit(plain, shines, door.stands(delta));
+            slit(new Flat(new Alight(to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), up.x, up.y, up.z), m.peek()), shines, door.stands(delta));
         }
         m.push();
-        m.translate(0.0F, 1.5F, 0.0F);
-        m.scale(-1.0F, -1.0F, 1.0F);
         m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
-        this.model.pose(open, door.towards(), door.shakes(delta));
-        this.model.render(m, to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), light, OverlayTexture.DEFAULT_UV);
+        this.part(door, FRAME, m, to, light, overlay);
+        // the leaf swings on the edge of it that is on the side it opens to
+        int side = door.towards();
+        m.translate(HALF * P, 0.0F, -side * THICK * P);
+        m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-side * open * SWINGS - door.shakes(delta)));
+        m.translate(-HALF * P, 0.0F, side * THICK * P);
+        this.part(door, LEAF, m, to, light, overlay);
+        if (shines > 0.02F) {
+            window(to.getBuffer(RenderLayer.getEyes(SKIN)), m.peek(), shines, door.stands(delta) > 0.5F && open < 0.05F);
+        }
         m.pop();
         if (shines > 0.02F) {
             Flat shine = new Flat(to.getBuffer(RenderLayer.getEyes(SKIN)), m.peek());
-            for (int side : new int[]{1, -1}) {
-                if (floor(door, side > 0 ? f : f.getOpposite())) {
-                    falls(shine, side, shines * (1.0F - 0.7F * day(door, delta)), open > 0.3F, door.stands(delta));
+            for (int s : new int[]{1, -1}) {
+                if (floor(door, s > 0 ? f : f.getOpposite())) {
+                    falls(shine, s, shines * (1.0F - 0.7F * day(door, delta)), open > 0.3F, door.stands(delta));
                 }
             }
         }
         m.pop();
+    }
+
+    private void part(NowhereDoorEntity door, Identifier id, MatrixStack m, VertexConsumerProvider to, int light, int overlay) {
+        BakedModel model = MinecraftClient.getInstance().getBakedModelManager().getModel(id);
+        if (model != null) {
+            m.push();
+            m.translate(-0.5F, LOW, -0.5F);
+            this.blocks.getModelRenderer().render(m.peek(), to.getBuffer(TexturedRenderLayers.getEntitySolid()), door.getCachedState(), model, 1.0F, 1.0F, 1.0F, light, overlay);
+            m.pop();
+        }
+    }
+
+    /** The panes and the keyhole on both sides of the leaf, a hair before it. Whoever stands behind the door is seen in them. */
+    private static void window(VertexConsumer buf, MatrixStack.Entry p, float l, boolean stands) {
+        float x0 = -HALF * P, x1 = HALF * P, y0 = P, y1 = Hall.HIGH * P, z = (THICK + 0.02F) * P, v = 30.0F / 64.0F;
+        for (int back = 0; back < 2; back++) {
+            float u0 = (back * 16 + (stands ? 32 : 0)) / 64.0F, u1 = u0 + 14.0F / 64.0F, at = back == 0 ? -z : z, left = back == 0 ? x1 : x0, right = back == 0 ? x0 : x1, n = back == 0 ? -1.0F : 1.0F;
+            pane(buf, p, left, y0, at, u0, v, l, n);
+            pane(buf, p, right, y0, at, u1, v, l, n);
+            pane(buf, p, right, y1, at, u1, 0.0F, l, n);
+            pane(buf, p, left, y1, at, u0, 0.0F, l, n);
+        }
+    }
+
+    private static void pane(VertexConsumer buf, MatrixStack.Entry p, float x, float y, float z, float u, float v, float l, float n) {
+        buf.vertex(p.getPositionMatrix(), x, y, z).color(l, l, l, 1.0F).texture(u, v).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(p.getNormalMatrix(), 0.0F, 0.0F, n).next();
+    }
+
+    /** What there is behind it, for whoever looks on, from whichever side. */
+    private void behind(NowhereDoorEntity door, Direction f, MatrixStack.Entry p, VertexConsumerProvider to, Vector3f up) {
+        Vec3d eye = MinecraftClient.getInstance().gameRenderer.getCamera().getPos().subtract(door.getPos().getX() + 0.5, door.getPos().getY(), door.getPos().getZ() + 0.5)
+            .rotateY(f.asRotation() * MathHelper.RADIANS_PER_DEGREE);
+        // (from behind right is left)
+        float s = eye.z < 0.0 ? -1.0F : 1.0F, x = HALF * P * s, y = Hall.HIGH * P;
+        Identifier seen = this.hall.through(door.getPos(), eye.x * s, eye.y, Math.abs(eye.z));
+        if (seen != null) {
+            VertexConsumer buf = to.getBuffer(RenderLayer.getEntityCutoutNoCull(seen));
+            float[][] at = {{-x, 0.0F, 0.0F, 1.0F}, {x, 0.0F, 1.0F, 1.0F}, {x, y, 1.0F, 0.0F}, {-x, y, 0.0F, 0.0F}};
+            for (float[] c : at) {
+                buf.vertex(p.getPositionMatrix(), c[0], c[1], 0.0F).color(1.0F, 1.0F, 1.0F, 1.0F).texture(c[2], c[3]).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE)
+                    .normal(up.x, up.y, up.z).next();
+            }
+        }
     }
 
     /** Where the leaf ends, and the two feet of whoever seems to stand behind it. */
@@ -143,58 +199,6 @@ public class NowhereDoorRenderer implements BlockEntityRenderer<NowhereDoorEntit
             float k = l / 255.0F;
             this.buf.vertex(this.p.getPositionMatrix(), x, y, z).color((colour >> 16 & 255) * k, (colour >> 8 & 255) * k, (colour & 255) * k, 1.0F).texture(WHITE, WHITE).overlay(OverlayTexture.DEFAULT_UV)
                 .light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(this.p.getNormalMatrix(), 0.0F, 1.0F, 0.0F).next();
-        }
-    }
-
-    /**
-     * What is behind it. There is no such place: all of it is drawn flat in the opening of the door, each thing where the look of whoever stands before it meets the opening on its way there. So it can be looked
-     * into from the side, and nothing of it is to be seen past the frame. All of it is in whole texels: it does not glide past, it moves up by one, like a picture that is painted anew at every step.
-     */
-    private static final class Behind {
-        /** How far it is from one frame to the next, in blocks; and how much of a step to the side the picture takes part in. */
-        private static final float STEP = 1.5F, ASIDE = 0.55F;
-        /** From near to far, and the farther, the lighter: there is somebody in, at the other end. */
-        private static final int[] WALLS = {0x0C0816, 0x150E25, 0x20153A, 0x2D1E4C}, FRAMES = {0x3A2210, 0x55341A, 0x7A5029, 0xA36F3A}, FLOORS = {0x1A0F1C, 0x281728, 0x3C2236, 0x57324A};
-        private static final int LEAF = 0x58408A;
-        private final Flat to;
-        private final float ex, ey, away;
-
-        private Behind(Flat to, Vec3d eye) {
-            this.to = to;
-            this.ex = (float)eye.x * ASIDE * 16.0F;
-            this.ey = (float)eye.y * 16.0F;
-            this.away = Math.max(0.3F, (float)Math.abs(eye.z));
-        }
-
-        /** Where in the opening one sees what is so far to the side, or so high, and so many blocks behind the door. */
-        private int seen(int v, float eye, float deep, int lo, int hi) {
-            return MathHelper.clamp(Math.round(eye + (v - eye) * this.away / (this.away + deep)), lo, hi);
-        }
-
-        private void draw() {
-            int x0 = -NowhereDoorModel.HALF, x1 = NowhereDoorModel.HALF, y0 = 0, y1 = NowhereDoorModel.HIGH;
-            for (int k = 0; k < FRAMES.length; k++) {
-                float d = (k + 1) * STEP;
-                int left = this.seen(-NowhereDoorModel.HALF - 1, this.ex, d, x0, x1), right = this.seen(NowhereDoorModel.HALF + 1, this.ex, d, x0, x1);
-                int low = this.seen(0, this.ey, d, y0, y1), high = this.seen(NowhereDoorModel.HIGH + 1, this.ey, d, low, y1);
-                // the floor, the walls and the ceiling as far as the next frame
-                this.to.upright(x0, y0, x1, low, 0, FLOORS[k], 1.0F);
-                this.to.upright(x0, low, left, y1, 0, WALLS[k], 1.0F);
-                this.to.upright(right, low, x1, y1, 0, WALLS[k], 1.0F);
-                this.to.upright(left, high, right, y1, 0, WALLS[k], 1.0F);
-                // the frame, one texel wide however far it is
-                int in = Math.min(left + 1, right), out = Math.max(right - 1, in), top = Math.max(high - 1, low);
-                this.to.upright(left, low, in, high, 0, FRAMES[k], 1.0F);
-                this.to.upright(out, low, right, high, 0, FRAMES[k], 1.0F);
-                this.to.upright(in, top, out, high, 0, FRAMES[k], 1.0F);
-                x0 = in;
-                x1 = out;
-                y0 = low;
-                y1 = top;
-            }
-            // and the last of them is shut, and there is light under it
-            this.to.upright(x0, y0, x1, Math.min(y0 + 1, y1), 0, BRIGHT, 1.0F);
-            this.to.upright(x0, y0 + 1, x1, y1, 0, LEAF, 1.0F);
         }
     }
 }

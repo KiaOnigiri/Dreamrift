@@ -19,14 +19,10 @@ _events.NEW.update({
     'entity.pinned_shadow.back': ('shadow_back', 'Тень возвращается', 'Shadow returns'),
 })
 
-# ---------------------------------------------------------------- the teller of tales: a stand, its book is drawn by guard/shade/client/StorytellerRenderer.java
-from guard_shade_tex import stand as _stand
-for _p in (_stand(), _stand(lit=True), _stand(book=True)):
-    w(f'{A}/models/block/{_p.name}.json', _p.model())
-_ROUND = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
-w(f'{A}/blockstates/storyteller.json', {'variants': {f'facing={_d},tells={_t}': dict({'model': f'{M}:block/storyteller' + ('_tells' if _t == 'true' else '')}, **({'y': _y} if _y else {})) for _d, _y in _ROUND.items() for _t in ('false', 'true')}})
+# ---------------------------------------------------------------- the teller of tales: a chair, drawn with its book by guard/shade/client/StorytellerRenderer.java; its models come with its picture, from storyteller_tex.py
+w(f'{A}/blockstates/storyteller.json', {'variants': {'': {'model': f'{M}:block/storyteller'}}})
 _at = lambda r, t, s: {'rotation': r, 'translation': t, 'scale': [s, s, s]}
-w(f'{A}/models/item/storyteller.json', {'parent': f'{M}:block/storyteller_book', 'display': {'gui': _at([28, 38, 0], [0, -0.6, 0], 0.60), 'ground': _at([0, 0, 0], [0, 2, 0], 0.30), 'fixed': _at([0, 180, 0], [0, -1.4, 0], 0.56),
+w(f'{A}/models/item/storyteller.json', {'parent': f'{M}:block/storyteller_book', 'display': {'gui': _at([22, 30, 0], [0.4, -0.2, 0], 0.64), 'ground': _at([0, 0, 0], [0, 2, 0], 0.30), 'fixed': _at([0, 180, 0], [0, -0.6, 0], 0.60),
     'thirdperson_righthand': _at([70, 45, 0], [0, 2.4, 1.4], 0.36), 'firstperson_righthand': _at([0, 135, 0], [0, 0.6, 0], 0.38), 'firstperson_lefthand': _at([0, 225, 0], [0, 0.6, 0], 0.38)}})
 _add_tag('blocks', 'minecraft', 'mineable/axe', [f'{M}:storyteller'])
 _add_tag('blocks', M, 'guards', [f'{M}:storyteller'])

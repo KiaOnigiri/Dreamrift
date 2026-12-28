@@ -1,0 +1,77 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "p": "dreamrift:block/nowhere_door_leaf",
+  "particle": "minecraft:block/dark_oak_planks"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    -7,
+    7
+   ],
+   "to": [
+    15,
+    23,
+    9
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      0.0,
+      3.5,
+      7.5
+     ],
+     "texture": "#p"
+    },
+    "south": {
+     "uv": [
+      3.5,
+      0.0,
+      7.0,
+      7.5
+     ],
+     "texture": "#p"
+    },
+    "west": {
+     "uv": [
+      7.5,
+      0.0,
+      8.0,
+      7.5
+     ],
+     "texture": "#p"
+    },
+    "east": {
+     "uv": [
+      7.0,
+      0.0,
+      7.5,
+      7.5
+     ],
+     "texture": "#p"
+    },
+    "up": {
+     "uv": [
+      11.5,
+      0.0,
+      15.0,
+      0.5
+     ],
+     "texture": "#p"
+    },
+    "down": {
+     "uv": [
+      8.0,
+      0.0,
+      11.5,
+      0.5
+     ],
+     "texture": "#p"
+    }
+   }
+  }
+ ]
+}

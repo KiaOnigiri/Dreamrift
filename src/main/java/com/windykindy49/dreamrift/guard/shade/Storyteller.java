@@ -49,12 +49,28 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
-/** A stand with a cushion on it and a candle beside that, and on the cushion a signed book that reads itself aloud. Who comes to listen, and what becomes of them, is {@link StorytellerEntity}'s business. */
+/** A rocking chair with a patched cushion, a candle on one of its arms, and in it a signed book that reads itself aloud. Who comes to listen, and what becomes of them, is {@link StorytellerEntity}'s business. */
 public class Storyteller extends BlockWithEntity {
     public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
     /** Whether it reads just now: then its candle burns. */
     public static final BooleanProperty TELLS = BooleanProperty.of("tells");
-    private static final VoxelShape SHAPE = VoxelShapes.union(createCuboidShape(4.0, 0.0, 4.0, 12.0, 10.0, 12.0), createCuboidShape(1.0, 10.0, 1.0, 15.0, 16.0, 15.0));
+    /** As it stands when it looks south, west, north and east: up to its cushion, its two arms, its back. */
+    private static final VoxelShape[] SHAPES = new VoxelShape[4];
+    static {
+        double[][] north = {{2.0, 0.0, 1.0, 14.0, 8.0, 15.0}, {1.0, 8.0, 3.0, 4.0, 11.0, 12.0}, {12.0, 8.0, 3.0, 15.0, 11.0, 12.0}, {2.0, 8.0, 11.0, 14.0, 16.0, 16.0}};
+        for (int i = 0; i < 4; i++) {
+            VoxelShape all = VoxelShapes.empty();
+            for (double[] b : north) {
+                // (a quarter of a turn takes what is before to the right)
+                double[] t = b;
+                for (int k = 0; k < (i + 2) % 4; k++) {
+                    t = new double[]{16.0 - t[5], t[1], t[0], 16.0 - t[2], t[4], t[3]};
+                }
+                all = VoxelShapes.union(all, createCuboidShape(t[0], t[1], t[2], t[3], t[4], t[5]));
+            }
+            SHAPES[i] = all;
+        }
+    }
 
     public Storyteller(Settings settings) {
         super(settings);
@@ -83,12 +99,13 @@ public class Storyteller extends BlockWithEntity {
 
     @Override
     public BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
+        // (it rocks while it reads)
+        return BlockRenderType.ENTITYBLOCK_ANIMATED;
     }
 
     @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return SHAPE;
+        return SHAPES[state.get(FACING).getHorizontal()];
     }
 
     @Override
@@ -207,12 +224,12 @@ public class Storyteller extends BlockWithEntity {
         return !(builder.getOptional(LootContextParameters.BLOCK_ENTITY) instanceof StorytellerEntity e) ? super.getDroppedStacks(state, builder) : e.dreamt() ? List.of() : e.takenUp(super.getDroppedStacks(state, builder));
     }
 
-    /** Where the flame of its candle is, in sixteenths, if it looks to the north. */
-    private static final double FLAME_X = 8.0, FLAME_Y = 19.4, FLAME_Z = 13.5;
+    /** Where the flame of its candle ends, in sixteenths, if it looks to the north. */
+    private static final double FLAME_X = 2.5, FLAME_Y = 16.5, FLAME_Z = 5.5;
 
     @Override
     public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
-        if (state.get(TELLS)) {
+        if (state.get(TELLS) && random.nextInt(3) == 0) {
             double x = FLAME_X / 16.0 - 0.5, z = FLAME_Z / 16.0 - 0.5;
             Direction f = state.get(FACING);
             double tx = switch (f) {
@@ -226,7 +243,7 @@ public class Storyteller extends BlockWithEntity {
                 case WEST -> -x;
                 default -> z;
             };
-            world.addParticle(ParticleTypes.SMALL_FLAME, pos.getX() + 0.5 + tx, pos.getY() + FLAME_Y / 16.0, pos.getZ() + 0.5 + tz, 0.0, 0.0, 0.0);
+            world.addParticle(ParticleTypes.SMOKE, pos.getX() + 0.5 + tx, pos.getY() + FLAME_Y / 16.0, pos.getZ() + 0.5 + tz, 0.0, 0.0, 0.0);
         }
     }
 }
