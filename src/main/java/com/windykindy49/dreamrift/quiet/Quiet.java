@@ -161,7 +161,8 @@ public final class Quiet {
                 return ActionResult.SUCCESS;
             }
             BlockState state = world.getBlockState(hit.getBlockPos());
-            if (state.getBlock() instanceof BedBlock) {
+            // (nobody lies down there; and an anchor, which does not give way there, would go off again and again)
+            if (state.getBlock() instanceof BedBlock || state.isOf(Blocks.RESPAWN_ANCHOR)) {
                 return ActionResult.SUCCESS;
             }
             // on one's knees by a bed of plants: a leaf is put to rights

@@ -179,6 +179,7 @@ final class DevQuietFirm {
                 ow.setBlockState(b.add(-8, 0, -8).offset(d), Blocks.GLASS.getDefaultState());
             }
             ow.setBlockState(b.add(-8, 0, -8), Blocks.WATER.getDefaultState());
+            ow.setBlockState(b.add(-10, 0, 8), Blocks.RESPAWN_ANCHOR.getDefaultState().with(net.minecraft.block.RespawnAnchorBlock.CHARGES, 2));
             ow.setBlockState(b.add(-8, 0, 8), Blocks.PISTON.getDefaultState().with(net.minecraft.block.PistonBlock.FACING, Direction.UP));
             man = DevHouses.sleeper(ow, b.add(-1, 0, -2), false, VillagerProfession.FARMER);
             p = DevQuiet.guest(server, "Mason", b);
@@ -216,6 +217,11 @@ final class DevQuietFirm {
             check("no water is poured out", at(isl(6, 0, 6)).isAir());
             sets(new ItemStack(Items.FLINT_AND_STEEL), isl(6, -1, 6), Direction.UP);
             sets(new ItemStack(Items.FLINT_AND_STEEL), isl(10, 0, 8), Direction.UP);
+            p.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+            p.teleport(duty.world, isl(-12, 0, 8).getX() + 0.5, isl(-10, 0, 8).getY(), isl(-10, 0, 8).getZ() + 0.5, -90.0F, 30.0F);
+            float whole = p.getHealth();
+            p.interactionManager.interactBlock(p, duty.world, ItemStack.EMPTY, Hand.MAIN_HAND, new BlockHitResult(Vec3d.ofCenter(isl(-10, 0, 8)), Direction.WEST, isl(-10, 0, 8), false));
+            check("nor does an anchor", at(isl(-10, 0, 8)).isOf(Blocks.RESPAWN_ANCHOR) && p.getHealth() == whole && in(p));
             // (what does something for good, or leads elsewhere, may still lie in a chest there, or in a bag one has with one)
             p.setStackInHand(Hand.MAIN_HAND, new ItemStack(QuietThings.TROPHY));
             p.interactionManager.interactItem(p, duty.world, p.getMainHandStack(), Hand.MAIN_HAND);
