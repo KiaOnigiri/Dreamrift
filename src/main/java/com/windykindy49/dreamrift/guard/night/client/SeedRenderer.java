@@ -10,11 +10,12 @@ import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
-/** A seed in flight: a flat picture that is always turned to whoever looks at it, as everything small is that is thrown. */
+/** A seed in flight: a grain with a tuft of light behind it, as a dandelion's has, spinning about its way. */
 final class SeedRenderer extends EntityRenderer<MoonSeedEntity> {
     private static final Identifier SKIN = NightGuardsClient.skin("moon_seed");
 
@@ -34,22 +35,32 @@ final class SeedRenderer extends EntityRenderer<MoonSeedEntity> {
 
     @Override
     public void render(MoonSeedEntity seed, float yaw, float delta, MatrixStack matrices, VertexConsumerProvider to, int light) {
+        float t = seed.age + delta;
         matrices.push();
-        matrices.translate(0.0F, seed.getHeight() * 0.5F, 0.0F);
-        matrices.multiply(this.dispatcher.getRotation());
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
+        matrices.translate(0.0, seed.getHeight() * 0.5, 0.0);
+        // (all of it is light: whichever way a leaf of it is turned just now, it is lit from above)
+        Matrix3f k = new Matrix3f(matrices.peek().getNormalMatrix());
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MathHelper.lerpAngleDegrees(delta, seed.prevYaw, seed.getYaw())));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-MathHelper.lerp(delta, seed.prevPitch, seed.getPitch())));
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(t * 24.0F));
+        // the way it flies is on z now: the grain before, the tuft behind; three leaves of a picture that cross
         VertexConsumer buf = to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN));
-        Matrix4f m = matrices.peek().getPositionMatrix();
-        Matrix3f k = matrices.peek().getNormalMatrix();
-        corner(buf, m, k, -0.5F, -0.5F, 0.0F, 1.0F, light);
-        corner(buf, m, k, 0.5F, -0.5F, 1.0F, 1.0F, light);
-        corner(buf, m, k, 0.5F, 0.5F, 1.0F, 0.0F, light);
-        corner(buf, m, k, -0.5F, 0.5F, 0.0F, 0.0F, light);
+        for (int i = 0; i < 3; i++) {
+            matrices.push();
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(i * 60.0F));
+            Matrix4f m = matrices.peek().getPositionMatrix();
+            float half = 3.5F / 16.0F, back = -9.0F / 16.0F, fore = 3.0F / 16.0F;
+            corner(buf, m, k, -half, back, 0.0F, 0.0F);
+            corner(buf, m, k, half, back, 0.0F, 7.0F / 16.0F);
+            corner(buf, m, k, half, fore, 12.0F / 16.0F, 7.0F / 16.0F);
+            corner(buf, m, k, -half, fore, 12.0F / 16.0F, 0.0F);
+            matrices.pop();
+        }
         matrices.pop();
         super.render(seed, yaw, delta, matrices, to, light);
     }
 
-    private static void corner(VertexConsumer buf, Matrix4f m, Matrix3f k, float x, float y, float u, float v, int light) {
-        buf.vertex(m, x, y, 0.0F).color(255, 255, 255, 255).texture(u, v).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(k, 0.0F, 1.0F, 0.0F).next();
+    private static void corner(VertexConsumer buf, Matrix4f m, Matrix3f k, float x, float z, float u, float v) {
+        buf.vertex(m, x, 0.0F, z).color(255, 255, 255, 255).texture(u, v).overlay(OverlayTexture.DEFAULT_UV).light(0xF000F0).normal(k, 0.0F, 1.0F, 0.0F).next();
     }
 }

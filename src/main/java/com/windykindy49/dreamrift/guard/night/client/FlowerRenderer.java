@@ -80,9 +80,10 @@ final class FlowerRenderer implements BlockEntityRenderer<MoonflowerEntity> {
         matrices.pop();
     }
 
-    /** The light of a place, but no less than this much of it from lamps: for what has a little light of its own. */
-    static int atLeast(int light, int lamp) {
-        return Math.max(light & 0xFFFF, lamp << 4) | light & 0xFFFF0000;
+    /** So much of the way from the light of the place to one's own. */
+    static int shining(int light, float own) {
+        int block = light & 0xFFFF, sky = light >> 16 & 0xFFFF;
+        return (int)MathHelper.lerp(own, block, 240.0F) | (int)MathHelper.lerp(own, sky, 240.0F) << 16;
     }
 
     private static VertexConsumer sprite(VertexConsumerProvider to, SpriteIdentifier picture) {

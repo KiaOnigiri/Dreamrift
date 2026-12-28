@@ -8,10 +8,10 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
-/** Thread, as it is seen when it is stretched: a cord like the one a horse is led by, a light piece and a dark one by turns, sagging when it is slack and trembling when it has been jerked. */
+/** Thread, as it is seen when it is stretched: two strands that go round each other, sagging when it is slack and trembling when it has been jerked. A texel of it is a sixteenth of a block long, like everything else. */
 final class Rope {
     /** How thick it is, in blocks. */
-    static final double THICK = 0.07;
+    static final double THICK = 0.055;
     private static final float SHEET = 64.0F;
 
     private Rope() {

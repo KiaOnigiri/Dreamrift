@@ -152,7 +152,7 @@ Obtain a sentinel spindle
 @@ guard_spindle
 > A thread caught round your foot: you will be late everywhere.
 
-Legs of copper, a [[spindle|spindle]] on them, a needle in the eye. Whoever comes within twelve blocks has it thrown at them. The thread goes round them, and the needle sticks in the ground behind their back. For five seconds they can only walk away, half as fast as usual, and cannot jump.
+Legs of brass, a [[spindle|spindle]] on them, a needle in the eye. Whoever comes within twelve blocks has it thrown at them. The thread goes round them, and the needle sticks in the ground behind their back. For five seconds they can only walk away, half as fast as usual, and cannot jump.
 
 @@ guard_spindle.1
 ## Thread
