@@ -328,10 +328,10 @@ class Cover:
 class Locks(Cover):
     """Hair in locks that lie over one another as shingles do. A lock is a few pixels wide and comes to a point; it comes out dark from under the one above, grows
     paler down to its tip, takes the light on its left side and has its shadow on the right. size: (w, h, d) of the box. long, wide: of a lock. ragged: whether
-    the last ones hang free, with nothing between their tips."""
-    def __init__(self, name, size, long=7, wide=(3, 5), tones=9, dark=1.9, pale=1.5, tip=0.9, side=0.5, rise=0.5, jag=1.2, uneven=1.4, alike=0.45, ragged=True):
+    the last ones hang free, with nothing between their tips. lies: 'down', or 'back' for hair that lies along a body, with its tips to where z is greatest."""
+    def __init__(self, name, size, long=7, wide=(3, 5), tones=9, dark=1.9, pale=1.5, tip=0.9, side=0.5, rise=0.5, jag=1.2, uneven=1.4, alike=0.45, ragged=True, lies='down'):
         super().__init__(tones)
-        self.n, (self.w, self.h, self.d) = _own(name), size
+        self.n, self.lies, (self.w, self.h, self.d) = _own(name), lies, size if lies == 'down' else (size[0], size[2], size[1])
         self.long, self.wide, self.dark, self.pale, self.tip, self.side, self.rise, self.jag, self.uneven, self.alike, self.ragged = long, wide, dark, pale, tip, side, rise, jag, uneven, alike, ragged
         self.round = 2 * (self.w + self.d)
         self.rows = {}
@@ -359,6 +359,12 @@ class Locks(Cover):
 
     def spot(self, face, x, y, w, h):
         """Column round the box, and how far down it is; a top is combed outward to its edges."""
+        if self.lies == 'back':
+            # (here h is how long it is, and d how high; before it is combed outward, as it is on the top of what hangs)
+            if face == 'front':
+                m = min(y, h - 1 - y, x, w - 1 - x)
+                return (x if m == y else self.w + y if m == w - 1 - x else 2 * self.w + self.d - 1 - x if m == h - 1 - y else 2 * self.w + 2 * self.d - 1 - y), -1 - m
+            return {'top': (x, h - 1 - y), 'left': (self.w + y, x), 'bottom': (2 * self.w + self.d - 1 - x, h - 1 - y), 'right': (2 * self.w + 2 * self.d - 1 - y, w - 1 - x)}[face]
         off = {'right': 0, 'front': self.d, 'left': self.d + self.w, 'back': 2 * self.d + self.w}
         if face != 'top':
             return (w - 1 - x if self.d == 0 and face == 'back' else off[face] + x), y
@@ -366,7 +372,9 @@ class Locks(Cover):
         return (off['front'] + x if m == h - 1 - y else off['right'] + y if m == x else off['left'] + h - 1 - y if m == w - 1 - x else off['back'] + w - 1 - x), -1 - m
 
     def push(self, face, x, y, w, h, at):
-        if face == 'bottom' or self.d == 0 and face == 'back':
+        if self.lies == 'back' and face == 'back':
+            return 0.6
+        if self.lies == 'down' and (face == 'bottom' or self.d == 0 and face == 'back'):
             return -4.0
         c, y = self.spot(face, x, y, w, h)
         k = -8
@@ -380,6 +388,11 @@ class Locks(Cover):
         return v + (_hash(i, k, self.n + 13) - 0.5) * 2 * self.alike + self.rise * (y / max(1, self.h - 1) - 0.5) * 2
 
     def cut(self, t):
+        if self.lies == 'back':
+            if t.face in ('front', 'back'):
+                return 'clear' if self.w * self.d == 0 else None
+            c, y = self.spot(t.face, t.fx, t.fy, t.fw, t.fh)
+            return 'clear' if self.ragged and y >= self.ends(self.last, c) else None
         if t.face == 'bottom':
             return 'clear'
         if t.face == 'top' or not self.ragged:
@@ -442,3 +455,28 @@ def again(f, boxes, ramp, pick):
         p = f.px[t.u, t.v]
         return pick(t, at[p[:3]]) if p[3] and p[:3] in at else None
     f.over(g, boxes)
+
+
+class Feathers(Locks):
+    """Feathers that lie over one another in rows: each has a pale rim, a shaft down its middle, and lies in the shadow of the one above it."""
+    def __init__(self, name, size, long=5, wide=(3, 4), tones=9, rim=1.4, shade=1.5, shaft=0.5, alike=0.35, jag=0.9, uneven=0.4, ragged=False, lies='back'):
+        super().__init__(name, size, long, wide, tones, uneven=uneven, jag=jag, alike=alike, ragged=ragged, lies=lies)
+        self.rim, self.shade, self.shaft = rim, shade, shaft
+
+    def push(self, face, x, y, w, h, at):
+        if self.lies == 'down' and (face == 'bottom' or self.d == 0 and face == 'back'):
+            return -4.0
+        if self.lies == 'back' and face == 'back':
+            return 0.0
+        c, y = self.spot(face, x, y, w, h)
+        k = -8
+        while k < self.last and y >= self.ends(k, c):
+            k += 1
+        i, a, w_, _ = self.row(k)[c % self.round]
+        to_tip, from_root = self.ends(k, c) - 1 - y, y - self.ends(k - 1, c)
+        v = (_hash(i, k, self.n + 13) - 0.5) * 2 * self.alike
+        if to_tip == 0:
+            return v + self.rim * (1.0 if a < w_ - 1 else 0.4)
+        if from_root == 0:
+            return v - self.shade
+        return v - (self.shaft if a == w_ // 2 else 0.0) - (0.6 if a == w_ - 1 else 0.0) + (0.3 if a == 0 else 0.0)
