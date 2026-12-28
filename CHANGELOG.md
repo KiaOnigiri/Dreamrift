@@ -23,6 +23,8 @@ What changed from version to version, the newest first. The in-game book says ho
   third one says, with blue dye or red, whether they go on quietly or grimly.
 - 15 chapters in the dream book, 24 deeds, 103 sounds, 63 numbers.
 
+Mended: where a stream ran under one corner of the Sandman's stall on the plane, all that was built of it was the floor, and there was no order board. Now the tent stands, and hangs out over the water.
+
 ## 1.5.0
 
 **A chapter beside the way: The Quiet Hour.** Somebody sleeps badly, and there is a chair from which that can be mended. It stands open early, before the first boss, to whoever has slept by a headboard once.
