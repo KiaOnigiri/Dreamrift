@@ -682,7 +682,7 @@ public final class DevNightGuards {
 
     /** One that stands a long way from everybody is called by somebody whose guards are there at once: the server waits for no ground, and the guard for no morning. */
     private static void called() {
-        BlockPos far = at.add(1600, 0, 0);
+        BlockPos far = new BlockPos(24 + 1600, Y, 24);
         after(5, () -> {
             hour(15000L);
             ow.setBlockState(far.down(), Blocks.STONE.getDefaultState());
