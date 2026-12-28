@@ -503,7 +503,6 @@ public final class UpperRenderers {
             Matrix4f on = new Matrix4f().setColumn(0, new org.joml.Vector4f(-to.getOffsetZ(), 0.0F, to.getOffsetX(), 0.0F)).setColumn(1, new org.joml.Vector4f(-to.getOffsetX(), 0.0F, -to.getOffsetZ(), 0.0F)).setColumn(2, new org.joml.Vector4f(0.0F, -1.0F, 0.0F, 0.0F));
             m.multiplyPositionMatrix(on);
             m.peek().getNormalMatrix().mul(new Matrix3f(on));
-            m.scale(UpperModels.GIANT, UpperModels.GIANT, UpperModels.GIANT);
             // (he himself stands in the middle of his pillow, where it is dark: the light on his face is that over it)
             head.render(m, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), lamplight(e.getWorld(), BlockPos.ofFloored(e.getX() + to.getOffsetX() * 2.0, e.getY() + 5.5, e.getZ() + to.getOffsetZ() * 2.0)), OverlayTexture.DEFAULT_UV);
             m.pop();
@@ -513,10 +512,10 @@ public final class UpperRenderers {
             m.push();
             m.translate(elbow.x, elbow.y, elbow.z);
             m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - side.asRotation()));
-            m.scale(-UpperModels.GIANT, -UpperModels.GIANT, UpperModels.GIANT);
+            m.scale(-1.0F, -1.0F, 1.0F);
             this.arm.pose(0.55F + awake * 0.35F + stirs * 0.2F * MathHelper.sin(t * 0.5F), 0.12F + awake * 0.9F + stirs * 0.4F, t * (0.35F + awake * 0.8F));
             // (its elbow is where the matrix stands)
-            this.arm.upper.pivotZ += 16.0F;
+            this.arm.upper.pivotZ += 65.0F;
             this.arm.upper.yaw = awake * 0.10F * MathHelper.sin(t * 0.21F);
             this.arm.fore.pitch += 1.45F - awake * 0.20F + MathHelper.sin(t * 0.033F) * 0.02F + awake * 0.16F * MathHelper.sin(t * 0.17F);
             this.arm.fore.roll += awake * 0.22F * MathHelper.sin(t * 0.23F);

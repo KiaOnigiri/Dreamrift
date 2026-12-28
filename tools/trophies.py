@@ -14,46 +14,113 @@ def flat(r, t, name):
 
 # ------------------------------------------------------------------------------------------------ the pendulum
 _C = lambda *a: [rgb(c) for c in a]
-CASE, COAT_, SATIN = _C('2a0c0d', '45161a', '64231f', '84372a', 'a65440'), _C('0f0f1e', '191932', '252547', '33335e', '47477a'), _C('2b1a4e', '43296f', '5e3e90', '7b5bae')
-GILT_, NIGHT, STEEL_ = _C('6b4312', '9c6a1c', 'c9922c', 'e8bd4a', 'fbe58c'), _C('0f0819', '1d1030', '2e1a49', '42276a'), _C('1a2338', '2c3c5c', '445c86', '6684b0', 'a3bcd8')
-_PAL = {'m': CASE[1], 'M': CASE[3], 'c': COAT_[1], 'C': COAT_[2], 's': SATIN[1], 'S': SATIN[3], 'G': GILT_[3], 'g': GILT_[2], 'd': GILT_[1], 'D': GILT_[0], 'F': rgb('f5ebcf'), 'f': rgb('e4d3aa'), 'k': rgb('12111a'), 'r': rgb('a8222e'), 'R': rgb('b8434a'),
-        'q': rgb('6e1c28'), 'n': NIGHT[1], 'N': NIGHT[2], 'w': rgb('d8e2f4')}
+BLACK = tones('030206', '050309', '08050c', '0c0811', '120d18', n=11)
+MAHOGANY = WOOD['mahogany']
+wood = m_wood(MAHOGANY, 5.0, name='mahogany')
+HAND = tones('1e2c44', '36506e', '557494', '7d9cba', 'a8c2d8', 'd2e2ee', 'f6fbff', n=11)                     # blued steel
+ENAMEL = tones('a49a8e', 'c4bcb2', 'ddd7ce', 'efebe4', 'f9f7f2', 'ffffff', n=11)
+RED = tones('4e0a0c', '7e1618', 'ae2a28', 'd0483c', 'e4705c', 'f4a08a', n=11)
 
 
-def _plain(r, base, seed_=1, strokes=0):
-    """One tone, and patches of the next: lighter above and darker below. strokes: as long as that they stand upright, like the grain of a board."""
-    def f(img, x, y, w, h, side, seed):
+def _dial(img, x, y, w, h):
+    """The dial: enamel going grey towards its edge, a gilt corner in each corner of it, strokes for the hours, and the twelfth of them red."""
+    for j in range(h):
+        for i in range(w):
+            u, v = (i + 0.5 - w / 2) / (w / 2), (j + 0.5 - h / 2) / (h / 2)
+            d = math.hypot(u, v)
+            if d <= 1.06:
+                put(img, x + i, y + j, tone(ENAMEL, round((8.6 - d * 1.6 - (u + v) * 0.7) * 2) / 2))
+            else:
+                put(img, x + i, y + j, tone(BRASS, 7.0 if (i < w / 2) == (j < h / 2) else 5.4))
+    for i, j in ((1, 1), (7, 1), (0, 4), (8, 4), (1, 6), (7, 6)):
+        put(img, x + i, y + j, tone(BLACK, 6.0))
+    put(img, x + 4, y, tone(RED, 4.0))
+
+
+def _coat(mirrored):
+    """One side of what he wears: a lapel along the window, and brass buttons down the other edge."""
+    def f(img, x, y, w, h):
         for j in range(h):
             for i in range(w):
-                k = _hash(i, (j + i % 2) // strokes, seed_) if strokes else _hash(i // 2, j // 2, seed_)
-                v = base + (1 if side == 'up' else -2 if side == 'down' else 0) + (1 if k > 0.84 else -1 if k < 0.2 else 0)
-                if side not in ('up', 'down') and h > 2:
-                    v += 1 if j == 0 else -1 if j == h - 1 else 0
-                put(img, x + i, y + j, r[max(0, min(len(r) - 1, v))])
-    return Mat(f, ('plain', id(r), base, seed_, strokes))
+                k = w - 1 - i if mirrored else i                                                      # 0 is the outer edge
+                t = 6.4 - j * 0.28 if k == w - 1 else 4.2 - j * 0.24 if k == 1 else 3.2
+                put(img, x + i, y + j, tone(DYE['purple'], max(0.0, round(t * 2) / 2)))
+            if j in (1, 3):
+                put(img, x + (w - 1 if mirrored else 0), y + j, tone(BRASS, 7.5 - j * 0.5))
+    return f
+
+
+def _night(img, x, y, w, h):
+    """What there is behind the pendulum: it is dark in there, and goes on farther than the case does."""
+    for j in range(h):
+        for i in range(w):
+            put(img, x + i, y + j, tone(tones('07050f', '100b20', '1b1334', '291d4b', n=11), min(10.0, 2.0 + j * 1.0 + (1.0 if _hash(i, j, 71) > 0.7 else 0.0))))
+    for i, j in ((1, 1), (4, 2), (2, 4)):
+        put(img, x + i, y + j, rgb('b9b0ea') if i != 4 else rgb('fff0c0'))
+
+
+def _glint(img, x, y, w, h):
+    for i, j in ((1, 1), (0, 2), (4, 2), (3, 3)):
+        put(img, x + i, y + j, rgb('eef4ff') if j < 3 else rgb('b8c6e4'))
+
+
+def _thirteen(p, a, b):
+    """The number he was so fond of, in enamel. Numbers of the hotel are drawn finer than the rest, half a pixel to each of theirs."""
+    x, y = p.place(8, 6)
+    for j in range(6):
+        for i in range(8):
+            put(p.img, x + i, y + j, tone(ENAMEL, 8.0 if i + j < 9 else 6.5))
+    for j, row in enumerate(('.#..##.', '##....#', '.#..##.', '.#....#', '.#..##.')):
+        for i, c in enumerate(row):
+            if c == '#':
+                put(p.img, x + 1 + i, y + j + (1 if j < 5 else 0) - 0, tone(RED, 2.6))
+    k = 16.0 / p.size
+    f = {'north': {'texture': '#t', 'uv': [x * k, y * k, (x + 8) * k, (y + 6) * k]}}
+    for side in ('up', 'down', 'east', 'west'):
+        f[side] = {'texture': '#t', 'uv': [x * k, y * k, (x + 1) * k, (y + 1) * k]}
+    p.els.append({'from': list(a), 'to': list(b), 'faces': f})
 
 
 def manager():
-    """Mr Thirteen, down to the waist: his head with the dial, his tie and the window he had for a heart. Whole pixels, as he has them himself (tools/hotel_forms2.py)."""
     p = Piece('manager_trophy', 64, 1301, cutout=True)
-    case, coat, gilt = _plain(CASE, 2, 1301, 5), _plain(COAT_, 2, 1303), _plain(GILT_, 2, 1305)
-    # a ledge with a line of brass; on it the two sides of his coat, a lapel along the window and a button on each, and between them the window
-    p.box((2, 0, 9), (14, 2, 16), case, over={q: art(_PAL, 'GGgGGGgGGGGg') for q in ('north', 'east', 'west')})
-    p.box((3, 2, 10), (5, 7, 16), coat, over={'north': art(_PAL, 'SC', 'sC', 'sG', 'sC', 'sC')}, mats={'east': _plain(NIGHT, 1, 1307)}, skip=('up', 'down'))
-    p.box((11, 2, 10), (13, 7, 16), coat, over={'north': art(_PAL, 'CS', 'Cs', 'Gs', 'Cs', 'Cs')}, mats={'west': _plain(NIGHT, 1, 1307)}, skip=('up', 'down'))
-    p.box((5, 2, 14), (11, 7, 16), _plain(NIGHT, 1, 1309), mats={'south': case}, skip=('up', 'down', 'east', 'west'))
-    p.sheet((5, 2, 10.5), (11, 7, 10.5), art(_PAL, '......', '...w..', '..w...', '......', '......'), ('north',), shade=False)
-    p.box((6, 6, 9), (10, 8, 10), _plain(_C('4a121c', '6e1c28', '962a35', 'b8434a'), 2, 1311), over={'north': art(_PAL, 'RqqR', 'RrrR')})
-    # the head: the dial, on it the holes he is wound by and the little window; the hands stopped at twenty past eight
-    p.box((3, 7, 10), (13, 15, 16), case, over={'north': art(_PAL, 'dGGGGGGGGd', 'dgFFrrFFgd', 'dGkkFFkkgd', 'dGkkFFkkgd', 'dGFFFFFFgd', 'dGFFFFFFgd', 'dGFkkkkFgd', 'ddggggggdd')})
-    for s in (1, -1):
-        x0, x1 = sorted((8, 8 + 4 * s))
-        p.box((x0, 10, 9), (x1, 11, 10), _plain(STEEL_, 3, 1313), turn=((8, 11, 9.5), 'z', -22.5 * s))
-    # a cornice, and over it the broken gable with a knob between its halves
-    p.box((2, 15, 9), (14, 16, 16), case, over={'north': art(_PAL, 'MMMmMMMMmMMM')})
-    for x in (4, 9):
-        p.box((x, 16, 10), (x + 3, 18, 13), case, over={'north': art(_PAL, '.G.', '.d.')}, skip=('down',))
-    p.box((7, 16, 11), (9, 19, 13), gilt, skip=('down',))
+    coat = flat(DYE['purple'], 2.6, 'coat')
+    inside = flat(BLACK, 6.0, 'inside')
+    # the lower half: a ledge with a strip of brass, the two sides of his coat, and between them the window
+    p.box((2.4, 0, 9.4), (13.6, 1.4, 16), wood)
+    p.box((2.2, 0.5, 9.2), (13.8, 0.9, 16), m_brass(5.5), skip=('south',))
+    p.box((3, 1.4, 10.4), (5.2, 6.6, 16), coat, over={'north': _coat(True)}, mats={'west': coat, 'east': inside, 'south': wood}, skip=('up', 'down'))
+    p.box((10.8, 1.4, 10.4), (13, 6.6, 16), coat, over={'north': _coat(False)}, mats={'west': inside, 'east': coat, 'south': wood}, skip=('up', 'down'))
+    p.box((5.2, 1.4, 14.6), (10.8, 6.6, 16), inside, over={'north': _night}, mats={'south': wood}, skip=('up', 'down', 'east', 'west'))
+    p.box((5.2, 1.4, 10.1), (10.8, 1.9, 11), m_brass(6.5), skip=('down',))
+    for x in (5.2, 10.4):
+        p.box((x, 1.9, 10.1), (x + 0.4, 6.6, 10.8), m_brass(6.5), skip=('up', 'down'))
+    p.sheet((5.6, 1.9, 10.5), (10.4, 6.6, 10.5), _glint, ('north',), shade=False)
+    # his tie
+    tie = m_cloth(VELVET, 6.0, name='tie')
+    p.box((4.9, 5.5, 9.0), (7.3, 7.5, 10.2), tie)
+    p.box((8.7, 5.5, 9.0), (11.1, 7.5, 10.2), tie)
+    p.box((7.2, 5.8, 8.7), (8.8, 7.2, 10.2), m_cloth(VELVET, 4.5, name='knot'))
+    # the head, with its dial, and what there is on that: two holes to wind it by, a pair of hands that stopped at twenty past eight, and the number
+    p.box((2.6, 6.6, 9.6), (13.4, 15.2, 16), wood)
+    p.box((3.5, 6.9, 9.4), (12.5, 14.9, 9.6), m_brass(5.5), over={'north': _dial}, skip=('south',))
+    for x, s in ((10.3, 1), (5.7, -1)):
+        p.box((x - 1.2, 11.5, 9.1), (x + 1.2, 13.5, 9.4), m_brass(6.5), skip=('south',))
+        p.box((x - 0.7, 11.95, 9.0), (x + 0.7, 13.05, 9.15), flat(BLACK, 0.0, 'hole'), skip=('south',), shade=False)
+        p.box((x - 1.6, 13.6, 8.9), (x + 1.6, 14.2, 9.4), m_brass(7.0), skip=('south',), turn=((x, 13.9, 9.2), 'z', -14 * s))
+        a, b = sorted((8.0, 8.0 + s * 4.6)); c, d = sorted((8.0, 8.0 + s * 2.9)); e, g = sorted((8.0 + s * 3.8, 8.0 + s * 4.7))
+        turn = ((8, 11.0, 9.1), 'z', -27 * s)
+        p.box((a, 10.55, 8.8), (b, 11.35, 9.2), m_smooth(HAND, 6.5, name='hand'), turn=turn)
+        p.box((c, 10.3, 8.7), (d, 11.7, 9.25), m_smooth(HAND, 5.5, name='broad'), turn=turn)
+        p.box((e, 11.35, 8.8), (g, 12.2, 9.2), m_smooth(HAND, 7.0, name='curl'), turn=turn)
+    p.box((7.3, 10.4, 8.4), (8.7, 11.8, 9.4), m_brass(7.5), skip=('south',))
+    _thirteen(p, (6, 7.4, 9.2), (10, 10.4, 9.4))
+    # over that a cornice, and his two bells
+    p.box((2, 15.2, 9), (14, 16, 16), m_wood(MAHOGANY, 6.0, name='cornice'))
+    p.box((3.2, 16, 10), (12.8, 16.5, 16), wood, skip=('down',))
+    for x in (4.0, 9.2):
+        p.box((x, 16.5, 11), (x + 2.8, 17.7, 13.8), m_brass(6.5), skip=('down',))
+        p.box((x + 0.6, 17.7, 11.6), (x + 2.2, 18.2, 13.2), m_brass(7.5), skip=('down',))
+    p.box((7.6, 16.5, 12), (8.4, 18.4, 12.8), m_brass(4.5), skip=('down',))
     # and what goes behind the glass, hung by its upper end from the middle of a block of its own
     more = Piece('manager_trophy', 64, 1302)
     more.img, more.shelves, more.known = p.img, p.shelves, p.known
@@ -63,8 +130,9 @@ def manager():
 
 def _bob(p, at=(0, 0, 0)):
     p.at(*at)
-    p.box((7.5, 4, 7.5), (8.5, 8, 8.5), Mat(lambda img, x, y, w, h, side, seed: [put(img, x + i, y + j, GILT_[1]) for i in range(w) for j in range(h)], ('rod',)), skip=('up',))
-    p.box((6.5, 1, 7.5), (9.5, 4, 8.5), Mat(lambda img, x, y, w, h, side, seed: [put(img, x + i, y + j, GILT_[4 if (i, j) == (0, 0) and w == 3 else 1 if i == w - 1 or j == h - 1 else 3]) for i in range(w) for j in range(h)], ('bob',)))
+    p.box((7.7, 3.0, 7.9), (8.3, 8, 8.1), m_brass(5.5), skip=('up',))
+    p.box((6.9, 1.2, 7.6), (9.1, 3.2, 8.4), m_brass(6.5)); p.box((7.2, 0.9, 7.65), (8.8, 3.5, 8.35), m_brass(6.0))
+    p.box((7.6, 1.8, 7.5), (8.4, 2.6, 8.5), m_brass(9.0))
     p.at(0, 0, 0)
 
 
