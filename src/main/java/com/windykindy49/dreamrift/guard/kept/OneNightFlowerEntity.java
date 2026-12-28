@@ -97,6 +97,8 @@ public final class OneNightFlowerEntity extends BlockEntity implements Comers.Pr
         this.owner = by.getUuid();
         if (this.world instanceof ServerWorld w) {
             this.planted = Grounds.day(w);
+            // (it counts at once: two that are set down in one tick would else not know of each other)
+            lives(w, this);
         }
         this.markDirty();
     }
