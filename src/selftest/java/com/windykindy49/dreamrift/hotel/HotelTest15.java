@@ -485,6 +485,15 @@ final class HotelTest15 {
             check("they went to the door out, over the carpet and not through the air", floor && room.past.at(n - 1).z > room.plan.sz - 2.6);
         });
         until("somebody goes through it, as they did then", 120, () -> all(EchoEntity.class).stream().anyMatch(e -> e.style() == EchoEntity.PAST));
+        // ---- the last floor may be made of what does not hold by itself: the home of whoever sleeps on a beach
+        after(1, () -> {
+            spot = BlockPos.stream(room.at.add(1, 2, 2), room.at.add(room.plan.sx - 2, room.plan.sy - 2, room.plan.sz - 3)).filter(p -> state(p).isAir() && state(p.down()).isAir()).findFirst().orElseThrow().toImmutable();
+            hotel().setBlockState(spot, Blocks.SAND.getDefaultState());
+        });
+        after(12, () -> {
+            check("sand stays where it is in the house", state(spot).isOf(Blocks.SAND));
+            hotel().setBlockState(spot, Blocks.AIR.getDefaultState());
+        });
 
         // ------------------------------------------------------------------------------------------------ what one cannot explain
         after(2, () -> enter("packed_gallery", 71));
