@@ -241,7 +241,8 @@ def _(f, g, v):
     f.over(drawn_(('-4-3-4-4-', '232323232')), ['teeth_d'])
     # and the eyes: two lamps far in
     g.boxes = dict(f.boxes)
-    look = {(1, 2): 'r', (2, 2): 'd', (3, 2): 'r', (1, 3): 'o', (2, 3): 'k', (3, 3): 'w', (1, 4): 'd', (2, 4): 'y', (3, 4): 'o'}
+    # (the light falls into both from the same side; below they are dark)
+    look = {(1, 2): 'w', (2, 2): 'y', (3, 2): 'y', (1, 3): 'y', (2, 3): 'k', (3, 3): 'o', (1, 4): 'd', (2, 4): 'd', (3, 4): 'd'}
 
     def eyes(t):
         c = look.get((t.fx if t.fx < 4 else t.fx - 4, t.fy)) if t.face == 'front' and t.fx != 4 else None
