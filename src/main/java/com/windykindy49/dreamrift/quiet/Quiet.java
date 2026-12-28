@@ -60,7 +60,7 @@ public final class Quiet {
     /** How often they have got the better of the First Cockerel. */
     static final String COCKERELS = "wins.first_cockerel";
     /** What one can throw about his neck, and what over his head. */
-    private static final TagKey<Item> NOOSES = TagKey.of(RegistryKeys.ITEM, Dreamrift.id("quiet_nooses")), CLOTHS = TagKey.of(RegistryKeys.ITEM, Dreamrift.id("quiet_cloths"));
+    static final TagKey<Item> NOOSES = TagKey.of(RegistryKeys.ITEM, Dreamrift.id("quiet_nooses")), CLOTHS = TagKey.of(RegistryKeys.ITEM, Dreamrift.id("quiet_cloths"));
     /** After so many watches one may sit even by the Warden. */
     public static int OLD_HAND = 10;
     /** And after so many their chair folds up. */
@@ -177,7 +177,7 @@ public final class Quiet {
                     if (duty != null) {
                         duty.torn(player);
                     } else {
-                        SleepManager.wake(player, SleepManager.Wake.WOKEN, 0.0F, null);
+                        away(player);
                     }
                 });
                 return false;
@@ -189,11 +189,11 @@ public final class Quiet {
             && source.getAttacker() instanceof ServerPlayerEntity by && by != hurt));
         // one who has nothing to do there is not there: whoever comes back to a game that broke off in a watch wakes at once, as from any dream
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            Slumber.later(() -> pays(handler.player));
             if (QuietWorld.is(handler.player.getWorld()) && !SleepManager.isAsleep(handler.player)) {
                 Slumber.later(() -> {
                     if (!handler.player.isDisconnected() && QuietWorld.is(handler.player.getWorld()) && !SleepManager.isAsleep(handler.player)) {
-                        BlockPos to = server.getOverworld().getSpawnPos();
-                        SleepManager.move(handler.player, server.getOverworld(), to.getX() + 0.5, to.getY(), to.getZ() + 0.5, 0.0F, 0.0F);
+                        away(handler.player);
                     }
                 });
             }
@@ -206,7 +206,8 @@ public final class Quiet {
                 return ActionResult.SUCCESS;
             }
             BlockState state = world.getBlockState(hit.getBlockPos());
-            if (state.getBlock() instanceof BedBlock) {
+            // (nobody lies down there; and an anchor, which does not give way there, would go off again and again)
+            if (state.getBlock() instanceof BedBlock || state.isOf(Blocks.RESPAWN_ANCHOR)) {
                 return ActionResult.SUCCESS;
             }
             // on one's knees by a bed of plants: a leaf is put to rights
@@ -225,7 +226,10 @@ public final class Quiet {
             }
             // what is kept in an End chest is the same everywhere, and what the mod's own things do is done for good, wherever they are
             if (state.isOf(Blocks.ENDER_CHEST) || own(state) && !state.isIn(QuietThings.WORKS)) {
-                return player.isSneaking() && !player.getStackInHand(hand).isEmpty() ? ActionResult.PASS : ActionResult.SUCCESS;
+                return player.isSneaking() && !player.getStackInHand(hand).isEmpty() && Pockets.works(player.getStackInHand(hand)) ? ActionResult.PASS : ActionResult.SUCCESS;
+            }
+            if (!Pockets.works(player.getStackInHand(hand))) {
+                return ActionResult.FAIL;
             }
             return Guards.sets(player, world, hand, hit.getPos());
         });
@@ -237,7 +241,7 @@ public final class Quiet {
             if (throwsAt(player, held) || throwsSnail(player)) {
                 return TypedActionResult.success(held);
             }
-            return player instanceof ServerPlayerEntity sp && Duty.busy(sp) ? TypedActionResult.fail(held) : TypedActionResult.pass(held);
+            return player instanceof ServerPlayerEntity sp && Duty.busy(sp) || !Pockets.works(held) ? TypedActionResult.fail(held) : TypedActionResult.pass(held);
         });
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (player.isSpectator()) {
@@ -264,6 +268,9 @@ public final class Quiet {
             }
             if (QuietWorld.is(world) && !player.isSpectator() && entity instanceof net.minecraft.entity.decoration.ArmorStandEntity && player.getStackInHand(hand).isIn(QuietThings.GUARDS)) {
                 return Guards.sets(player, world, hand, entity.getPos());
+            }
+            if (QuietWorld.is(world) && !player.isSpectator() && !(entity instanceof WardEntity) && !Pockets.works(player.getStackInHand(hand))) {
+                return ActionResult.FAIL;
             }
             if (!QuietWorld.is(world) || player.isSpectator() || !player.getStackInHand(hand).isOf(QuietThings.MOONLIGHT) || !(entity instanceof LivingEntity guard) || !Guards.is(guard)) {
                 return ActionResult.PASS;
@@ -295,6 +302,18 @@ public final class Quiet {
                 c.getSource().sendFeedback(() -> Text.translatable("command.dreamrift.quiet.off"), true);
                 return 1;
             })))));
+    }
+
+    /** Whoever is there and keeps no watch goes from there: they wake, and if they are awake (somebody has sent them there), they are where everybody begins. */
+    static void away(ServerPlayerEntity player) {
+        if (SleepManager.isAsleep(player)) {
+            SleepManager.wake(player, SleepManager.Wake.WOKEN, 0.0F, null);
+            return;
+        }
+        net.minecraft.server.world.ServerWorld world = player.getServer().getOverworld();
+        BlockPos to = world.getSpawnPos();
+        SleepManager.move(player, world, to.getX() + 0.5, to.getY(), to.getZ() + 0.5, 0.0F, 0.0F);
+        player.fallDistance = 0.0F;
     }
 
     /** Whoever keeps the server switches the chapter on or off. Off, whoever keeps a watch wakes from it with all that is theirs. */
@@ -360,12 +379,29 @@ public final class Quiet {
         return own.contains("cat", NbtElement.COMPOUND_TYPE) ? own.getCompound("cat").copy() : new NbtCompound();
     }
 
-    /** Something is due to somebody who is still on the island: they have it in their hands when they have woken. */
+    /** Something is due to somebody: they have it in their hands when they have woken, and if they are awake, in a moment. It is written down till they have it. */
     static void owes(ServerPlayerEntity player, ItemStack what) {
         NbtCompound own = data(DreamerState.of(player));
         NbtList all = own.getList("owed", NbtElement.COMPOUND_TYPE);
         all.add(what.writeNbt(new NbtCompound()));
         own.put("owed", all);
+        DreamerState.of(player.getServer()).markDirty();
+        if (!SleepManager.isAsleep(player)) {
+            Slumber.later(() -> pays(player));
+        }
+    }
+
+    /** Whoever is awake is given what is due to them; what does not go into their pockets lies at their feet. */
+    private static void pays(ServerPlayerEntity player) {
+        NbtCompound own = peek(DreamerState.peek(player.getServer(), player.getUuid()));
+        NbtList all = own.getList("owed", NbtElement.COMPOUND_TYPE);
+        if (all.isEmpty() || player.isDisconnected() || !player.isAlive() || SleepManager.isAsleep(player)) {
+            return;
+        }
+        own.remove("owed");
+        for (NbtElement e : all) {
+            player.getInventory().offerOrDrop(ItemStack.fromNbt((NbtCompound)e));
+        }
         DreamerState.of(player.getServer()).markDirty();
     }
 
@@ -419,14 +455,20 @@ public final class Quiet {
         Duty.pockets(player);
         Stash.give(player, own.getCompound("stash"));
         own.remove("stash");
-        // what is due to them they have now; and what does not go into their pockets lies at their feet
+        // what is due to them they have now; what does not go into their pockets stays written down till they are on their feet, or, if they are just leaving the game, till they are back in it
+        NbtList left = new NbtList();
         for (NbtElement e : own.getList("owed", NbtElement.COMPOUND_TYPE)) {
             ItemStack due = ItemStack.fromNbt((NbtCompound)e);
-            if (!player.getInventory().insertStack(due) || !due.isEmpty()) {
-                Slumber.later(() -> player.getInventory().offerOrDrop(due));
+            player.getInventory().insertStack(due);
+            if (!due.isEmpty()) {
+                left.add(due.writeNbt(new NbtCompound()));
             }
         }
         own.remove("owed");
+        if (!left.isEmpty()) {
+            own.put("owed", left);
+            Slumber.later(() -> pays(player));
+        }
         // (whoever has kept a watch has not slept, and their dreams are as they left them)
         d.realInventory = player.getInventory().writeNbt(new NbtList());
         player.getInventory().clear();

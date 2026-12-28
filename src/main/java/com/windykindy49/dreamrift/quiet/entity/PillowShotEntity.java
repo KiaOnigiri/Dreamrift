@@ -205,12 +205,7 @@ public class PillowShotEntity extends Entity {
         Vec3d off = this.by.getEyePos().add(0.0, -0.55, 0.0).subtract(this.getPos());
         double far = off.length();
         if (far < 1.3 || --this.left <= 0) {
-            // caught
-            if (this.by.getMainHandStack().isEmpty()) {
-                this.by.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, this.pillow);
-            } else {
-                this.by.getInventory().insertStack(this.pillow);
-            }
+            PillowItem.caught(this.by, this.pillow);
             this.getWorld().playSound(null, this.by.getX(), this.by.getBodyY(0.6), this.by.getZ(), QuietThings.CATCHES, SoundCategory.PLAYERS, 0.4F, 0.95F + this.random.nextFloat() * 0.1F);
             this.discard();
             return;
