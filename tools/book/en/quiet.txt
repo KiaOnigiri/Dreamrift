@@ -997,9 +997,31 @@ Guards learn. For every watch kept till morning, those that stand about the bed 
 @@ quiet_stripes.1
 **One:** it sees farther, and holds longer.
 
-**Two:** it can do more. Everybody sees what the owl has seen, the seed of a moonflower flies on through the first of them, the spindle ties up two, the empty armour covers whoever is beside it, the thrower throws two at a time, the box runs twice as long, the giant hugs three, and the cat hardly rests between leaps.
+**Two:** it can do more.
+?guard_owl - Whoever the owl has noticed, everybody sees
+?guard_moonflower - The seed of a moonflower flies on through the first of them
+?guard_spindle - The spindle ties up two
+?guard_hollow - The empty armour covers whoever is beside it
+?guard_door - The door is locked for half as long
+?guard_rug - The rug is hungry again in half the time
+?guard_scarecrow - The scarecrow bides its time for half as long
+?guard_shadow - The shadow strikes all but as hard as you do
+?guard_storyteller - If one who listens is struck, the others hear the story out
+?quiet_thrower - The thrower throws two at a time
+?quiet_box - The box runs twice as long
+?quiet_watch_cat - The cat hardly rests between leaps
+?quiet_plush - The giant hugs three
 
 @@ quiet_stripes.2
-**Three:** choose its way for it. **Blue dye**, and it serves quietly: nobody hears it, and whoever sleeps beside it sleeps the better. **Red**, and it serves grimly: it strikes half as hard again, the owl roots them to the spot with a look, and the spindle cuts with its thread.
+**Three:** choose its way for it.
+
+**Blue dye**, and it serves quietly: nobody hears it, and whoever sleeps beside it sleeps the better.
+
+**Red**, and it serves grimly: it strikes half as hard again.
+?guard_owl - The owl roots them to the spot with a look
+?guard_spindle - The spindle cuts with its thread
+?guard_door - The door pinches whoever goes through
+?guard_scarecrow - The scarecrow goes for stouter ones too
+?guard_storyteller - The story is a frightful one, and every page of it hurts
 
 Take a guard up, and it forgets it all. Only those of whoever has beaten the Bogeyman remember.

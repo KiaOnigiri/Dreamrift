@@ -78,3 +78,4 @@ for _k, _en, _ru in (('entity.quiet_thief.step', 'Somebody steals up on tiptoe',
 # ---------------------------------------------------------------- stripes
 t(f'subtitles.{M}.quiet.stripe', 'A stripe is sewn on', 'Пришивают полоску')
 t(f'sonnik.{M}.guard_muster.stripes', 'stripes: %s', 'полосок: %s')
+t(f'death.attack.{M}.quiet_grim', '%1$s came upon a guard in a grim mood', '%1$s: страж попался грозный')

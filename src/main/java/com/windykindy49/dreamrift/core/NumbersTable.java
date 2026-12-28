@@ -993,5 +993,7 @@ final class NumbersTable {
         Numbers.expose("quiet.stripe_better", com.windykindy49.dreamrift.quiet.Stripes.class, "BETTER", "How many times as well as others a guard with a stripe does what it does.", 1.0, 4.0);
         Numbers.expose("quiet.stripe_grimmer", com.windykindy49.dreamrift.quiet.Stripes.class, "GRIMMER", "How many times as hard one strikes that goes about it grimly.", 1.0, 10.0);
         Numbers.expose("quiet.stripe_soothes", com.windykindy49.dreamrift.quiet.Stripes.class, "SOOTHES", "How much deeper a sleep grows in a second for each guard by the bed that goes about it quietly.", 0.0, 5.0);
+        Numbers.expose("quiet.door_pinches", com.windykindy49.dreamrift.quiet.Stripes.class, "PINCHES", "What a door to nowhere that goes about it grimly does to whoever goes through, in halves of a heart.", 0.0, 100.0);
+        Numbers.expose("quiet.story_scares", com.windykindy49.dreamrift.quiet.Stripes.class, "SCARES", "What each page of a story does to whoever listens, if the teller goes about it grimly, in halves of a heart.", 0.0, 100.0);
     }
 }

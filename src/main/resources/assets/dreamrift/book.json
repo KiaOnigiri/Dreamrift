@@ -11914,7 +11914,22 @@
           "k": "book.dreamrift.quiet_stripes.2"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "guard_door",
+        "guard_hollow",
+        "guard_moonflower",
+        "guard_owl",
+        "guard_rug",
+        "guard_scarecrow",
+        "guard_shadow",
+        "guard_spindle",
+        "guard_storyteller",
+        "quiet_box",
+        "quiet_plush",
+        "quiet_thrower",
+        "quiet_watch_cat"
+      ]
     },
     {
       "id": "wing_postcards",

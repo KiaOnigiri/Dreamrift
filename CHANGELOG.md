@@ -42,7 +42,7 @@ What changed from version to version, the newest first. The in-game book says ho
 - **A cocoon**, made of a moth out of a lantern and thread, wants it dark, and is pecked at by magpies out of other people's dreams, to whom whatever glitters is dearer. Out of it comes a **moon moth**, on which one flies by night, wherever one looks.
 - **Guards learn.** For the third, the seventh and the fifteenth watch they have stood through there is a stripe on a small flag at their feet. With the first they do better what they do, with the second they can do something new, and with the
   third one says, with blue dye or red, whether they go on quietly or grimly.
-- 15 chapters in the dream book, 24 deeds, 103 sounds, 61 numbers.
+- 15 chapters in the dream book, 24 deeds, 103 sounds, 63 numbers.
 
 **Two stranger ones on the watch, and two nights to sit up for.**
 

@@ -60,3 +60,8 @@ _Q2 = {'entity.quiet_thief.step': 'quiet_thief_steps1', 'entity.quiet_thief.laug
 SOUNDS.update({k: ([v], False) for k, v in _Q2.items()})
 SOUNDS.update({'quiet.stripe': (['quiet_stripe'], False)})
 _add_tag('entity_types', M, 'quiet_cat_prey', [f'{M}:quiet_magpie'])
+
+# ---------------------------------------------------------------- stripes: what a guard does that is no fighter, when it goes about it grimly
+w(f'{D}/{M}/damage_type/quiet_grim.json', {'message_id': f'{M}.quiet_grim', 'exhaustion': 0.0, 'scaling': 'never'})
+for _t in ('bypasses_armor', 'no_impact', 'no_anger'):
+    _add_tag('damage_type', 'minecraft', _t, [f'{M}:quiet_grim'])

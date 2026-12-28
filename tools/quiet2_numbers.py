@@ -61,4 +61,6 @@ _NUMBERS += (
     ('Stripes.java', 'BETTER', 'stripe_better', 'How many times as well as others a guard with a stripe does what it does.', (1, 4)),
     ('Stripes.java', 'GRIMMER', 'stripe_grimmer', 'How many times as hard one strikes that goes about it grimly.', (1, 10)),
     ('Stripes.java', 'SOOTHES', 'stripe_soothes', 'How much deeper a sleep grows in a second for each guard by the bed that goes about it quietly.', (0, 5)),
+    ('Stripes.java', 'PINCHES', 'door_pinches', 'What a door to nowhere that goes about it grimly does to whoever goes through, in halves of a heart.', (0, 100)),
+    ('Stripes.java', 'SCARES', 'story_scares', 'What each page of a story does to whoever listens, if the teller goes about it grimly, in halves of a heart.', (0, 100)),
 )

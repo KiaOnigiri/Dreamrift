@@ -18,16 +18,21 @@ import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
+import net.minecraft.entity.damage.DamageType;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Rarity;
 
 /** The things and the sounds of the second part of the quiet hour. */
 public final class QuietMore {
+    /** What a guard does that is no fighter, when it goes about it grimly. */
+    public static final RegistryKey<DamageType> GRIM = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Dreamrift.id("quiet_grim"));
     /** What the Warden leaves whoever has watched over him: about it nothing is to be heard. */
     public static final Block HEART = Registry.register(Registries.BLOCK, Dreamrift.id("quiet_sleeping_heart"),
         new SleepingHeartBlock(FabricBlockSettings.create().mapColor(MapColor.BLACK).strength(1.5F).sounds(BlockSoundGroup.SCULK_CATALYST).nonOpaque().luminance(s -> s.get(SleepingHeartBlock.AWAKE) ? 0 : 3).pistonBehavior(PistonBehavior.BLOCK)));
