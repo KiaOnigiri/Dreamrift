@@ -58,7 +58,7 @@ public final class Duty {
     /** How much moonlight one has to begin with. */
     public static int LIGHT = 12;
     /** How many more come for each who watches besides the first, as a part of the whole. */
-    public static double COMPANY = 0.4;
+    public static double COMPANY = 0.25;
     /** What part of a night one has to have been there for it to be called one's own. */
     public static double STOOD = 0.5;
     /** So many of them at a time and no more. */
