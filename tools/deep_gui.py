@@ -4,6 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
 from px import OUT, rgb, save
+from even import strokes
 from tone import tones, blend
 
 ASSETS = os.path.join(OUT, '..')
@@ -21,20 +22,6 @@ def tile_noise(w, h, cx, cy, seed):
     tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
     a = lambda i, j: g[(iy + j) % gh, (ix + i) % gw]
     return (a(0, 0) * (1 - tx) + a(1, 0) * tx) * (1 - ty) + (a(0, 1) * (1 - tx) + a(1, 1) * tx) * ty
-
-
-def strokes(w, h, seed, many=0.006, lengths=(4, 12), up=0.5):
-    """All the unevenness the boards, the pages and the plates of the screens have, as those of the game's own: here and there a short stroke along the grain, a tone lighter (1) or darker (-1); the rest is
-    even (0). many: how much of it all is strokes; up: how many of them are the lighter ones."""
-    r = RNG(seed)
-    v = np.zeros((h, w))
-    left = int(w * h * many)
-    while left > 0:
-        n = int(r.integers(lengths[0], lengths[1] + 1)); x, y = int(r.integers(0, max(1, w - n))), int(r.integers(0, h))
-        if not v[max(0, y - 1):y + 2, max(0, x - 1):x + n + 1].any():
-            v[y, x:x + n] = 1 if r.random() < up else -1
-        left -= n
-    return v
 
 
 def image(a):
