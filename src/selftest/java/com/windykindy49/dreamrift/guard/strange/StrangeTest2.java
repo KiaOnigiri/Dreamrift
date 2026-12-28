@@ -121,8 +121,12 @@ public final class StrangeTest2 {
             away(anna);
         });
         // (the ground there has to be awake first)
-        after(1, () -> com.windykindy49.dreamrift.DevBedDoor.hold(() -> ow.getWorldChunk(AT).getLevelType().isAfter(net.minecraft.server.world.ChunkLevelType.BLOCK_TICKING)));
-        after(12, () -> onto(EntityType.ZOMBIE));
+        after(1, () -> com.windykindy49.dreamrift.DevBedDoor.hold(() -> ow.getWorldChunk(AT).getLevelType().isAfter(net.minecraft.server.world.ChunkLevelType.ENTITY_TICKING) && ow.shouldTickEntity(AT)));
+        // (and it is as full as when it was laid, however long that has taken)
+        after(12, () -> {
+            StrangeRug.sated(ow, AT, HungryRugEntity.FULL);
+            onto(EntityType.ZOMBIE);
+        });
         after(15, () -> {
             check("so nobody is rolled up at once", mood() == Mood.FULL && !Sway.has(guest));
             check("and a comparator beside it says so", ow.getBlockState(AT).getComparatorOutput(ow, AT) >= 10 && ow.getBlockState(AT).getComparatorOutput(ow, AT) <= 14);

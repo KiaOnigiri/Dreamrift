@@ -136,7 +136,7 @@ public final class StrangeTest3 {
             check("it is on the roll, and its chapter is open", Muster.of(server, anna.getUuid()) == 1 && Sonnik.knows(DreamerState.of(anna), "guard_scarecrow"));
             glass(true);
         });
-        after(1, () -> com.windykindy49.dreamrift.DevBedDoor.hold(() -> ow.getWorldChunk(AT).getLevelType().isAfter(net.minecraft.server.world.ChunkLevelType.BLOCK_TICKING)));
+        after(1, () -> com.windykindy49.dreamrift.DevBedDoor.hold(() -> ow.getWorldChunk(AT).getLevelType().isAfter(net.minecraft.server.world.ChunkLevelType.ENTITY_TICKING) && ow.shouldTickEntity(AT)));
         after(12, () -> {
             check("a comparator beside it knows that it is there", ow.getBlockState(AT).getComparatorOutput(ow, AT) == 15 && ow.getBlockState(AT.up()).getComparatorOutput(ow, AT.up()) == 15);
             // ---- as long as somebody looks
