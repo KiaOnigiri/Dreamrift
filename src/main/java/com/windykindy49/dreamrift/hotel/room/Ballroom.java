@@ -315,6 +315,11 @@ public final class Ballroom extends Anchors.Landing {
         }
     }
 
+    /** Whether he has been stopped and what comes of it is still to be given: dawn waits for that. */
+    public boolean owes() {
+        return this.fight != null && this.fight.won() && !this.done && !this.room.here().isEmpty();
+    }
+
     /** Whether they carry his watch, or have it in the cloakroom. */
     private static boolean has(ServerPlayerEntity p) {
         return p.getInventory().containsAny(Set.of(HotelItems.WATCH)) || HotelGuest.of(p).store().stream().anyMatch(s -> s.isOf(HotelItems.WATCH));
