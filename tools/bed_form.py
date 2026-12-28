@@ -32,6 +32,7 @@ class Model:
         self.used = [[False] * w for _ in range(h)]
         self.at = {}
         self.paints = []
+        self.thin = False                                                # whether it is drawn with nothing culled (see java())
         MODELS[name] = self
 
     def part(self, name, parent=None, pivot=(0, 0, 0), rot=(0, 0, 0)):
@@ -130,7 +131,7 @@ class Model:
             p = self.parts[n]
             b = 'ModelPartBuilder.create()'
             for (name, at, size, (u, v), grow, mirror) in p['boxes']:
-                if seen_through and 0 in size:
+                if (seen_through or self.thin) and 0 in size:
                     a = size.index(0)
                     pair = (('ONE', 'OTHER'), ('TOP', 'UNDER'), ('FORE', 'HIND'))[a]
                     b += f'.uv({u}, {v})' + ('.mirrored()' if mirror else '')
@@ -195,6 +196,26 @@ def lint(depth=0.10):
     return f
 
 
+def skirts(m, part, name, y, half, long, tilt, corner=8, sides='fbrl', corners=('fl', 'fr', 'bl', 'br')):
+    """What stands away from a body all round, hair or a hem: a sheet to each side and one over each corner. half: of the body, to x and to z."""
+    hx, hz = half
+    for side in 'flbr':                                                  # (what is like another comes after it)
+        if side not in sides:
+            continue
+        w = 2 * (hx if side in 'fb' else hz)
+        x, z = {'f': (0, -hz), 'b': (0, hz), 'l': (hx, 0), 'r': (-hx, 0)}[side]
+        n = f'{name}_{side}'
+        own = f'{name}_{("f" if "f" in sides else "b") if side in "fb" else "l"}'
+        m.part(n, part, (x, y, z), (-tilt, {'f': 0, 'l': -90, 'b': 180, 'r': 90}[side], 0))
+        m.box(n, n, (-w / 2, 0, 0), (int(w), long, 0), **({'like': own} if own in m.at else {}))
+    for n, x, z, a in (('fl', 1, -1, -45), ('fr', -1, -1, 45), ('bl', 1, 1, -135), ('br', -1, 1, 135)):
+        if n not in corners:
+            continue
+        q, own = f'{name}_{n}', f'{name}_{corners[0]}'
+        m.part(q, part, (x * (hx - 1), y, z * (hz - 1)), (-tilt - 3, a, 0))
+        m.box(q, q, (-corner / 2, 0, 0), (corner, long, 0), **({'like': own} if own in m.at else {}))
+
+
 def round_boxes(r):
     """half-sizes of the three boxes a disc of radius r (whole or half) is laid from"""
     d = int(round(r * 2))
@@ -238,66 +259,6 @@ AROUND = {'right': 0, 'front': 100, 'left': 200, 'back': 300}
 
 def _own(name):
     return sum(ord(c) * (i + 3) for i, c in enumerate(name))
-
-
-def shaggy(name, tones, fringe, low=1.0, rise=2.2, short=3):
-    """Hair that hangs: dark where it comes out from under what is above it, paler down to its ends, which are of every length."""
-    n, top = _own(name), len(tones) - 1
-
-    def f(t):
-        if t.face == 'bottom':
-            return 'clear'
-        if t.face == 'top':
-            h = _hash(t.fx, t.fy // 3 + (t.fx % 2), n + 1)
-            return tones[min(top, 3 if h > 0.74 else 1 if h < 0.22 else 2)]
-        c = t.fx + AROUND[t.face]
-        cut = int(fringe * (0.55 * _hash(c // 2, 3, n) + 0.55 * _hash(c, 4, n)))
-        if t.fy >= t.fh - cut:
-            return 'clear'
-        lock = _hash(c, (t.fy + int(4 * _hash(c, 5, n))) // short, n + 7)
-        v = low + rise * t.fy / max(1, t.fh - 1) + (1.0 if lock > 0.72 else -1.0 if lock < 0.30 else 0.0)
-        return tones[max(0, min(top, int(round(v))))]
-    return f
-
-
-def sleeve(name, tones, fringe, z0, deep, low=1.0, rise=2.2, short=3):
-    """The same on something that lies: the hair points ahead, to where z is least, and ends there. z0, deep: where the box begins, and how long it is."""
-    n, top = _own(name), len(tones) - 1
-
-    def f(t):
-        if t.face in ('front', 'back'):
-            return tones[0]
-        ahead = int(t.lz - z0)                                            # 0 at its front end
-        c = int(math.floor(t.lx if t.face in ('top', 'bottom') else t.ly)) + {'top': 0, 'left': 100, 'bottom': 200, 'right': 300}[t.face]
-        if ahead < int(fringe * (0.55 * _hash(c // 2, 3, n) + 0.55 * _hash(c, 4, n))):
-            return 'clear'
-        lock = _hash(c, (ahead + int(4 * _hash(c, 5, n))) // short, n + 7)
-        v = low + rise * (1.0 - ahead / max(1, deep - 1)) + (1.0 if lock > 0.72 else -1.0 if lock < 0.30 else 0.0)
-        return tones[max(0, min(top, int(round(v))))]
-    return f
-
-
-def spotted(name, tones, base=1, cell=2):
-    """Something plain: one tone, with a few spots of the next ones; lighter above and darker below."""
-    n = sum(ord(c) * (i + 5) for i, c in enumerate(name))
-
-    def f(t):
-        h = _hash(t.fx // cell, t.fy // cell, n)
-        v = base + (1 if h > 0.80 else -1 if h < 0.18 else 0) + (1 if t.face == 'top' else -1 if t.face == 'bottom' else 0)
-        return tones[max(0, min(len(tones) - 1, v))]
-    return f
-
-
-def pelt(name, tones, base=2, much=0.13):
-    """Short hair: one tone, and here and there a dash of the next, two pixels long; lighter above and darker below."""
-    n = _own(name)
-
-    def f(t):
-        c = t.fx + AROUND.get(t.face, 400)
-        h = _hash(c, (t.fy + c % 2) // 2, n + 3)
-        v = base + (1 if h > 1.0 - much else -1 if h < much else 0) + (1 if t.face == 'top' else -1 if t.face == 'bottom' else 0)
-        return tones[max(0, min(len(tones) - 1, v))]
-    return f
 
 
 # ---- alive: the light of tools/form.py on the whole body, and over it what the thing is covered with, told by the pixel. A cover is laid as the grain of
@@ -404,10 +365,10 @@ class Locks(Cover):
 class Cloth(Cover):
     """Cloth that hangs: folds that begin faintly above and are deep below, each light on its back and dark in the crease beside it, that wander a little; its corners
     and its hem are worn pale. every: how wide a fold is. deep: of the crease. worn: of the edges. weave: of the threads."""
-    def __init__(self, name, size, every=(3, 5), deep=1.4, worn=0.8, weave=0.5, tones=9, start=0.25, hem=True):
+    def __init__(self, name, size, every=(3, 5), deep=1.4, worn=0.8, weave=0.5, tones=9, start=0.25, hem=True, wander=True):
         super().__init__(tones)
         self.n, (self.w, self.h, self.d) = _own(name), size
-        self.deep, self.worn, self.weave, self.start, self.hem = deep, worn, weave, start, hem
+        self.deep, self.worn, self.weave, self.start, self.hem, self.wander = deep, worn, weave, start, hem, wander
         self.cols, c, i = [], 0, 0
         while c < 2 * (self.w + self.d) + 8:
             w = every[0] + int(_hash(i, 2, self.n) * (every[1] - every[0] + 0.999))
@@ -421,7 +382,7 @@ class Cloth(Cover):
         if face in ('top', 'bottom'):
             return (_hash(x // 2, y, self.n) - 0.5) * self.weave * 2 + (self.worn * 0.7 if face == 'top' and (x in (0, w - 1) or y == h - 1) else 0.0)
         c = self.round(face, x)
-        i, a, wide = self.cols[c + (1 if _hash(c // 4, 7, self.n) > 0.5 and y > h * 0.55 else 0)]
+        i, a, wide = self.cols[c + (1 if self.wander and _hash(c // 4, 7, self.n) > 0.5 and y > h * 0.55 else 0)]
         k = self.deep * (self.start + (1.0 - self.start) * y / max(1, h - 1)) * (0.7 + 0.6 * _hash(i, 9, self.n))
         v = k * (0.75 if a == 0 else -1.0 if a == wide - 1 else 0.25 - 0.5 * a / wide)
         v += (_hash(c, y, self.n + 3) - 0.5) * self.weave
