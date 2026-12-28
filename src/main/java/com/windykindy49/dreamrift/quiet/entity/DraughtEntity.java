@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.quiet.entity;
 
 import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.quiet.Duty;
+import com.windykindy49.dreamrift.quiet.PillowItem;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import com.windykindy49.dreamrift.quiet.Stride;
 import com.windykindy49.dreamrift.quiet.block.SpentLightBlock;
@@ -14,7 +15,6 @@ import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -174,7 +174,7 @@ public class DraughtEntity extends NightEntity {
         if (nothing(source, amount)) {
             return false;
         }
-        boolean pillow = source.getAttacker() instanceof PlayerEntity p && source.getSource() == p && p.getMainHandStack().isOf(QuietThings.PILLOW) || source.getSource() != null && source.getSource().getType().isIn(QuietThings.STIRS_AIR);
+        boolean pillow = PillowItem.soft(source) || source.getSource() != null && source.getSource().getType().isIn(QuietThings.STIRS_AIR);
         if (!pillow && !source.isOf(DamageTypes.GENERIC_KILL) && !source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             // (there is nothing there to be cut)
             if (!this.getWorld().isClient() && source.getAttacker() != null) {

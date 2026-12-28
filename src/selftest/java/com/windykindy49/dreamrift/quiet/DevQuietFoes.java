@@ -87,6 +87,12 @@ final class DevQuietFoes {
         return e.damage(p.getDamageSources().playerAttack(p), much);
     }
 
+    /** The same out of the air: they have nothing in their hand then. */
+    private static void thrown(MobEntity e) {
+        p.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+        PillowItem.lands(duty.world, new com.windykindy49.dreamrift.quiet.entity.PillowShotEntity(QuietThings.SHOT, duty.world), p, e, new Vec3d(0.0, 0.0, 1.0), 0.5F);
+    }
+
     private static boolean sword(MobEntity e, float much) {
         p.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
         e.timeUntilRegen = 0;
@@ -187,6 +193,9 @@ final class DevQuietFoes {
             float h = draught.getHealth();
             check("a sword goes through it", !sword(draught, 6.0F) && draught.getHealth() == h);
             check("a pillow does not", pillow(draught, 3.0F) && draught.getHealth() < h);
+            float then = draught.getHealth();
+            thrown(draught);
+            check("nor does one that has been thrown", draught.getHealth() < then);
             count = light();
             pillow(draught, 30.0F);
         });
@@ -305,6 +314,11 @@ final class DevQuietFoes {
         after(AlarmEntity.RING - 6, () -> check("that costs a great deal of sleep: " + (was - duty.ward.left()), duty.ward.left() < was - 0.18));
         until("and then there is nothing left of it", 60, () -> kept(alarm.isRemoved() && duty.foes.isEmpty()));
         after(1, () -> {
+            alarm = come(Hours.Who.ALARM, 0, 9);
+            thrown(alarm);
+            check("one that is thrown knocks it over", alarm.state() == AlarmEntity.OVER);
+            alarm.discard();
+            duty.foes.clear();
             alarm = come(Hours.Who.ALARM, 0, 9);
             pillow(alarm, 2.0F);
             check("a pillow knocks it over, and does it no harm", alarm.state() == AlarmEntity.OVER && alarm.getHealth() == alarm.getMaxHealth());

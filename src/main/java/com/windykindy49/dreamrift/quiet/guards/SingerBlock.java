@@ -38,7 +38,7 @@ public class SingerBlock extends GuardBlock {
     /** For how long one has to listen, how long one sleeps then, and for how long after that one has had enough of it, in ticks. */
     public static int NODS = 80, SLEEPS = 90, ENOUGH = 200;
     /** How much of the depth of a sleep it gives in a second. */
-    public static double GIVES = 0.8;
+    public static double GIVES = 0.4;
     private static final VoxelShape SHAPE = createCuboidShape(1.5, 0.0, 2.5, 14.5, 14.0, 13.5);
 
     public SingerBlock(Settings settings) {
@@ -183,7 +183,7 @@ public class SingerBlock extends GuardBlock {
             }
             Duty duty = QuietWorld.is(world) ? Duty.at(world, mid.x) : null;
             if (duty != null && duty.head().squaredDistanceTo(mid) < 14.0 * 14.0) {
-                duty.soothes((float)GIVES);
+                duty.soothes("box", 20, (float)GIVES);
             }
         }
 
