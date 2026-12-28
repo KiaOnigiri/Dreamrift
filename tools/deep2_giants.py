@@ -238,6 +238,15 @@ def windows(t, v, layers):
             layers.append((side & (ax < w / 2 + 3) & (y > h / 2 + 2) & (y < h / 2 + 3), WALL_, 0.12))
 
 
+def pleats(t, v, rp, step=12.0):
+    """Folds three and four texels wide that run the length of a throat or a belly: a furrow, a slope, a pale ridge. They wander a little on their way, each a little otherwise than the next; else they were drawn
+    with a ruler."""
+    across = np.where(np.abs(t.n[:, 1]) > 0.6, t.p[:, 0], t.p[:, 1]); z = t.p[:, 2]; wander = noise3(np.stack([across * 0.25, z * 0, z], 1), 23.0, 111)
+    k = np.floor(across + 200 + np.floor(wander * 5.0)).astype(int) % 8; worn = noise3(t.p * np.array([1, 1, 0.40]), 6.0, 113)
+    way = np.select([k == 0, k == 1, k == 2, k == 4, k == 5, k == 6], [-0.95, -1.1, -0.5, 0.45, 0.85, 0.70], 0.0)
+    return seen(v, rp, np.where((k > 3) & (worn < 0.34), 0.0, way) * step, t.n)
+
+
 def hide(g, t, v):
     base = t.name.split('.')[0]
     link = base if base in LINK else OF.get(base[-1], 'trunk') if base[:-1] in ('side', 'hump', 'under') else 'trunk'
@@ -250,10 +259,8 @@ def hide(g, t, v):
     layers = []
     belly = t.name.endswith('.2') or base.startswith('under')
     if belly:
-        # pleats that run the length of the belly
-        k = np.floor(np.where(np.abs(t.n[:, 1]) > 0.6, t.p[:, 0], t.p[:, 1] * 1.0) + 200).astype(int) % 5
-        low = 0.60 + (v - push - 0.35) * 0.55 + np.where(k == 0, -0.20, np.where(k == 1, -0.05, np.where(k == 3, 0.07, 0.0))) + (noise3(t.p * np.array([1, 1, 0.3]), 5.0, 8) - 0.5) * 0.10
-        layers.append((np.ones(len(v), bool), PALE, low - 0.08))
+        low = 0.52 + (v - push - 0.35) * 0.55 + (noise3(t.p * np.array([1, 1, 0.3]), 5.0, 8) - 0.5) * 0.10
+        layers.append((np.ones(len(v), bool), PALE, pleats(t, low, PALE)))
     grown = weedy(t, 0.76)
     if grown.any() and not belly:
         layers.append((grown, WEED, 0.42 + (v - 0.45) * 0.9))
@@ -276,10 +283,19 @@ def skull(g, t, v):
         ring = np.floor(d + (noise3(t.p, 7.0, 21) - 0.5) * 5.0).astype(int) % 5
         near = side & (d < 34) & (d > 14)
         v = v + np.where(near & (ring == 0), -0.12, np.where(near & (ring == 1), 0.05, 0.0)) * np.clip((36 - d) / 14.0, 0, 1)
+    side = np.abs(t.n[:, 0]) > 0.6
+    if base.startswith('cover'):
+        # the cheek, a shutter of old hide: the wrinkles about the eye go on over it, and it is flecked all over
+        d = np.hypot(t.p[:, 2] - 85.0, (t.p[:, 1] + 39.0) * 1.05) + (noise3(t.p, 9.0, 23) - 0.5) * 9.0; ring = np.floor(d).astype(int) % 9; there = side & (d < 66) & (noise3(t.p, 10.0, 25) > 0.36)
+        way = flecks(t, 121, 0.80, 0.55, (6, 5), 0.6) * 1.0; v = seen(v, HIDE, np.where(there & (ring < 2), -1.0, np.where(there & (ring == 2), 0.85, way)) * 11.0, t.n)
+    if base.startswith(('lid', 'underlid')):
+        # a lid is creased along its length, and pale where it is worn against the other
+        swerve = np.floor(noise3(np.stack([t.p[:, 2], t.p[:, 2] * 0, t.p[:, 2] * 0], 1), 6.0, 27) * 3.0); y = t.fy - swerve if base.startswith('lid') else t.fh - 1 - t.fy - swerve
+        rim = (t.fy == t.fh - 1) if base.startswith('lid') else (t.fy == 0); way = flecks(t, 125, 0.75, 0.6, (6, 4)) * 1.0
+        way = np.where(side & ((y == 2) | (y == 3)), -1.0, np.where(side & (y == 4), 0.85, way)); v = seen(v, HIDE, np.where(side & rim & (dice(np.floor(t.fx / 3), seed=129) > 0.30), 1.1, way) * 11.0, t.n)
     if base in ('throat',) or t.name in ('jaw.3',):
-        k = np.floor(np.where(np.abs(t.n[:, 1]) > 0.6, t.p[:, 0], t.p[:, 1]) + 200).astype(int) % 5
-        low = 0.52 + (v - 0.35) * 0.55 + np.where(k == 0, -0.20, np.where(k == 3, 0.07, 0.0))
-        layers.append(((t.n[:, 1] > 0.6) | (t.p[:, 1] > (-28 + 24)), PALE, low - 0.06))
+        low = 0.46 + (v - 0.35) * 0.55
+        layers.append(((t.n[:, 1] > 0.6) | (t.p[:, 1] > (-28 + 24)), PALE, pleats(t, low, PALE)))
     # what is inside the mouth is not to be made out
     if base == 'head': layers.append(((t.n[:, 1] > 0.9) & (t.name != 'head.4'), HIDE, 0.0))
     if base == 'jaw': layers.append(((t.n[:, 1] < -0.9), HIDE, 0.0))
