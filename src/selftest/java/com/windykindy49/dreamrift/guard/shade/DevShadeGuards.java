@@ -841,6 +841,17 @@ public final class DevShadeGuards {
                 StorytellerEntity.tick(ow, at, ow.getBlockState(at), stand());
             }
             note("the guards: a storyteller at rest takes " + String.format("%.4f", (System.nanoTime() - t) / 2000.0 / 1.0E6) + " ms a tick");
+            // (blown up it may leave nothing of itself; and one whose guards keep what they have must not be the worse off for that)
+            Dreamer him = DreamerState.of(p);
+            String bogey = him.memory.getString("bogey");
+            for (String beaten : new String[]{"", "beaten"}) {
+                him.memory.putString("bogey", beaten);
+                List<ItemStack> left = ow.getBlockState(at).getDroppedStacks(new net.minecraft.loot.context.LootContextParameterSet.Builder(ow).add(net.minecraft.loot.context.LootContextParameters.ORIGIN, Vec3d.ofCenter(at))
+                    .add(net.minecraft.loot.context.LootContextParameters.TOOL, ItemStack.EMPTY).add(net.minecraft.loot.context.LootContextParameters.EXPLOSION_RADIUS, 1000000.0F)
+                    .add(net.minecraft.loot.context.LootContextParameters.BLOCK_ENTITY, stand()));
+                check("blown to pieces it leaves the book, whoever has set it" + (beaten.isEmpty() ? "" : ", and if they have beaten the Bogey"), left.stream().filter(b -> b.isOf(Items.WRITTEN_BOOK)).count() == 1);
+            }
+            him.memory.putString("bogey", bogey);
             Block.dropStacks(ow.getBlockState(at), ow, at, stand(), p, ItemStack.EMPTY);
             ow.setBlockState(at, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
             check("broken, it leaves itself and the book", dropped(ShadeGuards.STORYTELLER_ITEM) == 1 && dropped(Items.WRITTEN_BOOK) == 1);

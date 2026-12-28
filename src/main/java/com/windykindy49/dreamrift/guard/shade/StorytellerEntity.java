@@ -236,12 +236,17 @@ public class StorytellerEntity extends BlockEntity implements Dreamt {
             return all;
         }
         if (Grounds.keeps(this.world, this.owner)) {
+            boolean kept = false;
             for (ItemStack s : all) {
                 if (s.isOf(ShadeGuards.STORYTELLER_ITEM)) {
                     BlockItem.setBlockEntityNbt(s, ShadeGuards.STORYTELLER_ENTITY, this.writeWhatStays(new NbtCompound()));
+                    kept = true;
                 }
             }
-            return all;
+            if (kept) {
+                return all;
+            }
+            // (nothing is left of the stand itself, for something has gone off beside it: the book lies there none the less)
         }
         List<ItemStack> with = new ArrayList<>(all);
         with.add(this.book.copy());

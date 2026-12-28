@@ -191,6 +191,15 @@ public class Storyteller extends BlockWithEntity {
         return ActionResult.CONSUME;
     }
 
+    /** Whoever breaks it in creative mode has nothing of it but the book: that somebody has written, and it is not to be had anew for a click. */
+    @Override
+    public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+        if (!world.isClient() && player.getAbilities().creativeMode && world.getBlockEntity(pos) instanceof StorytellerEntity e && !e.dreamt() && !e.book().isEmpty()) {
+            dropStack(world, pos, e.book().copy());
+        }
+        super.onBreak(world, pos, state, player);
+    }
+
     /** One that is only dreamt of leaves nothing. */
     @Override
     public List<ItemStack> getDroppedStacks(BlockState state, LootContextParameterSet.Builder builder) {
