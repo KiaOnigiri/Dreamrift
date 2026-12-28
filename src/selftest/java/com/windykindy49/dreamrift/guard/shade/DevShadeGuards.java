@@ -684,6 +684,8 @@ public final class DevShadeGuards {
             check("its candle burns, and a comparator knows the page", ow.getBlockState(at).get(Storyteller.TELLS) && ow.getLuminance(at) > 6 && ow.getBlockState(at).getComparatorOutput(ow, at) == 1);
             check("as many are called as it has pages", stand().called() == 3 && listen() == 3);
             check("no guard takes a listener for an enemy; the others it does", guests.stream().noneMatch(e -> Tales.listens(e) && Foes.monster(e)) && guests.stream().filter(Foes::monster).count() == 2);
+            ShadowShotEntity shot = new ShadowShotEntity(ow, Vec3d.ofCenter(at.up(2)), guests.stream().filter(Foes::monster).findFirst().orElseThrow(), 1.0F);
+            check("and what is shot at the others goes past those who listen", guests.stream().allMatch(e -> shot.canHit(e) != Tales.listens(e)));
         });
         until("they come and sit down", 130, () -> stand() != null && stand().sit() == 3);
         after(2, () -> {
