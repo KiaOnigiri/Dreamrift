@@ -72,8 +72,14 @@ public final class Elsewhere {
         return at(who) instanceof Tale t ? t : null;
     }
 
+    /** The server goes down: whoever is in one of them is about to be woken, and it is as if they had gone home first. */
     public static void stop() {
         for (Away a : PLACES.values()) {
+            List<ServerPlayerEntity> in = a.players();
+            if (!in.isEmpty()) {
+                a.sweeps(in.get(0));
+            }
+            in.forEach(p -> returns(p, a));
             a.close();
         }
         PLACES.clear();
