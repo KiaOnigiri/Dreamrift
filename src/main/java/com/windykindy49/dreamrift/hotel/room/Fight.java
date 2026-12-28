@@ -1432,7 +1432,7 @@ public final class Fight {
         for (double k = 1.0; k > 0.0; k -= 0.12) {
             Vec3d q = this.middle().add((at.x - this.middle().x) * k, 0.0, (at.z - this.middle().z) * k);
             BlockPos b = BlockPos.ofFloored(q);
-            if (!this.world.getBlockState(b.down()).isAir() && this.world.getBlockState(b).getCollisionShape(this.world, b).isEmpty()) {
+            if (!this.world.getBlockState(b.down()).isAir() && com.windykindy49.dreamrift.core.Ground.open(this.world, b)) {
                 return new Vec3d(q.x, Math.max(at.y, this.middle().y), q.z);
             }
         }

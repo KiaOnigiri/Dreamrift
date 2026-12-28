@@ -471,6 +471,12 @@ final class HotelTest15 {
         inside("in a room of the night before", () -> {
             check("there was a night, though nobody remembers it", room.past != null && room.past.length() > 4);
             check("what was looked into then stands open", room.past.opened.isEmpty() || room.stashes.values().stream().anyMatch(s -> s.opened));
+            int n = room.past.length();
+            boolean floor = true;
+            for (int i = 0; i < n; i++) {
+                floor &= room.past.at(i).y > 0.99 && room.past.at(i).y < 1.1;
+            }
+            check("they went to the door out, over the carpet and not through the air", floor && room.past.at(n - 1).z > room.plan.sz - 2.6);
         });
         until("somebody goes through it, as they did then", 120, () -> all(EchoEntity.class).stream().anyMatch(e -> e.style() == EchoEntity.PAST));
 

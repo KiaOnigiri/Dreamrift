@@ -323,7 +323,7 @@ public final class OwnRoom extends RoomKind {
 
     private boolean free(BlockPos p) {
         ServerWorld w = this.room.world();
-        return w.getBlockState(p).getCollisionShape(w, p).isEmpty() && w.getBlockState(p.up()).getCollisionShape(w, p.up()).isEmpty() && !w.getBlockState(p.down()).getCollisionShape(w, p.down()).isEmpty();
+        return Ground.open(w, p) && Ground.open(w, p.up()) && !Ground.open(w, p.down());
     }
 
     private boolean within(BlockPos p) {
@@ -446,7 +446,8 @@ public final class OwnRoom extends RoomKind {
             double d = Math.abs(Math.sqrt(p.getSquaredDistance(this.stand)) - 2.4) + 1.6 * Math.abs(p.getY() - this.stand.getY())
                 + (this.room.world().getBlockState(ground).isSideSolidFullSquare(this.room.world(), ground, Direction.UP) ? 0.0 : 3.0);
             boolean somebody = this.room.here().stream().anyMatch(l -> l.player().squaredDistanceTo(Vec3d.ofBottomCenter(p)) < 1.6);
-            if (!somebody && d < best && this.room.world().getBlockState(p).isAir() && this.room.world().getBlockState(p.up()).isAir()) {
+            // (if there is a carpet the door stands in the carpet)
+            if (!somebody && d < best && Ground.bare(this.room.world(), p) && this.room.world().getBlockState(p.up()).isAir()) {
                 best = d;
                 at = p;
             }

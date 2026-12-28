@@ -255,7 +255,7 @@ public final class Staff {
     }
 
     private static boolean fits(Room r, BlockPos wall, Direction face) {
-        return r.world().getBlockState(wall.up()).getBlock() instanceof Fittings.Wallpaper && r.world().getBlockState(wall.offset(face)).isAir() && r.world().getBlockState(wall.offset(face).up()).isAir();
+        return r.world().getBlockState(wall.up()).getBlock() instanceof Fittings.Wallpaper && com.windykindy49.dreamrift.core.Ground.bare(r.world(), wall.offset(face)) && r.world().getBlockState(wall.offset(face).up()).isAir();
     }
 
     // ------------------------------------------------------------------------------------------------ the Matron: keys two rooms off, one room off, at the door; then she

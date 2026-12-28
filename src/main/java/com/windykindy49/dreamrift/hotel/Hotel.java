@@ -4,6 +4,7 @@ import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.core.PlayerDreams;
 import com.windykindy49.dreamrift.core.SleepManager;
@@ -529,8 +530,9 @@ public final class Hotel {
             if (dist < 4.0 || dist > 26.0 || !world.getBlockState(b.down()).isSideSolidFullSquare(world, b.down(), Direction.UP)) {
                 continue;
             }
-            boolean free = true;
-            for (int y = 0; y < 3; y++) {
+            // (where there is a carpet it is set in the carpet)
+            boolean free = Ground.bare(world, b);
+            for (int y = 1; y < 3; y++) {
                 free &= world.getBlockState(b.up(y)).isAir();
             }
             if (!free) {
@@ -539,7 +541,7 @@ public final class Hotel {
             for (Direction f : Direction.Type.HORIZONTAL) {
                 // one comes up to its face over free ground
                 BlockPos before = b.offset(f.getOpposite());
-                if (!walked.contains(before) || !world.getBlockState(before).isAir() || !world.getBlockState(before.up()).isAir()) {
+                if (!walked.contains(before) || !Ground.bare(world, before) || !world.getBlockState(before.up()).isAir()) {
                     continue;
                 }
                 double towards = (start.getX() - b.getX()) * -f.getOffsetX() + (start.getZ() - b.getZ()) * -f.getOffsetZ();
