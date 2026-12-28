@@ -373,7 +373,7 @@ def gaping(g, t, v):
     # what is inside
     black = np.zeros(len(v), bool)
     if t.name.split('.')[0] == 'head': black |= t.n[:, 1] > 0.9
-    if t.name == 'jaw.1': black[:] = True
+    if t.name == 'jaw.1': black |= t.n[:, 1] < -0.9                                 # (the floor of the mouth; from below it is skin like all the rest)
     if t.name in ('body', 'body.2'): black |= (t.n[:, 2] < -0.9) & (np.abs(t.p[:, 0]) < 27)
     if base in ('rim_left', 'rim_right') and t.name.endswith('.1'): layers.append((np.ones(len(v), bool), DEAD, 0.12 + (v - 0.4) * 0.5))
     if t.name == 'jaw.2': layers.append((np.ones(len(v), bool), DEAD, 0.12 + (v - 0.4) * 0.5))
