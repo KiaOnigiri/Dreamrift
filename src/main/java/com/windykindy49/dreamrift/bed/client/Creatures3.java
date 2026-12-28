@@ -199,8 +199,8 @@ final class Creatures3 {
             if (!e.holds()) {
                 m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((e.age + delta) * 40.0F));
             }
-            m.scale(1.0F, -1.0F, -1.0F);
-            m.translate(0.0F, 0.0F, 0.22F);
+            m.scale(0.62F, -0.62F, -0.62F);
+            m.translate(0.0F, 0.0F, 0.36F);
             this.form.rest().draw(m, to, SKIN, light, OverlayTexture.DEFAULT_UV);
             m.pop();
             if (owner != null) {

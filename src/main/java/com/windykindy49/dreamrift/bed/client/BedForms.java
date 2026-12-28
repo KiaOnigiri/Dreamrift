@@ -239,7 +239,7 @@ final class BedForms {
     static TexturedModelData pin() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
-        root.addChild("pin", ModelPartBuilder.create().uv(0, 0).cuboid(-0.5F, -0.5F, -4F, 1.0F, 1.0F, 6.0F).uv(14, 0).cuboid(-0.5F, -3.5F, -5F, 1.0F, 4.0F, 1.0F).uv(18, 0).cuboid(-0.5F, -3.5F, -4F, 1.0F, 1.0F, 2.0F).uv(24, 0).cuboid(-1F, -1F, 2F, 2.0F, 2.0F, 2.0F), ModelTransform.of(0F, 0F, 0F, 0F, 0F, 0F));
+        root.addChild("pin", ModelPartBuilder.create().uv(0, 0).cuboid(-0.5F, -0.5F, -7F, 1.0F, 1.0F, 10.0F).uv(22, 0).cuboid(-0.5F, -4.5F, -8F, 1.0F, 5.0F, 1.0F).uv(26, 0).cuboid(-0.5F, -4.5F, -7F, 1.0F, 1.0F, 4.0F).uv(36, 0).cuboid(-0.5F, -3.5F, -4F, 1.0F, 1.0F, 1.0F).uv(36, 2).cuboid(-1.5F, -1.5F, 3F, 3.0F, 3.0F, 3.0F), ModelTransform.of(0F, 0F, 0F, 0F, 0F, 0F));
         return TexturedModelData.of(data, 48, 32);
     }
 
