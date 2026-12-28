@@ -48,7 +48,7 @@ final class DevQuietHome {
     static BlockPos b;
     static ServerPlayerEntity p;
     static VillagerEntity v;
-    static MobEntity foe, other;
+    static MobEntity foe, other, second;
     static CatEntity cat;
     static WatchmanEntity man;
     static CockerelEntity cock;
@@ -230,6 +230,17 @@ final class DevQuietHome {
             other = all.isEmpty() ? null : all.get(0);
             return other instanceof WatchCatEntity w && w.getCollarColor() == DyeColor.LIME && w.hasCustomName() && w.squaredDistanceTo(Vec3d.ofCenter(b)) < 1.5;
         });
+        // (one that has been away while another came in its place)
+        after(1, () -> {
+            net.minecraft.nbt.NbtCompound n = new net.minecraft.nbt.NbtCompound();
+            ((WatchCatEntity)other).writeCustomDataToNbt(n);
+            WatchCatEntity c = QuietThings.WATCH_CAT.create(ow);
+            c.readCustomDataFromNbt(n);
+            c.refreshPositionAndAngles(b.getX() + 3.5, b.getY(), b.getZ() + 0.5, 0.0F, 0.0F);
+            ow.spawnEntity(c);
+            second = c;
+        });
+        until("there is one cat to a cushion", 40, () -> second.isRemoved() && other.isAlive());
         after(1, () -> foe = put(EntityType.SILVERFISH, 4.0, 2.0));
         until("it sees to whatever is small and creeps", 400, () -> !foe.isAlive());
         after(1, () -> ow.breakBlock(b, true, p));
