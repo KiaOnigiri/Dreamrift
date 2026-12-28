@@ -40,7 +40,8 @@ final class ShadowPinItem extends Item {
             p.sendMessage(Text.translatable("message.dreamrift.shadow_pin." + no), true);
             return ActionResult.FAIL;
         }
-        if (Grounds.refused(world, at, p) || Grounds.full(p, at) || !world.isSpaceEmpty(null, ShadeGuards.PINNED_SHADOW.getDimensions().getBoxAt(spot).stretch(0.0, 1.4, 0.0).contract(0.05))) {
+        // (a shadow is no building: it can be pinned beside a star that is hot yet, or round a nail)
+        if (Grounds.refused(world, at, p) || Grounds.full(p, at, false) || !world.isSpaceEmpty(null, ShadeGuards.PINNED_SHADOW.getDimensions().getBoxAt(spot).stretch(0.0, 1.4, 0.0).contract(0.05))) {
             return ActionResult.FAIL;
         }
         long day = Grounds.day(world);

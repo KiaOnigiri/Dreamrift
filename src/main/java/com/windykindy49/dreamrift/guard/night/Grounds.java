@@ -71,7 +71,12 @@ public final class Grounds {
 
     /** Whether there are as many guards in this place, or as many of this player's, as there may be. That is said too, by the roll itself; whoever only looks on leaves it to the one who knows. */
     public static boolean full(PlayerEntity player, BlockPos pos) {
-        if (!(player instanceof ServerPlayerEntity p) || Muster.room(p, pos)) {
+        return full(player, pos, true);
+    }
+
+    /** The same; and where nothing can be built just now there is still room for what is not {@code built}. */
+    public static boolean full(PlayerEntity player, BlockPos pos, boolean built) {
+        if (!(player instanceof ServerPlayerEntity p) || Muster.room(p, pos, built)) {
             return false;
         }
         p.currentScreenHandler.syncState();

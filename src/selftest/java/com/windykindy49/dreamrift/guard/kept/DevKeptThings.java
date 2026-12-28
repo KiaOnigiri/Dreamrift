@@ -14,6 +14,7 @@ import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.core.Stars;
 import com.windykindy49.dreamrift.entity.DreamMothEntity;
 import com.windykindy49.dreamrift.entity.SleeplessEntity;
+import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.Still;
 import com.windykindy49.dreamrift.registry.ModEntities;
 import java.util.ArrayList;
@@ -258,6 +259,7 @@ public final class DevKeptThings {
             BlockPos beside = star.ground().add(9, 0, 0), off = star.ground().add(FallenStar.STILL + 2, 0, 0);
             check("beside it nothing can be broken or set", Still.why(ow, beside, ow.getBlockState(beside), false) != null && Still.why(ow, beside.up(), ow.getBlockState(beside.up()), true) != null && Still.is(ow, beside));
             check("farther off everything can", Still.why(ow, off, ow.getBlockState(off), false) == null);
+            check("no guard is set up there, but a shadow is no building", !Muster.room(p, beside.up()) && Muster.room(p, beside.up(), false));
             p.getInventory().clear();
             DevDeepDoor.told(p);
             star.seen().interact(p, Hand.MAIN_HAND);
