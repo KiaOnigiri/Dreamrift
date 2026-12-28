@@ -717,6 +717,17 @@ final class DevSelfTest6 {
             check("two seams torn, one is still inside; the third torn, the small dream bursts: one is out on the floor that is left, and the Eater is hurt, hide or no hide, and stunned", still
                 && !run.swallowed(p.getUuid()) && standable(out) && run.floor().contains(out.down()) && Math.abs(life - eater.getHealth() - NestRun.BURST_HURTS) < 0.01F && eater.stunned()
                 && plane.getBlockState(seams.get(0)).isAir());
+            // ---- out of it by a way that does not lead through its seams
+            run.swallow(p);
+            still = run.swallowed(p.getUuid());
+            com.windykindy49.dreamrift.core.SleepManager.move(p, plane, out.getX() + 0.5, out.getY(), out.getZ() + 0.5, 0.0F, 0.0F);
+            check("it can swallow one again", still);
+        });
+        after(3, () -> {
+            if (!ok) {
+                return;
+            }
+            check("and whoever has got out by some other way is not digested any more", !run.swallowed(p.getUuid()));
             // ---- it falls
             d().counters.remove(Nest.WINS);
             p.getInventory().clear();

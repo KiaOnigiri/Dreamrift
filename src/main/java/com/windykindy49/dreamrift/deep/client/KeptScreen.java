@@ -21,6 +21,7 @@ public final class KeptScreen extends Screen {
     private static List<ItemStack> waits = List.of();
     private static int in;
     private final List<ItemStack> among;
+    private boolean said;
 
     private KeptScreen(List<ItemStack> among) {
         super(Text.translatable("screen.dreamrift.deep_kept"));
@@ -73,6 +74,15 @@ public final class KeptScreen extends Screen {
         return false;
     }
 
+    /** Whoever dies meanwhile, or is shown something else, has not said it yet: they are asked again as soon as nothing is in the way. */
+    @Override
+    public void removed() {
+        if (!this.said) {
+            waits = this.among;
+            in = 40;
+        }
+    }
+
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         this.renderBackground(context);
@@ -102,6 +112,7 @@ public final class KeptScreen extends Screen {
             PacketByteBuf buf = PacketByteBufs.create();
             buf.writeVarInt(i);
             ClientPlayNetworking.send(DeepNet.KEEP, buf);
+            this.said = true;
             this.close();
             return true;
         }
@@ -110,6 +121,8 @@ public final class KeptScreen extends Screen {
 
     /** For the pictures. */
     public static Screen shown(List<ItemStack> among) {
-        return new KeptScreen(among);
+        KeptScreen s = new KeptScreen(among);
+        s.said = true;
+        return s;
     }
 }

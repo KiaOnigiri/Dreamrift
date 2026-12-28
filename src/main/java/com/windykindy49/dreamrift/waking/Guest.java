@@ -112,7 +112,7 @@ public final class Guest {
         for (BlockPos p : floor) {
             Vec3d at = Vec3d.ofBottomCenter(m.shot.dreamt(p)).add(0.0, Way.feet(m.home, p) - p.getY(), 0.0);
             double far = at.distanceTo(host.getPos());
-            if (far < 3.0 || !Guard.stands(host.getServerWorld(), BlockPos.ofFloored(at))) {
+            if (far < 3.0 || !Guard.stands(host.getServerWorld(), m.shot.dreamt(p))) {
                 continue;
             }
             (Noticing.inSight(host, new net.minecraft.util.math.Box(at.x - 0.3, at.y, at.z - 0.3, at.x + 0.3, at.y + 1.8, at.z + 0.3)) ? open : hidden).add(at);

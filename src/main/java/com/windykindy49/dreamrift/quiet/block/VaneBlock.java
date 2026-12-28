@@ -140,6 +140,8 @@ public class VaneBlock extends Block implements BlockEntityProvider {
         private float to;
         public float is, before;
         private float pace;
+        /** Which day it was when it last looked, or -1 if it has not looked yet. */
+        private long day = -1L;
 
         public Turns(BlockPos pos, BlockState state) {
             super(QuietThings.VANE_TURNS, pos, state);
@@ -155,8 +157,11 @@ public class VaneBlock extends Block implements BlockEntityProvider {
                 this.is += this.pace;
                 return;
             }
-            long tod = world.getTimeOfDay() % 24000L;
-            if (tod == 0L && world.getDimension().hasSkyLight() && world.getDimension().bedWorks()) {
+            long tod = world.getTimeOfDay() % 24000L, today = world.getTimeOfDay() / 24000L;
+            // (a day somebody has slept into does not begin at its first moment; and where the hours stand still it is morning once)
+            boolean dawns = this.day >= 0L && today > this.day && tod < 100L;
+            this.day = today;
+            if (dawns && world.getDimension().hasSkyLight() && world.getDimension().bedWorks()) {
                 world.setBlockState(pos, state.with(CROWS, true));
                 world.scheduleBlockTick(pos, state.getBlock(), 30);
                 world.playSound(null, pos, QuietThings.VANE_CROWS, SoundCategory.BLOCKS, 1.4F, 1.0F);

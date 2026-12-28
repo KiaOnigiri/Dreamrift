@@ -144,6 +144,7 @@ public final class Deep {
     public static void init() {
         DeepSounds.init();
         DeepThings.init();
+        com.windykindy49.dreamrift.core.Sonnik.tells(DeepThings.FOLDED_ITEM, "keepsakes");
         Registry.register(Registries.CHUNK_GENERATOR, Dreamrift.id("deep"), DeepChunkGenerator.CODEC);
         DeepNet.initServer();
         Ocean.init();
@@ -174,7 +175,7 @@ public final class Deep {
                 player.setNoGravity(false);
             }
         });
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+        com.windykindy49.dreamrift.core.Leaving.stopping(server -> {
             BEHIND.values().forEach(b -> b.player.setNoGravity(false));
             BEHIND.clear();
         });

@@ -157,6 +157,21 @@ public class ViewEntity extends AbstractDecorationEntity {
         }
     }
 
+    /** Who has gone so far from it that they are not told of it any more, or has left the game, lets go of its picture as well: when they come back they have to be told anew. */
+    @Override
+    public void onStoppedTrackingBy(ServerPlayerEntity player) {
+        super.onStoppedTrackingBy(player);
+        Shot s = Shot.ALL.get(this.shot());
+        if (s != null) {
+            s.told.remove(player.getUuid());
+        }
+    }
+
+    /** What is seen in it, among all that is seen in such windows. */
+    private int shot() {
+        return this.pair() * 2 + 1 - this.side();
+    }
+
     /** Somebody stands before it: what there is to be seen is looked for and told. */
     private void look(ServerWorld w) {
         List<ServerPlayerEntity> near = w.getPlayers(p -> p.squaredDistanceTo(this) < NEAR * NEAR && (p.getX() - this.getX()) * this.facing.getOffsetX() + (p.getZ() - this.getZ()) * this.facing.getOffsetZ() > 0.0);
@@ -168,7 +183,7 @@ public class ViewEntity extends AbstractDecorationEntity {
             this.dataTracker.set(SHOWS, 0);
             return;
         }
-        Shot s = Shot.of(w.getServer(), this.pair() * 2 + 1 - this.side(), o);
+        Shot s = Shot.of(w.getServer(), this.shot(), o);
         if (s == null) {
             return;
         }

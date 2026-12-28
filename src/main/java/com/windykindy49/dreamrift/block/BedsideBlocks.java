@@ -292,7 +292,7 @@ public final class BedsideBlocks {
             int put = 0;
             for (int tries = 0; tries < 40 && put < mirrors.size(); tries++) {
                 BlockPos at = centre.get(random.nextInt(centre.size()));
-                if (dreams.getBlockState(at).isAir() && dreams.getBlockState(at.up()).isAir() && !dreams.getBlockState(at.down()).isAir() && at.getSquaredDistance(DreamWorld.origin(d.plot)) > 3.0) {
+                if (Ground.bare(dreams, at) && dreams.getBlockState(at.up()).isAir() && !dreams.getBlockState(at.down()).isAir() && at.getSquaredDistance(DreamWorld.origin(d.plot)) > 3.0) {
                     put++;
                     dreams.setBlockState(at, ModBlocks.WATCH_MIRROR.getDefaultState().with(FACING, Direction.fromHorizontal(random.nextInt(4))).with(REFLECTS, put), 3);
                 }

@@ -24,6 +24,7 @@ import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Slumber;
 import com.windykindy49.dreamrift.core.VillageStory;
 import com.windykindy49.dreamrift.core.Visits;
+import com.windykindy49.dreamrift.deep.DeepThings;
 import com.windykindy49.dreamrift.entity.NightmarePropEntity;
 import com.windykindy49.dreamrift.entity.SleepwalkerEntity;
 import com.windykindy49.dreamrift.item.DreamEssenceItem;
@@ -38,7 +39,10 @@ import java.util.Set;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
@@ -376,6 +380,37 @@ final class DevSelfTest3b {
             q = DevSelfTest.fake(server, "Guest");
             DreamerState.of(q).awakened = true;
             q.teleport(ow, p.getX(), Y, p.getZ(), 0.0F, 0.0F);
+        });
+        // the folded Insomnia is given to a dream as any trophy is; only she does not stand there, she hangs
+        after(2, () -> {
+            awake();
+            d().known.remove("trophy.minecraft:wither");
+            d().known.add("trophy.dreamrift:deep_insomnia");
+            p.teleport(ow, DevSelfTest.bedFoot.getX() + 0.5, Y, DevSelfTest.bedFoot.getZ() + 0.5, 0.0F, 0.0F);
+            // (and with a parrot on the shoulder, which has no business there)
+            net.minecraft.entity.passive.ParrotEntity bird = net.minecraft.entity.EntityType.PARROT.create(ow);
+            bird.refreshPositionAndAngles(p.getX(), p.getY(), p.getZ(), 0.0F, 0.0F);
+            bird.setOwner(p);
+            ow.spawnEntity(bird);
+            p.setOnGround(true);
+            check("a parrot gets up on one's shoulder", bird.mountOnto(p) && !p.getShoulderEntityLeft().isEmpty());
+            SleepManager.fallAsleep(p, false);
+        });
+        after(5, () -> {
+            List<net.minecraft.entity.passive.ParrotEntity> birds = ow.getEntitiesByClass(net.minecraft.entity.passive.ParrotEntity.class, new Box(DevSelfTest.bedFoot).expand(12.0), e -> e.isOwner(p));
+            check("and stays where one lies when one falls asleep", birds.size() == 1 && p.getShoulderEntityLeft().isEmpty() && p.getShoulderEntityRight().isEmpty());
+            birds.forEach(Entity::discard);
+            ServerWorld dw = DreamWorld.world(server);
+            BlockPos o = DreamWorld.origin(d().plot), hers = null;
+            for (BlockPos g : BlockPos.iterate(o.add(-6, -3, -6), o.add(6, 6, 6))) {
+                hers = dw.getBlockState(g).isOf(DeepThings.FOLDED) ? g.toImmutable() : hers;
+            }
+            BlockState she = hers == null ? null : dw.getBlockState(hers);
+            check("the folded Insomnia hangs on a pillar of the dream she was given to", hers != null && dw.getBlockState(hers.offset(she.get(HorizontalFacingBlock.FACING).getOpposite())).isOf(Blocks.QUARTZ_PILLAR));
+            check("nobody carries her out of it, and one that was hung up by hand is taken down again", hers != null && Block.getDroppedStacks(she, dw, hers, null).isEmpty()
+                && Block.getDroppedStacks(DeepThings.FOLDED.getDefaultState(), dw, hers, null).size() == 1);
+            d().known.remove("trophy.dreamrift:deep_insomnia");
+            d().known.add("trophy.minecraft:wither");
         });
         after(2, () -> {
             awake();

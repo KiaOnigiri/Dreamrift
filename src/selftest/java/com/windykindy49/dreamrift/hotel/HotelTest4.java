@@ -159,7 +159,18 @@ final class HotelTest4 {
             Room there = greta.lodger().stay.anchor(0);
             greta.lodger().stay.carry(greta.lodger(), there, there.spot("arrive").floor(), 0.0F, HotelNet.DARK, () -> greta.lodger().number = 0);
         });
+        until("in the lobby one goes to the desk at once", 200, () -> {
+            if (greta.room() != null && greta.room().lane == null && greta.lodger().crossing == null && !(greta.p.currentScreenHandler instanceof HotelScreens.Desk)) {
+                HotelScreens.openDesk(greta.p, 0);
+            }
+            return greta.p.currentScreenHandler instanceof HotelScreens.Desk;
+        });
         until("in the lobby he sets it down in the cloakroom", 700, () -> record(greta).store().stream().anyMatch(s -> s.isOf(Items.EMERALD)));
+        after(2, () -> {
+            check("it is there in the book that lies open", greta.p.currentScreenHandler instanceof HotelScreens.Desk k && k.slots.subList(0, 9).stream().anyMatch(s -> s.getStack().isOf(Items.EMERALD)));
+            greta.p.closeHandledScreen();
+            check("and still there when that is shut", record(greta).store().stream().anyMatch(s -> s.isOf(Items.EMERALD) && s.getCount() == 5));
+        });
 
         // ---- the cart, the first time
         after(2, () -> enter("corridor"));

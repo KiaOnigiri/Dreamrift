@@ -110,6 +110,12 @@ public final class Grounds {
         return (world.getServer().getOverworld().getTimeOfDay() + 1000L) / 24000L;
     }
 
+    /** By what whoever is good for nothing till the morning knows that it has come: it is another as soon as a new day has begun, and where the sun has been told to stand still after as long a time. */
+    public static long morning(ServerWorld world) {
+        ServerWorld over = world.getServer().getOverworld();
+        return over.getGameRules().getBoolean(net.minecraft.world.GameRules.DO_DAYLIGHT_CYCLE) ? day(world) : (1L << 40) + over.getTime() / 24000L;
+    }
+
     /** Something has gone off, and all these blocks go with it. The guards of whoever has got the better of the Eater of Dreams do not, nor what they stand on; but they are good for nothing till the morning. */
     public static void blast(ServerWorld world, List<BlockPos> goes) {
         Set<BlockPos> stays = new HashSet<>();

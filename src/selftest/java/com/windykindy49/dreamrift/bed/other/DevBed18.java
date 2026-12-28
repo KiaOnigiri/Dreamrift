@@ -8,6 +8,7 @@ import static com.windykindy49.dreamrift.bed.other.DevOther.*;
 import com.windykindy49.dreamrift.DevBedDoor;
 import com.windykindy49.dreamrift.bed.Rooms;
 import com.windykindy49.dreamrift.bed.entity.WayEntity;
+import com.windykindy49.dreamrift.bed.item.BedItems;
 import com.windykindy49.dreamrift.bed.night.NightRun;
 import com.windykindy49.dreamrift.bed.room.Dread;
 import com.windykindy49.dreamrift.bed.room.Theme;
@@ -22,6 +23,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 public final class DevBed18 {
     private static ServerPlayerEntity friend;
     private static WayEntity door;
+    private static net.minecraft.nbt.NbtCompound mine;
 
     private DevBed18() {
     }
@@ -115,6 +117,32 @@ public final class DevBed18 {
                 touch(again);
             }
         });
+        till("at the friend's, and one's own night is over", () -> Rooms.run(p) == Rooms.run(f().home()));
+        after(60, () -> {
+            // ---- somebody has stayed at home and seen the night through there
+            Rooms.run(f().home()).set(NightRun.Phase.EVENING, 300, 0.0F);
+            mine = com.windykindy49.dreamrift.bed.BedState.of(server).room(d().home());
+            mine.putBoolean("over", true);
+            WayEntity home = Rooms.run(f().home()).ways.friends().get(p.getUuid());
+            if (home != null) {
+                touch(home);
+            }
+        });
+        till("home from there", () -> Rooms.run(p) != Rooms.run(f().home()));
+        after(20, () -> {
+            good("whoever comes home when their night is over does not begin another", SleepManager.isDreaming(p) && !Rooms.is(p.getWorld()) && mine.getBoolean("over"));
+            mine.putBoolean("over", false);
+            Rooms.keep(server, d().home(), 1200);
+        });
+        after(100, () -> Rooms.crawl(p, d().home()));
+        till("in one's own room again", () -> Rooms.run(p) != null && Rooms.run(p) == run());
+        after(60, () -> {
+            WayEntity again = run().ways.friends().get(friend.getUuid());
+            if (again != null) {
+                put(p, Wardrobe.X1 - 3.0, Wardrobe.FLOOR, Wardrobe.DOORS[1], -90.0F, 0.0F);
+                touch(again);
+            }
+        });
         till("at the friend's once more", () -> Rooms.run(p) == Rooms.run(f().home()));
         after(20, () -> {
             NightRun theirs = Rooms.run(f().home());
@@ -125,6 +153,40 @@ public final class DevBed18 {
         till("both are awake", () -> !SleepManager.isAsleep(p) && !SleepManager.isAsleep(friend));
         after(20, () -> {
             good("a night watched through by a friend's bed is worth a sticker of its own", Stickers.has(d(), Stickers.FRIEND) && !Stickers.has(f(), Stickers.FRIEND));
+        });
+        // ---- the host wakes while both are with another child
+        into(8);
+        after(5, () -> {
+            quiet();
+            sleep(friend);
+            Rooms.keep(server, f().home(), 1200);
+        });
+        after(100, () -> Rooms.crawl(friend, f().home()));
+        till("the friend is in their room again", () -> Rooms.is(friend.getWorld()));
+        after(60, () -> {
+            WayEntity here = Rooms.run(f().home()).ways.friends().get(p.getUuid());
+            if (here != null) {
+                friend.interact(here, net.minecraft.util.Hand.MAIN_HAND);
+            }
+        });
+        till("the friend is here again", () -> Rooms.run(friend) == run());
+        after(40, () -> {
+            choose(Theme.DINOS, Dread.HEIGHT, 13L);
+            touch(run().ways.child());
+        });
+        after(6, () -> Elsewhere.goes(friend, d().home()));
+        till("both are there again", () -> Elsewhere.at(p) != null && Elsewhere.at(friend) == Elsewhere.at(p));
+        after(20, () -> {
+            friend.getInventory().clear();
+            friend.getInventory().setStack(2, new ItemStack(BedItems.PILLOW, 2));
+            friend.getInventory().setStack(3, new ItemStack(BedItems.COIN, 2));
+            up();
+        });
+        after(20, () -> {
+            String pockets = f().memory.getCompound("bed_pockets").toString();
+            note("the guest is in " + friend.getWorld().getRegistryKey().getValue() + ", with " + pockets);
+            good("a guest whom a waking host puts out has what is theirs, and nothing that was only lent", SleepManager.isDreaming(friend) && !Rooms.is(friend.getWorld()) && pockets.contains("bed_coin") && !pockets.contains("bed_pillow"));
+            SleepManager.wake(friend, SleepManager.Wake.WOKEN, 0.0F, null);
             server.getPlayerManager().remove(friend);
         });
     }

@@ -93,6 +93,8 @@ final class DevQuietCock {
         after(1, () -> {
             cock = duty.cock;
             times = 0;
+            check("from the east, and from where he goes about by himself: " + cock.getPos().subtract(Vec3d.ofBottomCenter(duty.island.here)), cock.getX() > duty.island.here.getX() + 28.0
+                && (cock.getBlockX() >> 4) - (duty.island.here.getX() >> 4) <= 2);
         });
         until(what + ": he sits down on the roof", 260, () -> keep(cock.state() == CockerelEntity.PERCHES || cock.state() == CockerelEntity.BREATHES));
     }

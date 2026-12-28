@@ -41,6 +41,15 @@ public class PillowItem extends Item {
         return TypedActionResult.success(ItemStack.EMPTY, world.isClient());
     }
 
+    /** It is back with whoever has thrown it. */
+    public static void caught(ServerPlayerEntity by, ItemStack pillow) {
+        if (by.getMainHandStack().isEmpty()) {
+            by.setStackInHand(Hand.MAIN_HAND, pillow);
+        } else {
+            Pockets.gives(by, pillow);
+        }
+    }
+
     /** Whether it is a pillow that strikes: in somebody's hand, or out of it, or out of what throws them. */
     public static boolean soft(DamageSource source) {
         return source.getSource() instanceof PillowShotEntity || source.getSource() instanceof PlayerEntity p && source.getAttacker() == p && p.getMainHandStack().isOf(QuietThings.PILLOW);

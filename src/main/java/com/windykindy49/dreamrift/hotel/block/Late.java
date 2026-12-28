@@ -240,7 +240,7 @@ public final class Late {
                 for (BlockPos w : Wire.along(world, pos.up(), state.get(FACING))) {
                     for (Direction d : Direction.values()) {
                         BlockPos p = w.offset(d);
-                        if (world.getBlockState(p).isOf(HotelBlocks.BELL)) {
+                        if (Ground.lies(world, p) && world.getBlockState(p).isOf(HotelBlocks.BELL)) {
                             bells.add(p);
                         }
                     }

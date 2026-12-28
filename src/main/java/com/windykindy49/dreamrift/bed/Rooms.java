@@ -16,7 +16,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.block.BedBlock;
@@ -133,7 +132,7 @@ public final class Rooms {
 
     static void init() {
         ServerTickEvents.END_SERVER_TICK.register(Rooms::tick);
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> stop());
+        com.windykindy49.dreamrift.core.Leaving.stopping(server -> stop());
         // the room is somebody's: nothing of it is broken. What is one's own there is told by its own blocks
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, be) -> !is(world) || player.isCreative() || state.getHardness(world, pos) >= 0.0F);
         LittleHouse.init();

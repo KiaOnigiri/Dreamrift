@@ -213,8 +213,8 @@ public final class Figures {
         }
         List<BlockPos> free = new ArrayList<>();
         for (BlockPos s : plan.spots) {
-            if (s.getSquaredDistance(entry) > 9.0 && s.getSquaredDistance(o) > 4.0 && plan.world.getBlockState(s).getCollisionShape(plan.world, s).isEmpty()
-                && plan.world.getBlockState(s.up()).getCollisionShape(plan.world, s.up()).isEmpty()) {
+            if (s.getSquaredDistance(entry) > 9.0 && s.getSquaredDistance(o) > 4.0 && Ground.open(plan.world, s)
+                && Ground.open(plan.world, s.up())) {
                 free.add(s);
             }
         }

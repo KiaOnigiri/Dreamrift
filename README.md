@@ -56,7 +56,8 @@ examples: `src/main/resources/data/dreamrift/`
   every word in braces that the rooms use (`{paper}`, `{wood}`, `{floor}`, `{runner}`, `{cloth}`…).
 - `dreamrift_hotel_floors/`: what is asked for behind the ten numbers of a floor, how often the staff come and who.
 
-A file that is described badly is left out, and the log says what is wrong with it. `docs/DATA.md` has the fields of the first four.
+A file that is described badly is left out, and the log says what is wrong with it; a room of the hotel that was to take the place of one
+of the mod's own leaves that one where it was. `docs/DATA.md` has the fields of the first four.
 
 ### A room for the hotel
 
@@ -95,7 +96,7 @@ up, each of them rows from the near wall to the far one; `spots` name the two ga
 | `numbers` | the first and the last number it may come up behind; beyond the hundredth, rooms of all floors come up, and one with `[101, 1000000]` only there | never comes up |
 | `weight` | how often it comes up beside the others | 10 |
 | `mood` | `uneasy`, `scary` or `cozy` | `uneasy` |
-| `kind` | who runs it: `plain` for a room with nothing untrue in it, or any of the kinds of the hotel | `plain` |
+| `kind` | who runs it: `plain` for a room with nothing untrue in it, or any of the kinds of the hotel; some of those go by `spots` of their own, and `/dreamrift hotel rooms` names the ones that are missing | `plain` |
 | `decor` | a decor of its own, by name | one of its floor |
 | `behind` | the sound that is heard through its door | silence |
 | `mirror` | whether it may be laid mirrored | `true` |
@@ -192,7 +193,7 @@ from LibriVox (`en_US-norman-medium`, `en_US-kristin-medium`), from syllables ma
   скобках, которое встречается в комнатах (`{paper}`, `{wood}`, `{floor}`, `{runner}`, `{cloth}`…).
 - `dreamrift_hotel_floors/`: что требуется за десятью номерами этажа, как часто приходит персонал и кто именно.
 
-Плохо описанный файл пропускается, и в журнале сказано, что в нём не так. Поля первых четырёх описаны в `docs/DATA.md`.
+Плохо описанный файл пропускается, и в журнале сказано, что в нём не так; если это была замена комнаты самого мода, остаётся прежняя. Поля первых четырёх описаны в `docs/DATA.md`.
 
 ### Комната для отеля
 
@@ -231,7 +232,7 @@ from LibriVox (`en_US-norman-medium`, `en_US-kristin-medium`), from syllables ma
 | `numbers` | первый и последний номер, за которыми она может встретиться; после сотого встречаются комнаты всех этажей, а комната с `[101, 1000000]` только там | не встречается |
 | `weight` | как часто она выпадает по сравнению с другими | 10 |
 | `mood` | `uneasy`, `scary` или `cozy` | `uneasy` |
-| `kind` | кто ею управляет: `plain` — комната, в которой всё как есть, или любой другой вид комнат отеля | `plain` |
+| `kind` | кто ею управляет: `plain` — комната, в которой всё как есть, или любой другой вид комнат отеля; некоторым нужны свои метки, и каких не хватает, скажет `/dreamrift hotel rooms` | `plain` |
 | `decor` | своя обстановка, по имени | одна из обстановок этажа |
 | `behind` | звук, который слышен через дверь | тишина |
 | `mirror` | можно ли ставить её зеркально | `true` |

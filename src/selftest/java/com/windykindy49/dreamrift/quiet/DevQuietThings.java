@@ -300,6 +300,21 @@ final class DevQuietThings {
         after(2, () -> {
             zombie.discard();
             DevSelfTest.night();
+            // (one whom the sun does nothing: it is the crow that burns it)
+            zombie = EntityType.HUSK.create(ow);
+            zombie.refreshPositionAndAngles(b.getX() + 0.5, b.getY(), b.getZ() + 6.5, 0.0F, 0.0F);
+            zombie.setPersistent();
+            zombie.setAiDisabled(true);
+            ow.spawnEntity(zombie);
+        });
+        after(20, () -> {
+            check("it does not crow by night", !zombie.isOnFire());
+            ow.setTimeOfDay((ow.getTimeOfDay() / 24000L + 1L) * 24000L);
+        });
+        until("and so it does on a morning somebody has slept into", 40, () -> zombie.isOnFire());
+        after(2, () -> {
+            zombie.discard();
+            DevSelfTest.night();
             count = ow.getEntitiesByClass(ItemEntity.class, new Box(b).expand(10.0), e -> e.getStack().isOf(QuietThings.EGG_ITEM)).size();
             chick.damage(ow.getDamageSources().magic(), 100.0F);
         });

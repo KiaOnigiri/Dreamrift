@@ -82,7 +82,7 @@ public final class OtherEyes extends Scene {
     void bake(Morning m) {
         this.home = m.home;
         this.whoOneIs(m);
-        BlockPos from = Way.near(this.home, Vec3d.ofCenter(this.home.bed).add(0.0, 0.6, 0.0), 3);
+        BlockPos from = Way.bedside(this.home, 3);
         this.door = from == null ? null : Passage.find(this.home, from, m.random);
         if (from != null) {
             this.stops(m, from);

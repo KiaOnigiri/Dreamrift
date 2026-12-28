@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.hotel.room;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.hotel.Folds;
 import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.hotel.HotelBlocks;
@@ -133,6 +134,7 @@ public final class Yesterday {
         if (g.echo == null || g.echo.isRemoved()) {
             g.echo = r.spawn(HotelEntities.ECHO, at, yaw).as(g.owner, EchoEntity.PAST);
         }
+        Echoes.face(r, g.echo);
         g.echo.go(at, yaw, 0.0F, v.sneaks(i) ? Trace.SNEAKS : 0);
         Vec3d before = where(r, v, g.at - step);
         double pace = at.subtract(before).horizontalLength();
@@ -195,8 +197,18 @@ public final class Yesterday {
 
     // ------------------------------------------------------------------------------------------------ a road through a room
 
+    /** Whether one goes through this spot: there is nothing, or a carpet, or a strip along the foot of the wall. */
+    private static boolean open(ServerWorld w, BlockPos p) {
+        return Ground.open(w, p) || Stash.thing(w.getBlockState(p)) instanceof com.windykindy49.dreamrift.hotel.block.Furniture.Trim;
+    }
+
     private static boolean free(ServerWorld w, BlockPos p) {
-        return w.getBlockState(p).getCollisionShape(w, p).isEmpty() && w.getBlockState(p.up()).getCollisionShape(w, p.up()).isEmpty() && !w.getBlockState(p.down()).getCollisionShape(w, p.down()).isEmpty();
+        return open(w, p) && open(w, p.up()) && !open(w, p.down());
+    }
+
+    /** How thick a carpet lies there. */
+    private static double laid(ServerWorld w, BlockPos p) {
+        return Ground.open(w, p) ? Ground.over(w, p) : 0.0;
     }
 
     /** The way somebody would take from the door by these things to the way out: points a dot apart, from the corner of the room. */
@@ -232,7 +244,7 @@ public final class Yesterday {
                 sum = sum.add(Vec3d.ofBottomCenter(cells.get(j)));
             }
             Vec3d q = sum.multiply(1.0 / n);
-            soft.add(new Vec3d(q.x - r.at.getX(), cells.get(i).getY() - r.at.getY(), q.z - r.at.getZ()));
+            soft.add(new Vec3d(q.x - r.at.getX(), cells.get(i).getY() + laid(r.world(), cells.get(i)) - r.at.getY(), q.z - r.at.getZ()));
         }
         List<Vec3d> out = new ArrayList<>();
         double left = 0.0;
@@ -270,7 +282,7 @@ public final class Yesterday {
             for (Direction d : Direction.Type.HORIZONTAL) {
                 for (int dy = 0; dy >= -1; dy = dy == 0 ? 1 : dy == 1 ? -1 : -2) {
                     BlockPos q = p.offset(d).up(dy);
-                    if (!came.containsKey(q) && r.space().contains(q.toCenterPos()) && free(r.world(), q) && (dy < 1 || r.world().getBlockState(p.up(2)).isAir())) {
+                    if (!came.containsKey(q) && r.space().contains(q.toCenterPos()) && free(r.world(), q) && (dy < 1 || open(r.world(), p.up(2)))) {
                         came.put(q, p);
                         open.add(q);
                         break;
@@ -552,6 +564,7 @@ public final class Yesterday {
                 if (w.echo == null || w.echo.isRemoved()) {
                     w.echo = this.room.spawn(HotelEntities.ECHO, at, yaw).as(l.id, EchoEntity.ECHO);
                 }
+                Echoes.face(this.room, w.echo);
                 w.echo.go(at, yaw, 6.0F, 0);
                 w.echo.hold(l.player().getMainHandStack());
                 while (w.printed < w.at + PACE * AHEAD) {

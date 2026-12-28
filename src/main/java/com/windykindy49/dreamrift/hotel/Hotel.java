@@ -4,6 +4,7 @@ import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.core.PlayerDreams;
 import com.windykindy49.dreamrift.core.SleepManager;
@@ -182,6 +183,10 @@ public final class Hotel {
             if (entity instanceof ServerPlayerEntity p) {
                 Lodger l = Stay.lodger(p);
                 if (l != null && l.crossing != null) {
+                    return false;
+                }
+                if (l == null && com.windykindy49.dreamrift.hotel.waking.Lodging.stays(p) && !source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                    // (nor to whoever is checked in against their will: what they would leave behind in that corridor nobody would ever find)
                     return false;
                 }
                 return !(source.getAttacker() instanceof ServerPlayerEntity by && by != p);
@@ -522,11 +527,12 @@ public final class Hotel {
         double score = Double.MAX_VALUE;
         for (BlockPos b : walked) {
             double dist = Math.sqrt(b.getSquaredDistance(start));
-            if (dist < 4.0 || dist > 26.0 || !world.getBlockState(b.down()).isSideSolidFullSquare(world, b.down(), Direction.UP)) {
+            if (dist < 4.0 || dist > 26.0 || !Ground.firm(world, b.down())) {
                 continue;
             }
-            boolean free = true;
-            for (int y = 0; y < 3; y++) {
+            // (where there is a carpet it is set in the carpet)
+            boolean free = Ground.bare(world, b);
+            for (int y = 1; y < 3; y++) {
                 free &= world.getBlockState(b.up(y)).isAir();
             }
             if (!free) {
@@ -535,7 +541,7 @@ public final class Hotel {
             for (Direction f : Direction.Type.HORIZONTAL) {
                 // one comes up to its face over free ground
                 BlockPos before = b.offset(f.getOpposite());
-                if (!walked.contains(before) || !world.getBlockState(before).isAir() || !world.getBlockState(before.up()).isAir()) {
+                if (!walked.contains(before) || !Ground.bare(world, before) || !world.getBlockState(before.up()).isAir()) {
                     continue;
                 }
                 double towards = (start.getX() - b.getX()) * -f.getOffsetX() + (start.getZ() - b.getZ()) * -f.getOffsetZ();
@@ -739,6 +745,8 @@ public final class Hotel {
         com.windykindy49.dreamrift.deep.Deep.onWake(p, SleepManager.Wake.SELF);
         com.windykindy49.dreamrift.plane.Plane.onWake(p, d);
         com.windykindy49.dreamrift.core.Nightmares.end(p, d);
+        // (whose candle has been taken has no other, whichever way one goes out with it)
+        com.windykindy49.dreamrift.core.Crypt.onWake(p, d);
         Vec3d at = admit(p, g, s, g.landing());
         d.guestOf = null;
         d.guestPlot = -1;
@@ -774,7 +782,7 @@ public final class Hotel {
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
             return;
         }
-        if (l.room != null && l.room.lane == null) {
+        if (settled(l)) {
             checkOut(p);
             return;
         }
@@ -784,6 +792,11 @@ public final class Hotel {
             l.wakeAsked = l.stay.ticks;
             p.sendMessage(Text.translatable("message.dreamrift.hotel.wake_here"), true);
         }
+    }
+
+    /** Whether they stand in the lobby or on a landing. The hundredth number is one, but not for those who fight its master: the way to the desk is shut to them, and to wake is to run away. */
+    private static boolean settled(Lodger l) {
+        return l != null && l.room != null && l.room.lane == null && !(l.room.kind instanceof com.windykindy49.dreamrift.hotel.room.Ballroom b && b.fights(l));
     }
 
     /** A guest wakes, but not into the waking world: into a false morning. The stay is over all the same, and the bill is made out now and not when they wake in earnest. */
@@ -812,7 +825,7 @@ public final class Hotel {
         Stay s = Stay.of(p.getUuid());
         Lodger l = s == null ? null : s.lodgers.get(p.getUuid());
         Found.Outcome o = l != null && l.leaving ? Found.Outcome.CHECKED_OUT : switch (reason) {
-            case SELF -> l != null && l.room != null && l.room.lane == null ? Found.Outcome.CHECKED_OUT : Found.Outcome.EVICTED;
+            case SELF -> settled(l) ? Found.Outcome.CHECKED_OUT : Found.Outcome.EVICTED;
             case HOURGLASS, TIMEOUT, LEFT, ENDED -> Found.Outcome.DAWN;
             default -> Found.Outcome.EVICTED;
         };

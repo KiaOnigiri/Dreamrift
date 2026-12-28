@@ -169,10 +169,10 @@ public final class Firm implements Still.Keeper {
             for (ItemStack s : all) {
                 boolean post = s.isIn(QuietThings.GUARDS);
                 int many = s.getCount();
-                player.getInventory().insertStack(s);
+                Pockets.gives(player, s);
                 if (post && !home) {
                     // (the light that was in it is one's own again; in what stood there from the first there was none)
-                    player.getInventory().insertStack(new ItemStack(QuietThings.MOONLIGHT, Math.min(64, Guards.PRICE * many)));
+                    Pockets.gives(player, new ItemStack(QuietThings.MOONLIGHT, Math.min(64, Guards.PRICE * many)));
                 }
             }
         }

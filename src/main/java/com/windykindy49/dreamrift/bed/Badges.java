@@ -89,7 +89,7 @@ public final class Badges {
         for (int k = 0; k < 8; k++) {
             Vec3d side = p.getPos().add(Vec3d.fromPolar(0.0F, p.getYaw() + (k % 2 == 0 ? 1 : -1) * (70.0F + k / 2 * 35.0F)).multiply(1.3));
             BlockPos b = BlockPos.ofFloored(side);
-            if (world.getBlockState(b).getCollisionShape(world, b).isEmpty() && !world.getBlockState(b.down()).getCollisionShape(world, b.down()).isEmpty()) {
+            if (com.windykindy49.dreamrift.core.Ground.open(world, b) && !world.getBlockState(b.down()).getCollisionShape(world, b.down()).isEmpty()) {
                 at = side;
                 break;
             }

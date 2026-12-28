@@ -149,7 +149,7 @@ public class LastRoom extends RoomKind {
             return false;
         }
         HotelGuest g = l.guest();
-        if (!due(g)) {
+        if (!due(g) || !Gifts.room(l.player(), 2)) {
             return true;
         }
         g.raw().putBoolean("wingTag", true);

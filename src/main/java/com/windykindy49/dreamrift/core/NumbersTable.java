@@ -9,7 +9,7 @@ final class NumbersTable {
         Numbers.expose("sleep.falling_asleep", com.windykindy49.dreamrift.core.SleepManager.class, "FALLING_ASLEEP", "How long one lies before one is asleep, in ticks.");
         Numbers.expose("sleep.lock", com.windykindy49.dreamrift.core.SleepManager.class, "LOCK", "For so long after falling asleep one cannot wake by will, in ticks.", 0.0, 10000.0);
         Numbers.expose("sleep.full_sleep", com.windykindy49.dreamrift.core.SleepManager.class, "FULL_SLEEP", "A sleep this long, in ticks, is a full sleep: once a day it rests one fully.", 200.0, 600000.0);
-        Numbers.expose("sleep.max_sleep", com.windykindy49.dreamrift.core.SleepManager.class, "MAX_SLEEP", "The longest sleep, in ticks: after it one wakes of oneself.", 1200.0, 2400000.0);
+        Numbers.expose("sleep.max_sleep", com.windykindy49.dreamrift.core.SleepManager.class, "MAX_SLEEP", "The longest sleep, in ticks: after it one wakes of oneself. In the hotel one sleeps till its own dawn.", 1200.0, 2400000.0);
         Numbers.expose("sleep.agreement", com.windykindy49.dreamrift.core.SleepManager.class, "AGREEMENT", "For how long an asking and an agreement between two players hold, in ticks.");
         Numbers.expose("sleep.flight_ticks", com.windykindy49.dreamrift.core.SleepManager.class, "FLIGHT_TICKS", "How long a Lucid dreamer stays in the air at a stretch, in ticks.");
         Numbers.expose("sleep.mob_sleep", com.windykindy49.dreamrift.core.Slumber.class, "MOB_SLEEP", "For how long a creature put to sleep from outside sleeps, in ticks.");

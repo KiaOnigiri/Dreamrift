@@ -200,14 +200,26 @@ public final class DevDeep10 {
         });
     }
 
+    /** Whether the middle of the lid she sits on bears one. */
+    private static boolean bears() {
+        return deep.getBlockState(Frame.block(ocean, Frame.FACE, (int)Frame.U, (int)Frame.V, (int)Math.round(Frame.TOP) - 1)).isOf(DeepThings.BEARS);
+    }
+
     // ---- she sits there
     private static void sits(MinecraftServer server) {
         until("two lids lie over his eyes, and she sits on one", 200, () -> all(LidEntity.class, 90.0).size() == 2 && all(InsomniaEntity.class, 90.0).size() == 1);
+        after(5, () -> {
+            // as it is left when everybody wakes with the lid wide open
+            all(LidEntity.class, 90.0).stream().filter(l -> !l.other()).forEach(LidEntity::discard);
+            com.windykindy49.dreamrift.deep.vigil.Lids.lay(deep, ocean, Frame.FACE, 0.0, 1.0);
+            check("an open lid bears nobody", () -> !bears());
+        });
+        until("a lid that was left open bears one again when somebody comes back", 200, () -> all(LidEntity.class, 90.0).size() == 2 && bears());
         after(1, () -> {
             InsomniaEntity e = she();
             check("all her eyes are open", () -> e.awake() == 100 && e.state() == Rig.SITS);
             check("she sits on the lid of the nearer eye", () -> e.middle().distanceTo(Frame.middle(ocean, Frame.FACE)) < 14.0);
-            check("one can stand on a lid that is shut", () -> deep.getBlockState(Frame.block(ocean, Frame.FACE, (int)Frame.U, (int)Frame.V, (int)Math.round(Frame.TOP) - 1)).isOf(DeepThings.BEARS));
+            check("one can stand on a lid that is shut", DevDeep10::bears);
             holds(new ItemStack(Items.STICK));
             n = 0;
         });
@@ -463,6 +475,17 @@ public final class DevDeep10 {
             check("one is by his face again", () -> Frame.at(ocean, p.getX()) == Frame.FACE && SleepManager.isAsleep(p));
             check("she is gone, and nothing of hers is left", () -> all(InsomniaEntity.class, 150.0).isEmpty() && all(ThoughtEntity.class, 150.0).isEmpty() && Vigil.of(ocean) == null);
             check("one has her folded, and a tin on a thread", () -> has(DeepThings.FOLDED_ITEM) == 1 && has(DeepThings.TIN) == 1);
+            check("she is given to one's dream as any trophy is, and a second one stays in the hand", () -> {
+                com.windykindy49.dreamrift.core.Dreamer d = com.windykindy49.dreamrift.core.DreamerState.of(p);
+                d.known.remove("trophy.dreamrift:deep_insomnia");
+                ItemStack two = new ItemStack(DeepThings.FOLDED_ITEM, 2);
+                holds(two);
+                two.use(p.getWorld(), p, Hand.MAIN_HAND);
+                boolean given = two.getCount() == 1 && d.known.contains("trophy.dreamrift:deep_insomnia");
+                two.use(p.getWorld(), p, Hand.MAIN_HAND);
+                holds(ItemStack.EMPTY);
+                return given && two.getCount() == 1;
+            });
             check("one has the gift of the layer, and knows more", () -> Diver.of(p).gift(Sleeper.LAYER) && p.totalExperience >= level + 400 && done(server, "deep/insomnia") && done(server, "deep/gift_6"));
             check("a warm wind blows over all the world", () -> HEARD.contains("packet dreamrift:deep_warm"));
             check("and nobody owes a night's sleep any more", () -> p.getStatHandler().getStat(Stats.CUSTOM.getOrCreateStat(Stats.TIME_SINCE_REST)) == 0);

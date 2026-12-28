@@ -90,7 +90,7 @@ final class DayLog {
             ALL.remove(player.getUuid());
             TOUCHED.remove(player.getUuid());
         });
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> server.getPlayerManager().getPlayerList().forEach(DayLog::keep));
+        com.windykindy49.dreamrift.core.Leaving.stopping(server -> server.getPlayerManager().getPlayerList().forEach(DayLog::keep));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             ALL.clear();
             TOUCHED.clear();

@@ -68,7 +68,7 @@ final class HotelTest15 {
     private static Vec3d here;
     private static BlockPos spot;
     private static MobEntity mob;
-    private static LuggageCartEntity cart;
+    private static LuggageCartEntity cart, carted;
     private static EchoEntity one;
     private static ItemStack key = ItemStack.EMPTY;
 
@@ -364,6 +364,12 @@ final class HotelTest15 {
         after(2, () -> {
             Yours.Selves kind = (Yours.Selves)room.kind;
             check("one of them has no shadow", kind.all().stream().filter(EchoEntity::bare).count() == 1 && kind.odd().bare());
+            // (as when nobody has been here for a while)
+            List.copyOf(kind.all()).forEach(Entity::discard);
+        });
+        after(3, () -> {
+            Yours.Selves kind = (Yours.Selves)room.kind;
+            check("they are there again for whoever comes back", kind.all().size() >= 5 && kind.all().stream().noneMatch(Entity::isRemoved) && kind.all().stream().filter(EchoEntity::bare).count() == 1 && kind.odd().bare());
             was = viggo.lodger().tremble;
             EchoEntity wrong = kind.all().stream().filter(e -> !e.bare()).findFirst().orElseThrow();
             viggo.touch(wrong);
@@ -411,6 +417,11 @@ final class HotelTest15 {
         fear("packed_rain", Fear.MIRE);
         fear("left_luggage", Fear.FAMILIAR);
         after(1, () -> check("it is in the book, and there is a deed for it", Sonnik.knows(d(viggo), "hotel_fears") && deed(viggo, "own_fear")));
+        for (String plan : new String[]{"corridor", "corridor_bend"}) {
+            after(2, () -> enter(plan, 71, c -> c.fear = "silence"));
+            inside("where all of the floor is carpet and skirting", () -> check("the bell stands by the door all the same: " + plan,
+                BlockPos.stream(room.exit.pos.add(-3, 0, -3), room.exit.pos.add(3, 0, -1)).anyMatch(p -> state(p).isOf(HotelBlocks.BELL))));
+        }
         after(2, () -> enter("packed_gallery", 71, c -> c.fear = "chase"));
         inside("something comes after one", () -> at(room.plan.in.x() + 0.5, 1.0, 5.0, 0.0F));
         until("and whoever does not turn round is caught", 500, () -> {
@@ -466,8 +477,23 @@ final class HotelTest15 {
         inside("in a room of the night before", () -> {
             check("there was a night, though nobody remembers it", room.past != null && room.past.length() > 4);
             check("what was looked into then stands open", room.past.opened.isEmpty() || room.stashes.values().stream().anyMatch(s -> s.opened));
+            int n = room.past.length();
+            boolean floor = true;
+            for (int i = 0; i < n; i++) {
+                floor &= room.past.at(i).y > 0.99 && room.past.at(i).y < 1.1;
+            }
+            check("they went to the door out, over the carpet and not through the air", floor && room.past.at(n - 1).z > room.plan.sz - 2.6);
         });
         until("somebody goes through it, as they did then", 120, () -> all(EchoEntity.class).stream().anyMatch(e -> e.style() == EchoEntity.PAST));
+        // ---- the last floor may be made of what does not hold by itself: the home of whoever sleeps on a beach
+        after(1, () -> {
+            spot = BlockPos.stream(room.at.add(1, 2, 2), room.at.add(room.plan.sx - 2, room.plan.sy - 2, room.plan.sz - 3)).filter(p -> state(p).isAir() && state(p.down()).isAir()).findFirst().orElseThrow().toImmutable();
+            hotel().setBlockState(spot, Blocks.SAND.getDefaultState());
+        });
+        after(12, () -> {
+            check("sand stays where it is in the house", state(spot).isOf(Blocks.SAND));
+            hotel().setBlockState(spot, Blocks.AIR.getDefaultState());
+        });
 
         // ------------------------------------------------------------------------------------------------ what one cannot explain
         after(2, () -> enter("packed_gallery", 71));
@@ -681,10 +707,48 @@ final class HotelTest15 {
             Lodging.lodge(wilma.p, "9");
             at = now();
         });
+        after(12, () -> {
+            // (into the same corridor, which was still being taken down behind the first)
+            int doors = 0;
+            for (BlockPos p : BlockPos.iterate(wilma.p.getBlockPos().add(-6, -1, -3), wilma.p.getBlockPos().add(6, 1, 28))) {
+                doors += state(p).getBlock() instanceof com.windykindy49.dreamrift.hotel.block.HotelDoorBlock && state(p).get(net.minecraft.block.DoorBlock.HALF) == net.minecraft.block.enums.DoubleBlockHalf.LOWER ? 1 : 0;
+            }
+            check("the next one stands whole (" + doors + "), and there is a floor under them", doors == 13 && !state(wilma.p.getBlockPos().down()).isAir() && Hotel.is(wilma.p.getWorld()));
+            float well = wilma.p.getHealth();
+            wilma.p.damage(wilma.p.getDamageSources().wither(), 6.0F);
+            wilma.p.damage(wilma.p.getDamageSources().onFire(), 6.0F);
+            check("nobody comes to harm there", wilma.p.getHealth() == well);
+            wilma.p.dropItem(new ItemStack(Items.EMERALD, 3), false);
+        });
         until("whoever does not find it is let out in the end", Lodging.STAYS + 60, () -> now() - at > 20 && wilma.p.getWorld() == ow);
         after(1, () -> {
             check("after thirteen seconds, and weak", now() - at >= Lodging.STAYS && wilma.p.hasStatusEffect(StatusEffects.WEAKNESS));
+            check("what they let fall there has come out with them", wilma.p.getInventory().count(Items.EMERALD) + ow.getEntitiesByClass(ItemEntity.class, wilma.p.getBoundingBox().expand(3.0), e -> e.getStack().isOf(Items.EMERALD))
+                .stream().mapToInt(e -> e.getStack().getCount()).sum() == 3);
             check("nobody can be checked in out of the house itself, nor one of its own", !Lodging.lodge(ow.getEntitiesByClass(PorterEntity.class, new Box(O), e -> true).stream().findFirst().map(e -> (net.minecraft.entity.LivingEntity)e).orElse(EntityType.ARMOR_STAND.create(ow)), "1"));
+        });
+
+        // ---- whoever gets out of there by another way, and whoever is led by somebody
+        after(2, () -> {
+            here = wilma.p.getPos().add(6.0, 0.0, 0.0);
+            Lodging.lodge(wilma.p, "2");
+        });
+        until("in once more", 40, () -> Hotel.is(wilma.p.getWorld()));
+        after(3, () -> {
+            com.windykindy49.dreamrift.core.SleepManager.move(wilma.p, ow, here.x, here.y, here.z, 0.0F, 0.0F);
+            mob = com.windykindy49.dreamrift.registry.ModEntities.RAG_GUARDIAN.create(ow);
+            mob.refreshPositionAndAngles(here.x + 3.0, here.y, here.z, 0.0F, 0.0F);
+            ow.spawnEntity(mob);
+            check("one of the mod's own is taken in too", Lodging.lodge(mob, "5"));
+        });
+        after(3, () -> {
+            check("whoever has been fetched out of there is not looked for any more", !Lodging.stays(wilma.p));
+            check("one of the mod's own is only out of sight: nobody else would know it again", !mob.isRemoved() && mob.isInvisible());
+        });
+        after(Lodging.STAYS + 20, () -> {
+            check("and is there again as it was", !mob.isRemoved() && !mob.isInvisible() && !mob.isInvulnerable());
+            check("nobody is fetched back after the time is up", wilma.p.getWorld() == ow && wilma.p.getPos().distanceTo(here) < 1.5);
+            mob.discard();
         });
 
         // ---- the watch
@@ -819,6 +883,18 @@ final class HotelTest15 {
             }
         });
         after(2, () -> {
+            // (as after the world has been shut in the middle of a ride)
+            LuggageCartEntity still = HotelEntities.LUGGAGE_CART.create(ow);
+            still.refreshPositionAndAngles(O.getX() - 8.5, Y, O.getZ() + 3.5, 0.0F, 0.0F);
+            ow.spawnEntity(still);
+            mob = stand(EntityType.ZOMBIE, still.getPos());
+            check("somebody sits on a cart that goes nowhere", mob.startRiding(still, true));
+            carted = still;
+        });
+        until("they get off it", 40, () -> !carted.hasPassengers());
+        after(1, () -> {
+            mob.discard();
+            carted.discard();
             List<ItemEntity> l = ow.getEntitiesByClass(ItemEntity.class, new Box(O).expand(20.0), e -> true);
             check("beaten to pieces it leaves itself and all that was on it", cart.isRemoved() && l.stream().anyMatch(e -> e.getStack().isOf(HotelItems.LUGGAGE_CART)) && l.stream().mapToInt(e -> e.getStack().isOf(Items.DIAMOND) ? e.getStack().getCount() : 0).sum() == 5
                 && l.stream().anyMatch(e -> e.getStack().isOf(Items.BREAD)));

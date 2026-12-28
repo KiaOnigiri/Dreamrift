@@ -15,7 +15,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.entity.Entity;
@@ -88,7 +87,7 @@ public final class Names {
             return ActionResult.SUCCESS;
         });
         ServerTickEvents.END_SERVER_TICK.register(Names::tick);
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+        com.windykindy49.dreamrift.core.Leaving.stopping(server -> {
             // (whatever lies there may be taken up again when the world is next opened)
             ALL.forEach(a -> freed(a.lies));
             ALL.clear();

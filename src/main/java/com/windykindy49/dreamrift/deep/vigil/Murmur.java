@@ -15,6 +15,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.world.PersistentState;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
 /**
@@ -84,9 +85,13 @@ public final class Murmur {
             DeepNet.tin(player);
             player.getWorld().playSound(null, player.getBlockPos(), DeepSounds.SLEEPER_IN, SoundCategory.PLAYERS, 0.35F, 1.3F);
         } else {
-            player.getWorld().playSound(null, player.getBlockPos(), DeepSounds.SLEEPER_OUT, SoundCategory.PLAYERS, 0.4F, 1.3F);
-            player.sendMessage(Text.translatable("message.dreamrift.deep.tin.breath"), true);
+            breathes(player);
         }
+    }
+
+    private static void breathes(ServerPlayerEntity player) {
+        player.getWorld().playSound(null, player.getBlockPos(), DeepSounds.SLEEPER_OUT, SoundCategory.PLAYERS, 0.4F, 1.3F);
+        player.sendMessage(Text.translatable("message.dreamrift.deep.tin.breath"), true);
     }
 
     /** It is said. False if it was not heard. */
@@ -96,6 +101,11 @@ public final class Murmur {
         }
         MinecraftServer server = player.getServer();
         ServerWorld world = server.getOverworld();
+        if (what <= THUNDER && !world.getGameRules().getBoolean(GameRules.DO_WEATHER_CYCLE)) {
+            // (where the weather stands still, as whoever keeps the world has wanted it, it would rain for ever)
+            breathes(player);
+            return false;
+        }
         long day = world.getTimeOfDay(), dawn = (day / 24000L + 1L) * 24000L;
         switch (what) {
             case CLEAR -> world.setWeather(WEATHER, 0, false, false);

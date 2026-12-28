@@ -13,7 +13,9 @@ import com.windykindy49.dreamrift.bed.night.NightRun;
 import com.windykindy49.dreamrift.bed.room.Dread;
 import com.windykindy49.dreamrift.bed.room.Nursery;
 import com.windykindy49.dreamrift.bed.room.Theme;
+import com.windykindy49.dreamrift.core.SleepManager;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
@@ -41,6 +43,18 @@ public final class DevBed14 {
             }
         }
         return n;
+    }
+
+    /** A book lies open by that room as well. */
+    @SuppressWarnings("unchecked")
+    private static void leftOpen() {
+        try {
+            java.lang.reflect.Field f = Elsewhere.class.getDeclaredField("PLACES");
+            f.setAccessible(true);
+            ((Map<Long, Away>)f.get(null)).put((long)Elsewhere.BOOK << 32 | d().home(), Tale.of(server, d().home(), d().sleepStart, 1));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     public static void script() {
@@ -215,5 +229,32 @@ public final class DevBed14 {
         after(120, () -> good("nothing of it is left", w != null && tides() == 0));
         till("the morning after water", () -> Elsewhere.at(p) == null);
         after(10, () -> good("water has been got the better of", knows("bed_dread_water") && Stickers.has(d(), Stickers.of(Theme.PIRATES, Dread.WATER)) && waits(BedItems.SHIP) == 1));
+        // ---- one whom he bites to death, and who has left off in the middle of a book tonight
+        visiting(Theme.PIRATES, Dread.WATER, 13L);
+        after(10, () -> {
+            v = visit();
+            w = v == null ? null : (Waters)v.fright;
+            if (w == null) {
+                good("one is there once more", false);
+                return;
+            }
+            leftOpen();
+            v.stand(NightRun.Phase.DARK, 0, 5.0F);
+            w.fills(3);
+        });
+        till("he has come again", () -> w == null || w.stands()[2] >= 0);
+        after(5, () -> {
+            if (w != null) {
+                p.setHealth(1.0F);
+                there(80.5, 0.6, 184.5, 0.0F, 0.0F);
+                LIVE.add(p);
+            }
+        });
+        till("it was too much", () -> w == null || !SleepManager.isAsleep(p));
+        after(1, () -> {
+            LIVE.clear();
+            note("awake at " + p.getPos() + ", thrown " + p.getVelocity());
+            good("whoever is bitten to death there wakes, and is not thrown out of their bed", !SleepManager.isAsleep(p) && p.isAlive() && p.getVelocity().y < 0.5 && Elsewhere.at(d().home(), Elsewhere.ROOM) == null);
+        });
     }
 }

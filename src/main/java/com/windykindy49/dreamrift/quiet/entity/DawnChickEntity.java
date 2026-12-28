@@ -58,6 +58,8 @@ public class DawnChickEntity extends TameableEntity {
     private static final TrackedData<Byte> VOICE = DataTracker.registerData(DawnChickEntity.class, TrackedDataHandlerRegistry.BYTE);
     private int quiet, hatched, sings;
     private long crowed = -1L;
+    /** Which day it was when it last looked, or -1 if it has not looked yet. */
+    private long saw = -1L;
     /** On the side of whoever looks: how wide open its beak is, how far its wings are up. */
     public float open, openBefore, wings, wingsBefore, flap, flapBefore;
 
@@ -199,8 +201,11 @@ public class DawnChickEntity extends TameableEntity {
         this.keepsOff(world);
         this.notices(world);
         long tod = world.getTimeOfDay() % 24000L, day = world.getTimeOfDay() / 24000L;
-        if (tod >= 23000L && tod < 23600L && this.crowed != day && world.getDimension().hasSkyLight()) {
-            this.crowed = day;
+        // (if somebody has slept the end of the night away it crows when it sees that it is day)
+        boolean late = this.saw >= 0L && day == this.saw + 1L && tod < 200L && this.crowed != this.saw;
+        this.saw = day;
+        if ((late || tod >= 23000L && tod < 23600L && this.crowed != day) && world.getDimension().hasSkyLight()) {
+            this.crowed = late ? day - 1L : day;
             this.crows(world);
         }
     }

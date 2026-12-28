@@ -249,7 +249,13 @@ final class Scene implements BlockRenderView {
         }
         for (NbtCompound n : this.written) {
             if (n != null && world != null) {
-                Entity e = EntityType.getEntityFromNbt(n, world).orElse(null);
+                Entity e = null;
+                try {
+                    e = EntityType.getEntityFromNbt(n, world).orElse(null);
+                } catch (RuntimeException x) {
+                    // (somebody whom only a server can read, as there may be among those of other mods)
+                    Dreamrift.LOG.debug("Somebody behind a door cannot be read here", x);
+                }
                 if (e != null) {
                     e.resetPosition();
                     e.lastRenderX = e.getX();
