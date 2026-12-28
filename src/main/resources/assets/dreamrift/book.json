@@ -10633,7 +10633,10 @@
           "k": "book.dreamrift.waking_lucid.2"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "eater"
+      ]
     },
     {
       "id": "waking_double",
@@ -10736,6 +10739,9 @@
       ],
       "items": [
         "dreamrift:waking_face"
+      ],
+      "grows": [
+        "eater"
       ]
     },
     {
