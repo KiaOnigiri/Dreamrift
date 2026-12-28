@@ -397,7 +397,7 @@ final class DevSelfTest3b {
             SleepManager.fallAsleep(p, false);
         });
         after(5, () -> {
-            List<net.minecraft.entity.passive.ParrotEntity> birds = ow.getEntitiesByClass(net.minecraft.entity.passive.ParrotEntity.class, new Box(DevSelfTest.bedFoot).expand(12.0), e -> e.isOwner(p));
+            List<net.minecraft.entity.passive.ParrotEntity> birds = ow.getEntitiesByClass(net.minecraft.entity.passive.ParrotEntity.class, new Box(DevSelfTest.bedFoot).expand(12.0), e -> p.getUuid().equals(e.getOwnerUuid()));
             check("and stays where one lies when one falls asleep", birds.size() == 1 && p.getShoulderEntityLeft().isEmpty() && p.getShoulderEntityRight().isEmpty());
             birds.forEach(Entity::discard);
             ServerWorld dw = DreamWorld.world(server);
