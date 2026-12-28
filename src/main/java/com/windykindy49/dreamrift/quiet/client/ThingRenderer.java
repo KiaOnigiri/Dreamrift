@@ -128,6 +128,8 @@ final class ThingRenderer {
             sack.traverse().forEach(net.minecraft.client.model.ModelPart::resetTransform);
             net.minecraft.client.model.ModelPart sand = sack.getChild("sack").getChild("sand");
             sand.pivotY += MathHelper.lerp(MathHelper.clamp(has, 0.0F, 1.0F), 5.2F, 0.0F);
+            // (as it sinks there is less of it across as well: below the rim the sack is narrow)
+            sand.xScale = sand.zScale = MathHelper.lerp(MathHelper.clamp(has, 0.0F, 1.0F), 0.7F, 1.0F);
             sand.visible = has > 0.03F;
             sack.render(matrices, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SACK)), light, OverlayTexture.DEFAULT_UV);
             matrices.pop();

@@ -397,37 +397,43 @@ final class QuietForms {
     static TexturedModelData magpie() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
-        ModelPartData p_body = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-2F, -2F, -4F, 4.0F, 4.0F, 7.0F), ModelTransform.of(0F, 19F, 0F, 0F, 0F, 0F));
-        p_body.addChild("head", ModelPartBuilder.create().uv(22, 0).cuboid(-1.5F, -3F, -2F, 3.0F, 3.0F, 3.0F).uv(34, 0).cuboid(-0.5F, -2F, -4F, 1.0F, 1.0F, 2.0F), ModelTransform.of(0F, -1F, -4F, 0F, 0F, 0F));
-        p_body.addChild("tail", ModelPartBuilder.create().uv(40, 0).cuboid(-1.5F, 0F, 0F, 3.0F, 1.0F, 8.0F), ModelTransform.of(0F, -1F, 3F, -0.139626F, 0F, 0F));
-        p_body.addChild("wing_l", ModelPartBuilder.create().uv(22, 6).cuboid(0F, 0F, -1F, 1.0F, 4.0F, 6.0F), ModelTransform.of(2F, -2F, -2F, 0F, 0F, 0F));
-        p_body.addChild("leg_l", ModelPartBuilder.create().uv(36, 3).cuboid(-0.5F, 0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(1F, 2F, 0F, 0F, 0F, 0F));
-        p_body.addChild("wing_r", ModelPartBuilder.create().uv(36, 9).cuboid(-1F, 0F, -1F, 1.0F, 4.0F, 6.0F), ModelTransform.of(-2F, -2F, -2F, 0F, 0F, 0F));
-        p_body.addChild("leg_r", ModelPartBuilder.create().uv(50, 9).cuboid(-0.5F, 0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(-1F, 2F, 0F, 0F, 0F, 0F));
+        ModelPartData p_body = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-2F, -2F, -4F, 4.0F, 4.0F, 6.0F).uv(20, 0).cuboid(-1.5F, -1.8F, 2F, 3.0F, 3.0F, 2.0F), ModelTransform.of(0F, 19F, 0F, 0F, 0F, 0F));
+        p_body.addChild("head", ModelPartBuilder.create().uv(30, 0).cuboid(-1.5F, -3F, -2F, 3.0F, 3.0F, 3.0F).uv(42, 0).cuboid(-0.5F, -2F, -4F, 1.0F, 1.0F, 2.0F), ModelTransform.of(0F, -1F, -4F, 0F, 0F, 0F));
+        p_body.addChild("tail", ModelPartBuilder.create().uv(42, 3).cuboid(-1.5F, 0F, 0F, 3.0F, 1.0F, 6.0F).uv(20, 6).cuboid(-0.5F, 0.1F, 4F, 1.0F, 1.0F, 5.0F), ModelTransform.of(0F, -1F, 3F, -0.139626F, 0F, 0F));
+        p_body.addChild("wing_l", ModelPartBuilder.create().uv(0, 10).cuboid(0F, 0F, -1F, 1.0F, 4.0F, 6.0F), ModelTransform.of(2F, -2F, -2F, 0F, 0F, 0F));
+        p_body.addChild("leg_l", ModelPartBuilder.create().uv(60, 0).cuboid(-0.5F, 0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(1F, 2F, 0F, 0F, 0F, 0F));
+        p_body.addChild("wing_r", ModelPartBuilder.create().uv(32, 10).cuboid(-1F, 0F, -1F, 1.0F, 4.0F, 6.0F), ModelTransform.of(-2F, -2F, -2F, 0F, 0F, 0F));
+        p_body.addChild("leg_r", ModelPartBuilder.create().uv(60, 4).cuboid(-0.5F, 0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(-1F, 2F, 0F, 0F, 0F, 0F));
         return TexturedModelData.of(data, 64, 32);
     }
 
     static TexturedModelData moon_moth() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
-        ModelPartData p_body = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-2.5F, -2.5F, -3F, 5.0F, 5.0F, 6.0F), ModelTransform.of(0F, 19F, 0F, 0F, 0F, 0F));
-        ModelPartData p_head = p_body.addChild("head", ModelPartBuilder.create().uv(22, 0).cuboid(-2F, -2F, -3F, 4.0F, 3.0F, 3.0F), ModelTransform.of(0F, -0.5F, -3F, 0F, 0F, 0F));
-        p_body.addChild("tail", ModelPartBuilder.create().uv(36, 0).cuboid(-2F, -2F, 0F, 4.0F, 4.0F, 8.0F), ModelTransform.of(0F, -0.5F, 3F, 0F, 0F, 0F));
-        p_head.addChild("feeler_l", ModelPartBuilder.create().uv(60, 0).cuboid(0F, -0.01F, -4F, 5.0F, 0.0F, 4.0F, TOP).cuboid(0F, 0.01F, -4F, 5.0F, 0.0F, 4.0F, UNDER), ModelTransform.of(1F, -2F, -2F, 0F, 0F, 0F));
-        p_body.addChild("fore_l", ModelPartBuilder.create().uv(60, 4).cuboid(0F, -0.01F, -5F, 18.0F, 0.0F, 12.0F, TOP).cuboid(0F, 0.01F, -5F, 18.0F, 0.0F, 12.0F, UNDER), ModelTransform.of(2F, -2F, -1F, 0F, 0F, 0F));
-        p_body.addChild("hind_l", ModelPartBuilder.create().uv(0, 16).cuboid(0F, -0.01F, -2F, 12.0F, 0.0F, 20.0F, TOP).cuboid(0F, 0.01F, -2F, 12.0F, 0.0F, 20.0F, UNDER), ModelTransform.of(2F, -1.8F, 2F, 0F, 0F, 0F));
-        p_head.addChild("feeler_r", ModelPartBuilder.create().uv(78, 0).cuboid(-5F, -0.01F, -4F, 5.0F, 0.0F, 4.0F, TOP).cuboid(-5F, 0.01F, -4F, 5.0F, 0.0F, 4.0F, UNDER), ModelTransform.of(-1F, -2F, -2F, 0F, 0F, 0F));
-        p_body.addChild("fore_r", ModelPartBuilder.create().uv(64, 16).cuboid(-18F, -0.01F, -5F, 18.0F, 0.0F, 12.0F, TOP).cuboid(-18F, 0.01F, -5F, 18.0F, 0.0F, 12.0F, UNDER), ModelTransform.of(-2F, -2F, -1F, 0F, 0F, 0F));
-        p_body.addChild("hind_r", ModelPartBuilder.create().uv(64, 28).cuboid(-12F, -0.01F, -2F, 12.0F, 0.0F, 20.0F, TOP).cuboid(-12F, 0.01F, -2F, 12.0F, 0.0F, 20.0F, UNDER), ModelTransform.of(-2F, -1.8F, 2F, 0F, 0F, 0F));
+        ModelPartData p_body = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-2.5F, -2.5F, -3F, 5.0F, 5.0F, 6.0F).uv(22, 0).cuboid(-3F, -3F, -3.4F, 6.0F, 6.0F, 3.0F), ModelTransform.of(0F, 19F, 0F, 0F, 0F, 0F));
+        ModelPartData p_head = p_body.addChild("head", ModelPartBuilder.create().uv(40, 0).cuboid(-2F, -2F, -3F, 4.0F, 3.0F, 3.0F), ModelTransform.of(0F, -0.5F, -3F, 0F, 0F, 0F));
+        p_body.addChild("tail", ModelPartBuilder.create().uv(54, 0).cuboid(-2F, -2F, 0F, 4.0F, 4.0F, 5.0F).uv(72, 0).cuboid(-1.5F, -1.6F, 5F, 3.0F, 3.0F, 3.0F), ModelTransform.of(0F, -0.5F, 3F, 0F, 0F, 0F));
+        p_head.addChild("feeler_l", ModelPartBuilder.create().uv(84, 0).cuboid(0F, -0.01F, -4F, 5.0F, 0.0F, 4.0F, TOP).cuboid(0F, 0.01F, -4F, 5.0F, 0.0F, 4.0F, UNDER), ModelTransform.of(1F, -2F, -2F, 0F, 0F, 0F));
+        p_body.addChild("fore_l", ModelPartBuilder.create().uv(22, 9).cuboid(0F, -0.01F, -5F, 18.0F, 0.0F, 12.0F, TOP).cuboid(0F, 0.01F, -5F, 18.0F, 0.0F, 12.0F, UNDER), ModelTransform.of(2F, -2F, -1F, 0F, 0F, 0F));
+        p_body.addChild("hind_l", ModelPartBuilder.create().uv(0, 21).cuboid(0F, -0.01F, -2F, 12.0F, 0.0F, 20.0F, TOP).cuboid(0F, 0.01F, -2F, 12.0F, 0.0F, 20.0F, UNDER), ModelTransform.of(2F, -1.8F, 2F, 0F, 0F, 0F));
+        p_head.addChild("feeler_r", ModelPartBuilder.create().uv(102, 0).cuboid(-5F, -0.01F, -4F, 5.0F, 0.0F, 4.0F, TOP).cuboid(-5F, 0.01F, -4F, 5.0F, 0.0F, 4.0F, UNDER), ModelTransform.of(-1F, -2F, -2F, 0F, 0F, 0F));
+        p_body.addChild("fore_r", ModelPartBuilder.create().uv(64, 21).cuboid(-18F, -0.01F, -5F, 18.0F, 0.0F, 12.0F, TOP).cuboid(-18F, 0.01F, -5F, 18.0F, 0.0F, 12.0F, UNDER), ModelTransform.of(-2F, -2F, -1F, 0F, 0F, 0F));
+        p_body.addChild("hind_r", ModelPartBuilder.create().uv(64, 33).cuboid(-12F, -0.01F, -2F, 12.0F, 0.0F, 20.0F, TOP).cuboid(-12F, 0.01F, -2F, 12.0F, 0.0F, 20.0F, UNDER), ModelTransform.of(-2F, -1.8F, 2F, 0F, 0F, 0F));
         return TexturedModelData.of(data, 128, 64);
     }
 
     static TexturedModelData sack() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
-        ModelPartData p_sack = root.addChild("sack", ModelPartBuilder.create().uv(0, 0).cuboid(-7F, -9F, -6F, 14.0F, 9.0F, 12.0F).uv(0, 21).cuboid(-6F, -12F, -5F, 12.0F, 3.0F, 10.0F).uv(0, 34).cuboid(-7F, -14F, -6F, 14.0F, 2.0F, 12.0F), ModelTransform.of(0F, 24F, 0F, 0F, 0F, 0F));
-        p_sack.addChild("sand", ModelPartBuilder.create().uv(0, 48).cuboid(-5F, -2F, -4F, 10.0F, 4.0F, 8.0F).uv(36, 48).cuboid(-3F, -4F, -3F, 6.0F, 2.0F, 5.0F), ModelTransform.of(0F, -14F, 0F, 0F, 0F, 0F));
-        return TexturedModelData.of(data, 64, 64);
+        ModelPartData p_sack = root.addChild("sack", ModelPartBuilder.create().uv(0, 0).cuboid(-7F, -9F, -6F, 14.0F, 9.0F, 12.0F).uv(52, 0).cuboid(-5.5F, -12F, -4.5F, 11.0F, 3.0F, 9.0F), ModelTransform.of(0F, 24F, 0F, 0F, 0F, 0F));
+        p_sack.addChild("rim_front", ModelPartBuilder.create().uv(52, 12).cuboid(-6F, -4F, -0.5F, 12.0F, 4.0F, 1.0F), ModelTransform.of(0F, -11.5F, -4.5F, 0.523599F, 0F, 0F));
+        p_sack.addChild("rim_back", ModelPartBuilder.create().uv(52, 17).cuboid(-6F, -4F, -0.5F, 12.0F, 4.0F, 1.0F), ModelTransform.of(0F, -11.5F, 4.5F, -0.453786F, 0F, 0F));
+        p_sack.addChild("rim_left", ModelPartBuilder.create().uv(0, 21).cuboid(-0.5F, -4F, -5F, 1.0F, 4.0F, 10.0F), ModelTransform.of(5.5F, -11.5F, 0F, 0F, 0F, 0.488692F));
+        p_sack.addChild("rim_right", ModelPartBuilder.create().uv(22, 21).cuboid(-0.5F, -4F, -5F, 1.0F, 4.0F, 10.0F), ModelTransform.of(-5.5F, -11.5F, 0F, 0F, 0F, -0.558505F));
+        ModelPartData p_sand = p_sack.addChild("sand", ModelPartBuilder.create().uv(44, 22).cuboid(-6F, 0F, -5F, 12.0F, 2.0F, 10.0F), ModelTransform.of(0F, -14F, 0F, 0F, 0F, 0F));
+        p_sand.addChild("mound", ModelPartBuilder.create().uv(44, 34).cuboid(-3.5F, -1.4F, -3.5F, 7.0F, 2.0F, 7.0F), ModelTransform.of(0.4F, 0F, -0.2F, 0F, 0.785398F, 0F));
+        p_sand.addChild("peak", ModelPartBuilder.create().uv(72, 34).cuboid(-2.5F, -1.6F, -2.5F, 5.0F, 2.0F, 5.0F), ModelTransform.of(-0.3F, -1.4F, 0.3F, 0F, 0.314159F, 0F));
+        return TexturedModelData.of(data, 96, 64);
     }
 
     static TexturedModelData flag() {
