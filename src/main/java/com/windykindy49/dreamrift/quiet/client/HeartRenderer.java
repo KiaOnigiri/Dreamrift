@@ -23,9 +23,10 @@ final class HeartRenderer implements BlockEntityRenderer<SleepingHeartBlock.Beat
     @Override
     public void render(SleepingHeartBlock.Beats b, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light, int overlay) {
         boolean awake = b.getCachedState().get(SleepingHeartBlock.AWAKE);
-        float beat = MathHelper.lerp(delta, b.before, b.beat), k = 1.0F + 0.13F * MathHelper.sin(beat * MathHelper.PI);
+        float beat = MathHelper.lerp(delta, b.before, b.beat), k = 0.85F * (1.0F + 0.13F * MathHelper.sin(beat * MathHelper.PI));
         matrices.push();
-        matrices.translate(0.5F, 0.46F, 0.5F);
+        // (as large as it may be: at the height of a beat it touches neither the ground nor the ridge above it)
+        matrices.translate(0.5F, 0.525F, 0.5F);
         matrices.scale(-k, -k, k);
         matrices.translate(0.0F, -1.0F, 0.0F);
         this.heart.render(matrices, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), light, overlay);

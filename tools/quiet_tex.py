@@ -1501,13 +1501,19 @@ def logbook_sheet():
     box(8, 7, W - 8, H - 9, 'f1e8cf')
     # it bends down to the middle
     for n, c in ((12, 'ebe0c4'), (7, 'e0d3b0'), (3, 'cdbd95'), (1, 'a8987a')): box(W // 2 - n, 7, W // 2 + n, H - 9, c)
+    # paper has a grain: a texel here and there one tone darker, or lighter
     for x in range(8, W - 8):
         for y in range(7, H - 9):
-            if abs(x - W // 2) > 12 and _smooth(x * 0.35, y * 0.35, 41, 6) > 0.74: img.putpixel((x, y), rgb('ebe0c4'))
+            q = _hash(x, y, 41)
+            if abs(x - W // 2) > 12 and (q < 0.045 or q > 0.985): img.putpixel((x, y), rgb('eadfc3' if q < 0.045 else 'f8f1de'))
+    # it is ruled by hand, a line under each line of writing, and a darker one after every night
     for x0 in (15, 152):
-        for k in range(1, 4):
-            for x in range(x0, x0 + 125):
-                if x % 4 < 2: img.putpixel((x, 13 + 39 * k - 4), rgb('d3c49e'))
+        for night in range(4):
+            for y, faint in ((8, True), (18, True), (28, True), (37, False)):
+                if night == 3 and not faint: continue
+                for x in range(x0 - 2, x0 + 127):
+                    if faint and _hash(x // 3, night * 40 + y, 43) < 0.10: continue
+                    img.putpixel((x, 13 + 39 * night + y), rgb('e6dabd' if faint else 'cfbf97' if _hash(x // 2, night, 44) > 0.2 else 'd9cba6'))
     # two ribbons
     for x0, (a, b, c) in ((296, ('80291f', 'a33a2b', 'bf5140')), (312, ('26405f', '3a5d8c', '5a80b4'))):
         for y in range(24):

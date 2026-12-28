@@ -377,8 +377,18 @@ final class QuietForms {
     static TexturedModelData heart() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
-        root.addChild("heart", ModelPartBuilder.create().uv(0, 0).cuboid(-4F, -3F, -3F, 8.0F, 6.0F, 6.0F).uv(0, 12).cuboid(-2F, 3F, -2F, 4.0F, 2.0F, 4.0F).uv(16, 12).cuboid(-3F, -6F, -1F, 2.0F, 3.0F, 2.0F).uv(24, 12).cuboid(1F, -5F, -1F, 2.0F, 2.0F, 2.0F), ModelTransform.of(0F, 16F, 0F, 0F, 0F, 0F));
-        return TexturedModelData.of(data, 32, 32);
+        ModelPartData p_heart = root.addChild("heart", ModelPartBuilder.create().uv(0, 0).cuboid(-1F, -2F, -2F, 2.0F, 5.0F, 4.0F), ModelTransform.of(0F, 16F, 0F, 0F, 0F, 0F));
+        ModelPartData p_large = p_heart.addChild("large", ModelPartBuilder.create().uv(12, 0).cuboid(-2.5F, -3.2F, -3F, 5.0F, 7.0F, 6.0F), ModelTransform.of(-1.9F, -0.2F, 0F, 0F, 0.174533F, -0.20944F));
+        ModelPartData p_small = p_heart.addChild("small", ModelPartBuilder.create().uv(34, 0).cuboid(-2F, -2.6F, -2.5F, 4.0F, 5.0F, 5.0F), ModelTransform.of(2.3F, -0.7F, 0.3F, 0F, -0.244346F, 0.296706F));
+        p_large.addChild("tip", ModelPartBuilder.create().uv(52, 0).cuboid(-1.5F, 0F, -1.5F, 3.0F, 2.0F, 3.0F), ModelTransform.of(0.7F, 3.5F, 0F, 0F, 0F, -0.139626F));
+        p_large.addChild("ear_l", ModelPartBuilder.create().uv(52, 5).cuboid(-1.8F, -1.2F, -1.5F, 3.0F, 2.0F, 3.0F), ModelTransform.of(-0.4F, -3F, -0.6F, 0F, 0F, -0.15708F));
+        p_small.addChild("ear_s", ModelPartBuilder.create().uv(0, 9).cuboid(-1F, -1.3F, -1.5F, 2.0F, 2.0F, 3.0F), ModelTransform.of(0.6F, -2.4F, -0.6F, 0F, 0F, 0.20944F));
+        ModelPartData p_arch_0 = p_heart.addChild("arch_0", ModelPartBuilder.create().uv(34, 10).cuboid(-1F, -2F, -0.5F, 2.0F, 2.0F, 1.0F).uv(40, 10).cuboid(-0.5F, -1.98F, -1F, 1.0F, 2.0F, 2.0F), ModelTransform.of(-0.3F, -2.6F, 0.2F, 0.10472F, 0F, 0.139626F));
+        ModelPartData p_arch_1 = p_arch_0.addChild("arch_1", ModelPartBuilder.create().uv(46, 10).cuboid(-1F, -2F, -0.5F, 2.0F, 2.0F, 1.0F, new Dilation(-0.05F)).uv(52, 10).cuboid(-0.5F, -1.98F, -1F, 1.0F, 2.0F, 2.0F, new Dilation(-0.05F)), ModelTransform.of(0F, -1.55F, 0F, 0F, 0F, 0.733038F));
+        p_arch_1.addChild("arch_2", ModelPartBuilder.create().uv(58, 10).cuboid(-1F, -3F, -0.5F, 2.0F, 3.0F, 1.0F, new Dilation(-0.1F)).uv(10, 13).cuboid(-0.5F, -2.98F, -1F, 1.0F, 3.0F, 2.0F, new Dilation(-0.1F)), ModelTransform.of(0F, -1.55F, 0F, 0F, 0F, 0.802851F));
+        ModelPartData p_bough_0 = p_heart.addChild("bough_0", ModelPartBuilder.create().uv(16, 13).cuboid(-1F, -2F, -0.5F, 2.0F, 2.0F, 1.0F).uv(22, 13).cuboid(-0.5F, -1.98F, -1F, 1.0F, 2.0F, 2.0F), ModelTransform.of(1.3F, -2.2F, 0.9F, -0.279253F, 0F, 0.279253F));
+        p_bough_0.addChild("bough_1", ModelPartBuilder.create().uv(28, 13).cuboid(-1F, -2F, -0.5F, 2.0F, 2.0F, 1.0F, new Dilation(-0.05F)).uv(34, 13).cuboid(-0.5F, -1.98F, -1F, 1.0F, 2.0F, 2.0F, new Dilation(-0.05F)), ModelTransform.of(0F, -1.55F, 0F, -0.314159F, 0F, 0.593412F));
+        return TexturedModelData.of(data, 64, 32);
     }
 
     static TexturedModelData thief() {

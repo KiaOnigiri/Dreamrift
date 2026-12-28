@@ -98,37 +98,58 @@ POSES['plush'] = [{}, _seated, {'arm_l': {'rot': (-82, 26, 0)}, 'arm_r': {'rot':
 
 
 # ================================================================== a heart out of the sculk
-# of the tones the sculk has, and no others: two chambers, the point below, and two vessels that lead nowhere; the veins on it glow, and more so with every beat
-SCULK = pal('0d1217', '111b21', '052a32', '034150')
+# of the tones the sculk has, and no others. It is a heart as there is one in every breast: two halves, one larger than the other, with a groove where they lean together, an ear upon each, and vessels that come out of it
+# above, bend, and lead nowhere; light runs through it in veins that branch, and more so with every beat
+SCULK = pal('070c11', '0d171e', '12252e', '0c3440', '07495a', '116273')
 VEIN = pal('05625d', '009295', '29dfeb')
-m = Mob('heart', 32, 32)
+m = Mob('heart', 64, 32)
 m.part('heart', None, (0, 16, 0))
-m.box('heart', 'mid', (-4, -3, -3), (8, 6, 6))
-m.box('heart', 'tip', (-2, 3, -2), (4, 2, 4))
-m.box('heart', 'pipe_a', (-3, -6, -1), (2, 3, 2))
-m.box('heart', 'pipe_b', (1, -5, -1), (2, 2, 2))
-VEINS = {'front': ['...v....', 'v..vv...', '.v..v.v.', '..vvvv..', '...v..v.', '...v....'], 'back': ['....v...', '..v.v..v', '..vvv.v.', '....vv..', '...v....', '...v....'],
-    'left': ['.v....', '.vv.v.', '..vv..', '...v..', '..v...', '..v...'], 'right': ['....v.', '.v.vv.', '..vv..', '..v...', '...v..', '...v..'], 'top': ['........', '..v.....', '..v..v..', '...vvv..', '.....v..', '........']}
+m.box('heart', 'core', (-1, -2, -2), (2, 5, 4))
+m.part('large', 'heart', (-1.9, -0.2, 0), (0, 10, -12))
+m.box('large', 'large', (-2.5, -3.2, -3), (5, 7, 6))
+m.part('small', 'heart', (2.3, -0.7, 0.3), (0, -14, 17))
+m.box('small', 'small', (-2, -2.6, -2.5), (4, 5, 5))
+m.part('tip', 'large', (0.7, 3.5, 0), (0, 0, -8))
+m.box('tip', 'tip', (-1.5, 0, -1.5), (3, 2, 3))
+m.part('ear_l', 'large', (-0.4, -3.0, -0.6), (0, 0, -9))
+m.box('ear_l', 'ear_l', (-1.8, -1.2, -1.5), (3, 2, 3))
+m.part('ear_s', 'small', (0.6, -2.4, -0.6), (0, 0, 12))
+m.box('ear_s', 'ear_s', (-1, -1.3, -1.5), (2, 2, 3))
+
+
+def _vessel(name, parent, pivot, pieces):
+    """Round, and bent: two boxes across one another to each piece of it, and every piece leans on from the one below and is a hair thinner. pieces: (how long, by how much it turns)."""
+    for k, (long, rot) in enumerate(pieces):
+        n = f'{name}_{k}'; m.part(n, parent, pivot, rot)
+        m.box(n, n, (-1, -long, -0.5), (2, long, 1), grow=-0.05 * k); m.box(n, n + 'x', (-0.5, -long + 0.02, -1), (1, long, 2), grow=-0.05 * k)
+        parent, pivot = n, (0, -long + 0.45, 0)
+
+
+_vessel('arch', 'heart', (-0.3, -2.6, 0.2), ((2, (6, 0, 8)), (2, (0, 0, 42)), (3, (0, 0, 46))))
+_vessel('bough', 'heart', (1.3, -2.2, 0.9), ((2, (-16, 0, 16)), (2, (-18, 0, 34))))
+_BIG = {'front': ['...v.', '..v..', '..V.v', '..cv.', '.V...', 'v.V..', '...v.'], 'back': ['.v...', '..v..', '..v.v', '.v.v.', '.v...', 'v....', '.....'], 'right': ['..v...', '..v...', '.v.v..', 'v...v.', '....v.', '...v..', '......'], 'top': ['.....', '..v..', '...v.', '...v.', '.....', '.....']}
+_SMALL = {'front': ['.v..', '.V..', '..v.', '.v.v', '.v..'], 'back': ['..v.', '..v.', '.v..', 'v...', '....'], 'left': ['..v..', '..v..', '.v.v.', '....v', '.....'], 'top': ['....', '.v..', '..v.', '....', '....']}
+_MORE = {'tip': {'front': ['.v.', '...'], 'right': ['.v.', '...']}, 'arch_0': {'front': ['.v', 'v.']}, 'arch_1': {'front': ['v.', '.v']}, 'bough_0': {'front': ['.v', '.v']}}
+
+
+def _veins(s, key):
+    for n, faces in (('large', _BIG), ('small', _SMALL), *_MORE.items()):
+        for f, rows_ in faces.items(): art(s, n, f, rows_, key)
 
 
 @m.paint
 def _(s, v):
-    for k, (n, b) in enumerate((('mid', 1.7), ('tip', 1.1), ('pipe_a', 2.0), ('pipe_b', 1.9))):
-        clump(s, n, SCULK, b, amp=0.9, cell=2.6, seed=700 + k)
-    for f, rows_ in VEINS.items():
-        art(s, 'mid', f, [r.replace('v', 'w') for r in rows_], {'w': VEIN[0]}, at=(0, 0))
-    art(s, 'mid', 'front', ['v', 'c', 'v'], {'v': VEIN[1], 'c': VEIN[2]}, at=(3, 1)); art(s, 'mid', 'left', ['v', 'v'], {'v': VEIN[1]}, at=(2, 1)); art(s, 'mid', 'right', ['v', 'v'], {'v': VEIN[1]}, at=(3, 1)); art(s, 'mid', 'back', ['vv'], {'v': VEIN[1]}, at=(3, 2))
-    for f in ('front', 'back'): art(s, 'tip', f, ['.v..', '..v.'], {'v': VEIN[0]}, at=(0, 0))
+    for k, (n, b) in enumerate((('core', 0.6), ('large', 2.3), ('small', 2.1), ('tip', 1.6), ('ear_l', 2.7), ('ear_s', 2.6), ('arch_0', 2.7), ('arch_0x', 2.7), ('arch_1', 3.0), ('arch_1x', 3.0), ('arch_2', 3.2), ('arch_2x', 3.2), ('bough_0', 2.6), ('bough_0x', 2.6), ('bough_1', 3.0), ('bough_1x', 3.0))):
+        clump(s, n, SCULK, b, amp=1.35, cell=1.9, seed=700 + k, run=lambda u, w: 0.5 - 1.0 * w)
+    _veins(s, {'v': VEIN[0], 'V': VEIN[1], 'c': VEIN[2]})
     # (where the vessels end one looks into them)
-    for n in ('pipe_a', 'pipe_b'): flat(s, n, rgb('0b212a'), ('top',))
+    for n in ('arch_2', 'arch_2x', 'bough_1', 'bough_1x'): flat(s, n, SCULK[0], ('top',))
 
 
 def heart_glow(sk):
     """What of it glows, and nothing else."""
-    g = Skin(32, 32); g.boxes = dict(sk.boxes)
-    for f, rows_ in VEINS.items(): art(g, 'mid', f, rows_, {'v': VEIN[1]}, at=(0, 0))
-    art(g, 'mid', 'front', ['v', 'c', 'v'], {'v': VEIN[2], 'c': rgb('b7f7f5')}, at=(3, 1))
-    for f in ('front', 'back'): art(g, 'tip', f, ['.v..', '..v.'], {'v': VEIN[1]}, at=(0, 0))
+    g = Skin(64, 32); g.boxes = dict(sk.boxes)
+    _veins(g, {'v': VEIN[1], 'V': VEIN[2], 'c': rgb('b7f7f5')})
     return g
 
 
