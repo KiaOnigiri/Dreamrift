@@ -11,7 +11,7 @@ def quiet_deeds():
             ('shut', 'tucked', mc('oak_door'), 'task', 'Shut the Door, Will You', 'Закройте дверь, дует', 'Have a draught go away with nothing', 'Оставьте сквозняк за закрытой дверью ни с чем'),
             ('unravel', 'tucked', mc('string'), 'task', 'Train of Thought', 'Потерял нить', 'Unravel a thought to its end', 'Размотайте мысль до конца'),
             ('cat', 'unravel', mc('cod'), 'task', 'Zoomies', 'Тыгыдык', 'Pet the cat at four in the morning', 'Погладьте кота в четыре утра'),
-            ('smother', 'cat', 'alarm_clock', 'task', 'Five More Minutes', 'Ещё пять минут', 'Smother an alarm clock with a pillow', 'Накройте будильник подушкой'),
+            ('smother', 'cat', 'alarm_clock', 'task', 'Snooze', 'Отложить сигнал', 'Smother an alarm clock with a pillow', 'Накройте будильник подушкой'),
             ('four', 'root', mc('lantern'), 'goal', 'The Night Crew', 'Ночная бригада', 'Keep a watch with three friends', 'Заступите на дежурство вчетвером'),
             ('hour', 'root', 'quiet_silver_hour', 'task', 'Paid by the Hour', 'Почасовая оплата', 'Earn a silver hour', 'Получите серебряный час'),
             ('watchman', 'hour', 'quiet_night_light', 'task', "All Is Well", 'Всё спокойно', 'Trade with the Night Watchman', 'Совершите обмен с Ночным смотрителем'),
