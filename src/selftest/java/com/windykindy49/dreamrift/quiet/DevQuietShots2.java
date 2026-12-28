@@ -110,11 +110,12 @@ final class DevQuietShots2 {
                 v.refreshPositionAndAngles(b.getX() - 1.0 + i * 1.5, b.getY(), b.getZ() + 0.5, 180.0F, 0.0F);
                 v.setVillagerData(v.getVillagerData().withProfession(new VillagerProfession[]{VillagerProfession.FARMER, VillagerProfession.LIBRARIAN, VillagerProfession.BUTCHER}[i]));
                 v.setAiDisabled(true);
-                w.spawnEntity(v);
-                faces(v, 180.0F);
                 if (i == 0) {
                     v.addCommandTag(Restless.BADLY);
-                } else if (i == 2) {
+                }
+                w.spawnEntity(v);
+                faces(v, 180.0F);
+                if (i == 2) {
                     Restless.rests(v);
                 }
             }

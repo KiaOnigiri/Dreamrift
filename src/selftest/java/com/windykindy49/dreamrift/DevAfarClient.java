@@ -168,14 +168,16 @@ final class DevAfarClient {
     private static void about(net.minecraft.client.MinecraftClient client) {
         // (the way into the nest is narrow, and whoever falls from it wakes: there one stands where one was put; and so in one's own dream, which has an edge too)
         boolean one = client.player.getGameProfile().getName().equals("One"), swims = scene.startsWith("t_deep") && scene.contains("_layer");
-        boolean stands = scene.startsWith("t_nest") || client.world.getRegistryKey().getValue().getPath().equals("dreams");
+        // (and whoever crouches on a chair gets up from it)
+        boolean sits = scene.startsWith("t_quiet") && scene.endsWith("_sits");
+        boolean stands = sits || scene.startsWith("t_nest") || client.world.getRegistryKey().getValue().getPath().equals("dreams");
         int t = ticks + (one ? 0 : 37);
         boolean walks = !stands && t % 50 > 8;
         client.options.forwardKey.setPressed(walks);
         client.options.sprintKey.setPressed(t % 200 > 120);
         client.options.jumpKey.setPressed(!stands && (swims ? t % 90 < 60 : t % 40 < 3));
         // (whoever crouches long in their own dream lets themselves wake)
-        client.options.sneakKey.setPressed(!swims && t % 170 > 150 && !client.world.getRegistryKey().getValue().getPath().equals("dreams"));
+        client.options.sneakKey.setPressed(!swims && !sits && t % 170 > 150 && !client.world.getRegistryKey().getValue().getPath().equals("dreams"));
         client.player.setYaw(client.player.getYaw() + (walks ? 1.5F : 14.0F) * (one ? 1.0F : -1.0F));
         client.player.setPitch(swims ? -10.0F : 12.0F * net.minecraft.util.math.MathHelper.sin(t * 0.07F));
         if (client.currentScreen != null) {
@@ -185,7 +187,7 @@ final class DevAfarClient {
             return;
         }
         // (nor is anything clicked on in one's own dream: a click on its bed wakes too)
-        if (client.interactionManager != null && client.crosshairTarget != null && t % 25 == 0 && !client.world.getRegistryKey().getValue().getPath().equals("dreams")) {
+        if (client.interactionManager != null && client.crosshairTarget != null && !sits && t % 25 == 0 && !client.world.getRegistryKey().getValue().getPath().equals("dreams")) {
             if (client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit) {
                 if (t % 50 == 0) {
                     client.interactionManager.interactEntity(client.player, hit.getEntity(), net.minecraft.util.Hand.MAIN_HAND);
