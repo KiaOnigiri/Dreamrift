@@ -7,6 +7,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hotel_kit import *
 from hotel_kit import _hash as _hash3
+from even import strokes
 from px import save
 
 W, H = 96, 60
@@ -430,10 +431,10 @@ def dawn():
 def stock():
     img = new(256, 384); bx = W * 2 + 16
     def leaf(y0, base):
+        fibre = strokes(208, 146, 13 + y0, 0.003, (2, 5), 0.5)
         for j in range(146):
             for i in range(208):
-                n = nz(i, j, 13, 26, 19, 208, 146)
-                e = min(i, j, 207 - i, 145 - j); t = base + (n - 0.5) * 1.1
+                e = min(i, j, 207 - i, 145 - j); t = base + fibre[j, i] * 0.5
                 if e == 0:
                     t -= 3.0 if (i == 207 or j == 145) else 1.4
                 elif e < 3:
@@ -444,7 +445,7 @@ def stock():
                 if min(i, 207 - i) + min(j, 145 - j) < 2:
                     continue
                 put(img, i, y0 + j, tone(PAPER, round(t * 2) / 2))
-    leaf(0, 9.4); leaf(146, 8.8)
+    leaf(0, 9.5); leaf(146, 9.0)
     for j in range(7, 129):                                                        # a line round the picture
         for i in (7, 200):
             put(img, i, j, tone(PAPER, 5))
