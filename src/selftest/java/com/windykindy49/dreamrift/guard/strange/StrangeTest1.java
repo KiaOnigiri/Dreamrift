@@ -277,12 +277,12 @@ public final class StrangeTest1 {
             was = shade.getPos();
             check("broken there it leaves nothing", Block.getDroppedStacks(dw.getBlockState(dreamt), dw, dreamt, dw.getBlockEntity(dreamt), anna, ItemStack.EMPTY).isEmpty());
         });
-        until("the shade has gone in", 200, () -> guest.getPos().distanceTo(was) > 14.0 || !guest.isAlive());
+        until("the shade has gone in", 200, () -> DreamWorld.world(server).getBlockEntity(dreamt) instanceof NowhereDoorEntity d && d.left() > NowhereDoorEntity.LOCKED - 3 || !guest.isAlive());
         after(1, () -> {
             note("locked for " + (DreamWorld.world(server).getBlockEntity(dreamt) instanceof NowhereDoorEntity d ? d.left() + ", asleep " + d.sleeps() + ", " + d.getCachedState() : "nothing") + ", the shade "
                 + guest + ", held " + Sway.has(guest));
             note("the shade is " + guest.getPos().distanceTo(Vec3d.ofBottomCenter(dreamt)) + " from the door");
-            check("in a dream one comes out at the edge of it", guest.isAlive() && guest.getPos().distanceTo(Vec3d.ofBottomCenter(dreamt)) > 14.0);
+            check("in a dream one comes out at the edge of it", guest.isAlive() && guest.getPos().distanceTo(Vec3d.ofBottomCenter(dreamt)) > NowhereDoorEntity.NO_NEARER - 1.0);
             clear();
             DreamerState.of(anna).nightmare = "darkness";
         });

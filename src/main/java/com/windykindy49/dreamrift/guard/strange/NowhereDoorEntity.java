@@ -48,6 +48,8 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
     /** Whoever is wider or taller than this does not go through a door. */
     static final double WIDEST = 1.2, HIGHEST = 3.0;
 
+    /** In a dream nobody comes out nearer to it than so, in blocks. */
+    static final double NO_NEARER = 10.0;
     static final int KNOCKS = 1, OPENS = 2, RATTLES = 3;
     /** So long somebody who has been called may take to come; so long whoever has not come is let be; so long from the opening to the moment they are gone; and so long it stands open in all. */
     private static final int PATIENT = 200, SHY = 400, STEPS = 11, OPEN = 20;
@@ -380,8 +382,9 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
         }
         BlockPos o = DreamWorld.origin(com.windykindy49.dreamrift.core.DreamerState.of(host).home());
         Vec3d best = null;
-        double far = 10.0 * 10.0;
-        for (int i = 0; i < 160; i++) {
+        double far = NO_NEARER * NO_NEARER;
+        // (there is a great deal of nothing in a dream: with fewer looks one seldom finds more than the other end of the isle the door stands on)
+        for (int i = 0; i < 600; i++) {
             double a = world.random.nextDouble() * Math.PI * 2.0, r = 8.0 + world.random.nextDouble() * (DreamWorld.EDGE - 12.0);
             BlockPos at = BlockPos.ofFloored(o.getX() + 0.5 + Math.cos(a) * r, o.getY() + 14.0, o.getZ() + 0.5 + Math.sin(a) * r);
             for (int k = 0; k < 30 && !world.getBlockState(at.down()).isSideSolidFullSquare(world, at.down(), Direction.UP); k++) {
