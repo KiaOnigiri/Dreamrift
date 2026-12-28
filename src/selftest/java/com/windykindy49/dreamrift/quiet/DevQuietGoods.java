@@ -279,7 +279,11 @@ final class DevQuietGoods {
         after(30, () -> {
             check("in the air it costs it strength: " + moth.strength(), moth.strength() < was);
             check("and the game does not take whoever rides it for somebody who hangs there by themselves", moth.hasNoGravity());
+            moth.setPosition(moth.getX(), moth.getY() + 140.0, moth.getZ());
             p.stopRiding();
+            net.minecraft.entity.effect.StatusEffectInstance dust = p.getStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOW_FALLING);
+            check("whoever gets off high up comes down as a feather all the way", dust != null && dust.getDuration() > 380);
+            p.removeStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOW_FALLING);
             moth.discard();
             p.teleport(ow, b.getX() + 0.5, b.getY(), b.getZ() + 0.5, 0.0F, 0.0F);
             // ---- and too early

@@ -306,12 +306,14 @@ public class MoonMothEntity extends TameableEntity {
         }
     }
 
-    /** Whoever leaves it in the air has the dust of its wings on them, and comes down as a feather does. */
+    /** Whoever leaves it in the air has the dust of its wings on them, and comes down as a feather does, from however high up. */
     @Override
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
         if (passenger instanceof ServerPlayerEntity p && p.isAlive() && !this.isOnGround()) {
-            p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 200, 0, false, false, true));
+            double high = p.getY() - this.getWorld().getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, p.getBlockX(), p.getBlockZ());
+            // (a feather gets about a block farther down in two ticks, once it falls as fast as it does)
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, Math.max(200, (int)(high * 2.1) + 80), 0, false, false, true));
         }
     }
 
