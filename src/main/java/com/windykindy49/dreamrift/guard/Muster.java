@@ -194,7 +194,7 @@ public final class Muster extends PersistentState {
 
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.getTicks() % 100 == 41) {
+            if (server.getTicks() % 20 == 1) {
                 of(server).bring(server);
             }
         });
@@ -283,7 +283,7 @@ public final class Muster extends PersistentState {
             }
         }
         ServerWorld night = QuietWorld.world(server);
-        NIGHT.values().removeIf(p -> night == null || !night.isChunkLoaded(p.pos) || (p.till > 0L ? now > p.till : !night.getBlockState(p.pos).isIn(GUARDS)));
+        NIGHT.values().removeIf(p -> night == null || (p.till > 0L ? now > p.till : Ground.lies(night, p.pos) && !night.getBlockState(p.pos).isIn(GUARDS)));
     }
 
     /** How many stand within a place about this spot; and how many of this player's there are in all, but for those they have set up in a dream, which are gone with it. */
@@ -448,14 +448,11 @@ public final class Muster extends PersistentState {
         }
     }
 
-    /** Those that have been called come in the first light of the next day, and lie by whoever has called them. */
+    /** Those that have been called come in the first light of the next day, and lie by whoever has called them; to whoever has got the better of their double they come at once, that is, as soon as the ground they stand on lies there. */
     private void bring(MinecraftServer server) {
         long tod = server.getOverworld().getTimeOfDay() % 24000L, day = day(server);
-        if (tod > 12000L) {
-            return;
-        }
         List<Post> due = new ArrayList<>();
-        this.posts.values().forEach(there -> there.values().stream().filter(p -> p.called >= 0L && p.called < day).forEach(due::add));
+        this.posts.values().forEach(there -> there.values().stream().filter(p -> p.called >= 0L && (tod <= 12000L && p.called < day || won(server, p.owner, Won.DOUBLE))).forEach(due::add));
         for (Post p : due) {
             ServerPlayerEntity owner = server.getPlayerManager().getPlayer(p.owner);
             if (owner == null || !this.home(server, p, owner)) {
@@ -472,7 +469,11 @@ public final class Muster extends PersistentState {
             return false;
         }
         ServerWorld world = server.getWorld(RegistryKey.of(RegistryKeys.WORLD, new Identifier(p.world))), home = owner.getServerWorld();
-        BlockState state = world == null ? Blocks.AIR.getDefaultState() : world.getChunk(p.pos).getBlockState(p.pos);
+        if (world != null && !Ground.comes(world, p.pos, 0)) {
+            // (it is on its way: it is asked again in a moment, and the server does not wait for it)
+            return false;
+        }
+        BlockState state = world == null ? Blocks.AIR.getDefaultState() : world.getBlockState(p.pos);
         if (state.isIn(GUARDS)) {
             List<ItemStack> as = Block.getDroppedStacks(state, world, p.pos, world.getBlockEntity(p.pos), owner, ItemStack.EMPTY);
             world.setBlockState(p.pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);

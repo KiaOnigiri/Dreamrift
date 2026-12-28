@@ -4,6 +4,7 @@ import com.windykindy49.dreamrift.core.BorrowedNight;
 import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.guard.Still;
@@ -277,7 +278,7 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
     }
 
     private void lands(ServerWorld w) {
-        if (!w.isChunkLoaded(this.ground)) {
+        if (!Ground.lies(w, this.ground)) {
             this.over();
             return;
         }

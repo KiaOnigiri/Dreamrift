@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.guard.kept;
 
 import com.windykindy49.dreamrift.core.Compat;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.Still;
 import java.util.ArrayList;
@@ -82,7 +83,7 @@ final class Crater {
         ChunkPos a = new ChunkPos(at.add(-LONELY, 0, -LONELY)), b = new ChunkPos(at.add(LONELY, 0, LONELY));
         for (int cx = a.x; cx <= b.x; cx++) {
             for (int cz = a.z; cz <= b.z; cz++) {
-                if (!w.isChunkLoaded(ChunkPos.toLong(cx, cz))) {
+                if (!Ground.lies(w, cx, cz)) {
                     return false;
                 }
                 for (BlockPos p : w.getChunk(cx, cz).getBlockEntityPositions()) {
@@ -112,7 +113,7 @@ final class Crater {
         for (int i = 0; i < tries; i++) {
             double a = w.random.nextDouble() * Math.PI * 2.0, r = near + w.random.nextDouble() * (far - near);
             BlockPos column = BlockPos.ofFloored(p.getX() + Math.cos(a) * r, p.getY(), p.getZ() + Math.sin(a) * r);
-            if (!w.isChunkLoaded(column)) {
+            if (!Ground.lies(w, column)) {
                 continue;
             }
             BlockPos g = ground(w, column.getX(), column.getZ());
@@ -173,7 +174,7 @@ final class Crater {
 
     /** Whether all of it is where something can be done to it. */
     boolean here(ServerWorld w) {
-        return w.isChunkLoaded(this.floor.add(-6, 0, -6)) && w.isChunkLoaded(this.floor.add(6, 0, 6)) && w.isChunkLoaded(this.floor.add(-6, 0, 6)) && w.isChunkLoaded(this.floor.add(6, 0, -6));
+        return Ground.lies(w, this.floor.add(-6, 0, -6)) && Ground.lies(w, this.floor.add(6, 0, 6)) && Ground.lies(w, this.floor.add(-6, 0, 6)) && Ground.lies(w, this.floor.add(6, 0, -6));
     }
 
     int left() {

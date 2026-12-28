@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.guard.strange;
 
 import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.core.DreamWorld;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.Through;
@@ -50,6 +51,8 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
     static final int KNOCKS = 1, OPENS = 2, RATTLES = 3;
     /** So long somebody who has been called may take to come; so long whoever has not come is let be; so long from the opening to the moment they are gone; and so long it stands open in all. */
     private static final int PATIENT = 200, SHY = 400, STEPS = 11, OPEN = 20;
+    /** And so long at the most they stand on the threshold till the ground on the other side lies ready. */
+    private static final int LINGERS = 60;
 
     // ---- what the server knows
     /** The hour at which the lock turns back, by the time of the world. */
@@ -98,7 +101,7 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
         for (NowhereDoors.Leaf l = doors.lone(by); l != null; l = doors.lone(by)) {
             // (one that has gone without a word is struck off first)
             ServerWorld there = l.in(world.getServer());
-            if (there != null && (!there.isChunkLoaded(l.pos) || stands(there.getBlockState(l.pos)))) {
+            if (there != null && (!Ground.lies(there, l.pos) || stands(there.getBlockState(l.pos)))) {
                 break;
             }
             doors.drop(l);
@@ -112,7 +115,7 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
             // both of them say that they have found each other
             say(world, this.pos, Strange.DOOR_LOCKS, 0.8F, 0.9F);
             ServerWorld there = with.in(world.getServer());
-            if (there != null && there.isChunkLoaded(with.pos)) {
+            if (there != null && Ground.lies(there, with.pos)) {
                 say(there, with.pos, Strange.DOOR_LOCKS, 0.8F, 0.9F);
             }
         }
@@ -232,6 +235,13 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
         return new Vec3d(this.pos.getX() + 0.5 + f.getOffsetX() * side * far, this.pos.getY(), this.pos.getZ() + 0.5 + f.getOffsetZ() * side * far);
     }
 
+    /** Whether the ground before the other one lies ready. It is made ready by being asked for, and the server does not wait for it. */
+    private boolean ready(ServerWorld world) {
+        NowhereDoors.Leaf l = alone(world) ? null : NowhereDoors.of(world.getServer()).other(world, this.pos);
+        ServerWorld into = l == null ? null : l.in(world.getServer());
+        return into == null || Ground.comes(into, l.pos, 0);
+    }
+
     private void receive(ServerWorld world) {
         MobEntity m = this.guest;
         this.since++;
@@ -246,7 +256,7 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
             Direction f = side > 0 ? this.facing().getOpposite() : this.facing();
             m.refreshPositionAndAngles(at.x, m.getY(), at.z, f.asRotation(), 0.0F);
             m.setHeadYaw(f.asRotation());
-            if (this.since >= STEPS) {
+            if (this.since >= STEPS && (this.ready(world) || this.since >= STEPS + LINGERS)) {
                 this.pass(world, m);
             }
             return;
@@ -254,6 +264,7 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
         Vec3d front = this.before(this.side(m.getPos()), 0.95);
         if (this.since % 10 == 1) {
             Sway.call(m, front, 20);
+            this.ready(world);
         }
         double dx = m.getX() - front.x, dz = m.getZ() - front.z;
         if (dx * dx + dz * dz < 1.1 * 1.1 && Math.abs(m.getY() - front.y) < 1.3) {
