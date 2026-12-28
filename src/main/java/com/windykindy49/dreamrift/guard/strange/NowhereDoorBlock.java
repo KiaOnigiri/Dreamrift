@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.guard.strange;
 
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.night.Grounds;
 import com.windykindy49.dreamrift.guard.watch.Owls;
 import java.util.List;
 import net.minecraft.block.Block;
@@ -31,7 +32,6 @@ import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Properties;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
@@ -82,16 +82,10 @@ public class NowhereDoorBlock extends BlockWithEntity {
         if (pos.getY() >= world.getTopY() - 1 || !world.getBlockState(pos.up()).canReplace(ctx)) {
             return null;
         }
-        if (ctx.getPlayer() instanceof ServerPlayerEntity p && world instanceof ServerWorld here) {
-            boolean allowed = Owls.allowed(p, here, pos);
-            if (!allowed) {
-                p.sendMessage(Text.translatable("message.dreamrift.guard.elsewhere"), true);
-            }
-            // (the second of a pair does its work together with the first, and is not counted)
-            if (!allowed || (NowhereDoorEntity.alone(here) || NowhereDoors.of(here.getServer()).lone(p.getUuid()) == null) && !Muster.room(p, pos)) {
-                p.currentScreenHandler.syncState();
-                return null;
-            }
+        // (the second of a pair does its work together with the first, and is not counted)
+        boolean second = ctx.getPlayer() != null && world instanceof ServerWorld here && !NowhereDoorEntity.alone(here) && NowhereDoors.of(here.getServer()).lone(ctx.getPlayer().getUuid()) != null;
+        if (Grounds.refused(world, pos, ctx.getPlayer()) || !second && Grounds.full(ctx.getPlayer(), pos)) {
+            return null;
         }
         return this.getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
     }

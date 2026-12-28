@@ -24,7 +24,18 @@ What changed from version to version, the newest first. The in-game book says ho
 - **It is paid.** For every hour a silver one, twice as many for a night without a stir, and in the morning the Night Watchman comes to the chair with his cart: felt soles, a night light, earplugs, a nightcap, and the plans of two guards,
   one that throws pillows and one that sings. A cat of one's own can go on duty. After ten watches the Sleepless give one's bed a wide berth, after a hundred the chair folds up, and with the tenth,
   the thirtieth and the hundredth there is room for two more guards.
-- 34 chapters in the dream book, 34 deeds in a tab of their own, more than 300 sounds, 116 numbers for a server to set; `/dreamrift quiet [on|off]`, and `quiet_hours` in `dreamrift.json`.
+- 34 chapters in the dream book, 34 deeds in a tab of their own, more than 300 sounds, 117 numbers for a server to set; `/dreamrift quiet [on|off]`, and `quiet_hours` in `dreamrift.json`.
+
+**Three more on the watch: out of the hotel, from under the bed, and out of a false morning.**
+
+- **A door to nowhere.** The Porter had a pair of them under his desk, for which there was no number. They need no wall. When somebody who means ill comes by, one of them knocks from within; they go in, come out at its fellow, wherever
+  that stands, and do not remember what they had come for. Then both are locked for half a minute. A cow on a lead goes through as well; people do not.
+- **A hungry rug** is a piece off a larger one. Whoever treads on it is rolled up to the shoulders, and its owner fares no better. Those who sneak it does not hear, and a pull at its fringe has it let go. It can be carried off while it is full.
+- **A scarecrow** stands in a field in a false morning, and nearer in the next one. While nobody looks it takes one monster out of the yard, and half a minute later another; and by it nobody tramples a crop.
+- **All who stand guard can keep a watch in the Quiet Hour**, for eight drops of light each. There is as much room for them on the island as at home, and it takes none away there; and those that stand by the house are there from the first,
+  with all they have. Walls are nothing to them there, any more than to those who come. Whoever sleeps hears iron, and hardly hears light, down or a shadow.
+- **A lens for an owl** and **feed for a moonflower**, off the Night Watchman's cart. With the one an owl sees half as far again, by day too; with the other a bulb is grown at once.
+- 15 sounds, 3 deeds, 3 chapters of the book, 16 numbers for a server to set.
 
 **The Quiet Hour, the second part.** Whoever has been at it for a while finds others to sit by.
 
@@ -49,14 +60,14 @@ What changed from version to version, the newest first. The in-game book says ho
 - **One's own shadow** can be pinned to the floor by whoever has made peace with their double. It stays at its post and does what its owner does, wherever they are, half a second later: strikes with the same weapon and half as hard, shoots,
   presses a button with an empty hand. Until morning its owner has no shadow, and everybody can see that. Bright light wipes it out, and in the morning it comes home by itself.
 - **The storyteller** is a cushion with a signed book on it that reads itself aloud when somebody comes who was not asked. As many as it has pages sit down round it and listen, and those who have heard it to the end go home. In one
-  night a story has no more places than that, and whoever strikes a listener has all of them on their feet. Villagers like to listen, too.
+  night a story has no more places than that, and its reader a voice for two dozen; and whoever strikes a listener has all of them on their feet. Villagers like to listen, too.
 - **A star falls** now and then on a clear night, not far off and never near anything somebody has built: a line across the sky, a blow, a crater. Until dawn it is too hot to touch, and small thieves with sacks come and break it up, moths
   lick at it, and later the Sleepless come. Walls are nothing to them. Whoever is struck down on the way loses what they had, and it flies back. What is left in the morning is a star for the constellations and splinters that shine under water;
   the ground closes, block for block.
 - **The flower of one night** takes a week to have a bud and opens under the next full moon, once, if somebody is there to see it. Hares made of dusk come for its nectar, moths, phantoms and the Sleepless. A bottle of what they leave gives five
   quiet nights. Its first seed lies in the grass, and under a full moon the moths know where.
 - Whoever goes by and does not care for either has lost nothing: nothing of theirs is touched, and by morning there is nothing to see.
-- 114 sounds, 4 deeds, 4 chapters of the book, 31 numbers for a server to set.
+- 114 sounds, 4 deeds, 4 chapters of the book, 32 numbers for a server to set.
 
 ## 1.4.0
 

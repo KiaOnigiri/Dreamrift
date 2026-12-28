@@ -16081,6 +16081,9 @@
       ],
       "items": [
         "dreamrift:stone_owl"
+      ],
+      "grows": [
+        "quiet_watchman"
       ]
     },
     {
@@ -16291,6 +16294,9 @@
         "dreamrift:moon_petal",
         "dreamrift:moon_tea",
         "dreamrift:moon_tub"
+      ],
+      "grows": [
+        "quiet_watchman"
       ]
     },
     {
@@ -16535,6 +16541,9 @@
       ],
       "items": [
         "dreamrift:storyteller"
+      ],
+      "grows": [
+        "quiet_alarm"
       ]
     },
     {

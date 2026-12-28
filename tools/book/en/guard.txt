@@ -56,6 +56,8 @@ It hoots once for every enemy that has come, but never more than five times. If 
 
 By day the owl dozes, and notices only those who have come within twelve blocks.
 
+?quiet_watchman A lens from [[quiet_watchman|the Night Watchman]] sits on its eye like a monocle. With that the owl sees half as far again, and by day as well as by night.
+
 Phantoms are afraid of it. They come no nearer to it than twenty-four blocks, and leave alone whoever is close by it.
 
 @@ guard_owl.2
@@ -121,6 +123,8 @@ By day it sleeps with its head hanging. At dusk it opens and turns to the moon. 
 @@ guard_moonflower.1
 ## Growing one
 Set the bulb in the ground where the sky can be seen. It grows only at night, and does not mind the cold. Give it [[moon_water|moon water]], and it grows a little at once.
+
+?quiet_watchman With feed from [[quiet_watchman|the Night Watchman]] it is grown all at once. To a grown flower it gives its petals back.
 
 Where there is no ground, a tub will do.
 
@@ -253,7 +257,7 @@ As long as you look at it, it is a sack, an old coat and straw. Look away, and t
 @@ guard_scarecrow.1
 You must not get in its way by looking. While anybody has their eyes on it, or on the one it has chosen, nothing happens. Once everybody looks away it is there already, and the poles are bare. Look away once more, and it is back in its place, only with its head turned another way.
 
-It takes one, and then bides its time. It leaves alone whoever has too much life in them, until they are weaker, and whoever you have given a name, put into a boat or taken on a lead. There is no loot to be had after it and no experience, only what they had picked up somewhere themselves.
+It takes one, and then bides its time for half a minute. It leaves alone whoever has too much life in them, until they are weaker, and whoever you have given a name, put into a boat or taken on a lead. There is no loot to be had after it and no experience, only what they had picked up somewhere themselves.
 
 @@ guard_scarecrow.2
 ## In a garden
@@ -319,6 +323,10 @@ Whoever sat down near the end has understood nothing, and is as cross as before.
 
 ## What it reads
 Anything, as long as there is something to listen to. An empty page holds nobody, and neither do two that are alike. It can manage twelve at a time.
+
+Change the book as often as you like, but its voice lasts for two dozen guests in a night. After that the storyteller is hoarse till morning.
+
+?quiet_alarm [[quiet_alarm|Alarm clocks]] have no ears. They will not sit down to listen.
 
 @@ guard_storyteller.3
 ## What one must not do

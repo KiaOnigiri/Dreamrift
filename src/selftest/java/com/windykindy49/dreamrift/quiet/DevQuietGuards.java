@@ -138,6 +138,11 @@ public final class DevQuietGuards {
         return p.getInventory().count(i);
     }
 
+    /** So many drops of light, in a pocket they do not have their hand in. */
+    private static void purse(int drops) {
+        p.getInventory().setStack(20, new ItemStack(QuietThings.MOONLIGHT, drops));
+    }
+
     /** They stand beside this, and click on the upper side of it with that in their hand. */
     private static boolean clicks(ServerPlayerEntity who, ServerWorld w, ItemStack what, BlockPos on, boolean sneaks) {
         who.teleport(w, on.getX() + 0.5, on.getY() + 1.0, on.getZ() - 1.5, 0.0F, 30.0F);
@@ -432,7 +437,7 @@ public final class DevQuietGuards {
             calm(true);
             // (whatever they had in their hand they have in their pockets no more)
             p.getInventory().clear();
-            p.getInventory().insertStack(new ItemStack(QuietThings.MOONLIGHT, 20));
+            purse(20);
             light = have(QuietThings.MOONLIGHT);
             check("nobody is on the roll of the island", roll() == 0);
             if (armour) {
@@ -555,7 +560,7 @@ public final class DevQuietGuards {
         after(2, () -> {
             calm(true);
             p.getInventory().clear();
-            p.getInventory().insertStack(new ItemStack(QuietThings.MOONLIGHT, 60));
+            purse(60);
             // (one, and as many more as they have for whomever they have got the better of)
             Muster.AT_FIRST = 1;
             note("they have room for " + Muster.places(DreamerState.of(p)));
@@ -583,7 +588,7 @@ public final class DevQuietGuards {
             // once more each of a sort that keeps something anywhere: a shadow, a candle, a door, a story
             calm(true);
             p.getInventory().clear();
-            p.getInventory().insertStack(new ItemStack(QuietThings.MOONLIGHT, 60));
+            purse(60);
             sets(p, duty.world, ShadeGuards.SHADOW_PIN, here());
             lights(p, duty.world, stand(duty.world, isl(9, 0, -8)));
             sets(p, duty.world, Strange.NOWHERE_DOOR_ITEM, isl(15, 0, -4));

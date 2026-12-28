@@ -55,6 +55,8 @@ public final class TerrorFight {
     public static final int ARENA = 13;
     /** How long a wound of the shadow keeps the body open, and how long the body lies struck down when the shadow falls. */
     public static int WOUND = 100, STUN = 260;
+    /** Holds the ground of its nightmare as long as the fight goes on: whoever is put to sleep is there at once, and the server does not wait for the ground. */
+    private static final net.minecraft.server.world.ChunkTicketType<UUID> PLACE = net.minecraft.server.world.ChunkTicketType.create("dreamrift_terror", UUID::compareTo, 100);
     private static final Map<UUID, TerrorFight> FIGHTS = new HashMap<>();
     private static int nextPlot;
 
@@ -69,6 +71,8 @@ public final class TerrorFight {
     private float shadowHealth = -1.0F;
     public long woundedUntil, stunUntil;
     private int empty;
+    /** Whether anything has been laid for its nightmare yet. */
+    private boolean laid;
 
     private TerrorFight(UUID boss, BlockPos altar, int level, int players) {
         this.boss = boss;
@@ -171,6 +175,10 @@ public final class TerrorFight {
     /** Once a second from the Terror itself: a fight no one is left in ends. */
     public void second(NightTerrorEntity boss) {
         ServerWorld world = (ServerWorld)boss.getWorld();
+        ServerWorld dreams = DreamWorld.world(world.getServer());
+        if (dreams != null) {
+            dreams.getChunkManager().addTicket(PLACE, new net.minecraft.util.math.ChunkPos(DreamWorld.origin(this.plot)), 3, this.boss);
+        }
         this.sleepers.removeIf(id -> {
             ServerPlayerEntity p = world.getServer().getPlayerManager().getPlayer(id);
             return p == null || !SleepManager.isAsleep(p);
@@ -215,6 +223,7 @@ public final class TerrorFight {
 
     /** The hall of the crypt as the nightmare has it: the same floor, the same altar, no walls, and nothing under it. */
     private void build(ServerWorld dreams, BlockPos o) {
+        this.laid = true;
         wipe(dreams, o);
         for (int dz = -ARENA; dz <= ARENA; dz++) {
             for (int dx = -ARENA; dx <= ARENA; dx++) {
@@ -309,7 +318,9 @@ public final class TerrorFight {
             }
         }
         this.sleepers.clear();
-        wipe(DreamWorld.world(world.getServer()), DreamWorld.origin(this.plot));
+        if (this.laid) {
+            wipe(DreamWorld.world(world.getServer()), DreamWorld.origin(this.plot));
+        }
     }
 
     /** No one is left to fight: the Terror goes back where it came from, and the candles are spent. */

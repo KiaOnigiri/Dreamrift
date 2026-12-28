@@ -113,6 +113,8 @@ A sleeper hears as sculk does. Nearer than eight blocks every step is heard, far
 
 **Quiet:** sneaking, going barefoot, striking with [[quiet_pillow|a pillow]].
 
+Guards are heard as well. Iron is loud; light, down and a shadow make hardly a sound.
+
 **Wool and carpets** deaden whatever walks on them, and whatever is behind them. Lay them by day, and the night is half as hard.
 
 [[quiet_watchman|Felt soles]] make any boots silent.
@@ -167,7 +169,11 @@ It is left by everyone who is driven off: a drop, or two, or three. What is not 
 
 @@ quiet_light.1
 ## Guards
-Any guard you have brought along stands up on the island for **eight drops**. What you are given in the evening is enough for the first.
+Whoever guards this house awake stands here as well, in the same place.
+
+Others you bring along: any of them stands up on the island for **eight drops**, and what you are given in the evening is enough for the first. There is as much room as awake, and it takes none away at home.
+
+Walls are nothing to them either: they see and strike right through.
 
 A guard that has been knocked about is mended with a drop: use one on it.
 
@@ -588,6 +594,8 @@ On the morning after a watch he comes to the chair with his cart. He takes silve
 **Felt soles.** Use them in your hand, and your boots are silent. A guard that walks can have them as well.
 
 **Moonflower feed** makes anything else grow too, and at once.
+
+**A lens** for one eye, and that [[guard_owl|an owl's]].
 
 **Plans** of [[quiet_thrower|a pillow thrower]] and of [[quiet_box|a lullaby box]].
 
