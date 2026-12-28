@@ -624,6 +624,23 @@ public final class DevShadeGuards {
                 it().tick();
             }
             note("the guards: a pinned shadow takes " + String.format("%.4f", (System.nanoTime() - t) / 2000.0 / 1.0E6) + " ms a tick");
+            for (int i = 0; i < 100; i++) {
+                double a = i * 2.4, r = 3.0 + i * 37 % 100 * 0.1;
+                stand(EntityType.HUSK, Math.cos(a) * r, Math.sin(a) * r, false);
+            }
+        });
+        after(3, () -> {
+            Vec3d eyes = Vec3d.ofCenter(at.up());
+            int[] asked = new int[1];
+            long t = System.nanoTime();
+            for (int k = 0; k < 20; k++) {
+                Foes.first(ow, eyes, 16.0, e -> {
+                    asked[0]++;
+                    return Foes.monster(e) && com.windykindy49.dreamrift.guard.Through.sees(ow, eyes, e);
+                });
+            }
+            note("the guards: twenty that look for one enemy among a hundred ask " + asked[0] + " times whether one is to be seen, and take " + String.format("%.3f", (System.nanoTime() - t) / 1.0E6) + " ms together");
+            check("they ask that of few", asked[0] >= 20 && asked[0] < 20 * 40);
         });
         after(3, () -> {
             clear(20);
