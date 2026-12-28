@@ -46,7 +46,7 @@ public final class ShadeGuards {
     private static final RegistryKey<DamageType> BY_SHADOW = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Dreamrift.id("pinned_shadow"));
 
     // ---- the teller of tales
-    public static final Storyteller STORYTELLER = Registry.register(Registries.BLOCK, Dreamrift.id("storyteller"), new Storyteller(FabricBlockSettings.create().mapColor(MapColor.PURPLE).strength(1.5F).sounds(ModSoundGroups.DREAMWOOD).nonOpaque()
+    public static final Storyteller STORYTELLER = Registry.register(Registries.BLOCK, Dreamrift.id("storyteller"), new Storyteller(FabricBlockSettings.create().mapColor(MapColor.SPRUCE_BROWN).strength(1.5F).sounds(ModSoundGroups.DREAMWOOD).nonOpaque()
         .luminance(StorytellerEntity::light).pistonBehavior(PistonBehavior.BLOCK)));
     public static final BlockEntityType<StorytellerEntity> STORYTELLER_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("storyteller"), FabricBlockEntityTypeBuilder.create(StorytellerEntity::new, STORYTELLER).build());
     public static final Item STORYTELLER_ITEM = item("storyteller", NightGuards.standing(STORYTELLER, new FabricItemSettings().maxCount(16)));
