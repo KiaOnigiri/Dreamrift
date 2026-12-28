@@ -138,52 +138,6 @@ def sleepless():
     s.tone('foot', 'front', 1, 1, -0.3)
     s.save('entity/sleepless.png'); eyes.save('entity/sleepless_eyes.png')
 
-@creature
-def sleepless_toy():
-    """The same as it is by a drawing pin: thirteen pixels high, and so in flat tones, with one pixel over another for an eye."""
-    s, eyes = Skin(64, 32), Skin(64, 32)
-    deep, robe, light, rim = [rgb(c) for c in ('151028', '211a3e', '2f2656', '42387a')]
-    pale, grey, void, blue, dim = [rgb(c) for c in ('918ca8', '6a6584', '050309', '5f8ad4', '35509e')]
-    for name, u, v, w, h, d in (('robe', 0, 0, 4, 6, 3), ('cape', 14, 0, 5, 3, 4), ('skirt', 32, 0, 5, 3, 3), ('hood', 0, 9, 5, 5, 4), ('tip', 18, 9, 2, 2, 2), ('tip_end', 26, 9, 1, 1, 2),
-                                ('sleeve', 32, 6, 2, 3, 2), ('fore', 40, 6, 1, 3, 1), ('hand', 44, 6, 1, 1, 1), ('leg', 48, 6, 2, 3, 2)):
-        s.box(name, u, v, w, h, d, [robe], plain, edges=0)
-        for face, (_, _, fw, fh) in s.faces(name).items():
-            for y in range(fh):
-                for x in range(fw):
-                    sx = s.strip_x(name, face, x)
-                    if name in ('fore', 'hand'):
-                        c = blue if name == 'fore' and y == 1 and face not in ('top', 'bottom') else pale if face == 'front' else grey
-                    elif name == 'leg':
-                        c = robe if y == 0 or face == 'top' else grey if y == 1 else pale if face == 'front' else grey
-                    elif name == 'tip_end':
-                        c = blue if face in ('back', 'top') else dim
-                    elif face == 'top':
-                        c = rim if name in ('hood', 'cape') else light
-                    elif face == 'bottom':
-                        c = deep
-                    else:
-                        c = light if y == 0 else deep if sx % 4 == 2 else robe                  # a fold every fourth column
-                        if name == 'cape' and y == fh - 1 and sx % 3 == 1 or name == 'sleeve' and y == fh - 1 and sx % 2:
-                            c = dim                                                             # darned along the edge
-                    s.put(name, face, x, y, c)
-    for x in range(4):
-        s.put('robe', 'front', x, 5, dim if x % 2 else blue)                                    # its belt of thread
-    for face, x, y, sx in s.each('skirt'):
-        if y == 2 and sx % 5 in (1, 3):
-            s.put('skirt', face, x, y, (0, 0, 0, 0))
-    s.clear('skirt', 'bottom')
-    for y in range(1, 5):
-        for x in range(1, 4):
-            s.put('hood', 'front', x, y, void)
-    for x in range(5):
-        for y in range(5):
-            if x in (0, 4) or y == 0:
-                s.put('hood', 'front', x, y, rim)
-    for x in (1, 3):
-        shine(s, eyes, 'hood', 'front', x, 2, rgb('ffd866'), day=0.45, night=0.8)
-        shine(s, eyes, 'hood', 'front', x, 3, rgb('e8892a'), day=0.45, night=0.8)
-    s.save('entity/sleepless_toy.png'); eyes.save('entity/sleepless_toy_eyes.png')
-
 # ------------------------------------------------------------------ brushes for those who go on two legs
 def calm(depth=0.045, cell=4.0):
     """Quiet stuff: broad patches a tone apart, longer than they are wide."""

@@ -139,7 +139,6 @@ public final class DreamriftClient implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(DreamMothModel.LAYER, DreamMothModel::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(DrowserModel.LAYER, DrowserModel::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(SleeplessModel.LAYER, SleeplessModel::texturedModelData);
-        EntityModelLayerRegistry.registerModelLayer(SleeplessModel.TOY, SleeplessModel::toyModelData);
         EntityRendererRegistry.register(ModEntities.DREAM_MOTH, MobRenderers.Moth::new);
         EntityRendererRegistry.register(ModEntities.DROWSER, MobRenderers.Drowser::new);
         EntityRendererRegistry.register(ModEntities.SLEEPLESS, MobRenderers.Sleepless::new);

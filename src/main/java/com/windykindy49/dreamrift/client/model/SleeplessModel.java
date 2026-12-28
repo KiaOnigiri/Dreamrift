@@ -20,7 +20,7 @@ import net.minecraft.util.math.MathHelper;
  * and its hem has come apart into threads.
  */
 public class SleeplessModel extends EntityModel<SleeplessEntity> {
-    public static final EntityModelLayer LAYER = new EntityModelLayer(Dreamrift.id("sleepless"), "main"), TOY = new EntityModelLayer(Dreamrift.id("sleepless_toy"), "main");
+    public static final EntityModelLayer LAYER = new EntityModelLayer(Dreamrift.id("sleepless"), "main");
     private final ModelPart body, skirt, head, tip, tipEnd, rightArm, leftArm, rightFore, leftFore, rightHand, leftHand, rightLeg, leftLeg;
     private float sunk;
 
@@ -71,25 +71,6 @@ public class SleeplessModel extends EntityModel<SleeplessEntity> {
         top.addChild("left_leg", ModelPartBuilder.create().uv(105, 15).mirrored().cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 9.0F, 3.0F)
             .uv(41, 26).cuboid(-1.5F, 9.0F, -2.8F, 3.0F, 2.0F, 4.0F), ModelTransform.pivot(2.1F, 13.0F, 0.5F));
         return TexturedModelData.of(data, 128, 64);
-    }
-
-    /** What it is by a drawing pin: of the same parts, so that it moves as it always does, but thirteen pixels high and in no more pixels than that. */
-    public static TexturedModelData toyModelData() {
-        ModelData data = new ModelData();
-        ModelPartData top = data.getRoot();
-        ModelPartData body = top.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-2.0F, -5.0F, -1.5F, 4.0F, 6.0F, 3.0F).uv(14, 0).cuboid(-2.5F, -6.0F, -2.0F, 5.0F, 3.0F, 4.0F), ModelTransform.of(0.0F, 20.0F, 0.0F, 0.24F, 0.0F, 0.0F));
-        body.addChild("skirt", ModelPartBuilder.create().uv(32, 0).cuboid(-2.5F, -1.0F, -1.5F, 5.0F, 3.0F, 3.0F), ModelTransform.rotation(-0.24F, 0.0F, 0.0F));
-        ModelPartData head = body.addChild("head", ModelPartBuilder.create().uv(0, 9).cuboid(-2.5F, -5.0F, -2.5F, 5.0F, 5.0F, 4.0F), ModelTransform.pivot(0.0F, -5.0F, -1.0F));
-        ModelPartData tip = head.addChild("tip", ModelPartBuilder.create().uv(18, 9).cuboid(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 2.0F), ModelTransform.pivot(0.0F, -4.0F, 1.5F));
-        tip.addChild("tip_end", ModelPartBuilder.create().uv(26, 9).cuboid(-0.5F, -0.5F, 0.0F, 1.0F, 1.0F, 2.0F), ModelTransform.pivot(0.0F, 0.0F, 2.0F));
-        for (int side = -1; side < 2; side += 2) {
-            ModelPartBuilder sleeve = ModelPartBuilder.create().uv(32, 6), leg = ModelPartBuilder.create().uv(48, 6);
-            ModelPartData arm = body.addChild(side < 0 ? "right_arm" : "left_arm", (side < 0 ? sleeve : sleeve.mirrored()).cuboid(-1.0F, -0.5F, -1.0F, 2.0F, 3.0F, 2.0F), ModelTransform.pivot(side * 3.0F, -5.0F, 0.0F));
-            ModelPartData fore = arm.addChild("fore", ModelPartBuilder.create().uv(40, 6).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.pivot(0.0F, 2.0F, 0.0F));
-            fore.addChild("hand", ModelPartBuilder.create().uv(44, 6).cuboid(-0.5F, -0.2F, -0.5F, 1.0F, 1.0F, 1.0F), ModelTransform.pivot(0.0F, 3.0F, 0.0F));
-            top.addChild(side < 0 ? "right_leg" : "left_leg", (side < 0 ? leg : leg.mirrored()).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 2.0F), ModelTransform.pivot(side, 21.0F, 0.0F));
-        }
-        return TexturedModelData.of(data, 64, 32);
     }
 
     @Override
