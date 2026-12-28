@@ -316,7 +316,14 @@ public class MoonMothEntity extends TameableEntity {
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
         if (passenger instanceof ServerPlayerEntity p && p.isAlive() && !this.isOnGround()) {
-            double high = p.getY() - this.getWorld().getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, p.getBlockX(), p.getBlockZ());
+            // (whoever comes down so slowly gets some way to the side too: the lowest ground round about counts, and not the hill they are above)
+            int low = Integer.MAX_VALUE;
+            for (int x = -24; x <= 24; x += 12) {
+                for (int z = -24; z <= 24; z += 12) {
+                    low = Math.min(low, this.getWorld().getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, p.getBlockX() + x, p.getBlockZ() + z));
+                }
+            }
+            double high = p.getY() - low;
             // (a feather gets about a block farther down in two ticks, once it falls as fast as it does)
             p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, Math.max(200, (int)(high * 2.1) + 80), 0, false, false, true));
         }

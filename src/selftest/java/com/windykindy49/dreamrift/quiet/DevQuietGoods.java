@@ -275,12 +275,13 @@ final class DevQuietGoods {
             moth = all.get(0);
             check("and heeds whoever has sat there", moth.isOwner(p) && moth.hatching());
         });
-        after(110, () -> {
-            check("its wings are dry", !moth.hatching());
+        // (they dry only while the game goes on where it is, and that begins a little after somebody is back there)
+        until("its wings are dry", 900, () -> !moth.hatching());
+        after(1, () -> {
             p.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
             p.setSneaking(false);
             moth.interact(p, Hand.MAIN_HAND);
-            check("one can sit on it", p.getVehicle() == moth && moth.getControllingPassenger() == p);
+            check("one can sit on it, " + (moth.getY() - spot.getY()) + " above where it hung", p.getVehicle() == moth && moth.getControllingPassenger() == p);
             was = moth.strength();
             moth.setPosition(moth.getX(), moth.getY() + 20.0, moth.getZ());
             moth.setOnGround(false);
@@ -293,7 +294,19 @@ final class DevQuietGoods {
             moth.updatePassengerPosition(p);
             p.stopRiding();
             net.minecraft.entity.effect.StatusEffectInstance dust = p.getStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOW_FALLING);
-            check("whoever gets off high up comes down as a feather all the way", dust != null && dust.getDuration() > 380);
+            // (how long the way down takes to the lowest ground they can drift to, as the game counts it)
+            int low = Integer.MAX_VALUE, takes = 0;
+            for (int x = -24; x <= 24; x += 4) {
+                for (int z = -24; z <= 24; z += 4) {
+                    low = Math.min(low, ow.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, p.getBlockX() + x, p.getBlockZ() + z));
+                }
+            }
+            for (double y = p.getY(), v = 0.0; y > low; takes++) {
+                v = (v - 0.01) * 0.98;
+                y += v;
+            }
+            check("whoever gets off high up comes down as a feather all the way: from " + (int)p.getY() + " to " + low + " it takes " + takes + ", and the dust lasts "
+                + (dust == null ? 0 : dust.getDuration()), p.getY() - low > 100.0 && dust != null && dust.getDuration() >= takes);
             p.removeStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOW_FALLING);
             moth.discard();
             p.teleport(ow, b.getX() + 0.5, b.getY(), b.getZ() + 0.5, 0.0F, 0.0F);
