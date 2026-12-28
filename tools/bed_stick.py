@@ -401,9 +401,32 @@ def sticker(name):
     return img
 
 
+# ------------------------------------------------------------------ as they are on what one wears: five pixels by five, for there a sticker is no larger, and its pixels are no smaller than those of the cloth
+SMALL = {
+    'pirates_height': '.rr.. yrkr. .rbr. .rrbr nnnnn', 'pirates_water': '..nr. .wn.. .wnww nnnnn bcbcb', 'pirates_storm': 'nkkkk nkwwk nkwwk nkkkk n....', 'pirates_silence': '.iii. imimi imimi .imi. ..i..',
+    'space_height': '..r.. .www. .wcw. rwwwr ..o..', 'space_water': '.ooo. oyooc oocco ccooo .oyo.', 'space_storm': '...cc ..cwc .cwc. yyc.. yy...', 'space_silence': '.www. wbcbw wbbbw .www. orwro',
+    'castle_height': '..r.. .ppp. ppppp .iki. .iii.', 'castle_water': 'oww.. .w... .wwww wwwww bcbcb', 'castle_storm': 'ee... keoll .eeel .eeee .e..e', 'castle_silence': 'y.y.y y.y.y yyyyy yrycy YYYYY',
+    'dinos_height': 'o...o oo.oo .ooo. ..oo. ..y..', 'dinos_water': 'bb... kb... .b.bb .bbbb ccccc', 'dinos_storm': '.gg.. ..r.. .nrn. nnrnn eeeee', 'dinos_silence': '.www. wwewe wewww wwwew .www.',
+    'dacha_height': '.yyy. ynnny .yyy. ..e.. .eee.', 'dacha_water': '.yy.. oky.. .yyyy .yyyy bcbcb', 'dacha_storm': '.gg.. ..i.. YyyyY .yyy. .YYY.', 'dacha_silence': 'o...o ooooo okoko owiwo .ooo.',
+    'book1': 'g...g ggggg gkgkg gwiwg .ggg.', 'book2': '..r.. .rrr. rrrrr iciyi iiiei', 'book3': 'y.y.y .yyy. ykyky .yyy. y.y.y', 'friend': '.y... yyy.. yky.c .y.cc ..ccc',
+}
+
+
+def worn():
+    """All of them on one sheet, eight to a row, each in the corner of a square of eight."""
+    img = Image.new('RGBA', (64, 32), CLEAR)
+    for i, n in enumerate(STICKERS):
+        for y, row in enumerate(SMALL[n].split()):
+            for x, ch in enumerate(row):
+                if ch != '.':
+                    img.putpixel((i % 8 * 8 + x, i // 8 * 8 + y), rgb(INKS[ch]))
+    return img
+
+
 def main():
     for n in ART:
         save(sticker(n), f'item/bed_sticker_{n}.png')
+    save(worn(), 'entity/bed/stickers.png')
     print(len(ART), 'stickers')
 
 
