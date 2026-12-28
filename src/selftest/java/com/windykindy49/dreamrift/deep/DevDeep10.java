@@ -460,6 +460,8 @@ public final class DevDeep10 {
             was = v.open();
             holds(ItemStack.EMPTY);
             ocean.calm = false;
+            // (another sitting may have had the better of her with this one: here it is the first time)
+            com.windykindy49.dreamrift.core.DreamerState.of(p).memory.remove("keepsake.insomnia");
             level = p.totalExperience;
             HEARD.clear();
             DevDeepDoor.heard(p);
