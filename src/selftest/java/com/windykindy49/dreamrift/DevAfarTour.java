@@ -372,10 +372,10 @@ final class DevAfarTour {
         add("night_morning", 300, (one, two) -> { }, null);
     }
 
-    /** The quiet hour, in four parts: a child, who wakes of it; a smith, till the First Cockerel is beaten and the man with the cart has come; an egg; a bed of plants. */
+    /** The quiet hour, in five parts: a child, and a smith, the one through the first half of a night and the other through the second, and both wake; the First Cockerel, and the man with the cart in the morning; an egg; a bed of plants. */
     private static void quiet() {
-        for (int part = 0; part < 4; part++) {
-            if (!mine(part, 4)) {
+        for (int part = 0; part < 5; part++) {
+            if (!mine(part, 5)) {
                 continue;
             }
             int kind = part;
@@ -392,17 +392,18 @@ final class DevAfarTour {
                     int hour = h;
                     each(k + "hour" + (h + 1), 200, p -> DevQuietTour.late(p, hour * 60 + 6), null);
                 }
-            } else {
+            } else if (part > 2) {
                 each(k + "late", 60, p -> DevQuietTour.late(p, 95), null);
                 add(k + "comes", 400, (one, two) -> DevQuietTour.comes(one, kind == DevQuietTour.GARDEN), null);
             }
             reload("quiet" + (part + 1));
-            if (part == 1) {
-                add(k + "cock", 700, (one, two) -> DevQuietTour.cock(one), null);
+            if (kind == DevQuietTour.COCK) {
+                each(k + "late", 40, p -> DevQuietTour.late(p, 470), null);
+                add(k + "cock", 520, (one, two) -> DevQuietTour.cock(one), null);
                 add(k + "beats", 700, (one, two) -> DevQuietTour.beats(one), (one, two) -> !DevQuietTour.there(one) && !DevQuietTour.there(two));
             } else {
                 add(k + "ends", 700, (one, two) -> {
-                    if (kind == 0) {
+                    if (kind < DevQuietTour.COCK) {
                         DevQuietTour.wakes(one);
                     } else {
                         DevQuietTour.ends(one);
@@ -410,7 +411,7 @@ final class DevAfarTour {
                 }, (one, two) -> !DevQuietTour.there(one) && !DevQuietTour.there(two));
             }
             each(k + "back", 200, p -> { }, null);
-            if (part == 1) {
+            if (kind == DevQuietTour.COCK) {
                 add(k + "man", 200, (one, two) -> DevQuietTour.morning(one), null);
             }
         }
@@ -558,6 +559,7 @@ final class DevAfarTour {
             server.stop(false);
             return;
         }
+        DevQuietTour.tick(one);
         boolean through = false;
         if (at >= 0) {
             Step s = STEPS.get(at);
