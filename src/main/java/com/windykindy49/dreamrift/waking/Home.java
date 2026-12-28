@@ -134,9 +134,9 @@ final class Home {
         return this.at(p).isOpaqueFullCube(this.shot, p);
     }
 
-    /** Whether a thing stands level on this, over all of it. */
+    /** Whether a thing stands level on this, over all of it. (A path is a hair lower than what lies about it, and a floor all the same.) */
     boolean bears(BlockPos p) {
-        return this.at(p).isSideSolidFullSquare(this.shot, p, Direction.UP);
+        return this.at(p).isSideSolidFullSquare(this.shot, p, Direction.UP) || this.at(p).isOf(Blocks.DIRT_PATH);
     }
 
     /** Whether this spot is out of doors: under the sky, or under no more than an eave or a doorway with the sky a step or two away. */

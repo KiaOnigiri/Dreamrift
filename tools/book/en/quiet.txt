@@ -47,7 +47,7 @@ There is room for four chairs. Whoever's night is open to the one who set the ch
 Whoever has never slept by [[headboard|a headboard]] does not nod off on the chair: the head simply does not sink.
 
 @@ quiet_chair.2
-Planks, wool, a bottle of night and two threads of dream.
+Planks, wool, a bottle of night and two dream threads.
 
 // ------------------------------------------------------------
 @@ quiet_island.title
@@ -115,7 +115,7 @@ A sleeper hears as sculk does. Nearer than eight blocks every step is heard, far
 
 Guards are heard as well. Iron is loud; light, down and a shadow make hardly a sound.
 
-**Wool and carpets** deaden whatever walks on them, and whatever is behind them. Lay them by day, and the night is half as hard.
+**Wool and carpets** deaden whatever walks on them, and a wall of wool keeps in what is behind it as well. Lay carpets by day, and the night is half as hard.
 
 [[quiet_watchman|Felt soles]] make any boots silent.
 
@@ -377,7 +377,7 @@ While he draws breath and crows nothing harms him. But a crow can be **stopped**
 
 **With a pillow in his beak.** Throw it while that is open.
 
-**With a thread about his neck.** Use a thread of dream, a string or a lead while you look at him, and pull by using it again.
+**With a thread about his neck.** Use a dream thread, a string or a lead while you look at him, and pull by using it again.
 
 **With a cloth over his head.** Climb the roof and throw a carpet over him. He will think it is night already.
 
@@ -447,7 +447,7 @@ Watch by a child to the end
 An ordinary candle that burns, of any colour. It has to be brought through till morning, and that is all.
 
 @@ quiet_candle.1
-Those come who put things out: [[quiet_draught|draughts]] and [[quiet_shadow|shadows]]. And drops, if they fall right into the flame.
+Those come who put things out: [[quiet_draught|draughts]] and [[quiet_shadow|shadows]]. The Sleepless pinch the wick between two fingers. Drops hiss, if they fall right into the flame.
 
 **Hold your hands about the flame:** keep the right button down. Behind two hands a gust is hardly felt.
 
@@ -469,7 +469,7 @@ Find what the First Cockerel has left behind
 They say a cock lays an egg once in his life. This one does it now and then. There is a tapping inside.
 
 @@ quiet_egg.1
-Set it on the floor, a chair beside it, and sit down by night. An egg needs **warmth**: a fire or a bright lamp close by, or better, your hands.
+Set it on the floor, a chair beside it, and sit down by night. An egg needs **warmth**: a fire or a bright lamp no more than three blocks off, or better, your hands.
 
 [[quiet_chill|The Chill]] comes for that warmth. And the Sleepless come simply to break it.
 
@@ -587,7 +587,7 @@ Meet whoever comes to the chair in the morning
 On the morning after a watch he comes to the chair with his cart. He takes silver hours, and nothing else.
 
 @@ quiet_watchman.1
-**Carpets** and **threads of dream**, to save you the errand.
+**Carpets**, **dream threads** and **bottles of night**, to save you the errand.
 
 **A night light.** Near it one sleeps in peace, and no draught blows it out. Touch it, and there are stars on the walls, or moons, or fish.
 
