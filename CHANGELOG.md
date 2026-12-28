@@ -165,6 +165,9 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
 - A trophy that stands in a dream is not lost under a path that is laid there after it.
 - Whoever is taken on the moment a dream begins opens their eyes where they are, and not ten seconds later.
 - The door that yesterday goes out by stands open for whoever goes after it, though a neighbour should shut it.
+- Everything that can be set down has been set down and broken again, by its tool and by hand, at each of its parts, by one who creates, and with what it stood on taken away. Leaves of the sleep tree can be had by shears or with
+  Silk Touch, onirite ore with Silk Touch, and Fortune brings more out of it. A moth lantern gives its pollen and a clam its pearl when it is taken up, and a cone of incense that has burnt halfway is no new one afterwards. The stone
+  owl is not lost to whoever strikes it with the bare hand. Shears go through cloth by the block as through wool. No piston takes one half of a wardrobe, a bath or a piano away from the other.
 - What stands about a spot of the plane is thought out beside the game: the first step onto it, a raft or a ruin no longer have the server stand still for a second or more.
 
 ## 1.3.1

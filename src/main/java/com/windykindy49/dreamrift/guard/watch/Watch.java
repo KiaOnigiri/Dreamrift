@@ -55,7 +55,7 @@ public final class Watch {
 
     // ---- the owl
     public static final StoneOwlBlock STONE_OWL = Registry.register(Registries.BLOCK, Dreamrift.id("stone_owl"), new StoneOwlBlock(FabricBlockSettings.create().mapColor(MapColor.PALE_PURPLE)
-        .strength(2.0F, 9.0F).requiresTool().sounds(ModSoundGroups.DREAMSTONE).nonOpaque().dynamicBounds().pistonBehavior(PistonBehavior.BLOCK)));
+        .strength(2.0F, 9.0F).sounds(ModSoundGroups.DREAMSTONE).nonOpaque().dynamicBounds().pistonBehavior(PistonBehavior.BLOCK)));
     public static final Item STONE_OWL_ITEM = Registry.register(Registries.ITEM, Dreamrift.id("stone_owl"), new BlockItem(STONE_OWL, new FabricItemSettings()));
     public static final BlockEntityType<StoneOwlBlockEntity> STONE_OWL_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("stone_owl"),
         FabricBlockEntityTypeBuilder.create(StoneOwlBlockEntity::new, STONE_OWL).build());

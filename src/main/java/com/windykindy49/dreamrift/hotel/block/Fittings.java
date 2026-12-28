@@ -836,7 +836,7 @@ public final class Fittings {
         protected final Map<Direction, VoxelShape> right;
 
         public Wide(Settings settings, double[] left, double[] right) {
-            super(settings, left);
+            super(settings.pistonBehavior(net.minecraft.block.piston.PistonBehavior.BLOCK), left);
             this.right = Shapes.of(right);
             this.setDefaultState(this.getDefaultState().with(PART, Part.LEFT));
         }

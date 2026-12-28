@@ -13,6 +13,7 @@ import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.block.enums.StairShape;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.pathing.NavigationType;
@@ -648,7 +649,7 @@ public class Furniture extends Block {
     /** A heavy curtain in a doorway. One walks through it, but nothing sees through it. */
     public static class Portiere extends Coloured {
         public Portiere(Settings settings, double... boxes) {
-            super(settings, boxes);
+            super(settings.pistonBehavior(PistonBehavior.BLOCK), boxes);
             this.setDefaultState(this.getDefaultState().with(HALF, DoubleBlockHalf.LOWER));
         }
 
@@ -685,10 +686,23 @@ public class Furniture extends Block {
         }
 
         @Override
+        public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+            quietly(this, world, pos, state, player);
+            super.onBreak(world, pos, state, player);
+        }
+
+        @Override
         public void onEntityCollision(BlockState state, World world, BlockPos pos, net.minecraft.entity.Entity entity) {
             if (!world.isClient() && state.get(HALF) == DoubleBlockHalf.LOWER && entity instanceof LivingEntity && entity.age % 8 == 0 && entity.getVelocity().horizontalLengthSquared() > 0.001) {
                 world.playSound(null, pos, HotelSounds.CURTAIN, SoundCategory.BLOCKS, 0.35F, 1.0F);
             }
+        }
+    }
+
+    /** Whoever creates has nothing of what they break: with the upper half the lower one goes, and leaves nothing either. */
+    static void quietly(Block of, World world, BlockPos pos, BlockState state, PlayerEntity player) {
+        if (!world.isClient() && player.isCreative() && state.get(HALF) == DoubleBlockHalf.UPPER && world.getBlockState(pos.down()).isOf(of)) {
+            world.setBlockState(pos.down(), Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
         }
     }
 
@@ -699,7 +713,8 @@ public class Furniture extends Block {
         protected final Map<Direction, VoxelShape> upper;
 
         public Tall(Settings settings, double[] lower, double[] upper) {
-            super(settings, lower);
+            // (no piston takes one half of it away from the other)
+            super(settings.pistonBehavior(PistonBehavior.BLOCK), lower);
             this.upper = Shapes.of(upper);
             this.setDefaultState(this.getDefaultState().with(HALF, DoubleBlockHalf.LOWER));
         }
@@ -737,12 +752,7 @@ public class Furniture extends Block {
 
         @Override
         public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-            if (!world.isClient() && player.isCreative() && state.get(HALF) == DoubleBlockHalf.UPPER) {
-                BlockState low = world.getBlockState(pos.down());
-                if (low.isOf(this)) {
-                    world.setBlockState(pos.down(), Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
-                }
-            }
+            quietly(this, world, pos, state, player);
             super.onBreak(world, pos, state, player);
         }
     }

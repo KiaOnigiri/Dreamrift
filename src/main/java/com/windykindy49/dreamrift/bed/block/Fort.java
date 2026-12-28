@@ -111,7 +111,7 @@ public final class Fort {
         private static final VoxelShape SHAPE = Block.createCuboidShape(5.0, 0.0, 5.0, 11.0, 16.0, 11.0);
 
         Peg(Settings settings) {
-            super(settings);
+            super(settings.pistonBehavior(net.minecraft.block.piston.PistonBehavior.BLOCK));
             this.setDefaultState(this.getDefaultState().with(PART, 0));
         }
 
@@ -155,6 +155,15 @@ public final class Fort {
                 return Blocks.AIR.getDefaultState();
             }
             return state;
+        }
+
+        /** Whoever creates has nothing of what they break, by whichever part of it. */
+        @Override
+        public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+            if (!world.isClient() && player.isCreative() && state.get(PART) > 0 && world.getBlockState(pos.down(state.get(PART))).isOf(this)) {
+                world.setBlockState(pos.down(state.get(PART)), Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
+            }
+            super.onBreak(world, pos, state, player);
         }
 
         @Override

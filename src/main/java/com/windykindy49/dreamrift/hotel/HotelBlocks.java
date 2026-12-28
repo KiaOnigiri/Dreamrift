@@ -96,15 +96,15 @@ public final class HotelBlocks {
     public static final Block DRESSER = held("hotel_dresser", new Furniture.Holder(wood("mahogany").nonOpaque(), 2, false, 0.0, 0.0, 2.0, 16.0, 16.0, 16.0));
     public static final Block WARDROBE = held("hotel_wardrobe", new Furniture.Wardrobe(wood("mahogany").nonOpaque()));
     public static final Block TABLE = held("hotel_table", new Furniture(wood("mahogany").nonOpaque(), 1.0, 12.0, 1.0, 15.0, 14.0, 15.0, 6.0, 2.0, 6.0, 10.0, 12.0, 10.0, 3.0, 0.0, 3.0, 13.0, 2.0, 13.0));
-    public static final Block TEA_SET = held("hotel_tea_set", new Fittings.TeaSet(brass().sounds(BlockSoundGroup.GLASS).ticksRandomly(), 1.0, 0.0, 3.0, 15.0, 6.0, 13.0));
+    public static final Block TEA_SET = held("hotel_tea_set", new Fittings.TeaSet(brass().strength(0.3F).sounds(BlockSoundGroup.GLASS).ticksRandomly(), 1.0, 0.0, 3.0, 15.0, 6.0, 13.0));
     public static final Block SUITCASE_SMALL = held("hotel_suitcase_small", new Furniture.Holder(leather(), 1, true, 3.0, 0.0, 4.0, 13.0, 5.0, 12.0)),
         SUITCASE_MEDIUM = held("hotel_suitcase_medium", new Furniture.Holder(leather(), 2, true, 1.0, 0.0, 3.0, 15.0, 7.0, 13.0)),
         SUITCASE_LARGE = held("hotel_suitcase_large", new Furniture.Holder(leather(), 3, true, 0.0, 0.0, 2.0, 16.0, 11.0, 14.0));
     public static final Block CURTAIN = held("hotel_curtain", new Furniture.Curtain(FabricBlockSettings.create().mapColor(MapColor.RED).strength(0.4F).sounds(BlockSoundGroup.WOOL).nonOpaque().burnable(), 0.0, 0.0, 12.0, 16.0, 16.0, 16.0));
     public static final Block PORTIERE = held("hotel_portiere", new Furniture.Portiere(FabricBlockSettings.create().mapColor(MapColor.DARK_RED).strength(0.4F).sounds(BlockSoundGroup.WOOL).nonOpaque().burnable(), 0.0, 0.0, 6.0, 16.0, 16.0, 10.0));
     public static final Block RADIATOR = held("hotel_radiator", new Furniture.Radiator(FabricBlockSettings.create().mapColor(MapColor.OFF_WHITE).strength(2.0F).sounds(BlockSoundGroup.METAL).nonOpaque(), 1.0, 1.0, 12.0, 15.0, 13.0, 16.0));
-    public static final Block MIRROR = held("hotel_mirror", new Furniture.Hung(brass().sounds(BlockSoundGroup.GLASS), 2.0, 0.0, 15.0, 14.0, 16.0, 16.0));
-    public static final Block PICTURE = held("hotel_picture", new Furniture.Picture(brass().noCollision(), 0.0, 1.0, 15.0, 16.0, 15.0, 16.0));
+    public static final Block MIRROR = held("hotel_mirror", new Furniture.Hung(brass().strength(0.4F).sounds(BlockSoundGroup.GLASS), 2.0, 0.0, 15.0, 14.0, 16.0, 16.0));
+    public static final Block PICTURE = held("hotel_picture", new Furniture.Picture(brass().strength(0.8F).noCollision(), 0.0, 1.0, 15.0, 16.0, 15.0, 16.0));
     public static final Block PLANT = held("hotel_plant", new Furniture.Tall(FabricBlockSettings.create().mapColor(MapColor.DARK_GREEN).strength(0.6F).sounds(BlockSoundGroup.DECORATED_POT).nonOpaque(),
         new double[]{4.0, 0.0, 4.0, 12.0, 9.0, 12.0, 7.0, 9.0, 7.0, 9.0, 16.0, 9.0}, new double[]{2.0, 0.0, 2.0, 14.0, 14.0, 14.0}));
     public static final Block COAT_RACK = held("hotel_coat_rack", new Furniture.Tall(wood("walnut").nonOpaque(), new double[]{3.0, 0.0, 3.0, 13.0, 2.0, 13.0, 7.0, 2.0, 7.0, 9.0, 16.0, 9.0},
@@ -157,7 +157,7 @@ public final class HotelBlocks {
     public static final Block COATS = held("hotel_coats", new Late.Coats(FabricBlockSettings.create().mapColor(MapColor.BROWN).strength(0.4F).sounds(BlockSoundGroup.WOOL).nonOpaque().burnable()));
     public static final Block LATCH = held("hotel_latch", new Late.Latch(brass(), 3.0, 2.0, 14.0, 13.0, 14.0, 16.0));
     public static final Block SHELF = held("hotel_shelf", new Furniture(wood("walnut").nonOpaque(), 0.0, 13.0, 0.0, 16.0, 16.0, 16.0));
-    public static final Block CORD = held("hotel_cord", new Late.Cord(cloth().noCollision(), 6.0, 0.0, 12.0, 10.0, 16.0, 16.0));
+    public static final Block CORD = held("hotel_cord", new Late.Cord(cloth().strength(0.4F).noCollision(), 6.0, 0.0, 12.0, 10.0, 16.0, 16.0));
     public static final Block BOARDS = held("hotel_boards", new Late.Boards(wood("walnut").nonOpaque()));
     public static final Block RUBBLE = held("hotel_rubble", new Late.Rubble(FabricBlockSettings.create().mapColor(MapColor.OFF_WHITE).strength(0.6F).sounds(BlockSoundGroup.GRAVEL).nonOpaque(), 1.0, 0.0, 1.0, 15.0, 4.0, 15.0));
     public static final Block WIRE = held("hotel_wire", new Late.Wire(brass().noCollision(), 5.0, 5.0, 14.0, 11.0, 11.0, 16.0));

@@ -117,7 +117,7 @@ Now and then there is land against a stream: a grove of sleep trees, a bare rock
 
 @@ islands.1
 ## What to take from them
-In a **grove** they fell sleep trees: logs, planks, and now and then a sapling out of the leaves. Sleep-grass grows under the trees.
+In a **grove** they fell sleep trees: logs, planks, and now and then a sapling out of the leaves. Shears take the leaves whole. Sleep-grass grows under the trees.
 
 A **bare island** is dreamstone, with lodes in it, two or three dreams to each.
 
@@ -193,7 +193,7 @@ The one thing there is both in the waking world and on the plane. It grows under
 ## Where to look
 Only in the upper reaches, more than three thousand blocks from the middle of the [[plane|plane]]. The crystals hang underneath, in the stone of an island, about one island in four. Climb down by the cloud wool and look up: they glow faintly.
 
-By hand a crystal gives in after four and a half seconds, to a [[workbench|dreamstone pickaxe]] in less than one. Each holds one raw onirite.
+By hand a crystal gives in after four and a half seconds, to a [[workbench|dreamstone pickaxe]] in less than one. Each holds one raw onirite, and more for whoever has brought a pickaxe of Fortune here.
 
 @@ onirite.2
 ## Raw and ripe
