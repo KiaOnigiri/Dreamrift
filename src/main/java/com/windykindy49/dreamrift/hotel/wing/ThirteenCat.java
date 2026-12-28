@@ -36,6 +36,7 @@ import net.minecraft.world.World;
 
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.entity.SleepingBodyEntity;
 import com.windykindy49.dreamrift.hotel.Hotel;
@@ -198,8 +199,8 @@ public class ThirteenCat extends HotelCatEntity {
         }
         Vec3d at = p.getPos();
         for (BlockPos b : BlockPos.iterateOutwards(p.getBlockPos(), 2, 1, 2)) {
-            if (!b.equals(p.getBlockPos()) && p.getWorld().getBlockState(b).getCollisionShape(p.getWorld(), b).isEmpty() && p.getWorld().getBlockState(b.down()).isSideSolidFullSquare(p.getWorld(), b.down(), Direction.UP)) {
-                at = Vec3d.ofBottomCenter(b);
+            if (!b.equals(p.getBlockPos()) && Ground.open(p.getWorld(), b) && p.getWorld().getBlockState(b.down()).isSideSolidFullSquare(p.getWorld(), b.down(), Direction.UP)) {
+                at = Vec3d.ofBottomCenter(b).add(0.0, Ground.over(p.getWorld(), b), 0.0);
                 break;
             }
         }
@@ -263,8 +264,8 @@ public class ThirteenCat extends HotelCatEntity {
                 this.since = 10;
                 if (ThirteenCat.this.squaredDistanceTo(p) > 256.0) {
                     for (BlockPos b : BlockPos.iterateOutwards(p.getBlockPos(), 3, 1, 3)) {
-                        if (b.getSquaredDistance(p.getBlockPos()) > 3.0 && p.getWorld().getBlockState(b).getCollisionShape(p.getWorld(), b).isEmpty() && p.getWorld().getBlockState(b.down()).isSideSolidFullSquare(p.getWorld(), b.down(), Direction.UP)) {
-                            ThirteenCat.this.refreshPositionAndAngles(b.getX() + 0.5, b.getY(), b.getZ() + 0.5, ThirteenCat.this.getYaw(), 0.0F);
+                        if (b.getSquaredDistance(p.getBlockPos()) > 3.0 && Ground.open(p.getWorld(), b) && p.getWorld().getBlockState(b.down()).isSideSolidFullSquare(p.getWorld(), b.down(), Direction.UP)) {
+                            ThirteenCat.this.refreshPositionAndAngles(b.getX() + 0.5, b.getY() + Ground.over(p.getWorld(), b), b.getZ() + 0.5, ThirteenCat.this.getYaw(), 0.0F);
                             ThirteenCat.this.getNavigation().stop();
                             return;
                         }
