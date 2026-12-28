@@ -52,7 +52,7 @@ public final class ModBlocks {
     public static final Block DREAMSTONE = add("dreamstone", new Block(FabricBlockSettings.create().mapColor(MapColor.PALE_PURPLE)
         .strength(1.5F, 6.0F).sounds(ModSoundGroups.DREAMSTONE)));
     public static final Block CLOUD_WOOL = add("cloud_wool", new CloudWoolBlock(FabricBlockSettings.create().mapColor(MapColor.WHITE)
-        .strength(0.3F).sounds(ModSoundGroups.CLOUD).noCollision().nonOpaque().dynamicBounds()));
+        .strength(0.3F).sounds(ModSoundGroups.CLOUD).noCollision().nonOpaque().dynamicBounds().burnable()));
     /** Dense light one can walk on: the paths between the islands of a dream. */
     public static final Block DREAM_GLAZE = add("dream_glaze", new com.windykindy49.dreamrift.block.PlaneBlocks.Glaze(FabricBlockSettings.create().mapColor(MapColor.GOLD)
         .strength(0.5F).sounds(ModSoundGroups.CRYSTAL).nonOpaque().luminance(s -> 9).allowsSpawning((s, w, p, t) -> false)
@@ -82,7 +82,7 @@ public final class ModBlocks {
         .pistonBehavior(PistonBehavior.DESTROY)));
     public static final Block BED_LEASH = add("bed_leash", new SleepBlocks.BedLeash(FabricBlockSettings.create().mapColor(MapColor.IRON_GRAY).strength(1.5F).sounds(BlockSoundGroup.METAL).nonOpaque()));
     public static final Block SLEEP_GRASS = add("sleep_grass", new SleepBlocks.SleepGrass(FabricBlockSettings.create().mapColor(MapColor.PALE_PURPLE).noCollision().breakInstantly().sounds(ModSoundGroups.FOLIAGE)
-        .offset(net.minecraft.block.AbstractBlock.OffsetType.XZ).luminance(s -> 3).pistonBehavior(PistonBehavior.DESTROY)));
+        .offset(net.minecraft.block.AbstractBlock.OffsetType.XZ).luminance(s -> 3).burnable().pistonBehavior(PistonBehavior.DESTROY)));
 
     // ---- what a nightmare leaves in a dream
     public static final Block NIGHTMARE_TRACE = add("nightmare_trace", new com.windykindy49.dreamrift.block.NightmareBlocks.Trace(FabricBlockSettings.create().mapColor(MapColor.BLACK).strength(0.1F)
@@ -153,10 +153,10 @@ public final class ModBlocks {
         .sounds(ModSoundGroups.CRYSTAL).nonOpaque().luminance(s -> 11).pistonBehavior(PistonBehavior.BLOCK)));
     public static final Block GNAWED_DREAMSTONE = add("gnawed_dreamstone", new Block(FabricBlockSettings.create().mapColor(MapColor.TERRACOTTA_PURPLE).strength(1.5F, 6.0F).sounds(ModSoundGroups.DREAMSTONE)));
     /** What the Eater's nest is woven of, lined with and armed with. */
-    public static final Block NEST_WATTLE = add("nest_wattle", new Block(FabricBlockSettings.create().mapColor(MapColor.TERRACOTTA_PURPLE).strength(1.2F, 3.0F).sounds(ModSoundGroups.DREAMWOOD)));
+    public static final Block NEST_WATTLE = add("nest_wattle", new Block(FabricBlockSettings.create().mapColor(MapColor.TERRACOTTA_PURPLE).strength(1.2F, 3.0F).sounds(ModSoundGroups.DREAMWOOD).burnable()));
     public static final Block NEST_TWIGS = add("nest_twigs", new com.windykindy49.dreamrift.block.NestBlocks.Twigs(FabricBlockSettings.create().mapColor(MapColor.TERRACOTTA_PURPLE).strength(0.2F).sounds(ModSoundGroups.DREAMWOOD)
-        .noCollision().nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
-    public static final Block MATTED_DREAM = add("matted_dream", new com.windykindy49.dreamrift.block.NestBlocks.Matted(FabricBlockSettings.create().mapColor(MapColor.PALE_PURPLE).strength(0.6F).sounds(ModSoundGroups.CLOUD)));
+        .noCollision().nonOpaque().burnable().pistonBehavior(PistonBehavior.DESTROY)));
+    public static final Block MATTED_DREAM = add("matted_dream", new com.windykindy49.dreamrift.block.NestBlocks.Matted(FabricBlockSettings.create().mapColor(MapColor.PALE_PURPLE).strength(0.6F).sounds(ModSoundGroups.CLOUD).burnable()));
     public static final Block NEST_FANG = add("nest_fang", new com.windykindy49.dreamrift.block.NestBlocks.Fang(FabricBlockSettings.create().mapColor(MapColor.PALE_YELLOW).strength(1.5F, 4.0F).sounds(ModSoundGroups.BONE).nonOpaque()));
     public static final Block OFFERING_BOWL = add("offering_bowl", new com.windykindy49.dreamrift.block.NestBlocks.Bowl(FabricBlockSettings.create().mapColor(MapColor.BLACK).strength(-1.0F, 3600000.0F)
         .sounds(ModSoundGroups.BONE).nonOpaque().dropsNothing().luminance(s -> 7).pistonBehavior(PistonBehavior.BLOCK)));

@@ -167,19 +167,19 @@ public final class DeepThings {
     public static final Block PHONE = block("phone", new AnchorBlocks.Phone(clear(of(MapColor.BLACK, 1.5F, ModSoundGroups.DREAMWOOD)).pistonBehavior(PistonBehavior.BLOCK)));
 
     // ---- the sea under the sea: letters that nobody has read
-    public static final Block DRIFT = block("drift", new Block(of(MapColor.OFF_WHITE, 0.4F, DeepSounds.PAPER)));
-    public static final Block DRIFT_LAYER = block("drift_layer", new BottomBlocks.Layer(of(MapColor.OFF_WHITE, 0.1F, DeepSounds.PAPER).replaceable().notSolid().blockVision((s, w, p) -> s.get(net.minecraft.block.SnowBlock.LAYERS) >= 8).pistonBehavior(PistonBehavior.DESTROY)));
+    public static final Block DRIFT = block("drift", new Block(of(MapColor.OFF_WHITE, 0.4F, DeepSounds.PAPER).burnable()));
+    public static final Block DRIFT_LAYER = block("drift_layer", new BottomBlocks.Layer(of(MapColor.OFF_WHITE, 0.1F, DeepSounds.PAPER).burnable().replaceable().notSolid().blockVision((s, w, p) -> s.get(net.minecraft.block.SnowBlock.LAYERS) >= 8).pistonBehavior(PistonBehavior.DESTROY)));
     public static final Block PAPER_ICE = block("paper_ice", new GlassBlock(clear(of(MapColor.PALE_YELLOW, 0.5F, ModSoundGroups.CRYSTAL)).luminance(s -> 4)));
-    public static final Block PAPER_LEAVES = block("paper_leaves", new BottomBlocks.Leaves(clear(of(MapColor.OFF_WHITE, 0.2F, DeepSounds.PAPER)).pistonBehavior(PistonBehavior.DESTROY)));
+    public static final Block PAPER_LEAVES = block("paper_leaves", new BottomBlocks.Leaves(clear(of(MapColor.OFF_WHITE, 0.2F, DeepSounds.PAPER).burnable()).pistonBehavior(PistonBehavior.DESTROY)));
     public static final Block ENVELOPE = block("envelope", new BottomBlocks.Envelope(clear(of(MapColor.OFF_WHITE, -1.0F, DeepSounds.PAPER)).noCollision().dropsNothing().luminance(s -> 7).pistonBehavior(PistonBehavior.BLOCK)));
     public static final Block MAILBOX = block("mailbox", new BottomBlocks.Mailbox(clear(of(MapColor.BLUE, 1.5F, ModSoundGroups.BRASS)).luminance(s -> s.get(BottomBlocks.Mailbox.FULL) ? 6 : 0)));
     // ---- the one who sleeps
     public static final Block SKIN = block("skin", new BottomBlocks.Skin(of(MapColor.TERRACOTTA_YELLOW, 0.8F, DeepSounds.VELVET)));
-    public static final Block LINEN = block("linen", new BottomBlocks.Linen(of(MapColor.OFF_WHITE, 0.6F, DeepSounds.VELVET)));
-    public static final Block FLANNEL = block("flannel", new BottomBlocks.Flannel(of(MapColor.BLUE, 0.6F, DeepSounds.VELVET)));
-    public static final Block HAIR = block("hair", new BottomBlocks.Hair(of(MapColor.TERRACOTTA_BROWN, 0.6F, DeepSounds.VELVET)));
-    public static final Block STITCH = block("stitch", new BottomBlocks.Stitch(of(MapColor.GREEN, 0.6F, DeepSounds.VELVET)));
-    public static final Block PIPING = block("piping", new Block(of(MapColor.GOLD, 0.6F, DeepSounds.VELVET)));
+    public static final Block LINEN = block("linen", new BottomBlocks.Linen(of(MapColor.OFF_WHITE, 0.6F, DeepSounds.VELVET).burnable()));
+    public static final Block FLANNEL = block("flannel", new BottomBlocks.Flannel(of(MapColor.BLUE, 0.6F, DeepSounds.VELVET).burnable()));
+    public static final Block HAIR = block("hair", new BottomBlocks.Hair(of(MapColor.TERRACOTTA_BROWN, 0.6F, DeepSounds.VELVET).burnable()));
+    public static final Block STITCH = block("stitch", new BottomBlocks.Stitch(of(MapColor.GREEN, 0.6F, DeepSounds.VELVET).burnable()));
+    public static final Block PIPING = block("piping", new Block(of(MapColor.GOLD, 0.6F, DeepSounds.VELVET).burnable()));
     public static final Block BEARS = block("bears", new BottomBlocks.Bears(clear(of(MapColor.CLEAR, -1.0F, DeepSounds.VELVET)).dropsNothing().pistonBehavior(PistonBehavior.BLOCK)));
     public static final Block LULLABY_BELL = block("lullaby_bell", new BottomBlocks.LullabyBell(clear(of(MapColor.GOLD, 2.0F, ModSoundGroups.BRASS)).luminance(s -> 5)));
     public static final Block FOLDED = block("folded", new BottomBlocks.Folded(clear(of(MapColor.PURPLE, 0.6F, DeepSounds.VELVET)).luminance(s -> 7).pistonBehavior(PistonBehavior.DESTROY)));

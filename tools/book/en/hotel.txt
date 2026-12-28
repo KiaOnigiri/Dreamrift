@@ -1463,6 +1463,8 @@ A carpet runner joins the next one by itself, at corners and crossings too, and 
 
 And behind a rainy pane it is always raining.
 
+At home panels, wallpaper, runners, curtains and armchairs burn like any wood and cloth. In the hotel itself no fire touches them.
+
 @@ hotel_plan_walls.2
 The same four woods as for [[hotel_plan_doors|the doors]].
 
