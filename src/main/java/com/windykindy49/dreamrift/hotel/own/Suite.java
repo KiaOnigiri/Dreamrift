@@ -189,9 +189,10 @@ public final class Suite {
         return new Box(b[0], b[1], b[2], b[3] + 1.0, b[4] + 1.0, b[5] + 1.0);
     }
 
-    /** One step inside, facing the room. */
-    public Vec3d entry() {
-        return Vec3d.ofBottomCenter(this.door().south());
+    /** One step inside, facing the room; on the carpet, if there is one. */
+    public Vec3d entry(net.minecraft.world.BlockView room) {
+        BlockPos at = this.door().south();
+        return Vec3d.ofBottomCenter(at).add(0.0, com.windykindy49.dreamrift.core.Ground.over(room, at), 0.0);
     }
 
     public boolean contains(Vec3d at) {

@@ -19,7 +19,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** Insomnia as one sees her: the moth with her eyes, each of which looks at the one who looks; the lamp of her belly; and when a wing gazes, the thin lines that go out from them and meet in one spot. */
+/** Insomnia as one sees her: the moth with her hundred eyes, each of which looks at the one who looks; the lamp of her belly; and when a wing gazes, the hundred thin lines that meet in one spot. */
 final class InsomniaRenderer extends EntityRenderer<InsomniaEntity> {
     private static final Identifier SKIN = DeepClient.picture("entity/deep/insomnia"), GLOW = DeepClient.picture("entity/deep/insomnia_glow");
     private final InsomniaModel model;
@@ -80,14 +80,11 @@ final class InsomniaRenderer extends EntityRenderer<InsomniaEntity> {
             matrices.scale(s, s, s);
         }
         this.model.pose(m);
-        matrices.push();
-        matrices.scale(InsomniaModel.LARGE, InsomniaModel.LARGE, InsomniaModel.LARGE);
         // her lamp lights her own fur a little, wherever she is
         int l = Math.max(light & 0xFFFF, 0x90) | light & 0xFFFF0000;
         this.model.root().render(matrices, to.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN)), l, OverlayTexture.getUv(0.0F, she.hurtTime > 0), 1.0F, 1.0F, 1.0F, 1.0F);
         float lamp = (0.86F + 0.07F * MathHelper.sin(m.clock * 0.11F) + 0.07F * MathHelper.sin(m.clock * 0.37F)) * (1.0F - 0.8F * MathHelper.clamp(m.state == Rig.LAST ? she.calms() : m.state == Rig.FOLDS ? 1.0F : m.state == Rig.DREAMS ? 0.6F : 0.0F, 0.0F, 1.0F));
         this.model.root().render(matrices, to.getBuffer(RenderLayer.getEyes(GLOW)), 0xF000F0, OverlayTexture.DEFAULT_UV, lamp, lamp, lamp, 1.0F);
-        matrices.pop();
         matrices.pop();
         if (m.state == Rig.GAZE) {
             this.gazes(she, q, middle, delta, matrices, to.getBuffer(RenderLayer.getLightning()));
@@ -105,12 +102,8 @@ final class InsomniaRenderer extends EntityRenderer<InsomniaEntity> {
         Vector3f[] eyes = Rig.eyes(Rig.pose(m.state, m.t, m.was, m.clock, m.wing));
         Matrix4f at = matrices.peek().getPositionMatrix();
         Vec3d here = she.getLerpedPos(delta), spot = she.mark().subtract(she.getPos()).add(here).subtract(here), camera = this.dispatcher.camera.getPos().subtract(here);
-        for (int i = 0; i < eyes.length; i += Rig.EACH) {
-            float awake = 0.0F;
-            for (int k = 0; k < Rig.EACH; k++) {
-                awake += (1.0F - m.shut[i + k]) / Rig.EACH;
-            }
-            if (Rig.side(i) != m.wing || awake < 0.1F) {
+        for (int i = 0; i < eyes.length; i++) {
+            if (Rig.side(i) != m.wing || m.shut[i] > 0.5F) {
                 continue;
             }
             float come = MathHelper.clamp((t - 8.0F - i % Rig.SIDE * 0.42F) / 6.0F, 0.0F, 1.0F);
@@ -119,7 +112,7 @@ final class InsomniaRenderer extends EntityRenderer<InsomniaEntity> {
             }
             Vec3d from = middle.add(Rig.world(q, eyes[i])).subtract(here), way = spot.subtract(from), end = from.add(way.multiply(come));
             Vec3d side = way.crossProduct(camera.subtract(from.add(end).multiply(0.5))).normalize();
-            float wide = (0.05F + 0.16F * flash) * (0.4F + 0.6F * awake), a = 0.16F + 0.20F * MathHelper.clamp((t - 24.0F) / 14.0F, 0.0F, 1.0F) + 0.5F * flash;
+            float wide = 0.012F + 0.10F * flash, a = 0.10F + 0.16F * MathHelper.clamp((t - 24.0F) / 14.0F, 0.0F, 1.0F) + 0.5F * flash;
             line(b, at, from, end, side, wide, a * 0.5F, a);
         }
         // and where they meet, a ring that draws together

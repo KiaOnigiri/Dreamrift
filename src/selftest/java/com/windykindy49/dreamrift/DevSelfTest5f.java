@@ -965,10 +965,11 @@ final class DevSelfTest5f {
             Fair.forget();
             Fair.forced = 0;
         });
-        after(102, () -> {
-            check("one that the end of the game cut short is taken down when it begins again, and its ground is kept awake no longer", cut != null && !Fair.up() && DreamerState.of(server).fair.length == 0
-                && !plane.getForcedChunks().contains(net.minecraft.util.math.ChunkPos.toLong(cut.getX() >> 4, cut.getZ() >> 4))
-                && plane.getEntitiesByClass(SandmanEntity.class, new Box(cut).expand(40.0), s -> s.getCommandTags().contains("dreamrift.fair")).isEmpty());
+        // (its Sandmen go at their next breath, or lie down with that ground: which of the two is a matter of how fast the ground is let go of)
+        DevSelfTest.until("one that the end of the game cut short is taken down when it begins again, and its ground is kept awake no longer", 900, () -> cut != null && !Fair.up() && DreamerState.of(server).fair.length == 0
+            && !plane.getForcedChunks().contains(net.minecraft.util.math.ChunkPos.toLong(cut.getX() >> 4, cut.getZ() >> 4))
+            && plane.getEntitiesByClass(SandmanEntity.class, new Box(cut).expand(40.0), s -> s.getCommandTags().contains("dreamrift.fair")).isEmpty());
+        after(2, () -> {
             // (the middle of the plane, which the sittings keep awake for themselves, lies too near and has gone with it)
             for (int cz = -4; cz <= 4; cz++) {
                 for (int cx = -4; cx <= 4; cx++) {
