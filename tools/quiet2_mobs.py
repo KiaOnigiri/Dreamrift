@@ -1,21 +1,22 @@
 """«The quiet hour», the second part: the plush giant, who stands guard; a heart that sleeps. Told as the others are (bed_form.py); quiet_mobs.py writes the forms and the skins along with theirs."""
-from bed_form import SCALE, POSES
+from bed_form import SCALE, POSES, Cloth, _hash
 from px import rgb
+from tone import tones
 from skin import Skin
-from quiet_skin import Mob, pal, clump, flat, art, both, dots, SIDES, ROUND, CLEAR
+from quiet_skin import Mob, pal, clump, flat, art, both, dots, lay, key, step, Stitch, Weave, SIDES, ROUND, CLEAR, AROUND
 
 INK = rgb('0b0a12')
 
 # ================================================================== the plush giant
 # a golem, as somebody has sewn him who was fond of him: wool stuffed with wool, and where it has worn through there is a patch. He has the brow of the golems, and their nose, and somebody has sewn a poppy on him
-WOOL = pal('8f8576', 'a59b89', 'bab09d', 'cec6b4', 'dfd9ca')
-THREAD = rgb('4d4237')
-RED = pal('8f332f', 'ad473f', 'c9685c')
-BLUE = pal('34466f', '435a8a', '5673a6')
-MUSTARD = pal('a57a26', 'c4983a', 'd9b45c')
-YARN = pal('46612f', '5f7f40', '7a9c55')
-FELT = pal('b07a63', 'c79580', 'dab09c')
-BROW = pal('4a3527', '5f4736')
+WOOL = tones('544b40', '6f6556', '8b7f6e', 'a69a87', 'beb39f', 'd3cab8', 'e4ddce', 'f3eee3', n=11)
+THREAD = rgb('3e342b')
+FELT = tones('7d4c3a', '9a6350', 'b57d68', 'cb9884', 'dfb5a2', 'eecfbe', n=8)
+BROW = tones('2b1d14', '46301f', '62452d', '7d5b3d', '987551', n=6)
+RED = tones('5e1c1c', '7d2a28', '9c3d38', 'b9544c', 'd2756a', 'e89d90', n=7)
+BLUE = tones('22304f', '32456c', '455d8b', '5f7aa9', '819ac2', 'a9bfdc', n=7)
+MUSTARD = tones('6e4c13', '8e661f', 'ad812f', 'c79c47', 'dcb868', 'edd392', n=7)
+YARN = tones('24381a', '3a5426', '547236', '71914b', '93b167', 'b8cd8e', n=7)
 m = Mob('plush', 128, 128)
 m.part('hips', None, (0, 14, 0))
 m.part('body', 'hips', (0, 0, 0))
@@ -30,48 +31,65 @@ for s_, side in ((1, 'l'), (-1, 'r')):
     m.box(f'leg_{side}', f'leg_{side}', (-3.5, 0, -3.5), (7, 10, 7))
 
 
-def _patch(s, name, face, at, wide, high, tones, plaid=False):
-    """A piece of something else, sewn on with large stitches."""
+def _patch(f, name, face, at, wide, high, ramp, kind):
+    """A piece of something else, plaid, dotted or woven, sewn on with large stitches; it is light along the top and throws a shadow on the wool beneath."""
     x0, y0 = at
     for y in range(high):
         for x in range(wide):
-            t = 1 + ((1 if x % 3 == 1 else 0) - (1 if y % 3 == 1 else 0) if plaid else (1 if (x + y * 2) % 7 == 0 else 0) - (1 if y == high - 1 else 0))
-            s.put(name, face, x0 + x, y0 + y, tones[max(0, min(len(tones) - 1, t))])
+            t = {'plaid': 3 + (x % 3 == 1) + (y % 3 == 1) - (x % 3 == 2), 'dots': 6 if x % 2 and y % 2 else 3, 'woven': 4 if (x + y) % 2 else 2}[kind] + (1 if y == 0 else -1 if y == high - 1 or x == wide - 1 else 0)
+            f.put(name, face, x0 + x, y0 + y, ramp[max(0, min(6, t))])
     for x in range(-1, wide + 1):
-        if x % 2 == 0: s.put(name, face, x0 + x, y0 - 1, THREAD); s.put(name, face, x0 + x, y0 + high, THREAD)
+        for y, by in ((y0 - 1, 0), (y0 + high, -3)):
+            if x % 2 == 0: f.put(name, face, x0 + x, y, THREAD)
+            else: step(f, name, face, x0 + x, y, by)
     for y in range(high):
-        if y % 2 == 1: s.put(name, face, x0 - 1, y0 + y, THREAD); s.put(name, face, x0 + wide, y0 + y, THREAD)
+        for x, by in ((x0 - 1, 0), (x0 + wide, -2)):
+            if y % 2: f.put(name, face, x, y0 + y, THREAD)
+            else: step(f, name, face, x, y0 + y, by)
 
 
-@m.paint
-def _(s, v):
-    for k, (n, b) in enumerate((('body', 2.4), ('head', 2.7), ('arm_l', 2.4), ('arm_r', 2.3), ('leg_l', 2.0), ('leg_r', 2.1))):
-        clump(s, n, WOOL, b, amp=0.8, cell=3.4, seed=300 + k, run=(lambda u, w: 0.5 - 0.9 * w) if n != 'head' else None)
-    clump(s, 'nose', FELT, 1.1, amp=0.4, cell=2.4, seed=310)
-    # his seams: one down the middle of him, before and behind, one round each arm and leg
-    for f in ('front', 'back'):
+def _vine(f, name, face, rows, at):
+    """What grows on the others of his kind; his is of yarn. A figure is a tone of it, s its shadow on the wool."""
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c == 's': step(f, name, face, at[0] + x, at[1] + y, -2)
+            elif c != '.': f.put(name, face, at[0] + x, at[1] + y, YARN[int(c)])
+
+
+@m.live
+def _(f, v):
+    for n in ('body', 'head', 'arm_l', 'arm_r', 'leg_l', 'leg_r'): lay(f, n, WOOL, lambda q, h=n == 'head': Stitch(q, 11, 0.85, 0.25 if h else 0.55, 0.55), round=0.30, contrast=0.72, rise=0.14, shade=0.34, lift=0.10)
+    lay(f, 'nose', FELT, (1.6, 0.10), round=0.45, rise=0.05, shade=0.25, lift=0.04)
+    f.paint(tidy=False)
+    # his seams, which draw the wool in on both sides of them: one down the middle of him, before and behind, one round each arm and leg, and below that a cuff in ribs
+    for face in ('front', 'back'):
         for y in range(13):
-            if y % 3 != 2: s.put('body', f, 8, y, THREAD if y % 3 == 0 else WOOL[1])
+            step(f, 'body', face, 7, y, -2); step(f, 'body', face, 9, y, -1); step(f, 'body', face, 8, y, -4)
+            if y % 3 == 0:
+                f.put('body', face, 8, y, THREAD)
+                if face == 'back' or y < 6: f.put('body', face, 7, y, THREAD)       # (the patch has stitches of its own there)
     for n, y in (('arm_l', 13), ('arm_r', 13), ('leg_l', 7), ('leg_r', 7)):
-        for f in ROUND:
-            for x in range(s.faces(n)[f][2]):
-                if s.strip_x(n, f, x) % 2 == 0: s.put(n, f, x, y, THREAD)
-    # the face: a brow in one piece, two buttons, and a mouth of five stitches
-    for x in range(1, 10): s.put('head', 'front', x, 3, BROW[1 if x % 4 else 0])
-    art(s, 'head', 'front', ['kk.....kk', 'kk.....kk'], {'k': INK}, at=(1, 4))
-    art(s, 'head', 'front', ['t.t.t.t'], {'t': THREAD}, at=(2, 8))
+        for face in ROUND:
+            for x in range(f.faces(n)[face][2]):
+                step(f, n, face, x, y - 1, 1); step(f, n, face, x, y + 1, -2)
+                f.put(n, face, x, y, THREAD if f.strip_x(n, face, x) % 2 == 0 else WOOL[3])
+                if y == 13:
+                    for q in (15, 16, 17): f.put(n, face, x, q, WOOL[(7 if f.strip_x(n, face, x) % 2 else 4) - (q == 17) - (face == 'back')])
+    # the face: a brow of felt in one piece, two buttons, and a mouth of a few stitches
+    art(f, 'head', 'front', ['.343334344.'.replace('344', '334'), '.212212212.'], key(BROW), at=(0, 2))
+    art(f, 'head', 'front', ['gk.....gk', 'kk.....kk'], {'k': INK, 'g': rgb('4d5166')}, at=(1, 4))
+    for x in (2, 4, 6, 8): f.put('head', 'front', x, 8, THREAD); step(f, 'head', 'front', x, 9, -2)
+    for y in range(5): f.put('nose', 'front', 0, y, FELT[6 if y < 3 else 5])
+    f.put('nose', 'front', 0, 0, FELT[7])
     # what he has been mended with
-    _patch(s, 'body', 'front', (2, 7), 5, 4, RED, plaid=True)
-    _patch(s, 'arm_l', 'left', (1, 4), 4, 4, BLUE)
-    _patch(s, 'leg_r', 'front', (1, 2), 4, 3, MUSTARD)
-    _patch(s, 'head', 'left', (3, 2), 4, 3, BLUE, plaid=True)
-    _patch(s, 'body', 'back', (10, 3), 5, 5, MUSTARD, plaid=True)
-    # the vines the others have; his are of yarn
-    art(s, 'body', 'front', ['g..', 'gG.', '.g.', '.gG', '..g', '.Gg', '.g.', '.g.'], {'g': YARN[1], 'G': YARN[2]}, at=(13, 0))
-    art(s, 'arm_r', 'right', ['.g..', '.gG.', '..g.', '.Gg.', '.g..', 'Gg..', '.g..'], {'g': YARN[1], 'G': YARN[2]}, at=(1, 0))
-    art(s, 'body', 'left', ['..g.', '.Gg.', '.g..', '.gG.', '..g.'], {'g': YARN[0], 'G': YARN[1]}, at=(4, 0))
+    _patch(f, 'body', 'front', (2, 7), 5, 4, RED, 'plaid'); _patch(f, 'arm_l', 'left', (1, 4), 4, 4, BLUE, 'dots'); _patch(f, 'leg_r', 'front', (1, 2), 4, 3, MUSTARD, 'woven')
+    _patch(f, 'head', 'left', (3, 2), 4, 3, BLUE, 'plaid'); _patch(f, 'body', 'back', (10, 3), 5, 5, MUSTARD, 'plaid')
+    _vine(f, 'body', 'front', ['.4s.', '.35.', '.s36', '..35', '.54s', '63s.', '.3s.', '..4.', '..36', '..s3'], (13, 0))
+    _vine(f, 'arm_r', 'right', ['.3s...', '.35...', '.s46..', '..3s..', '.63s..', '..35..', '..s3..', '...46.', '...3s.'], (0, 0))
+    _vine(f, 'body', 'left', ['...3s.', '..53..', '.63s..', '..3s..', '..45..', '...36.', '...3s.'], (3, 0))
     # and a poppy, sewn on where his heart would be
-    art(s, 'body', 'front', ['.r.', 'rkr', '.r.', '.g.'], {'r': RED[2], 'k': INK, 'g': YARN[1]}, at=(10, 3))
+    art(f, 'body', 'front', ['.32.', '32k2', '2kk1', '.21.', '.3..', '.24.'], {'3': rgb('ec5f42'), '2': rgb('d03a28'), '1': rgb('a8231a'), 'k': rgb('120a0c'), '4': YARN[4]}, at=(9, 2))
+    f.put('body', 'front', 10, 6, YARN[3]); f.put('body', 'front', 10, 7, YARN[2])
 
 
 SCALE['plush'] = 8
@@ -120,17 +138,17 @@ SCALE['heart'] = 12
 
 # ================================================================== the thieves
 # small, with a hood over their ears and the nose that everybody has in this land. Those who come for the forge are black with soot and have tongs; those who come for the sack have sand in every fold, and a spoon
-GREY = pal('6d7377', '848b8d', '959b9b', 'a6abaa')
-SOOT = pal('1d1a22', '28242e', '35303d', '443e4d')
-SINGED = pal('7a3a1e', 'b0572a')
-DUNE = pal('6b5636', '86703f', 'a28a55', 'bda56c')
-SASH = pal('2f4763', '43628a')
+GREY = tones('444a4e', '5d6468', '787f82', '929899', 'acb1b0', 'c6cac8', n=8)
+SOOT = tones('09080d', '131018', '1e1a24', '2a2531', '383240', '4a4354', '625a6d', n=10)
+SINGED = tones('3a170a', '5e2911', '8a431c', 'b5642c', 'd78c4a', n=6)
+DUNE = tones('43331b', '5f4a28', '7b623a', '96794a', 'b0935f', 'c9ae7c', 'e0ca9e', n=10)
+SASH = tones('1c2c42', '2c4562', '426386', '6286aa', '8dadcb', n=6)
 DARK = rgb('0b0a12')
 m = Mob('thief', 64, 32)
 m.part('body', None, (0, 13, 0), (0, 0, 0))
 m.box('body', 'robe', (-3, 0, -2), (6, 8, 4))
 m.part('head', 'body', (0, 0, -0.5))
-m.box('head', 'head', (-3, -7, -3), (6, 7, 6))
+m.box('head', 'head', (-3, -7, -3), (6, 7, 6), grow=-0.03)
 m.box('head', 'hood', (-3, -7, -3), (6, 7, 6), grow=0.5)
 m.box('head', 'nose', (-1, -3, -5), (2, 3, 2))
 m.part('tail', 'head', (0, -6, 3), (0, 0, 0))
@@ -142,29 +160,34 @@ for s_, side in ((1, 'l'), (-1, 'r')):
     m.box(f'leg_{side}', f'leg_{side}', (-1, 0, -1), (2, 3, 2))
 
 
-@m.paint
-def _(s, v):
+@m.live
+def _(f, v):
     cloth, hem = (SOOT, SINGED) if v == 0 else (DUNE, SASH)
-    clump(s, 'robe', cloth, 1.7, amp=0.8, cell=2.6, seed=810 + v, run=lambda u, w: 0.4 - 0.9 * w)
-    for f in ROUND:
-        for x in range(s.faces('robe')[f][2]): s.put('robe', f, x, 7, hem[(x // 2) % 2]); s.put('robe', f, x, 3, hem[0] if v else cloth[0])
-    clump(s, 'head', GREY, 2.0, amp=0.6, cell=2.4, seed=820)
-    flat(s, 'nose', GREY[2]); flat(s, 'nose', GREY[1], ('bottom', 'left', 'right')); s.put('nose', 'front', 0, 0, GREY[3]); s.put('nose', 'front', 1, 0, GREY[3])
-    # one brow over both eyes, as those have who mean no good
-    art(s, 'head', 'front', ['......', 'bbbbbb', 'ee..ee', '......', '......', '......', '.mmmm.'], {'b': rgb('3c3f45'), 'e': DARK, 'm': GREY[0]})
-    clump(s, 'hood', cloth, 2.1, amp=0.8, cell=2.6, seed=830 + v)
-    # (the hood is open before the face)
-    art(s, 'hood', 'front', ['......', '      ', '      ', '      ', '      ', '      ', '      '], {}); flat(s, 'hood', CLEAR, ('bottom',))
-    for f in ('left', 'right'):
-        for y in range(1, 7): s.put('hood', f, 5 if f == 'right' else 0, y, cloth[3])
-    for x in range(6): s.put('hood', 'front', x, 0, cloth[3])
-    clump(s, 'tail', cloth, 1.6, amp=0.6, cell=2.4, seed=840 + v)
-    for k, n in enumerate(('arm_l', 'arm_r')):
-        clump(s, n, cloth, 1.9, amp=0.6, cell=2.4, seed=850 + k + v)
-        for f in ROUND:
-            for x in range(2): s.put(n, f, x, 5, GREY[2]); s.put(n, f, x, 6, GREY[1]); s.put(n, f, x, 4, hem[0])
-        flat(s, n, GREY[1], ('bottom',))
-    for n in ('leg_l', 'leg_r'): clump(s, n, cloth, 0.8, amp=0.4, cell=2.4, seed=860)
+    for n, size, every, deep in (('robe', (6, 8, 4), (2, 3), 1.3), ('hood', (6, 7, 6), (2, 4), 0.9), ('tail', (3, 5, 2), (1, 2), 0.8), ('arm_l', (2, 7, 2), (2, 2), 0.8), ('arm_r', (2, 7, 2), (2, 2), 0.8), ('leg_l', (2, 3, 2), (1, 2), 0.6), ('leg_r', (2, 3, 2), (1, 2), 0.6)):
+        lay(f, n, cloth, Cloth(n, size, every, deep, 0.7, 0.3, 10, 0.35), rise=0.16, lift=-0.05 if n[:3] == 'leg' else 0.05, solid=n != 'hood')
+    lay(f, ('head', 'nose'), GREY, (1.8, 0.09), round=0.4, rise=0.10, shade=0.25, lift=0.02)
+    f.paint(tidy=False)
+    # a hem of another stuff, and a rope about his middle with a knot in it
+    for face in ROUND:
+        for x in range(f.faces('robe')[face][2]):
+            q = f.strip_x('robe', face, x)
+            f.put('robe', face, x, 7, hem[(3, 3, 2, 2)[q % 4]]); f.put('robe', face, x, 6, hem[1] if q % 4 == 0 else cloth[2]); f.put('robe', face, x, 3, hem[3 if q % 3 else 1])
+    f.put('robe', 'front', 4, 4, hem[4]); f.put('robe', 'front', 4, 5, hem[2]); f.put('robe', 'front', 3, 4, hem[1])
+    # one brow over both eyes, as those have who mean no good; a mouth that is no more than a crease
+    art(f, 'head', 'front', ['......', 'bBbbBb', 'ee..ee', '......', '5....5', '.4..4.', '..11..'], key(GREY, b=rgb('26282d'), B=rgb('45494f'), e=DARK))
+    art(f, 'nose', 'front', ['65', '54', '43'], key(GREY))
+    # the hood is open before the face; its edge is turned over, and worn
+    art(f, 'hood', 'front', ['......', '      ', '      ', '      ', '      ', '      ', '      '], {}); flat(f, 'hood', CLEAR, ('bottom',))
+    for face, x, by in (('left', 0, 1), ('right', 5, -1)):
+        for y in range(1, 7): f.put('hood', face, x, y, cloth[(8, 7, 7, 6, 7, 5, 6)[y]]); f.put('hood', face, x + by, y, cloth[2 if y % 2 else 3])
+    art(f, 'hood', 'front', ['788786'], key(cloth))
+    # a patch at the back of it, sewn with coarse thread
+    for y in range(3):
+        for x in range(3): f.put('hood', 'back', 1 + x, 3 + y, cloth[6 if (x + y) % 2 else 5])
+    dots(f, 'hood', {'back': [(0, 3), (0, 5), (4, 4), (2, 2), (2, 6)]}, hem[4])
+    for n in ('arm_l', 'arm_r'):
+        for face in ROUND: art(f, n, face, ['32'], key(hem), at=(0, 4)); art(f, n, face, ['54', '32'] if face != 'back' else ['43', '32'], key(GREY), at=(0, 5))
+        flat(f, n, GREY[2], ('bottom',))
 
 
 m.variants = 2
@@ -267,9 +290,10 @@ POSES['moon_moth'] = [{}, {'fore_l': {'rot': (0, 0, -30)}, 'fore_r': {'rot': (0,
 
 # ================================================================== the sack of the Sandman, as it stands open on the island, and what is left in it
 # of the same cloth as the one on his back; the sand is a piece by itself, which sinks as it grows less
-JUTE = pal('7d6538', '9d8449', 'b9a05f', 'dec88b')
-CORD = pal('482f1c', '734e2c', 'c9852f')
-GRAIN = pal('a78a4c', 'cbb06c', 'e8d796', 'fbf3c8')
+JUTE = tones('4d3a1c', '6b5429', '887039', 'a48a4e', 'bfa465', 'd8c085', 'efdeae', n=9)
+CORD = tones('341f10', '55341b', '7d5129', 'a87238', 'cf9650', 'eabd7c', n=7)
+GRAIN = tones('8d7038', 'ab8c4c', 'c9ab66', 'e0c884', 'f2e2ac', 'fffbdc', n=9)
+MOON = tones('33256b', '4a3896', '6a57bd', '9384da', 'bfb4ee', 'e6e0fc', n=6)
 m = Mob('sack', 64, 64)
 m.part('sack', None, (0, 24, 0))
 m.box('sack', 'belly', (-7, -9, -6), (14, 9, 12))
@@ -280,19 +304,34 @@ m.box('sand', 'heap', (-5, -2, -4), (10, 4, 8))
 m.box('sand', 'peak', (-3, -4, -3), (6, 2, 5))
 
 
-@m.paint
-def _(s, v):
-    clump(s, 'belly', JUTE, 2.0, amp=0.8, cell=3.4, seed=970, run=lambda u, w: 0.5 - 1.0 * w)
-    clump(s, 'neck', JUTE, 1.0, amp=0.6, cell=2.6, seed=971); clump(s, 'lip', JUTE, 2.6, amp=0.5, cell=3.0, seed=972)
-    for f in ROUND:
-        for x in range(s.faces('neck')[f][2]): s.put('neck', f, x, 1, CORD[2] if s.strip_x('neck', f, x) % 3 else CORD[1])
-    # where one looks into it
+@m.live
+def _(f, v):
+    lay(f, 'belly', JUTE, Weave('belly', 9, 0.16, 8, 1.3, 0.22), round=0.55, contrast=0.95, rise=0.10, shade=0.25, lift=0.04); lay(f, 'neck', JUTE, Weave('neck', 9, 0.2, 3, 1.5, 0.3), rise=0.0, shade=0.3, lift=-0.06); lay(f, 'lip', JUTE, Weave('lip', 9, 0.35, 0, 0, 0.5), rise=0.0, lift=0.10)
+    lay(f, ('heap', 'peak'), GRAIN, (1.3, 0.20), round=0.4, contrast=0.8, rise=0.0, shade=0.15, lift=0.10, solid=False)
+    f.paint(tidy=False)
+    # it sags where it stands, and is worn along its edges; the rope about its neck is laid of two strands
+    for face in ROUND:
+        fw, fh = f.faces('belly')[face][2:]
+        for x in range(fw):
+            step(f, 'belly', face, x, 8, -2); step(f, 'belly', face, x, 7, -1 if (x + AROUND[face]) % 3 else 1)
+        for y in (2, 3, 5): step(f, 'belly', face, 0, y, 1)
+        for x in range(f.faces('neck')[face][2]):
+            q = f.strip_x('neck', face, x); less = 1 if face == 'back' else 0
+            f.put('neck', face, x, 1, CORD[(5, 4, 2)[q % 3] - less]); f.put('neck', face, x, 2, CORD[(2, 3, 1)[(q + 1) % 3] - less]) if q % 3 == 1 else step(f, 'neck', face, x, 2, -2)
+        for x in range(f.faces('lip')[face][2]): step(f, 'lip', face, x, 1, -2 if x % 2 else -1)
+    # where one looks into it; and a hem with stitches round that
     for y in range(12):
         for x in range(14):
-            if 2 <= x < 12 and 2 <= y < 10: s.put('lip', 'top', x, y, CORD[0])
-    # a patch, and the moon somebody has embroidered on it
-    art(s, 'belly', 'front', ['..kkk.', '.kmmk.', 'kmmk..', 'kmmk..', '.kmmk.', '..kkk.'], {'k': rgb('5943ad'), 'm': rgb('a79be0')}, at=(4, 1))
-    clump(s, 'heap', GRAIN, 1.8, amp=0.7, cell=2.6, seed=973); clump(s, 'peak', GRAIN, 2.4, amp=0.6, cell=2.4, seed=974)
+            if 2 <= x < 12 and 2 <= y < 10: f.put('lip', 'top', x, y, CORD[0])
+            elif (x in (1, 12) or y in (1, 10)) and (x + y) % 2: step(f, 'lip', 'top', x, y, -3)
+    # the moon somebody has embroidered on it, in satin stitch, and three stars; and a patch on its side
+    art(f, 'belly', 'front', ['..1221.', '.1343..', '1354...', '1354...', '1354..1', '.134431', '..1221.'], key(MOON), at=(3, 1))
+    dots(f, 'belly', {'front': [(9, 2), (11, 4)]}, MOON[4])
+    _patch(f, 'belly', 'left', (4, 3), 4, 3, BLUE, 'dots')
+    # sand: it has run down in tongues, and a grain of it shines here and there
+    for n, at in (('heap', {'top': [(1, 1), (8, 6), (7, 1)], 'front': [(2, 0), (7, 1)], 'left': [(5, 0)], 'right': [(2, 1)], 'back': [(6, 0)]}), ('peak', {'top': [(1, 3), (4, 1)], 'front': [(4, 0)], 'left': [(1, 1)]})): dots(f, n, at, GRAIN[7])
+    for face in ROUND:
+        for x in range(f.faces('peak')[face][2]): step(f, 'peak', face, x, 1, -1 if x % 3 else 1)
 
 
 SCALE['sack'] = 9

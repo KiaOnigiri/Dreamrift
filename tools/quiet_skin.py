@@ -244,8 +244,8 @@ class Weave(Cover):
         c = x + AROUND[face]
         v = (self.deep if (c + y) % 2 == 0 else -self.deep) + (_hash(c // 2, y, self.n) - 0.5) * 2 * self.loose
         if self.ties and face not in ('top', 'bottom'):
-            far = self.ties * (0.55 + 0.45 * _hash(c // 3, 2, self.n))
-            if y < far: v += self.crease * (1 - y / far) * (0.8, -1.0, 0.1)[(c + (1 if y > far / 2 and c // 3 % 2 else 0)) % 3]
+            q = c + (1 if y > self.ties / 2 and c // 4 % 2 else 0); far = self.ties * (0.6 + 0.4 * _hash(q // 4, 2, self.n))
+            if y < far: v += self.crease * (1 - 0.8 * y / far) * (0.9, 0.3, -1.0, -0.2)[q % 4]
         return v
 
 

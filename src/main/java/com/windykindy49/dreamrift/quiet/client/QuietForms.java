@@ -385,7 +385,7 @@ final class QuietForms {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
         ModelPartData p_body = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-3F, 0F, -2F, 6.0F, 8.0F, 4.0F), ModelTransform.of(0F, 13F, 0F, 0F, 0F, 0F));
-        ModelPartData p_head = p_body.addChild("head", ModelPartBuilder.create().uv(20, 0).cuboid(-3F, -7F, -3F, 6.0F, 7.0F, 6.0F).uv(0, 13).cuboid(-3F, -7F, -3F, 6.0F, 7.0F, 6.0F, new Dilation(0.5F)).uv(44, 0).cuboid(-1F, -3F, -5F, 2.0F, 3.0F, 2.0F), ModelTransform.of(0F, 0F, -0.5F, 0F, 0F, 0F));
+        ModelPartData p_head = p_body.addChild("head", ModelPartBuilder.create().uv(20, 0).cuboid(-3F, -7F, -3F, 6.0F, 7.0F, 6.0F, new Dilation(-0.03F)).uv(0, 13).cuboid(-3F, -7F, -3F, 6.0F, 7.0F, 6.0F, new Dilation(0.5F)).uv(44, 0).cuboid(-1F, -3F, -5F, 2.0F, 3.0F, 2.0F), ModelTransform.of(0F, 0F, -0.5F, 0F, 0F, 0F));
         p_head.addChild("tail", ModelPartBuilder.create().uv(52, 0).cuboid(-1.5F, 0F, 0F, 3.0F, 5.0F, 2.0F), ModelTransform.of(0F, -6F, 3F, 0F, 0F, 0F));
         p_body.addChild("arm_l", ModelPartBuilder.create().uv(44, 5).cuboid(-1F, -1F, -1F, 2.0F, 7.0F, 2.0F), ModelTransform.of(4F, 1F, 0F, 0F, 0F, 0F));
         root.addChild("leg_l", ModelPartBuilder.create().uv(52, 7).cuboid(-1F, 0F, -1F, 2.0F, 3.0F, 2.0F), ModelTransform.of(1.5F, 21F, 0F, 0F, 0F, 0F));
