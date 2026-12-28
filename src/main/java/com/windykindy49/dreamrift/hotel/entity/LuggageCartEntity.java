@@ -134,6 +134,9 @@ public class LuggageCartEntity extends Entity implements VehicleInventory {
             if (this.horizontalCollision && pace < v.horizontalLength() * 0.6 || pace < 0.09 && this.rolls > 4 || this.rolls > 160) {
                 this.unload(v);
             }
+        } else if (this.hasPassengers()) {
+            // (the world was shut while it rolled: nobody would ever get off by themselves)
+            this.removeAllPassengers();
         } else if (this.holder == null && pace > 0.02) {
             float to = (float)(MathHelper.atan2(went.z, went.x) * 180.0 / Math.PI) - 90.0F, by = MathHelper.wrapDegrees(to - this.getYaw());
             // (pushed from before it goes backwards, and does not turn round for that)
