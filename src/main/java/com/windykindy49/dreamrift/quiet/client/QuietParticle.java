@@ -5,10 +5,13 @@ import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteProvider;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.minecraft.client.particle.ParticleTextureSheet;
 import net.minecraft.client.particle.SpriteBillboardParticle;
+import net.minecraft.client.render.Camera;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.DefaultParticleType;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 /**
  * What hangs in the air of such a night: the letters over a sleeper, the dark that stands up from the ground, moonlight, feathers, drops. All of it is drawn as the game draws its own: a few whole pixels, and none of them half
@@ -132,6 +135,18 @@ abstract class QuietParticle extends SpriteBillboardParticle {
             this.velocityZ *= 0.97;
             this.velocityY *= 0.985;
             this.look();
+        }
+
+        /** (Whoever stands in it has it about them, and not one clot of it over both eyes.) */
+        @Override
+        public void buildGeometry(VertexConsumer out, Camera camera, float delta) {
+            double d = camera.getPos().distanceTo(new Vec3d(this.x, this.y, this.z));
+            if (d > 0.8) {
+                float whole = this.scale;
+                this.scale = whole * (float)MathHelper.clamp((d - 0.4) / 1.8, 0.25, 1.0);
+                super.buildGeometry(out, camera, delta);
+                this.scale = whole;
+            }
         }
 
         @Override

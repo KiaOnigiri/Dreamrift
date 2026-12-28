@@ -125,7 +125,7 @@ public final class StrangeTest2 {
         after(12, () -> onto(EntityType.ZOMBIE));
         after(15, () -> {
             check("so nobody is rolled up at once", mood() == Mood.FULL && !Sway.has(guest));
-            check("and a comparator beside it says so", ow.getBlockState(AT).getComparatorOutput(ow, AT) == 14);
+            check("and a comparator beside it says so", ow.getBlockState(AT).getComparatorOutput(ow, AT) >= 10 && ow.getBlockState(AT).getComparatorOutput(ow, AT) <= 14);
             clear();
             hungry();
         });

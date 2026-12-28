@@ -19,6 +19,8 @@ def _has(name, add=(), drop=()):
 _has('mineable/pickaxe', drop=('hotel_gilt', 'hotel_rubble'))
 _has('mineable/axe', add=('hotel_gilt', 'hotel_picture', 'deep_frame'))
 _has('mineable/shovel', add=('hotel_rubble',))
+# a weathervane is brass
+_has('mineable/pickaxe', add=('cockerel_trophy',))
 # cloth by the block goes under the shears as wool does
 _has('wool', add=('cloud_wool', 'hotel_velvet', 'hotel_linen', 'hotel_lining', 'hotel_quilted', 'deep_linen', 'deep_flannel', 'deep_hair', 'deep_stitch', 'deep_piping'))
 
