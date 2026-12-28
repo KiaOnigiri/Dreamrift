@@ -549,4 +549,29 @@ final class BedForms {
         p_face.addChild("chalk", ModelPartBuilder.create().uv(52, 25).cuboid(-5F, 0F, -2.6F, 10.0F, 3.0F, 0.0F), ModelTransform.of(0F, 0F, 0F, 0F, 0F, 0F));
         return TexturedModelData.of(data, 128, 64);
     }
+
+    static TexturedModelData bogling() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        ModelPartData p_body = root.addChild("body", ModelPartBuilder.create(), ModelTransform.of(0F, 20F, 0F, 0F, 0F, 0F));
+        p_body.addChild("tier0", ModelPartBuilder.create().uv(0, 0).cuboid(-4F, -2F, -3F, 8.0F, 5.0F, 6.0F), ModelTransform.of(0F, 0F, 0F, 0F, 0F, 0F));
+        p_body.addChild("tier1", ModelPartBuilder.create().uv(28, 0).cuboid(-3F, -6F, -3F, 6.0F, 5.0F, 6.0F), ModelTransform.of(0F, 0F, 0F, 0F, 0F, 0F));
+        p_body.addChild("tuft", ModelPartBuilder.create().uv(0, 11).cuboid(-2F, -8F, -2F, 4.0F, 3.0F, 4.0F), ModelTransform.of(0F, 0F, 0F, 0F, 0F, 0F));
+        ModelPartData p_face = p_body.addChild("face", ModelPartBuilder.create().uv(16, 11).cuboid(-3F, -3F, -1F, 6.0F, 5.0F, 1.0F), ModelTransform.of(0F, -2F, -3F, 0F, 0F, 0F));
+        ModelPartData p_eye_l = p_face.addChild("eye_l", ModelPartBuilder.create(), ModelTransform.of(2F, -1F, -1F, 0F, 0F, 0F));
+        p_eye_l.addChild("shut_l_a", ModelPartBuilder.create().uv(52, 0).cuboid(-1F, -1F, -0.2F, 2.0F, 1.0F, 0.0F), ModelTransform.of(0F, 0F, 0F, 0F, 0F, 0F));
+        p_eye_l.addChild("shut_l_b", ModelPartBuilder.create().uv(56, 0).cuboid(-1F, 0F, -0.2F, 2.0F, 1.0F, 0.0F), ModelTransform.of(0F, 0F, 0F, 0F, 0F, 0F));
+        p_body.addChild("horn_l", ModelPartBuilder.create().uv(60, 0).cuboid(-0.5F, -4F, -0.5F, 1.0F, 4.0F, 1.0F), ModelTransform.of(2.5F, -6F, 0F, -0.20944F, 0F, 0.453786F));
+        p_body.addChild("arm_l", ModelPartBuilder.create().uv(52, 1).cuboid(-1F, 0F, -1F, 2.0F, 5.0F, 2.0F), ModelTransform.of(4F, -2F, 0F, -0.20944F, 0F, -0.349066F));
+        p_body.addChild("foot_l", ModelPartBuilder.create().uv(52, 8).cuboid(-1F, 0F, -3F, 2.0F, 1.0F, 3.0F), ModelTransform.of(2F, 3F, -1F, 0F, 0F, 0F));
+        ModelPartData p_eye_r = p_face.addChild("eye_r", ModelPartBuilder.create(), ModelTransform.of(-2F, -1F, -1F, 0F, 0F, 0F));
+        p_eye_r.addChild("shut_r_a", ModelPartBuilder.create().uv(52, 0).mirrored().cuboid(-1F, -1F, -0.2F, 2.0F, 1.0F, 0.0F).mirrored(false), ModelTransform.of(0F, 0F, 0F, 0F, 0F, 0F));
+        p_eye_r.addChild("shut_r_b", ModelPartBuilder.create().uv(56, 0).mirrored().cuboid(-1F, 0F, -0.2F, 2.0F, 1.0F, 0.0F).mirrored(false), ModelTransform.of(0F, 0F, 0F, 0F, 0F, 0F));
+        p_body.addChild("horn_r", ModelPartBuilder.create().uv(30, 11).cuboid(-0.5F, -3F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(-2.5F, -6F, 0F, -0.20944F, 0F, -0.453786F));
+        p_body.addChild("arm_r", ModelPartBuilder.create().uv(52, 1).mirrored().cuboid(-1F, 0F, -1F, 2.0F, 5.0F, 2.0F).mirrored(false), ModelTransform.of(-4F, -2F, 0F, -0.20944F, 0F, 0.349066F));
+        p_body.addChild("foot_r", ModelPartBuilder.create().uv(52, 8).mirrored().cuboid(-1F, 0F, -3F, 2.0F, 1.0F, 3.0F).mirrored(false), ModelTransform.of(-2F, 3F, -1F, 0F, 0F, 0F));
+        p_face.addChild("jaw", ModelPartBuilder.create().uv(34, 11).cuboid(-3F, 0F, -1F, 6.0F, 1.0F, 1.0F), ModelTransform.of(0F, 2F, 0F, 0F, 0F, 0F));
+        p_face.addChild("chalk", ModelPartBuilder.create().uv(48, 12).cuboid(-3F, 0F, -1.2F, 6.0F, 1.0F, 0.0F), ModelTransform.of(0F, 0F, 0F, 0F, 0F, 0F));
+        return TexturedModelData.of(data, 64, 32);
+    }
 }
