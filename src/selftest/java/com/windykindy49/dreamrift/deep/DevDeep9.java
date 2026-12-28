@@ -276,6 +276,13 @@ public final class DevDeep9 {
         after(5, () -> {
             check("four letters lie about on the plain", () -> java.util.stream.IntStream.range(0, 4).allMatch(i -> deep.getBlockState(Post.spot(ocean, i)).isOf(DeepThings.ENVELOPE) && deep.getBlockState(Post.spot(ocean, i)).get(BottomBlocks.Envelope.WHO) == i));
             check("and there is nothing in the box yet", () -> !deep.getBlockState(Post.box(ocean)).get(BottomBlocks.Mailbox.FULL));
+            BlockPos dug = p.getBlockPos().add(4, 0, 0).withY(White.TOP);
+            for (int y = -4; y <= 7; y++) {
+                deep.setBlockState(dug.up(y), net.minecraft.block.Blocks.CAVE_AIR.getDefaultState());
+            }
+            StatueEntity over = DeepThings.STATUE.create(deep);
+            over.stand(Post.GIRL, ocean, dug.getX() - ocean.x() + 0.5, dug.getZ() - ocean.z() + 0.5, 0.0F);
+            check("they have a place to stand where somebody has dug the ground away", () -> Double.isFinite(over.getY()) && over.getY() > White.TOP);
             put(p, White.LETTERS[0][0] + 1.5, White.TOP + 2, White.LETTERS[0][1] + 0.5);
             use(Post.spot(ocean, 0));
             check("one picks it up", () -> !letter(0).isEmpty() && !deep.getBlockState(Post.spot(ocean, 0)).isOf(DeepThings.ENVELOPE));
