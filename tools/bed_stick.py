@@ -426,7 +426,7 @@ def worn():
 def main():
     for n in ART:
         save(sticker(n), f'item/bed_sticker_{n}.png')
-    save(worn(), 'entity/bed/stickers.png')
+    save(worn(), 'entity/underbed/stickers.png')
     print(len(ART), 'stickers')
 
 
