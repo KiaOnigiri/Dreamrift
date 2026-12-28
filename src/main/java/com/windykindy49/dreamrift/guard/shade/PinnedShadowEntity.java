@@ -468,7 +468,9 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
         this.dataTracker.set(GOING, how);
         this.say(AT, -1);
         this.say(UP, how == WIPED);
-        Muster.leave(w, this.getBlockPos());
+        if (!this.dreamt) {
+            Muster.leave(w, this.getBlockPos());
+        }
     }
 
     /** It is with whoever it belongs to again, and the pin with it. */

@@ -778,9 +778,12 @@ public class HollowGuardEntity extends PathAwareEntity implements Dreamt {
     public void dreamt(Vec3d off) {
         this.dreamt = true;
         this.home = this.home.add(off);
-        this.post = this.stood = BlockPos.ofFloored(this.home);
+        BlockPos by = new BlockPos((int)Math.round(off.x), (int)Math.round(off.y), (int)Math.round(off.z));
+        // (it is on no roll there; but by the place it has on the one at home whoever wants to know anything of it finds it)
+        this.stood = BlockPos.ofFloored(this.home);
+        this.post = this.post == null ? this.stood : this.post.add(by);
         // (the light it had with it has come along as well, and goes on with it)
-        this.light = this.light == null ? null : this.light.add((int)Math.round(off.x), (int)Math.round(off.y), (int)Math.round(off.z));
+        this.light = this.light == null ? null : this.light.add(by);
         this.candle = UUID.randomUUID();
         this.stand.remove("UUID");
     }
@@ -1175,7 +1178,7 @@ public class HollowGuardEntity extends PathAwareEntity implements Dreamt {
         if (!island) {
             LaidDown.of(world.getServer()).add(this.candle);
         }
-        if (this.post != null) {
+        if (this.post != null && !this.dreamt) {
             Muster.leave(world, this.post);
         }
         this.dim(world);
