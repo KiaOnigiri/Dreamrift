@@ -180,7 +180,8 @@ public final class Works {
         int budget = BLOCKS_PER_TICK;
         for (Iterator<Job> it = JOBS.iterator(); it.hasNext() && budget > 0;) {
             Job job = it.next();
-            if (job.ground(world)) {
+            // (a room that was given up before it stood is not put up any further)
+            if (!job.done && job.ground(world)) {
                 budget -= job.work(world, budget);
             }
             if (job.done) {

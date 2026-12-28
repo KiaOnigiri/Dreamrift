@@ -85,6 +85,11 @@ public final class Yours {
         ODD.put(r, new Odd(at.pos(), was, new Shut(r)));
     }
 
+    /** The room is over. (What is kept of it here holds on to the room itself, and would be kept for ever.) */
+    public static void forget(Room r) {
+        ODD.remove(r);
+    }
+
     /** A hand is laid on something in the room, or it is struck. Whether that was what does not belong there. */
     public static boolean used(Lodger l, Room r, BlockPos pos) {
         Odd o = ODD.get(r);

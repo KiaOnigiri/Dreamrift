@@ -97,6 +97,11 @@ public final class Fears {
         }
     }
 
+    /** The room is over. (What is kept of it here holds on to the room itself, and would be kept for ever.) */
+    public static void forget(Room r) {
+        RULES.remove(r);
+    }
+
     /** Called every tick while somebody is in the room. */
     public static void tick(Room r) {
         Rule rule = r.fear.isEmpty() ? null : RULES.get(r);
