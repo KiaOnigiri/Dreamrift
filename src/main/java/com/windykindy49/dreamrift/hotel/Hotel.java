@@ -780,7 +780,7 @@ public final class Hotel {
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
             return;
         }
-        if (l.room != null && l.room.lane == null) {
+        if (settled(l)) {
             checkOut(p);
             return;
         }
@@ -790,6 +790,11 @@ public final class Hotel {
             l.wakeAsked = l.stay.ticks;
             p.sendMessage(Text.translatable("message.dreamrift.hotel.wake_here"), true);
         }
+    }
+
+    /** Whether they stand in the lobby or on a landing. The hundredth number is one, but not for those who fight its master: the way to the desk is shut to them, and to wake is to run away. */
+    private static boolean settled(Lodger l) {
+        return l != null && l.room != null && l.room.lane == null && !(l.room.kind instanceof com.windykindy49.dreamrift.hotel.room.Ballroom b && b.fights(l));
     }
 
     /** A guest wakes, but not into the waking world: into a false morning. The stay is over all the same, and the bill is made out now and not when they wake in earnest. */
@@ -818,7 +823,7 @@ public final class Hotel {
         Stay s = Stay.of(p.getUuid());
         Lodger l = s == null ? null : s.lodgers.get(p.getUuid());
         Found.Outcome o = l != null && l.leaving ? Found.Outcome.CHECKED_OUT : switch (reason) {
-            case SELF -> l != null && l.room != null && l.room.lane == null ? Found.Outcome.CHECKED_OUT : Found.Outcome.EVICTED;
+            case SELF -> settled(l) ? Found.Outcome.CHECKED_OUT : Found.Outcome.EVICTED;
             case HOURGLASS, TIMEOUT, LEFT, ENDED -> Found.Outcome.DAWN;
             default -> Found.Outcome.EVICTED;
         };

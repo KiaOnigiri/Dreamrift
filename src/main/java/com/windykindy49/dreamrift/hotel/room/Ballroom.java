@@ -315,6 +315,11 @@ public final class Ballroom extends Anchors.Landing {
         }
     }
 
+    /** Whether this guest is in the fight with him now. */
+    public boolean fights(Lodger l) {
+        return this.fight != null && this.fight.on() && this.fight.guests().contains(l.id);
+    }
+
     /** Whether he has been stopped and what comes of it is still to be given: dawn waits for that. */
     public boolean owes() {
         return this.fight != null && this.fight.won() && !this.done && !this.room.here().isEmpty();
