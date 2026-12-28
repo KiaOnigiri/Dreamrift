@@ -69,7 +69,7 @@ public final class DeepBlocks {
     public static class Lost extends HorizontalFacingBlock {
         public static final int HERS = 4;
         public static final IntProperty KIND = IntProperty.of("kind", 0, 4);
-        private static final VoxelShape SHAPE = Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 6.0, 14.0), OPEN = Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 11.0, 15.0);
+        private static final VoxelShape SHAPE = Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 6.0, 14.0);
 
         public Lost(Settings settings) {
             super(settings);
@@ -83,7 +83,7 @@ public final class DeepBlocks {
 
         @Override
         public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-            return state.get(KIND) == 0 ? OPEN : SHAPE;
+            return SHAPE;
         }
 
         public static ItemStack what(BlockState state) {

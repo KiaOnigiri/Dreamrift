@@ -54,11 +54,15 @@ sgGg............
 # ------------------------------------------------------------------ the teller of tales
 def stand(lit=False, book=False):
     """A small table with a cushion for a book, tilted towards whoever sits before it, and a candle behind that. book: as one has it in one's pocket, with a book on it."""
-    from deep_prop import Prop, Stuff
-    from deep_props import BRASS, LIGHT
-    wood = Stuff('5a4d8e', '7567ac', '8a7cbe', 'a599d2', 'c0b6e4', 'dcd4f4', look='wood', base=0.46, step=0.13)       # (of the tree of sleep, as its planks are)
-    cloth = Stuff('4a1626', '6e2236', '963448', 'bc5262', 'd98484', 'f0bcae', look='cloth', base=0.46, step=0.115)
-    wax = Stuff('b09a78', 'd2be98', 'e8d9b8', 'f6ecd4', 'fffaf0', look='smooth', base=0.62, step=0.15)
+    from deep_prop import Prop
+    from deep_props import BRASS, LIGHT, _Late
+    wood = _Late('3a3163', '5a4d8e', '7567ac', '8a7cbe', 'a599d2', 'c0b6e4', n=9, round=0.3, contrast=0.8, grain=(2.2, 0.10), rise=0.10, shade=0.30, rim=0.06)       # (of the tree of sleep, as its planks are)
+    cloth = _Late('3c1220', '5a1b2e', '7a283b', '98384a', 'b44c5c', 'c8626c', n=9, round=0.5, contrast=0.8, grain=(1.7, 0.20), rise=0.10, shade=0.30, rim=0.04)
+    wax = _Late('b09a78', 'd2be98', 'e8d9b8', 'f6ecd4', 'fffaf0', n=7, round=0.6, grain=(2.0, 0.05), rise=0.10, shade=0.20, lift=0.10)
+    flame = LIGHT.but(ramp=('d9782a', 'f0a03a', 'fbbe52', 'ffd97a', 'ffeeb0'), lift=0.0)
+    ash = _Late('1a1420', '342838', '56464e', n=5, grain=None, shade=0.0)
+    paper = _Late('a8906a', 'd3c19a', 'efe3c6', 'fff8e6', n=6, round=0.2, contrast=0.6, grain=(1.5, 0.10), rise=0.0, shade=0.15, lift=0.10)
+    night = _Late('1c1238', '281c4c', '3a2a68', '52408a', '6c589f', n=7, round=0.3, contrast=0.8, grain=(2.5, 0.08), rise=0.0, shade=0.20, rim=0.08)
     p = Prop('storyteller_tells' if lit else 'storyteller_book' if book else 'storyteller', size=64, of='')
     p.box('foot', (3, 0, 3), (13, 2, 13), wood).box('foot2', (5, 2, 5), (11, 3, 11), wood)
     p.box('post', (6, 3, 6), (10, 10, 10), wood)
@@ -67,12 +71,12 @@ def stand(lit=False, book=False):
     p.box('cushion', (2, 12, 3), (14, 14, 13), cloth, turn=('x', -22.5, (8, 12, 3)))
     p.box('dish', (6, 12, 12), (10, 13, 15), BRASS)
     p.box('candle', (7, 13, 12.5), (9, 18, 14.5), wax)
-    p.box('wick', (7.5, 18, 13), (8.5, 19, 14), LIGHT if lit else Stuff('1a1420', '342838', '56464e', look='flat'), shade=not lit)
+    p.box('wick', (7.5, 18, 13), (8.5, 19, 14), flame if lit else ash, shade=not lit)
     if book:
         t = ('x', -22.5, (8, 12, 3))
-        p.box('leaves', (5, 14.5, 4), (10, 15.5, 12), Stuff('a8906a', 'd3c19a', 'efe3c6', 'fff8e6', look='flat', base=0.62), turn=t)
-        p.box('board', (5, 14, 3), (11, 14.5, 13), Stuff('281c4c', '3a2a68', '52408a', look='flat', base=0.3), turn=t).box('board2', (5, 15.5, 3), (11, 16, 13), Stuff('1c1238', '3a2a68', '52408a', '7a62bc', look='smooth', base=0.40, step=0.2), turn=t)
-        p.box('spine', (10, 14.5, 3), (11, 15.5, 13), Stuff('281c4c', '3a2a68', '52408a', look='flat', base=0.3), turn=t)
+        p.box('leaves', (5, 14.5, 4), (10, 15.5, 12), paper, turn=t)
+        p.box('board', (5, 14, 3), (11, 14.5, 13), night, turn=t).box('board2', (5, 15.5, 3), (11, 16, 13), night, turn=t)
+        p.box('spine', (10, 14.5, 3), (11, 15.5, 13), night, turn=t)
         p.mark('board2', 'u', 0, 0, 'g....g\n......\n..gg..\n.g....\n.g....\n.g....\n..gg..\n......\n......\ng....g', {'g': (216, 176, 92, 255)})
     hem = {'g': (214, 176, 96, 255)}
     for s_ in 'nswe':

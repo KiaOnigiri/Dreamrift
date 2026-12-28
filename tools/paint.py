@@ -10,23 +10,21 @@ PASSES = ('gen_textures tex3 tex4 tex5 tex5b tex5c tex5d tex5e tex5f tex5g tex5h
           'tex16 tex17 '                                   # and the two great ones: the Eater of Dreams, the Great Nightmare
           'tex8b tex10 tex_sky tex_book '
           'tex11 tex12 tex13 '                             # items, blocks, all that is small or far (tone.py, stuff.py)
-          'lights_tex '                                    # what is nothing but light: the rift, the firefly
           'tex14 '                                         # what one wears, in forms of its own
           'tex15 '                                         # the streams, which run
           'tex18 '                                         # the nest of the Eater
           'wonder_tex '                                    # the wonders of a dream
-          'hotel_tex hotel_items hotel_gui hotel_sky hotel_flats hotel_forms '     # the chapter of the hotel
+          'hotel_tex hotel_items hotel_gui hotel_sky hotel_mobs '     # the chapter of the hotel
           'night_tex guard_watch_tex '                    # a night that is borrowed: the bottle, the nails; those who stand watch: the stone owl, the candle in an empty helmet
           'own_tex own_tex2 own_roofs own_cards '                    # a number of one's own, and the wing beyond the hundredth
           'waking_tex '                                    # the chapter «A false awakening»
-          'quiet_tex quiet_mobs quiet2_tex '                          # the quiet hour: the chair, the clock in the sky, whoever comes
-          'deep_tex deep_mobs deep_moth deep_angler deep_passing deep_whale deep_anchorman deep_bell deep_gui '         # deep sleep: its grounds, things small and solid, creatures (the great ones by themselves: deep_plain.py), screens
-          'bed_tex bed_tex2 bed_tex3 bed_doll bed_tex4 bed_tex5 bed_stick bed_mobs bed_page5 bed_draw2 bed_draw3 bed_leaves '     # under the bed: what the room is made of, things, bricks, creatures, drawings in wax
+          'quiet_tex quiet_mobs quiet2_tex '                    # the quiet hour: the chair, the clock in the sky, whoever comes
+          'deep_tex deep_mobs deep_bell deep_gui '         # deep sleep: its grounds, things small and solid, creatures, the bell, screens
+          'bed_tex bed_tex2 bed_tex3 bed_doll bed_tex4 bed_tex5 bed_stick bed_mobs bed_page5 bed_draw2 bed_draw3 bed_leaves '     # under the bed: what the room is made of, things, bricks, creatures
           'guard_night_tex '                               # and those who stand guard by night: the moonflower, the sentinel spindle
           'guard_strange_tex '                             # the guards that are found: a door without a wall
           'guard_shade_tex '                               # those who have hardly a body: one's own shadow, the storyteller
-          'guard_kept_tex guard_kept_mobs '                # what has to be kept for one night, and who comes for it
-          'plain').split()                                 # and at the end whatever has more tones than the game's own
+          'guard_kept_tex guard_kept_mobs').split()        # what has to be kept for one night, and who comes for it
 
 if __name__ == '__main__':
     t = time.time()

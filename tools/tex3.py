@@ -837,9 +837,10 @@ def goal_light():
             dx = abs(x - 7.5) / 6.0
             top = 6 - math.sqrt(max(0.0, 1 - min(dx, 1) ** 2)) * 5
             if dx <= 1 and y >= top:
-                edge = dx > 0.8 or y - top < 1.2                              # a rim, and inside it two flat bands of light
-                c = rgb('fff6c8') if edge else rgb('ffffff') if dx < 0.34 else rgb('ffe9a0')
-                px[x, y] = (c[0], c[1], c[2], 255 if edge else 205)
+                edge = dx > 0.8 or y - top < 1.2
+                a = 255 if edge else int(150 + 80 * (1 - dx))
+                c = rgb('fff6c8') if edge else ramp([rgb('ffffff'), rgb('fff0b8'), rgb('ffd966')], dx)
+                px[x, y] = (c[0], c[1], c[2], a)
     return img
 MISC['entity/goal_light'] = goal_light()
 def dart():

@@ -47,23 +47,49 @@ public final class PlaneRenderers {
         buf.vertex(m, -size, size, 0.0F).color(r, g, b, a).texture(u0, 0.0F).overlay(OverlayTexture.DEFAULT_UV).light(0xF000F0).normal(n, 0.0F, 1.0F, 0.0F).next();
     }
 
-    /** A firefly of dreams: a small warm light on wings. Gone dark, it is a husk lying on the stream. */
+    /** A firefly of dreams: a small warm light with a halo that breathes. Gone dark, it is a husk lying on the stream. */
     public static class Firefly extends EntityRenderer<DreamFireflyEntity> {
-        private final com.windykindy49.dreamrift.client.model.FireflyModel model;
+        private static final Identifier TEXTURE = Dreamrift.id("textures/entity/dream_firefly.png");
+        private static final RenderLayer LIT = RenderLayer.getEntityTranslucentEmissive(TEXTURE), HUSK = RenderLayer.getEntityCutoutNoCull(TEXTURE);
 
         public Firefly(EntityRendererFactory.Context context) {
             super(context);
-            this.model = new com.windykindy49.dreamrift.client.model.FireflyModel(context.getPart(com.windykindy49.dreamrift.client.model.FireflyModel.LAYER));
         }
 
         @Override
         public Identifier getTexture(DreamFireflyEntity entity) {
-            return com.windykindy49.dreamrift.client.model.FireflyModel.TEXTURE;
+            return TEXTURE;
         }
 
         @Override
         public void render(DreamFireflyEntity entity, float yaw, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
-            this.model.draw(matrices, vertexConsumers, light, entity.age + tickDelta + entity.getId() * 5.1F, entity.isDark() ? entity.getId() * 47.0F : yaw, entity.isDark(), null);
+            float age = entity.age + tickDelta + entity.getId() * 5.1F;
+            matrices.push();
+            if (entity.isDark()) {
+                matrices.translate(0.0F, 0.02F, 0.0F);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(entity.getId() * 47.0F));
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
+                Matrix4f m = matrices.peek().getPositionMatrix();
+                Matrix3f n = matrices.peek().getNormalMatrix();
+                VertexConsumer buf = vertexConsumers.getBuffer(HUSK);
+                float s = 0.16F;
+                buf.vertex(m, -s, -s, 0.0F).color(255, 255, 255, 255).texture(0.5F, 1.0F).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(n, 0.0F, 1.0F, 0.0F).next();
+                buf.vertex(m, s, -s, 0.0F).color(255, 255, 255, 255).texture(0.75F, 1.0F).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(n, 0.0F, 1.0F, 0.0F).next();
+                buf.vertex(m, s, s, 0.0F).color(255, 255, 255, 255).texture(0.75F, 0.0F).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(n, 0.0F, 1.0F, 0.0F).next();
+                buf.vertex(m, -s, s, 0.0F).color(255, 255, 255, 255).texture(0.5F, 0.0F).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(n, 0.0F, 1.0F, 0.0F).next();
+            } else {
+                matrices.translate(0.0F, 0.25F, 0.0F);
+                matrices.multiply(this.dispatcher.getRotation());
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(age * 0.11F) * 14.0F));
+                VertexConsumer buf = vertexConsumers.getBuffer(LIT);
+                float pulse = 0.5F + 0.5F * MathHelper.sin(age * 0.17F);
+                quad(matrices, buf, 0.55F + pulse * 0.15F, 0.0F, 0.25F, 1.0F, 1.0F, 1.0F, 0.55F + pulse * 0.4F);
+                // (a hair nearer than its light, so that it is never behind it)
+                matrices.translate(0.0F, 0.0F, 0.01F);
+                quad(matrices, buf, 0.22F, 0.25F, 0.5F, 1.0F, 1.0F, 1.0F, 1.0F);
+            }
+            matrices.pop();
             super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
         }
     }

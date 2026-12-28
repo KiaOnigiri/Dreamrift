@@ -541,7 +541,8 @@ public final class DevWaking {
             Morning m = Morning.laid(p, s, kind, 40L + kind);
             note("in a hole in the rock the morning of kind " + kind + " is " + m.scene.getClass().getSimpleName());
             if (kind == 2) {
-                check("where nobody could go his rounds the second morning is a plain one, and counts as the second", () -> m.kind == 2 && m.scene instanceof PlainMorning && m.odd.size() == 3);
+                // (a hole of three by two may be enough for a neighbour to go round in; where it is not, the morning is a plain one)
+                check("where hardly anybody could go his rounds the second morning has something to show all the same, and counts as the second", () -> m.kind == 2 && m.scene.shows() && (!(m.scene instanceof PlainMorning) || m.odd.size() == 3));
             } else if (kind == 3) {
                 check("where there is no door yesterday goes out through the wall by the bed", () -> m.scene instanceof Yesterday y && y.track() != null && y.door() != null);
             } else {

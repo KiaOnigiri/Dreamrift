@@ -413,26 +413,43 @@ def bundle():
     f.save('entity/deep/bundle.png')
 
 
-# (the great ones and the bell are told and painted each by itself: deep_moth.py, deep_angler.py, deep_passing.py, deep_whale.py, deep_anchorman.py, deep_bell.py)
+# (the great ones are painted in deep2_giants.py, the bell in deep_bell.py)
 
-# ------------------------------------------------------------------ letter fish: four of them, cut out of scales. A letter is five cells by five (deep/client/LettersRenderer.java), and a cell has one tone:
-# two texels of this sheet by two, for a texel here is less than a pixel of the world's
+# ------------------------------------------------------------------ letter fish: four of them, cut out of scales
 @skin
 def letters():
     s = Skin(64, 32)
-    kinds = (('4a3a2a', '7d6748', 'b39a6c', 'dcc794', 'f4e8c0'), ('123a44', '1f6068', '3c9290', '74c2b2', 'b4e6d2'), ('3c1a16', '6f3024', 'a8553a', 'd88a5a', 'f4c08a'), ('26304e', '445682', '6f88b2', 'a3b8d6', 'd4e2f2'))
-    # the back is dark and the belly light, and here and there a scale has caught the light; then the edges; the tail, forked, as it lies behind; the fin above and the one below
-    body, edge, tail, fins = ('22222', '34333', '33343', '43433', '44444'), '31110', ('32.', '.32', '.32', '32.'), ('.3', '32', '22')
+    kinds = (('4a3a2a', '7d6748', 'b39a6c', 'dcc794', 'f4e8c0', 'fffbe6'), ('123a44', '1f6068', '3c9290', '74c2b2', 'b4e6d2', 'ecfff4'), ('3c1a16', '6f3024', 'a8553a', 'd88a5a', 'f4c08a', 'ffeccc'), ('26304e', '445682', '6f88b2', 'a3b8d6', 'd4e2f2', 'ffffff'))
     for k, ramp in enumerate(kinds):
-        def cell(x, y, c, k=k):
-            for q in range(4):
-                s.px[k * 16 + x * 2 + q % 2, y * 2 + q // 2] = rgb(c)
-        for rows, x0, y0 in ((body, 0, 0), (edge, 6, 0), (tail, 0, 8), (fins, 3, 8)):
-            for y, row in enumerate(rows):
-                for x, c in enumerate(row):
-                    if c != '.':
-                        cell(x0 + x, y0 + y, ramp[int(c)])
-        cell(6, 6, '0c0c12')                                       # the eye
+        c = tones(*ramp, n=9)
+        u = k * 16
+        for y in range(10):
+            for x in range(10):
+                # rows of scales, each lit at its upper edge; the back darker than the belly
+                sx, sy = (x + (2 if (y // 3) % 2 else 0)) % 4, y % 3
+                v = 6.2 + (1.4 if sy == 0 else 0.0 if sy == 1 else -1.4) - (1.3 if sx == 0 else 0) - (0.9 if y < 2 else 0) + (0.6 if y > 7 else 0)
+                s.px[u + x, y] = c[max(1, min(8, int(round(v))))]
+            for x in range(2):
+                s.px[u + 12 + x, y] = c[max(0, min(8, (5 if y < 2 else 2) - x))]
+        ink, white = rgb('10131c'), rgb('ffffff')
+        for (x, y), q in {(0, 0): white, (1, 0): ink, (0, 1): ink, (1, 1): ink}.items():
+            s.px[u + 12 + x, 12 + y] = q
+        for (x, y), q in {(0, 0): rgb('ffd0b0'), (1, 0): rgb('e0301e'), (0, 1): rgb('a01414'), (1, 1): ink}.items():
+            s.px[u + 14 + x, 12 + y] = q
+        # a forked tail with rays in it, and two fins
+        for y in range(8):
+            for x in range(6):
+                far = 5 - x
+                on = abs(y - 3.5) <= 0.9 + far * 0.62 and not (far > 3 and abs(y - 3.5) < (far - 3) * 1.1)
+                if on:
+                    s.px[u + x, 16 + y] = c[max(1, min(8, 6 - (y % 2) * 2 + (1 if far > 3 else 0)))]
+        for y in range(3):
+            for x in range(4):
+                if x >= 2 - y or x == 3:
+                    s.px[u + 7 + x, 16 + y] = c[max(1, 6 - (x % 2) * 2 - (y == 2))]
+            for x in range(3):
+                if x <= 2 - y + 0 or y == 0:
+                    s.px[u + 7 + x, 20 + y] = c[max(1, 5 - (x % 2) * 2 + (y == 0))]
     s.save('entity/deep/letters.png')
 
 

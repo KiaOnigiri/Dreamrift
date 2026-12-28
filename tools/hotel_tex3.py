@@ -43,18 +43,14 @@ def marble(r, vein, seed, base=7.0, edge=1.0):
             cloud = nz(x, y, 701 + seed, 7, 7)
             t = base + (cloud - 0.5) * 2.2 + (nz(x, y, 707 + seed, 3, 3) - 0.5) * 0.8
             put(img, x, y, tone(r, max(0.0, min(10.0, round(t * 2) / 2))))
-    for i in range(16):                                                            # the joint
-        for x, y, d in ((0, i, 1), (i, 0, 1), (15, i, -1), (i, 15, -2)):
-            put(img, x, y, tone(r, whole(base) + d * STEP))
     # the vein walks from one side to the other, turning a little; a thinner one leaves it on the way
-    thick, thin = blend(tone(r, base), tone(*vein), 0.8), blend(tone(r, base), tone(*vein), 0.42)
     def walk(x, y, a, n, w, s):
         for k in range(n):
             q = int(round(x)), int(round(y))
             if 0 <= q[0] < 16 and 0 <= q[1] < 16:
-                put(img, q[0], q[1], thick if w > 0.8 else thin)
-                if w > 0.8 and _hash(k, s, 713 + seed) > 0.62 and q[1] + 1 < 16:
-                    put(img, q[0], q[1] + 1, thin)
+                put(img, q[0], q[1], blend(img.getpixel(q), tone(vein[0], vein[1]), 0.72 if w > 0.8 else 0.5))
+                if w > 0.8 and _hash(k, s, 713 + seed) > 0.45 and q[1] + 1 < 16:
+                    c = img.getpixel((q[0], q[1] + 1)); put(img, q[0], q[1] + 1, blend(c, tone(vein[0], vein[1]), 0.4))
             a += (_hash(k, s, 719 + seed) - 0.5) * 0.9
             x += math.cos(a); y += math.sin(a)
             if w > 0.8 and k in (5, 11):
@@ -62,6 +58,10 @@ def marble(r, vein, seed, base=7.0, edge=1.0):
     st = ((0, 3.0 + seed * 2.6 % 9, 0.5), (0, 12.0 - seed, -0.5), (3 + seed * 3 % 9, 0, 1.2), (15, 2 + seed * 2, 2.6))[seed % 4]
     if seed % 4 != 3:                                                              # (one of the four is quiet)
         walk(st[0], st[1], st[2], 22, 1.0, 1)
+    for i in range(16):                                                            # the joint
+        for x, y, d in ((i, 0, 1.0), (0, i, 0.6), (i, 15, -1.2), (15, i, -1.0)):
+            c = img.getpixel((x, y))
+            put(img, x, y, blend(c, tone(r, 9.8 if d > 0 else max(0.0, base - 4.0)), min(0.7, abs(d) * 0.42) * edge))
     return img
 
 def shaft():

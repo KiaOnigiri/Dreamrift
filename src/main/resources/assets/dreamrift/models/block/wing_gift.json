@@ -4,7 +4,6 @@
     "top": "dreamrift:block/wing_gift_top",
     "bow": "dreamrift:block/wing_gift_bow",
     "in": "dreamrift:block/wing_gift_in",
-    "lid": "dreamrift:block/wing_gift_lid",
     "particle": "dreamrift:block/wing_gift_side"
   },
   "elements": [
@@ -23,47 +22,38 @@
         "north": {
           "uv": [
             3,
-            9,
+            8,
             13,
-            16
+            15
           ],
           "texture": "#side"
         },
         "south": {
           "uv": [
             3,
-            9,
+            8,
             13,
-            16
+            15
           ],
           "texture": "#side"
         },
         "west": {
           "uv": [
             3,
-            9,
+            8,
             13,
-            16
+            15
           ],
           "texture": "#side"
         },
         "east": {
           "uv": [
             3,
-            9,
+            8,
             13,
-            16
+            15
           ],
           "texture": "#side"
-        },
-        "up": {
-          "uv": [
-            3,
-            3,
-            13,
-            13
-          ],
-          "texture": "#in"
         },
         "down": {
           "uv": [
@@ -78,87 +68,87 @@
     },
     {
       "from": [
-        2,
-        7,
-        2
+        2.5,
+        6,
+        2.5
       ],
       "to": [
-        14,
-        10,
-        14
+        13.5,
+        8.5,
+        13.5
       ],
       "faces": {
         "north": {
           "uv": [
-            2,
+            2.5,
             0,
-            14,
-            3
+            13.5,
+            2.5
           ],
           "texture": "#side"
         },
         "south": {
           "uv": [
-            2,
+            2.5,
             0,
-            14,
-            3
+            13.5,
+            2.5
           ],
           "texture": "#side"
         },
         "west": {
           "uv": [
-            2,
+            2.5,
             0,
-            14,
-            3
+            13.5,
+            2.5
           ],
           "texture": "#side"
         },
         "east": {
           "uv": [
-            2,
+            2.5,
             0,
-            14,
-            3
+            13.5,
+            2.5
           ],
           "texture": "#side"
         },
         "up": {
           "uv": [
-            2,
-            2,
-            14,
-            14
+            2.5,
+            2.5,
+            13.5,
+            13.5
           ],
           "texture": "#top"
         },
         "down": {
           "uv": [
-            2,
-            2,
-            14,
-            14
+            2.5,
+            2.5,
+            13.5,
+            13.5
           ],
-          "texture": "#lid"
+          "texture": "#top"
         }
       }
     },
     {
       "from": [
         0,
-        10,
+        8.5,
         8
       ],
       "to": [
         16,
-        18,
+        16.5,
         8
       ],
       "rotation": {
         "origin": [
           8,
-          10,
+          8.5,
           8
         ],
         "axis": "y",
@@ -189,18 +179,18 @@
     {
       "from": [
         0,
-        10,
+        8.5,
         8
       ],
       "to": [
         16,
-        18,
+        16.5,
         8
       ],
       "rotation": {
         "origin": [
           8,
-          10,
+          8.5,
           8
         ],
         "axis": "y",

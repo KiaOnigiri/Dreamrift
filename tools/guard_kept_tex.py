@@ -3,7 +3,10 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
 from px import save
-from guard_night_tex import GLASS, art
+from guard_night_tex import art
+
+# a bottle of the game's: glass, and the clay it is closed with
+GLASS = {'1': '5d8fc2', '2': '8badd0', '3': 'b3cfec', '4': 'd4e5f7', '5': '973716', '6': 'a94725', '7': 'd46d49', '8': 'ccafa5'}
 
 STAR = {'k': '3b3260', 'n': '564d7c', 'm': '7a71a2', 'l': 'a49bc6', 'w': 'cbc5e0', 'W': 'f6f3fc', 'g': 'e2a332', 'G': 'fdec9e'}
 LIGHT = {'k': '7a4a1c', 'n': 'b5701c', 'm': 'e2a332', 'l': 'f8d45e', 'w': 'fdec9e', 'W': 'fffdf0'}

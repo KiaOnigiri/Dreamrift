@@ -174,7 +174,7 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
 - **The moonflower** grows out of a bulb and stands two blocks high. By day it hangs its head; at dusk it opens, and goes with the moon across the sky, so that one can tell the hour by it. It is a lamp,
   moths come to it, and whatever monster comes within fourteen blocks is shot at with seeds of light. Watered with moon water it shoots twice as often till the morning. Shears take a petal or two off it in a night: for dye, for another
   bulb, for a tea by whose light one sees under the open sky till dawn. Where there is no earth it grows in a tub.
-- **The sentinel spindle** stands on four legs of copper and throws its needle at whoever comes within twelve blocks. The thread goes round them, the needle into the ground behind their back, and for five seconds they come no nearer, are half
+- **The sentinel spindle** stands on three legs of brass and throws its needle at whoever comes within twelve blocks. The thread goes round them, the needle into the ground behind their back, and for five seconds they come no nearer, are half
   as fast and cannot jump; by moon thread it is eight. A click tells it whom to mind: monsters, beasts that stray from the herd, strangers where players may fight, or whoever has no owner. How much thread is left one sees by how thick it is.
 - None of them lays a hand on friends, animals, villagers or whoever has been given a name.
 - What stands by one's house stands in one's own dream of it, too, and watches there; the hollow guard stays with the body. In a nightmare all of them are asleep. None of them has any business with the great ones: where one of those is, they
@@ -183,16 +183,14 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
   sixty-four blocks. The book keeps a roll of them: who stands where, and who is to come home.
 - 87 sounds, 4 deeds, 5 chapters of the book, 34 numbers for a server to set.
 
-**Looks.** Whatever was drawn finer than the game draws its own has been made anew.
+**Looks.**
 
-- The staff of the hotel and Mr Thirteen, the bogeyman and everybody else under the bed, what other children are afraid of, the great ones of the deep, one's double, the mouse and the Wing's things: few boxes, few tones, pixels as large as
-  those of the game's own creatures, and larger ones on giants. They move and behave as before.
-- The furniture of the hotel and of the houses in the deep, and every block and thing that had more tones than a block of the game has, in four or five flat ones, laid in patches, as planks and wool are. An umbrella somebody let fall
-  lies open.
-- Dust, sparks, steam, footprints and small lights are a few whole pixels, without a halo. A rift is a crack of three flat tones, and a dream that drifts in the air a star that opens and shuts.
-- A wandering nightmare looks with two eyes. Its cub, the calf of a whale, the firefly, the small bogey and the tin soldier who go with one have bodies of their own, in pixels as large as anybody's, and are not large ones made small.
-  A companion's collar is a band about its neck.
-- The screens lie on even paper, boards and brass, as those of the game do, and every word on them is of the size the game writes in. What is too long goes to and fro, as on the game's own buttons.
+- The bogeyman, large and small, and his pencils, the one on the chair, the moth and the hamster are built of fewer and larger pieces, with fur in strands, folds and shadows in pixels one can see, one eye on each side of the head.
+- Insomnia folded up looks like her: her face, her ruff, and on each wing an eye that is shut.
+- The dust of a dream is sparks, that of a nightmare crumbs and that of the night ash, each in a few whole pixels, and no soft round spots.
+- A companion's collar is a band about its neck, and does not hang in the air beside it.
+- The weight of the pendulum goes to and fro in the window of a clock as tall as a man.
+- Every word on a screen is of the size the game writes in. What is too long goes to and fro, as on the game's own buttons.
 - Wings, fringes and ribbons do not flicker any more: a dream moth's, a woven guardian's, those of the Sleepless.
 - The game's own beds are as fine from far off again as they are without the mod.
 

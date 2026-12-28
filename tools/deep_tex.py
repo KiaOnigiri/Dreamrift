@@ -4,7 +4,6 @@ import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
 from px import save
-from plain import calm
 from tone import M, Part as P, draw, blend, at, step, tones, lab, ball, rod, sheet, level, facets, fade, glow, both, puff
 from skin import _hash
 from stuff import N, CLEAR, nz, even, ranked, tidy, paint, stone_tones, bricks_tones, planks_tones, slab, shadow, stamp
@@ -99,7 +98,7 @@ def sod_side():
             elif y == 0:
                 c = SOD[5 if _hash(x, 3, 23) > 0.4 else 4]
             img.putpixel((x, y), c)
-        img.putpixel((x, n), SILT[0])
+        shadow(img, x, n, 1, 1, 0.35, (8, 14, 26, 255))
     return img
 
 
@@ -117,22 +116,29 @@ def shellstone():
 def shellstone_bricks():
     img = paint([[min(7, c + 1) if c else 0 for c in r] for r in bricks_tones(17, bw=8, bh=8, top=5, rough=0.12)], STONE)
     # each cut across a shell somewhere
-    return put(img, STONE, [(3, 3, 6), (4, 3, 6), (5, 4, 6), (4, 4, 3), (3, 4, 3), (10, 4, 6), (11, 4, 6), (11, 3, 6), (12, 4, 3), (6, 11, 6), (7, 11, 6), (7, 12, 3), (6, 12, 3), (13, 12, 6), (14, 12, 6), (13, 13, 3), (14, 13, 3)])
+    return put(img, STONE, [(3, 3, 7), (4, 3, 3), (4, 4, 7), (3, 4, 3), (5, 4, 3), (10, 4, 3), (11, 3, 7), (12, 4, 3), (6, 11, 7), (7, 11, 3), (7, 12, 7), (13, 12, 7), (14, 12, 3), (13, 13, 3)])
 
 
 @block()
 def pearl_tile():
-    """Four tiles of mother of pearl, each with a streak of another light in it: rose, blue, green, violet."""
+    """Four tiles of mother of pearl, each with its own turn of the light in it: rose, green, blue."""
     img = blank()
-    tints = [(236, 208, 218, 255), (206, 218, 240, 255), (200, 230, 224, 255), (226, 210, 236, 255)]
-    # the streak lies along a slant that is another in every tile
-    for k in range(4):
-        x0, y0 = k % 2 * 8, k // 2 * 8
-        for y in range(8):
-            for x in range(8):
-                t = 0 if 7 in (x, y) else 5 if 0 in (x, y) else 2 if 6 in (x, y) else 4
-                d = x + y if k in (0, 3) else x + 6 - y
-                img.putpixel((x0 + x, y0 + y), tints[k] if t == 4 and d in ((5, 6), (3, 4), (6, 7), (7, 8))[k] else MOTHER[t])
+    warm, cool, sea = tones('d8b8c8', 'efd6dc', 'fcecec', n=5), tones('b8c4e2', 'd2dcf0', 'eaf0fa', n=5), tones('b2d6d0', 'd0ebe2', 'ecfaf4', n=5)
+    for y in range(N):
+        for x in range(N):
+            i, j, lx, ly = x // 8, y // 8, x % 8, y % 8
+            if lx == 7 or ly == 7:
+                c = MOTHER[0]
+            else:
+                turn = (i + j) % 2
+                d = (lx + ly) if turn else (lx + 6 - ly)
+                k = nz(x, y, 5 + i + 2 * j, 4, 4) * 4 + d * 0.9
+                band = int(k) % 6
+                v = 0.62 + (0.16 if ly == 0 or lx == 0 else 0.0) - (0.18 if ly == 6 or lx == 6 else 0.0) + (nz(x, y, 31, 3, 2) - 0.5) * 0.3
+                c = at(MOTHER, v)
+                if band in (1, 2):
+                    c = blend(c, step((warm, cool, sea)[(i * 2 + j + band) % 3], v), 0.62)
+            img.putpixel((x, y), c)
     return img
 
 
@@ -142,21 +148,25 @@ def plating(ramp, seed, stain=None):
     img = blank()
     for y in range(N):
         for x in range(N):
-            k = nz(x, y, seed, 8, 1) * 0.6 + nz(x, y, seed + 5, 5, 4) * 0.4
-            v = 3 if k < 0.42 else 5 if k > 0.66 else 4
-            if y == 15 or x == 15:
-                v = 1
-            elif y == 0 or x == 0:
-                v = 6
+            v = 4.3 - y * 0.075 + (nz(x, y, seed, 8, 1) - 0.5) * 1.5 + (nz(x, y, seed + 5, 5, 4) - 0.5) * 1.1
+            if y == 0:
+                v = 5.8 + (0.7 if _hash(x // 3, y, seed) > 0.6 else 0.0)
+            elif y == 15:
+                v = 0.8
+            elif x == 0:
+                v = 5.3 if y < 12 else 4.4
+            elif x == 15:
+                v = 1.3
             elif y == 14 or x == 14:
-                v = 3
-            img.putpixel((x, y), ramp[v])
+                v -= 0.9
+            img.putpixel((x, y), ramp[max(0, min(7, int(v + 0.5)))])
     for x, y in ((2, 2), (7, 2), (12, 2), (2, 7), (12, 7), (2, 12), (7, 12), (12, 12)):
-        put(img, ramp, [(x, y, 7), (x + 1, y, 5), (x, y + 1, 3), (x + 1, y + 1, 1)])
+        put(img, ramp, [(x, y, 7), (x + 1, y, 5), (x, y + 1, 4), (x + 1, y + 1, 1)])
     if stain:
         for x0, y0, n in ((3, 4, 5), (8, 4, 3), (13, 9, 4), (7, 14, 1), (12, 4, 2)):
             for i in range(n):
-                img.putpixel((x0, (y0 + i) % N), stain[2 if i < 2 else 1])
+                c = img.getpixel((x0, (y0 + i) % N))
+                img.putpixel((x0, (y0 + i) % N), blend(c, stain[3 if i == 0 else 2], 0.62 - i * 0.09))
     return img
 
 
@@ -187,10 +197,10 @@ def porthole():
                 g = SEA[5 if x + y in (10, 11) and r < 4 else 7 if x + y == 9 and r < 3.6 else 2]
                 img.putpixel((x, y), (g[0], g[1], g[2], 214 if r > 4.1 else 176 if x + y in (9, 10, 11) and r < 4 else 96))
             elif r < 6.7:
-                v = 4.0 + ring_light(x, y, 7.5, 7.5) * 1.6 * (1 if r > 5.8 else -1)
+                v = 4.2 + ring_light(x, y, 7.5, 7.5) * 2.4 * (1 if r > 5.8 else -0.7)
                 img.putpixel((x, y), BRASS[max(0, min(7, int(v + 0.5)))])
             elif r < 7.5:
-                img.putpixel((x, y), BRASS[1])
+                img.putpixel((x, y), blend(img.getpixel((x, y)), (30, 18, 8, 255), 0.45))
     for a in range(8):
         x, y = int(round(7.5 + math.cos(a * math.pi / 4 + 0.39) * 5.8)), int(round(7.5 + math.sin(a * math.pi / 4 + 0.39) * 5.8))
         put(img, BRASS, [(x, y, 7)])
@@ -201,7 +211,7 @@ def porthole():
 
 @block()
 def window():
-    """A window behind which a lamp burns: four panes, the light strongest low in the middle."""
+    """A window behind which a lamp burns: four panes, the light strongest low in the middle, frost of salt in the corners."""
     img = blank()
     wood = tones('2a1a12', '46301f', '644730', '85634a', n=5)
     for y in range(N):
@@ -216,6 +226,9 @@ def window():
                 if y == 8 or x in (1, 9) and y != 8:
                     v -= 0.10
                 c = step(AMBER, v)
+                corner = min(math.hypot(x - cx, y - cy) for cx in (1, 6, 9, 14) for cy in (1, 6, 8, 14))
+                if corner < 0.5 and _hash(x, y, 4) > 0.35:
+                    c = blend(c, (226, 240, 238, 255), 0.4)
                 img.putpixel((x, y), (c[0], c[1], c[2], 226))
     return img
 
@@ -259,9 +272,14 @@ def film():
                 a = math.sin((x / 16.0 + math.sin(y / 16.0 * 2 * math.pi + t * 2 * math.pi) * 0.16 + t) * 2 * math.pi)
                 b = math.sin((y / 16.0 * 1 + math.sin(x / 16.0 * 2 * math.pi - t * 2 * math.pi) * 0.13 - t) * 2 * math.pi)
                 v = (a * b + 1) / 2
-                c = hue[int(((x + y) / 32.0 + v * 0.5 + t) % 1.0 * len(hue))]
-                q = 34 if v < 0.45 else 62 if v < 0.75 else 98 if v < 0.9 else 140
-                img.putpixel((x, y), c + (q,))
+                k = ((x + y) / 32.0 + v * 0.5 + t) % 1.0 * len(hue)
+                i = int(k); f = k - i
+                c = [hue[i % 5][j] * (1 - f) + hue[(i + 1) % 5][j] * f for j in range(3)]
+                q = 34 + int(v * v * 92)
+                q = q // 14 * 14                                             # steps, not a smear
+                if v > 0.90:
+                    c = [min(255, z + 40) for z in c]
+                img.putpixel((x, y), (int(c[0]), int(c[1]), int(c[2]), q))
         return img
     return frames(16, one)
 
@@ -361,8 +379,7 @@ def hatch_half(top):
             elif e == 2:
                 v = 1.2 if x == 2 or yy == 2 else 4.8
             else:
-                k = nz(x, yy, 6, 7, 2, 16, 32)
-                v = 3 if k < 0.42 else 5 if k > 0.72 else 4
+                v = 3.7 - yy * 0.035 + (nz(x, yy, 6, 7, 2, 16, 32) - 0.5) * 1.3
             img.putpixel((x, y), b[max(0, min(7, int(v + 0.5)))])
         if yy % 5 == 3:
             for x in (1, 14):
@@ -378,7 +395,7 @@ def hatch_half(top):
                 elif r < 4.3:
                     img.putpixel((x, y), b[max(0, min(7, int(4.0 + ring_light(x, y, 7.5, 7.5) * 2.6 * (1 if r > 3.6 else -0.7) + 0.5)))])
                 elif r < 5.0:
-                    img.putpixel((x, y), b[1])
+                    img.putpixel((x, y), blend(img.getpixel((x, y)), (30, 18, 8, 255), 0.4))
     else:
         # the wheel that draws the bolts
         cx, cy = 7.5, 4.5
@@ -392,7 +409,7 @@ def hatch_half(top):
                 elif r <= 3.3:
                     img.putpixel((x, y), b[1])
                 elif 4.7 <= r < 5.5 and y > cy:
-                    img.putpixel((x, y), b[1])
+                    img.putpixel((x, y), blend(img.getpixel((x, y)), (24, 14, 8, 255), 0.4))
         put(img, d, [(7, 4, 7), (8, 4, 5), (7, 5, 4), (8, 5, 2)])
     return img
 
@@ -961,7 +978,7 @@ if __name__ == '__main__':
         done.add(f)
         r = f()
         for q, img in zip(names, r if len(names) > 1 else (r,)):
-            save(calm(img, 1.75) if kind == 'item' else img, '%s/deep_%s.png' % (kind, q)); n += 1
+            save(img, '%s/deep_%s.png' % (kind, q)); n += 1
     for name, f in deep_props.PROPS.items():
         if not want or name in want:
             p = f()

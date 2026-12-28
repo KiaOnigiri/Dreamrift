@@ -1,16 +1,13 @@
-"""Props: things put together of boxes (a lamp, a clam, a camera). A texel is always one unit, a sixteenth of a block, and knows where on the thing it lies.
-They are painted as the game paints its own: a stuff has one tone, a step up along the upper and the left edge of a face, a step down along the others, and
-patches a step darker or lighter; with a glint five or six tones in all, and nothing runs over from one into the next. What light there is on a thing the
-game itself lays there.
+"""Props: things put together of boxes (a lamp, a clam, a camera), whose picture is painted as that of a creature is, by form.py: every texel knows where on the
+thing it lies, a box that goes into another is shaded where they meet, and a texel is always one unit, a sixteenth of a block.
 
   p = Prop('lamp')                                      a sheet textures/block/deep_lamp.png and a model models/block/deep_lamp.json
   p.box('foot', (2, 0, 2), (14, 2, 14), BRASS)          from corner to corner, as a block model has it: y up, north is z = 0
   p.box(..., turn=('y', 45, (8, 8, 8)), sides='n s u')  turned about a point; only some of its sides
   p.mark('foot', 'n', 3, 0, '''12.1''', pal)            a small picture on a side, as one sees it who looks at that side
-  p.over(lambda t: ...)                                 goes over all its texels; t.x t.y t.z as in the model. What it gives back is a colour, or a whole
-                                                        number: so many steps lighter or darker; [2] is two steps above its own tone, whatever it was
+  p.over(lambda t: ...)                                 goes over all its texels; t.x t.y t.z as in the model
   p.model() -> elements and textures; p.paint() -> the picture"""
-import math, os, sys, zlib
+import math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -19,117 +16,10 @@ JSON = {'n': 'north', 's': 'south', 'w': 'west', 'e': 'east', 'u': 'up', 'd': 'd
 
 
 NAME = {v: k for k, v in SIDE.items()}
-FACES = ('top', 'bottom', 'right', 'front', 'left', 'back')                              # (as form.py numbers them)
-
-
-# ------------------------------------------------------------------ what a box is made of
-class Stuff:
-    """Its colours from dark to light, and how it is laid (look). base: where between the darkest and the lightest its own tone lies; step: how far from it
-    the next one is. It works its tones out only when it is painted: the data needs the boxes alone."""
-    def __init__(self, *ramp, look='plain', base=0.5, step=0.125, alpha=255):
-        self.ramp, self.look, self.base, self.step, self.alpha, self._tones = ramp, look, base, step, alpha, {}
-
-    def but(self, *ramp, **kw):
-        return Stuff(*(ramp or self.ramp), **dict(dict(look=self.look, base=self.base, step=self.step, alpha=self.alpha), **kw))
-
-    def tone(self, k):
-        k = max(-3, min(3, k))
-        if k not in self._tones:
-            from tone import tones, at
-            c = at(tones(*self.ramp, n=17), self.base + self.step * k)
-            self._tones[k] = tuple(c)[:3] + (self.alpha,)
-        return self._tones[k]
-
-
-def _edge(t):
-    """What the light does to the edge of a face."""
-    return 1 if t.j == 0 and t.h > 1 else -1 if t.j == t.h - 1 and t.h > 1 else 1 if t.i == 0 and t.w > 2 else -1 if t.i == t.w - 1 and t.w > 2 else 0
-
-
-def _patch(t, dark, pale, wide=2, high=2):
-    from skin import _hash
-    k = _hash((t.i + (t.j // high) % 2) // wide, t.j // high, t.seed)
-    return -1 if k < dark else 1 if k > 1.0 - pale else 0
-
-
-def _by_side(t):
-    return 1 if t.side == 'u' else -2 if t.side == 'd' else 0
-
-
-def plain(t):
-    """Paint, plaster, skin: one tone, a patch of the next here and there."""
-    return _by_side(t) + (min(0, _edge(t)) if t.side == 'u' else 0 if t.side == 'd' else _edge(t) or _patch(t, 0.08, 0.06, 3, 2))
-
-
-def metal(t):
-    """The edge that has the light, the edge that has not, and a glint near the corner."""
-    if t.side == 'd':
-        return -2
-    return _by_side(t) + (min(0, _edge(t)) if t.side == 'u' else _edge(t) or (1 if t.i in (1, 2) and t.i + t.j == 3 and t.w > 4 and t.h > 4 else _patch(t, 0.10, 0.06)))
-
-
-def wood(t):
-    """Strokes along the grain, each line with its own; a board across which one sees more than one is parted from the next by a dark line."""
-    from skin import _hash
-    sides = t.side not in 'ud'
-    lit = (1 if t.j == 0 else -1 if t.j == t.h - 1 else 0) if sides and t.h > 1 else 0
-    lit = lit or ((1 if t.i == 0 else -1 if t.i == t.w - 1 else 0) if sides and t.w > 2 else 0)
-    if t.way is None and min(t.w, t.h) <= 4:
-        return _by_side(t) + lit                                         # sawn across
-    way = t.way or ('x' if t.w >= t.h else 'y')
-    a, b, across = (t.i, t.j, t.h) if way == 'x' else (t.j, t.i, t.w)
-    if across >= 10 and b % 4 == 3 and 0 < b < across - 1:
-        return _by_side(t) - 1
-    n = 4 + int(_hash(b, 4, t.seed) * 4)
-    k = _hash((a + int(_hash(b, 3, t.seed) * 11)) // n, b, t.seed + 1)
-    return _by_side(t) + (lit or (-1 if k < 0.26 else 1 if k > 0.86 else 0))
-
-
-def cloth(t):
-    """Soft patches; light above, dark below."""
-    return _by_side(t) + ((1 if t.j == 0 else -1 if t.j == t.h - 1 else 0) if t.h > 2 and t.side not in 'ud' else 0 or _patch(t, 0.16, 0.14))
-
-
-def rough(t):
-    """Stone, snow, water, moss: patches everywhere."""
-    return _by_side(t) + (_patch(t, 0.22, 0.20, 3, 2) or (_edge(t) if t.side not in 'ud' and t.j == 0 else 0))
-
-
-def leaves(t):
-    return _by_side(t) + (_patch(t, 0.30, 0.30) or (-1 if _patch(t, 0.0, 0.2, 1, 1) else 0))
-
-
-def glow(t):
-    """A light: the farther in, the whiter."""
-    e = min(t.i, t.w - 1 - t.i, t.j, t.h - 1 - t.j)
-    return -1 + min(e, 3) if min(t.w, t.h) > 4 else min(e, 2)
-
-
-def ball(t):
-    """Something small and round."""
-    corner = t.i in (0, t.w - 1) and t.j in (0, t.h - 1)
-    return _by_side(t) + (-1 if corner else 2 if (t.i, t.j) == (1, 1) else 0)
-
-
-def flat(t):
-    return 0
-
-
-def smooth(t):
-    """China, enamel, lacquer: one tone and its edges."""
-    return _by_side(t) + (_edge(t) if t.side not in 'ud' and t.h > 2 else 0)
 
 
 class Texel:
-    """One texel of a thing: where it is as the model tells it (x y z), and where it was before its box was turned (x_ y_ z_); which way it looks; on what
-    box and side, and where on that side: fx fy as the sheet has it, i j as one sees it who looks at the side (w by h texels). way: whether the grain of its
-    box runs along i ('x') or along j ('y'). The second of two boxes that were made with both() goes by the name of the first."""
-
-
-def noise(t, cell, seed):
-    """Smooth unevenness in space, 0 to 1: for what has spread over a thing in blots."""
-    from form import noise3
-    return noise3(np.array([[t.x, t.y, t.z]]), cell, seed)[0]
+    """One texel of a thing: where it is as the model tells it, which way it looks, on what box and side, and where on that side."""
 
 
 def _turn(axis, angle):
@@ -140,7 +30,7 @@ def _turn(axis, angle):
 class Prop:
     def __init__(self, name, size=None, kind='block', of='deep_'):
         self.name, self.kind, self.size, self.of = name, kind, size, of          # (of: what the names of its files begin with)
-        self.boxes, self.marks, self.after = [], [], []
+        self.boxes, self.marks, self.after, self.pushes = [], [], [], []
         self.extra, self.place = {}, None
 
     def box(self, name, a, b, stuff, turn=None, sides='n s w e u d', shade=True, like=None):
@@ -258,58 +148,39 @@ class Prop:
             at = np.array([b['a'][0] - 8.0, 16.0 - b['b'][1], b['a'][2] - 8.0])
             u, v = place[b['name']]
             boxes.append(Box(b['name'], u, v, at, (w, h, d), False, R, T, 0.0, None))
-        return Form(self.size, self.size, boxes)
+        f = Form(self.size, self.size, boxes)
+        for b in self.boxes:
+            if not b['like']:
+                f.stuff[b['name']] = b['stuff']
+        return f
 
     def paint(self):
         f = self.form()
-        what = {b['name']: b['stuff'] for b in self.boxes if not b['like']}
-        self.steps = {}                                                  # what texel lies how many steps above or below the tone of its stuff
-        texels = [(q.u, q.v, q) for n in what for q in self._texels(f, n, what[n])]
-        for u, v, q in texels:
-            self.steps[u, v] = (what[q.box], globals()[what[q.box].look](q))
-        colour = {}
-        for g, only in self.after:
-            for u, v, q in texels:
-                if only is not None and not any(q.part == o or q.part.startswith(o) for o in ([only] if isinstance(only, str) else only)):
-                    continue
-                self._set(colour, u, v, g(q))
+        for name, side, a in self.pushes:
+            f.push.setdefault(name, {})[SIDE[side]] = a
+        f.paint()
+        for g, what in self.after:
+            def h(t, g=g):
+                q = Texel()
+                q.x, q.y, q.z, q.nx, q.ny, q.nz = t.x + 8.0, 16.0 - t.y, t.z + 8.0, t.nx, -t.ny, t.nz
+                q.part, q.side, q.fx, q.fy, q.fw, q.fh = t.part, NAME[t.face], t.fx, t.fy, t.fw, t.fh
+                return g(q)
+            f.over(h, what)
         for name, side, x, y, rows, pal in self.marks:
             fx, fy, fw, fh = f.faces(name)[SIDE[side]]
             for j, row in enumerate(rows.strip('\n').split('\n')):
                 for i, ch in enumerate(row):
                     if ch in '. ':
                         continue
+                    c = pal[ch]
                     # as one sees it: on the four sides the sheet runs the other way, on the top its rows run from the south
                     xx, yy = (x + i, y + j) if side == 'd' else (x + i, fh - 1 - y - j) if side == 'u' else (fw - 1 - x - i, y + j)
                     if 0 <= xx < fw and 0 <= yy < fh:
-                        self._set(colour, fx + xx, fy + yy, pal[ch] if pal[ch] is not None else (0, 0, 0, 0))
-        for at, (st, k) in self.steps.items():
-            f.px[at] = colour.get(at) or st.tone(k)
+                        if isinstance(c, float):
+                            from form import moved
+                            o = f.px[fx + xx, fy + yy]
+                            if o[3]:
+                                f.px[fx + xx, fy + yy] = moved(o, c)
+                        else:
+                            f.px[fx + xx, fy + yy] = tuple(c) if c is not None else (0, 0, 0, 0)
         return f.img
-
-    def _set(self, colour, u, v, c):
-        if c is None:
-            return
-        if isinstance(c, tuple):
-            colour[u, v] = c
-        elif (u, v) not in colour:
-            st, k = self.steps[u, v]
-            self.steps[u, v] = (st, c[0] if isinstance(c, list) else k + c)
-
-    def _texels(self, f, name, stuff):
-        b = f.geo[name]
-        w, h, d = b.size
-        long_ = max((h, 1), (w, 0), (d, 2))[1] if stuff.look == 'wood' else 0          # the grain runs along the longest of its edges
-        t = f.texels(name)
-        for n in range(len(t.u)):
-            q = Texel()
-            q.u, q.v, q.box, q.part, q.side = int(t.u[n]), int(t.v[n]), name, name.rstrip("'"), NAME[FACES[t.f[n]]]
-            q.x, q.y, q.z = t.p[n][0] + 8.0, 16.0 - t.p[n][1], t.p[n][2] + 8.0
-            q.x_, q.y_, q.z_ = t.local[n][0] + 8.0, 16.0 - t.local[n][1], t.local[n][2] + 8.0
-            q.nx, q.ny, q.nz = t.n[n][0], -t.n[n][1], t.n[n][2]
-            q.fx, q.fy, q.fw, q.fh = int(t.fx[n]), int(t.fy[n]), int(t.fw[n]), int(t.fh[n])
-            q.w, q.h = q.fw, q.fh
-            q.i, q.j = (q.fx, q.fy) if q.side == 'd' else (q.fx, q.fh - 1 - q.fy) if q.side == 'u' else (q.fw - 1 - q.fx, q.fy)
-            q.way = {'n': 'xy.', 's': 'xy.', 'w': '.yx', 'e': '.yx', 'u': 'x.y', 'd': 'x.y'}[q.side][long_].strip('.') or None
-            q.seed = zlib.crc32((name + q.side).encode()) % 9973
-            yield q

@@ -188,6 +188,11 @@ public final class Yesterday extends Scene {
         List<BlockPos> any = new ArrayList<>(h.furniture);
         any.addAll(h.windows.keySet());
         java.util.Collections.shuffle(any, r);
+        // (whatever else there is to do, it looks into a chest, and that before long)
+        any.stream().filter(p -> h.at(p).getBlock() instanceof ChestBlock || h.at(p).getBlock() instanceof BarrelBlock).findFirst().ifPresent(p -> {
+            any.remove(p);
+            any.add(Math.min(any.size(), r.nextInt(3)), p);
+        });
         for (BlockPos p : any) {
             BlockState st = h.at(p);
             if (!goals.contains(p) && (st.getBlock() instanceof ChestBlock || st.getBlock() instanceof BarrelBlock || st.getBlock() instanceof AbstractFurnaceBlock || st.getBlock() instanceof CraftingTableBlock || st.isOf(Blocks.BOOKSHELF) || h.windows.containsKey(p))) {

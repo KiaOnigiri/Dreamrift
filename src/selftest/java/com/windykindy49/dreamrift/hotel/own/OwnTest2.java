@@ -374,7 +374,7 @@ public final class OwnTest2 {
             Own.hurry(OwnTest1.server());
             check("when the server stops in the midst of it they see it through", suite.laid == 2 && Own.fitted(suite));
             grown("in the penthouse");
-            check("a cat that was left where a wall is now sits by the door (" + cat.getPos() + ")", cat.isAlive() && !cat.isInsideWall() && cat.getPos().distanceTo(suite.entry()) < 1.0);
+            check("a cat that was left where a wall is now sits by the door (" + cat.getPos() + ")", cat.isAlive() && !cat.isInsideWall() && cat.getPos().distanceTo(suite.entry(room())) < 1.0);
             cat.discard();
         });
 
@@ -459,8 +459,13 @@ public final class OwnTest2 {
             vera.p.trySleep(foot.north());
             check("she lies in a bed without a headboard", vera.p.isSleeping() && !SleepManager.isAsleep(vera.p));
         });
-        after(130, () -> {
-            check("as long as the others are up she sleeps on, and it stays night (" + vera.p.getSleepTimer() + ")", vera.p.isSleeping() && Own.night(OwnTest1.server()));
+        after(5, () -> {
+            for (int i = 0; i < 110; i++) {
+                vera.live();
+            }
+        });
+        after(20, () -> {
+            check("as long as the others are up she sleeps on, and it stays night (" + vera.p.getSleepTimer() + ")", vera.p.isSleeping() && vera.p.getSleepTimer() >= 100 && Own.night(OwnTest1.server()));
             // (now one is enough of all those who are up)
             ow.getGameRules().get(net.minecraft.world.GameRules.PLAYERS_SLEEPING_PERCENTAGE).set(1, OwnTest1.server());
         });
@@ -471,8 +476,9 @@ public final class OwnTest2 {
         });
 
         // ------------------------------------------------------------------------------------------------ on the plane
-        after(2, () -> {
-            OwnTest1.night(13500L);
+        // (it is dark a tick after the clock says so, and nobody lies down before)
+        after(2, () -> OwnTest1.night(13500L));
+        after(3, () -> {
             vera.p.clearStatusEffects();
             HotelOpen.bed(vera, true, DOOR.add(2, 0, 4));
             sleep(HotelOpen.head(vera));
