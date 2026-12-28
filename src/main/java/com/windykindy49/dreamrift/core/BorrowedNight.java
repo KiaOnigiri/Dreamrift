@@ -410,7 +410,10 @@ public final class BorrowedNight extends PersistentState {
         world.spawnParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 40, 0.15, 0.4, 0.15, 0.12);
         world.playSound(null, pos, torn ? ModSounds.NAIL_TORN : ModSounds.NAIL_WORN, SoundCategory.BLOCKS, 3.0F, 1.0F);
         for (SleeplessEntity s : world.getEntitiesByClass(SleeplessEntity.class, new Box(pos).expand(64.0), e -> true)) {
-            s.pullAt(null);
+            // (some have come for something else that is kept tonight, and go on at that)
+            if (s.pullsAt(pos) || s.pullsAt(other)) {
+                s.pullAt(null);
+            }
             s.shrink(false);
         }
         ServerPlayerEntity who = torn || this.driver == null ? null : world.getServer().getPlayerManager().getPlayer(this.driver);
@@ -471,6 +474,8 @@ public final class BorrowedNight extends PersistentState {
 
     /** The false one is in pieces, and there is nothing in them; soon there is another. Whoever pulled at it looks about, and sees the right one. */
     private void shatter(ServerWorld world) {
+        // (asked before it is forgotten which was the false one)
+        List<SleeplessEntity> about = this.about(world);
         BlockPos pos = this.decoy;
         this.decoy = null;
         this.decoyDue = DECOY_AGAIN;
@@ -479,7 +484,7 @@ public final class BorrowedNight extends PersistentState {
             world.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
         }
         glass(world, pos);
-        for (SleeplessEntity s : this.about(world)) {
+        for (SleeplessEntity s : about) {
             s.pullAt(this.nail);
         }
         this.tell(world);

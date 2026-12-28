@@ -27,11 +27,11 @@ final class Hours {
 
     private static final List<List<Band>> NIGHT = List.of(
         // ten: the house grows quiet
-        List.of(new Band(Who.SLEEPLESS, 0, 0, 1, 2, false), new Band(Who.SLEEPLESS, 420, 400, 2, 1, false)),
+        List.of(new Band(Who.SLEEPLESS, 0, 290, 4, 1, false)),
         // eleven: something rings by one's ear
         List.of(new Band(Who.MOSQUITO, 0, 150, 6, 1, true), new Band(Who.SLEEPLESS, 300, 420, 2, 1, false)),
         // twelve: a tap is not shut
-        List.of(new Band(Who.DROP, 0, 230, 4, 2, false), new Band(Who.SLEEPLESS, 420, 0, 1, 2, false)),
+        List.of(new Band(Who.DROP, 0, 230, 4, 2, false), new Band(Who.SLEEPLESS, 420, 0, 1, 1, false)),
         // one: somebody walks about the house
         List.of(new Band(Who.CREAK, 0, 260, 4, 1, true), new Band(Who.MOSQUITO, 200, 280, 3, 1, true)),
         // two: a draught puts out the lamps, and where it has grown dark something sits down on one's chest

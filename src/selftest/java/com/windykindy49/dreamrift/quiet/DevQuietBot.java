@@ -58,6 +58,7 @@ import net.minecraft.village.VillagerProfession;
  *   who       child man smith cat candle egg garden, golem warden forge sack cocoon; five and self go on after six for as long as it holds, and have nothing to do with the Cockerel
  *   guards    a letter for each: m moonflower  s spindle  o owl  h helmet with a candle  t pillow thrower  b lullaby box  c cat on duty  w scarecrow  d door to nowhere  r rug  y storyteller;  - for none
  *   skill     low mid high
+ *   two       a friend of the same skill sits on a second chair, and does what they can as well
  *   kit       has armour on, thread and carpets in their pockets; without it a sword and the pillow
  * </pre>
  */
@@ -68,6 +69,7 @@ final class DevQuietBot {
     /** How near the bed they put the sword away and take the pillow, for that makes no noise: whoever knows nothing yet, never. */
     private static final double[] HUSHES = {0.0, 7.0, 12.0};
     private static final List<Night> NIGHTS = new ArrayList<>();
+    private static int PLACES;
 
     private DevQuietBot() {
     }
@@ -76,7 +78,12 @@ final class DevQuietBot {
         for (String one : how.split("\\+")) {
             String[] times = one.split("\\*");
             for (int k = 0; k < (times.length > 1 ? Integer.parseInt(times[1]) : 1); k++) {
-                NIGHTS.add(new Night(times[0], new BlockPos(4300 + 200 * (NIGHTS.size() / 6), 150, 600 + 160 * (NIGHTS.size() % 6))));
+                Night n = new Night(times[0], new BlockPos(4300 + 200 * (PLACES / 6), 150, 600 + 160 * (PLACES % 6)), null);
+                PLACES++;
+                NIGHTS.add(n);
+                if (n.two) {
+                    NIGHTS.add(new Night(times[0], n.b, n));
+                }
             }
         }
         after(2, () -> {
@@ -107,7 +114,7 @@ final class DevQuietBot {
             NIGHTS.forEach(Night::tick);
             return NIGHTS.stream().allMatch(n -> n.over);
         });
-        after(1, () -> NIGHTS.forEach(n -> note(n.tells())));
+        after(1, () -> NIGHTS.stream().filter(n -> n.first == null).forEach(n -> note(n.tells())));
         after(20, () -> { });
     }
 
@@ -120,7 +127,9 @@ final class DevQuietBot {
 
     private static final class Night {
         final String name, who, guards;
-        final boolean child, kit, on;
+        final boolean child, kit, on, two;
+        /** Whoever sat down there first; null if that is they. */
+        final Night first;
         final int skill;
         final BlockPos b;
         final Map<UUID, Integer> noticed = new HashMap<>();
@@ -137,20 +146,23 @@ final class DevQuietBot {
         boolean there = true, over, won, threw, thread;
         byte state = -1;
 
-        Night(String name, BlockPos b) {
+        Night(String name, BlockPos b, Night first) {
             this.name = name;
+            this.first = first;
             this.b = b;
             String[] part = name.split("\\.");
             this.who = part[0];
             String g = "";
             int s = 1;
-            boolean k = false;
+            boolean k = false, t = false;
             for (int n = 1; n < part.length; n++) {
                 int is = List.of(SKILLS).indexOf(part[n]);
                 if (is >= 0) {
                     s = is;
                 } else if (part[n].equals("kit")) {
                     k = true;
+                } else if (part[n].equals("two")) {
+                    t = true;
                 } else {
                     g = part[n].replace("-", "");
                 }
@@ -158,6 +170,7 @@ final class DevQuietBot {
             this.guards = g;
             this.skill = s;
             this.kit = k;
+            this.two = t;
             this.child = this.who.equals("child");
             this.on = this.who.equals("self") || this.who.equals("five");
         }
@@ -165,6 +178,15 @@ final class DevQuietBot {
         // -------------------------------------------------------------------------------------------- the house
 
         void house(MinecraftServer server) {
+            if (first != null) {
+                chair = first.chair.south();
+                p = DevQuiet.guest(server, "Bot" + NIGHTS.indexOf(this), b);
+                DevQuietGuards.peace(p);
+                ow.setBlockState(chair, ow.getBlockState(first.chair));
+                ((ChairBlock.Kept)ow.getBlockEntity(chair)).owner = p.getUuid();
+                Quiet.data(DreamerState.of(p)).putInt(Quiet.CRADLES, 1);
+                return;
+            }
             DevHouses.hold(ow, b, true);
             DevHouses.land(ow, b, 33);
             boolean candle = who.equals("candle"), egg = who.equals("egg"), garden = who.equals("garden"), more = who.matches("golem|warden|forge|sack|cocoon");
@@ -249,7 +271,7 @@ final class DevQuietBot {
 
         /** Whoever stands about the house stands there on the island as well. */
         void guards() {
-            for (int n = 0; n < guards.length(); n++) {
+            for (int n = 0; first == null && n < guards.length(); n++) {
                 BlockPos at = b.add(ABOUT[n % ABOUT.length][0], 0, ABOUT[n % ABOUT.length][1]);
                 Item what = switch (guards.charAt(n)) {
                     case 'm' -> NightGuards.MOONFLOWER_ITEM;

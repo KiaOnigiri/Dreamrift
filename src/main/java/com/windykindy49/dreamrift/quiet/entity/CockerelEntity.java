@@ -42,7 +42,7 @@ import net.minecraft.world.World;
  */
 public class CockerelEntity extends HostileEntity {
     /** How much life he has, and how much more for each who watches besides the first; what his beak does, and his foot. */
-    public static double LIFE = 320.0, MORE = 180.0, PECK = 7.0, STOMP = 6.0;
+    public static double LIFE = 280.0, MORE = 160.0, PECK = 7.0, STOMP = 6.0;
     /** For how long he draws breath the first time (each time a little less), for how long he lies there afterwards, and for how long he fights on the ground, in ticks. */
     public static int BREATH = 104, DAZED = 120, FIGHTS = 520;
     /** What part of his life each crow gives back to him that nobody has stopped. */
@@ -89,7 +89,7 @@ public class CockerelEntity extends HostileEntity {
     }
 
     public static DefaultAttributeContainer.Builder attributes() {
-        return HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 320.0).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 7.0).add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.30)
+        return HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, 280.0).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 7.0).add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.30)
             .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 48.0).add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0).add(EntityAttributes.GENERIC_ARMOR, 8.0);
     }
 

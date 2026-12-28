@@ -1,0 +1,69 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "p": "dreamrift:block/storyteller",
+  "particle": "minecraft:block/spruce_planks"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    14,
+    5
+   ],
+   "to": [
+    3,
+    16,
+    6
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      4.5,
+      6.0,
+      4.75,
+      6.5
+     ],
+     "texture": "#p"
+    },
+    "south": {
+     "uv": [
+      4.5,
+      6.0,
+      4.75,
+      6.5
+     ],
+     "texture": "#p"
+    },
+    "west": {
+     "uv": [
+      4.5,
+      6.0,
+      4.75,
+      6.5
+     ],
+     "texture": "#p"
+    },
+    "east": {
+     "uv": [
+      4.5,
+      6.0,
+      4.75,
+      6.5
+     ],
+     "texture": "#p"
+    },
+    "up": {
+     "uv": [
+      10.25,
+      7.0,
+      10.5,
+      7.25
+     ],
+     "texture": "#p"
+    }
+   },
+   "shade": false
+  }
+ ]
+}
