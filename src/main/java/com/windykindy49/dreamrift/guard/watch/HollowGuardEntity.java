@@ -975,6 +975,11 @@ public class HollowGuardEntity extends PathAwareEntity implements Dreamt {
         }
     }
 
+    /** The place by which it is on the roll; null as long as it is not. */
+    public BlockPos post() {
+        return this.post;
+    }
+
     /** Whether it holds its shield before whoever stands beside it as well. */
     public boolean shelters() {
         return this.shelters && this.isAlive() && this.shielded();

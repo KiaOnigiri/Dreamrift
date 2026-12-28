@@ -123,6 +123,11 @@ public class PlushEntity extends PathAwareEntity implements Dreamt {
         return this.owner;
     }
 
+    /** The place by which he is on the roll; null as long as he is not. */
+    public BlockPos post() {
+        return this.post;
+    }
+
     /** Whom he has in his arms. */
     public int holds() {
         return this.held.size();

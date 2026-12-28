@@ -333,12 +333,9 @@ public final class Stripes extends PersistentState {
             if (hand != Hand.MAIN_HAND || !(player instanceof ServerPlayerEntity p) || Quiet.ON == 0 || !entity.getType().isIn(QuietThings.GUARD_FOLK)) {
                 return ActionResult.PASS;
             }
-            for (Muster.Stand g : Muster.about(p.getServerWorld(), entity.getBlockPos(), 6.0)) {
-                if (g.name().equals(entity.getType().getTranslationKey()) && told(p, g.pos(), player.getStackInHand(hand))) {
-                    return ActionResult.SUCCESS;
-                }
-            }
-            return ActionResult.PASS;
+            // (this one, and not another of its kind that stands a few steps off)
+            BlockPos post = entity instanceof HollowGuardEntity g ? g.post() : entity instanceof com.windykindy49.dreamrift.quiet.guards.PlushEntity b ? b.post() : entity.getBlockPos();
+            return post != null && entity.getType().getTranslationKey().equals(Muster.who(p.getServerWorld(), post)) && told(p, post, player.getStackInHand(hand)) ? ActionResult.SUCCESS : ActionResult.PASS;
         });
         // whoever stands beside an empty suit of armour that has learnt to hold its shield before others gets off lightly
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
