@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.quiet;
 
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.entity.DreamMothEntity;
 import com.windykindy49.dreamrift.quiet.entity.MoonMothEntity;
 import com.windykindy49.dreamrift.quiet.entity.WardEntity;
@@ -43,7 +44,7 @@ public final class Silk extends Thing {
 
     @Override
     boolean still(ServerWorld from) {
-        return !from.isChunkLoaded(this.home) || is(from.getBlockState(this.home));
+        return !Ground.lies(from, this.home) || is(from.getBlockState(this.home));
     }
 
     @Override
@@ -130,7 +131,7 @@ public final class Silk extends Thing {
 
     @Override
     void leave(ServerWorld from, boolean well) {
-        if (!from.isChunkLoaded(this.home) || !is(from.getBlockState(this.home)) || well && !this.duty.won) {
+        if (!Ground.lies(from, this.home) || !is(from.getBlockState(this.home)) || well && !this.duty.won) {
             return;
         }
         double x = this.home.getX() + 0.5, y = this.home.getY() + 0.3, z = this.home.getZ() + 0.5;

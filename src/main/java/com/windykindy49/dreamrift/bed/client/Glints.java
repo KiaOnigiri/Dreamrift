@@ -7,37 +7,29 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.RotationAxis;
 import org.joml.Quaternionf;
 
-/** Small lights that are only seen: the wink of a thing nobody has found, a glow round a lamp. They always turn to the one who looks. */
+/** The wink of a thing that catches the light: a star of a few whole pixels, the larger the more of the light it has. It always turns to the one who looks, and stands upright. */
 final class Glints {
-    private static final Identifier STAR = Dreamrift.id("textures/misc/bed_glint.png"), HALO = Dreamrift.id("textures/misc/bed_halo.png");
+    private static final Identifier STAR = Dreamrift.id("textures/misc/bed_glint.png");
 
     private Glints() {
     }
 
-    static void star(MatrixStack m, VertexConsumerProvider to, Quaternionf facing, float x, float y, float z, float size, int argb, float turn) {
-        flat(m, to, facing, STAR, x, y, z, size, argb, turn);
-    }
-
-    static void halo(MatrixStack m, VertexConsumerProvider to, Quaternionf facing, float x, float y, float z, float size, int argb) {
-        flat(m, to, facing, HALO, x, y, z, size, argb, 0.0F);
-    }
-
-    private static void flat(MatrixStack m, VertexConsumerProvider to, Quaternionf facing, Identifier what, float x, float y, float z, float size, int argb, float turn) {
+    /** {@code wink}: how much of the light it has caught, from nothing to one. */
+    static void star(MatrixStack m, VertexConsumerProvider to, Quaternionf facing, float x, float y, float z, float wink, int rgb) {
+        if (wink <= 0.0F) {
+            return;
+        }
+        int frame = wink < 0.35F ? 0 : wink < 0.75F ? 1 : 2;
         m.push();
         m.translate(x, y, z);
         m.multiply(facing);
-        m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(turn));
-        VertexConsumer c = to.getBuffer(RenderLayer.getEyes(what));
+        VertexConsumer c = to.getBuffer(RenderLayer.getEyes(STAR));
         MatrixStack.Entry p = m.peek();
-        // (what shines is added to what is behind it, so how strong it is goes into its colour)
-        int a = argb >>> 24;
-        int rgb = 0xFF000000 | (argb >> 16 & 255) * a / 255 << 16 | (argb >> 8 & 255) * a / 255 << 8 | (argb & 255) * a / 255;
-        float[][] k = {{-1, -1, 0, 1}, {1, -1, 1, 1}, {1, 1, 1, 0}, {-1, 1, 0, 0}};
+        float[][] k = {{-0.5F, -0.5F, 0, 1}, {0.5F, -0.5F, 1, 1}, {0.5F, 0.5F, 1, 0}, {-0.5F, 0.5F, 0, 0}};
         for (float[] v : k) {
-            Look.corner(c, p.getPositionMatrix(), p.getNormalMatrix(), v[0] * size, v[1] * size, 0.0F, v[2], v[3], rgb, Look.BRIGHT, OverlayTexture.DEFAULT_UV, 0, 1, 0);
+            Look.corner(c, p.getPositionMatrix(), p.getNormalMatrix(), v[0], v[1], 0.0F, (frame + v[2]) / 3.0F, v[3], rgb, Look.BRIGHT, OverlayTexture.DEFAULT_UV, 0, 1, 0);
         }
         m.pop();
     }

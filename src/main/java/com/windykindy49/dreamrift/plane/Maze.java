@@ -5,6 +5,7 @@ import com.windykindy49.dreamrift.block.MazeBlocks;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.FirstDreamer;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.item.DreamFragmentItem;
@@ -550,7 +551,7 @@ public final class Maze {
     /** Whether the maze was really laid here: in a part of the plane that was laid before there were mazes, the island is still what it was. */
     public static boolean laid(ServerWorld plane, Layout m) {
         BlockPos heart = m.heart();
-        return plane.isChunkLoaded(heart.getX() >> 4, heart.getZ() >> 4) && plane.getBlockState(heart).isOf(ModBlocks.MEMORY_HEART);
+        return Ground.lies(plane, heart.getX() >> 4, heart.getZ() >> 4) && plane.getBlockState(heart).isOf(ModBlocks.MEMORY_HEART);
     }
 
     private static void tick(MinecraftServer server) {
@@ -621,7 +622,7 @@ public final class Maze {
         for (Seam seam : m.seams) {
             boolean open = seam.open(phase);
             BlockPos first = new BlockPos(seam.x0(), top, seam.z0());
-            if (!plane.isChunkLoaded(seam.x0() >> 4, seam.z0() >> 4) || !plane.isChunkLoaded(seam.x1() >> 4, seam.z1() >> 4)) {
+            if (!Ground.lies(plane, seam.x0() >> 4, seam.z0() >> 4) || !Ground.lies(plane, seam.x1() >> 4, seam.z1() >> 4)) {
                 continue;
             }
             BlockState state = plane.getBlockState(first);

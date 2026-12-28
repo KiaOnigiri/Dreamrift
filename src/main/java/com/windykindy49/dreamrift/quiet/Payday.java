@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.quiet;
 
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.guard.Fitted;
 import com.windykindy49.dreamrift.quiet.entity.WatchmanEntity;
 import com.windykindy49.dreamrift.registry.ModItems;
@@ -136,7 +137,7 @@ public final class Payday {
             int x = MathHelper.floor(chair.getX() + 0.5 + Math.cos(a) * far), z = MathHelper.floor(chair.getZ() + 0.5 + Math.sin(a) * far);
             for (int dy = 4; dy > -6; dy--) {
                 BlockPos p = new BlockPos(x, chair.getY() + dy, z);
-                if (!world.isChunkLoaded(p) || !world.getBlockState(p.down()).isSideSolidFullSquare(world, p.down(), net.minecraft.util.math.Direction.UP) || world.getBlockState(p.down()).isOf(Blocks.MAGMA_BLOCK)) {
+                if (!Ground.lies(world, p) || !world.getBlockState(p.down()).isSideSolidFullSquare(world, p.down(), net.minecraft.util.math.Direction.UP) || world.getBlockState(p.down()).isOf(Blocks.MAGMA_BLOCK)) {
                     continue;
                 }
                 Vec3d at = Vec3d.ofBottomCenter(p);

@@ -4,6 +4,7 @@ import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.Figures;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.entity.BottleEntity;
@@ -207,7 +208,7 @@ public final class Bottles {
         }
         BlockPos at = BlockPos.ofFloored(px, PlaneField.level(net.minecraft.util.math.MathHelper.floor(px), net.minecraft.util.math.MathHelper.floor(pz)), pz);
         double dx = px - x, dz = pz - z;
-        if (dx * dx + dz * dz < 10.0 * 10.0 || !plane.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4) || !plane.getBlockState(at.up()).isAir()) {
+        if (dx * dx + dz * dz < 10.0 * 10.0 || !Ground.lies(plane, at.getX() >> 4, at.getZ() >> 4) || !plane.getBlockState(at.up()).isAir()) {
             return null;
         }
         return at;

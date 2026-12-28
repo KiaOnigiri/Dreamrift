@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.quiet;
 
 import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.strange.NowhereDoorEntity;
@@ -384,7 +385,7 @@ public final class Stripes extends PersistentState {
             int n = count(world, shown);
             if (n > 0) {
                 // (nobody need be at home while one dreams of it: the island knows what stood there)
-                BlockState s = duty != null ? duty.island.state(shown) : from.isChunkLoaded(g.pos()) ? from.getBlockState(g.pos()) : null;
+                BlockState s = duty != null ? duty.island.state(shown) : Ground.lies(from, g.pos()) ? from.getBlockState(g.pos()) : null;
                 if (s == null) {
                     continue;
                 }

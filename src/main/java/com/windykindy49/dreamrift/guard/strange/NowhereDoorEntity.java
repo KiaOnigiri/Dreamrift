@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.guard.strange;
 
 import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.core.DreamWorld;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.guard.Muster;
@@ -105,7 +106,7 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
         for (NowhereDoors.Leaf l = doors.lone(by); l != null; l = doors.lone(by)) {
             // (one that has gone without a word is struck off first)
             ServerWorld there = l.in(world.getServer());
-            if (there != null && (!there.isChunkLoaded(l.pos) || stands(there.getBlockState(l.pos)))) {
+            if (there != null && (!Ground.lies(there, l.pos) || stands(there.getBlockState(l.pos)))) {
                 break;
             }
             doors.drop(l);
@@ -119,7 +120,7 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
             // both of them say that they have found each other
             say(world, this.pos, Strange.DOOR_LOCKS, 0.8F, 0.9F);
             ServerWorld there = with.in(world.getServer());
-            if (there != null && there.isChunkLoaded(with.pos)) {
+            if (there != null && Ground.lies(there, with.pos)) {
                 say(there, with.pos, Strange.DOOR_LOCKS, 0.8F, 0.9F);
             }
         }

@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.quiet;
 
 import com.windykindy49.dreamrift.core.Compat;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.quiet.block.GiantCropBlock;
 import com.windykindy49.dreamrift.quiet.entity.WardEntity;
 import java.util.ArrayDeque;
@@ -119,7 +120,7 @@ public final class Patch extends Thing {
 
     @Override
     boolean still(ServerWorld from) {
-        return !from.isChunkLoaded(this.home) || this.plants.stream().anyMatch(p -> from.getBlockState(p.home).isOf(p.ripe.getBlock()));
+        return !Ground.lies(from, this.home) || this.plants.stream().anyMatch(p -> from.getBlockState(p.home).isOf(p.ripe.getBlock()));
     }
 
     /** A rustle goes through the leaves. */
@@ -354,7 +355,7 @@ public final class Patch extends Thing {
             return;
         }
         for (Plant p : this.plants) {
-            if (p.left > 0 && from.isChunkLoaded(p.home) && from.getBlockState(p.home).isOf(p.ripe.getBlock())) {
+            if (p.left > 0 && Ground.lies(from, p.home) && from.getBlockState(p.home).isOf(p.ripe.getBlock())) {
                 GiantCropBlock.grows(from, p.home, p.ripe);
             }
         }

@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.quiet;
 
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.forge.ForgeBlock;
 import com.windykindy49.dreamrift.quiet.entity.WardEntity;
 import net.minecraft.block.BlockState;
@@ -49,7 +50,7 @@ public final class Heat extends Thing {
 
     @Override
     boolean still(ServerWorld from) {
-        return !from.isChunkLoaded(this.home) || from.getBlockEntity(this.home) instanceof ForgeBlock.Entity forge && forge.status(null) == ForgeBlock.READY;
+        return !Ground.lies(from, this.home) || from.getBlockEntity(this.home) instanceof ForgeBlock.Entity forge && forge.status(null) == ForgeBlock.READY;
     }
 
     /** It goes out for a moment, and lights up again. */
@@ -158,7 +159,7 @@ public final class Heat extends Thing {
     /** In the morning it is done, as if whoever owns it had slept there; and one thing besides is in it that nobody has laid there. */
     @Override
     void leave(ServerWorld from, boolean well) {
-        if (this.duty.won && from.isChunkLoaded(this.home) && from.getBlockEntity(this.home) instanceof ForgeBlock.Entity forge && forge.owner != null
+        if (this.duty.won && Ground.lies(from, this.home) && from.getBlockEntity(this.home) instanceof ForgeBlock.Entity forge && forge.owner != null
             && from.getServer().getPlayerManager().getPlayer(forge.owner) != null) {
             forge.watched(from.getServer().getPlayerManager().getPlayer(forge.owner));
         } else if (!well) {

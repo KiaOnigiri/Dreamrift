@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.guard.kept;
 
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.entity.DreamMothEntity;
 import com.windykindy49.dreamrift.entity.SleeplessEntity;
 import com.windykindy49.dreamrift.guard.Mind;
@@ -99,7 +100,7 @@ final class Comers {
         for (int tries = 0; tries < 30; tries++) {
             double a = w.random.nextDouble() * Math.PI * 2.0, r = near + w.random.nextDouble() * (far - near);
             BlockPos column = BlockPos.ofFloored(to.x + Math.cos(a) * r, to.y, to.z + Math.sin(a) * r);
-            if (!w.isChunkLoaded(column)) {
+            if (!Ground.lies(w, column)) {
                 continue;
             }
             BlockPos at = w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, column);
@@ -148,7 +149,7 @@ final class Comers {
     boolean swoops(ServerWorld w, EntityType<? extends HungryPhantomEntity> type, Prize p, int much, int circles) {
         double a = w.random.nextDouble() * Math.PI * 2.0;
         BlockPos from = BlockPos.ofFloored(p.at().add(Math.cos(a) * 26.0, 17.0 + w.random.nextInt(5), Math.sin(a) * 26.0));
-        HungryPhantomEntity f = w.isChunkLoaded(from) && !w.isOutOfHeightLimit(from) ? type.create(w) : null;
+        HungryPhantomEntity f = Ground.lies(w, from) && !w.isOutOfHeightLimit(from) ? type.create(w) : null;
         if (f == null) {
             return false;
         }
@@ -288,7 +289,7 @@ final class Comers {
     private void sends(ServerWorld w, Prize p, One o, SleeplessEntity s) {
         double a = w.random.nextDouble() * Math.PI * 2.0;
         BlockPos column = BlockPos.ofFloored(p.at().x + Math.cos(a) * OFF, p.at().y, p.at().z + Math.sin(a) * OFF);
-        BlockPos to = w.isChunkLoaded(column) ? w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, column) : column;
+        BlockPos to = Ground.lies(w, column) ? w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, column) : column;
         o.off = Math.abs(to.getY() - p.at().y) > 16.0 ? column : to;
         s.pullAt(o.off);
     }

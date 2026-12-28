@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.plane;
 
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.entity.DreamFireflyEntity;
 import com.windykindy49.dreamrift.entity.LostDreamEntity;
@@ -106,7 +107,7 @@ public final class PlaneLife {
         for (int n = 0; n < 8; n++) {
             double a = random.nextDouble() * Math.PI * 2.0, d = near + random.nextDouble() * (far - near);
             BlockPos on = PlaneField.nearestStream((int)Math.floor(x + Math.cos(a) * d), (int)Math.floor(z + Math.sin(a) * d), 10);
-            if (on == null || !plane.isChunkLoaded(on.getX() >> 4, on.getZ() >> 4)) {
+            if (on == null || !Ground.lies(plane, on.getX() >> 4, on.getZ() >> 4)) {
                 continue;
             }
             double dx = on.getX() + 0.5 - x, dz = on.getZ() + 0.5 - z;
@@ -136,7 +137,7 @@ public final class PlaneLife {
         BlockPos rift = Plane.nearestRift(x, z, 128.0);
         if (rift != null && count(plane, DreamFireflyEntity.class, player, 64.0, f -> !f.isDark()) < FIREFLIES) {
             BlockPos at = random.nextInt(3) == 0 && rift.isWithinDistance(player.getPos(), 64.0) ? rift : onStream(plane, x, z, 6.0, 22.0, random);
-            if (at != null && plane.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4)) {
+            if (at != null && Ground.lies(plane, at.getX() >> 4, at.getZ() >> 4)) {
                 DreamFireflyEntity fly = ModEntities.DREAM_FIREFLY.create(plane);
                 fly.refreshPositionAndAngles(at.getX() + 0.5, at.getY() + 1.0 + random.nextDouble(), at.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
                 plane.spawnEntity(fly);
@@ -219,7 +220,7 @@ public final class PlaneLife {
             SkyWhaleEntity whale = ModEntities.SKY_WHALE.create(plane);
             whale.setRoute(route[0], route[1], 0L);
             whale.migrant = migrant;
-            if (plane.isChunkLoaded(whale.getBlockX() >> 4, whale.getBlockZ() >> 4) && plane.spawnEntity(whale)) {
+            if (Ground.lies(plane, whale.getBlockX() >> 4, whale.getBlockZ() >> 4) && plane.spawnEntity(whale)) {
                 WHALES.put(key, whale);
                 here = whale;
             }
@@ -230,7 +231,7 @@ public final class PlaneLife {
         }
         // the Sandman at his stalls
         for (PlaneField.Island island : PlaneField.islands((int)x - 72, (int)z - 72, (int)x + 72, (int)z + 72)) {
-            if (island.kind() != PlaneField.SHOP || !plane.isChunkLoaded(island.x() >> 4, island.z() >> 4)) {
+            if (island.kind() != PlaneField.SHOP || !Ground.lies(plane, island.x() >> 4, island.z() >> 4)) {
                 continue;
             }
             BlockPos stall = new BlockPos(island.x(), PlaneField.level(island) + 1, island.z());
@@ -243,7 +244,7 @@ public final class PlaneLife {
         }
         // on the shoals of the lost: the one who trades in what fell into the void, and the dreams that have washed up
         for (PlaneField.Island island : PlaneField.islands((int)x - 72, (int)z - 72, (int)x + 72, (int)z + 72)) {
-            if (island.kind() != PlaneField.SHOAL || !plane.isChunkLoaded(island.x() >> 4, island.z() >> 4) || !PlanePlaces.stands(island)) {
+            if (island.kind() != PlaneField.SHOAL || !Ground.lies(plane, island.x() >> 4, island.z() >> 4) || !PlanePlaces.stands(island)) {
                 continue;
             }
             BlockPos stall = new BlockPos(island.x(), PlaneField.level(island) + 1, island.z());
@@ -261,7 +262,7 @@ public final class PlaneLife {
         // the quiet backwaters: on some nights the Sandman comes to one and stands on the still water
         for (PlaneField.Backwater pool : PlaneField.backwaters((int)x - 72, (int)z - 72, (int)x + 72, (int)z + 72)) {
             BlockPos stall = new BlockPos(pool.x() + 2, PlaneField.level(pool) + 1, pool.z());
-            if (!plane.isChunkLoaded(stall.getX() >> 4, stall.getZ() >> 4) || stall.getSquaredDistance(player.getPos()) > 80.0 * 80.0) {
+            if (!Ground.lies(plane, stall.getX() >> 4, stall.getZ() >> 4) || stall.getSquaredDistance(player.getPos()) > 80.0 * 80.0) {
                 continue;
             }
             boolean comes = sandmanComes(pool, night);

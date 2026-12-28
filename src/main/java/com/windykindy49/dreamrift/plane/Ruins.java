@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.plane;
 
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.PlayerDreams;
 import com.windykindy49.dreamrift.core.Rules;
 import com.windykindy49.dreamrift.core.SleepManager;
@@ -254,8 +255,8 @@ public final class Ruins {
 
     private static boolean loaded(ServerWorld plane, PlaneField.Island island) {
         int reach = HALF + 2;
-        return plane.isChunkLoaded(island.x() - reach >> 4, island.z() - reach >> 4) && plane.isChunkLoaded(island.x() + reach >> 4, island.z() - reach >> 4)
-            && plane.isChunkLoaded(island.x() - reach >> 4, island.z() + reach >> 4) && plane.isChunkLoaded(island.x() + reach >> 4, island.z() + reach >> 4);
+        return Ground.lies(plane, island.x() - reach >> 4, island.z() - reach >> 4) && Ground.lies(plane, island.x() + reach >> 4, island.z() - reach >> 4)
+            && Ground.lies(plane, island.x() - reach >> 4, island.z() + reach >> 4) && Ground.lies(plane, island.x() + reach >> 4, island.z() + reach >> 4);
     }
 
     /** Whether the island has room for a ruin: whole ground about its middle. */

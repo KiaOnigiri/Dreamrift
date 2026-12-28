@@ -132,7 +132,7 @@ final class LettersRenderer extends EntityRenderer<LettersEntity> {
         super.render(school, yaw, delta, matrices, to, light);
     }
 
-    /** One of them, ten by ten and two thick, its middle in the middle. */
+    /** One of them, ten by ten and two thick, its middle in the middle: five cells by five, each of one tone. */
     private static void fish(MatrixStack matrices, VertexConsumer v, int[] shape, int kind, float t, float p, int light, float angry, float read) {
         Matrix4f m = matrices.peek().getPositionMatrix();
         Matrix3f n = matrices.peek().getNormalMatrix();
@@ -168,17 +168,16 @@ final class LettersRenderer extends EntityRenderer<LettersEntity> {
             }
         }
         if (eye >= 0) {
-            float x0 = eye % 5 * 2 - 5, y1 = 5 - eye / 5 * 2;
-            float e0 = u0 + (angry > 0.5F ? 14 : 12), e1 = e0 + 2;
+            float x0 = eye % 5 * 2 - 5, y1 = 5 - eye / 5 * 2, e0 = u0 + 12, e1 = e0 + 2;
             face(v, m, n, x0, y1, 1.12F, x0, y1 - 2, 1.12F, x0 + 2, y1 - 2, 1.12F, x0 + 2, y1, 1.12F, e0, 12, e1, 14, 0, 0, 1, 1, 1, 1, 0xF000F0);
             face(v, m, n, x0 + 2, y1, -1.12F, x0 + 2, y1 - 2, -1.12F, x0, y1 - 2, -1.12F, x0, y1, -1.12F, e0, 12, e1, 14, 0, 0, -1, 1, 1, 1, 0xF000F0);
         }
         // the tail beats at the back, where the letter begins; in a word it is drawn in, and so are the fins, or no one could read it
         float ty = 5 - Math.max(0, tail) * 2 - 1, long_ = 6.0F - 4.4F * read, high = 4.0F - 1.8F * read, beat = MathHelper.sin(t * 0.45F + p) * 0.75F, tx = MathHelper.cos(beat) * long_, tz = MathHelper.sin(beat) * long_;
         face(v, m, n, -5 - tx, ty + high, tz, -5 - tx, ty - high, tz, -5, ty - high, 0, -5, ty + high, 0, u0, 16, u0 + 6, 24, 0, 0, 1, r, g, b, light);
-        float fin = MathHelper.sin(t * 0.3F + p * 2.0F) * 1.2F, up = 3.0F - 1.9F * read;
-        face(v, m, n, -2, 5 + up, fin, -2, 5, 0, 2, 5, 0, 2, 5 + up, fin, u0 + 7, 16, u0 + 11, 19, 0, 0, 1, r, g, b, light);
-        face(v, m, n, -1, -5, 0, -1, -5 - up, -fin, 2, -5 - up, -fin, 2, -5, 0, u0 + 7, 20, u0 + 10, 23, 0, 0, 1, r, g, b, light);
+        float fin = MathHelper.sin(t * 0.3F + p * 2.0F) * 1.2F, up = 4.0F - 2.9F * read, down = 2.0F - 0.9F * read;
+        face(v, m, n, -2, 5 + up, fin, -2, 5, 0, 2, 5, 0, 2, 5 + up, fin, u0 + 6, 16, u0 + 10, 20, 0, 0, 1, r, g, b, light);
+        face(v, m, n, -2, -5, 0, -2, -5 - down, -fin, 2, -5 - down, -fin, 2, -5, 0, u0 + 6, 20, u0 + 10, 22, 0, 0, 1, r, g, b, light);
     }
 
     private static void face(VertexConsumer v, Matrix4f m, Matrix3f n, float ax, float ay, float az, float bx, float by, float bz, float cx, float cy, float cz, float dx, float dy, float dz, float u0, float v0, float u1, float v1, float nx, float ny,

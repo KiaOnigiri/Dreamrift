@@ -4,6 +4,7 @@ import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.Places;
 import com.windykindy49.dreamrift.core.PlayerDreams;
 import com.windykindy49.dreamrift.core.SleepManager;
@@ -301,14 +302,14 @@ public final class Muster extends PersistentState {
             for (Iterator<Post> i = there.values().iterator(); i.hasNext();) {
                 Post p = i.next();
                 ServerWorld world = server.getWorld(RegistryKey.of(RegistryKeys.WORLD, new Identifier(p.world)));
-                if (world == null || p.till > 0L ? world == null || now > p.till : world.isChunkLoaded(p.pos) && !world.getBlockState(p.pos).isIn(GUARDS)) {
+                if (world == null || p.till > 0L ? world == null || now > p.till : Ground.lies(world, p.pos) && !world.getBlockState(p.pos).isIn(GUARDS)) {
                     i.remove();
                     this.markDirty();
                 }
             }
         }
         ServerWorld night = QuietWorld.world(server);
-        NIGHT.values().removeIf(p -> night == null || !night.isChunkLoaded(p.pos) || (p.till > 0L ? now > p.till : !night.getBlockState(p.pos).isIn(GUARDS)));
+        NIGHT.values().removeIf(p -> night == null || !Ground.lies(night, p.pos) || (p.till > 0L ? now > p.till : !night.getBlockState(p.pos).isIn(GUARDS)));
     }
 
     /** How many stand within a place about this spot; and how many of this player's there are in all, but for those they have set up in a dream, which are gone with it. */
@@ -427,7 +428,7 @@ public final class Muster extends PersistentState {
             }) : far < 10 ? Text.translatable("sonnik.dreamrift.guard_muster.here")
                 : Text.translatable("sonnik.dreamrift.guard_muster.far", far, Text.translatable("compass.dreamrift." + Places.compass(dx, dz)));
             ServerWorld world = server.getWorld(RegistryKey.of(RegistryKeys.WORLD, new Identifier(p.world)));
-            boolean up = world != null && world.isChunkLoaded(p.pos) && attended(world, p.pos.toCenterPos(), p.owner);
+            boolean up = world != null && Ground.lies(world, p.pos) && attended(world, p.pos.toCenterPos(), p.owner);
             Text how = Text.translatable("sonnik.dreamrift.guard_muster." + (p.called >= 0L ? "comes" : up ? "awake" : "dozes"));
             out.append("\n\n").append(Text.translatable("sonnik.dreamrift.guard_muster.line", Text.translatable(p.name), where, how));
             int stripes = world == null ? 0 : com.windykindy49.dreamrift.quiet.Stripes.count(world, p.pos);

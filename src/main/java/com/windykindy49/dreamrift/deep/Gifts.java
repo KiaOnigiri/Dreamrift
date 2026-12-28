@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.deep;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.DreamWorld;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.deep.net.DeepNet;
 import com.windykindy49.dreamrift.plane.Plane;
@@ -125,7 +126,7 @@ public final class Gifts {
             Vec3d side = new Vec3d(-(to.z - from.z), 0.0, to.x - from.x).normalize().multiply(bow * Math.sin(t * 6.0 + from.x) * 0.6);
             Vec3d p = from.lerp(to, t).add(side);
             BlockPos b = BlockPos.ofFloored(p);
-            if (w.isChunkLoaded(b.getX() >> 4, b.getZ() >> 4)) {
+            if (Ground.lies(w, b.getX() >> 4, b.getZ() >> 4)) {
                 for (int up = 0; up < 6 && !w.getBlockState(b).getCollisionShape(w, b).isEmpty(); up++) {
                     b = b.up();
                 }

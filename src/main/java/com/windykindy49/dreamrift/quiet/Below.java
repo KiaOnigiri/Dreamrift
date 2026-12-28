@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.quiet;
 
 import com.windykindy49.dreamrift.core.Compat;
 import com.windykindy49.dreamrift.core.Dreamer;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.quiet.entity.WardEntity;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -149,13 +150,13 @@ public final class Below extends Ward {
 
     @Override
     boolean still(ServerWorld from) {
-        return !from.isChunkLoaded(this.home) || calls(from.getBlockState(this.home));
+        return !Ground.lies(from, this.home) || calls(from.getBlockState(this.home));
     }
 
     /** Whoever has slept so well does not get up for a shriek any more: this one calls nobody from now on. */
     @Override
     void leave(ServerWorld from, boolean well) {
-        if (this.duty.won && from.isChunkLoaded(this.home) && calls(from.getBlockState(this.home))) {
+        if (this.duty.won && Ground.lies(from, this.home) && calls(from.getBlockState(this.home))) {
             from.setBlockState(this.home, from.getBlockState(this.home).with(SculkShriekerBlock.CAN_SUMMON, false));
             from.playSound(null, this.home, QuietMore.WARDEN_BREATH, SoundCategory.NEUTRAL, 1.2F, 0.9F);
             from.spawnParticles(ParticleTypes.SCULK_SOUL, this.home.getX() + 0.5, this.home.getY() + 0.7, this.home.getZ() + 0.5, 5, 0.2, 0.1, 0.2, 0.02);

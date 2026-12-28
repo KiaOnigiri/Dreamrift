@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.quiet;
 
 import com.windykindy49.dreamrift.core.Compat;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.Slumber;
 import com.windykindy49.dreamrift.quiet.entity.WardEntity;
 import com.windykindy49.dreamrift.registry.ModEffects;
@@ -256,7 +257,7 @@ public final class Sleeper extends Ward {
     @Override
     boolean still(ServerWorld from) {
         if (this.kind == Kind.SELF) {
-            return !from.isChunkLoaded(this.home) || from.getBlockState(this.home).getBlock() instanceof BedBlock && !from.getBlockState(this.home).get(BedBlock.OCCUPIED);
+            return !Ground.lies(from, this.home) || from.getBlockState(this.home).getBlock() instanceof BedBlock && !from.getBlockState(this.home).get(BedBlock.OCCUPIED);
         }
         if (this.kind == Kind.FRIEND) {
             return friend(from, this.id) != null;
