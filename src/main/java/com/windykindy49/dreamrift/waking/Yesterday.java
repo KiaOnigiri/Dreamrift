@@ -81,6 +81,12 @@ public final class Yesterday extends Scene {
         }
     }
 
+    /** There has to be a way out of this home that anybody could go by. */
+    @Override
+    boolean shows() {
+        return this.track != null;
+    }
+
     /** Every block of every door that leads outside, as they stand at home. */
     private List<BlockPos> doors(Morning m) {
         List<BlockPos> out = new ArrayList<>();

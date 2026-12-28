@@ -142,6 +142,15 @@ final class DayOff extends Scene {
                 called |= house;
             }
         }
+        // (fish in a pond and cows in a narrow pen go nowhere, however many there are: then a neighbour comes who does)
+        for (int tries = 0; walkers == 0 && tries < 16 && !room.isEmpty(); tries++) {
+            BlockPos at = room.get(r.nextInt(room.size()));
+            Round one = new Round(null, "villager", Way.stand(h, at));
+            if (this.ring(h, one, at, r, door != null && door.leaf() && !h.shot.altered(door.at()) ? door : null)) {
+                this.rounds.add(one);
+                walkers++;
+            }
+        }
         // who slips: a man rather than a beast, and one who goes about
         List<Round> fit = new ArrayList<>(this.rounds);
         fit.removeIf(o -> !o.walks);
@@ -149,6 +158,12 @@ final class DayOff extends Scene {
         men.removeIf(o -> !o.kind.equals("villager") && !o.kind.equals("wandering_trader"));
         this.odd = men.isEmpty() ? fit.isEmpty() ? null : fit.get(r.nextInt(fit.size())) : men.get(r.nextInt(men.size()));
         this.behind = this.odd == null ? null : behind(h, door, BlockPos.ofFloored(this.odd.stood.x, this.odd.stood.y + 0.2, this.odd.stood.z));
+    }
+
+    /** Somebody has to go about, or nobody can be out of step. */
+    @Override
+    boolean shows() {
+        return this.odd != null;
     }
 
     private static boolean mob(String id) {
