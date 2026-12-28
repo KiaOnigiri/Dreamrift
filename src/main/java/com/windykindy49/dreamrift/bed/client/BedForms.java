@@ -72,22 +72,6 @@ final class BedForms {
         return TexturedModelData.of(data, 96, 96);
     }
 
-    static TexturedModelData tinling() {
-        ModelData data = new ModelData();
-        ModelPartData root = data.getRoot();
-        ModelPartData p_body = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-1.5F, -3F, -1F, 3.0F, 3.0F, 2.0F).uv(10, 0).cuboid(-1F, -3F, 1F, 2.0F, 2.0F, 1.0F), ModelTransform.of(0F, 21F, 0F, 0F, 0F, 0F));
-        ModelPartData p_head = p_body.addChild("head", ModelPartBuilder.create().uv(16, 0).cuboid(-1.5F, -3F, -1.5F, 3.0F, 3.0F, 3.0F).uv(28, 0).cuboid(-1.5F, -6F, -1.5F, 3.0F, 3.0F, 3.0F, new Dilation(0.25F)), ModelTransform.of(0F, -3F, 0F, 0F, 0F, 0F));
-        p_head.addChild("plume", ModelPartBuilder.create().uv(40, 0).cuboid(-0.5F, -2F, 0F, 1.0F, 2.0F, 1.0F), ModelTransform.of(0F, -6F, -1.5F, 0F, 0F, 0F));
-        p_body.addChild("arm_l", ModelPartBuilder.create().uv(44, 0).cuboid(-0.5F, -0.5F, -1F, 1.0F, 4.0F, 2.0F), ModelTransform.of(2F, -2.5F, 0F, 0F, 0F, 0F));
-        root.addChild("leg_l", ModelPartBuilder.create().uv(50, 0).cuboid(-0.5F, 0F, -1F, 1.0F, 3.0F, 2.0F), ModelTransform.of(1F, 21F, 0F, 0F, 0F, 0F));
-        ModelPartData p_arm_r = p_body.addChild("arm_r", ModelPartBuilder.create().uv(44, 0).mirrored().cuboid(-0.5F, -0.5F, -1F, 1.0F, 4.0F, 2.0F).mirrored(false), ModelTransform.of(-2F, -2.5F, 0F, 0F, 0F, 0F));
-        root.addChild("leg_r", ModelPartBuilder.create().uv(50, 0).mirrored().cuboid(-0.5F, 0F, -1F, 1.0F, 3.0F, 2.0F).mirrored(false), ModelTransform.of(-1F, 21F, 0F, 0F, 0F, 0F));
-        p_arm_r.addChild("rifle", ModelPartBuilder.create().uv(56, 0).cuboid(-0.5F, -0.5F, 0F, 1.0F, 1.0F, 3.0F).uv(0, 5).cuboid(-0.5F, -0.5F, -6F, 1.0F, 1.0F, 6.0F), ModelTransform.of(0F, 3F, 0F, 0F, 0F, 0F));
-        p_body.addChild("key", ModelPartBuilder.create().uv(56, 4).cuboid(-1.5F, -0.5F, 0F, 3.0F, 1.0F, 1.0F), ModelTransform.of(0F, -2F, 2F, 0F, 0F, 0F));
-        p_body.addChild("spring", ModelPartBuilder.create(), ModelTransform.of(0F, 0F, 0F, 0F, 0F, 0F));
-        return TexturedModelData.of(data, 64, 32);
-    }
-
     static TexturedModelData bear() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();

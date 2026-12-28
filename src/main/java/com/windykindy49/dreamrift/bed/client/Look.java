@@ -31,7 +31,6 @@ final class Look {
         layer("dust", BedForms::dust);
         layer("sock", BedForms::sock);
         layer("tin", BedForms::tin);
-        layer("tinling", BedForms::tinling);
         layer("captain", BedForms::captain);
         layer("bear", BedForms::bear);
         layer("car", BedForms::car);
