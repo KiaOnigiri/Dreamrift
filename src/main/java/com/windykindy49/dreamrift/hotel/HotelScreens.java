@@ -10,6 +10,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -106,6 +107,8 @@ public final class HotelScreens {
         private final SimpleInventory store = new SimpleInventory(Cloakroom.MOST), bed = new SimpleInventory(3);
         private final Property tips = Property.create(), left = Property.create(), supper = Property.create();
         private final PlayerEntity player;
+        /** What is written down of the cloakroom and of what is to be at the bed, as it was last seen from here. (Whoever writes it anew puts another list there.) */
+        private NbtElement hung, sent;
 
         Desk(int syncId, PlayerInventory inv, PacketByteBuf buf) {
             this(syncId, inv, buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), Offer.read(buf), buf.readList(PacketByteBuf::readString), buf.readList(PacketByteBuf::readItemStack));
@@ -154,15 +157,30 @@ public final class HotelScreens {
             this.addProperty(this.left);
             this.addProperty(this.supper);
             if (this.player instanceof ServerPlayerEntity p) {
-                HotelGuest g = HotelGuest.of(p);
-                List<ItemStack> s = g.store(), b = g.forBed();
-                for (int i = 0; i < s.size(); i++) {
-                    this.store.setStack(i, s.get(i));
-                }
-                for (int i = 0; i < b.size(); i++) {
-                    this.bed.setStack(i, b.get(i));
-                }
+                this.look(p);
                 this.count(p);
+            }
+        }
+
+        /**
+         * The book shows what is written down, also when somebody else has written it while it lay open: a bellhop sets a bag down behind the desk, or the guest has woken and been given what was to be
+         * at the bed. What stood here before would else be put back over it, and the bag would be gone and the parcels there twice.
+         */
+        private void look(ServerPlayerEntity p) {
+            HotelGuest g = HotelGuest.of(p);
+            if (g.raw().get("store") != this.hung) {
+                this.hung = g.raw().get("store");
+                show(this.store, g.store());
+            }
+            if (g.raw().get("bed") != this.sent) {
+                this.sent = g.raw().get("bed");
+                show(this.bed, g.forBed());
+            }
+        }
+
+        private static void show(SimpleInventory in, List<ItemStack> all) {
+            for (int i = 0; i < in.size(); i++) {
+                in.setStack(i, i < all.size() ? all.get(i) : ItemStack.EMPTY);
             }
         }
 
@@ -193,11 +211,13 @@ public final class HotelScreens {
         @Override
         public void sendContentUpdates() {
             if (this.player instanceof ServerPlayerEntity p) {
+                this.look(p);
                 this.count(p);
             }
             super.sendContentUpdates();
         }
 
+        /** Writes down what lies there now: after every click, and at no other time. */
         private void keep() {
             if (this.player instanceof ServerPlayerEntity p) {
                 HotelGuest g = HotelGuest.of(p);
@@ -210,12 +230,16 @@ public final class HotelScreens {
                 }
                 g.setStore(s);
                 g.setForBed(b);
-                g.meet("landing");
+                this.hung = g.raw().get("store");
+                this.sent = g.raw().get("bed");
             }
         }
 
         @Override
         public void onSlotClick(int slot, int button, SlotActionType type, PlayerEntity player) {
+            if (this.player instanceof ServerPlayerEntity p) {
+                this.look(p);
+            }
             super.onSlotClick(slot, button, type, player);
             this.keep();
         }
@@ -327,7 +351,9 @@ public final class HotelScreens {
         @Override
         public void onClosed(PlayerEntity player) {
             super.onClosed(player);
-            this.keep();
+            if (this.player instanceof ServerPlayerEntity p) {
+                HotelGuest.of(p).meet("landing");
+            }
         }
 
         @Override
