@@ -127,6 +127,9 @@ public final class NestRun {
     private RiftEntity wayOut;
 
     private record Belly(BlockPos corner, List<BlockPos> blocks, int[] seams, int since) {
+        boolean holds(ServerPlayerEntity p) {
+            return new Box(this.corner, this.corner.add(7, 6, 7)).contains(p.getPos());
+        }
     }
 
     private NestRun(Nest.Spot spot, ServerWorld world) {
@@ -809,7 +812,8 @@ public final class NestRun {
         for (Iterator<Map.Entry<UUID, Belly>> it = this.bellies.entrySet().iterator(); it.hasNext();) {
             Map.Entry<UUID, Belly> e = it.next();
             ServerPlayerEntity in = server.getPlayerManager().getPlayer(e.getKey());
-            if (in == null || !SleepManager.isAsleep(in)) {
+            // (there are ways out that are not through its seams: the watch of the manager puts one back to where one stood before, and the staff of the hotel have a door everywhere)
+            if (in == null || !SleepManager.isAsleep(in) || in.getWorld() != this.world || !e.getValue().holds(in)) {
                 this.clear(e.getValue());
                 it.remove();
             } else if (server.getTicks() - e.getValue().since > DIGESTS_AFTER && server.getTicks() % 20 == 0) {
