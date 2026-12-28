@@ -117,16 +117,14 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
   sixty-four blocks. The book keeps a roll of them: who stands where, and who is to come home.
 - 87 sounds, 4 deeds, 5 chapters of the book, 34 numbers for a server to set.
 
-**Looks.** Whatever was drawn finer than the game draws its own has been made anew.
+**Looks.**
 
-- The staff of the hotel and Mr Thirteen, the bogeyman and everybody else under the bed, what other children are afraid of, the great ones of the deep, one's double, the mouse and the Wing's things: few boxes, few tones, pixels as large as
-  those of the game's own creatures, and larger ones on giants. They move and behave as before.
-- The furniture of the hotel and of the houses in the deep, and every block and thing that had more tones than a block of the game has, in four or five flat ones, laid in patches, as planks and wool are. An umbrella somebody let fall
-  lies open.
-- Dust, sparks, steam, footprints and small lights are a few whole pixels, without a halo. A rift is a crack of three flat tones, and a dream that drifts in the air a star that opens and shuts.
-- A wandering nightmare looks with two eyes. Its cub, the calf of a whale, the firefly, the small bogey and the tin soldier who go with one have bodies of their own, in pixels as large as anybody's, and are not large ones made small.
-  A companion's collar is a band about its neck.
-- The screens lie on even paper, boards and brass, as those of the game do, and every word on them is of the size the game writes in. What is too long goes to and fro, as on the game's own buttons.
+- The bogeyman, large and small, and his pencils, the one on the chair, the moth and the hamster are built of fewer and larger pieces, with fur in strands, folds and shadows in pixels one can see, one eye on each side of the head.
+- Insomnia folded up looks like her: her face, her ruff, and on each wing an eye that is shut.
+- The dust of a dream is sparks, that of a nightmare crumbs and that of the night ash, each in a few whole pixels, and no soft round spots.
+- A companion's collar is a band about its neck, and does not hang in the air beside it.
+- The weight of the pendulum goes to and fro in the window of a clock as tall as a man.
+- Every word on a screen is of the size the game writes in. What is too long goes to and fro, as on the game's own buttons.
 - Wings, fringes and ribbons do not flicker any more: a dream moth's, a woven guardian's, those of the Sleepless.
 - The game's own beds are as fine from far off again as they are without the mod.
 

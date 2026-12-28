@@ -250,7 +250,7 @@ def panel(r, seed=3):
 def plain_wood(r, seed=5):
     """Polished wood, for whatever is small: the grain runs across."""
     img = new()
-    return field(img, 0, 0, 16, 16, r, lambda x, y: 5.0 + grain_at(x, y, seed, 'x', 4, 0.7) + (0.5 if _hash(y, 9, seed) > 0.7 else 0.0))
+    return field(img, 0, 0, 16, 16, r, lambda x, y: 5.0 + grain_at(x, y, seed, 'x', 4, 1.0) + (0.5 if _hash(y, 9, seed) > 0.7 else 0.0))
 
 def trim_wood(r, seed=6):
     """The mouldings of skirting and cornice, one under another: rows 0-3 are the skirting, 11-15 its underside; the cornice is cut from the middle."""
