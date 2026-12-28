@@ -399,7 +399,8 @@ public final class OneNightFlowerEntity extends BlockEntity implements Comers.Pr
         }
         n.putLong("planted", this.planted);
         n.putLong("night", this.night);
-        n.putInt("left", this.left);
+        // (what somebody is off with while the world is shut is back when it opens again: they are not)
+        n.putInt("left", this.comers == null ? this.left : Math.max(this.left, Math.min(DROPS, this.left + this.comers.carried())));
         n.putInt("since", this.since);
         n.putInt("next", this.next);
         n.putBoolean("blooms", this.blooms);

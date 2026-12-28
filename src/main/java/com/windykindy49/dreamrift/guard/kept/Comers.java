@@ -95,8 +95,20 @@ final class Comers {
         return LEAD.stream().anyMatch(c -> Math.abs(now - c.asked) <= ASKED && c.all.stream().anyMatch(o -> o.e == e));
     }
 
+    /** One of them that nobody leads any more, for the world was shut while it was on its way, has nothing to look for here. Asked by itself, for as long as it is about. */
+    static void forgets(MobEntity e) {
+        if (e.age > ASKED && e.age % 40 == 0 && !e.isRemoved() && e.getWorld() instanceof ServerWorld w && !led(e)) {
+            gone(w, e);
+        }
+    }
+
     int here() {
         return this.all.size();
+    }
+
+    /** How much of it they have about them just now. */
+    int carried() {
+        return this.all.stream().mapToInt(o -> o.load).sum();
     }
 
     int loaded() {

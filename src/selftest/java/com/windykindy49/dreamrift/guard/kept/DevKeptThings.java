@@ -286,6 +286,7 @@ public final class DevKeptThings {
         after(6, () -> {
             check("it has it in its sack, and is slower for that", one != null && one.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MOVEMENT_SPEED) < 0.26);
             check("one sees that a piece is gone", star.seen().parts() == star.left());
+            check("if the world were shut now the piece would be back", FallenStar.read(ow, star.writeNbt(new NbtCompound())).left() == star.left() + 1);
             check("lava does it nothing", one != null && !one.damage(ow.getDamageSources().lava(), 40.0F));
             count = star.left();
             if (one != null) {
@@ -376,6 +377,7 @@ public final class DevKeptThings {
     // ------------------------------------------------------------------------------------------------ the flower
 
     private static Comers next;
+    private static final List<MobEntity> lost = new ArrayList<>();
     private static long asked;
 
     /** What grows in the next garden, for those who come for it: there is always some of it left. */
@@ -494,6 +496,19 @@ public final class DevKeptThings {
         after(150, () -> {
             check("in a week it has a bud", stage() == OneNightFlower.BUD);
             hour(14000L);
+            // two that were on their way when the world was shut
+            DuskHareEntity hare = KeptThings.DUSK_HARE.create(ow);
+            hare.refreshPositionAndAngles(at.getX() + 9.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
+            hare.pullAt(at.add(12, 0, 0));
+            HungryPhantomEntity wings = KeptThings.HUNGRY_PHANTOM.create(ow);
+            wings.refreshPositionAndAngles(at.getX() + 9.5, at.getY() + 8.0, at.getZ() + 0.5, 0.0F, 0.0F);
+            lost.clear();
+            for (MobEntity e : List.of(hare, wings)) {
+                e.setPersistent();
+                e.age = 1021;
+                lost.add(e);
+                ow.spawnEntity(e);
+            }
         });
         after(20, () -> {
             check("under any other moon it stays shut", stage() == OneNightFlower.BUD && ow.getMoonPhase() != 0);
@@ -502,6 +517,7 @@ public final class DevKeptThings {
         });
         after(20, () -> {
             check("it stays shut under a full one while nobody is there to see it", ow.getMoonPhase() == 0 && stage() == OneNightFlower.BUD);
+            check("whoever has come for something and is led by nobody any more is gone", lost.size() == 2 && lost.stream().allMatch(Entity::isRemoved));
             stands(0.0, 10.0);
         });
         until("somebody is there, and it opens", 40, () -> it() != null && it().blooms());

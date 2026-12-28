@@ -100,7 +100,8 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
     public NbtCompound writeNbt(NbtCompound n) {
         n.putInt("phase", this.phase);
         n.putInt("since", this.since);
-        n.putInt("left", this.left);
+        // (whoever has a piece of it in their sack while the world is shut is gone when it opens again, and the piece is where it was)
+        n.putInt("left", this.comers == null ? this.left : Math.max(this.left, Math.min(PIECES, this.left + this.comers.carried())));
         n.putInt("next", this.next);
         n.putLong("rolled", this.rolled);
         n.putLong("day", this.day);
