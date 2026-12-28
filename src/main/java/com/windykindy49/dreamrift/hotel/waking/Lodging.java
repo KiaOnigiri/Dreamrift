@@ -168,6 +168,11 @@ public final class Lodging {
         HIDDEN.clear();
     }
 
+    /** Whether they stand in such a corridor yet. There are other ways out of it than its door: whoever was asleep there wakes in their bed, or somebody has sent for them. */
+    private static boolean in(ServerPlayerEntity p) {
+        return Hotel.is(p.getWorld()) && p.getZ() < FAR + 200;
+    }
+
     /** Whether somebody stands in a corridor of the hotel now, awake and against their will. */
     public static boolean stays(ServerPlayerEntity p) {
         return guest(p) != null;
@@ -347,6 +352,11 @@ public final class Lodging {
         Register r = Register.of(server);
         r.guests.remove(g);
         r.markDirty();
+        if (!in(p)) {
+            // (nobody is fetched back from where they have gone since: least of all into a dream they have woken from)
+            raze(g);
+            return;
+        }
         ServerWorld w = world(server, g.world);
         door(w, new Vec3d(g.x, g.y, g.z), g.yaw, g.number, false);
         com.windykindy49.dreamrift.core.SleepManager.move(p, w, g.x, g.y, g.z, g.yaw, 0.0F);
@@ -396,14 +406,15 @@ public final class Lodging {
             return;
         }
         for (Guest g : new ArrayList<>(r.guests)) {
-            if (now < g.until && g.until - now <= STAYS * 2L) {
-                continue;
-            }
+            boolean stays = now < g.until && g.until - now <= STAYS * 2L;
             if (g.player != null) {
                 ServerPlayerEntity p = server.getPlayerManager().getPlayer(g.player);
-                if (p != null && p.isAlive()) {
+                if (p != null && p.isAlive() && !(stays && in(p))) {
                     back(server, p, g, true);
                 }
+                continue;
+            }
+            if (stays) {
                 continue;
             }
             ServerWorld w = world(server, g.world);
