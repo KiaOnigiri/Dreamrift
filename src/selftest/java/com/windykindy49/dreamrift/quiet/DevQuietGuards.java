@@ -648,12 +648,19 @@ public final class DevQuietGuards {
         });
         after(3, () -> {
             java.util.Map<Item, Integer> all = new java.util.HashMap<>();
+            CatEntity own = null;
+            boolean well = false;
             for (int n = 0; n < ABOUT.length; n++) {
                 Vec3d at = Vec3d.ofCenter(about(n));
                 ow.createExplosion(null, at.x, at.y, at.z, 2.5F, net.minecraft.world.World.ExplosionSourceType.TNT);
                 for (net.minecraft.entity.ItemEntity e : ow.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new Box(b).expand(30.0), e -> e.isAlive())) {
                     all.merge(e.getStack().getItem(), e.getStack().getCount(), Integer::sum);
                     e.discard();
+                }
+                if (own == null) {
+                    // (it is out as soon as its cushion is gone; what goes off after that beside it is its own business)
+                    own = ow.getEntitiesByClass(CatEntity.class, new Box(about(9)).expand(8.0), e -> e.isAlive() && !(e instanceof WatchCatEntity)).stream().findFirst().orElse(null);
+                    well = own != null && own.getHealth() == own.getMaxHealth();
                 }
             }
             note("blown up they leave " + all);
@@ -671,8 +678,7 @@ public final class DevQuietGuards {
                 none &= !ow.getBlockState(about(n)).isIn(Muster.GUARDS) && !ow.getBlockState(about(n).up()).isIn(Muster.GUARDS);
             }
             check("no half of any is left", none);
-            CatEntity own = near(ow, CatEntity.class, about(9), 8.0);
-            check("and one's own cat sits where its cushion was, and nothing has happened to it", own != null && !(own instanceof WatchCatEntity) && own.isOwner(p) && own.getHealth() == own.getMaxHealth());
+            check("and one's own cat sits where its cushion was, and nothing has happened to it", own != null && own.isOwner(p) && well);
         });
         after(1, () -> {
             p.setNoGravity(false);

@@ -121,7 +121,7 @@ public final class StrangeTest2 {
             away(anna);
         });
         // (the ground there has to be awake first)
-        after(1, () -> com.windykindy49.dreamrift.DevBedDoor.hold(() -> ow.shouldTickBlockPos(AT)));
+        after(1, () -> com.windykindy49.dreamrift.DevBedDoor.hold(() -> ow.getWorldChunk(AT).getLevelType().isAfter(net.minecraft.server.world.ChunkLevelType.BLOCK_TICKING)));
         after(12, () -> onto(EntityType.ZOMBIE));
         after(15, () -> {
             check("so nobody is rolled up at once", mood() == Mood.FULL && !Sway.has(guest));

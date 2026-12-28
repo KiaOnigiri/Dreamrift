@@ -519,6 +519,9 @@ public final class DevSelfTest {
                 }
             }
             Dreamrift.LOG.info("SELFTEST note: the middle of this world is under water: a floor of stone is laid on it at " + (Y - 1));
+        } else {
+            // (and on a slope one would slide away from one's bed)
+            com.windykindy49.dreamrift.guard.watch.WatchTest1.level(ow, new BlockPos(20, Y, 20), 28);
         }
         home = new BlockPos(0, Y, 0);
         bedFoot = new BlockPos(2, Y, 0);
