@@ -364,6 +364,8 @@ public final class Stripes extends PersistentState {
                 server.getPlayerManager().getPlayerList().forEach(Stripes::flags);
             }
         });
+        // (the game of whoever comes back knows nothing of what it was told before)
+        com.windykindy49.dreamrift.core.Leaving.tell((player, server) -> TOLD.remove(player.getUuid()));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> TOLD.clear());
     }
 
