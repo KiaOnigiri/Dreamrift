@@ -1658,10 +1658,8 @@ public final class Duty {
             } else if (w.state != Watcher.GONE) {
                 ServerPlayerEntity p = this.player(w);
                 if (p != null) {
-                    if (!w.settled) {
-                        // (whoever has been struck down towards the very end, and is not back yet, has stood it all the same)
-                        this.settles(w, p);
-                    }
+                    // (whoever has been struck down towards the very end, and is not back yet, has stood it all the same)
+                    this.earns(w, p);
                     if (w.state == Watcher.NODDING) {
                         Passage.DROWSY.send(p, null, 0);
                     }
