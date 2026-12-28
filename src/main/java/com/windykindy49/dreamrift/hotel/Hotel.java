@@ -743,6 +743,8 @@ public final class Hotel {
         com.windykindy49.dreamrift.deep.Deep.onWake(p, SleepManager.Wake.SELF);
         com.windykindy49.dreamrift.plane.Plane.onWake(p, d);
         com.windykindy49.dreamrift.core.Nightmares.end(p, d);
+        // (whose candle has been taken has no other, whichever way one goes out with it)
+        com.windykindy49.dreamrift.core.Crypt.onWake(p, d);
         Vec3d at = admit(p, g, s, g.landing());
         d.guestOf = null;
         d.guestPlot = -1;

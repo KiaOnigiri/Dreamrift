@@ -212,7 +212,7 @@ public final class Crypt {
     }
 
     /** The dreamer wakes: if the candle that lay in the villager's dream was taken, that villager has no other. */
-    static void onWake(ServerPlayerEntity player, Dreamer d) {
+    public static void onWake(ServerPlayerEntity player, Dreamer d) {
         if (d.candle == null) {
             return;
         }
