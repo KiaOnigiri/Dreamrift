@@ -1,0 +1,10 @@
+{
+  "type": "dreamrift:quiet",
+  "generator": {
+    "type": "dreamrift:quiet",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "minecraft:the_void"
+    }
+  }
+}

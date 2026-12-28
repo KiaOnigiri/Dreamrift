@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "PJP",
+    "BXB"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "J": {
+      "item": "minecraft:note_block"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "B": {
+      "item": "minecraft:copper_ingot"
+    },
+    "X": {
+      "item": "dreamrift:quiet_plan_box"
+    }
+  },
+  "result": {
+    "item": "dreamrift:quiet_lullaby_box",
+    "count": 1
+  }
+}

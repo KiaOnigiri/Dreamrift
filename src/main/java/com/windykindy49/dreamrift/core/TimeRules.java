@@ -109,6 +109,9 @@ public final class TimeRules {
         if (com.windykindy49.dreamrift.hotel.own.Own.is(body.getWorld())) {
             return null;                                                     // round a number of somebody's own there is nothing they could come out of
         }
+        if (com.windykindy49.dreamrift.quiet.Quiet.shunned(body.getServer(), body.getOwner())) {
+            return null;
+        }
         SleeplessEntity s = summon((ServerWorld)body.getWorld(), body.getPos(), 12);
         if (s != null) {
             s.setQuarry(body.getBlockPos());

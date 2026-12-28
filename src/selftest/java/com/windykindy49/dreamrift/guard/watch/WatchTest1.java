@@ -20,6 +20,7 @@ import com.windykindy49.dreamrift.entity.ShadeEntity;
 import com.windykindy49.dreamrift.entity.UninvitedEntity;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.night.Grounds;
 import com.windykindy49.dreamrift.registry.ModEffects;
 import com.windykindy49.dreamrift.registry.ModEntities;
 import java.util.ArrayList;
@@ -59,10 +60,10 @@ import net.minecraft.util.math.Vec3d;
 /** The stone owl: where it sits, whom it notices and how it says so, who may turn it, what phantoms make of it, and what becomes of it in a dream. */
 public final class WatchTest1 {
     static final BlockPos AT = new BlockPos(-200, Y, -200);
-    static MinecraftServer server;
-    static ServerPlayerEntity anna, bob;
-    static final List<Entity> made = new ArrayList<>();
-    static final List<String> said = new ArrayList<>(), heard = new ArrayList<>();
+    public static MinecraftServer server;
+    public static ServerPlayerEntity anna, bob;
+    public static final List<Entity> made = new ArrayList<>();
+    public static final List<String> said = new ArrayList<>(), heard = new ArrayList<>();
     private static double nearest;
     private static PhantomEntity phantom;
     private static BlockPos dreamt;
@@ -72,31 +73,31 @@ public final class WatchTest1 {
 
     // ------------------------------------------------------------------------------------------------ the words both sittings are written in
 
-    static void note(String s) {
+    public static void note(String s) {
         Dreamrift.LOG.info("SELFTEST note: the watch: " + s);
     }
 
-    static Item item(String id) {
+    public static Item item(String id) {
         return Registries.ITEM.get(Dreamrift.id(id));
     }
 
-    static void hold(ServerPlayerEntity p, ItemStack stack) {
+    public static void hold(ServerPlayerEntity p, ItemStack stack) {
         p.getInventory().selectedSlot = 0;
         p.getInventory().setStack(0, stack);
     }
 
     /** All that a player's game has been told since it was last asked. */
-    static void listen(ServerPlayerEntity p) {
+    public static void listen(ServerPlayerEntity p) {
         said.clear();
         heard.clear();
         DevDeepDoor.sent(p, said, heard);
     }
 
-    static long times(String sound) {
+    public static long times(String sound) {
         return heard.stream().filter(h -> h.equals("dreamrift:" + sound)).count();
     }
 
-    static void click(ServerPlayerEntity p, BlockPos on, Direction side) {
+    public static void click(ServerPlayerEntity p, BlockPos on, Direction side) {
         p.interactionManager.interactBlock(p, p.getServerWorld(), p.getMainHandStack(), Hand.MAIN_HAND, new BlockHitResult(Vec3d.ofCenter(on).add(Vec3d.of(side.getVector()).multiply(0.5)), side, on, false));
     }
 
@@ -106,7 +107,7 @@ public final class WatchTest1 {
             e -> (e instanceof net.minecraft.entity.passive.GolemEntity || e instanceof net.minecraft.entity.passive.MerchantEntity || e instanceof net.minecraft.entity.passive.CatEntity) && !made.contains(e)).forEach(Entity::discard);
     }
 
-    static <T extends MobEntity> T put(EntityType<T> type, ServerWorld world, double x, double y, double z, boolean still) {
+    public static <T extends MobEntity> T put(EntityType<T> type, ServerWorld world, double x, double y, double z, boolean still) {
         villagers(world, x, y, z);
         T e = type.create(world);
         e.refreshPositionAndAngles(x, y, z, 0.0F, 0.0F);
@@ -117,7 +118,7 @@ public final class WatchTest1 {
         return e;
     }
 
-    static void clear() {
+    public static void clear() {
         made.forEach(e -> {
             if (!e.isRemoved()) {
                 e.discard();
@@ -141,7 +142,7 @@ public final class WatchTest1 {
     }
 
     /** A piece of bare ground kept awake, with nobody on it. */
-    static void ground(BlockPos at, int r) {
+    public static void ground(BlockPos at, int r) {
         for (int x = at.getX() - r >> 4; x <= at.getX() + r >> 4; x++) {
             for (int z = at.getZ() - r >> 4; z <= at.getZ() + r >> 4; z++) {
                 ow.setChunkForced(x, z, true);
@@ -156,7 +157,7 @@ public final class WatchTest1 {
         }
     }
 
-    static void unground(BlockPos at, int r) {
+    public static void unground(BlockPos at, int r) {
         for (int x = at.getX() - r >> 4; x <= at.getX() + r >> 4; x++) {
             for (int z = at.getZ() - r >> 4; z <= at.getZ() + r >> 4; z++) {
                 ow.setChunkForced(x, z, false);
@@ -397,9 +398,9 @@ public final class WatchTest1 {
             boolean none = true;
             for (String w : new String[]{"plane", "hotel", "deep", "bed_room", "own_room"}) {
                 ServerWorld world = server.getWorld(RegistryKey.of(RegistryKeys.WORLD, Dreamrift.id(w)));
-                none &= world == null || !Owls.allowed(anna, world, new BlockPos(0, 80, 0));
+                none &= world == null || !Grounds.open(world, new BlockPos(0, 80, 0), anna);
             }
-            check("nor on the plane, in the hotel, in deep sleep or under the bed", none && Owls.allowed(anna, ow, AT.add(3, 0, 3)));
+            check("nor on the plane, in the hotel, in deep sleep or under the bed", none && Grounds.open(ow, AT.add(3, 0, 3), anna));
             // ---- heard through a sleep
             Dreamer d = DreamerState.of(anna);
             Visits.Place home = new Visits.Place();
@@ -465,7 +466,7 @@ public final class WatchTest1 {
                 return false;
             });
             int before = dw.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new Box(dreamt).expand(6.0), e -> e.getStack().isOf(Watch.STONE_OWL_ITEM)).size();
-            check("a stranger may not set one down in it", !Owls.allowed(bob, dw, dreamt.add(1, 0, 1)) && Owls.allowed(anna, dw, dreamt.add(1, 0, 1)));
+            check("a stranger may not set one down in it", !Grounds.open(dw, dreamt.add(1, 0, 1), bob) && Grounds.open(dw, dreamt.add(1, 0, 1), anna));
             BlockState st = dw.getBlockState(dreamt);
             check("broken, it leaves nothing: what is dreamt is not to be had", before == 0 && Block.getDroppedStacks(st, dw, dreamt, owl(dw, dreamt), anna, new ItemStack(Items.DIAMOND_PICKAXE)).isEmpty()
                 && !Block.getDroppedStacks(ow.getBlockState(AT), ow, AT, owl(ow, AT), anna, new ItemStack(Items.DIAMOND_PICKAXE)).isEmpty());
@@ -473,7 +474,7 @@ public final class WatchTest1 {
         });
         after(20, () -> {
             ServerWorld dw = DreamWorld.world(server);
-            check("in a nightmare it sleeps", owl(dw, dreamt).sleeps() && !Owls.allowed(anna, dw, dreamt.add(1, 0, 1)));
+            check("in a nightmare it sleeps", owl(dw, dreamt).sleeps() && !Grounds.open(dw, dreamt.add(1, 0, 1), anna));
             listen(anna);
             put(ModEntities.SHADE, dw, dreamt.getX() + 3.5, dreamt.getY(), dreamt.getZ() + 2.5, true);
         });
@@ -598,6 +599,17 @@ public final class WatchTest1 {
             hold(anna, keeps.copy());
             click(anna, q.down(), Direction.UP);
             check("in other hands it begins from nothing", ow.getBlockState(q).isOf(Watch.STONE_OWL) && !ow.getBlockState(q).get(StoneOwlBlock.STRANGERS));
+            // (one that is blown up seldom leaves anything of itself)
+            ItemStack lens = new ItemStack(com.windykindy49.dreamrift.quiet.QuietGear.LENS);
+            check("it has a lens put before its eye", owl(ow, q).fits(lens, anna));
+            for (int beaten = 0; beaten < 2; beaten++) {
+                List<ItemStack> left = ow.getBlockState(q).getDroppedStacks(new net.minecraft.loot.context.LootContextParameterSet.Builder(ow).add(net.minecraft.loot.context.LootContextParameters.ORIGIN, Vec3d.ofCenter(q))
+                    .add(net.minecraft.loot.context.LootContextParameters.TOOL, ItemStack.EMPTY).add(net.minecraft.loot.context.LootContextParameters.EXPLOSION_RADIUS, 1000000.0F)
+                    .add(net.minecraft.loot.context.LootContextParameters.BLOCK_ENTITY, owl(ow, q)));
+                check("blown to pieces it leaves its lens" + (beaten == 0 ? "" : ", whoever has been beaten"), left.stream().filter(i -> i.isOf(lens.getItem())).count() == 1);
+                DreamerState.of(anna).memory.putString("bogey", "guards");
+            }
+            DreamerState.of(anna).memory.remove("bogey");
             ow.setBlockState(q, Blocks.AIR.getDefaultState());
             hold(anna, ItemStack.EMPTY);
             // ---- and when what it sits on is gone

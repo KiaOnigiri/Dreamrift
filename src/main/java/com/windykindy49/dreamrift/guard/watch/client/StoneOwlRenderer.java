@@ -32,7 +32,7 @@ public class StoneOwlRenderer implements BlockEntityRenderer<StoneOwlBlockEntity
     public void render(StoneOwlBlockEntity owl, float delta, MatrixStack matrices, VertexConsumerProvider to, int light, int overlay) {
         BlockState state = owl.getCachedState();
         float low = owl.getWorld() == null ? 0.0F : Math.max(0, StoneOwlBlock.seat(owl.getWorld(), owl.getPos())) / 16.0F;
-        this.model.pose(owl.yaw(delta), owl.pitch(delta), owl.roll(delta), owl.ears(delta), owl.wings(delta), owl.lid());
+        this.model.lens(owl.lens()).pose(owl.yaw(delta), owl.pitch(delta), owl.roll(delta), owl.ears(delta), owl.wings(delta), owl.lid());
         matrices.push();
         matrices.translate(0.5F, -low, 0.5F);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - RotationPropertyHelper.toDegrees(state.get(StoneOwlBlock.ROTATION))));
@@ -59,7 +59,7 @@ public class StoneOwlRenderer implements BlockEntityRenderer<StoneOwlBlockEntity
         if (carried == null) {
             carried = new StoneOwlModel(MinecraftClient.getInstance().getEntityModelLoader().getModelPart(StoneOwlModel.LAYER));
         }
-        carried.pose(mode == ModelTransformationMode.GUI ? 14.0F : 0.0F, 0.0F, mode == ModelTransformationMode.GUI ? 6.0F : 0.0F, StoneOwlBlockEntity.kept(stack) ? 1.0F : 0.45F, 0.0F, 0);
+        carried.lens(StoneOwlBlockEntity.lens(stack)).pose(mode == ModelTransformationMode.GUI ? 14.0F : 0.0F, 0.0F, mode == ModelTransformationMode.GUI ? 6.0F : 0.0F, StoneOwlBlockEntity.kept(stack) ? 1.0F : 0.45F, 0.0F, 0);
         matrices.push();
         matrices.translate(0.5F, 0.0F, 0.5F);
         draw(carried, matrices, to, light, overlay, 0.6F);

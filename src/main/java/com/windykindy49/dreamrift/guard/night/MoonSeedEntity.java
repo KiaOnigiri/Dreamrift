@@ -1,6 +1,8 @@
 package com.windykindy49.dreamrift.guard.night;
 
+import com.windykindy49.dreamrift.guard.Comer;
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Through;
 import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -12,7 +14,6 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -75,8 +76,8 @@ public class MoonSeedEntity extends ProjectileEntity {
             }
         }
         if (!this.getWorld().isClient()) {
-            HitResult hit = ProjectileUtil.getCollision(this, this::canHit);
-            if (hit.getType() != HitResult.Type.MISS) {
+            HitResult hit = Through.strikes(this, this::canHit);
+            if (hit != null && hit.getType() != HitResult.Type.MISS) {
                 this.onCollision(hit);
                 if (this.isRemoved()) {
                     return;
@@ -96,10 +97,16 @@ public class MoonSeedEntity extends ProjectileEntity {
         this.turnTo(v);
     }
 
-    /** Whoever it was meant for, and any enemy that gets in its way; but it goes past whoever is none, for they sleep, or are somebody's. */
+    /** (It bursts without a sound that anybody would wake of.) */
+    @Override
+    public boolean occludeVibrationSignals() {
+        return true;
+    }
+
+    /** Whoever it was meant for, and any enemy that gets in its way; but it goes past whoever is none, for they sleep, or listen to a story, or are somebody's. */
     @Override
     protected boolean canHit(Entity e) {
-        return super.canHit(e) && e instanceof net.minecraft.entity.LivingEntity l && (l instanceof Monster ? com.windykindy49.dreamrift.guard.Foes.monster(l) : l.getId() == this.dataTracker.get(AT));
+        return super.canHit(e) && e instanceof LivingEntity l && (l instanceof Monster ? Foes.monster(l, Comer.Blow.LIGHT) : l.getId() == this.dataTracker.get(AT));
     }
 
     @Override
@@ -112,7 +119,7 @@ public class MoonSeedEntity extends ProjectileEntity {
                 this.burst(hit.getPos());
                 return;
             }
-            if (e.damage(NightGuards.bySeed(w), MoonflowerEntity.HURTS)) {
+            if (Through.softly(e, NightGuards.bySeed(w), MoonflowerEntity.HURTS)) {
                 e.takeKnockback(0.12, -v.x, -v.z);
                 if (MoonflowerEntity.GLOWS > 0) {
                     e.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, MoonflowerEntity.GLOWS, 0, false, false, false));

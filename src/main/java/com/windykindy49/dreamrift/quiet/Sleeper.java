@@ -1,0 +1,433 @@
+package com.windykindy49.dreamrift.quiet;
+
+import com.windykindy49.dreamrift.core.Compat;
+import com.windykindy49.dreamrift.core.Slumber;
+import com.windykindy49.dreamrift.quiet.entity.WardEntity;
+import com.windykindy49.dreamrift.registry.ModEffects;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.block.BedBlock;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.enums.BedPart;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.passive.CatEntity;
+import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
+import net.minecraft.village.VillagerProfession;
+
+/** Somebody who sleeps. What can be lost is the depth of their sleep: every noise takes of it, and quiet gives it back. */
+public final class Sleeper extends Ward {
+    /** Who it is. How sharp their ears are, and how often of themselves they do what is theirs to do. */
+    enum Kind {
+        BABY(0.6F), VILLAGER(1.0F), SMITH(1.0F), CAT(1.5F);
+
+        final float ear;
+
+        Kind(float ear) {
+            this.ear = ear;
+        }
+    }
+
+    /** How deep a sleep is when a watch begins, out of a hundred; how much of it comes back in a second of quiet, and how long it has to have been quiet, in ticks. */
+    public static double BEGINS = 74.0, MENDS = 0.5;
+    public static int CALM = 90;
+    /** What a blanket that is drawn up again gives, and for how long one is busy with it; what a second of rocking gives. */
+    public static double TUCKED = 7.0, ROCKED = 1.5;
+    public static int TUCKS = 26;
+    /** What a bare shoulder costs, and a child that whimpers, in a second. */
+    public static double COLD = 0.35, WHIMPERS = 1.2;
+
+    final Kind kind;
+    private final NbtCompound looks;
+    private final Direction facing;
+    private final int colour;
+    private final double lie;
+    float depth = (float)BEGINS;
+    private int calm, cover, cry = -1, nap, snore, tuck;
+    private boolean rocking;
+
+    private Sleeper(ServerWorld from, LivingEntity who, Kind kind, BlockPos at, Direction facing, int colour, double lie) {
+        super(who.getUuid(), from, at);
+        this.kind = kind;
+        this.facing = facing;
+        this.colour = colour;
+        this.lie = lie;
+        NbtCompound all = who.writeNbt(new NbtCompound()), n = new NbtCompound();
+        n.putString("id", net.minecraft.registry.Registries.ENTITY_TYPE.getId(who.getType()).toString());
+        for (String key : new String[]{"VillagerData", "Age", "variant", "CollarColor", "CustomName"}) {
+            if (all.contains(key)) {
+                n.put(key, all.get(key));
+            }
+        }
+        // (a cat has its collar only if it is somebody's)
+        n.putBoolean("tame", who instanceof CatEntity cat && cat.isTamed());
+        this.looks = n;
+    }
+
+    private static boolean asleep(Entity e) {
+        return e instanceof VillagerEntity v ? v.isSleeping() : e instanceof CatEntity c && (c.isInSleepingPose() || c.hasStatusEffect(ModEffects.SLEEP));
+    }
+
+    static Sleeper by(ServerWorld world, BlockPos chair, ServerPlayerEntity who) {
+        LivingEntity best = null;
+        double least = Double.MAX_VALUE;
+        for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new Box(chair).expand(BY + 1.0, 2.0, BY + 1.0), e -> e.isAlive() && asleep(e))) {
+            double far = e.squaredDistanceTo(Vec3d.ofBottomCenter(chair));
+            if (far < least && !Compat.guarded(world, e.getBlockPos(), who)) {
+                least = far;
+                best = e;
+            }
+        }
+        if (best == null || least > (BY + 1.2) * (BY + 1.2)) {
+            return null;
+        }
+        if (best instanceof VillagerEntity v) {
+            BlockPos head = v.getSleepingPosition().orElse(null);
+            BlockState bed = head == null ? null : world.getBlockState(head);
+            if (bed == null || !(bed.getBlock() instanceof BedBlock b)) {
+                return null;
+            }
+            VillagerProfession is = v.getVillagerData().getProfession();
+            Kind kind = v.isBaby() ? Kind.BABY : is == VillagerProfession.ARMORER || is == VillagerProfession.TOOLSMITH || is == VillagerProfession.WEAPONSMITH ? Kind.SMITH : Kind.VILLAGER;
+            return new Sleeper(world, v, kind, head, bed.get(BedBlock.FACING), b.getColor().getId(), 0.5625);
+        }
+        BlockPos at = best.getBlockPos();
+        return new Sleeper(world, best, Kind.CAT, at, Direction.fromRotation(best.bodyYaw), -1, best.getY() - at.getY());
+    }
+
+    // ------------------------------------------------------------------------------------------------ in the waking world
+
+    @Override
+    int stage() {
+        return this.kind == Kind.BABY ? 0 : 1;
+    }
+
+    @Override
+    Hours.Night night() {
+        return this.kind == Kind.BABY ? Hours.Night.CRADLE : Hours.Night.SLEEPER;
+    }
+
+    @Override
+    void declines(ServerWorld from, ServerPlayerEntity who) {
+        Entity e = from.getEntity(this.id);
+        if (e instanceof VillagerEntity v) {
+            // (in his sleep)
+            from.playSound(null, v.getBlockPos(), QuietThings.MUMBLES, SoundCategory.NEUTRAL, 0.8F, 0.95F + from.random.nextFloat() * 0.1F);
+            who.sendMessage(net.minecraft.text.Text.translatable("chat.type.text", v.getDisplayName(), net.minecraft.text.Text.translatable("quiet.dreamrift.not_yet.villager")), false);
+        } else if (e instanceof CatEntity c) {
+            from.playSound(null, c.getBlockPos(), net.minecraft.sound.SoundEvents.ENTITY_CAT_PURREOW, SoundCategory.NEUTRAL, 0.7F, 0.8F);
+        }
+    }
+
+    @Override
+    void enough(ServerWorld from, ServerPlayerEntity who) {
+        Entity e = from.getEntity(this.id);
+        if (e instanceof VillagerEntity v) {
+            from.playSound(null, v.getBlockPos(), v.isBaby() ? QuietThings.WHIMPER : QuietThings.MUMBLES, SoundCategory.NEUTRAL, 0.8F, 0.95F + from.random.nextFloat() * 0.1F);
+            if (!v.isBaby()) {
+                who.sendMessage(net.minecraft.text.Text.translatable("chat.type.text", v.getDisplayName(), net.minecraft.text.Text.translatable("quiet.dreamrift.enough.villager")), false);
+            }
+        } else {
+            this.declines(from, who);
+        }
+    }
+
+    @Override
+    boolean still(ServerWorld from) {
+        Entity e = from.getEntity(this.id);
+        // (whose piece of the world is not there just now is asleep there)
+        return e == null ? !from.shouldTickEntity(this.home) : e.isAlive() && asleep(e);
+    }
+
+    @Override
+    void keep(ServerWorld from) {
+        if (from.getEntity(this.id) instanceof MobEntity m) {
+            // (whoever has slid off their pillow is laid right again)
+            m.getSleepingPosition().ifPresent(bed -> {
+                double x = bed.getX() + 0.5, y = bed.getY() + 0.6875, z = bed.getZ() + 0.5;
+                if (m.isSleeping() && m.squaredDistanceTo(x, y, z) > 0.01) {
+                    m.getNavigation().stop();
+                    m.setVelocity(Vec3d.ZERO);
+                    m.refreshPositionAfterTeleport(x, y, z);
+                }
+            });
+            m.addStatusEffect(new StatusEffectInstance(ModEffects.SLEEP, 160, 0, false, false, false));
+            m.addStatusEffect(new StatusEffectInstance(ModEffects.DEEP_SLEEP, 160, 0, false, false, false));
+        }
+    }
+
+    @Override
+    void leave(ServerWorld from, boolean well) {
+        if (from.getEntity(this.id) instanceof MobEntity m) {
+            m.removeStatusEffect(ModEffects.DEEP_SLEEP);
+            m.removeStatusEffect(ModEffects.SLEEP);
+            if (well && this.duty.well) {
+                Restless.rests(m);
+            } else if (!well) {
+                Slumber.rouse(m);
+                if (m instanceof CatEntity c) {
+                    c.setInSleepingPose(false);
+                }
+            }
+        }
+    }
+
+    /** A child leaves its rattle, a smith the felt he stands on, a cat the cushion of whoever is on duty: the first time always, and now and then again. */
+    @Override
+    void gives(ServerPlayerEntity to, com.windykindy49.dreamrift.core.Dreamer d) {
+        if (this.duty.from() != null && this.duty.from().getEntity(this.id) instanceof VillagerEntity v && Restless.badly(v)) {
+            QuietLearn.grant(to, "rested");
+        }
+        net.minecraft.item.Item what = switch (this.kind) {
+            case BABY -> QuietGear.RATTLE;
+            case SMITH -> QuietGear.FELT;
+            case CAT -> QuietThings.CAT_POST_ITEM;
+            default -> null;
+        };
+        if (what != null) {
+            String had = "gift." + this.kind.name().toLowerCase(java.util.Locale.ROOT);
+            NbtCompound own = Quiet.data(d);
+            if (!own.getBoolean(had) || to.getRandom().nextInt(4) == 0) {
+                own.putBoolean(had, true);
+                Quiet.owes(to, new net.minecraft.item.ItemStack(what));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ on the island
+
+    @Override
+    void prepare(Island land, ServerWorld from) {
+        if (this.colour < 0) {
+            return;
+        }
+        // the bed is one that can be rocked: what stands there is only its shape
+        BlockState bed = QuietThings.BED.getDefaultState().with(BedBlock.FACING, this.facing);
+        land.put(this.home, bed.with(BedBlock.PART, BedPart.HEAD));
+        land.put(this.home.offset(this.facing.getOpposite()), bed.with(BedBlock.PART, BedPart.FOOT));
+    }
+
+    @Override
+    int[] goals(Island land) {
+        List<BlockPos> lies = new ArrayList<>(List.of(land.here));
+        if (this.colour >= 0) {
+            lies.add(land.here.offset(this.facing.getOpposite()));
+        }
+        List<Integer> out = new ArrayList<>();
+        for (BlockPos p : lies) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos q = p.add(dx, 0, dz);
+                    int at = land.index(q);
+                    if (at >= 0 && !lies.contains(q) && !out.contains(at)) {
+                        out.add(at);
+                    }
+                }
+            }
+        }
+        if (this.colour < 0) {
+            out.add(land.index(land.here));
+        }
+        return out.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    @Override
+    void enter(ServerWorld into) {
+        BlockPos here = this.duty.island.here;
+        Vec3d at = Vec3d.ofBottomCenter(here).add(0.0, this.lie, 0.0);
+        if (this.colour >= 0) {
+            at = at.add(this.facing.getOffsetX() * -0.5, 0.0, this.facing.getOffsetZ() * -0.5);
+        }
+        this.shown = new WardEntity(QuietThings.WARD, into);
+        this.shown.is(this.kind.ordinal(), this.looks, this.colour, this.facing);
+        this.shown.refreshPositionAndAngles(at.x, at.y, at.z, this.facing.asRotation(), 0.0F);
+        this.shown.ward = this;
+        into.spawnEntity(this.shown);
+        this.show();
+    }
+
+    private void show() {
+        this.shown.depth(this.depth / 100.0F);
+        this.shown.cover(this.cover);
+    }
+
+    /** How sharp their ears are at this moment. */
+    private float ear() {
+        float ear = this.kind.ear;
+        if (this.kind == Kind.SMITH) {
+            ear *= this.snores() ? 0.12F : 1.3F;
+        } else if (this.kind == Kind.CAT && this.nap < 0) {
+            ear *= 1.7F;
+        }
+        return ear;
+    }
+
+    /** A smith snores for ten seconds or so, and for seven or eight he does not. */
+    boolean snores() {
+        return this.snore > 0;
+    }
+
+    @Override
+    void hears(float loud, Vec3d at) {
+        float harm = loud * this.ear();
+        this.lose(harm);
+        if (harm > 0.35F) {
+            this.calm = 0;
+        }
+        if (harm > 1.8F) {
+            this.shown.stir();
+            this.duty.world.playSound(null, this.shown.getBlockPos(), QuietThings.STIRS, SoundCategory.NEUTRAL, 0.6F, this.voice());
+            if (this.colour >= 0 && this.cover < 3 && this.duty.world.random.nextInt(harm > 6.0F ? 2 : 4) == 0) {
+                this.cover++;
+            }
+        }
+    }
+
+    /** How high the voice of this one is. */
+    private float voice() {
+        return switch (this.kind) {
+            case BABY -> 1.45F;
+            case CAT -> 1.9F;
+            case SMITH -> 0.86F;
+            default -> 1.0F;
+        } * (0.95F + this.duty.world.random.nextFloat() * 0.1F);
+    }
+
+    private void lose(double much) {
+        this.depth = (float)MathHelper.clamp(this.depth - much, 0.0, 100.0);
+    }
+
+    @Override
+    void soothed(float much) {
+        this.lose(-much);
+    }
+
+    @Override
+    public void beset(float harm) {
+        this.calm = 0;
+        this.lose(harm);
+    }
+
+    @Override
+    public void struck() {
+        this.hears(18.0F, this.head());
+    }
+
+    /** Nobody sleeps as deep after that as they did before. */
+    @Override
+    void crowed(int time, int of) {
+        this.calm = 0;
+        this.depth = time >= of ? 0.0F : Math.min(this.depth - 18.0F, 100.0F * (of - time) / of - 6.0F);
+        this.depth = MathHelper.clamp(this.depth, time >= of ? 0.0F : 5.0F, 100.0F);
+        this.shown.stir();
+        this.bare(1);
+        this.duty.world.playSound(null, this.shown.getBlockPos(), QuietThings.STIRS, SoundCategory.NEUTRAL, 0.8F, this.voice());
+    }
+
+    /** Takes the blanket down by so much, if there is one. */
+    @Override
+    void bare(int by) {
+        this.cover = MathHelper.clamp(this.cover + by, 0, this.colour < 0 ? 0 : 3);
+    }
+
+    @Override
+    Vec3d chest() {
+        Vec3d at = this.shown.getPos();
+        return this.colour < 0 ? at.add(0.0, 0.32, 0.0) : at.add(this.facing.getOffsetX() * (this.kind == Kind.BABY ? 0.36 : 0.22), this.kind == Kind.BABY ? 0.36 : 0.52, this.facing.getOffsetZ() * (this.kind == Kind.BABY ? 0.36 : 0.22));
+    }
+
+    @Override
+    void tended(ServerPlayerEntity by, int ticks) {
+        if (this.duty.pressed()) {
+            // (there is something on top of them)
+            return;
+        }
+        if (this.cover > 0 && this.colour >= 0) {
+            this.shown.tend(1);
+            if (this.tuck == 0) {
+                this.duty.world.playSound(null, this.shown.getBlockPos(), QuietThings.TUCK, SoundCategory.PLAYERS, 0.7F, 0.95F + this.duty.world.random.nextFloat() * 0.1F);
+            }
+            if (++this.tuck >= TUCKS) {
+                this.tuck = 0;
+                this.cover = 0;
+                this.lose(-TUCKED);
+                QuietLearn.grant(by, "tucked");
+            }
+            return;
+        }
+        this.tuck = 0;
+        this.rocking = true;
+        this.shown.tend(2);
+        this.lose(-ROCKED / 20.0);
+        if (this.cry >= 0) {
+            this.cry = Math.max(-1, this.cry - 3);
+        }
+        if (ticks % 34 == 4 && this.colour >= 0) {
+            this.duty.world.playSound(null, this.shown.getBlockPos(), QuietThings.ROCK, SoundCategory.PLAYERS, 0.5F, 0.94F + this.duty.world.random.nextFloat() * 0.12F);
+        }
+    }
+
+    @Override
+    void tick() {
+        Random random = this.duty.world.random;
+        this.calm++;
+        if (this.calm > CALM && !this.duty.pressed()) {
+            this.lose(-MENDS / 20.0 * (this.cover == 0 ? 1.0 : 0.4));
+        }
+        if (this.cover >= 2) {
+            this.lose(COLD / 20.0 * (this.cover - 1));
+        }
+        if (!this.rocking) {
+            this.shown.tend(0);
+        }
+        this.rocking = false;
+        switch (this.kind) {
+            case BABY -> {
+                // once an hour, somewhere in the middle of it, it whimpers, till it is rocked
+                if (this.duty.strikes(25)) {
+                    this.cry = 200;
+                }
+                if (this.cry >= 0) {
+                    this.lose(WHIMPERS / 20.0);
+                    if (this.duty.ticks % 46 == 0) {
+                        this.duty.world.playSound(null, this.shown.getBlockPos(), QuietThings.WHIMPER, SoundCategory.NEUTRAL, 0.8F, 1.0F);
+                    }
+                }
+            }
+            case SMITH -> {
+                if (--this.snore < -150) {
+                    this.snore = 200 + random.nextInt(60);
+                }
+            }
+            case CAT -> {
+                // sleeps by fits and starts: for a few seconds now and then all but awake
+                if (this.nap < 0) {
+                    this.nap = ++this.nap == 0 ? 500 + random.nextInt(500) : this.nap;
+                } else if (--this.nap <= 0) {
+                    this.nap = -60;
+                }
+            }
+            default -> {
+            }
+        }
+        this.shown.mood(this.cry >= 0 ? WardEntity.WHIMPERS : this.snores() ? WardEntity.SNORES : this.nap < 0 ? WardEntity.HALF : WardEntity.SLEEPS);
+        this.show();
+    }
+
+    @Override
+    float left() {
+        return this.depth / 100.0F;
+    }
+}

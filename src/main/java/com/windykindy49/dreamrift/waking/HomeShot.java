@@ -176,7 +176,7 @@ public final class HomeShot implements BlockView {
      * The same blocks in a box of their own. (The game's own way of copying one leaves the copy tied to what it was copied from: when the copy has to
      * grow it is the other that grows. Nothing here may ever reach back into the waking world.)
      */
-    private static PalettedContainer<BlockState> own(PalettedContainer<BlockState> of) {
+    public static PalettedContainer<BlockState> own(PalettedContainer<BlockState> of) {
         var data = of.data;
         List<BlockState> states = new ArrayList<>();
         if (data.palette().getClass() != net.minecraft.world.chunk.IdListPalette.class) {
@@ -666,7 +666,7 @@ public final class HomeShot implements BlockView {
 
     private static final Map<Block, Boolean> ORES = new ConcurrentHashMap<>();
 
-    static boolean ore(BlockState state) {
+    public static boolean ore(BlockState state) {
         return ORES.computeIfAbsent(state.getBlock(), b -> {
             String name = Registries.BLOCK.getId(b).getPath();
             return name.endsWith("_ore") || name.contains("_ore_") || b == Blocks.ANCIENT_DEBRIS;

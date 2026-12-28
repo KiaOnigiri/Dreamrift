@@ -53,7 +53,8 @@ public final class Checks {
         ServerTickEvents.END_SERVER_TICK.register(Checks::tick);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> tell(handler.player)));
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
-            if (hand == Hand.MAIN_HAND && player instanceof ServerPlayerEntity sp && world.getBlockState(hit.getBlockPos()).getBlock() instanceof LeverBlock && SleepManager.isAsleep(sp) && Waking.open(DreamerState.of(sp))) {
+            // (only what they have thrown themselves, where they are: a shadow they have left at home may be at one there)
+            if (hand == Hand.MAIN_HAND && player instanceof ServerPlayerEntity sp && sp.getWorld() == world && world.getBlockState(hit.getBlockPos()).getBlock() instanceof LeverBlock && SleepManager.isAsleep(sp) && Waking.open(DreamerState.of(sp))) {
                 thrown(sp, hit.getBlockPos());
             }
             return ActionResult.PASS;

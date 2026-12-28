@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "dreamrift:block/one_night_flower_3"
+  }
+}

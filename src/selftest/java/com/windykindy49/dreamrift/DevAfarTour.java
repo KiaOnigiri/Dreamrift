@@ -20,6 +20,7 @@ import com.windykindy49.dreamrift.hotel.own.OwnTour;
 import com.windykindy49.dreamrift.plane.Nest;
 import com.windykindy49.dreamrift.plane.NestRun;
 import com.windykindy49.dreamrift.plane.Plane;
+import com.windykindy49.dreamrift.quiet.DevQuietTour;
 import com.windykindy49.dreamrift.registry.ModBlocks;
 import com.windykindy49.dreamrift.waking.DevCoinDoor;
 import java.util.ArrayList;
@@ -46,7 +47,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 
 /**
- * All the chapters, one after another, on a server of its own with two real games joined to it (-Ddreamrift.afar.tour=hotel,bed,other,waking,deep,nest,night or all): what goes over the wire here is
+ * All the chapters, one after another, on a server of its own with two real games joined to it (-Ddreamrift.afar.tour=hotel,bed,other,waking,deep,nest,night,quiet or all): what goes over the wire here is
  * written out and read in again, and whoever the server thinks to be flying is put out, neither of which happens to the players of a sitting. The two games walk about, turn, jump and
  * click ({@link DevAfarClient}). What matters is in the logs afterwards: nobody has left, nothing threw. With -Ddreamrift.afar.solo=1 there is only One, and with
  * -Ddreamrift.afar.part=2/4 only the second quarter of the rooms, nights and mornings, for machines on which a run may not be long. Never shipped.
@@ -139,6 +140,9 @@ final class DevAfarTour {
         }
         if (all || what.contains("night")) {
             night();
+        }
+        if (all || what.contains("quiet")) {
+            quiet();
         }
         Dreamrift.LOG.info("AFAR TOUR " + STEPS.size() + " steps");
     }
@@ -368,6 +372,51 @@ final class DevAfarTour {
         add("night_morning", 300, (one, two) -> { }, null);
     }
 
+    /** The quiet hour, in five parts: a child, and a smith, the one through the first half of a night and the other through the second, and both wake; the First Cockerel, and the man with the cart in the morning; an egg; a bed of plants. */
+    private static void quiet() {
+        for (int part = 0; part < 5; part++) {
+            if (!mine(part, 5)) {
+                continue;
+            }
+            int kind = part;
+            String k = "quiet" + (part + 1) + "_";
+            BlockPos at = new BlockPos(296 + part * 70, 150, 330);
+            add(k + "ahead", 1200, (one, two) -> { }, (one, two) -> com.windykindy49.dreamrift.core.Ground.comes(one.getServer().getOverworld(), at, 3));
+            add(k + "lays", 60, (one, two) -> DevQuietTour.lays(one, kind, at), null);
+            each(k + "goes", 100, DevQuietTour::goes, null);
+            each(k + "sits", 700, DevQuietTour::sits, DevQuietTour::there);
+            each(k + "there", 200, p -> { }, null);
+            if (part < 2) {
+                add(k + "guards", 100, (one, two) -> DevQuietTour.guards(one), null);
+                for (int h = part * 4; h < part * 4 + 4; h++) {
+                    int hour = h;
+                    each(k + "hour" + (h + 1), 200, p -> DevQuietTour.late(p, hour * 60 + 6), null);
+                }
+            } else if (part > 2) {
+                each(k + "late", 60, p -> DevQuietTour.late(p, 95), null);
+                add(k + "comes", 400, (one, two) -> DevQuietTour.comes(one, kind == DevQuietTour.GARDEN), null);
+            }
+            reload("quiet" + (part + 1));
+            if (kind == DevQuietTour.COCK) {
+                each(k + "late", 40, p -> DevQuietTour.late(p, 470), null);
+                add(k + "cock", 520, (one, two) -> DevQuietTour.cock(one), null);
+                add(k + "beats", 700, (one, two) -> DevQuietTour.beats(one), (one, two) -> !DevQuietTour.there(one) && !DevQuietTour.there(two));
+            } else {
+                add(k + "ends", 700, (one, two) -> {
+                    if (kind < DevQuietTour.COCK) {
+                        DevQuietTour.wakes(one);
+                    } else {
+                        DevQuietTour.ends(one);
+                    }
+                }, (one, two) -> !DevQuietTour.there(one) && !DevQuietTour.there(two));
+            }
+            each(k + "back", 200, p -> { }, null);
+            if (kind == DevQuietTour.COCK) {
+                add(k + "man", 200, (one, two) -> DevQuietTour.morning(one), null);
+            }
+        }
+    }
+
     private static void phase(ServerPlayerEntity p, NightRun.Phase phase, int ticks, float fear) {
         NightRun run = Rooms.run(p);
         if (run == null) {
@@ -510,6 +559,7 @@ final class DevAfarTour {
             server.stop(false);
             return;
         }
+        DevQuietTour.tick(one);
         boolean through = false;
         if (at >= 0) {
             Step s = STEPS.get(at);

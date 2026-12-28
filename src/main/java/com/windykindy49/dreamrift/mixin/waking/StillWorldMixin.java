@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class StillWorldMixin {
     @Inject(method = "tickWeather", at = @At("HEAD"), cancellable = true)
     private void dreamrift$noWeather(CallbackInfo ci) {
-        if (WakingWorld.is((World)(Object)this)) {
+        if (WakingWorld.passing((World)(Object)this)) {
             ci.cancel();
         }
     }

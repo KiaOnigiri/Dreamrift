@@ -1,7 +1,7 @@
 # The words of borrowed night (1.4.0). Run from gen_data.py after lang13.py.
 t(f'item.{M}.night_vial', 'Bottle of Night', 'Склянка ночи')
 for _g, _en, _ru in (('bad', "Bad Dream's Nail", 'Гвоздь дурного сна'), ('midnight', 'Midnight Nail', 'Полуночный гвоздь'), ('eater', "Eater's Nail", 'Гвоздь Пожирателя'), ('sleepless', 'Sleepless Nail', 'Бессонный гвоздь'),
-                     ('pin', 'Giant Drawing Pin', 'Канцелярская кнопка'), ('double', 'Two-Headed Nail', 'Гвоздь с двумя шляпками'), ('thirteenth', 'Thirteenth Nail', 'Тринадцатый гвоздь')):
+                     ('pin', 'Giant Drawing Pin', 'Канцелярская кнопка'), ('double', 'Two-Headed Nail', 'Гвоздь с двумя шляпками'), ('thirteenth', 'Thirteenth Nail', 'Тринадцатый гвоздь'), ('cockerel', 'Nail of the Third Cocks', 'Гвоздь третьих петухов')):
     t(f'block.{M}.{_g}_nail', _en, _ru)
 for _g, _en, _ru in (('manager', "The Manager's Pendulum", 'Маятник Управляющего'), ('bogey', "The Bogey's Horns", 'Рога Буки'), ('double', 'Unfinished Tea', 'Недопитый чай')):
     t(f'block.{M}.{_g}_trophy', _en, _ru)

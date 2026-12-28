@@ -15,6 +15,7 @@ w(f'{A}/models/item/watch_candle.json', {'parent': 'minecraft:item/handheld', 't
     {'predicate': {f'{M}:burnt': 0.3}, 'model': f'{M}:item/watch_candle_worn'}, {'predicate': {f'{M}:burnt': 0.64}, 'model': f'{M}:item/watch_candle_stub'}]})
 block_self('stone_owl')
 tag_add('blocks', 'minecraft', 'mineable/pickaxe', [f'{M}:stone_owl'])
+tag_add('entity_types', 'minecraft', 'arrows', [f'{M}:guard_arrow'])
 tag_add('blocks', M, 'guards', [f'{M}:stone_owl'])                                       # (the blocks that are on the roll: guard/Muster.java)
 shaped('stone_owl', ['G G', 'DFD', 'DDD'], {'G': f'{M}:moon_glass', 'D': f'{M}:dreamstone', 'F': 'minecraft:feather'}, 'stone_owl')
 shaped('watch_candle', ['T', 'H', 'P'], {'T': f'{M}:dream_thread', 'H': 'minecraft:honeycomb', 'P': f'{M}:dream_pollen'}, 'watch_candle', 2)

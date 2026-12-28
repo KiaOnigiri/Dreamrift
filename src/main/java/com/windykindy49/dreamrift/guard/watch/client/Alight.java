@@ -11,15 +11,15 @@ import org.joml.Vector3f;
  * What shines of itself has no side that lies in the shade. The game darkens even that by the way it is turned, in the world by one rule and on a page of a book by another; so whatever is drawn through this
  * is taken to face straight up.
  */
-record Alight(VertexConsumer to, float x, float y, float z) implements VertexConsumer {
+public record Alight(VertexConsumer to, float x, float y, float z) implements VertexConsumer {
     /** For things drawn where {@code matrices} is now, with their feet down. */
-    static Alight upright(VertexConsumer to, MatrixStack matrices) {
+    public static Alight upright(VertexConsumer to, MatrixStack matrices) {
         Vector3f up = up(matrices);
         return new Alight(to, up.x, up.y, up.z);
     }
 
     /** Which way is up for whoever looks, where a model hangs head down as all of them do. */
-    static Vector3f up(MatrixStack matrices) {
+    public static Vector3f up(MatrixStack matrices) {
         Matrix4f m = matrices.peek().getPositionMatrix();
         return new Vector3f(-m.m10(), -m.m11(), -m.m12()).normalize();
     }

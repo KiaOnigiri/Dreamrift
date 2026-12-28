@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " E ",
+    "SLS",
+    " P "
+  ],
+  "key": {
+    "E": {
+      "item": "dreamrift:dream_essence"
+    },
+    "S": {
+      "item": "dreamrift:sonnik_page"
+    },
+    "L": {
+      "item": "minecraft:lectern"
+    },
+    "P": {
+      "item": "dreamrift:sleep_planks"
+    }
+  },
+  "result": {
+    "item": "dreamrift:storyteller",
+    "count": 1
+  }
+}

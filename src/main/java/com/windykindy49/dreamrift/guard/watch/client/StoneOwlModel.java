@@ -14,11 +14,11 @@ import net.minecraft.util.math.MathHelper;
 
 /**
  * The stone owl: a plinth, two feet that hold on to it, a breast narrower below than above, wings laid close, and on top of it a head that is wider than all the rest and mostly eyes. The head turns by itself;
- * the ears can lie down, the wings lift a little when it hoots, and before each eye are three lids, of which one is seen at a time.
+ * the ears can lie down, the wings lift a little when it hoots, and before each eye are three lids, of which one is seen at a time. Before its left eye it may have a lens in a ring of brass.
  */
 public class StoneOwlModel {
     public static final EntityModelLayer LAYER = new EntityModelLayer(Dreamrift.id("stone_owl"), "main");
-    private final ModelPart root, head, leftWing, rightWing, leftEar, rightEar, leftBrow, rightBrow;
+    private final ModelPart root, head, leftWing, rightWing, leftEar, rightEar, leftBrow, rightBrow, lens;
     private final ModelPart[] leftLids = new ModelPart[3], rightLids = new ModelPart[3];
 
     public StoneOwlModel(ModelPart root) {
@@ -30,6 +30,8 @@ public class StoneOwlModel {
         this.rightEar = this.head.getChild("right_ear");
         this.leftBrow = this.head.getChild("left_brow");
         this.rightBrow = this.head.getChild("right_brow");
+        this.lens = this.head.getChild("lens");
+        this.lens.visible = false;
         for (int i = 0; i < 3; i++) {
             this.leftLids[i] = this.head.getChild("left_lid" + (i + 1));
             this.rightLids[i] = this.head.getChild("right_lid" + (i + 1));
@@ -62,6 +64,7 @@ public class StoneOwlModel {
         head.addChild("right_lid2", ModelPartBuilder.create().uv(46, 28).cuboid(-4.0F, -4.0F, -4.75F, 3.0F, 2.0F, 1.0F), ModelTransform.NONE);
         head.addChild("left_lid3", ModelPartBuilder.create().uv(56, 32).mirrored().cuboid(1.0F, -4.0F, -4.75F, 3.0F, 3.0F, 1.0F), ModelTransform.NONE);
         head.addChild("right_lid3", ModelPartBuilder.create().uv(56, 32).cuboid(-4.0F, -4.0F, -4.75F, 3.0F, 3.0F, 1.0F), ModelTransform.NONE);
+        head.addChild("lens", ModelPartBuilder.create().uv(0, 48).cuboid(0.0F, -5.0F, -5.6F, 5.0F, 5.0F, 1.0F), ModelTransform.NONE);
         return TexturedModelData.of(data, 64, 64);
     }
 
@@ -80,6 +83,12 @@ public class StoneOwlModel {
         for (int i = 0; i < 3; i++) {
             this.leftLids[i].visible = this.rightLids[i].visible = lid == i + 1;
         }
+    }
+
+    /** Whether it has its lens on. */
+    public StoneOwlModel lens(boolean on) {
+        this.lens.visible = on;
+        return this;
     }
 
     public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float r, float g, float b, float a) {

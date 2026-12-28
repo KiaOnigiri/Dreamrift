@@ -117,6 +117,9 @@ public final class DevDeepDoor {
         return all.toString();
     }
 
+    /** The last sounds somebody was sent, each with the place it came from. */
+    public static final java.util.List<String> LAST = new java.util.ArrayList<>();
+
     /** Both at once; for each of the two asks for all there is. */
     public static void sent(ServerPlayerEntity player, java.util.List<String> said, java.util.List<String> heard) {
         try {
@@ -132,6 +135,10 @@ public final class DevDeepDoor {
                     (m.overlay() ? BAR : CHAT).merge(key, 1, Integer::sum);
                 } else if (o instanceof net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket m) {
                     heard.add(m.getSound().value().getId().toString());
+                    LAST.add(m.getSound().value().getId().getPath() + String.format(java.util.Locale.ROOT, " at %.1f %.1f %.1f", m.getX(), m.getY(), m.getZ()));
+                    while (LAST.size() > 60) {
+                        LAST.remove(0);
+                    }
                 } else if (o instanceof net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket m) {
                     heard.add("packet " + m.getChannel());
                 } else if (o instanceof net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket m) {
@@ -321,6 +328,9 @@ public final class DevDeepDoor {
         });
         script(server, Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
         com.windykindy49.dreamrift.guard.night.DevNightGuards.script(server, Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
+        com.windykindy49.dreamrift.guard.shade.DevShadeGuards.script(server, Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
+        com.windykindy49.dreamrift.guard.kept.DevKeptThings.script(server, Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
+        com.windykindy49.dreamrift.quiet.DevQuietGuards.script(server, Set.of(System.getProperty("dreamrift.selftest.skip", "").split(",")));
         // (everything tried everywhere by a meddler, only where it is asked for: -Ddreamrift.trial=cbto)
         if (System.getProperty("dreamrift.trial") != null) {
             DevSelfTest5x.script(server);

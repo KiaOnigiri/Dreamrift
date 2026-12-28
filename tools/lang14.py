@@ -1,6 +1,6 @@
 # What the mod says by itself: in the chat, over the hotbar, in toasts and in its commands (1.1.0). It is said the way the game says such things: what has happened, what is
 # needed, how much of it; no more than that. Whoever writes a new message writes it here. One line each: key | English | Russian. What stands in the book stays the book's.
-_APART = ('hotel', 'bed', 'waking', 'deep', 'own')                                       # the chapters beside the way say theirs in files of their own, by the same rule
+_APART = ('hotel', 'bed', 'waking', 'deep', 'own', 'quiet')                                  # the chapters beside the way say theirs in files of their own, by the same rule
 _SAID = '''
 altar.not_midnight | The candles can only be lit at midnight | Свечи можно зажечь только в полночь
 anchor.adrift | This anchor has no owner | У этого якоря нет владельца
@@ -26,6 +26,8 @@ enter.no_headboard | Dreams are not available | Сны недоступны
 enter.not_lucid | You can't enter this dream yet | Вы пока не можете войти в этот сон
 enter.sealed | The rift is sealed | Разлом закрыт
 enter.weary | You can't fall asleep | Вы не можете уснуть
+fallen_star.hot | It is still hot | Ещё горячая
+fallen_star.still | While the star is hot, nothing stirs here | Пока звезда горячая, здесь всё стоит
 fastener.already | This place is already fastened | Это место уже закреплено
 fastener.no_place | There is nothing to fasten here | Здесь нечего закреплять
 fastener.not_own | That can't be used here | Здесь это использовать нельзя
@@ -61,7 +63,8 @@ moon_nail.still | While the moon is held, nothing stirs here | Пока луна
 guard.full_here | No more than %s guards can stand in one place | В одном месте не бывает больше стражей, чем %s
 guard.full | You can't have more than %s guards yet | Пока у вас не может быть больше стражей, чем %s
 moon_nail.owed | The last night has not been paid back yet | Прошлая ночь ещё не возвращена
-stone_owl.elsewhere | An owl can't be placed here | Здесь нельзя поставить сову
+one_night_flower.near | There is one already growing nearby | Рядом уже растёт такой же
+one_night_flower.still | While the flower is open, nothing stirs here | Пока цветок открыт, здесь всё стоит
 stone_owl.not_yours | Owl of %s | Сова игрока %s
 stone_owl.monsters | Warns of monsters | Предупреждает о чудовищах
 stone_owl.strangers | Warns of monsters and other players | Предупреждает о чудовищах и чужих игроках
@@ -73,8 +76,25 @@ hollow_guard.strangers | Attacks monsters and other players | Нападает �
 hollow_guard.no_pvp | Players can't fight each other here | Игрокам здесь нельзя сражаться друг с другом
 hollow_guard.follows | Follows you | Идёт за вами
 hollow_guard.stays | Guards this place | Сторожит это место
+hungry_rug.not_yours | Rug of %s | Коврик игрока %s
+hungry_rug.monsters | Holds monsters longer | Дольше держит чудовищ
+hungry_rug.strangers | Holds monsters and other players longer | Дольше держит чудовищ и чужих игроков
+hungry_rug.no_pvp | Players can't fight each other here | Игрокам здесь нельзя сражаться друг с другом
+scarecrow.not_yours | Scarecrow of %s | Пугало игрока %s
+scarecrow.monsters | Takes monsters | Забирает чудовищ
+scarecrow.strangers | Takes monsters and strikes other players | Забирает чудовищ и бьёт чужих игроков
+scarecrow.no_pvp | Players can't fight each other here | Игрокам здесь нельзя сражаться друг с другом
 guard.not_here | It can't stand here | Здесь не поставить
 sentinel_spindle.not_yours | This is someone else's spindle | Это чужое веретено
+shadow_pin.bright | It is too bright here | Здесь слишком светло
+shadow_pin.not_yet | Your shadow won't stay | Тень не держится
+shadow_pin.not_yours | This is someone else's shadow | Это чужая тень
+shadow_pin.without | You have no shadow right now | Сейчас у вас нет тени
+storyteller.not_yet | You haven't finished the old story | Вы не дочитали старую историю
+storyteller.not_yours | This is someone else's storyteller | Это чужой сказочник
+storyteller.nothing | There is no story in it | Здесь нечего рассказывать
+storyteller.told | Everyone has heard this one tonight | Сегодня эту уже слышали
+storyteller.hoarse | The storyteller has no voice left until morning | Сказочник охрип до утра
 garden.elsewhere | A garden bed can't be placed here | Здесь нельзя поставить грядку
 garden.far | A garden bed can't be placed here | Здесь нельзя поставить грядку
 garden.many | Garden beds in one dream: %s at most | Грядок в одном сне: не больше %s

@@ -8,10 +8,13 @@ import com.windykindy49.dreamrift.core.Slumber;
 import com.windykindy49.dreamrift.entity.SleeplessEntity;
 import com.windykindy49.dreamrift.entity.UninvitedEntity;
 import com.windykindy49.dreamrift.entity.WanderingNightmareEntity;
+import com.windykindy49.dreamrift.guard.shade.Tales;
 import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.plane.Plane;
+import com.windykindy49.dreamrift.quiet.QuietWorld;
 import com.windykindy49.dreamrift.waking.WakingWorld;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -30,6 +33,7 @@ import net.minecraft.scoreboard.AbstractTeam;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -67,7 +71,7 @@ public final class Foes {
      * bed, and a morning that is not one.
      */
     public static boolean hushed(World world, Vec3d at) {
-        if (WakingWorld.is(world) || Hotel.is(world) || Plane.is(world) || Rooms.is(world)) {
+        if (WakingWorld.is(world) || Hotel.is(world) || Plane.is(world) || Rooms.is(world) || down(world, BlockPos.ofFloored(at)) || down(world, BlockPos.ofFloored(at).down())) {
             return true;
         }
         double far = world.getRegistryKey() == World.OVERWORLD ? HUSH : HUSH * 2.5;
@@ -77,6 +81,33 @@ public final class Foes {
             }
         }
         return false;
+    }
+
+    /** What has been knocked over: where it stands, and till what time of its world it lies there. */
+    private static final Map<World, Map<BlockPos, Long>> DOWN = Collections.synchronizedMap(new WeakHashMap<>());
+
+    /** Whatever stands guard here has been knocked over, and does nothing for so many ticks: to itself it is as if it were hushed. */
+    public static void knock(World world, BlockPos at, int ticks) {
+        DOWN.computeIfAbsent(world, w -> new HashMap<>()).put(at.toImmutable(), world.getTime() + ticks);
+    }
+
+    public static boolean down(World world, BlockPos at) {
+        Map<BlockPos, Long> there = DOWN.isEmpty() ? null : DOWN.get(world);
+        Long till = there == null ? null : there.get(at);
+        if (till != null && till < world.getTime()) {
+            there.remove(at);
+            return false;
+        }
+        return till != null;
+    }
+
+    /** A watch is over, and nothing lies about on its island any more. */
+    static void over(int place) {
+        DOWN.forEach((world, there) -> {
+            if (QuietWorld.is(world)) {
+                there.keySet().removeIf(at -> QuietWorld.placeAt(at.getX()) == place);
+            }
+        });
     }
 
     /** Points somebody out to every guard about, for so many ticks. */
@@ -89,9 +120,14 @@ public final class Foes {
         return till != null && till >= e.getWorld().getTime();
     }
 
-    /** A monster that is up and about: not one that is asleep, nor one that has been tamed, or been given a name; and never a boss of this mod. */
+    /** A monster that is up and about: not one that is asleep or listens to a story, nor one that has been tamed, or been given a name; and never a boss of this mod. */
     public static boolean monster(LivingEntity e) {
-        return e instanceof Monster && !boss(e) && e.isAlive() && !e.isSpectator() && !e.hasCustomName() && !Slumber.sleeps(e) && !(e instanceof Tameable t && t.getOwnerUuid() != null);
+        return e instanceof Monster && !boss(e) && e.isAlive() && !e.isSpectator() && !e.hasCustomName() && !Slumber.sleeps(e) && !Tales.listens(e) && !(e instanceof Tameable t && t.getOwnerUuid() != null);
+    }
+
+    /** The same, for one who strikes with this: a monster that feels it. */
+    public static boolean monster(LivingEntity e, Comer.Blow with) {
+        return monster(e) && (!(e instanceof Comer c) || c.feels(with));
     }
 
     /** Whoever has walked into a dream unasked. He harms nobody with his hands; it is what he takes away. */
@@ -99,17 +135,17 @@ public final class Foes {
         return e instanceof UninvitedEntity u && u.isAlive() && u.getMode() == UninvitedEntity.WALKER;
     }
 
-    /** A player who is neither the one who has set the guard nor a friend of theirs. */
+    /** A player who is neither the one who has set the guard nor a friend of theirs. On the island of a watch there are none: whoever is there watches along. */
     public static boolean stranger(LivingEntity e, UUID owner) {
-        if (!(e instanceof ServerPlayerEntity p) || !p.isAlive() || p.isSpectator() || p.getAbilities().creativeMode || p.getUuid().equals(owner)) {
+        if (!(e instanceof ServerPlayerEntity p) || !p.isAlive() || p.isSpectator() || p.getAbilities().creativeMode || p.getUuid().equals(owner) || QuietWorld.is(p.getWorld())) {
             return false;
         }
         return owner == null || !near(p, owner);
     }
 
-    /** Whether this player is the one who has set the guard, or a friend of theirs: what the guard has noticed is shown to them. */
+    /** Whether this player is the one who has set the guard, or a friend of theirs: what the guard has noticed is shown to them. So is everybody who watches along on an island, whoever has set it and if nobody has. */
     public static boolean friend(ServerPlayerEntity p, UUID owner) {
-        return owner != null && (owner(p, owner) || near(p, owner));
+        return QuietWorld.is(p.getWorld()) || owner != null && (owner(p, owner) || near(p, owner));
     }
 
     /** Of one team with them, asleep in one dream by agreement, or with their key in the pocket; while they are not in the game themselves, by the team and the key alone. */
@@ -129,8 +165,9 @@ public final class Foes {
         return host != null ? host.getGameProfile().getName() : owner == null || server.getUserCache() == null ? "?" : server.getUserCache().getByUuid(owner).map(GameProfile::getName).orElse("?");
     }
 
+    /** Whether this player is the one to say what a guard does: whoever has set it; and on an island everybody who watches, for there they have all things in common. */
     public static boolean owner(PlayerEntity p, UUID owner) {
-        return owner != null && owner.equals(p.getUuid());
+        return QuietWorld.is(p.getWorld()) || owner != null && owner.equals(p.getUuid());
     }
 
     /** How pressing somebody is: whoever has a hand on the nail that holds the moon goes before whoever has been pointed out, and those before the rest. */
