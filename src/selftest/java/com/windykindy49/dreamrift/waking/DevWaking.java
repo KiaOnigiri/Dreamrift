@@ -517,9 +517,10 @@ public final class DevWaking {
                 return Oddities.choose(m, m.home, java.util.List.of(), 1, 3).size() == 3;
             });
         });
-        // the same house with a rug from wall to wall, and with a little snow in it
+        // the same house with a rug from wall to wall, with a little snow in it, and with a floor of slabs
         after(5, () -> laid("on a rug from wall to wall", server, Blocks.WHITE_CARPET.getDefaultState(), null, Set.of("bed_second", "carpet_shift", "grass_indoors", "tree_indoors", "cake_bitten")));
         after(5, () -> laid("on two layers of snow", server, Blocks.SNOW.getDefaultState().with(net.minecraft.block.SnowBlock.LAYERS, 2), null, Set.of("bed_second", "carpet_shift", "grass_indoors", "tree_indoors", "cake_bitten")));
+        after(5, () -> laid("on lower slabs", server, Blocks.AIR.getDefaultState(), Blocks.SPRUCE_SLAB.getDefaultState(), Set.of("carpet_shift", "grass_indoors", "tree_indoors", "cake_bitten")));
         after(5, DevWaking::end);
     }
 

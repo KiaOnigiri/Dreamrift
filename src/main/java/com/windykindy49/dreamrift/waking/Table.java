@@ -7,10 +7,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.SlabBlock;
+import net.minecraft.block.enums.SlabType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -86,6 +89,9 @@ final class Table extends Scene {
             if (this.home.flat(q)) {
                 this.rugs.put(q, this.home.at(q));
             }
+            if (lower(this.home.at(q.down()))) {
+                m.shot.put(q.down(), Home.whole(this.home.at(q.down())));
+            }
         }
         WakingTableBlock.Wood wood = wood(this.home);
         m.shot.put(this.table, WakingThings.TABLE.getDefaultState().with(WakingTableBlock.WOOD, wood).with(WakingTableBlock.AXIS, this.axis));
@@ -111,8 +117,8 @@ final class Table extends Scene {
         h.doors.forEach(d -> of.add(h.at(d.at()).getBlock()));
         for (Block b : of) {
             String name = Registries.BLOCK.getId(b).getPath();
-            for (String end : new String[]{"_planks", "_door", "_log", "_stem", "_wood"}) {
-                if (name.endsWith(end) && b.getDefaultState().isIn(end.equals("_door") ? BlockTags.WOODEN_DOORS : end.equals("_planks") ? BlockTags.PLANKS : BlockTags.LOGS)) {
+            for (String end : new String[]{"_planks", "_slab", "_door", "_log", "_stem", "_wood"}) {
+                if (name.endsWith(end) && b.getDefaultState().isIn(end.equals("_door") ? BlockTags.WOODEN_DOORS : end.equals("_planks") ? BlockTags.PLANKS : end.equals("_slab") ? BlockTags.WOODEN_SLABS : BlockTags.LOGS)) {
                     return WakingTableBlock.Wood.of(name.replace("stripped_", "").substring(0, name.replace("stripped_", "").length() - end.length()));
                 }
             }
@@ -120,16 +126,49 @@ final class Table extends Scene {
         return WakingTableBlock.Wood.OAK;
     }
 
-    /** Three spots in a row for a table and two chairs: free, under a roof if there is one, in nobody's way, and not right by the bed. */
+    /** Three spots in a row for a table and two chairs: free, where one can go, under a roof if there is one, in nobody's way, and not right by the bed. */
     private void find(Morning m, Random r) {
+        Home h = this.home;
+        this.find(r, false);
+        if (this.table == null) {
+            // no floor in the house but lower slabs: those under the three of them are made whole
+            this.find(r, true);
+        }
+        // nowhere: then it stands out of doors, where one can go if it may be; and if there is no such place either, where the foot of the bed looks
+        BlockPos by = this.table == null ? Way.bedside(h, 3) : null;
+        Set<BlockPos> yard = by == null ? Set.of() : Way.reach(h, by, q -> q.isWithinDistance(h.bed, 24.0), true, 60).keySet();
+        for (int tries = 0; tries < 160 && this.table == null; tries++) {
+            BlockPos p = h.ground(r, 3, 16);
+            if (p != null && this.clear(p, false) && this.clear(p.east(), false) && this.clear(p.west(), false) && (tries >= 80 || yard.contains(p))) {
+                this.set(p, p.east(), p.west(), Direction.Axis.X, h);
+            }
+        }
+        if (this.table == null) {
+            BlockPos p = h.bed.offset(h.bedFacing.getOpposite(), 4);
+            this.set(p, p.east(), p.west(), Direction.Axis.X, h);
+            for (BlockPos q : BlockPos.iterate(p.add(-2, 0, -1), p.add(2, 2, 1))) {
+                m.shot.put(q, Blocks.AIR.getDefaultState());
+            }
+            for (BlockPos q : BlockPos.iterate(p.add(-2, -1, -1), p.add(2, -1, 1))) {
+                if (!h.solid(q)) {
+                    m.shot.put(q, h.floorState());
+                }
+            }
+        }
+    }
+
+    private void find(Random r, boolean slabs) {
         Home h = this.home;
         double best = -1.0E9;
         List<BlockPos> floor = h.housed() ? h.floor : h.open;
         for (BlockPos p : floor) {
+            if (!h.afoot().contains(p)) {
+                continue;
+            }
             for (Direction.Axis a : new Direction.Axis[]{Direction.Axis.X, Direction.Axis.Z}) {
                 Direction d = Direction.from(a, Direction.AxisDirection.POSITIVE);
                 BlockPos one = p.offset(d), two = p.offset(d.getOpposite());
-                if (!this.clear(p) || !this.clear(one) || !this.clear(two)) {
+                if (!this.clear(p, slabs) || !this.clear(one, slabs) || !this.clear(two, slabs)) {
                     continue;
                 }
                 double score = r.nextDouble() * 0.5, far = Math.sqrt(p.getSquaredDistance(h.bed));
@@ -151,28 +190,6 @@ final class Table extends Scene {
                 }
             }
         }
-        if (this.table != null) {
-            return;
-        }
-        // nowhere: then it stands out of doors, and if there is no such place either, where the foot of the bed looks
-        for (int tries = 0; tries < 80 && this.table == null; tries++) {
-            BlockPos p = h.ground(r, 3, 16);
-            if (p != null && this.clear(p) && this.clear(p.east()) && this.clear(p.west())) {
-                this.set(p, p.east(), p.west(), Direction.Axis.X, h);
-            }
-        }
-        if (this.table == null) {
-            BlockPos p = h.bed.offset(h.bedFacing.getOpposite(), 4);
-            this.set(p, p.east(), p.west(), Direction.Axis.X, h);
-            for (BlockPos q : BlockPos.iterate(p.add(-2, 0, -1), p.add(2, 2, 1))) {
-                m.shot.put(q, Blocks.AIR.getDefaultState());
-            }
-            for (BlockPos q : BlockPos.iterate(p.add(-2, -1, -1), p.add(2, -1, 1))) {
-                if (!h.solid(q)) {
-                    m.shot.put(q, h.floorState());
-                }
-            }
-        }
     }
 
     private void set(BlockPos p, BlockPos one, BlockPos two, Direction.Axis a, Home h) {
@@ -185,8 +202,12 @@ final class Table extends Scene {
     }
 
     /** Whether the table or a chair can stand here: on a bare floor, or on a rug. */
-    private boolean clear(BlockPos p) {
-        return this.home.clear(p) && this.home.at(p.up()).isAir() && this.home.bears(p.down());
+    private boolean clear(BlockPos p, boolean slabs) {
+        return this.home.clear(p) && this.home.at(p.up()).isAir() && (this.home.bears(p.down()) || slabs && lower(this.home.at(p.down())));
+    }
+
+    private static boolean lower(BlockState st) {
+        return st.getBlock() instanceof SlabBlock && st.get(SlabBlock.TYPE) == SlabType.BOTTOM;
     }
 
     @Override
