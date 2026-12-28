@@ -585,16 +585,16 @@ for _n in PICS:
 # ------------------------------------------------------------------ things to hold on to
 @pic('bed_loops')
 def loops():
-    # stitches that have come loose: loops of wool a hand fits into
+    # long stitches of thick thread, sewn over and over: a hand fits under them. (Everything in it is two texels at least and lies on every second one: a whole side of the quilt
+    # is sewn with them, and with less than that it swarms from afar.)
     r = ramp(DYES['white'], 9)
     img = Image.new('RGBA', (N, N), CLEAR)
     for j in range(2):
         for i in range(2):
-            ox, oy = 1 + i * 8 + (j * 3), 1 + j * 8
-            for k in range(26):
-                a = k / 26 * math.pi * 2
-                x, y = ox + 3 + round(math.cos(a) * 2.6), oy + 3 + round(math.sin(a) * 2.8)
-                img.putpixel((x % 16, y % 16), r[6 if math.sin(a) < 0.2 else 4])
+            for k in range(6):
+                x, y = (i * 8 + j * 4 + k) % 16, 2 + j * 8
+                img.putpixel((x, y), r[(5, 6, 7, 7, 6, 5)[k]])
+                img.putpixel((x, y + 1), r[(3, 4, 5, 5, 4, 3)[k]])
     return img
 
 

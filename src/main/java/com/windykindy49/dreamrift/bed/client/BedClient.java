@@ -38,6 +38,8 @@ public final class BedClient {
         // (whoever creeps under the edge of the blanket has it over their eyes, not the last picture)
         com.windykindy49.dreamrift.client.seam.Seam.covers(Crawl::hides);
         BedBlocks.CUTOUT.forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout()));
+        // (a whole side of the quilt is sewn with them: from afar they have to run into one another, and not to swarm)
+        BlockRenderLayerMap.INSTANCE.putBlock(BedBlocks.LOOPS, RenderLayer.getCutoutMipped());
         for (Block b : BedBlocks.GLASS) {
             BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getTranslucent());
         }
