@@ -190,13 +190,13 @@ The more dreadful the one it was taken from, the longer the nail holds.
 
 ?bed_bogey_after **The giant drawing pin** holds for seven. Within ten steps of it all who come for it are no larger than toys, and no stronger.
 
-?eater **An Eater's nail** holds for ten, and sits fast.
+?eater_things **An Eater's nail** holds for ten, and sits fast.
 
-?waking_table **The nail with two heads** holds for ten as well. While it is in the ground another just like it sticks out not far off, and half of the guests pull at the wrong one.
+?waking_guard **The nail with two heads** holds for ten as well. While it is in the ground another just like it sticks out not far off, and half of the guests pull at the wrong one.
 
 ?quiet_cockerel **The nail of the third cocks** holds for twelve. When it is all but drawn it crows, and whoever was at it is gone as if blown away. That happens twice. With the third cocks it is morning.
 
-?hotel_manager **The thirteenth** holds for thirteen. If it is torn out, time goes back five seconds for it, once a night, and it is in the ground again.
+?hotel_watch **The thirteenth** holds for thirteen. If it is torn out, time goes back five seconds for it, once a night, and it is in the ground again.
 
 ?deep_names **A sleepless nail** holds for fifteen, and needs nobody to watch by it: it has an eye of its own.
 
@@ -226,7 +226,7 @@ Bring home a trophy of a great enemy
 @@ keepsakes
 > To hang one's fear on the wall: guests.
 
-A trophy can stand on the floor or hang on a wall. Or you can give it to your dream: use it while you hold it, and it stays there for good.
+One trophy belongs on a shelf, another on a wall. Or you can give a trophy to your dream: use it while you look at nothing, and it stays there for good.
 
 For the first victory it is always given, after that by luck. And after the likeness of each a [[moon_nail|nail for the moon]] is made.
 

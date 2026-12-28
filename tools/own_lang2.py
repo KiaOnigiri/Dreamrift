@@ -49,7 +49,7 @@ for k, en, ru in [
 
 # ---------------------------------------------------------------- the postcards: what is printed under the picture, and what is written on the back. Ten are his. The last is hers
 _CARDS = [
-    ('The Thirteenth Hour Hotel, from the street', 'Отель «Тринадцатый час». Вид с улицы',
+    ('The Thirteenth Hour Hotel', 'Отель «Тринадцатый час»',
      'My dear. The doctor says you are only fast asleep. I am a clockmaker, I can count, and between midnight and one I have found an hour too many. There is nobody in it but you. A girl ought not to be alone in an empty hour, so I have put up a house there. Ten rooms so far, and a hall with a fire. Papa',
      'Милая моя. Доктор говорит, что ты просто крепко спишь. Я часовщик, я умею считать, и между полуночью и часом ночи я нашёл лишний час. В нём никого, только ты. Негоже девочке одной в пустом часу, поэтому я поставил там дом. Пока десять комнат и холл с камином. Папа'),
     ('Second floor, corridor', 'Второй этаж. Коридор',

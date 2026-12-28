@@ -95,25 +95,6 @@ public final class HotelGui {
         m.pop();
     }
 
-    /** Writes a line so that it fits into so much room: what is too long is written smaller. align: -1 from the left, 0 about the middle, 1 up to the right. */
-    static void fit(DrawContext c, TextRenderer font, Text text, float x, float y, int room, int align, int color, boolean shadow) {
-        int w = font.getWidth(text);
-        float k = w > room ? room / (float)w : 1.0F;
-        c.getMatrices().push();
-        c.getMatrices().translate(x, y + (1.0F - k) * 4.0F, 0.0F);
-        c.getMatrices().scale(k, k, 1.0F);
-        c.drawText(font, text, align < 0 ? 0 : align == 0 ? -w / 2 : -w, 0, color, shadow);
-        c.getMatrices().pop();
-    }
-
-    private static void fit(DrawContext c, TextRenderer font, OrderedText text, float x, float y, float k, int color) {
-        c.getMatrices().push();
-        c.getMatrices().translate(x, y, 0.0F);
-        c.getMatrices().scale(k, k, 1.0F);
-        c.drawText(font, text, 0, 0, color, false);
-        c.getMatrices().pop();
-    }
-
     /** A key drawn from one of our pictures: at rest, under the hand, not to be had, one below another; a key wider than its picture has its middle drawn on. */
     private static class Key extends ButtonWidget {
         private final Identifier picture;
@@ -146,9 +127,9 @@ public final class HotelGui {
             } else if (!this.stack.isEmpty()) {
                 c.drawItem(this.stack, x + 2, y + (this.height - 16) / 2);
                 c.drawItemInSlot(font, this.stack, x + 2, y + (this.height - 16) / 2);
-                fit(c, font, this.getMessage(), x + this.width - 5, y + (this.height - 8) / 2.0F, this.width - 22, 1, this.active ? this.ink : 0x8A7560, true);
+                Words.line(c, font, this.getMessage(), x + this.width - 5, y + (this.height - 8) / 2, this.width - 22, 1, this.active ? this.ink : 0x8A7560, true);
             } else {
-                fit(c, font, this.getMessage(), x + this.width / 2.0F, y + (this.height - 8) / 2.0F, this.width - 8, 0, this.active ? this.ink : 0x8A7560, true);
+                Words.line(c, font, this.getMessage(), x + this.width / 2, y + (this.height - 8) / 2, this.width - 4, 0, this.active ? this.ink : 0x8A7560, true);
             }
         }
 
@@ -176,14 +157,23 @@ public final class HotelGui {
         }
     }
 
-    /** A round button of a lift, which lights up. */
+    /** A round button of a lift, which lights up. A number of three figures and more makes it longer. */
     private static class Round extends Key {
         private final int size;
 
         Round(Identifier picture, int u, int size, int step, int x, int y, Text says, SoundEvent sound, Runnable does) {
-            super(picture, u, 0, size, step, x, y, size, says, sound, does);
+            super(picture, u, 0, size, step, x, y, wide(size, says), says, sound, does);
             this.size = size;
             this.height = size;
+        }
+
+        static int wide(int size, Text says) {
+            return size + Math.max(0, MinecraftClient.getInstance().textRenderer.getWidth(says) - 12);
+        }
+
+        /** Where it begins that stands in the row `col` of so many, all of them about the middle of the plate. */
+        static int from(int col, int columns, Text says) {
+            return 66 + (col * 2 - columns + 1) * (columns == 2 ? 20 : 16) - wide(18, says) / 2;
         }
 
         @Override
@@ -192,10 +182,14 @@ public final class HotelGui {
 
         @Override
         protected void renderButton(DrawContext c, int mouseX, int mouseY, float delta) {
-            int step = this.size + 2;
             Identifier picture = this.size == 18 ? LIFT : BUTTONS;
-            c.drawTexture(picture, this.getX(), this.getY(), this.size == 18 ? 140 : 112, (this.lit ? 2 : this.isSelected() && this.active ? 1 : 0) * step, this.size, this.size, 256, 256);
-            fit(c, MinecraftClient.getInstance().textRenderer, this.getMessage(), this.getX() + this.size / 2.0F + 0.5F, this.getY() + (this.size - 8) / 2.0F + 0.5F, this.size - 6, 0, this.lit ? 0x6A2C0A : 0x3A3A44, false);
+            int x = this.getX(), y = this.getY(), half = this.size / 2, u = this.size == 18 ? 140 : 112, v = (this.lit ? 2 : this.isSelected() && this.active ? 1 : 0) * (this.size + 2);
+            c.drawTexture(picture, x, y, u, v, half, this.size, 256, 256);
+            for (int i = half; i < this.width - half; i++) {
+                c.drawTexture(picture, x + i, y, u + half, v, 1, this.size, 256, 256);
+            }
+            c.drawTexture(picture, x + this.width - half, y, u + half, v, half, this.size, 256, 256);
+            Words.line(c, MinecraftClient.getInstance().textRenderer, this.getMessage(), x + this.width / 2, y + (this.size - 8) / 2, this.width - 4, 0, this.lit ? 0x6A2C0A : 0x3A3A44, false);
         }
     }
 
@@ -213,7 +207,7 @@ public final class HotelGui {
 
         void tips(DrawContext c, int x, int y, int n, int color) {
             c.drawItem(new ItemStack(HotelItems.TIP), x, y);
-            fit(c, this.textRenderer, Text.literal(Integer.toString(n)), x + 18, y + 5, 40, -1, color, color == GILT);
+            Words.line(c, this.textRenderer, Text.literal(Integer.toString(n)), x + 18, y + 5, 40, -1, color, color == GILT);
         }
 
         @Override
@@ -307,23 +301,23 @@ public final class HotelGui {
 
         @Override
         protected void drawForeground(DrawContext c, int mouseX, int mouseY) {
-            fit(c, this.textRenderer, this.title, this.titleX, this.titleY, 90, -1, GILT, true);
+            Words.line(c, this.textRenderer, this.title, this.titleX, this.titleY, 60, -1, GILT, true);
             int left = this.handler.secondsLeft();
-            fit(c, this.textRenderer, Text.translatable("screen.dreamrift.hotel_desk.dawn", String.format(java.util.Locale.ROOT, "%d:%02d", left / 60, left % 60)), LEFT + MID - 8, 6, 78, 1, left < 60 ? 0xFF9A80 : GILT, true);
-            fit(c, this.textRenderer, this.playerInventoryTitle, this.playerInventoryTitleX, this.playerInventoryTitleY, 150, -1, INK, false);
+            Words.line(c, this.textRenderer, Text.translatable("screen.dreamrift.hotel_desk.dawn", String.format(java.util.Locale.ROOT, "%d:%02d", left / 60, left % 60)), LEFT + MID - 8, 6, 94, 1, left < 60 ? 0xFF9A80 : GILT, true);
+            Words.line(c, this.textRenderer, this.playerInventoryTitle, this.playerInventoryTitleX, this.playerInventoryTitleY, 150, -1, INK, false);
             this.tips(c, 6, 5, this.handler.tips(), GILT);
-            fit(c, this.textRenderer, Text.translatable("screen.dreamrift.hotel_desk.bed"), LEFT + MID + RIGHT / 2.0F, 12, RIGHT - 8, 0, GILT, true);
+            Words.line(c, this.textRenderer, Text.translatable("screen.dreamrift.hotel_desk.bed"), LEFT + MID + RIGHT / 2, 12, RIGHT - 4, 0, GILT, true);
         }
     }
 
     // ------------------------------------------------------------------------------------------------ the machine
 
-    /** The drinks machine on a landing: three lit windows, a cup behind each. */
+    /** The drinks machine on a landing: three lit windows, a cup behind each. What is in them is told to whoever points at it. */
     public static final class MachineScreen extends Kept<HotelScreens.Machine> {
         public MachineScreen(HotelScreens.Machine handler, PlayerInventory inv, Text title) {
             super(handler, inv, title);
             this.backgroundWidth = 176;
-            this.backgroundHeight = 132;
+            this.backgroundHeight = 122;
         }
 
         @Override
@@ -334,6 +328,7 @@ public final class HotelGui {
                 final int id = i;
                 Key k = new Key(MACHINE, 176, 0, 48, 20, this.x + 12 + i * 52, this.y + 76, 48, Text.literal(Integer.toString(o.price())), HotelSounds.TIPS, () -> this.press(id));
                 k.stack = new ItemStack(HotelItems.TIP);
+                k.setTooltip(Tooltip.of(o.stack().getName()));
                 this.addDrawableChild(k);
             }
         }
@@ -352,34 +347,23 @@ public final class HotelGui {
 
         @Override
         protected void drawForeground(DrawContext c, int mouseX, int mouseY) {
-            fit(c, this.textRenderer, this.title, this.backgroundWidth / 2.0F, 7, 150, 0, GILT, true);
-            // the names are all written as small as the longest needs; one too long for its window goes on two rows
-            List<List<OrderedText>> names = new ArrayList<>();
-            float k = 0.75F;
-            for (HotelScreens.Offer o : this.handler.offers) {
-                List<OrderedText> lines = this.textRenderer.wrapLines(o.stack().getName(), 68);
-                names.add(lines);
-                for (OrderedText l : lines) {
-                    k = Math.min(k, 51.0F / this.textRenderer.getWidth(l));
-                }
+            Words.line(c, this.textRenderer, this.title, this.backgroundWidth / 2, 7, 150, 0, GILT, true);
+            this.tips(c, 73, 99, this.handler.tips(), GILT);
+        }
+
+        @Override
+        protected void drawMouseoverTooltip(DrawContext c, int mouseX, int mouseY) {
+            super.drawMouseoverTooltip(c, mouseX, mouseY);
+            int i = Math.floorDiv(mouseX - this.x - 12, 52);
+            if (i >= 0 && i < this.handler.offers.size() && mouseX - this.x - 12 - i * 52 < 48 && mouseY >= this.y + 21 && mouseY < this.y + 69) {
+                c.drawItemTooltip(this.textRenderer, this.handler.offers.get(i).stack(), mouseX, mouseY);
             }
-            for (int i = 0; i < names.size(); i++) {
-                List<OrderedText> lines = names.get(i);
-                for (int j = 0; j < lines.size(); j++) {
-                    c.getMatrices().push();
-                    c.getMatrices().translate(12 + i * 52 + 24 - this.textRenderer.getWidth(lines.get(j)) * k * 0.5F, 101.0F + (j - (lines.size() - 1) * 0.5F) * 7.5F, 0.0F);
-                    c.getMatrices().scale(k, k, 1.0F);
-                    c.drawText(this.textRenderer, lines.get(j), 0, 0, GILT, true);
-                    c.getMatrices().pop();
-                }
-            }
-            this.tips(c, 76, 110, this.handler.tips(), GILT);
         }
     }
 
     // ------------------------------------------------------------------------------------------------ the lift
 
-    /** The Liftman asks which floor. The highest is above, the lobby below, as in any lift. */
+    /** The Liftman asks which floor. The highest is above, the lobby below, as in any lift. One column of buttons has the names of the landings beside it, two are named when one points at them. */
     public static final class LiftScreen extends Kept<HotelScreens.Lift> {
         private static final int FOOT = 28;
         /** Beyond the hundredth number the landings no longer go on one board: each hundred has a board of its own. */
@@ -414,9 +398,13 @@ public final class HotelGui {
             for (int i = 0; i < this.floors; i++) {
                 final int id = this.first + i;
                 int col = i / this.rows, row = this.rows - 1 - i % this.rows;
-                Round k = new Round(LIFT, 140, 18, 20, this.x + 13 + col * (110 / this.columns), this.y + 30 + row * 24 + 2, Text.literal(id == 0 ? "L" : Integer.toString(id * 10)), HotelSounds.LAMP_CLICK, () -> this.ride(id));
+                Text says = Text.literal(id == 0 ? "L" : Integer.toString(id * 10));
+                Round k = new Round(LIFT, 140, 18, 20, this.x + (this.columns == 1 ? 13 : Round.from(col, this.columns, says)), this.y + 30 + row * 24 + 2, says, HotelSounds.LAMP_CLICK, () -> this.ride(id));
                 k.lit = id * 10 == this.handler.here;
                 k.active = !k.lit;
+                if (this.columns > 1) {
+                    k.setTooltip(Tooltip.of(landing(id * 10)));
+                }
                 this.addDrawableChild(k);
             }
             if (this.boards > 1) {
@@ -426,6 +414,10 @@ public final class HotelGui {
                     this.addDrawableChild(k);
                 }
             }
+        }
+
+        private static Text landing(int number) {
+            return number == 0 ? Text.translatable("screen.dreamrift.hotel_lift.lobby") : Text.translatable("screen.dreamrift.hotel_lift.landing", number);
         }
 
         /** The wheel goes up and down as the lift does. */
@@ -464,12 +456,10 @@ public final class HotelGui {
 
         @Override
         protected void drawForeground(DrawContext c, int mouseX, int mouseY) {
-            fit(c, this.textRenderer, this.boards > 1 ? Text.literal(this.board * 100 + 1 + "–" + (this.board + 1) * 100) : this.title, 66, 14, this.boards > 1 ? 74 : 106, 0, INK, false);
-            int wide = 110 / this.columns;
-            for (int i = 0; i < this.floors; i++) {
-                int col = i / this.rows, row = this.rows - 1 - i % this.rows, n = (this.first + i) * 10;
-                Text says = n == 0 ? Text.translatable("screen.dreamrift.hotel_lift.lobby") : this.columns > 1 ? Text.literal("№ " + n) : Text.translatable("screen.dreamrift.hotel_lift.landing", n);
-                fit(c, this.textRenderer, says, 13 + col * wide + 23, 30 + row * 24 + 7, wide - 26, -1, n == this.handler.here ? RED : INK, false);
+            Words.line(c, this.textRenderer, this.boards > 1 ? Text.literal(this.board * 100 + 1 + "–" + (this.board + 1) * 100) : this.title, 66, 14, this.boards > 1 ? 74 : 106, 0, INK, false);
+            for (int i = 0; this.columns == 1 && i < this.floors; i++) {
+                int n = (this.first + i) * 10;
+                Words.line(c, this.textRenderer, landing(n), 36, 30 + (this.rows - 1 - i) * 24 + 7, 84, -1, n == this.handler.here ? RED : INK, false);
             }
             this.tips(c, 52, 30 + this.rows * 24 + 3, this.handler.tips(), INK);
         }
@@ -497,7 +487,7 @@ public final class HotelGui {
 
         @Override
         protected void drawForeground(DrawContext c, int mouseX, int mouseY) {
-            fit(c, this.textRenderer, this.title, 8, 6, 160, -1, GILT, true);
+            Words.line(c, this.textRenderer, this.title, 8, 6, 160, -1, GILT, true);
         }
     }
 
@@ -614,7 +604,7 @@ public final class HotelGui {
         public void render(DrawContext c, int mouseX, int mouseY, float delta) {
             this.renderBackground(c);
             c.drawTexture(NUMBER, this.left, this.top, 0.0F, 0.0F, 176, 104, 256, 128);
-            fit(c, this.textRenderer, this.title, this.left + 88, this.top + 11, 150, 0, GILT, true);
+            Words.line(c, this.textRenderer, this.title, this.left + 88, this.top + 11, 150, 0, GILT, true);
             RenderSystem.enableBlend();
             int n = this.number.length(), shown = Math.min(HotelDoorBlock.LONGEST, n + (n < HotelDoorBlock.LONGEST ? 1 : 0));
             c.getMatrices().push();
@@ -624,7 +614,7 @@ public final class HotelGui {
             // each throws a little shadow on the plate
             c.setShaderColor(0.25F, 0.12F, 0.02F, 0.45F);
             c.getMatrices().push();
-            c.getMatrices().translate(0.4F, 0.4F, 0.0F);
+            c.getMatrices().translate(1.0F / 3.0F, 1.0F / 3.0F, 0.0F);
             HotelEyes.digits(c, this.number, 2, x0, 0);
             c.getMatrices().pop();
             c.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -809,7 +799,7 @@ public final class HotelGui {
         void page(DrawContext c, int page, int x, int y) {
             if (page == 0) {
                 c.drawTexture(RULES, x + 56, y + 6, 330.0F, 40.0F, 16, 14, 512, 256);
-                fit(c, this.textRenderer, this.title, x + 64, y + 25, 110, 0, RED, false);
+                Words.line(c, this.textRenderer, this.title, x + 64, y + 25, 110, 0, RED, false);
                 c.fill(x + 34, y + 36, x + 94, y + 37, 0xFFC9A28A);
             }
             if (page < this.pages.size()) {
@@ -867,13 +857,12 @@ public final class HotelGui {
             // (each has its own little sign above the words)
             int sign = Math.floorMod(this.words, 12);
             c.drawTexture(NOTE, left + W / 2 - 12, top + 11, 180.0F + sign % 3 * 25, sign / 3 * 25.0F, 24, 24, 256, 128);
-            int tall = this.lines.size() * 10, y = top + 38 + Math.max(0, (58 - tall) / 2);
-            float k = tall > 60 ? 60.0F / tall : 1.0F;
+            int step = this.lines.size() > 5 ? 9 : 10, y = top + 38 + Math.max(0, (58 - this.lines.size() * step) / 2);
             for (OrderedText l : this.lines) {
-                fit(c, this.textRenderer, l, left + W / 2.0F - this.textRenderer.getWidth(l) * k / 2.0F, y, k, INK);
-                y += Math.round(10.0F * k);
+                c.drawText(this.textRenderer, l, left + (W - this.textRenderer.getWidth(l)) / 2, y, INK, false);
+                y += step;
             }
-            fit(c, this.textRenderer, Text.translatable("hotel.dreamrift.note.from").formatted(Formatting.ITALIC), left + W - 17, top + H - 23, 120, 1, PALE, false);
+            Words.line(c, this.textRenderer, Text.translatable("hotel.dreamrift.note.from").formatted(Formatting.ITALIC), left + W - 17, top + H - 23, 120, 1, PALE, false);
             super.render(c, mouseX, mouseY, delta);
         }
     }
@@ -888,11 +877,18 @@ public final class HotelGui {
 
     /** The guest book: on the first leaves who has been farthest, ever and in one night, on those after them what the guests have to say. */
     public static final class LedgerScreen extends Opened {
-        private static final int ON_PAGE = 4;
+        /** How wide a page is and how far down it is written on; the lines it is ruled with, those of blue and the red one beside the numbers. */
+        private static final int PAGE = 128, DEEP = 134, BLUE_LINE = 0x8C799CBD, RED_LINE = 0x73B14243;
         private final List<Far> ever, night;
         private final List<Entry> entries;
+        /** What the guests have to say, by pages. */
+        private final List<List<Said>> said = new ArrayList<>();
         private final String was;
         private TextFieldWidget field;
+
+        /** The words of one guest as they stand on a page: from where on, how much room they take, and whether the day goes under them or at the end of the last line. */
+        private record Said(Entry by, List<OrderedText> lines, Text day, boolean under, int y, int tall) {
+        }
 
         public LedgerScreen(String own, List<Far> ever, List<Far> night, List<Entry> entries) {
             super(Text.translatable("screen.dreamrift.hotel_book"), LEDGER);
@@ -923,6 +919,21 @@ public final class HotelGui {
             this.field.setPlaceholder(Text.translatable("screen.dreamrift.hotel_book.words").formatted(Formatting.DARK_GRAY));
             this.addDrawableChild(this.field);
             this.addDrawableChild(new Key(DESK, 360, 0, 50, 24, this.left + 206, this.top + H + 2, 85, Text.translatable("screen.dreamrift.hotel_book.sign"), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, this::sign));
+            this.said.clear();
+            int y = DEEP;
+            for (Entry e : this.entries) {
+                List<OrderedText> lines = this.textRenderer.wrapLines(Text.literal(e.words()), PAGE - 4);
+                Text day = Text.translatable("screen.dreamrift.hotel_book.day", e.day());
+                boolean under = lines.isEmpty() || this.textRenderer.getWidth(lines.get(lines.size() - 1)) + 8 + this.textRenderer.getWidth(day) > PAGE - 4;
+                int tall = 18 + (lines.size() + (under ? 1 : 0)) * 9;
+                if (y + tall > DEEP) {
+                    this.said.add(new ArrayList<>());
+                    y = 0;
+                }
+                this.said.get(this.said.size() - 1).add(new Said(e, lines, day, under, y, tall));
+                y += tall;
+            }
+            this.spread = Math.min(this.spread, this.spreads() - 1);
         }
 
         private void sign() {
@@ -939,7 +950,7 @@ public final class HotelGui {
 
         @Override
         int spreads() {
-            return 1 + (this.entries.size() + ON_PAGE * 2 - 1) / (ON_PAGE * 2);
+            return 1 + (this.said.size() + 1) / 2;
         }
 
         @Override
@@ -949,36 +960,40 @@ public final class HotelGui {
                 return;
             }
             this.head(c, Text.translatable("screen.dreamrift.hotel_book.said"), Text.literal("№"), x, y);
-            for (int i = 0; i < ON_PAGE; i++) {
-                int k = (page - 2) * ON_PAGE + i;
-                if (k >= this.entries.size()) {
-                    return;
+            if (page - 2 >= this.said.size()) {
+                return;
+            }
+            for (Said s : this.said.get(page - 2)) {
+                int row = y + 17 + s.y;
+                this.name(c, Text.literal(s.by.name()), s.by.marks(), x + 2, row, 94);
+                Words.line(c, this.textRenderer, Text.literal(s.by.best() > 0 ? Integer.toString(s.by.best()) : "–"), x + 113, row, 26, 0, INK, false);
+                row += 2;
+                for (OrderedText l : s.lines) {
+                    c.drawText(this.textRenderer, l, x + 2, row += 9, 0x6E4C36, false);
                 }
-                Entry e = this.entries.get(k);
-                int row = y + 20 + i * 34;
-                this.name(c, Text.literal(e.name()), e.marks(), x + 2, row, 94);
-                fit(c, this.textRenderer, Text.literal(e.best() > 0 ? Integer.toString(e.best()) : "–"), x + 113, row, 26, 0, INK, false);
-                List<OrderedText> lines = this.textRenderer.wrapLines(Text.literal(e.words()), 142);
-                for (int j = 0; j < Math.min(3, lines.size()); j++) {
-                    fit(c, this.textRenderer, lines.get(j), x + 4, row + 12 + j * 7, 0.6667F, 0x6E4C36);
-                }
-                fit(c, this.textRenderer, Text.translatable("screen.dreamrift.hotel_book.day", e.day()), x + 113, row + 16, 24, 0, PALE, false);
+                c.drawText(this.textRenderer, s.day, x + PAGE - 2 - this.textRenderer.getWidth(s.day), s.under ? row + 9 : row, PALE, false);
+                c.fill(x, y + 12 + s.y + s.tall, x + PAGE, y + 13 + s.y + s.tall, BLUE_LINE);
             }
         }
 
         private void head(DrawContext c, Text of, Text what, int x, int y) {
-            fit(c, this.textRenderer, of, x + 2, y, 94, -1, RED, false);
-            fit(c, this.textRenderer, what, x + 113, y, 28, 0, RED, false);
+            Words.line(c, this.textRenderer, of, x + 2, y, 94, -1, RED, false);
+            Words.line(c, this.textRenderer, what, x + 113, y, 29, 0, RED, false);
         }
 
         private void farthest(DrawContext c, List<Far> of, Text title, Text what, int x, int y) {
             this.head(c, title, what, x, y);
+            for (int i = 0; i < GuestBook.LINES; i++) {
+                c.fill(x, y + 30 + i * 17, x + PAGE, y + 31 + i * 17, BLUE_LINE);
+            }
+            c.fill(x + 98, y + 14, x + 99, y + 154, RED_LINE);
             for (int i = 0; i < of.size(); i++) {
                 Far f = of.get(i);
                 int row = y + 20 + i * 17;
-                fit(c, this.textRenderer, Text.literal(f.place() + "."), x + 13, row, 12, 1, f.place() == 1 ? RED : INK, false);
-                this.name(c, Text.literal(f.name()), f.marks(), x + 16, row, 80);
-                fit(c, this.textRenderer, Text.literal(Integer.toString(f.how())).formatted(f.place() == 1 ? Formatting.BOLD : Formatting.RESET), x + 113, row, 26, 0, f.place() == 1 ? RED : INK, false);
+                // (whoever reads may stand far down the list)
+                Words.line(c, this.textRenderer, Text.literal(f.place() < 100 ? f.place() + "." : Integer.toString(f.place())), x + 15, row, 18, 1, f.place() == 1 ? RED : INK, false);
+                this.name(c, Text.literal(f.name()), f.marks(), x + 18, row, 78);
+                Words.line(c, this.textRenderer, Text.literal(Integer.toString(f.how())).formatted(f.place() == 1 ? Formatting.BOLD : Formatting.RESET), x + 113, row, 29, 0, f.place() == 1 ? RED : INK, false);
             }
         }
 
@@ -986,7 +1001,7 @@ public final class HotelGui {
         private void name(DrawContext c, Text name, int marks, int x, int row, int room) {
             room -= ((marks & GuestBook.STOPPED) != 0 ? 10 : 0) + ((marks & GuestBook.THIRTEEN) != 0 ? 10 : 0);
             int wide = Math.min(room, this.textRenderer.getWidth(name));
-            fit(c, this.textRenderer, name, x, row, room, -1, INK, false);
+            Words.line(c, this.textRenderer, name, x, row, room, -1, INK, false);
             if ((marks & GuestBook.OWN) != 0) {
                 c.fill(x, row + 8, x + wide, row + 9, 0xFFA8322A);
             }
@@ -1004,7 +1019,8 @@ public final class HotelGui {
 
     // ------------------------------------------------------------------------------------------------ a lift of one's own
 
-    /** The same plate, with a button for every floor the shaft has: from the lowest at the foot of it to the highest. What is written beside each is the name of its landing. */
+    /** The same plate, with a button for every floor the shaft has: from the lowest at the foot of it to the highest. The name of each landing is written beside it, or told on pointing where there is
+     * more than one column of them. */
     public static final class FloorsScreen extends Screen {
         private final BlockPos panel;
         private final List<String> names;
@@ -1029,11 +1045,20 @@ public final class HotelGui {
             for (int i = 0; i < this.names.size(); i++) {
                 final int id = i;
                 int col = i / this.rows, row = this.rows - 1 - i % this.rows;
-                Round k = new Round(LIFT, 140, 18, 20, this.left + 13 + col * (110 / this.columns), this.top + 32 + row * 24, Text.literal(Integer.toString(i + 1)), HotelSounds.LAMP_CLICK, () -> this.press(id));
+                Text says = Text.literal(Integer.toString(i + 1));
+                Round k = new Round(LIFT, 140, 18, 20, this.left + (this.columns == 1 ? 13 : Round.from(col, this.columns, says)), this.top + 32 + row * 24, says, HotelSounds.LAMP_CLICK, () -> this.press(id));
                 k.lit = i == this.here;
                 k.active = !k.lit;
+                if (this.columns > 1) {
+                    k.setTooltip(Tooltip.of(this.landing(i)));
+                }
                 this.addDrawableChild(k);
             }
+        }
+
+        private Text landing(int floor) {
+            String name = this.names.get(floor);
+            return name.isEmpty() ? Text.translatable("screen.dreamrift.hotel_floors.floor", floor + 1) : Text.literal(name);
         }
 
         private void press(int floor) {
@@ -1069,12 +1094,9 @@ public final class HotelGui {
                 c.drawTexture(LIFT, this.left, this.top + 30 + i * 24, 0, 30, this.wide, 24);
             }
             c.drawTexture(LIFT, this.left, this.top + 30 + this.rows * 24, 0, 80, this.wide, 12);
-            fit(c, this.textRenderer, this.title, this.left + 66, this.top + 14, 106, 0, INK, false);
-            int room = 110 / this.columns;
-            for (int i = 0; i < this.names.size(); i++) {
-                int col = i / this.rows, row = this.rows - 1 - i % this.rows;
-                String name = this.names.get(i);
-                fit(c, this.textRenderer, name.isEmpty() ? Text.translatable("screen.dreamrift.hotel_floors.floor", i + 1) : Text.literal(name), this.left + 13 + col * room + 23, this.top + 30 + row * 24 + 7, room - 26, -1, i == this.here ? RED : INK, false);
+            Words.line(c, this.textRenderer, this.title, this.left + 66, this.top + 14, 106, 0, INK, false);
+            for (int i = 0; this.columns == 1 && i < this.names.size(); i++) {
+                Words.line(c, this.textRenderer, this.landing(i), this.left + 36, this.top + 30 + (this.rows - 1 - i) * 24 + 7, 84, -1, i == this.here ? RED : INK, false);
             }
             super.render(c, mouseX, mouseY, delta);
         }
@@ -1139,7 +1161,7 @@ public final class HotelGui {
         public void render(DrawContext c, int mouseX, int mouseY, float delta) {
             this.renderBackground(c);
             c.drawTexture(BUTTONS, this.left, this.top, 0, 0, W, H);
-            fit(c, this.textRenderer, this.title, this.left + 52, this.top + 15, 72, 0, 0xFFB648, false);
+            Words.line(c, this.textRenderer, this.title, this.left + 52, this.top + 15, 72, 0, 0xFFB648, false);
             // the brass is warm where so many have tried it
             this.worn += ((this.gap(mouseX, mouseY) ? 1.0F : 0.0F) - this.worn) * Math.min(1.0F, delta * 0.12F);
             if (this.worn > 0.03F) {

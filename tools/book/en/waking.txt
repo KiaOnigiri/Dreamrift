@@ -457,7 +457,7 @@ Come to terms with the Double in the seventh false morning
 **feed**: feeds the animals that eat it, grown ones by twos
 **a fishing rod**: sits by the water with it
 
-One errand at a time.
+One errand a night.
 
 @@ waking_errands.2
 ## How he goes about it

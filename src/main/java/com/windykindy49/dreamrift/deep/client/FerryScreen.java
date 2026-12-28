@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.deep.client;
 
+import com.windykindy49.dreamrift.deep.DeepThings;
 import com.windykindy49.dreamrift.deep.Ferry;
 import com.windykindy49.dreamrift.deep.entity.FerrywomanEntity;
 import com.windykindy49.dreamrift.deep.net.DeepNet;
@@ -10,6 +11,7 @@ import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.sound.SoundEvents;
@@ -21,6 +23,8 @@ import net.minecraft.util.Identifier;
 public final class FerryScreen extends Screen {
     static final Identifier SHEET = DeepClient.picture("gui/deep_ferry");
     private static final int WIDE = 280, HIGH = 220, ROW = 20, ROWS = 9, TOP = 34, LEFT = 8, RIGHT = 128, PART = 114, DEAL = 71;
+    /** What the parts are made of: each has a sign of eight dots on the sheet, in this order. */
+    private static final List<Item> SIGNED = List.of(DeepThings.BRASS, DeepThings.PEARL, DeepThings.CHAIN_ITEM, DeepThings.SHACKLE, DeepThings.LETTER);
     private final int her;
     private int blink;
 
@@ -128,7 +132,7 @@ public final class FerryScreen extends Screen {
             } else {
                 int cx = px + 20;
                 for (ItemStack c : p.cost()) {
-                    this.little(context, c, cx, py + 9, this.has(c) >= c.getCount());
+                    this.little(context, c, cx, py + 10, this.has(c) >= c.getCount());
                     cx += 26;
                 }
             }
@@ -181,14 +185,13 @@ public final class FerryScreen extends Screen {
         }
     }
 
-    /** What something costs, small: the thing at half its size and how many of it. */
+    /** What something costs, small: a sign for the thing and how many of it. */
     private void little(DrawContext context, ItemStack stack, int x, int y, boolean enough) {
-        context.getMatrices().push();
-        context.getMatrices().translate(x, y, 0.0F);
-        context.getMatrices().scale(0.5F, 0.5F, 1.0F);
-        context.drawItem(stack, 0, 0);
-        context.getMatrices().pop();
-        context.drawText(this.textRenderer, Integer.toString(stack.getCount()), x + 10, y + 1, enough ? 0x9FE0A0 : 0xD8785C, false);
+        int sign = SIGNED.indexOf(stack.getItem());
+        if (sign >= 0) {
+            context.drawTexture(SHEET, x, y, 0, 284.0F + sign * 8, 84.0F, 8, 8, 512, 256);
+        }
+        context.drawText(this.textRenderer, Integer.toString(stack.getCount()), x + 10, y, enough ? 0x9FE0A0 : 0xD8785C, false);
     }
 
     @Override

@@ -866,7 +866,7 @@
         },
         {
           "k": "",
-          "if": "eater",
+          "if": "eater_things",
           "t": "craft",
           "wide": 3,
           "grid": [
@@ -901,7 +901,7 @@
         },
         {
           "k": "",
-          "if": "waking_table",
+          "if": "waking_guard",
           "t": "craft",
           "wide": 3,
           "grid": [
@@ -971,7 +971,7 @@
         },
         {
           "k": "",
-          "if": "hotel_manager",
+          "if": "hotel_watch",
           "t": "craft",
           "wide": 3,
           "grid": [
@@ -1055,11 +1055,11 @@
       "grows": [
         "bed_bogey_after",
         "deep_names",
-        "eater",
-        "hotel_manager",
+        "eater_things",
+        "hotel_watch",
         "midnight",
         "quiet_cockerel",
-        "waking_table"
+        "waking_guard"
       ]
     },
     {
@@ -1094,7 +1094,7 @@
             "dreamrift:double_trophy"
           ],
           "k": "book.dreamrift.keepsakes.3",
-          "if": "waking_table"
+          "if": "waking_guard"
         },
         {
           "t": "item",
@@ -1102,19 +1102,20 @@
             "dreamrift:manager_trophy"
           ],
           "k": "book.dreamrift.keepsakes.4",
-          "if": "hotel_manager"
+          "if": "hotel_watch"
         }
       ],
       "items": [
         "dreamrift:manager_trophy",
         "dreamrift:bogey_trophy",
-        "dreamrift:double_trophy"
+        "dreamrift:double_trophy",
+        "dreamrift:deep_folded"
       ],
       "grows": [
         "bed_bogey_after",
         "deep_names",
-        "hotel_manager",
-        "waking_table"
+        "hotel_watch",
+        "waking_guard"
       ]
     },
     {
@@ -15667,10 +15668,10 @@
       "grows": [
         "bed_bogey_after",
         "deep_names",
-        "eater",
-        "hotel_manager",
+        "eater_things",
+        "hotel_watch",
         "midnight",
-        "waking_table"
+        "waking_guard"
       ]
     },
     {

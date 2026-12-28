@@ -421,6 +421,52 @@ wwwwwwwwww..
 .......ww...
 .......w....
 ............""", {'w': c})
+    # what the parts are made of, eight dots each: brass, a pearl, a chain, a shackle, a letter
+    signs = {'k': rgb('140f10'), 'd': BRASS[2], 'm': BRASS[5], 'b': BRASS[8], 'l': BRASS[10],
+             'p': rgb('7a76a6'), 'q': rgb('bdb8da'), 'w': rgb('e6e2f2'), 'r': rgb('dcb0c4'), 'g': rgb('3a4656'), 'G': rgb('66788a'), 'H': rgb('aebcc8'),
+             'e': rgb('94703e'), 'o': rgb('d2ae70'), 'h': rgb('f2e0b0'), 's': rgb('e8785c')}
+    for i, t in enumerate(("""
+.....mbm
+...mblbm
+.mblblmd
+mblblmdk
+mlbbmdk.
+dmmmdk..
+.kddk...
+...k....""", """
+..pppp..
+.pwwwqp.
+pwwwwwqp
+pwwwwwqp
+pwwwwrqp
+pqwwqrqp
+.pqqqqp.
+..pppp..""", """
+.HHGk...
+.Hk.Gk..
+.Hk.Gk..
+.GGHHGk.
+..kHk.Gk
+...Hk.Gk
+...GGGGk
+....kkkk""", """
+..HHGk..
+.HGkkGk.
+.Hk..Gk.
+.Hk..Gk.
+blbbbbmd
+kHkkkGkk
+.Gk..gk.
+........""", """
+........
+eeeeeeee
+ehhhhooe
+eehhooee
+eoessoeo
+eooeeooe
+eeeeeeee
+........""")):
+        s.rows(284 + i * 8, 84, t, signs)
     s.save('gui/deep_ferry.png')
 
 
@@ -772,9 +818,9 @@ def goldfish():
         # what it is stands in a round of light, what it costs in a trough under that
         for y in range(32):
             for x in range(50):
-                r = math.hypot(x - 24.5, y - 16.5)
-                if r < 14.0:
-                    s.put(x0 + x, y0 + y + 1, ramp[5 if r < 12.6 else 6 if y < 16 else 3])
+                r = math.hypot(x - 24.5, y - 15.5)
+                if r < 16.0:
+                    s.put(x0 + x, y0 + y + 1, ramp[5 if r < 14.6 else 6 if y < 16 else 3])
         s.rect(x0 + 5, y0 + 34, 40, 18, ramp[1]); s.rect(x0 + 5, y0 + 51, 40, 1, ramp[5]); s.rect(x0 + 5, y0 + 34, 40, 1, ramp[0])
         for cx, cy in ((0, 0), (49, 0), (0, 53), (49, 53)):
             s.put(x0 + cx, y0 + cy, (0, 0, 0, 0))

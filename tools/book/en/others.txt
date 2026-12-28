@@ -67,7 +67,7 @@ A scrap shows whose dream it was. Each kind of creature has its own. It passes i
 @@ fragments.1
 Do not throw them away. Three of a kind the [[interpreter|interpreter's table]] folds into a potion recipe, or into a map to a place of dreams, and a [[essence|still]] thickens an essence around one.
 
-And gather different ones: every ten new kinds earn you a [[constellations|star]]. And one day you will need ten at once.
+And gather different ones: every ten new kinds earn you a [[constellations|star]]. And one day you will need ten at once, and see what people walk through others' dreams for.
 
 // ------------------------------------------------------------
 @@ inner_dream.title

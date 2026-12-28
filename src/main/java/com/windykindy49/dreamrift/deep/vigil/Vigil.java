@@ -1087,11 +1087,9 @@ public final class Vigil {
             DeepDeeds.give(p, "insomnia");
             com.windykindy49.dreamrift.core.DreamerState.of(p).bump("wins.deep_insomnia", 1);
             p.addExperience(new_ ? 400 : 120);
-            if (new_) {
+            p.getInventory().offerOrDrop(new_ ? new ItemStack(DeepThings.TIN) : new ItemStack(DeepThings.PEARL, 3));
+            if (com.windykindy49.dreamrift.block.Keepsakes.due(com.windykindy49.dreamrift.core.DreamerState.of(p), "insomnia", p.getRandom())) {
                 p.getInventory().offerOrDrop(new ItemStack(DeepThings.FOLDED_ITEM));
-                p.getInventory().offerOrDrop(new ItemStack(DeepThings.TIN));
-            } else {
-                p.getInventory().offerOrDrop(new ItemStack(DeepThings.PEARL, 3));
             }
             com.windykindy49.dreamrift.core.Sonnik.learn(p, "deep_names");
         }
