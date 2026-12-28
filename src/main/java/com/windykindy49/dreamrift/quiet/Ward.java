@@ -32,11 +32,13 @@ public abstract class Ward {
         this.home = home.toImmutable();
     }
 
-    /** Whom, or what, somebody on this chair would watch over: whoever sleeps nearest by, and if nobody does, a thing that needs a quiet night; an egg that lies nearer than they goes before them. Null if there is nothing. */
+    /** Whom, or what, somebody on this chair would watch over: whoever sleeps nearest by, and if nobody does, a thing that needs a quiet night; an egg that lies nearer than they goes before them, and anything nearer before somebody of iron who is up and about. Null if there is nothing. */
     static Ward by(ServerWorld world, BlockPos chair, ServerPlayerEntity who) {
         Sleeper sleeps = Sleeper.by(world, chair, who);
         Thing lies = Thing.by(world, chair, who);
-        Ward first = sleeps == null || lies instanceof Egg && lies.home.getSquaredDistance(chair) < sleeps.home.getSquaredDistance(chair) ? lies : sleeps;
+        // (somebody of iron who only comes by on his rounds is no reason not to sit by what the chair has been set down for)
+        boolean before = sleeps != null && lies != null && (lies instanceof Egg || sleeps.kind == Sleeper.Kind.GOLEM && !Duty.kept(sleeps.id)) && lies.home.getSquaredDistance(chair) < sleeps.home.getSquaredDistance(chair);
+        Ward first = sleeps == null || before ? lies : sleeps;
         if (first != null) {
             return first;
         }

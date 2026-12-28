@@ -97,6 +97,11 @@ final class DevQuietFolk {
             golem.setOnGround(true);
             Ward ward = Ward.by(ow, chair, p);
             check("somebody of iron who stands there can be sat by", ward instanceof Sleeper s && s.kind == Sleeper.Kind.GOLEM);
+            BlockPos by = b.add(1, 0, -2);
+            net.minecraft.block.BlockState had = ow.getBlockState(by);
+            ow.setBlockState(by, Blocks.CANDLE.getDefaultState().with(net.minecraft.block.CandleBlock.LIT, true));
+            check("but he does not come before a candle that burns between him and the chair", Ward.by(ow, chair, p) instanceof Flame);
+            ow.setBlockState(by, had);
             check("but not by whoever has not beaten the Night Terror", !Quiet.open(server, p.getUuid(), ward.stage()));
             Quiet.data(DreamerState.of(p)).putInt(Quiet.CRADLES, 1);
             DreamerState.of(p).bump(MidnightItems.WINS, 1);
