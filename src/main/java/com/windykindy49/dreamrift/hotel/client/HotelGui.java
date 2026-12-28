@@ -989,9 +989,10 @@ public final class HotelGui {
             for (int i = 0; i < of.size(); i++) {
                 Far f = of.get(i);
                 int row = y + 20 + i * 17;
-                Words.line(c, this.textRenderer, Text.literal(f.place() + "."), x + 13, row, 12, 1, f.place() == 1 ? RED : INK, false);
-                this.name(c, Text.literal(f.name()), f.marks(), x + 16, row, 80);
-                Words.line(c, this.textRenderer, Text.literal(Integer.toString(f.how())).formatted(f.place() == 1 ? Formatting.BOLD : Formatting.RESET), x + 113, row, 26, 0, f.place() == 1 ? RED : INK, false);
+                // (whoever reads may stand far down the list)
+                Words.line(c, this.textRenderer, Text.literal(f.place() < 100 ? f.place() + "." : Integer.toString(f.place())), x + 15, row, 18, 1, f.place() == 1 ? RED : INK, false);
+                this.name(c, Text.literal(f.name()), f.marks(), x + 18, row, 78);
+                Words.line(c, this.textRenderer, Text.literal(Integer.toString(f.how())).formatted(f.place() == 1 ? Formatting.BOLD : Formatting.RESET), x + 113, row, 29, 0, f.place() == 1 ? RED : INK, false);
             }
         }
 
