@@ -156,6 +156,8 @@ public final class DreamWorld {
         final ServerWorld world;
         final List<int[]> boxes = new ArrayList<>();
         final List<BlockPos> spots = new ArrayList<>();
+        /** Where each of the trophies stands. */
+        final java.util.Map<String, BlockPos> kept = new java.util.HashMap<>();
         final Random random;
         int motes, asked;
 
@@ -468,6 +470,7 @@ public final class DreamWorld {
         // what no waking place has: something great and calm far off, and a few small things that are not as they should be
         if (player != null) {
             free = Wonders.lay(plan, player, d, o, centre, free);
+            DreamLife.trophies(plan, d, o);
         }
 
         // dreams to gather
