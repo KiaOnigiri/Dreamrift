@@ -846,7 +846,7 @@ For the night he leaves a [[quiet_heart|sleeping heart]], and that shrieker call
 
 // ------------------------------------------------------------
 @@ quiet_heart.title
-Sleeping Heart
+The Sleeping Heart
 
 @@ quiet_heart.hint
 Watch over the Warden until morning
@@ -928,7 +928,7 @@ A thread or a hug makes him open his hands as well.
 
 // ------------------------------------------------------------
 @@ quiet_cocoon.title
-Cocoon
+The Cocoon
 
 @@ quiet_cocoon.hint
 Make a cocoon
@@ -948,7 +948,7 @@ If it lasts till morning, a [[quiet_moon_moth|moon moth]] comes out. If it opens
 
 // ------------------------------------------------------------
 @@ quiet_magpie.title
-Magpie
+The Magpie
 
 @@ quiet_magpie.hint
 Meet a magpie on the island
@@ -965,7 +965,7 @@ Moonlight nobody has picked up it takes for its own as well.
 
 // ------------------------------------------------------------
 @@ quiet_moon_moth.title
-Moon Moth
+The Moon Moth
 
 @@ quiet_moon_moth.hint
 Watch over a cocoon until morning
