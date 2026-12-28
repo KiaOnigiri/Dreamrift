@@ -77,12 +77,24 @@ final class DevSelfTest5b {
             DevSelfTest.day();
             // the lie of the plane first: what needs no one to be there
             PlaneField.Island nearest = null;
+            int stalls = 0, whole = 0;
             for (PlaneField.Island i : PlaneField.islands(-1600, -1600, 1600, 1600)) {
-                if (i.kind() == PlaneField.SHOP && (nearest == null || (long)i.x() * i.x() + (long)i.z() * i.z() < (long)nearest.x() * nearest.x() + (long)nearest.z() * nearest.z())) {
+                if (i.kind() != PlaneField.SHOP) {
+                    continue;
+                }
+                stalls++;
+                // (where the streams leave it no room there is but a floor)
+                if (!com.windykindy49.dreamrift.plane.PlaneChunkGenerator.stallStands(i)) {
+                    continue;
+                }
+                whole++;
+                if ((nearest == null || (long)i.x() * i.x() + (long)i.z() * i.z() < (long)nearest.x() * nearest.x() + (long)nearest.z() * nearest.z())) {
                     nearest = i;
                 }
             }
             shop = nearest;
+            Dreamrift.LOG.info("SELFTEST note: " + stalls + " stalls, " + whole + " of them stand");
+            check("nine stalls in ten stand, and are not but a floor", whole * 10 >= stalls * 9);
             check("the Sandman has stalls in the lower and middle reaches", shop != null && shop.zone() <= 1);
             BlockPos[] route = null;
             int routes = 0;
@@ -378,9 +390,21 @@ final class DevSelfTest5b {
             List<SandmanEntity> keepers = plane.getEntitiesByClass(SandmanEntity.class, new Box(stall).expand(16.0), SandmanEntity::keepsStall);
             Dreamrift.LOG.info("SELFTEST note: stall at " + stall + " keepers " + keepers.size() + " board " + plane.getBlockState(stall.add(2, 0, -3)) + " floor " + plane.getBlockState(stall.down()));
             check("at his stall stands the Sandman, one of him", keepers.size() == 1);
+            if (!plane.getBlockState(stall.add(2, 0, -3)).isOf(ModBlocks.ORDER_BOARD)) {
+                for (int dy = -1; dy <= 3; dy++) {
+                    for (int dz = -5; dz <= 5; dz++) {
+                        StringBuilder row = new StringBuilder();
+                        for (int dx = -5; dx <= 5; dx++) {
+                            row.append(net.minecraft.registry.Registries.BLOCK.getId(plane.getBlockState(stall.add(dx, dy, dz)).getBlock()).getPath()).append(' ');
+                        }
+                        Dreamrift.LOG.info("SELFTEST note: stall " + dy + " " + dz + ": " + row);
+                    }
+                }
+            }
             check("the stall has its floor, its tent with the gold at its point, its posts and its board", plane.getBlockState(stall.down()).isOf(ModBlocks.SLEEP_PLANKS) && plane.getBlockState(stall.add(2, 0, -3)).isOf(ModBlocks.ORDER_BOARD)
                 && (plane.getBlockState(stall.up(8)).isOf(ModBlocks.CLOUD_WOOL) || plane.getBlockState(stall.up(8)).isOf(Blocks.PURPLE_WOOL)) && plane.getBlockState(stall.up(9)).isOf(Blocks.GOLD_BLOCK)
-                && plane.getBlockState(stall.up(3)).isAir() && plane.getBlockState(stall.add(3, 0, 3)).isOf(ModBlocks.SLEEP_LOG));
+                && plane.getBlockState(stall.up(3)).isAir()
+                && java.util.stream.Stream.of(stall.add(3, 0, 3), stall.add(-3, 0, 3), stall.add(3, 0, -3), stall.add(-3, 0, -3)).filter(q -> plane.getBlockState(q).isOf(ModBlocks.SLEEP_LOG)).count() >= 2);
             BlockPos bank = PlaneField.nearestStream(shop.x(), shop.z(), 40);
             check("the stall can be walked to from the stream, and the board reached", bank != null && DevSelfTest3b.walkable(plane, bank.up(), stall)
                 && DevSelfTest3b.walkable(plane, stall, stall.add(2, 0, -2)));

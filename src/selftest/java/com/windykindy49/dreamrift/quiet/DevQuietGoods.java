@@ -283,10 +283,15 @@ final class DevQuietGoods {
             moth.interact(p, Hand.MAIN_HAND);
             check("one can sit on it, " + (moth.getY() - spot.getY()) + " above where it hung", p.getVehicle() == moth && moth.getControllingPassenger() == p);
             was = moth.strength();
+            note("the moth is " + moth.age + " ticks old");
             moth.setPosition(moth.getX(), moth.getY() + 20.0, moth.getZ());
             moth.setOnGround(false);
         });
         after(30, () -> {
+            if (moth.strength() >= was) {
+                note("the moth is " + moth.age + " ticks old, at " + moth.getPos() + ", removed " + moth.isRemoved() + ", rides " + moth.getFirstPassenger() + ", its place goes on " + ow.shouldTickEntity(moth.getBlockPos())
+                    + ", on the ground " + moth.isOnGround() + ", another at " + ow.getEntitiesByClass(MoonMothEntity.class, new Box(spot).expand(60.0), e -> e != moth));
+            }
             check("in the air it costs it strength: " + moth.strength(), moth.strength() < was);
             check("and the game does not take whoever rides it for somebody who hangs there by themselves", moth.hasNoGravity());
             moth.setPosition(moth.getX(), moth.getY() + 140.0, moth.getZ());
