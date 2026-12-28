@@ -1415,7 +1415,7 @@ public final class Oddities {
             return odd;
         });
         shown("footprints", Oddity.How.LOOK, 14, (odd, m, h, r) -> {
-            BlockPos from = Way.near(h, Vec3d.ofCenter(h.bed).add(0.0, 0.6, 0.0), 2);
+            BlockPos from = Way.bedside(h, 2);
             // from the bed to a wall, and there they end; not to one that is next to the bed, or shut off from it
             List<BlockPos> way = List.of();
             for (int k = 0; from != null && k < 6 && way.size() < 4; k++) {

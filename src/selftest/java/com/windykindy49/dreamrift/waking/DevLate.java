@@ -66,6 +66,8 @@ final class DevLate {
             SleepManager.wake(p, SleepManager.Wake.SELF, 0.0F, null);
         });
         after(3, () -> {
+            Vec3d from = p.getPos().subtract(Vec3d.ofBottomCenter(m().shot.dreamt(home.head)));
+            check("one comes to oneself on the floor by the bed, and not on the headboard", () -> Math.abs(from.y) < 0.2 && from.horizontalLength() < 2.3);
             nobody().hush(100000);
             was[1] = Nobody.KEEP;
             Nobody.KEEP = 14;
