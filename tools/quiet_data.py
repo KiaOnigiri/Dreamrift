@@ -191,7 +191,7 @@ def _unfading(which):
         for angle in (45, -45):
             turn = {'angle': angle, 'axis': 'y', 'origin': [x + 1, h, z + 1]}
             els.append({'from': [x + 0.5, h, z + 1], 'to': [x + 1.5, h + 1, z + 1], 'rotation': turn, 'faces': {_s: {'uv': [0, 5, 1, 6], 'texture': '#silver'} for _s in ('north', 'south')}})
-            els.append({'from': [x - 1.5, h + 0.6, z + 1], 'to': [x + 3.5, h + 6.35, z + 1], 'rotation': turn, 'shade': False, 'faces': {_s: {'uv': [0, 0, 7, 8], 'texture': '#flame'} for _s in ('north', 'south')}})
+            els.append({'from': [x - 1.5, h + 0.6, z + 1.02], 'to': [x + 3.5, h + 6.35, z + 1.02], 'rotation': turn, 'shade': False, 'faces': {_s: {'uv': [0, 0, 7, 8], 'texture': '#flame'} for _s in ('north', 'south')}})
     return {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': {'wax': f'{M}:block/quiet_unfading_wax', 'silver': f'{M}:block/quiet_unfading_silver', 'flame': f'{M}:block/quiet_still_flame', 'particle': f'{M}:block/quiet_unfading_wax'}, 'elements': els}
 for _k, _w in enumerate((((7, 7, 6),), ((5, 7, 5), (9, 6, 6)), ((7, 9, 3), (5, 7, 5), (8, 6, 6)), ((6, 8, 3), (9, 8, 5), (5, 5, 5), (8, 5, 6)))):
     w(f'{A}/models/block/quiet_unfading_candle_{_k + 1}.json', _unfading(_w))

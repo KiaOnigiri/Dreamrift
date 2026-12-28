@@ -39,10 +39,10 @@ final class DuskHareModel extends SinglePartEntityModel<DuskHareEntity> {
         ModelPartData head = root.addChild("head", ModelPartBuilder.create().uv(40, 0).cuboid(-2.5F, -4.0F, -5.0F, 5.0F, 5.0F, 6.0F), ModelTransform.pivot(0.0F, 14.0F, -4.0F));
         head.addChild("ear_left", ModelPartBuilder.create().uv(32, 5).cuboid(-1.0F, -8.0F, 0.0F, 2.0F, 8.0F, 1.0F), ModelTransform.of(1.5F, -4.0F, 0.0F, -0.2443F, 0.0F, 0.1571F));
         head.addChild("ear_right", ModelPartBuilder.create().uv(32, 5).mirrored().cuboid(-1.0F, -8.0F, 0.0F, 2.0F, 8.0F, 1.0F).mirrored(false), ModelTransform.of(-1.5F, -4.0F, 0.0F, -0.2443F, 0.0F, -0.1571F));
-        root.addChild("fore_left", ModelPartBuilder.create().uv(38, 11).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 6.0F, 2.0F), ModelTransform.pivot(2.0F, 18.0F, -3.0F));
-        root.addChild("fore_right", ModelPartBuilder.create().uv(38, 11).mirrored().cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 6.0F, 2.0F).mirrored(false), ModelTransform.pivot(-2.0F, 18.0F, -3.0F));
-        root.addChild("hind_left", ModelPartBuilder.create().uv(46, 11).cuboid(-1.0F, -1.0F, -2.0F, 2.0F, 6.0F, 5.0F).uv(0, 16).cuboid(-1.0F, 5.0F, -4.0F, 2.0F, 2.0F, 6.0F), ModelTransform.pivot(3.0F, 17.0F, 3.0F));
-        root.addChild("hind_right", ModelPartBuilder.create().uv(46, 11).mirrored().cuboid(-1.0F, -1.0F, -2.0F, 2.0F, 6.0F, 5.0F).mirrored(false).uv(0, 16).mirrored().cuboid(-1.0F, 5.0F, -4.0F, 2.0F, 2.0F, 6.0F).mirrored(false), ModelTransform.pivot(-3.0F, 17.0F, 3.0F));
+        root.addChild("fore_left", ModelPartBuilder.create().uv(38, 11).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 6.0F, 2.0F), ModelTransform.pivot(1.97F, 18.0F, -2.97F));
+        root.addChild("fore_right", ModelPartBuilder.create().uv(38, 11).mirrored().cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 6.0F, 2.0F).mirrored(false), ModelTransform.pivot(-1.97F, 18.0F, -2.97F));
+        root.addChild("hind_left", ModelPartBuilder.create().uv(46, 11).cuboid(-1.0F, -1.0F, -2.0F, 2.0F, 6.0F, 5.0F).uv(0, 16).cuboid(-1.0F, 5.0F, -4.0F, 2.0F, 2.0F, 6.0F), ModelTransform.pivot(3.0F, 17.0F, 2.97F));
+        root.addChild("hind_right", ModelPartBuilder.create().uv(46, 11).mirrored().cuboid(-1.0F, -1.0F, -2.0F, 2.0F, 6.0F, 5.0F).mirrored(false).uv(0, 16).mirrored().cuboid(-1.0F, 5.0F, -4.0F, 2.0F, 2.0F, 6.0F).mirrored(false), ModelTransform.pivot(-3.0F, 17.0F, 2.97F));
         return TexturedModelData.of(data, 64, 32);
     }
 
