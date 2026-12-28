@@ -97,7 +97,13 @@ public final class RoomPlans {
                 int from = Math.max(1, Math.min(plan.from, Further.HOUSE)), to = Math.max(from, Math.min(plan.to, Further.HOUSE));
                 SETS.values().stream().filter(d -> d.to > 0 && d.from <= to && d.to >= (plan.from > Further.HOUSE ? 1 : from)).forEach(worn::add);
             }
-            return !RoomCheck.stands(plan, worn, asked, tell);
+            try {
+                return !RoomCheck.stands(plan, worn, asked, tell);
+            } catch (RuntimeException x) {
+                // ("staff": "cart" where a list is meant, and such: the room of one data pack is not to keep the whole server from coming up)
+                tell.accept(plan.id + " is left out: " + (x.getMessage() == null ? x.toString() : x.getMessage()));
+                return true;
+            }
         });
     }
 
