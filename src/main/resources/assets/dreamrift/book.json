@@ -1066,7 +1066,8 @@
       "items": [
         "dreamrift:manager_trophy",
         "dreamrift:bogey_trophy",
-        "dreamrift:double_trophy"
+        "dreamrift:double_trophy",
+        "dreamrift:deep_folded"
       ],
       "grows": [
         "bed_bogey_after",

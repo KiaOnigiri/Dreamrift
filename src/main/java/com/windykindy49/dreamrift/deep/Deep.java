@@ -144,6 +144,7 @@ public final class Deep {
     public static void init() {
         DeepSounds.init();
         DeepThings.init();
+        com.windykindy49.dreamrift.core.Sonnik.tells(DeepThings.FOLDED_ITEM, "keepsakes");
         Registry.register(Registries.CHUNK_GENERATOR, Dreamrift.id("deep"), DeepChunkGenerator.CODEC);
         DeepNet.initServer();
         Ocean.init();
