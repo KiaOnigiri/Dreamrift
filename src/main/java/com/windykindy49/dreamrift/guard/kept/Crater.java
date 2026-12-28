@@ -83,7 +83,7 @@ final class Crater {
         ChunkPos a = new ChunkPos(at.add(-LONELY, 0, -LONELY)), b = new ChunkPos(at.add(LONELY, 0, LONELY));
         for (int cx = a.x; cx <= b.x; cx++) {
             for (int cz = a.z; cz <= b.z; cz++) {
-                if (!Ground.lies(w, cx, cz)) {
+                if (!Ground.lies(w, cx, cz) || !w.isChunkLoaded(ChunkPos.toLong(cx, cz))) {
                     return false;
                 }
                 for (BlockPos p : w.getChunk(cx, cz).getBlockEntityPositions()) {

@@ -118,6 +118,7 @@ final class HotelTest16 {
         arrive(() -> xaver, b -> xaver = b, "Xaver");
 
         // ------------------------------------------------------------------------------------------------ before anything has begun
+        until("the hall fills with those who dance", 200, () -> all(DancerEntity.class).size() >= 13);
         after(3, () -> {
             check("in the hundredth number a clock stands in the middle of a hall", fight != null && he() != null && he().act() == ManagerEntity.CLOCK && !fight.on());
             check("and those who have overslept once too often dance about it, thirteen couples of them", all(DancerEntity.class).size() == 13 && all(DancerEntity.class).stream().allMatch(d -> d.state() == DancerEntity.DANCES && Math.abs(d.getY() - floor()) < 0.1));
@@ -461,6 +462,7 @@ final class HotelTest16 {
         after(1, () -> {
             check("before time has ever been put back", fight.backs() == 0);
             begin(72, xaver, yrsa);
+            fencers.forEach(f -> f.apples = 2);
         });
         after(1, () -> hall.room.here().forEach(l -> l.player().getHungerManager().setSaturationLevel(12.0F)));
         until("and stop him together", 16000, HotelTest16::goes);

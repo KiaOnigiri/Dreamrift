@@ -936,7 +936,7 @@
         },
         {
           "k": "",
-          "if": "quiet_cockerel",
+          "if": "quiet_cockerel_beaten",
           "t": "craft",
           "wide": 3,
           "grid": [
@@ -1058,7 +1058,7 @@
         "eater_things",
         "hotel_watch",
         "midnight",
-        "quiet_cockerel",
+        "quiet_cockerel_beaten",
         "waking_guard"
       ]
     },
@@ -11172,11 +11172,15 @@
           "items": [
             "dreamrift:cockerel_trophy"
           ],
-          "k": "book.dreamrift.quiet_cockerel.3"
+          "k": "book.dreamrift.quiet_cockerel.3",
+          "if": "quiet_cockerel_beaten"
         }
       ],
       "items": [
         "dreamrift:cockerel_trophy"
+      ],
+      "grows": [
+        "quiet_cockerel_beaten"
       ]
     },
     {
@@ -15671,6 +15675,7 @@
         "eater_things",
         "hotel_watch",
         "midnight",
+        "quiet_cockerel_beaten",
         "waking_guard"
       ]
     },

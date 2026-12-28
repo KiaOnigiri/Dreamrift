@@ -34,6 +34,8 @@ final class HotelFencer {
     private float health;
     float lost, dealt;
     int hits, leaps, ticks, winds, bills, rings;
+    /** Golden apples on them, as anybody has who goes there prepared: eaten when it gets close. */
+    int apples, eaten;
     boolean asleep;
 
     HotelFencer(HotelBot b, Fight f, int minds, long seed) {
@@ -70,6 +72,12 @@ final class HotelFencer {
             this.kx = away.x * 0.35;
             this.kz = away.z * 0.35;
             this.vy = Math.max(this.vy, 0.3);
+        }
+        if (now <= 8.0F && this.apples > 0) {
+            this.apples--;
+            this.eaten++;
+            now = Math.min(this.b.p.getMaxHealth(), now + 8.0F);
+            this.b.p.setHealth(now);
         }
         this.health = now;
         Vec3d at = this.b.p.getPos(), m = boss.getPos();
@@ -217,6 +225,6 @@ final class HotelFencer {
 
     @Override
     public String toString() {
-        return this.b.p.getGameProfile().getName() + ": " + this.hits + " blows, " + Math.round(this.lost) + " halves of a heart, " + this.leaps + " leaps, took " + Math.round(this.dealt) + " from him, saw him at his watch " + this.winds + " times, at his bills " + this.bills + ", ring " + this.rings;
+        return this.b.p.getGameProfile().getName() + ": " + this.hits + " blows, " + Math.round(this.lost) + " halves of a heart, " + this.leaps + " leaps, " + this.eaten + " apples, took " + Math.round(this.dealt) + " from him, saw him at his watch " + this.winds + " times, at his bills " + this.bills + ", ring " + this.rings;
     }
 }

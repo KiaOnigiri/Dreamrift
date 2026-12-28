@@ -283,7 +283,7 @@ public final class Muster extends PersistentState {
             }
         }
         ServerWorld night = QuietWorld.world(server);
-        NIGHT.values().removeIf(p -> night == null || (p.till > 0L ? now > p.till : Ground.lies(night, p.pos) && !night.getBlockState(p.pos).isIn(GUARDS)));
+        NIGHT.values().removeIf(p -> night == null || !Ground.lies(night, p.pos) || (p.till > 0L ? now > p.till : !night.getBlockState(p.pos).isIn(GUARDS)));
     }
 
     /** How many stand within a place about this spot; and how many of this player's there are in all, but for those they have set up in a dream, which are gone with it. */

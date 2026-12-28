@@ -39,6 +39,8 @@ Against the great ones no guard stands up. Those who are feared by name everybod
 
 ?deep_names Insomnia has taught one of them not to doze. Which, you choose.
 
+?quiet_cockerel_beaten The First Cockerel has taught them to sit close: sixteen get along in one place now.
+
 // ------------------------------------------------------------
 @@ guard_owl.title
 The stone owl

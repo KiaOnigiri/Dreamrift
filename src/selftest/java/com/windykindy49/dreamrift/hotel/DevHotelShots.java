@@ -242,7 +242,8 @@ public final class DevHotelShots {
             }
             BlockPos p = r.pos(i % r.plan.sx, i / (r.plan.sx * r.plan.sz), i / r.plan.sx % r.plan.sz);
             BlockState st = r.world().getBlockState(p);
-            if (!st.isAir() && r.doorAt(p) == null && ++n <= 4) {
+            // (one of the fears sets a bell by the door)
+            if (!st.isAir() && !st.isOf(HotelBlocks.BELL) && r.doorAt(p) == null && ++n <= 4) {
                 some.append(' ').append(st.getBlock().getTranslationKey()).append(p.toShortString());
             }
         }
