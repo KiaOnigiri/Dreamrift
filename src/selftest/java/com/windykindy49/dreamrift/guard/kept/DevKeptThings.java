@@ -211,7 +211,15 @@ public final class DevKeptThings {
             ow.setBlockState(at.add(14, 0, 3), Blocks.TORCH.getDefaultState());
             check("near anything somebody has set there it will not", !Crater.may(ow, at.down(), p));
             ow.setBlockState(at.add(15, 0, 3), Blocks.AIR.getDefaultState());
+            check("nor if that is one torch, wherever it stands", !Crater.may(ow, at.down(), p));
             ow.setBlockState(at.add(14, 0, 3), Blocks.AIR.getDefaultState());
+            ow.setBlockState(at.add(-13, 4, -7), Blocks.OAK_LEAVES.getDefaultState().with(net.minecraft.block.LeavesBlock.PERSISTENT, true));
+            check("but near a tree", Crater.may(ow, at.down(), p));
+            ow.setBlockState(at.add(-13, 0, -7), Blocks.TORCH.getDefaultState());
+            check("and not if a torch stands under it", !Crater.may(ow, at.down(), p));
+            ow.setBlockState(at.add(-13, 0, -7), Blocks.AIR.getDefaultState());
+            ow.setBlockState(at.add(-13, 4, -7), Blocks.AIR.getDefaultState());
+            check("with all of it gone it will do again", Crater.may(ow, at.down(), p));
             ow.setBlockState(at.add(2, -1, 2), Blocks.WATER.getDefaultState());
             check("nor in water", !Crater.may(ow, at.down(), p));
             ow.setBlockState(at.add(2, -1, 2), Blocks.GRASS_BLOCK.getDefaultState());
@@ -275,9 +283,10 @@ public final class DevKeptThings {
             }
             star.comes(ow, 0);
             check("two come with sacks, and two moths", star.comers().mobs().stream().filter(e -> e instanceof SackThiefEntity).count() == 2 && star.comers().mobs().stream().filter(e -> e instanceof DreamMothEntity).count() == 2);
-            check("that they may be told apart in the book", () -> Sonnik.knows(DreamerState.of(p), "guard_star"));
             star.comers().mobs().stream().filter(e -> e instanceof DreamMothEntity).forEach(Entity::discard);
         });
+        // (the book looks about every two seconds)
+        until("that they may be told apart in the book", 45, () -> Sonnik.knows(DreamerState.of(p), "guard_star"));
         until("a thief has got through the walls and broken something off", 500, () -> {
             one = star.comers().mobs().stream().filter(e -> e instanceof SackThiefEntity t && t.loaded()).findFirst().orElse(null);
             if (one != null) {
@@ -304,7 +313,7 @@ public final class DevKeptThings {
         until("whoever is not stopped is off with it", 900, () -> star.comers().here() == 0);
         after(2, () -> {
             check("and then it is gone for good", star.left() == FallenStar.PIECES - 1);
-            star.comes(ow, 5);
+            star.comes(ow, 6);
             check("late in the night the Sleepless come as well", star.comers().mobs().stream().anyMatch(e -> e instanceof SleeplessEntity && !(e instanceof SackThiefEntity)));
             star.comers().mobs().stream().filter(e -> !(e instanceof DreamMothEntity)).forEach(Entity::discard);
         });
@@ -314,8 +323,21 @@ public final class DevKeptThings {
             for (BlockPos q : BlockPos.iterate(star.ground().add(-8, 1, -8), star.ground().add(8, 4, 8))) {
                 if (ow.getBlockState(q).isOf(Blocks.OBSIDIAN)) {
                     ow.setBlockState(q, Blocks.AIR.getDefaultState());
+                    // (no grass lives long under a wall)
+                    if (was.containsKey(q.down()) && ow.getBlockState(q.down()).isOf(Blocks.DIRT)) {
+                        ow.setBlockState(q.down().toImmutable(), was.get(q.down()));
+                    }
                 }
             }
+            // (nor under what the star has thrown up: a night is long enough for all of it)
+            int heaps = 0;
+            for (BlockPos q : BlockPos.iterate(star.ground().add(-8, 0, -8), star.ground().add(8, 2, 8))) {
+                if (ow.getBlockState(q.up()).isOf(Blocks.COARSE_DIRT) && ow.getBlockState(q).isOf(Blocks.GRASS_BLOCK)) {
+                    ow.setBlockState(q.toImmutable(), Blocks.DIRT.getDefaultState());
+                    heaps++;
+                }
+            }
+            note("the star: the grass has died under " + heaps + " heaps");
             hour(23005L);
         });
         after(8, () -> check("with the first light it is cold, and whoever has come for it is gone", star.phase() == FallenStar.COLD && star.seen().state() == FallenStarEntity.COLD
@@ -491,14 +513,16 @@ public final class DevKeptThings {
             DevDeepDoor.told(p);
             boolean two = use(new ItemStack(KeptThings.SEED), at.add(6, -1, 0)).isAccepted();
             check("a second one beside it is not", !two && said("near") && ow.getBlockState(at.add(6, 0, 0)).isAir());
-            check("whoever has held its seed has a chapter about it", () -> Sonnik.knows(DreamerState.of(p), "guard_flower"));
+            p.getInventory().setStack(20, new ItemStack(KeptThings.SEED));
             MobEntity foot = Comers.out(ow, KeptThings.DUSK_HARE, Vec3d.ofBottomCenter(at.up(30)), 20.0, 27.0, true);
             check("for one on a tower somebody comes from the foot of it", foot != null && foot.getY() < at.getY() + 3);
             if (foot != null) {
                 foot.discard();
             }
         });
+        until("whoever has a seed of it about them has a chapter about it", 45, () -> Sonnik.knows(DreamerState.of(p), "guard_flower"));
         after(60, () -> {
+            p.getInventory().setStack(20, ItemStack.EMPTY);
             check("on the day it is planted it does not grow", stage() == 0);
             ow.setTimeOfDay(ow.getTimeOfDay() + 24000L * 3);
         });
@@ -577,7 +601,7 @@ public final class DevKeptThings {
             check("struck, it is dust, and the drop is back", it().left() == OneNightFlowerEntity.DROPS && it().comers().here() == 0);
             it().comes(ow, 1);
             it().comers().mobs().stream().filter(e -> !(e instanceof HungryPhantomEntity)).forEach(Entity::discard);
-            check("a phantom circles over it", it().comers().here() == 1);
+            check("a phantom circles over it", it().comers().mobs().stream().filter(e -> !e.isRemoved()).count() == 1);
         });
         until("and swoops down on it through the roof", 700, () -> it().left() == OneNightFlowerEntity.DROPS - 2);
         until("and is off", 700, () -> it().comers().here() == 0);

@@ -106,10 +106,16 @@ public final class DevShadeGuards {
     }
 
     static <T extends MobEntity> T stand(EntityType<T> type, double dx, double dz, boolean thinks) {
+        T e = comes(type, dx, dz, thinks);
+        e.setPersistent();
+        return e;
+    }
+
+    /** One who has come out of the night like any other, and belongs to nobody. */
+    static <T extends MobEntity> T comes(EntityType<T> type, double dx, double dz, boolean thinks) {
         T e = type.create(ow);
         e.refreshPositionAndAngles(at.getX() + 0.5 + dx, Y, at.getZ() + 0.5 + dz, 0.0F, 0.0F);
         e.setAiDisabled(!thinks);
-        e.setPersistent();
         ow.spawnEntity(e);
         return e;
     }
@@ -722,7 +728,7 @@ public final class DevShadeGuards {
         guests.clear();
         for (int i = 0; i < n; i++) {
             double a = Math.PI * 2.0 * i / n;
-            guests.add(stand(EntityType.HUSK, Math.cos(a) * far, Math.sin(a) * far, true));
+            guests.add(comes(EntityType.HUSK, Math.cos(a) * far, Math.sin(a) * far, true));
         }
     }
 
@@ -737,7 +743,9 @@ public final class DevShadeGuards {
             page = StorytellerEntity.PAGE;
             StorytellerEntity.PAGE = 70;
             hour(15000L);
-            p.teleport(ow, at.getX() + 0.5, Y, at.getZ() + 30.5, 0.0F, 0.0F);
+            // (near enough that nobody vanishes by themselves; and whoever is not called to the story comes for them, but does them nothing)
+            p.teleport(ow, at.getX() + 0.5, Y, at.getZ() + 22.5, 0.0F, 0.0F);
+            p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.RESISTANCE, 1000000, 4, false, false));
             knew = new java.util.HashSet<>(DreamerState.of(p).known);
             known(false);
             CraftingInventory grid = grid();
@@ -826,7 +834,7 @@ public final class DevShadeGuards {
             p.setSneaking(true);
             lay(ItemStack.EMPTY);
             p.setSneaking(false);
-            lay(tale("stars", 2));
+            lay(tale("stars", 5));
             // ---- a signal
             ow.setBlockState(at.east(), Blocks.REDSTONE_BLOCK.getDefaultState());
             Tales.forget(ow);
@@ -853,9 +861,13 @@ public final class DevShadeGuards {
         until("the Sleepless listen as well, whatever they have come for, and creepers", 200, () -> stand().telling() && stand().sit() == 2);
         after(35, () -> {
             check("nothing goes off meanwhile", guests.get(1).isAlive() && ((net.minecraft.entity.mob.CreeperEntity)guests.get(1)).getFuseSpeed() < 0);
-            // ---- something else hurts one of them
-            guests.get(0).damage(ow.getDamageSources().magic(), 1.0F);
-            check("whoever is hurt by nobody gets up alone", stand().telling() && !Tales.listens(guests.get(0)) && Tales.listens(guests.get(1)));
+            // ---- something else hurts one of them (whoever has come for the nail only a hand can hurt)
+            guests.get(1).damage(ow.getDamageSources().magic(), 1.0F);
+            boolean alone = stand().telling() && !Tales.listens(guests.get(1)) && Tales.listens(guests.get(0));
+            if (!alone) {
+                note("the storyteller: it reads " + stand().telling() + " on page " + stand().page() + ", listens " + guests.stream().map(e -> e.getType().getUntranslatedName() + " " + Tales.listens(e) + " " + e.getHealth()).toList());
+            }
+            check("whoever is hurt by nobody gets up alone", alone);
             guests.forEach(Entity::discard);
             clear(20);
         });

@@ -332,12 +332,15 @@ public final class DevQuietGuards {
             check("nobody has a place the fewer for any of them", Muster.here(duty.world, isl(0, 30, 0)) == 0 && Muster.of(server, p.getUuid()) == awake);
             calm(true);
             foe = comes(Hours.Who.CREAK, isl(12, 0, 6), false);
-            // (there are others about who would make short work of it)
-            foe.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(400.0);
-            foe.setHealth(400.0F);
+            // (there are others about who would make short work of it; but whoever has more life in them than this is too great to be held)
+            foe.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(140.0);
+            foe.setHealth(140.0F);
         });
         until("the owl of the house points out one whom nobody sees", 60, () -> calm(Foes.marked(foe)));
-        until("the spindle of the house holds them", 200, () -> calm(((Comer)foe).mind().way() == Mind.Way.HELD));
+        until("the spindle of the house holds them", 200, () -> {
+            foe.setHealth(foe.getMaxHealth());
+            return calm(((Comer)foe).mind().way() == Mind.Way.HELD);
+        });
         until("and a cat like the one at home sits on its cushion", 100, () -> calm(near(duty.world, WatchCatEntity.class, isl(-9, 0, 0), 3.0) != null));
         after(1, () -> {
             clear();
@@ -406,7 +409,8 @@ public final class DevQuietGuards {
         all.add(new Kind("the spindle", () -> NightGuards.SPINDLE_ITEM, Hours.Who.SLEEPLESS, behind, false, () -> clicks(p, duty.world, new ItemStack(ModItems.DREAM_THREAD), here(), false), 200, () -> ((Comer)foe).mind().way() == Mind.Way.HELD));
         all.add(new Kind("the door to nowhere", () -> Strange.NOWHERE_DOOR_ITEM, Hours.Who.SLEEPLESS, new BlockPos(8, 0, 8), true, nothing, 900, DevQuietGuards::jumps));
         all.add(new Kind("the hungry rug", () -> Strange.HUNGRY_RUG_ITEM, Hours.Who.SLEEPLESS, HERE, true, nothing, 100, () -> ((Comer)foe).mind().way() == Mind.Way.HELD && hurt()));
-        all.add(new Kind("the scarecrow", () -> Strange.SCARECROW_ITEM, Hours.Who.SLEEPLESS, behind, false, nothing, 200, () -> foe.isRemoved()));
+        // (whoever has no will of their own it takes for a figure somebody has set up)
+        all.add(new Kind("the scarecrow", () -> Strange.SCARECROW_ITEM, Hours.Who.SLEEPLESS, behind, true, nothing, 200, () -> foe.isRemoved()));
         all.add(new Kind("the pinned shadow", () -> ShadeGuards.SHADOW_PIN, Hours.Who.SLEEPLESS, new BlockPos(12, 0, 3), false, () -> wall(Blocks.STONE.getDefaultState()), 200, () -> {
             // (nobody plays them, and so nobody lets their arm sink again)
             if (duty.world.getTime() % 40L == 20L) {

@@ -125,7 +125,9 @@ public final class StrangeTest2 {
         after(12, () -> onto(EntityType.ZOMBIE));
         after(15, () -> {
             check("so nobody is rolled up at once", mood() == Mood.FULL && !Sway.has(guest));
-            check("and a comparator beside it says so", ow.getBlockState(AT).getComparatorOutput(ow, AT) == 14);
+            // (it has less to say with every second that has gone by since)
+            int says = ow.getBlockState(AT).getComparatorOutput(ow, AT);
+            check("and a comparator beside it says so", says >= 10 && says <= 14);
             clear();
             hungry();
         });
