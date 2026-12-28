@@ -491,7 +491,12 @@ public final class DevKeptThings {
         });
         after(90, () -> {
             check("in three nights it has grown", stage() == 1);
-            ow.setTimeOfDay(ow.getTimeOfDay() + 24000L * 4);
+            ow.setTimeOfDay(ow.getTimeOfDay() - 24000L * 8);
+        });
+        after(10, () -> ow.setTimeOfDay(ow.getTimeOfDay() + 24000L * 3));
+        after(60, () -> {
+            check("a clock that is set back does not hold it up", stage() == 2);
+            ow.setTimeOfDay(ow.getTimeOfDay() + 24000L * 9);
         });
         after(150, () -> {
             check("in a week it has a bud", stage() == OneNightFlower.BUD);

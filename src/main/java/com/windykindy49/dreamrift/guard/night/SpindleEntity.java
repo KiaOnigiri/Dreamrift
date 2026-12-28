@@ -435,7 +435,7 @@ public class SpindleEntity extends BlockEntity implements Dreamt {
         this.since++;
         if (now % 20L == 0L) {
             this.farther = Grounds.sight(world, this.pos, this.owner);
-            if (this.hurt() && Grounds.day(world) > this.hurt) {
+            if (this.hurt() && Grounds.day(world) != this.hurt) {
                 this.hurt = -1L;
                 this.markDirty();
                 this.go(RESTS);

@@ -114,10 +114,10 @@ public final class Shadows {
         return all;
     }
 
-    /** Whether it is theirs again: because it is morning, or by the mere end of what it was left in, a dream, if no light has wiped it out there, or a watch. */
+    /** Whether it is theirs again: because it is another day (and be it an earlier one: a clock can be set back), or by the mere end of what it was left in, a dream, if no light has wiped it out there, or a watch. */
     private static boolean over(ServerPlayerEntity p, NbtCompound n) {
         return n.getBoolean("Lent") ? !OUT.containsKey(p.getUuid()) && !QuietWorld.is(p.getWorld())
-            : Grounds.day(p.getServer().getOverworld()) > n.getLong("Day") || n.getBoolean("Dreamt") && !n.getBoolean("Out") && !SleepManager.isAsleep(p);
+            : Grounds.day(p.getServer().getOverworld()) != n.getLong("Day") || n.getBoolean("Dreamt") && !n.getBoolean("Out") && !SleepManager.isAsleep(p);
     }
 
     /** Tells one, or everybody, who has no shadow. */

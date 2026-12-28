@@ -278,7 +278,7 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
             return true;
         }
         // (by the first light it goes home, but on an island, where it is night till the watch is over; and where there is no floor any more there is nothing to be pinned to)
-        if (Grounds.day(w) > this.day && !QuietWorld.is(w) || w.isSpaceEmpty(this, this.getBoundingBox().offset(0.0, -0.4, 0.0))) {
+        if (Grounds.day(w) != this.day && !QuietWorld.is(w) || w.isSpaceEmpty(this, this.getBoundingBox().offset(0.0, -0.4, 0.0))) {
             this.home(w);
             return true;
         }

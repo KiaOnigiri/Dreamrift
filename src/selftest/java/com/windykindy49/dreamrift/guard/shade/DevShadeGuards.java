@@ -461,6 +461,15 @@ public final class DevShadeGuards {
         });
         after(3, () -> check("and again", pin(0, 0) && out()));
         after(20, () -> {
+            day = ow.getTimeOfDay();
+            ow.setTimeOfDay(day - 48000L);
+        });
+        after(50, () -> {
+            check("a day of long ago is another day as well: it is home", it() == null && pins() == 1 && !Shadows.without(DreamerState.of(p)));
+            ow.setTimeOfDay(day);
+        });
+        after(3, () -> check("and again", pin(0, 0) && out()));
+        after(20, () -> {
             p.getInventory().clear();
             check("pulled out by whoever has put it in", it().interact(p, Hand.MAIN_HAND).isAccepted());
         });

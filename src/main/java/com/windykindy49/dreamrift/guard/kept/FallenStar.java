@@ -230,7 +230,7 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
         }
         if (this.rolled != today) {
             this.rolled = today;
-            this.hour = EVERY > 0 && today - this.last > EVERY / 2 && w.random.nextInt(EVERY) == 0 ? 13600 + w.random.nextInt(4400) : -1;
+            this.hour = EVERY > 0 && (today < this.last || today - this.last > EVERY / 2) && w.random.nextInt(EVERY) == 0 ? 13600 + w.random.nextInt(4400) : -1;
             this.markDirty();
         }
         boolean now = hurry || this.hour >= 0 && tod >= this.hour && tod < this.hour + 2400;
@@ -337,7 +337,7 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
             return;
         }
         long tod = w.getTimeOfDay() % 24000L;
-        if (Grounds.day(w) > this.day || tod >= 23000L || tod < 12500L || this.left <= 0 && (this.comers == null || this.comers.loaded() == 0)) {
+        if (Grounds.day(w) != this.day || tod >= 23000L || tod < 12500L || this.left <= 0 && (this.comers == null || this.comers.loaded() == 0)) {
             this.cools(w);
             return;
         }
@@ -485,7 +485,7 @@ public final class FallenStar extends PersistentState implements Comers.Prize {
     /** Whether a whole day has gone by since. */
     private boolean evening(ServerWorld w) {
         long tod = w.getTimeOfDay() % 24000L;
-        return Grounds.day(w) > this.day && tod > 12500L && tod < 22000L;
+        return Grounds.day(w) != this.day && tod > 12500L && tod < 22000L;
     }
 
     private void over() {
