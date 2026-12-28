@@ -173,7 +173,7 @@ public class PloughEntity extends Entity {
             }
             return;
         }
-        if (s.getBlock() instanceof PlantBlock && !(s.getBlock() instanceof FluidFillable) && !s.isIn(BlockTags.SAPLINGS)) {
+        if (s.getBlock() instanceof PlantBlock && !(s.getBlock() instanceof FluidFillable) && !s.isIn(BlockTags.SAPLINGS) && !sown(s)) {
             world.breakBlock(over, true, this);
             s = world.getBlockState(over);
         }
@@ -182,6 +182,11 @@ public class PloughEntity extends Entity {
             world.setBlockState(at, Blocks.FARMLAND.getDefaultState().with(FarmlandBlock.MOISTURE, 0));
             world.playSound(null, at, net.minecraft.sound.SoundEvents.ITEM_HOE_TILL, SoundCategory.BLOCKS, 0.4F, 0.9F + MathHelper.nextFloat(world.random, 0.0F, 0.2F));
         }
+    }
+
+    /** Whether somebody has planted it: grass and flowers are in his way, and melons and berries are not. */
+    private static boolean sown(BlockState s) {
+        return s.isIn(BlockTags.CROPS) || s.isIn(BlockTags.MAINTAINS_FARMLAND) || s.isOf(Blocks.SWEET_BERRY_BUSH) || s.isOf(Blocks.NETHER_WART);
     }
 
     @Override
