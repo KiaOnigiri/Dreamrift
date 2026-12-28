@@ -457,6 +457,12 @@ public final class DevShadeGuards {
         after(30, DevShadeGuards::swing);
         after(PinnedShadowEntity.LATE + 4, () -> {
             check("and with something in its hand it does not", ow.getBlockState(at.add(0, 1, 1)).get(net.minecraft.block.LeverBlock.POWERED));
+            holds(ItemStack.EMPTY);
+        });
+        after(30, DevShadeGuards::swing);
+        after(3, () -> holds(new ItemStack(Items.STICK)));
+        after(PinnedShadowEntity.LATE + 1, () -> {
+            check("nor if they have taken something in their hand since", ow.getBlockState(at.add(0, 1, 1)).get(net.minecraft.block.LeverBlock.POWERED));
             clearBlocks();
             // ---- somebody else
             her = DevDeepDoor.fake(server, "Stranger");

@@ -325,7 +325,8 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
         now.rested = p.getAttackCooldownProgress(0.5F);
         // a swing is new in the one tick after it was begun
         boolean fresh = p.handSwinging && p.handSwingTicks < 0;
-        now.strikes = fresh && !this.swung;
+        // (whoever only looks on lifts no hand anywhere)
+        now.strikes = fresh && !this.swung && !p.isSpectator();
         this.swung = fresh;
         if (now.strikes) {
             // (the swing itself has already tired the arm: what counts is how rested it was before)
@@ -434,6 +435,10 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
 
     /** With an empty hand, and nobody there to push, it presses what is before it: a button, a door, a bell. */
     private void presses(ServerWorld w, ServerPlayerEntity p, Step s) {
+        if (!p.getMainHandStack().isEmpty()) {
+            // (they have taken something in their hand meanwhile: that is none of its business, and is not to be used on a door they are nowhere near)
+            return;
+        }
         Vec3d eye = this.getPos().add(0.0, (s.how & SNEAKS) != 0 ? 1.27 : 1.62, 0.0), look = Vec3d.fromPolar(s.pitch, s.yaw);
         BlockHitResult hit = w.raycast(new RaycastContext(eye, eye.add(look.multiply(3.2)), RaycastContext.ShapeType.OUTLINE, RaycastContext.FluidHandling.NONE, this));
         if (hit.getType() != HitResult.Type.BLOCK) {
