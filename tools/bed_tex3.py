@@ -5,7 +5,7 @@ import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageFilter
 from px import rgb, save
-from tone import tones, blend, at, step
+from tone import tones, blend, at
 from skin import _hash, _smooth
 from stuff import CLEAR, nz
 from bed_tex import DYES, WOODS, METALS, ramp
@@ -201,21 +201,22 @@ def hem():
                 continue
             up = 1.0 - y / low
             v = (0.10 + 0.62 * (1.0 - up) ** 2.0) * (0.45 + 0.75 * fold)
-            c = step(cloth, v)
+            v += (nz(x, y, 301, 3, 3, w, 64) - 0.5) * 0.05
+            c = at(cloth, max(0.0, min(1.0, v)))
             if low - 8 <= y <= low - 7:
                 # the seam: big stitches
-                c = step(cloth, v + (0.26 if x % 6 < 4 else -0.10))
+                c = at(cloth, min(1.0, v + (0.26 if x % 6 < 4 else -0.10)))
             if y >= low - 1:
-                # light catches the very edge, and comes a little way in
-                c = step(warm, 0.25 + 0.65 * fold)
+                # light catches the very edge
+                c = at(warm, 0.25 + 0.65 * fold)
             elif y >= low - 3:
-                c = step(warm, 0.35 * fold)
+                c = blend(c, at(warm, 0.5 * fold + 0.1), 0.45)
             a = 255
             img.putpixel((x, y), (c[0], c[1], c[2], a))
         # tassels: one in every ten dots or so
         if x % 9 in (3, 4):
             for y in range(low + 1, min(h, low + 6 + (x // 9) % 3)):
-                img.putpixel((x, y), step(warm, 0.55 - (y - low) * 0.06 + (0.15 if x % 9 == 3 else 0.0)))
+                img.putpixel((x, y), at(warm, 0.55 - (y - low) * 0.06 + (0.15 if x % 9 == 3 else 0.0)))
     return img
 
 
@@ -275,16 +276,17 @@ def album():
             if inside(x, y, 0, 6, W, H, 5):
                 rim = not inside(x, y, 1, 7, W - 1, H - 1, 5)
                 light = not inside(x, y, 2, 8, W + 9, H + 9, 5)
-                img.putpixel((x, y), step(c, 0.05 if rim else 0.68 if light else 0.46))
+                v = 0.46 + (nz(x, y, 321, 6, 6, 256, 256) - 0.5) * 0.10 + (0.03 if (x + y) % 2 else 0.0)
+                img.putpixel((x, y), at(c, 0.05 if rim else v + 0.22 if light else v))
     # the leaves: some lie under the uppermost and show at its foot
     for k in range(3, -1, -1):
         for y in range(18 - 0, 18 + 140):
             for x in range(52, 52 + 140):
                 if inside(x, y, 52, 18, 192, 158, 2):
                     X, Y = x + k, y + k
-                    v = 0.80
+                    v = 0.80 + (nz(x, y, 323, 14, 14, 256, 256) - 0.5) * 0.10
                     edge = not inside(x, y, 53, 19, 191, 157, 2)
-                    img.putpixel((X, Y), step(paper, 0.22 if edge and k else 0.42 if edge else v if k == 0 else v - 0.10))
+                    img.putpixel((X, Y), at(paper, 0.22 if edge and k else 0.42 if edge else v if k == 0 else v - 0.10))
     # the wire that holds them
     s = ramp(METALS['steel'], 9)
     for i in range(14):
@@ -301,7 +303,8 @@ def album():
                 if inside(x, y, x0, 18, x1, 162, 3):
                     deep = not inside(x, y, x0 + 1, 19, x1 + 9, 171, 3)
                     high = not inside(x, y, x0 - 9, 9, x1 - 1, 161, 3)
-                    img.putpixel((x, y), step(c, 0.10 if deep else 0.62 if high else 0.26))
+                    v = 0.26 + (nz(x, y, 325, 7, 7, 256, 256) - 0.5) * 0.06
+                    img.putpixel((x, y), at(c, 0.10 if deep else 0.62 if high else v))
     # ---- small pictures under it: what the buttons show, twelve by twelve, in a row
     ic = lambda i: (4 + i * 18, 184)
     ink = tones('2a2440', '4a4068', 'c8c0e0', 'f6f0ff', n=5)
@@ -329,7 +332,7 @@ def album():
                     rim = not inside(x, y, 1, 1, 19, 19, 3)
                     up = not inside(x, y, 2, 2, 29, 29, 3)
                     dn = not inside(x, y, -9, -9, 18, 18, 3)
-                    img.putpixel((4 + k * 24 + x, 204 + y), step(c, 0.04 if rim else hi if up else lo - 0.14 if dn else lo))
+                    img.putpixel((4 + k * 24 + x, 204 + y), at(c, 0.04 if rim else hi if up else lo - 0.14 if dn else lo))
     return img
 
 
@@ -348,15 +351,15 @@ def waxes():
                     d = y - 5.5
                     if abs(d) > half or x < 1:
                         continue
-                    v = 0.85 if d < -2 else 0.70 if d < 1 else 0.50 if d < 4 else 0.35
+                    v = 0.70 - (d / 5.5) * 0.30 - (d / 5.5) ** 2 * 0.12
                     ramp_ = lab_ if 3 <= x <= 22 else r
-                    q = step(ramp_, v)
+                    q = at(ramp_, max(0.05, min(1.0, v)))
                     if x in (4, 21) and abs(d) < 4.8:
-                        q = step(lab_, v - 0.30)
+                        q = at(lab_, max(0.0, v - 0.34))
                     if 8 <= x <= 17 and abs(d) <= 2.6 and (x - 12.5) ** 2 / 25 + d * d / 7.5 < 1.0:
-                        q = step(T('white'), 0.95 if d < 1 else 0.70)
+                        q = at(T('white'), max(0.3, v + 0.12))
                     if abs(d) > half - 1.0 or x == 1:
-                        q = step(ramp_, 0.10 if d > 0 else 0.22)
+                        q = at(ramp_, 0.10 if d > 0 else 0.22)
                     if gone:
                         q = (18, 24, 52, 150)
                     img.putpixel((gone * 32 + x, i * 16 + 2 + y), q)

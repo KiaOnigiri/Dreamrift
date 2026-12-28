@@ -5,7 +5,7 @@ import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw
 from px import rgb, save
-from tone import tones, blend, step
+from tone import tones, blend
 from skin import _hash
 from stuff import CLEAR, nz
 from bed_tex import DYES
@@ -659,7 +659,7 @@ def coats():
     """The hems of coats one pushes through: three of them, wool, one with fur."""
     w, h = 256, 64
     img = Image.new('RGBA', (w, h), CLEAR)
-    cloth = [tones(rgb('05040a'), *DYES[c], n=9) for c in ('brown', 'blue', 'red', 'gray')]; fur = tones(*DYES['white'], n=11)
+    cloth = [tones(*DYES[c], n=11) for c in ('brown', 'blue', 'red', 'gray')]
     for x in range(w):
         i = x // 64
         low = 46 + math.sin(x * 0.10) * 4 + math.sin(x * 0.031 + 1.0) * 6 + (x % 64 - 32) ** 2 * -0.006
@@ -668,14 +668,14 @@ def coats():
                 break
             fold = math.sin(x * 0.42 + math.sin(y * 0.05) * 1.2) * 0.16
             seam = x % 64 in (0, 1)
-            # (the higher the darker, in three steps: up there is no light)
-            k = (0.40 if y > 26 else 0.22 if y > 13 else 0.10) + fold * (1.0 if y > 26 else 0.6 if y > 13 else 0.3)
+            k = 0.30 + fold + (nz(x, y, 851, 2, 2) - 0.5) * 0.18 + (y / h) * 0.10
             if seam:
                 img.putpixel((x, y), rgb('05040a'))
             elif i == 1 and y > low - 13:
-                img.putpixel((x, y), fur[(3, 6, 8)[int(_hash(x // 2, (y + x % 3) // 4, 852) * 3)]])
+                img.putpixel((x, y), tones(*DYES['white'], n=11)[max(0, min(10, int((0.45 + (nz(x, y, 852, 1.6, 4) - 0.5) * 0.9) * 10)))])
             else:
-                img.putpixel((x, y), step(cloth[i], k + (0.10 if low - 4 < y <= low - 3 else 0.0)))
+                c = cloth[i][max(0, min(10, int(k * 10)))]
+                img.putpixel((x, y), blend(c, rgb('ffffff'), 0.10) if low - 4 < y <= low - 3 else blend(c, rgb('05040a'), max(0.0, 0.75 - y / 26.0)))
     return img
 
 
@@ -689,9 +689,10 @@ def leaf():
         low = 50 + math.sin(x * 0.0246) * 4
         for y in range(h):
             if y <= low:
-                img.putpixel((x, y), r[6 if y < low - 8 else 5 if y < low - 4 else 3 if y < low - 1 else 1])
+                k = 0.72 + (nz(x, y, 853, 5, 5) - 0.5) * 0.16 - max(0.0, (y - low + 10) / 10.0) * 0.45
+                img.putpixel((x, y), r[max(0, min(8, int(k * 8)))])
             elif y <= low + 6:
-                img.putpixel((x, y), (30, 22, 16, 110 if y <= low + 2 else 70 if y <= low + 4 else 30))
+                img.putpixel((x, y), (30, 22, 16, int(130 * (1.0 - (y - low) / 6.0))))
     ink = rgb('5a4a44')
     for y in (8, 15, 22, 29):
         x = 14

@@ -3,7 +3,6 @@ what is wrong in the sky, and the small things in the air. Run after the other t
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageFilter
-from even import strokes
 from px import rgb, save
 from tone import M, tones, blend, at, step
 from skin import _hash as _part, _smooth
@@ -719,13 +718,11 @@ WWww............""".replace('WWWW WW', 'WWWWWW').replace('WtTW wl', 'WtTWwl'), {
 LINEN = tones('6b5c4a', 'a8977c', 'd2c3a6', 'e8dcc4', 'f3ead8', 'fbf5e8')
 
 
-THREADS = strokes(48, 48, 3, 0.05, (2, 5), 0.6)
-
-
-def linen(x, y):
-    """A spot of linen: one tone, and here and there a thread that is a little lighter or darker."""
-    k = THREADS[y % 48, x % 48]
-    return LINEN[6] if k == 0 else blend(LINEN[6], LINEN[7 if k > 0 else 5], 0.5)
+def linen(x, y, seed=3):
+    """A spot of plain weave: threads over and under, and here and there one that is thicker."""
+    over = (x + y) % 2
+    t = 5.6 + (0.5 if over else -0.3) + (_hash(x // 3, y, seed) % 5 - 2) * 0.14 + (_hash(x, y // 4, seed + 7) % 5 - 2) * 0.12
+    return LINEN[max(0, min(8, int(round(t))))]
 
 
 @pic('gui/waking_talk')
@@ -744,9 +741,11 @@ def talk():
             elif rim == 1:
                 c = LINEN[7] if x == 1 or y == 1 else LINEN[4]
             elif rim < 6:                                                                   # the hem is folded over: a little lighter, and it throws a shade inwards
-                c = LINEN[8]
+                c = blend(c, LINEN[8], 0.45)
             elif rim == 6:
-                c = LINEN[4]
+                c = blend(c, LINEN[1], 0.38)
+            elif rim == 7:
+                c = blend(c, LINEN[2], 0.16)
             img.putpixel((x, y), c)
     # the running stitch that holds the hem
     for k in range(6, 42):
@@ -793,13 +792,13 @@ def talk():
                 rim = min(x, y, 23 - x, 17 - y)
                 if (x in (0, 23)) and (y in (0, 17)):
                     continue
-                c = LINEN[8 if k else 5]
+                c = blend(linen(x + 5, y + 9, 5), LINEN[8] if k else LINEN[4], 0.55 if k else 0.30)
                 if rim == 0:
-                    c = thread[0] if k else LINEN[1]
+                    c = blend(LINEN[1], thread[1], 0.35 if k else 0.0)
                 elif rim == 1:
-                    c = (LINEN[8] if k else LINEN[7]) if y == 1 or x == 1 else (LINEN[5] if k else LINEN[3])
+                    c = blend(c, LINEN[8], 0.5) if y == 1 or x == 1 else blend(c, LINEN[2], 0.35)
                 elif rim == 2 and ((x if y in (2, 15) else y) % 4 < 2 or k and (x if y in (2, 15) else y) % 4 == 2):
-                    c = thread[2] if k else LINEN[2]
+                    c = thread[2] if k else blend(c, LINEN[1], 0.75)
                 img.putpixel((k * 24 + x, 48 + y), c)
     return img
 
@@ -807,13 +806,15 @@ def talk():
 PAPER = tones('5a4630', '9a8260', 'c4ae84', 'dccaa0', 'ecdfbe', 'f6edd4', 'fcf7e8')
 
 
-FIBRES = strokes(64, 64, 11, 0.012, (2, 4), 0.35)
-
-
-def sheet(x, y):
-    """A spot of cheap paper: even, and here and there a fibre in it."""
-    k = FIBRES[y % 64, x % 64]
-    return PAPER[7] if k == 0 else blend(PAPER[7], PAPER[8 if k > 0 else 6], 0.6)
+def sheet(x, y, seed=11):
+    """A spot of cheap paper: nearly even, with a fibre here and there, slantwise, and a cloudy place."""
+    c = blend(PAPER[7], PAPER[6], 0.18 + (_hash(x // 9, y // 7, seed + 3) % 5) * 0.05)
+    cx, cy = x // 8, y // 6
+    ox, oy, way = _hash(cx, cy, seed) % 5, _hash(cx, cy, seed + 1) % 4, 1 if _hash(cx, cy, seed + 2) % 2 else -1
+    dx, dy = x % 8 - ox, y % 6 - oy
+    if 0 <= dx < 4 and dy == (dx // 2) * way and _hash(cx, cy, seed + 5) % 3:
+        c = blend(c, PAPER[5] if _hash(cx, cy, seed + 6) % 4 else PAPER[4], 0.55)
+    return c
 
 
 @pic('gui/waking_note')
