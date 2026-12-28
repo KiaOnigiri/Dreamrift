@@ -347,7 +347,7 @@ public final class DevQuietTour {
 
     public static void reads(ServerPlayerEntity p) {
         p.stopRiding();
-        p.setStackInHand(Hand.MAIN_HAND, new ItemStack(QuietMore.LOGBOOK));
+        p.setStackInHand(Hand.MAIN_HAND, new ItemStack(QuietGear.LOGBOOK));
         p.interactionManager.interactItem(p, p.getServerWorld(), p.getMainHandStack(), Hand.MAIN_HAND);
     }
 
