@@ -514,13 +514,13 @@ public class PlushEntity extends PathAwareEntity implements Dreamt {
 
     // ------------------------------------------------------------------------------------------------ what he is made of
 
-    /** He cannot be hurt by whoever is fond of him, nor by a fall: he is stuffed. Fire is another matter. */
+    /** He cannot be hurt by whoever is fond of him, nor by a fall, nor choke in a wall: he is stuffed. Fire is another matter. */
     @Override
     public boolean damage(DamageSource source, float amount) {
         if (source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.isOf(DamageTypes.GENERIC_KILL)) {
             return super.damage(source, amount);
         }
-        if (QuietWorld.is(this.getWorld()) || source.isIn(DamageTypeTags.IS_FALL) || source.isIn(DamageTypeTags.IS_DROWNING) || source.isOf(DamageTypes.CACTUS) || source.isOf(DamageTypes.SWEET_BERRY_BUSH)
+        if (QuietWorld.is(this.getWorld()) || source.isIn(DamageTypeTags.IS_FALL) || source.isIn(DamageTypeTags.IS_DROWNING) || source.isOf(DamageTypes.IN_WALL) || source.isOf(DamageTypes.CACTUS) || source.isOf(DamageTypes.SWEET_BERRY_BUSH)
             || source.getAttacker() instanceof ServerPlayerEntity p && (this.owner == null || Foes.friend(p, this.owner))) {
             return false;
         }

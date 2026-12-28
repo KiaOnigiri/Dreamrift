@@ -231,7 +231,7 @@ final class DevQuietShots3 {
             w.setBlockState(b.add(0, 1, 4), Blocks.AIR.getDefaultState());
             w.setBlockState(b.add(1, 0, 6), Blocks.LANTERN.getDefaultState());
             PlushEntity e = QuietThings.PLUSH.create(w);
-            e.sets(p, Vec3d.ofBottomCenter(b.add(0, 0, 4)), 0.0F);
+            e.sets(p, Vec3d.ofBottomCenter(b.add(0, 0, 5)), 0.0F);
             w.spawnEntity(e);
             who[0] = e;
         });
@@ -275,7 +275,7 @@ final class DevQuietShots3 {
     private static void warden() {
         house("him below", 15200, (w, p) -> {
             for (BlockPos q : BlockPos.iterate(b.add(-4, -1, -4), b.add(4, 4, 4))) {
-                if (!w.getBlockState(q).isAir()) {
+                if (!w.getBlockState(q).isAir() && !q.equals(chair)) {
                     w.setBlockState(q, Blocks.DEEPSLATE_BRICKS.getDefaultState());
                 }
             }
