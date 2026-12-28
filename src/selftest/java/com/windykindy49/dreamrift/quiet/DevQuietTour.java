@@ -3,6 +3,8 @@ package com.windykindy49.dreamrift.quiet;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.forge.Forge;
+import com.windykindy49.dreamrift.forge.ForgeBlock;
 import com.windykindy49.dreamrift.item.MidnightItems;
 import com.windykindy49.dreamrift.plane.Nest;
 import com.windykindy49.dreamrift.quiet.block.ChairBlock;
@@ -12,6 +14,7 @@ import com.windykindy49.dreamrift.quiet.entity.WatchmanEntity;
 import com.windykindy49.dreamrift.quiet.guards.PlushEntity;
 import com.windykindy49.dreamrift.registry.ModBlocks;
 import com.windykindy49.dreamrift.registry.ModEntities;
+import com.windykindy49.dreamrift.registry.ModItems;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.block.Block;
@@ -25,6 +28,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -115,6 +119,15 @@ public final class DevQuietTour {
         } else {
             w.setBlockState(at, kind == EGG ? QuietThings.EGG.getDefaultState() : kind == FORGE ? ModBlocks.ONIRIC_FORGE.getDefaultState() : kind == SILK ? QuietMore.COCOON.getDefaultState()
                 : Blocks.SCULK_SHRIEKER.getDefaultState().with(SculkShriekerBlock.CAN_SUMMON, true));
+            if (kind == FORGE && w.getBlockEntity(at) instanceof ForgeBlock.Entity f) {
+                // (there is something in it that takes a night)
+                ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+                Forge.open(sword, 1);
+                Forge.Combo easy = Forge.combos().stream().filter(c -> !c.big() && c.essence().isEmpty() && c.vial() == 0 && c.catalysts().size() == 1 && Forge.fits(c.target(), sword)).findFirst().orElseThrow();
+                f.setStack(ForgeBlock.THING, sword);
+                f.setStack(ForgeBlock.CRYSTAL, new ItemStack(ModItems.MATURE_ONIRITE));
+                f.setStack(ForgeBlock.FIRST, easy.catalysts().get(0).getMatchingStacks()[0].copyWithCount(1));
+            }
         }
     }
 
@@ -312,6 +325,8 @@ public final class DevQuietTour {
     /** What has come of it stands about the house: whoever is of plush and carries somebody, a heart, the flags, the book in both hands, and a moth to fly on. */
     public static void things(ServerPlayerEntity one) {
         ServerWorld w = one.getServer().getOverworld();
+        // (by day, for whoever comes to him of an evening is put to bed)
+        w.setTimeOfDay(w.getTimeOfDay() / 24000L * 24000L + 30000L);
         w.setBlockState(b.add(-2, 0, 8), QuietMore.HEART.getDefaultState());
         w.setBlockState(b.add(2, 0, 8), QuietMore.COCOON.getDefaultState());
         Set<UUID> me = Set.of(one.getUuid());
@@ -332,10 +347,14 @@ public final class DevQuietTour {
         ServerWorld w = p.getServer().getOverworld();
         p.stopRiding();
         p.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+        // (it needs a while till its wings are dry)
+        MoonMothEntity m = QuietMore.MOON_MOTH.create(w);
+        m.refreshPositionAndAngles(b.getX() + who(p) * 5 - 2.0, b.getY(), b.getZ() + 12.5, 0.0F, 0.0F);
+        m.hatches(p.getUuid());
+        w.spawnEntity(m);
         if (who(p) == 0) {
             PlushEntity e = w.getEntitiesByClass(PlushEntity.class, new net.minecraft.util.math.Box(b).expand(24.0), x -> true).stream().findFirst().orElse(null);
             if (e != null) {
-                w.setTimeOfDay(w.getTimeOfDay() / 24000L * 24000L + 30000L);
                 p.networkHandler.requestTeleport(e.getX(), e.getY(), e.getZ() + 2.0, 180.0F, 0.0F);
                 e.interact(p, Hand.MAIN_HAND);
             }
@@ -356,10 +375,12 @@ public final class DevQuietTour {
         p.closeHandledScreen();
         p.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
         w.setTimeOfDay(w.getTimeOfDay() / 24000L * 24000L + 15200L);
-        MoonMothEntity m = QuietMore.MOON_MOTH.create(w);
+        MoonMothEntity m = w.getEntitiesByClass(MoonMothEntity.class, new net.minecraft.util.math.Box(b).expand(40.0), x -> x.isOwner(p)).stream().findFirst().orElse(null);
+        if (m == null) {
+            say(p, "has no moth");
+            return;
+        }
         m.refreshPositionAndAngles(b.getX() + who(p) * 5 - 2.0, b.getY() + 5.0, b.getZ() + 12.5, 0.0F, 0.0F);
-        m.hatches(p.getUuid());
-        w.spawnEntity(m);
         p.networkHandler.requestTeleport(m.getX(), m.getY(), m.getZ() + 0.6, 0.0F, -12.0F);
         m.interact(p, Hand.MAIN_HAND);
         say(p, "flies: " + p.hasVehicle());
