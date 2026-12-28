@@ -1,9 +1,6 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "dreamrift:quiet_feathers",
-      "required": false
-    }
+    "dreamrift:quiet_pillow_shot"
   ]
 }

@@ -1,10 +1,12 @@
 package com.windykindy49.dreamrift.guard;
 
+import com.windykindy49.dreamrift.quiet.Hearing;
 import com.windykindy49.dreamrift.quiet.QuietWorld;
 import com.windykindy49.dreamrift.quiet.Ripple;
 import java.util.function.Predicate;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.server.world.ServerWorld;
@@ -56,6 +58,11 @@ public final class Through {
         if (walls(world)) {
             Ripple.along(world, what, from, to);
         }
+    }
+
+    /** A blow that is hardly heard: of light, of a shadow, of wool. Whoever sleeps near by is not disturbed by it; what is of iron is struck without this. Whether it has gone home. */
+    public static boolean softly(LivingEntity e, DamageSource by, float much) {
+        return Hearing.softly(() -> e.damage(by, much));
     }
 
     /** What a shot runs into on its next step: whoever is in its way, or a wall, where walls are anything. Null, or a miss, if there is nothing. */

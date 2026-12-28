@@ -9,6 +9,7 @@ import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.event.GameEvent;
 
 /** An arrow of the hollow guard. It was never in anybody's quiver, so nobody can pick it up; and it goes past everyone it is not meant for, and through every wall where walls are nothing. */
 public final class GuardArrow extends ArrowEntity {
@@ -48,6 +49,10 @@ public final class GuardArrow extends ArrowEntity {
         this.baseTick();
         Vec3d v = this.getVelocity();
         if (!this.getWorld().isClient()) {
+            if (this.age <= 1) {
+                // (a string of a bow is heard, and iron on whoever is hit)
+                this.emitGameEvent(GameEvent.PROJECTILE_SHOOT, this.getOwner());
+            }
             if (Through.strikes(this, this::canHit) instanceof EntityHitResult hit) {
                 this.onCollision(hit);
             }

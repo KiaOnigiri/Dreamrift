@@ -209,6 +209,7 @@ public final class Muster extends PersistentState {
     public static void over(int place) {
         NIGHT.values().removeIf(p -> QuietWorld.placeAt(p.pos.getX()) == place);
         com.windykindy49.dreamrift.guard.shade.Tales.over(place);
+        Foes.over(place);
     }
 
     private static String name(ServerWorld world) {

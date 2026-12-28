@@ -8,6 +8,7 @@ import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.guard.night.Grounds;
 import com.windykindy49.dreamrift.guard.night.SpindleEntity;
+import com.windykindy49.dreamrift.quiet.QuietWorld;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -54,6 +55,8 @@ public class StorytellerEntity extends BlockEntity implements Dreamt {
     public static double HEARS = 12.0;
     /** How often the voice begins anew, in ticks. */
     static final int BREATH = 44;
+    /** For how many in a night one of them has a voice, whatever books are put on it. */
+    public static int VOICE = 24;
     /** Whoever is not in their place after so many ticks sits down where they are. */
     private static final int WALKS = 140;
     /** Every so many ticks it sees to those who have been called. */
@@ -80,6 +83,9 @@ public class StorytellerEntity extends BlockEntity implements Dreamt {
     private int page, since;
     private double farther = 1.0;
     private final Map<MobEntity, Seat> seats = new LinkedHashMap<>();
+    /** How many have sat before it, and in which night that was. */
+    private int spent;
+    private long spentIn = -1L;
     // ---- what whoever looks at it knows
     private int pages;
     private int[] listeners = new int[0];
@@ -108,6 +114,8 @@ public class StorytellerEntity extends BlockEntity implements Dreamt {
             this.listeners = nbt.getIntArray("Listeners");
         } else {
             this.holds(ItemStack.fromNbt(nbt.getCompound("Book")));
+            this.spent = nbt.getInt("Spent");
+            this.spentIn = nbt.contains("SpentIn") ? nbt.getLong("SpentIn") : -1L;
         }
     }
 
@@ -123,6 +131,14 @@ public class StorytellerEntity extends BlockEntity implements Dreamt {
     private NbtCompound writeWhatStays(NbtCompound nbt) {
         if (!this.book.isEmpty()) {
             nbt.put("Book", this.book.writeNbt(new NbtCompound()));
+        }
+        return this.writeVoice(nbt);
+    }
+
+    private NbtCompound writeVoice(NbtCompound nbt) {
+        if (this.spent > 0) {
+            nbt.putInt("Spent", this.spent);
+            nbt.putLong("SpentIn", this.spentIn);
         }
         return nbt;
     }
@@ -207,8 +223,15 @@ public class StorytellerEntity extends BlockEntity implements Dreamt {
         return was;
     }
 
-    /** What has been taken up has its book with it, if it is that of one whose guards keep what they have; else the book lies beside it. */
+    /** What has been taken up has its book with it, if it is that of one whose guards keep what they have; else the book lies beside it. (And one that has talked itself hoarse tonight is no less so for having been set down elsewhere.) */
     List<ItemStack> takenUp(List<ItemStack> all) {
+        if (this.world instanceof ServerWorld w && this.voice(w) < VOICE) {
+            for (ItemStack s : all) {
+                if (s.isOf(ShadeGuards.STORYTELLER_ITEM)) {
+                    BlockItem.setBlockEntityNbt(s, ShadeGuards.STORYTELLER_ENTITY, this.writeVoice(new NbtCompound()));
+                }
+            }
+        }
         if (this.book.isEmpty()) {
             return all;
         }
@@ -303,7 +326,26 @@ public class StorytellerEntity extends BlockEntity implements Dreamt {
 
     /** For how many more there is a place just now. */
     private int places(ServerWorld w) {
-        return this.oldStory() ? this.length() - this.seats.size() : Tales.room(w, this.pos, this.story);
+        return this.oldStory() ? this.length() - this.seats.size() : Math.min(Tales.room(w, this.pos, this.story), this.voice(w) - this.seats.size());
+    }
+
+    /** For how many more its voice lasts tonight. (On an island it is one night till the watch is over.) */
+    int voice(ServerWorld w) {
+        return this.spentIn == night(w) ? Math.max(0, VOICE - this.spent) : VOICE;
+    }
+
+    private static long night(ServerWorld w) {
+        return QuietWorld.is(w) ? -2L : Grounds.day(w);
+    }
+
+    /** All who sit here have had their share of it. */
+    private void speaks(ServerWorld w) {
+        if (this.oldStory() || this.seats.isEmpty()) {
+            return;
+        }
+        this.spent = (this.spentIn == night(w) ? this.spent : 0) + this.seats.size();
+        this.spentIn = night(w);
+        this.markDirty();
     }
 
     /** So many more have heard it. */
@@ -408,6 +450,7 @@ public class StorytellerEntity extends BlockEntity implements Dreamt {
      */
     private void lets(ServerWorld w, LivingEntity after, boolean spoilt) {
         int sat = this.seats.size();
+        this.speaks(w);
         for (MobEntity e : List.copyOf(this.seats.keySet())) {
             Tales.rises(e, this);
             if (after != null && Foes.monster(e) && e.canTarget(after)) {
@@ -457,6 +500,7 @@ public class StorytellerEntity extends BlockEntity implements Dreamt {
                 Tales.rises(e, this);
             }
         }
+        this.speaks(w);
         this.seats.clear();
         // (people remember it, and tell it to one another)
         this.heardBy(w, this.friendly ? this.length() : home);
@@ -482,7 +526,8 @@ public class StorytellerEntity extends BlockEntity implements Dreamt {
     }
 
     private boolean may(ServerWorld w, MobEntity e) {
-        return Tales.free(e) && !Mind.busy(e) && Mind.lets(e, Mind.Way.CALLED) && !e.isAiDisabled() && !e.hasVehicle() && !e.hasPassengers() && !e.isSubmergedInWater() && !SpindleEntity.caught(e)
+        // (whoever cannot forget what it has come for has no ears for a story: so it is with whatever has been wound up)
+        return Tales.free(e) && !Mind.busy(e) && Mind.lets(e, Mind.Way.CALLED) && Mind.lets(e, Mind.Way.LOST) && !e.isAiDisabled() && !e.hasVehicle() && !e.hasPassengers() && !e.isSubmergedInWater() && !SpindleEntity.caught(e)
             && (e instanceof Comer || w.isSpaceEmpty(e, e.getBoundingBox().contract(0.06)));
     }
 

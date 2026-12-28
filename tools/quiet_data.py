@@ -20,7 +20,9 @@ _add_tag('blocks', 'minecraft', 'mineable/axe', [f'{M}:quiet_chair'])
 # what burns with a flame, and can be blown out; and what flies about and stirs the air so that a draught is scattered by it
 tag('blocks', M, 'quiet_flames', ['minecraft:torch', 'minecraft:wall_torch', 'minecraft:soul_torch', 'minecraft:soul_wall_torch', 'minecraft:lantern', 'minecraft:soul_lantern', 'minecraft:campfire', 'minecraft:soul_campfire',
     'minecraft:jack_o_lantern', '#minecraft:candles', '#minecraft:candle_cakes'] + _may('night_candle', 'sleep_incense'))
-tag('entity_types', M, 'quiet_stirs_air', _may('quiet_feathers'))
+tag('entity_types', M, 'quiet_stirs_air', [f'{M}:quiet_pillow_shot'])
+# what strikes with nothing but light: that goes home even on a shadow
+tag('damage_type', M, 'of_light', [f'{M}:moon_seed'])
 # what one can set down on an island and take up again: what stands guard, or holds something that does; and, before the clock has struck ten, carpets and lamps. Nothing else gives way there
 tag('blocks', M, 'quiet_posts', [f'#{M}:guards'] + _may('moon_tub'))
 # (cloth that hangs in a window or a doorway: no draught comes through)

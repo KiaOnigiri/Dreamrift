@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.quiet.guards;
 
+import com.windykindy49.dreamrift.guard.Comer;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.quiet.QuietThings;
@@ -130,7 +131,7 @@ public class ThrowerBlock extends GuardBlock {
             Vec3d from = this.muzzle();
             LivingEntity best = null;
             double least = Double.MAX_VALUE;
-            List<LivingEntity> all = world.getEntitiesByClass(LivingEntity.class, new Box(this.pos).expand(FAR), e -> e.isAlive() && Foes.monster(e));
+            List<LivingEntity> all = world.getEntitiesByClass(LivingEntity.class, new Box(this.pos).expand(FAR), e -> Foes.monster(e, Comer.Blow.DOWN));
             for (LivingEntity e : all) {
                 double far = Math.sqrt(e.squaredDistanceTo(from));
                 if (far < NEAR || far > FAR || !this.sees(world, from, e)) {

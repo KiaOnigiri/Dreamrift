@@ -791,6 +791,7 @@ final class NumbersTable {
         Numbers.expose("guard.story_page", com.windykindy49.dreamrift.guard.shade.StorytellerEntity.class, "PAGE", "For how long a storyteller reads one page, in ticks.", 20.0, 2400.0);
         Numbers.expose("guard.story_pages", com.windykindy49.dreamrift.guard.shade.StorytellerEntity.class, "MOST", "How many pages of a book it reads at the most: a story has as many places in a night as pages are read of it.", 1.0, 16.0);
         Numbers.expose("guard.story_heard_at", com.windykindy49.dreamrift.guard.shade.StorytellerEntity.class, "HEARS", "How far it is heard, in blocks.", 2.0, 32.0);
+        Numbers.expose("guard.story_voice", com.windykindy49.dreamrift.guard.shade.StorytellerEntity.class, "VOICE", "For how many listeners a night one storyteller has a voice, whatever books are put on it.", 1.0, 1000.0);
         Numbers.expose("guard.story_letters", com.windykindy49.dreamrift.guard.shade.Tales.class, "LETTERS", "A page with fewer letters than this holds nobody.", 1.0, 500.0);
         Numbers.expose("guard.star_falls_one_night_in", com.windykindy49.dreamrift.guard.kept.FallenStar.class, "EVERY", "On one clear night of so many a star comes down near somebody; 0 and none ever does.", 0.0, 1000.0);
         Numbers.expose("guard.star_pieces", com.windykindy49.dreamrift.guard.kept.FallenStar.class, "PIECES", "Of how many pieces it is when it has fallen.", 1.0, 200.0);
@@ -844,6 +845,7 @@ final class NumbersTable {
         Numbers.expose("quiet.loud_block_broken", com.windykindy49.dreamrift.quiet.Hearing.class, "BROKEN", "How much of the depth of a sleep a block takes that is broken.", 0.0, 100.0);
         Numbers.expose("quiet.loud_door", com.windykindy49.dreamrift.quiet.Hearing.class, "DOOR", "How much of the depth of a sleep a door takes.", 0.0, 100.0);
         Numbers.expose("quiet.loud_bang", com.windykindy49.dreamrift.quiet.Hearing.class, "BANG", "How much of the depth of a sleep a blast takes.", 0.0, 100.0);
+        Numbers.expose("quiet.soft_blow", com.windykindy49.dreamrift.quiet.Hearing.class, "SOFT", "How loud it is beside a blow of iron when light strikes, or wool, or a shadow.", 0.0, 1.0);
         Numbers.expose("quiet.guard_costs", com.windykindy49.dreamrift.quiet.Guards.class, "PRICE", "How many drops of moonlight it takes to set a guard down on the island.", 0.0, 64.0);
         Numbers.expose("quiet.guard_mended", com.windykindy49.dreamrift.quiet.Guards.class, "MENDS", "How much strength a drop of moonlight gives back to a guard that lives.", 0.0, 200.0);
         Numbers.expose("quiet.pillow_hurts", com.windykindy49.dreamrift.quiet.PillowItem.class, "HARM", "How much harm a pillow does.", 0.0, 100.0);

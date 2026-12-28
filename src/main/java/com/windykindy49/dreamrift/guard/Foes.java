@@ -101,6 +101,15 @@ public final class Foes {
         return till != null;
     }
 
+    /** A watch is over, and nothing lies about on its island any more. */
+    static void over(int place) {
+        DOWN.forEach((world, there) -> {
+            if (QuietWorld.is(world)) {
+                there.keySet().removeIf(at -> QuietWorld.placeAt(at.getX()) == place);
+            }
+        });
+    }
+
     /** Points somebody out to every guard about, for so many ticks. */
     public static void mark(LivingEntity e, int ticks) {
         MARKED.merge(e, e.getWorld().getTime() + ticks, Math::max);
@@ -114,6 +123,11 @@ public final class Foes {
     /** A monster that is up and about: not one that is asleep or listens to a story, nor one that has been tamed; and never a boss of this mod. */
     public static boolean monster(LivingEntity e) {
         return e instanceof Monster && !boss(e) && e.isAlive() && !e.isSpectator() && !Slumber.sleeps(e) && !Tales.listens(e) && !(e instanceof Tameable t && t.getOwnerUuid() != null);
+    }
+
+    /** The same, for one who strikes with this: a monster that feels it. */
+    public static boolean monster(LivingEntity e, Comer.Blow with) {
+        return monster(e) && (!(e instanceof Comer c) || c.feels(with));
     }
 
     /** Whoever has walked into a dream unasked. He harms nobody with his hands; it is what he takes away. */

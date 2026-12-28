@@ -6,6 +6,7 @@ import com.windykindy49.dreamrift.core.Rules;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.entity.SleepingBodyEntity;
+import com.windykindy49.dreamrift.guard.Comer;
 import com.windykindy49.dreamrift.guard.Dreamt;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
@@ -286,7 +287,7 @@ public class HollowGuardEntity extends PathAwareEntity implements Dreamt {
 
     /** Whom it would raise its hand against, if they came near enough. */
     public boolean wants(LivingEntity e) {
-        return e != this && !(e instanceof HollowGuardEntity) && (Foes.monster(e) || this.minds() && this.fair() && Foes.stranger(e, this.owner));
+        return e != this && !(e instanceof HollowGuardEntity) && (Foes.monster(e, Comer.Blow.IRON) || this.minds() && this.fair() && Foes.stranger(e, this.owner));
     }
 
     /** Whether players are fought on this server at all. */

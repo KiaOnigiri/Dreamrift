@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.guard.shade;
 
+import com.windykindy49.dreamrift.guard.Comer;
 import com.windykindy49.dreamrift.guard.Dreamt;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
@@ -276,8 +277,8 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
             this.wiped(w);
             return true;
         }
-        // (by the first light it goes home; and where there is no floor any more there is nothing to be pinned to)
-        if (Grounds.day(w) > this.day || w.isSpaceEmpty(this, this.getBoundingBox().offset(0.0, -0.4, 0.0))) {
+        // (by the first light it goes home, but on an island, where it is night till the watch is over; and where there is no floor any more there is nothing to be pinned to)
+        if (Grounds.day(w) > this.day && !QuietWorld.is(w) || w.isSpaceEmpty(this, this.getBoundingBox().offset(0.0, -0.4, 0.0))) {
             this.home(w);
             return true;
         }
@@ -379,7 +380,7 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
 
     /** A monster; and whoever has been pointed out as an enemy, where players may fight. */
     private boolean foe(LivingEntity e) {
-        return Foes.monster(e) || Foes.marked(e) && Foes.stranger(e, this.owner()) && Grounds.war((ServerWorld)this.getWorld());
+        return Foes.monster(e, Comer.Blow.IRON) || Foes.marked(e) && Foes.stranger(e, this.owner()) && Grounds.war((ServerWorld)this.getWorld());
     }
 
     private Vec3d chest() {
@@ -414,7 +415,7 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
         // as hard as the arm was rested, like any blow
         float rested = 0.2F + s.rested * s.rested * 0.8F, hurts = (s.might * rested + EnchantmentHelper.getAttackDamage(s.hand, e.getGroup()) * s.rested) * STRENGTH;
         w.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(), ShadeGuards.SHADOW_STRIKES, SoundCategory.NEUTRAL, 0.8F, 0.92F + w.random.nextFloat() * 0.16F);
-        if (e.damage(ShadeGuards.byShadow(w), hurts)) {
+        if (Through.softly(e, ShadeGuards.byShadow(w), hurts)) {
             Vec3d v = e.getPos().subtract(this.getPos());
             e.takeKnockback(0.2 + (0.4 * s.rested + 0.5 * EnchantmentHelper.getLevel(net.minecraft.enchantment.Enchantments.KNOCKBACK, s.hand)) * STRENGTH, -v.x, -v.z);
             int fire = EnchantmentHelper.getLevel(net.minecraft.enchantment.Enchantments.FIRE_ASPECT, s.hand);

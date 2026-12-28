@@ -1065,6 +1065,7 @@
   "message.dreamrift.storyteller.not_yet": "You haven't finished the old story",
   "message.dreamrift.storyteller.nothing": "There is no story in it",
   "message.dreamrift.storyteller.told": "Everyone has heard this one tonight",
+  "message.dreamrift.storyteller.hoarse": "The storyteller has no voice left until morning",
   "advancement.dreamrift.story_heard.title": "And They Went Home",
   "advancement.dreamrift.story_heard.desc": "Let monsters hear a story of yours to its end",
   "item.dreamrift.fallen_star": "Fallen Star",

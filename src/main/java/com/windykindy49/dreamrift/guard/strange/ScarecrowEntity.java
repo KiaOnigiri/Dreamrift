@@ -50,7 +50,7 @@ import net.minecraft.world.WorldEvents;
 public class ScarecrowEntity extends StrangeBlockEntity {
     /** How far from its poles it goes, and how long after one of them it goes for the next, in ticks; whoever has more life left than MIGHT is too much for it; and what it costs a player. */
     public static double REACH = 16.0, MIGHT = 40.0, HARM = 8.0;
-    public static int EVERY = 240;
+    public static int EVERY = 600;
     /** How far about it nobody tramples a field, or eats what grows there, or comes down on anybody out of the sky. */
     public static int FIELD = 9;
     /** So high it is with its hat on. */

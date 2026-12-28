@@ -96,6 +96,12 @@ public class MoonSeedEntity extends ProjectileEntity {
         this.turnTo(v);
     }
 
+    /** (It bursts without a sound that anybody would wake of.) */
+    @Override
+    public boolean occludeVibrationSignals() {
+        return true;
+    }
+
     /** Whoever it was meant for; and any monster that gets in its way. */
     @Override
     protected boolean canHit(Entity e) {
@@ -112,7 +118,7 @@ public class MoonSeedEntity extends ProjectileEntity {
                 this.burst(hit.getPos());
                 return;
             }
-            if (e.damage(NightGuards.bySeed(w), MoonflowerEntity.HURTS)) {
+            if (Through.softly(e, NightGuards.bySeed(w), MoonflowerEntity.HURTS)) {
                 e.takeKnockback(0.12, -v.x, -v.z);
                 if (MoonflowerEntity.GLOWS > 0) {
                     e.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, MoonflowerEntity.GLOWS, 0, false, false, false));

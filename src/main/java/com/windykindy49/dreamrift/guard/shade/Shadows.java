@@ -114,9 +114,10 @@ public final class Shadows {
         return all;
     }
 
-    /** Whether they have been given it back by the mere end of what it was in: a dream, if no light has wiped it out there, or a watch. */
+    /** Whether it is theirs again: because it is morning, or by the mere end of what it was left in, a dream, if no light has wiped it out there, or a watch. */
     private static boolean over(ServerPlayerEntity p, NbtCompound n) {
-        return n.getBoolean("Lent") ? !OUT.containsKey(p.getUuid()) && !QuietWorld.is(p.getWorld()) : n.getBoolean("Dreamt") && !n.getBoolean("Out") && !SleepManager.isAsleep(p);
+        return n.getBoolean("Lent") ? !OUT.containsKey(p.getUuid()) && !QuietWorld.is(p.getWorld())
+            : Grounds.day(p.getServer().getOverworld()) > n.getLong("Day") || n.getBoolean("Dreamt") && !n.getBoolean("Out") && !SleepManager.isAsleep(p);
     }
 
     /** Tells one, or everybody, who has no shadow. */
@@ -143,7 +144,7 @@ public final class Shadows {
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             Dreamer d = DreamerState.peek(server, p.getUuid());
             NbtCompound n = without(d) ? d.memory.getCompound(KEY) : null;
-            if (n != null && (Grounds.day(server.getOverworld()) > n.getLong("Day") || over(p, n))) {
+            if (n != null && over(p, n)) {
                 // it is morning, or the dream is over in which it was left; if the shadow stands where nobody is, it finds that out by itself when somebody comes
                 PinnedShadowEntity s = OUT.get(p.getUuid());
                 if (s != null && !s.isRemoved() && s.getWorld() instanceof ServerWorld w) {

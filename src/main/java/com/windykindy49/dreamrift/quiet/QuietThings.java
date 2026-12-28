@@ -72,6 +72,8 @@ public final class QuietThings {
 
     /** What stands guard, in one's hand and on its feet; what else of the mod comes along to the island; and which of its blocks work there. */
     public static final TagKey<Item> GUARDS = TagKey.of(RegistryKeys.ITEM, Dreamrift.id("guards")), BRINGS = TagKey.of(RegistryKeys.ITEM, Dreamrift.id("quiet_brings"));
+    /** What strikes with nothing but light. */
+    public static final TagKey<net.minecraft.entity.damage.DamageType> OF_LIGHT = TagKey.of(RegistryKeys.DAMAGE_TYPE, Dreamrift.id("of_light"));
     public static final TagKey<EntityType<?>> GUARD_FOLK = TagKey.of(RegistryKeys.ENTITY_TYPE, Dreamrift.id("guards"));
     /** What burns with a flame that can be blown out; and whatever flies and stirs the air so that a draught is scattered by it. */
     public static final TagKey<Block> FLAMES = TagKey.of(RegistryKeys.BLOCK, Dreamrift.id("quiet_flames"));

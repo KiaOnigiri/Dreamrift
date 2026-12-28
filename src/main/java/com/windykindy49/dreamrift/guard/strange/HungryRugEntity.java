@@ -4,6 +4,7 @@ import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.guard.strange.HungryRugBlock.Mood;
 import com.windykindy49.dreamrift.guard.watch.HollowGuardEntity;
 import com.windykindy49.dreamrift.guard.watch.Owls;
@@ -224,7 +225,7 @@ public class HungryRugEntity extends StrangeBlockEntity {
             world.addSyncedBlockEvent(this.pos, this.getCachedState().getBlock(), SQUEEZES, 0);
             this.say(world, Strange.RUG_SQUEEZES, 0.7F, 0.9F + world.random.nextFloat() * 0.2F);
             if (this.foe && SQUEEZE > 0.0 && e.getHealth() > SQUEEZE + 0.5) {
-                e.damage(world.getDamageSources().create(Strange.SQUEEZED), (float)SQUEEZE);
+                Through.softly(e, world.getDamageSources().create(Strange.SQUEEZED), (float)SQUEEZE);
             }
         }
         if (world.getTime() >= this.until) {

@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.guard.night;
 
 import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.core.Sonnik;
+import com.windykindy49.dreamrift.guard.Comer;
 import com.windykindy49.dreamrift.guard.Dreamt;
 import com.windykindy49.dreamrift.guard.Fitted;
 import com.windykindy49.dreamrift.guard.Foes;
@@ -384,7 +385,7 @@ public class MoonflowerEntity extends BlockEntity implements Dreamt, Fitted {
     private boolean foe(LivingEntity e, Vec3d from) {
         boolean marked = Foes.marked(e);
         double reach = (marked ? Math.max(MARKED, REACH) : REACH) * this.farther;
-        return middle(e).squaredDistanceTo(from) <= reach * reach && (Foes.monster(e) || marked && Foes.stranger(e, this.owner) && Grounds.war((ServerWorld)this.world));
+        return middle(e).squaredDistanceTo(from) <= reach * reach && (Foes.monster(e, Comer.Blow.LIGHT) || marked && Foes.stranger(e, this.owner) && Grounds.war((ServerWorld)this.world));
     }
 
     private static boolean sees(ServerWorld world, Vec3d from, LivingEntity e) {

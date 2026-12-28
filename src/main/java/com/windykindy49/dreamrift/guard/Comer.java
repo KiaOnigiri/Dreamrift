@@ -11,6 +11,16 @@ import net.minecraft.util.math.Vec3d;
  * and how well each of these works with it; everything that stands guard then works with it at once.
  */
 public interface Comer {
+    /** With what one of them can be struck. */
+    enum Blow {
+        /** A blade, an arrow, a hand; and the shadow of these. */
+        IRON,
+        /** A seed of a moonflower: light that strikes. */
+        LIGHT,
+        /** What a pillow is stuffed with. */
+        DOWN
+    }
+
     /** What it has come for: where that is at this moment. Null if it wants nothing, or nothing any more. */
     Vec3d wants();
 
@@ -23,6 +33,11 @@ public interface Comer {
     /** How well this works with it just now: for what part of the time that is asked for it lets itself be kept so. 0: not at all; 1: as long as one likes; more than 1: it is fond of it. */
     default float yields(Mind.Way way) {
         return 1.0F;
+    }
+
+    /** Whether a blow of this kind does it any harm. Whoever strikes or shoots asks that first (see {@link Foes#monster(net.minecraft.entity.LivingEntity, Blow)}), and leaves alone whom nothing of the kind can harm. */
+    default boolean feels(Blow with) {
+        return true;
     }
 
     /** It goes towards a place that is not what it came for, in its own way; called every tick for as long as it does. {@code pace} is beside its own. */

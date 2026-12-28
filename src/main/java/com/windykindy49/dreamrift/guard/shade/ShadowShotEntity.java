@@ -52,13 +52,14 @@ public class ShadowShotEntity extends ProjectileEntity {
 
     @Override
     public void tick() {
-        super.tick();
+        // (nobody hears the shadow of an arrow fly)
+        this.baseTick();
         Vec3d v = this.getVelocity();
         if (this.getWorld() instanceof ServerWorld w) {
             HitResult hit = Through.strikes(this, this::canHit);
             if (hit != null && hit.getType() != HitResult.Type.MISS || this.age > LIVES) {
                 if (hit instanceof EntityHitResult e && e.getEntity() instanceof LivingEntity l && !Foes.hushed(w, this.getPos())) {
-                    l.damage(ShadeGuards.byShadow(w), this.hurts);
+                    Through.softly(l, ShadeGuards.byShadow(w), this.hurts);
                 }
                 w.playSound(null, this.getX(), this.getY(), this.getZ(), ShadeGuards.SHADOW_STRIKES, SoundCategory.NEUTRAL, 0.5F, 1.4F);
                 this.discard();

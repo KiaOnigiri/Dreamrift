@@ -1,8 +1,10 @@
 package com.windykindy49.dreamrift.quiet;
 
+import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.item.MidnightItems;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
@@ -35,10 +37,14 @@ public final class Hearing implements GameEventListener {
     public static int NEAR = 8, FAR = 16;
     /** How much of the depth of a sleep the common noises take away: a step, a blow, a block set down, one broken, a door, a bang. */
     public static double STEP = 0.55, BLOW = 2.6, SET = 3.6, BROKEN = 4.6, DOOR = 3.0, BANG = 45.0;
+    /** How loud it is beside one of iron when something strikes that is of light, of wool, or only a shadow: so do those who stand guard and are no smiths. */
+    public static double SOFT = 0.12;
     private static final Map<GameEvent, Double> LOUD = new HashMap<>();
 
     /** A blow with something that makes no sound is being struck: nothing of it is heard. */
     static boolean hush;
+    /** And one with something that makes hardly any. */
+    private static boolean soft;
 
     private final Duty duty;
     private final PositionSource at;
@@ -49,6 +55,17 @@ public final class Hearing implements GameEventListener {
         this.duty = duty;
         this.bed = bed;
         this.at = new BlockPositionSource(bed);
+    }
+
+    /** Strikes such a blow. Whether it has gone home. */
+    public static boolean softly(BooleanSupplier blow) {
+        boolean was = soft;
+        soft = true;
+        try {
+            return blow.getAsBoolean();
+        } finally {
+            soft = was;
+        }
     }
 
     private static double loud(GameEvent event) {
@@ -149,6 +166,9 @@ public final class Hearing implements GameEventListener {
         }
         if (step) {
             loud *= this.tread(who);
+        } else if (soft || who == null && world.getBlockState(BlockPos.ofFloored(at)).isIn(Muster.GUARDS)) {
+            // (what a flower lets go of rustles, and no more)
+            loud *= SOFT;
         }
         loud *= far <= NEAR ? 1.0 : 1.0 - 0.85 * (far - NEAR) / Math.max(1.0, FAR - NEAR);
         if (loud <= 0.0 || deadened(world, at, Vec3d.ofCenter(this.bed))) {
