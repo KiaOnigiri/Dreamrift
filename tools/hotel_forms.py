@@ -425,17 +425,20 @@ import hotel_forms2, hotel_forms3, hotel_forms4
 POSES['paperer'] = [{'spine': {'move': (0, 4, 0), 'rot': (10, 0, 0)}, 'jaw': {'rot': (14, 0, 0)}, 'hole': H, 'left_arm': {'rot': (0, 0, -8)}, 'left_fore': {'rot': (-20, 0, 0)}, 'left_hand': {'move': (0, 0, -4)}, 'right_arm': {'rot': (0, 0, 8)}, 'right_fore': {'rot': (-20, 0, 0)}, 'right_hand': {'move': (0, 0, -4)}}]
 
 def write_java():
-    body = '\n\n'.join(MODELS[n].java() for n in MODELS)
+    body = '\n\n'.join(MODELS[n].java(seen_through=True) for n in MODELS)
     text = '''package com.windykindy49.dreamrift.hotel.client;
 
+import java.util.Set;
 ''' + ('import net.minecraft.client.model.Dilation;\n' if 'new Dilation' in body else '') + '''import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.util.math.Direction;
 
 /** Written by tools/hotel_forms.py, which draws the skins as well: the forms of whoever serves in the hotel, or walks there. Not to be edited by hand. */
 final class HotelForms {
+''' + ''.join(f'    private static final Set<Direction> {n} = Set.of(Direction.{d});\n' for n, d in (('ONE', 'WEST'), ('OTHER', 'EAST'), ('TOP', 'DOWN'), ('UNDER', 'UP'), ('FORE', 'NORTH'), ('HIND', 'SOUTH')) if f', {n})' in body) + '''
     private HotelForms() {
     }
 
