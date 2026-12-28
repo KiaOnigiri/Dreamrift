@@ -91,7 +91,7 @@ public final class OwnOpen {
         Suite.Hung h = s.doors.get(0);
         ServerWorld w = p.getServer().getOverworld();
         BlockState st = w.getBlockState(h.pos);
-        Own.in(p, new Own.Place(s, h, w, h.pos, Own.Kind.TRUE), h.side.getOpposite(), s.entry(), 0.0F);
+        Own.in(p, new Own.Place(s, h, w, h.pos, Own.Kind.TRUE), h.side.getOpposite(), s.entry(Own.world(p.getServer())), 0.0F);
         Gate.wear(Own.world(p.getServer()), s.door(), st.getBlock() instanceof DoorBlock ? st : net.minecraft.block.Blocks.OAK_DOOR.getDefaultState(), h.side.getOpposite(), s, false);
     }
 

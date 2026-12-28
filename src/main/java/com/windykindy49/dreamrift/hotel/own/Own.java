@@ -1035,7 +1035,7 @@ public final class Own {
         if (s != null) {
             ASTRAY.remove(p.getUuid());
             if (!s.contains(p.getPos()) && Gate.of(s) == null || p.getY() < Suite.FLOOR - 6) {
-                Vec3d at = s.entry();
+                Vec3d at = s.entry(p.getWorld());
                 p.requestTeleport(at.x, at.y, at.z);
                 p.setVelocity(Vec3d.ZERO);
                 p.velocityModified = true;
@@ -1277,7 +1277,7 @@ public final class Own {
                     } else {
                         if (!p.hasVehicle() && !p.getWorld().isSpaceEmpty(p)) {
                             // (the walls have been moved out in the meantime, and something stands where they stood)
-                            Vec3d at = s.entry();
+                            Vec3d at = s.entry(p.getWorld());
                             p.requestTeleport(at.x, at.y, at.z);
                         }
                         welcome(p, s);

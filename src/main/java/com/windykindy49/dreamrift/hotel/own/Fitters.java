@@ -284,7 +284,7 @@ final class Fitters {
         }
         // whoever has been left here and is in the middle of a wall now, or of a shelf, waits by the door
         for (LivingEntity e : this.world.getEntitiesByClass(LivingEntity.class, this.suite.space(this.to), LivingEntity::isInsideWall)) {
-            Vec3d at = this.suite.entry();
+            Vec3d at = this.suite.entry(this.world);
             e.refreshPositionAndAngles(at.x, at.y, at.z, e.getYaw(), e.getPitch());
         }
         this.suite.laid = this.to;
