@@ -216,6 +216,12 @@ final class DevQuietFirm {
             check("no water is poured out", at(isl(6, 0, 6)).isAir());
             sets(new ItemStack(Items.FLINT_AND_STEEL), isl(6, -1, 6), Direction.UP);
             sets(new ItemStack(Items.FLINT_AND_STEEL), isl(10, 0, 8), Direction.UP);
+            // (what does something for good, or leads elsewhere, may still lie in a chest there, or in a bag one has with one)
+            p.setStackInHand(Hand.MAIN_HAND, new ItemStack(QuietThings.TROPHY));
+            p.interactionManager.interactItem(p, duty.world, p.getMainHandStack(), Hand.MAIN_HAND);
+            check("what would be done for good is not done there", p.getMainHandStack().getCount() == 1 && !DreamerState.of(p).known.contains("trophy.dreamrift:first_cockerel"));
+            check("what one can set down there does what it does, and so does whatever one has come with", Pockets.works(new ItemStack(QuietThings.UNFADING_ITEM)) && Pockets.works(new ItemStack(QuietThings.PILLOW))
+                && Pockets.works(new ItemStack(Items.BOW)) && Pockets.works(ItemStack.EMPTY) && !Pockets.works(new ItemStack(Items.ENDER_CHEST)));
             check("no fire is laid, and nothing goes off", at(isl(6, 0, 6)).isAir() && at(isl(10, 0, 8)).isOf(Blocks.TNT) && duty.world.getEntitiesByClass(TntEntity.class, new Box(isl(0, 0, 0)).expand(30.0), e -> true).isEmpty());
         });
         // ---- what one has brought along

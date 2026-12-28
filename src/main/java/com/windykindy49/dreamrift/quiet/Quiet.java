@@ -180,7 +180,10 @@ public final class Quiet {
             }
             // what is kept in an End chest is the same everywhere, and what the mod's own things do is done for good, wherever they are
             if (state.isOf(Blocks.ENDER_CHEST) || own(state) && !state.isIn(QuietThings.WORKS)) {
-                return player.isSneaking() && !player.getStackInHand(hand).isEmpty() ? ActionResult.PASS : ActionResult.SUCCESS;
+                return player.isSneaking() && !player.getStackInHand(hand).isEmpty() && Pockets.works(player.getStackInHand(hand)) ? ActionResult.PASS : ActionResult.SUCCESS;
+            }
+            if (!Pockets.works(player.getStackInHand(hand))) {
+                return ActionResult.FAIL;
             }
             return Guards.sets(player, world, hand, hit.getPos());
         });
@@ -192,7 +195,7 @@ public final class Quiet {
             if (throwsAt(player, held) || throwsSnail(player)) {
                 return TypedActionResult.success(held);
             }
-            return player instanceof ServerPlayerEntity sp && Duty.busy(sp) ? TypedActionResult.fail(held) : TypedActionResult.pass(held);
+            return player instanceof ServerPlayerEntity sp && Duty.busy(sp) || !Pockets.works(held) ? TypedActionResult.fail(held) : TypedActionResult.pass(held);
         });
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (player.isSpectator()) {
@@ -219,6 +222,9 @@ public final class Quiet {
             }
             if (QuietWorld.is(world) && !player.isSpectator() && entity instanceof net.minecraft.entity.decoration.ArmorStandEntity && player.getStackInHand(hand).isIn(QuietThings.GUARDS)) {
                 return Guards.sets(player, world, hand, entity.getPos());
+            }
+            if (QuietWorld.is(world) && !player.isSpectator() && !(entity instanceof WardEntity) && !Pockets.works(player.getStackInHand(hand))) {
+                return ActionResult.FAIL;
             }
             if (!QuietWorld.is(world) || player.isSpectator() || !player.getStackInHand(hand).isOf(QuietThings.MOONLIGHT) || !(entity instanceof LivingEntity guard) || !Guards.is(guard)) {
                 return ActionResult.PASS;

@@ -46,6 +46,14 @@ final class Pockets {
         return s.getItem() instanceof ToolItem || s.getItem() instanceof ArmorItem || s.getItem() instanceof RangedWeaponItem || s.getItem() instanceof ShieldItem || s.isFood();
     }
 
+    /**
+     * Whether a thing does there what it does: whatever comes along, what one is given there, and what can be taken up there and set down again. Anything else one may find in a bag or a chest there is only a picture of
+     * itself: what it would do would be done for good, or to what is kept elsewhere.
+     */
+    static boolean works(ItemStack s) {
+        return comes(s) || s.isOf(QuietThings.PILLOW) || s.isOf(QuietThings.MOONLIGHT) || s.getItem() instanceof BlockItem b && b.getBlock().getDefaultState().isIn(Firm.SETS);
+    }
+
     /** Somebody has come: with all that comes along, with the pillow off their chair in their hands, and a little moonlight. */
     static void fill(ServerPlayerEntity p) {
         PlayerInventory inv = p.getInventory();
