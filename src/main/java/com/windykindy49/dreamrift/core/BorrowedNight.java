@@ -314,6 +314,11 @@ public final class BorrowedNight extends PersistentState {
             b.grip = 0.0F;
             return;
         }
+        if (state.get(MoonNailBlock.HOLDS)) {
+            // it came out while the world was not awake here, and only has the look of holding the moon yet
+            world.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
+            return;
+        }
         MoonNailBlock.Grade grade = ((MoonNailBlock)state.getBlock()).grade;
         String no = grade.holds() <= 0 || hour(world) < 0L || !open(world, pos.up()) ? "no_moon" : b.nail != null ? "nailed" : b.debt > 0 ? "owed" : null;
         if (no != null) {
