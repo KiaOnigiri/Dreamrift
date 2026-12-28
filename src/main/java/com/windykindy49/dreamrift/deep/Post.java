@@ -122,7 +122,8 @@ public final class Post {
             }
         }
         BlockPos rails = new BlockPos(ocean.x() + TrainEntity.STANDS, White.TOP + 1, ocean.z() + White.RAILS);
-        if (DeepLife.there(deep, rails) && deep.getEntitiesByClass(TrainEntity.class, new Box(rails).expand(60.0, 12.0, 12.0), t -> !t.isRemoved()).isEmpty()) {
+        // (what it is made of when one runs against it reaches fifteen blocks to either side)
+        if (DeepLife.there(deep, rails) && DeepLife.there(deep, rails.west(16)) && DeepLife.there(deep, rails.east(16)) && deep.getEntitiesByClass(TrainEntity.class, new Box(rails).expand(60.0, 12.0, 12.0), t -> !t.isRemoved()).isEmpty()) {
             TrainEntity t = DeepThings.TRAIN.create(deep);
             t.refreshPositionAndAngles(rails.getX() + 0.5, White.TOP + 1, rails.getZ() + 0.5, -90.0F, 0.0F);
             t.aboard(ocean.post & 31);

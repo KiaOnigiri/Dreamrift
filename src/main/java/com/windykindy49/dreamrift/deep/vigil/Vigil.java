@@ -1027,7 +1027,7 @@ public final class Vigil {
             UUID who = p.getUuid();
             this.carried.add(who);
             p.stopRiding();
-            Deep.behindVeil(p, () -> {
+            Deep.behindVeil(p, () -> Ground.comes(deep, BlockPos.ofFloored(spot), 1), () -> {
                 this.carried.remove(who);
                 DeepNet.veil(p, true);
                 deep.getChunk(BlockPos.ofFloored(spot));
