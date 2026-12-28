@@ -36,6 +36,38 @@ def tidy(a):
     return np.where(lone, near[2], a)
 
 
+L0, L1 = (np.array(q) / np.linalg.norm(q) for q in ((0.2, -1.0, -0.7), (-0.2, -1.0, 0.7)))
+
+
+def lit(n):
+    """How much of the light of the game falls on a side that looks this way (y goes down)."""
+    return np.minimum(1.0, 0.4 + 0.6 * (np.maximum(0, n @ L0) + np.maximum(0, n @ L1)))
+
+
+def seen(v, rp, step, n):
+    """v made lighter or darker just so far that one sees it from near by: so many steps of 255 as it looks lit, be it on the dark or on the pale end of the ramp. Fewer than seven are lost on whoever looks."""
+    m = len(rp) - 1; tone = rp @ np.array([0.299, 0.587, 0.114]); step = np.broadcast_to(np.asarray(step, dtype=float), v.shape)
+    i = np.rint(np.clip(v, 0, 1) * m).astype(int); want = tone[i] + step / lit(n)
+    return np.where(np.abs(step) < 0.5, v, np.abs(tone[None, :] - want[:, None]).argmin(1) / m)
+
+
+def flecks(t, seed, many=0.5, pale=0.5, cell=(6, 5), crowd=0.0):
+    """Wear, fleck by fleck: two to four texels each, 1 where it is rubbed pale, -1 where it has darkened, else 0. many: how often there is one in a field of this size; crowd: how far they keep together."""
+    w, h = cell; f = t.f.astype(int); cx = np.floor(t.fx / w).astype(int); y = t.fy + (cx % 2) * (h // 2); cy = np.floor(y / h).astype(int); d = lambda k: dice(cx, cy, f, seed=seed + k)
+    dx, dy = t.fx - cx * w - np.floor(d(1) * (w - 2)), y - cy * h - np.floor(d(2) * (h - 1)); kind = np.floor(d(3) * 5).astype(int)
+    on = np.select([kind == 0, kind == 1, kind == 2, kind == 3], [(dy == 0) & (dx >= 0) & (dx < 2), (dy == 0) & (dx >= 0) & (dx < 3), (dx >= 0) & (dx < 2) & (dy >= 0) & (dy < 2) & (dx + dy < 2), (dx == 0) & (dy >= 0) & (dy < 2)],
+                   (dx >= 0) & (dx < 2) & (dy >= 0) & (dy < 2))
+    here = d(4) < many * (1.0 if not crowd else np.clip(1.0 + crowd * (noise3(t.p, 14.0, seed) - 0.5) * 4, 0, 2))
+    return np.where(on & here, np.where(d(5) < pale, 1, -1), 0)
+
+
+def drips(t, seed, many=0.16, long=(3, 9), start=0):
+    """What has run down an upright side from its upper edge: in some columns, to where it dried."""
+    along = np.floor(np.where(np.abs(t.n[:, 0]) > 0.5, t.p[:, 2], t.p[:, 0])).astype(int); face = t.f.astype(int)
+    down = t.fy - start - (dice(along, face, seed=seed + 1) * 2.0)
+    return (np.abs(t.n[:, 1]) < 0.5) & (dice(along, face, seed=seed) < many) & (down >= 0) & (down < long[0] + dice(along, face, seed=seed + 2) * (long[1] - long[0]))
+
+
 class Coat:
     """What a box is made of. ramp: its tones from dark to light. round, lift, contrast, rise, shade: as in form.Stuff. detail(g, t, v): gives back the light with what is drawn on it, and
     layers of another colour over it, [(where, ramp, light)]; where may be None for everywhere."""

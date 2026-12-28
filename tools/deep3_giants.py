@@ -6,7 +6,7 @@ import math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import deep2_giants as D
-from deep2_giants import Coat, Giant, ramp, dice
+from deep2_giants import Coat, Giant, ramp, dice, seen, flecks, drips
 from form import FACES, noise3
 
 # ================================================================ the wings: outlines (x out from the shoulder, z backwards), and in how many strips each bends
@@ -309,12 +309,34 @@ def boilered(g, t, v):
     layers.append((band & ~np.isin(t.f, (3, 5)), BRASS, 0.55 + (v - 0.45) * 0.9))
     rivet = band & (np.floor(np.where(np.abs(t.n[:, 1]) > 0.5, t.p[:, 0], t.p[:, 1]) + 60).astype(int) % 4 == 0)
     layers.append((rivet, BRASS, 0.86))
+    # it has been out in all weathers: flecks rubbed pale and flecks of soot, streaks from under the snow, a broken gleam along its flank, and between two bands a seam with rivets
+    side = np.abs(t.n[:, 0]) > 0.5; way = flecks(t, 73, 0.80, 0.5) * 1.0; way = np.where(drips(t, 81, 0.13, (3, 8), 2), -1.0, way)
+    way = np.where(side & (t.fy == 4) & (dice(np.floor(z / 4), seed=83) > 0.42), 1.2, way); seam = np.abs(((z + 700) % 23.0) - 0.5) < 0.6; v = seen(v, GREEN, way * 11.0, t.n)
+    nail = seam & ~np.isin(t.f, (3, 5)); layers.insert(0, (nail & (t.fy % 3 == 1), GREEN, seen(v, GREEN, 12.0, t.n))); layers.insert(1, (nail & (t.fy % 3 == 2), GREEN, seen(v, GREEN, -9.0, t.n)))
     return snowed(t, v, layers)
 
 
 def ironed(g, t, v):
-    n = noise3(t.p, 2.2, 13); v = v + np.where(n > 0.72, 0.06, 0.0)
-    return snowed(t, v, [])
+    n = noise3(t.p, 2.2, 13); v = v + np.where(n > 0.72, 0.06, 0.0); layers = []
+    if re.match('smokebox|cylinder|bunker|chimney|face|van_box|coach_box', t.name): v = rubbed(g, t, v)
+    if re.match('smokebox|cylinder', t.name):
+        # a row of rivets along both its ends, each with its shadow
+        up = np.abs(t.n[:, 1]) < 0.5; end = up & (np.abs(t.n[:, 0]) > 0.5) & ((t.fx == 1) | (t.fx == t.fw - 2))
+        layers.append((end & (t.fy % 3 == 1), IRON, seen(v, IRON, 11.0, t.n))); layers.append((end & (t.fy % 3 == 2), IRON, seen(v, IRON, -9.0, t.n)))
+    return snowed(t, v, layers)
+
+
+def rubbed(g, t, v, step=11.0, many=0.13):
+    """Iron that has been out in all weathers: spots rubbed pale and spots of soot, streaks down its sides, its edges worn bright here and there."""
+    way = flecks(t, 87, 0.90, 0.55, (5, 4)) * 1.0; way = np.where(drips(t, 89, many, (3, 7), 1), -1.0, way)
+    edge = (np.abs(t.n[:, 1]) < 0.5) & ((t.fx == 0) | (t.fx == t.fw - 1) | (t.fy == t.fh - 1)) & (dice(np.floor((t.fx + t.fy) / 3), t.f.astype(int), seed=91) > 0.5)
+    return seen(v, g.stuff[t.name].ramp, np.where(edge, 0.9, way) * step, t.n)
+
+
+def framed(g, t, v):
+    """The long irons under a carriage: a rivet every so far with a stain under it, and wear."""
+    v = rubbed(g, t, v, 10.5, 0.10); up = np.abs(t.n[:, 1]) < 0.5; k = np.floor(t.fx + 3).astype(int) % 7
+    return v, [(up & (k == 0) & (t.fy == 1), IRON, seen(v, IRON, 12.0, t.n)), (up & (k == 0) & (t.fy == 2), IRON, seen(v, IRON, -9.0, t.n))]
 
 
 def blackened(g, t, v):
@@ -336,6 +358,11 @@ def cabbed(g, t, v):
     layers.append((line, BRASS, 0.72))
     if n == 'cab':                                                             # two round windows look ahead over the boiler
         d = np.hypot(x - 9.5, y + 23.5); layers.append((d < 4.2, BRASS, 0.62)); layers.append((d < 3.2, LAMP, 0.72 - 0.05 * d))
+    # rubbed pale and sooty in spots, streaks from under the snow, the edges worn, and a row of rivets down each end of a wall
+    way = flecks(t, 93, 0.90, 0.52, (6, 4)) * 1.0; way = np.where(drips(t, 95, 0.12, (3, 9), 2), -1.0, way); up = np.abs(t.n[:, 1]) < 0.5
+    way = np.where(up & ((t.fx == 0) | (t.fx == t.fw - 1) | (t.fy == t.fh - 1)) & (dice(np.floor((t.fx + t.fy) / 3), t.f.astype(int), seed=97) > 0.5), 0.9, way); v = seen(v, GREEN, way * 11.5, t.n)
+    if n in ('cab.1', 'cab.2', 'cab.3'):
+        end = up & ((t.fx == 2) | (t.fx == t.fw - 3)); layers.insert(0, (end & (t.fy % 4 == 1), GREEN, seen(v, GREEN, 11.0, t.n))); layers.insert(1, (end & (t.fy % 4 == 2), GREEN, seen(v, GREEN, -9.0, t.n)))
     if n == 'cab.11':                                                          # a lit window looks back over the coal
         layers.append(((np.abs(x) < 9) & (y > -22) & (y < -10), LAMP, 0.58 - 0.012 * np.abs(x) * 2)); layers.append(((np.abs(x) < 9) & (y > -22) & (y < -10) & ((np.floor(x) == 0) | (np.floor(x) == 8)), WOOD, 0.4))
     return snowed(t, v, layers)
@@ -393,7 +420,7 @@ def train():
     g.coat('dome', base.but(ramp=BRASS, round=0.7, detail=ironed)); g.coat('rail', base.but(ramp=BRASS)); g.coat('boards', base.but(detail=ironed)); g.coat('cab', base.but(ramp=GREEN, detail=cabbed)); g.coat('cab_roof', base.but(ramp=GREEN, detail=roofed)); g.coat('fire', base.but(ramp=FIRE, lift=0.3, shade=0.0))
     g.coat('coal', base.but(lift=-0.12, grain=(1.6, 0.25))); g.coat('beam', base.but(ramp=WINE, lift=0.05)); g.coat('drive|idle', base.but(detail=wheeled, shade=0.1)); g.coat('rod|piston', base.but(lift=0.25))
     g.coat('van_body|coach_body', base.but(ramp=WINE, round=0.05, detail=walled, contrast=0.7)); g.coat('coach_body', base.but(ramp=GREEN, round=0.05, detail=walled, contrast=0.7)); g.coat('van_roof|coach_roof', base.but(detail=roofed)); g.coat('van_door', base.but(ramp=WINE, detail=doored, lift=0.04)); g.coat('coach_door', base.but(ramp=WOOD, detail=doored))
-    g.coat('van_lamp|tail_lamp', base.but(ramp=BRASS, detail=lamped)); g.coat('coach_vent|coach_box|van_box', base.but(detail=ironed)); g.coat('coach_post|coach_rail', base.but(ramp=BRASS)); g.coat('van$|coach$|engine$|link|pad|buffer|step', base)
+    g.coat('van_lamp|tail_lamp', base.but(ramp=BRASS, detail=lamped)); g.coat('coach_vent|coach_box|van_box', base.but(detail=ironed)); g.coat('coach_post|coach_rail', base.but(ramp=BRASS)); g.coat('link|pad|buffer|step', base); g.coat('van$|coach$|engine$', base.but(detail=framed))
     g.brush(); g.save('train')
     # what of it gives light: the panes, the lamps, the fire
     img = g.img.copy(); keep = np.zeros(img.shape[:2], bool)
