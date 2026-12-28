@@ -476,6 +476,23 @@ public final class SleepManager {
         }
     }
 
+    /**
+     * What somebody has in hand over an open board, or has laid out to make something of, goes back into their pockets before these are changed for the others. The game does so itself, but not before they
+     * are taken out of the one world: then it falls to the ground there, in a dream that is taken down or beside a body that cannot pick it up, and a board writes down what lay on it after the reckoning.
+     */
+    private static void shut(ServerPlayerEntity player) {
+        net.minecraft.screen.ScreenHandler board = player.currentScreenHandler;
+        ItemStack held = board.getCursorStack();
+        if (!held.isEmpty()) {
+            board.setCursorStack(ItemStack.EMPTY);
+            player.getInventory().offerOrDrop(held);
+        }
+        if (board != player.playerScreenHandler) {
+            player.closeHandledScreen();
+        }
+        player.playerScreenHandler.onClosed(player);
+    }
+
     /** The plot of the dream this dreamer is in: their own, or their host's when they sleep as someone's guest. */
     public static int plotOf(Dreamer d) {
         return (d.guestOf != null || d.terror != null) && d.guestPlot >= 0 ? d.guestPlot : d.plot;
@@ -658,6 +675,7 @@ public final class SleepManager {
         if (isAsleep(player) || DreamWorld.isDreamWorld(player.getWorld()) || player.hasStatusEffect(ModEffects.WEARINESS) || !player.isAlive()) {
             return false;
         }
+        shut(player);
         // (whoever sees themselves got out of bed a moment before the dream is there is not to think that sleep has not come)
         Passage.DROWSY.send(player, null, -1);
         // the dream of the sleep before may still be standing for its last seconds, with guests in it
@@ -1012,6 +1030,7 @@ public final class SleepManager {
         if (!d.asleep) {
             return;
         }
+        shut(player);
         // out of the room under the bed first, with one's own pockets again: whatever one wakes into, nothing of the room goes along
         com.windykindy49.dreamrift.bed.Rooms.beforeWake(player, d, reason);
         com.windykindy49.dreamrift.hotel.own.Own.beforeWake(player, d);
