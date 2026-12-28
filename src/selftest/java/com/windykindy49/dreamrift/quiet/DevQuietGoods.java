@@ -128,10 +128,15 @@ final class DevQuietGoods {
             forge.setStack(ForgeBlock.FIRST, easy.catalysts().get(0).getMatchingStacks()[0].copyWithCount(1));
             check("everything is laid: " + easy.property(), forge.status(p) == ForgeBlock.READY);
             check("and now it is", Ward.by(ow, chair, p) instanceof Heat h && h.stage() == 2);
+            forge.owner = java.util.UUID.randomUUID();
+            check("but only for whoever it belongs to", Ward.by(ow, chair, p) == null);
+            forge.owner = p.getUuid();
         });
         // ---- the forge
         probe("the forge", () -> Ward.by(ow, chair, p));
         after(3, () -> {
+            ServerPlayerEntity other = DevQuiet.guest(server, "Helper", b.add(1, 0, 3));
+            check("whoever comes along may sit down by it as well, though it is not theirs", Ward.by(ow, chair, other) instanceof Heat h && h.id.equals(duty.ward.id));
             check("it stands there with what is on it", duty.ward.shown.kind() == WardEntity.FORGE && !ItemStack.fromNbt(duty.ward.shown.looks().getCompound("thing")).isEmpty());
             was = duty.ward.left();
             for (int n = 0; n < 40; n++) {

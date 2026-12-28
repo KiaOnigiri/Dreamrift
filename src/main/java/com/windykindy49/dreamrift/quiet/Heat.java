@@ -33,9 +33,9 @@ public final class Heat extends Thing {
         }
     }
 
-    /** Whether there is a forge that waits for this one's sleep, and for nothing else. */
+    /** Whether there is a forge that waits for this one's sleep, and for nothing else; or one whose fire somebody keeps up already, whoever it belongs to: there is room for four. */
     static boolean is(ServerWorld world, BlockPos at, BlockState s, ServerPlayerEntity who) {
-        return s.getBlock() instanceof ForgeBlock && s.get(ForgeBlock.PRIMED) && world.getBlockEntity(at) instanceof ForgeBlock.Entity forge && forge.status(who) == ForgeBlock.READY;
+        return s.getBlock() instanceof ForgeBlock && s.get(ForgeBlock.PRIMED) && world.getBlockEntity(at) instanceof ForgeBlock.Entity forge && forge.status(Duty.kept(id(world, at)) ? null : who) == ForgeBlock.READY;
     }
 
     @Override

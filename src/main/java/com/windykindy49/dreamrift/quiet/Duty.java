@@ -185,6 +185,12 @@ public final class Duty {
         return null;
     }
 
+    /** Whether a watch over this one, or this thing, goes on, or is about to. */
+    static boolean kept(UUID ward) {
+        Duty d = ALL.get(ward);
+        return d != null && d.phase < ENDS;
+    }
+
     /** Whether somebody watches over this one just now. */
     static boolean over(UUID who) {
         Duty d = ALL.get(who);

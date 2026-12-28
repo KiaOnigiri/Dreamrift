@@ -29,7 +29,12 @@ public abstract class Thing extends Ward {
     int calm;
 
     Thing(ServerWorld from, BlockPos home) {
-        this(UUID.nameUUIDFromBytes((from.getRegistryKey().getValue() + " " + home.asLong()).getBytes(StandardCharsets.UTF_8)), from, home);
+        this(id(from, home), from, home);
+    }
+
+    /** What stands there is known by where it stands. */
+    static UUID id(ServerWorld from, BlockPos home) {
+        return UUID.nameUUIDFromBytes((from.getRegistryKey().getValue() + " " + home.asLong()).getBytes(StandardCharsets.UTF_8));
     }
 
     Thing(UUID id, ServerWorld from, BlockPos home) {
