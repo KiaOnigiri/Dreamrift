@@ -62,13 +62,16 @@ def storybook():
     night, deep, lit, gold, dim = '3a2a68', '281c4c', '52408a', 'd8b05c', '9a7636'
     for x in (0, 6, 16, 22):
         # the two boards, each from without and from within: an edge that has the light, one that has not, corners of gold
-        rect(x, 0, 6, 10, night); rect(x, 0, 6, 1, lit); rect(x, 9, 6, 1, deep)
+        # (the game draws a book head down: what is above here is below there)
+        rect(x, 0, 6, 10, night); rect(x, 9, 6, 1, lit); rect(x, 0, 6, 1, deep)
+        for i, j in ((1, 2), (4, 3), (2, 7), (4, 6), (1, 5)):
+            img.putpixel((x + i, j), rgb(lit if j % 2 else deep))
         for i, j in ((x, 0), (x + 5, 0), (x, 9), (x + 5, 9)):
             img.putpixel((i, j), rgb(gold))
-    # on the front a moon
+    # a moon, on whichever side one sees it from
     for i, j in ((2, 3), (3, 3), (1, 4), (1, 5), (2, 6), (3, 6)):
-        for x in (0, 22):
-            img.putpixel((x + 1 + i - 1, j), rgb(gold))
+        for x in (0, 6, 16, 22):
+            img.putpixel((x + (i if x in (0, 16) else 5 - i), j), rgb('f7dc8a' if i == 1 else gold))
     rect(12, 0, 4, 10, deep)
     for j in (2, 7):
         rect(12, j, 4, 1, dim)
