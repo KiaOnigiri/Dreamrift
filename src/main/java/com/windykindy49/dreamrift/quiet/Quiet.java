@@ -132,7 +132,7 @@ public final class Quiet {
                     if (duty != null) {
                         duty.torn(player);
                     } else {
-                        SleepManager.wake(player, SleepManager.Wake.WOKEN, 0.0F, null);
+                        away(player);
                     }
                 });
                 return false;
@@ -148,8 +148,7 @@ public final class Quiet {
             if (QuietWorld.is(handler.player.getWorld()) && !SleepManager.isAsleep(handler.player)) {
                 Slumber.later(() -> {
                     if (!handler.player.isDisconnected() && QuietWorld.is(handler.player.getWorld()) && !SleepManager.isAsleep(handler.player)) {
-                        BlockPos to = server.getOverworld().getSpawnPos();
-                        SleepManager.move(handler.player, server.getOverworld(), to.getX() + 0.5, to.getY(), to.getZ() + 0.5, 0.0F, 0.0F);
+                        away(handler.player);
                     }
                 });
             }
@@ -251,6 +250,18 @@ public final class Quiet {
                 c.getSource().sendFeedback(() -> Text.translatable("command.dreamrift.quiet.off"), true);
                 return 1;
             })))));
+    }
+
+    /** Whoever is there and keeps no watch goes from there: they wake, and if they are awake (somebody has sent them there), they are where everybody begins. */
+    static void away(ServerPlayerEntity player) {
+        if (SleepManager.isAsleep(player)) {
+            SleepManager.wake(player, SleepManager.Wake.WOKEN, 0.0F, null);
+            return;
+        }
+        net.minecraft.server.world.ServerWorld world = player.getServer().getOverworld();
+        BlockPos to = world.getSpawnPos();
+        SleepManager.move(player, world, to.getX() + 0.5, to.getY(), to.getZ() + 0.5, 0.0F, 0.0F);
+        player.fallDistance = 0.0F;
     }
 
     /** Whoever keeps the server switches the chapter on or off. Off, whoever keeps a watch wakes from it with all that is theirs. */

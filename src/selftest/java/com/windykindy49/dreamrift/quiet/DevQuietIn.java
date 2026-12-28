@@ -224,6 +224,13 @@ final class DevQuietIn {
         });
         after(5, () -> check("whoever falls off the rim starts up as well", !SleepManager.isAsleep(p) && p.getVehicle() instanceof SeatEntity && pockets(p).equals(had)));
         until("and is back once more", 500, () -> in(p));
+        // ---- somebody is sent there who does not sleep at all
+        after(1, () -> {
+            BlockPos o = duty.island.here;
+            stranger.teleport(duty.world, o.getX() + 45.0, o.getY(), o.getZ(), 0.0F, 0.0F);
+        });
+        after(2, () -> stranger.damage(stranger.getDamageSources().outOfWorld(), 1000.0F));
+        after(3, () -> check("whoever has been sent there and falls is back where everybody begins", stranger.isAlive() && stranger.getWorld() == ow && in(p) && duty.phase == Duty.RUNS));
         // ---- getting up by oneself
         after(100, () -> {
             duty.rises(p);

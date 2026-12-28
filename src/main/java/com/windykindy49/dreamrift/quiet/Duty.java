@@ -432,7 +432,7 @@ public final class Duty {
         if (w != null && w.state == Watcher.IN) {
             this.out(w, SleepManager.Wake.WOKEN, this.phase == RUNS);
         } else {
-            SleepManager.wake(player, SleepManager.Wake.WOKEN, 0.0F, null);
+            Quiet.away(player);
         }
     }
 
