@@ -247,6 +247,15 @@ public final class DevShadeGuards {
         return use(new ItemStack(ShadeGuards.SHADOW_PIN), at.add(dx, -1, dz)).isAccepted();
     }
 
+    /** Pins it to the top of this block, so far from its corner. */
+    private static boolean pin(BlockPos on, double dx, double dz) {
+        p.getInventory().clear();
+        ItemStack one = new ItemStack(ShadeGuards.SHADOW_PIN);
+        holds(one);
+        Vec3d hit = new Vec3d(on.getX() + dx, on.getY() + ow.getBlockState(on).getOutlineShape(ow, on).getMax(Direction.Axis.Y), on.getZ() + dz);
+        return one.useOnBlock(new ItemUsageContext(p, Hand.MAIN_HAND, new BlockHitResult(hit, Direction.UP, on, false))).isAccepted();
+    }
+
     private static void swing() {
         hand.add(() -> p.swingHand(Hand.MAIN_HAND));
     }
@@ -293,6 +302,39 @@ public final class DevShadeGuards {
             check("whoever has done it has a chapter about it", Sonnik.knows(DreamerState.of(p), "guard_shadow"));
             DevDeepDoor.told(p);
             check("nobody has two of them", !pin(3, 0) && said("without") && pins() == 1);
+            p.getInventory().clear();
+        });
+        after(3, () -> {
+            // ---- what will do for a floor
+            it().interact(p, Hand.MAIN_HAND);
+            for (BlockState floor : new BlockState[]{Blocks.GLASS.getDefaultState(), Blocks.OAK_SLAB.getDefaultState(), Blocks.DIRT_PATH.getDefaultState(), Blocks.SNOW.getDefaultState(), Blocks.WHITE_CARPET.getDefaultState()}) {
+                ow.setBlockState(at, floor, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                double top = floor.getOutlineShape(ow, at).getMax(Direction.Axis.Y);
+                check("it is pinned to " + Registries.BLOCK.getId(floor.getBlock()).getPath(), pin(at, 0.5, 0.5) && out() && Math.abs(it().getY() - at.getY() - top) < 0.001);
+                if (!floor.isOf(Blocks.WHITE_CARPET)) {
+                    it().interact(p, Hand.MAIN_HAND);
+                }
+            }
+        });
+        after(25, () -> {
+            check("and stays there, on a carpet as on the bare ground", out());
+            check("every pin that was pulled out has come back", pins() == 5);
+            it().interact(p, Hand.MAIN_HAND);
+            ow.setBlockState(at, Blocks.CHEST.getDefaultState());
+            check("a chest is no floor", !pin(at, 0.5, 0.5) && !out());
+            for (int y = 0; y < 3; y++) {
+                ow.setBlockState(at.add(0, y, 0), Blocks.AIR.getDefaultState());
+                ow.setBlockState(at.add(1, y, 0), Blocks.STONE.getDefaultState());
+            }
+            check("hard by a wall there is room for it as well", pin(at.down(), 0.97, 0.5) && out());
+            for (int y = 0; y < 3; y++) {
+                ow.setBlockState(at.add(1, y, 0), Blocks.AIR.getDefaultState());
+            }
+            it().interact(p, Hand.MAIN_HAND);
+            check("and once more in the middle", pin(0, 0) && out());
+        });
+        after(25, () -> {
+            check("and so have these two", pins() == 2);
             p.getInventory().clear();
             p.setYaw(137.0F);
             p.setPitch(20.0F);
