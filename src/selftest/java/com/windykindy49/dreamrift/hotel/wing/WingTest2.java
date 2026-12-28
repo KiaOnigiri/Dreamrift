@@ -504,6 +504,15 @@ public final class WingTest2 {
         });
         until("whoever stands before the one is shown what is before the other", 200, () -> ow.getEntitiesByClass(ViewEntity.class, new Box(WALL).expand(2.0), e -> true).get(0).shows() != 0 && jonas.word("own_sight") != null);
         after(2, () -> {
+            // (what has been seen last is good for as long as this takes)
+            ViewEntity.FRESH = 100000;
+            jonas.heard.remove("own_sight");
+            jonas.stand(Vec3d.ofBottomCenter(WALL.add(110, -1, 3)), 180.0F);
+        });
+        after(10, () -> jonas.stand(Vec3d.ofBottomCenter(WALL.add(0, -1, 3)), 180.0F));
+        until("whoever has been away and comes back sees in it what they saw, though nobody has looked anew", 80, () -> jonas.word("own_sight") != null);
+        after(2, () -> {
+            ViewEntity.FRESH = 200;
             Dreamrift.LOG.info("SELFTEST note: a look through a window with a view weighs " + jonas.heard.get("own_sight").stream().mapToInt(x -> x.length).sum() / 1024 + " KB");
             ViewEntity a = ow.getEntitiesByClass(ViewEntity.class, new Box(WALL).expand(2.0), e -> true).get(0);
             int pair = a.pair();
