@@ -92,7 +92,8 @@ public final class Elsewhere {
                 }
                 continue;
             }
-            boolean ready = g.to != null ? g.to.ready() : Rooms.ready(Rooms.world(server), g.friend);
+            // (while one was on the way the night there may have come to its end)
+            boolean gone = g.to != null && g.to.gone(), ready = !gone && (g.to != null ? g.to.ready() : Rooms.ready(Rooms.world(server), g.friend));
             if (--g.left <= 0 && ready) {
                 it.remove();
                 if (g.to != null) {
@@ -100,7 +101,7 @@ public final class Elsewhere {
                 } else {
                     comes(player, g.friend);
                 }
-            } else if (now() - g.since > 900) {
+            } else if (gone || now() - g.since > 900) {
                 // (it has come to nothing: one is where one was)
                 it.remove();
                 BedNet.crawl(player, BedNet.BACK, g.what);
