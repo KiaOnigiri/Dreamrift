@@ -355,6 +355,9 @@ final class DevQuietHome {
             p.getInventory().clear();
             p.getInventory().setStack(3, new ItemStack(QuietGear.RATTLE));
             p.getInventory().setStack(4, new ItemStack(QuietThings.THROWER_ITEM));
+            // (as if they had sat by the egg of a friend before they had one of their own)
+            QuietLearn.learn(p, "egg");
+            p.getInventory().setStack(5, new ItemStack(QuietThings.EGG_ITEM));
             check("nothing is said of what one has never had", !Sonnik.knows(DreamerState.of(p), "quiet_box"));
         });
         after(1, () -> note("they are " + (p.isAlive() ? "alive" : "dead") + ", there " + server.getPlayerManager().getPlayerList().contains(p) + ", asleep " + com.windykindy49.dreamrift.core.SleepManager.isAsleep(p)));
@@ -362,6 +365,7 @@ final class DevQuietHome {
         after(1, () -> {
             net.minecraft.advancement.Advancement a = server.getAdvancementLoader().get(com.windykindy49.dreamrift.Dreamrift.id("quiet/thrower")), root = server.getAdvancementLoader().get(com.windykindy49.dreamrift.Dreamrift.id("quiet/root"));
             check("and does its deed", a != null && root != null && p.getAdvancementTracker().getProgress(a).isDone() && p.getAdvancementTracker().getProgress(root).isDone());
+            check("though its page has been open for long", p.getAdvancementTracker().getProgress(server.getAdvancementLoader().get(com.windykindy49.dreamrift.Dreamrift.id("quiet/egg"))).isDone());
             check("a deed is done once", !QuietLearn.grant(p, "thrower") && !QuietLearn.grant(p, "nothing_of_the_kind"));
             p.getInventory().clear();
         });
