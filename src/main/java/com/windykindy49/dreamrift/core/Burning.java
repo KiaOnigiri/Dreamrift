@@ -25,7 +25,7 @@ public final class Burning {
     public static void init() {
         // (how easily it catches, and how fast it is gone: the game's own numbers for its logs, planks, bookshelves, wool, carpets, vines and grass)
         burn(5, 5, ModBlocks.SLEEP_LOG);
-        burn(5, 20, ModBlocks.SLEEP_PLANKS, HotelBlocks.GILT, HotelBlocks.BOARDS, HotelBlocks.SHELF, HotelBlocks.TABLE, HotelBlocks.COAT_RACK, QuietThings.CHAIR);
+        burn(5, 20, ModBlocks.SLEEP_PLANKS, HotelBlocks.GILT, HotelBlocks.BOARDS, HotelBlocks.SHELF, HotelBlocks.TABLE, HotelBlocks.COAT_RACK);
         burn(60, 20, ModBlocks.NEST_WATTLE, ModBlocks.NEST_TWIGS, HotelBlocks.CURTAIN, HotelBlocks.PORTIERE, HotelBlocks.SHEET, HotelBlocks.COATS, DeepThings.DRIFT, DeepThings.DRIFT_LAYER);
         burn(30, 60, ModBlocks.SLEEP_LEAVES, ModBlocks.CLOUD_WOOL, ModBlocks.MATTED_DREAM, HotelBlocks.VELVET, HotelBlocks.LINEN, HotelBlocks.LINING, HotelBlocks.QUILTED, DeepThings.PAPER_LEAVES,
             DeepThings.LINEN, DeepThings.FLANNEL, DeepThings.HAIR, DeepThings.STITCH, DeepThings.PIPING);
