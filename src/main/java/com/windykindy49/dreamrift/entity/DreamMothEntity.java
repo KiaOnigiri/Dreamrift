@@ -115,6 +115,10 @@ public class DreamMothEntity extends AmbientEntity {
         double speed = scare != null ? 0.55 : 0.32;
         Vec3d v = this.getVelocity();
         Vec3d want = v.add((Math.signum(dx) * speed - v.x) * 0.1, (Math.signum(dy) * 0.6 - v.y) * 0.1, (Math.signum(dz) * speed - v.z) * 0.1);
+        if (this.horizontalCollision && this.lure != null) {
+            // (what draws it is behind that: up along it, and over)
+            want = new Vec3d(want.x, 0.3, want.z);
+        }
         this.setVelocity(want);
         float yaw = (float)(MathHelper.atan2(want.z, want.x) * 180.0F / (float)Math.PI) - 90.0F;
         this.forwardSpeed = 0.5F;
