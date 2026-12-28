@@ -58,6 +58,8 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
     private static final int WONDERS = 240;
     /** So long somebody who has been called may take to come; so long whoever has not come is let be; so long from the opening to the moment they are gone; and so long it stands open in all. */
     private static final int PATIENT = 200, SHY = 400, STEPS = 11, OPEN = 20;
+    /** And so long whoever is on the threshold waits at the most for the ground on the other side. */
+    private static final int SHUT_AT = 100;
 
     // ---- what the server knows
     /** The hour at which the lock turns back, by the time of the world. */
@@ -270,7 +272,10 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
             Direction f = side > 0 ? this.facing().getOpposite() : this.facing();
             m.refreshPositionAndAngles(at.x, m.getY(), at.z, f.asRotation(), 0.0F);
             m.setHeadYaw(f.asRotation());
-            if (this.since >= STEPS) {
+            if (this.since % 10 == 0) {
+                Sway.hold(m, STEPS + 4);
+            }
+            if (this.since >= STEPS && (this.since > SHUT_AT || this.ready(world))) {
                 this.pass(world, m);
             }
             return;
@@ -294,6 +299,7 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
         this.enters = true;
         this.since = 0;
         Sway.hold(m, STEPS + 4);
+        this.ready(world);
         world.addSyncedBlockEvent(this.pos, this.getCachedState().getBlock(), OPENS, this.side(m.getPos()) > 0 ? 0 : 1);
         say(world, this.pos, Strange.DOOR_OPENS, 0.9F, 0.95F + world.random.nextFloat() * 0.1F);
     }
@@ -304,6 +310,13 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
         }
         this.guest = null;
         this.enters = false;
+    }
+
+    /** Whether the ground before the other one lies there. It is asked for from the moment this one opens, and nobody has to stand still for it but whoever is on the threshold. */
+    private boolean ready(ServerWorld world) {
+        NowhereDoors.Leaf l = alone(world) ? null : NowhereDoors.of(world.getServer()).other(world, this.pos);
+        ServerWorld into = l == null ? null : l.in(world.getServer());
+        return into == null || Ground.comes(into, l.pos, 1);
     }
 
     /** They are through. Where they come out they stand before the other one, with its light in their back. */
