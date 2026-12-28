@@ -253,6 +253,7 @@ final class DevQuietGoods {
         });
         after(30, () -> {
             check("in the air it costs it strength: " + moth.strength(), moth.strength() < was);
+            check("and the game does not take whoever rides it for somebody who hangs there by themselves", moth.hasNoGravity());
             p.stopRiding();
             moth.discard();
             p.teleport(ow, b.getX() + 0.5, b.getY(), b.getZ() + 0.5, 0.0F, 0.0F);
