@@ -62,11 +62,9 @@ moon_nail.nailed | The moon is held already | Луна уже прибита
 moon_nail.still | While the moon is held, nothing stirs here | Пока луна прибита, здесь всё стоит
 guard.full_here | No more than %s guards can stand in one place | В одном месте не бывает больше стражей, чем %s
 guard.full | You can't have more than %s guards yet | Пока у вас не может быть больше стражей, чем %s
-guard.elsewhere | A guard can't be placed here | Здесь нельзя поставить стража
 moon_nail.owed | The last night has not been paid back yet | Прошлая ночь ещё не возвращена
 one_night_flower.near | There is one already growing nearby | Рядом уже растёт такой же
 one_night_flower.still | While the flower is open, nothing stirs here | Пока цветок открыт, здесь всё стоит
-stone_owl.elsewhere | An owl can't be placed here | Здесь нельзя поставить сову
 stone_owl.not_yours | Owl of %s | Сова игрока %s
 stone_owl.monsters | Warns of monsters | Предупреждает о чудовищах
 stone_owl.strangers | Warns of monsters and other players | Предупреждает о чудовищах и чужих игроках

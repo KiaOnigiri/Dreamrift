@@ -3,7 +3,7 @@ t(f'block.{M}.stone_owl', 'Stone Owl', 'Каменная сова')
 t(f'item.{M}.watch_candle', "Watchman's Candle", 'Караульная свеча')
 t(f'entity.{M}.hollow_guard', 'Hollow Guard', 'Пустой латник')
 t(f'entity.{M}.guard_arrow', 'Arrow', 'Стрела')
-for _k in ('stone_owl.elsewhere', 'stone_owl.monsters', 'stone_owl.strangers', 'watch_candle.elsewhere', 'watch_candle.helmet', 'hollow_guard.monsters', 'hollow_guard.strangers', 'hollow_guard.no_pvp',
+for _k in ('stone_owl.monsters', 'stone_owl.strangers', 'watch_candle.elsewhere', 'watch_candle.helmet', 'hollow_guard.monsters', 'hollow_guard.strangers', 'hollow_guard.no_pvp',
            'hollow_guard.follows', 'hollow_guard.stays'):
     t(f'message.{M}.{_k}', '', '')                                                          # (what they say stands in lang14.py)
 for _k in ('stone_owl.not_yours', 'hollow_guard.not_yours'):

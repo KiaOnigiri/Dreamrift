@@ -20,6 +20,7 @@ import com.windykindy49.dreamrift.entity.ShadeEntity;
 import com.windykindy49.dreamrift.entity.UninvitedEntity;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.night.Grounds;
 import com.windykindy49.dreamrift.registry.ModEffects;
 import com.windykindy49.dreamrift.registry.ModEntities;
 import java.util.ArrayList;
@@ -397,9 +398,9 @@ public final class WatchTest1 {
             boolean none = true;
             for (String w : new String[]{"plane", "hotel", "deep", "bed_room", "own_room"}) {
                 ServerWorld world = server.getWorld(RegistryKey.of(RegistryKeys.WORLD, Dreamrift.id(w)));
-                none &= world == null || !Owls.allowed(anna, world, new BlockPos(0, 80, 0));
+                none &= world == null || !Grounds.open(world, new BlockPos(0, 80, 0), anna);
             }
-            check("nor on the plane, in the hotel, in deep sleep or under the bed", none && Owls.allowed(anna, ow, AT.add(3, 0, 3)));
+            check("nor on the plane, in the hotel, in deep sleep or under the bed", none && Grounds.open(ow, AT.add(3, 0, 3), anna));
             // ---- heard through a sleep
             Dreamer d = DreamerState.of(anna);
             Visits.Place home = new Visits.Place();
@@ -465,7 +466,7 @@ public final class WatchTest1 {
                 return false;
             });
             int before = dw.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new Box(dreamt).expand(6.0), e -> e.getStack().isOf(Watch.STONE_OWL_ITEM)).size();
-            check("a stranger may not set one down in it", !Owls.allowed(bob, dw, dreamt.add(1, 0, 1)) && Owls.allowed(anna, dw, dreamt.add(1, 0, 1)));
+            check("a stranger may not set one down in it", !Grounds.open(dw, dreamt.add(1, 0, 1), bob) && Grounds.open(dw, dreamt.add(1, 0, 1), anna));
             BlockState st = dw.getBlockState(dreamt);
             check("broken, it leaves nothing: what is dreamt is not to be had", before == 0 && Block.getDroppedStacks(st, dw, dreamt, owl(dw, dreamt), anna, new ItemStack(Items.DIAMOND_PICKAXE)).isEmpty()
                 && !Block.getDroppedStacks(ow.getBlockState(AT), ow, AT, owl(ow, AT), anna, new ItemStack(Items.DIAMOND_PICKAXE)).isEmpty());
@@ -473,7 +474,7 @@ public final class WatchTest1 {
         });
         after(20, () -> {
             ServerWorld dw = DreamWorld.world(server);
-            check("in a nightmare it sleeps", owl(dw, dreamt).sleeps() && !Owls.allowed(anna, dw, dreamt.add(1, 0, 1)));
+            check("in a nightmare it sleeps", owl(dw, dreamt).sleeps() && !Grounds.open(dw, dreamt.add(1, 0, 1), anna));
             listen(anna);
             put(ModEntities.SHADE, dw, dreamt.getX() + 3.5, dreamt.getY(), dreamt.getZ() + 2.5, true);
         });

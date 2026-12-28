@@ -5,10 +5,10 @@ import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.Nightmares;
-import com.windykindy49.dreamrift.core.Onirite;
 import com.windykindy49.dreamrift.core.Rules;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.watch.Owls;
 import com.windykindy49.dreamrift.quiet.QuietWorld;
 import java.util.HashSet;
 import java.util.List;
@@ -45,16 +45,16 @@ public final class Grounds {
     private Grounds() {
     }
 
-    /** Whether somebody may set a guard here: in no world of the mod but their own dream and the island they watch on (when, is for the island to say), and not under the nose of anything great. */
+    /** Whether somebody may set a guard here, whichever it is: in no world of the mod but their own dream, unless that is a nightmare, and the island they watch on (when, is for the island to say); and not under the nose of anything great. */
     public static boolean open(World world, BlockPos pos, PlayerEntity player) {
         if (player == null || player.getAbilities().creativeMode || QuietWorld.is(world)) {
             return true;
         }
         if (world.getRegistryKey().getValue().getNamespace().equals(Dreamrift.ID)) {
             // (whoever only looks on does not know whose dream it is, and leaves it to the one who does)
-            return DreamWorld.isDreamWorld(world) && (!(player instanceof ServerPlayerEntity p) || Onirite.ownDream(p, DreamerState.of(p)));
+            return DreamWorld.isDreamWorld(world) && (!(world instanceof ServerWorld w && player instanceof ServerPlayerEntity p) || Owls.dreamer(w, pos) == p && DreamerState.of(p).nightmare.isEmpty());
         }
-        return world.isClient() || world.getEntitiesByClass(LivingEntity.class, new Box(pos).expand(BOSS), e -> e.isAlive() && (Foes.boss(e) || e instanceof EnderDragonEntity || e instanceof Monster && e.getMaxHealth() > 150.0F)).isEmpty();
+        return world.isClient() || !Foes.hushed(world, Vec3d.ofCenter(pos)) && world.getEntitiesByClass(LivingEntity.class, new Box(pos).expand(BOSS), e -> e.isAlive() && (Foes.boss(e) || e instanceof EnderDragonEntity || e instanceof Monster && e.getMaxHealth() > 150.0F)).isEmpty();
     }
 
     /** The same, and it is said why nothing comes of it. */

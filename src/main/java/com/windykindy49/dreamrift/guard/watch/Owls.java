@@ -82,11 +82,6 @@ public final class Owls {
         return null;
     }
 
-    /** Whether this player may set an owl down here, or any other guard: anywhere awake, on an island they watch on, and asleep in a dream of their own. Not where a boss is about. */
-    public static boolean allowed(ServerPlayerEntity p, ServerWorld world, BlockPos pos) {
-        return !Foes.hushed(world, Vec3d.ofCenter(pos)) && (!dreamt(world) || dreamer(world, pos) == p && DreamerState.of(p).nightmare.isEmpty());
-    }
-
     /** Whether an owl of theirs or of a friend has its eye on somebody, for this player to see through walls. */
     public static boolean sees(ServerPlayerEntity p) {
         for (StoneOwlBlockEntity owl : in(p.getWorld())) {

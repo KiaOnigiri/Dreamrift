@@ -4,7 +4,7 @@ t(f'block.{M}.hungry_rug', 'Hungry Rug', 'Голодный коврик')
 t(f'death.attack.{M}.hungry_rug', '%1$s was eaten by a rug', '%1$s: съедено ковриком')
 t(f'block.{M}.scarecrow', 'Scarecrow', 'Пугало')
 t(f'death.attack.{M}.scarecrow', '%1$s looked away from a scarecrow', '%1$s: не стоило отворачиваться от пугала')
-for _k in ('guard.elsewhere', 'hungry_rug.not_yours', 'hungry_rug.monsters', 'hungry_rug.strangers', 'hungry_rug.no_pvp', 'scarecrow.not_yours', 'scarecrow.monsters', 'scarecrow.strangers', 'scarecrow.no_pvp'):
+for _k in ('hungry_rug.not_yours', 'hungry_rug.monsters', 'hungry_rug.strangers', 'hungry_rug.no_pvp', 'scarecrow.not_yours', 'scarecrow.monsters', 'scarecrow.strangers', 'scarecrow.no_pvp'):
     t(f'message.{M}.{_k}', *(('%s', '%s') if _k.endswith('yours') else ('', '')))                                                          # (what they say stands in lang14.py)
 for _k, _en, _ru in [
         ('block.nowhere_door.knock', 'Knocking from inside', 'Стучат изнутри'), ('block.nowhere_door.open', 'Door creaks', 'Скрипит дверь'), ('block.nowhere_door.shut', 'Door slams', 'Хлопает дверь'),

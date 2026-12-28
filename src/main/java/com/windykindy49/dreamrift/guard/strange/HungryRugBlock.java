@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.guard.strange;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.night.Grounds;
 import com.windykindy49.dreamrift.guard.watch.Owls;
 import java.util.List;
 import net.minecraft.block.Block;
@@ -83,15 +84,8 @@ public class HungryRugBlock extends BlockWithEntity {
     @Override
     public BlockState getPlacementState(ItemPlacementContext ctx) {
         BlockPos pos = ctx.getBlockPos();
-        if (ctx.getPlayer() instanceof ServerPlayerEntity p && ctx.getWorld() instanceof ServerWorld here) {
-            boolean allowed = Owls.allowed(p, here, pos);
-            if (!allowed) {
-                p.sendMessage(Text.translatable("message.dreamrift.guard.elsewhere"), true);
-            }
-            if (!allowed || !Muster.room(p, pos)) {
-                p.currentScreenHandler.syncState();
-                return null;
-            }
+        if (Grounds.refused(ctx.getWorld(), pos, ctx.getPlayer()) || Grounds.full(ctx.getPlayer(), pos)) {
+            return null;
         }
         NbtCompound kept = ctx.getStack().getSubNbt(BlockItem.BLOCK_ENTITY_TAG_KEY);
         return this.getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite()).with(STRANGERS, kept != null && kept.getBoolean("Strangers"));

@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.guard.watch;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.night.Grounds;
 import com.windykindy49.dreamrift.quiet.QuietGear;
 import java.util.List;
 import net.minecraft.block.Block;
@@ -85,16 +86,8 @@ public class StoneOwlBlock extends BlockWithEntity implements Waterloggable {
 
     @Override
     public BlockState getPlacementState(ItemPlacementContext ctx) {
-        if (ctx.getPlayer() instanceof ServerPlayerEntity p && ctx.getWorld() instanceof ServerWorld world) {
-            boolean allowed = Owls.allowed(p, world, ctx.getBlockPos());
-            if (!allowed) {
-                p.sendMessage(Text.translatable("message.dreamrift.stone_owl.elsewhere"), true);
-            }
-            if (!allowed || !Muster.room(p, ctx.getBlockPos())) {
-                // (their own game has taken it out of their hand already)
-                p.currentScreenHandler.syncState();
-                return null;
-            }
+        if (Grounds.refused(ctx.getWorld(), ctx.getBlockPos(), ctx.getPlayer()) || Grounds.full(ctx.getPlayer(), ctx.getBlockPos())) {
+            return null;
         }
         return this.getDefaultState().with(ROTATION, RotationPropertyHelper.fromYaw(ctx.getPlayerYaw() + 180.0F)).with(Properties.WATERLOGGED, ctx.getWorld().getFluidState(ctx.getBlockPos()).getFluid() == Fluids.WATER);
     }
