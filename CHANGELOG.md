@@ -158,6 +158,7 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
   bulb, for a tea by whose light one sees under the open sky till dawn. Where there is no earth it grows in a tub.
 - **The sentinel spindle** stands on four legs of copper and throws its needle at whoever comes within twelve blocks. The thread goes round them, the needle into the ground behind their back, and for five seconds they come no nearer, are half
   as fast and cannot jump; by moon thread it is eight. A click tells it whom to mind: monsters, beasts that stray from the herd, strangers where players may fight, or whoever has no owner. How much thread is left one sees by how thick it is.
+- None of them lays a hand on friends, animals, villagers or whoever has been given a name.
 - What stands by one's house stands in one's own dream of it, too, and watches there; the hollow guard stays with the body. In a nightmare all of them are asleep. None of them has any business with the great ones: where one of those is, they
   stand still, and whoever wants to get the better of it does so alone.
 - **There is room for four.** With each of the great ones one has beaten there is room for two more, and all one's guards learn something from it. Twelve get along in one place. A guard dozes when neither its owner nor a friend is within
@@ -207,6 +208,9 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
 - A room, a lobby or a curtain of a data pack in which a word is not what it should be is left out and told of in the log, and does not stop the server.
 - "Do not disturb" on a door at the rim of the loaded ground does not have the server wait every five seconds.
 - The deed of the first wonder has its title.
+- A parrot on the shoulder of whoever nods off by a spindle, a pillow or a potion stays where they are, and is not lost in the dream.
+- A false awakening finds its way about in a home with rugs on all floors, with floors of slabs or with a little snow, and never comes back for ever to one in which it has nothing to show.
+- What stands about a spot of the plane is thought out beside the game: the first step onto it, a raft or a ruin no longer have the server stand still for a second or more.
 
 ## 1.3.1
 
