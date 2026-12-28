@@ -11,7 +11,6 @@ import com.windykindy49.dreamrift.registry.ModSounds;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -53,7 +52,7 @@ public final class Crypt {
 
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register(Crypt::tick);
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+        Leaving.stopping(server -> {
             GLOOM.clear();
             TerrorFight.forgetAll();
         });

@@ -1189,7 +1189,7 @@ public final class Own {
             forget();
             current = server;
         });
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+        com.windykindy49.dreamrift.core.Leaving.stopping(server -> {
             Gate.closeAll();
             hurry(server);
         });

@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -76,7 +75,7 @@ public final class Domes {
 
     static void init() {
         ServerTickEvents.END_SERVER_TICK.register(Domes::tick);
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> finish());
+        com.windykindy49.dreamrift.core.Leaving.stopping(server -> finish());
     }
 
     private static void tick(MinecraftServer server) {

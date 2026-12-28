@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.block.Block;
@@ -147,7 +146,7 @@ public final class NestRun {
                 run.tick(server);
             }
         });
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+        com.windykindy49.dreamrift.core.Leaving.stopping(server -> {
             for (NestRun run : new ArrayList<>(RUNS.values())) {
                 run.close();
             }

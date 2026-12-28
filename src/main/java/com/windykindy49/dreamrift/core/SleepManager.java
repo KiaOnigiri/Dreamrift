@@ -20,7 +20,6 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -145,7 +144,7 @@ public final class SleepManager {
                 looked(handler.player);
             }
         });
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+        Leaving.stopping(server -> {
             if (server.getPlayerManager() == null) {
                 return;                                                      // it did not come up at all: its port was taken, or its world could not be read
             }
