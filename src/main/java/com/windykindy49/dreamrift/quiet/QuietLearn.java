@@ -147,14 +147,15 @@ public final class QuietLearn {
             ItemStack s = p.getInventory().getStack(i);
             if (s.isOf(QuietThings.THROWER_ITEM)) {
                 grant(p, "thrower");
+            } else if (s.isOf(QuietThings.EGG_ITEM)) {
+                // (its page may be open already: they have sat by an egg of somebody else's)
+                grant(p, "egg");
             }
             String chapter = s.isEmpty() ? null : byItem().get(s.getItem());
             if (chapter != null && !Sonnik.knows(d, chapter)) {
                 Sonnik.learn(p, chapter);
                 if (chapter.equals("quiet_restless")) {
                     learn(p, "chair");
-                } else if (chapter.equals("quiet_egg")) {
-                    grant(p, "egg");
                 }
             }
         }

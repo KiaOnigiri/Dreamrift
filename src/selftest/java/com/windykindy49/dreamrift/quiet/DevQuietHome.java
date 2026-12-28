@@ -269,6 +269,7 @@ final class DevQuietHome {
             List<WatchmanEntity> all = ow.getEntitiesByClass(WatchmanEntity.class, new Box(b).expand(40.0), e -> true);
             man = all.isEmpty() ? null : all.get(0);
             check("in the morning he comes along with his cart", man != null);
+            check("from some way off: " + Math.sqrt(man.squaredDistanceTo(Vec3d.ofCenter(chair))), man.squaredDistanceTo(Vec3d.ofCenter(chair)) > 64.0);
             Payday.comes(ow, chair);
             check("and only one of him", ow.getEntitiesByClass(WatchmanEntity.class, new Box(b).expand(40.0), e -> true).size() == 1);
         });
@@ -283,7 +284,23 @@ final class DevQuietHome {
             p.closeHandledScreen();
             check("nobody harms him", !man.damage(ow.getDamageSources().playerAttack(p), 4.0F) || man.getHealth() > 0.0F);
         });
-        after(2, () -> man.discard());
+        after(2, () -> {
+            man.discard();
+            // a low room with carpets from wall to wall, and nowhere a door that is open
+            BlockPos low = b.add(-14, 0, -14);
+            for (BlockPos q : BlockPos.iterate(low.add(-4, -1, -4), low.add(4, 3, 4))) {
+                int y = q.getY() - low.getY();
+                boolean wall = Math.abs(q.getX() - low.getX()) == 4 || Math.abs(q.getZ() - low.getZ()) == 4;
+                ow.setBlockState(q, (y == -1 || y == 3 || wall ? Blocks.OAK_PLANKS : y == 0 ? Blocks.BLUE_CARPET : Blocks.AIR).getDefaultState());
+            }
+            ow.setBlockState(low, QuietThings.CHAIR.getDefaultState());
+            Payday.comes(ow, low);
+            List<WatchmanEntity> all = ow.getEntitiesByClass(WatchmanEntity.class, new Box(low).expand(40.0), e -> true);
+            check("where every door is shut there is one of him all the same", all.size() == 1);
+            Vec3d off = all.get(0).getPos().subtract(Vec3d.ofBottomCenter(low));
+            check("in the room, on its carpet, and neither on the roof nor on the chair: " + off, Math.abs(off.y) < 0.2 && off.horizontalLength() > 0.9 && Math.abs(off.x) < 4.0 && Math.abs(off.z) < 4.0);
+            all.forEach(Entity::discard);
+        });
     }
 
     // ------------------------------------------------------------------------------------------------ what one wears
@@ -338,6 +355,9 @@ final class DevQuietHome {
             p.getInventory().clear();
             p.getInventory().setStack(3, new ItemStack(QuietGear.RATTLE));
             p.getInventory().setStack(4, new ItemStack(QuietThings.THROWER_ITEM));
+            // (as if they had sat by the egg of a friend before they had one of their own)
+            QuietLearn.learn(p, "egg");
+            p.getInventory().setStack(5, new ItemStack(QuietThings.EGG_ITEM));
             check("nothing is said of what one has never had", !Sonnik.knows(DreamerState.of(p), "quiet_box"));
         });
         after(1, () -> note("they are " + (p.isAlive() ? "alive" : "dead") + ", there " + server.getPlayerManager().getPlayerList().contains(p) + ", asleep " + com.windykindy49.dreamrift.core.SleepManager.isAsleep(p)));
@@ -345,6 +365,7 @@ final class DevQuietHome {
         after(1, () -> {
             net.minecraft.advancement.Advancement a = server.getAdvancementLoader().get(com.windykindy49.dreamrift.Dreamrift.id("quiet/thrower")), root = server.getAdvancementLoader().get(com.windykindy49.dreamrift.Dreamrift.id("quiet/root"));
             check("and does its deed", a != null && root != null && p.getAdvancementTracker().getProgress(a).isDone() && p.getAdvancementTracker().getProgress(root).isDone());
+            check("though its page has been open for long", p.getAdvancementTracker().getProgress(server.getAdvancementLoader().get(com.windykindy49.dreamrift.Dreamrift.id("quiet/egg"))).isDone());
             check("a deed is done once", !QuietLearn.grant(p, "thrower") && !QuietLearn.grant(p, "nothing_of_the_kind"));
             p.getInventory().clear();
         });
@@ -360,6 +381,10 @@ final class DevQuietHome {
         });
         until("at six it crows, and a comparator hears it", 60, () -> ow.getBlockState(b).get(VaneBlock.CROWS) && ow.getBlockState(b).getComparatorOutput(ow, b) > 0);
         until("once", 80, () -> !ow.getBlockState(b).get(VaneBlock.CROWS));
+        after(1, DevSelfTest::night);
+        // (as it is when everybody has slept)
+        after(5, () -> ow.setTimeOfDay((ow.getTimeOfDay() / 24000L + 1L) * 24000L));
+        until("and so it does on a morning somebody has slept into", 20, () -> ow.getBlockState(b).get(VaneBlock.CROWS));
         after(1, () -> {
             ow.removeBlock(b, false);
             DevSelfTest.night();

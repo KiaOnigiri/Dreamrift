@@ -44,8 +44,13 @@ public final class Guards {
     /** Whoever takes one up again has the light back that was in it. (One that is a block goes into the pocket by way of {@link Firm}, and its light with it.) */
     public static void back(ServerPlayerEntity player) {
         if (QuietWorld.is(player.getWorld()) && !player.getAbilities().creativeMode) {
-            player.getInventory().insertStack(new ItemStack(QuietThings.MOONLIGHT, Math.min(64, PRICE)));
+            Pockets.gives(player, new ItemStack(QuietThings.MOONLIGHT, Math.min(64, PRICE)));
         }
+    }
+
+    /** Whoever comes to where a drop of it lies has it. */
+    public static void drop(ServerPlayerEntity player) {
+        Pockets.gives(player, new ItemStack(QuietThings.MOONLIGHT));
     }
 
     /**

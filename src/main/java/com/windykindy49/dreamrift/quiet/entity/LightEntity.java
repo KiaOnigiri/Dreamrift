@@ -1,11 +1,11 @@
 package com.windykindy49.dreamrift.quiet.entity;
 
+import com.windykindy49.dreamrift.quiet.Guards;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -67,11 +67,7 @@ public class LightEntity extends Entity {
     }
 
     private void taken(ServerPlayerEntity p) {
-        ItemStack one = new ItemStack(QuietThings.MOONLIGHT);
-        if (!p.getInventory().insertStack(one)) {
-            this.to = null;
-            return;
-        }
+        Guards.drop(p);
         this.getWorld().playSound(null, p.getX(), p.getBodyY(0.5), p.getZ(), QuietThings.LIGHT_TAKEN, SoundCategory.PLAYERS, 0.35F, 0.9F + this.random.nextFloat() * 0.35F);
         this.discard();
     }

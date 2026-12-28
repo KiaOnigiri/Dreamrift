@@ -179,6 +179,7 @@ final class DevQuietFirm {
                 ow.setBlockState(b.add(-8, 0, -8).offset(d), Blocks.GLASS.getDefaultState());
             }
             ow.setBlockState(b.add(-8, 0, -8), Blocks.WATER.getDefaultState());
+            ow.setBlockState(b.add(-10, 0, 8), Blocks.RESPAWN_ANCHOR.getDefaultState().with(net.minecraft.block.RespawnAnchorBlock.CHARGES, 2));
             ow.setBlockState(b.add(-8, 0, 8), Blocks.PISTON.getDefaultState().with(net.minecraft.block.PistonBlock.FACING, Direction.UP));
             man = DevHouses.sleeper(ow, b.add(-1, 0, -2), false, VillagerProfession.FARMER);
             p = DevQuiet.guest(server, "Mason", b);
@@ -216,6 +217,17 @@ final class DevQuietFirm {
             check("no water is poured out", at(isl(6, 0, 6)).isAir());
             sets(new ItemStack(Items.FLINT_AND_STEEL), isl(6, -1, 6), Direction.UP);
             sets(new ItemStack(Items.FLINT_AND_STEEL), isl(10, 0, 8), Direction.UP);
+            p.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+            p.teleport(duty.world, isl(-12, 0, 8).getX() + 0.5, isl(-10, 0, 8).getY(), isl(-10, 0, 8).getZ() + 0.5, -90.0F, 30.0F);
+            float whole = p.getHealth();
+            p.interactionManager.interactBlock(p, duty.world, ItemStack.EMPTY, Hand.MAIN_HAND, new BlockHitResult(Vec3d.ofCenter(isl(-10, 0, 8)), Direction.WEST, isl(-10, 0, 8), false));
+            check("nor does an anchor", at(isl(-10, 0, 8)).isOf(Blocks.RESPAWN_ANCHOR) && p.getHealth() == whole && in(p));
+            // (what does something for good, or leads elsewhere, may still lie in a chest there, or in a bag one has with one)
+            p.setStackInHand(Hand.MAIN_HAND, new ItemStack(QuietThings.TROPHY));
+            p.interactionManager.interactItem(p, duty.world, p.getMainHandStack(), Hand.MAIN_HAND);
+            check("what would be done for good is not done there", p.getMainHandStack().getCount() == 1 && !DreamerState.of(p).known.contains("trophy.dreamrift:first_cockerel"));
+            check("what one can set down there does what it does, and so does whatever one has come with", Pockets.works(new ItemStack(QuietThings.UNFADING_ITEM)) && Pockets.works(new ItemStack(QuietThings.PILLOW))
+                && Pockets.works(new ItemStack(Items.BOW)) && Pockets.works(ItemStack.EMPTY) && !Pockets.works(new ItemStack(Items.ENDER_CHEST)));
             check("no fire is laid, and nothing goes off", at(isl(6, 0, 6)).isAir() && at(isl(10, 0, 8)).isOf(Blocks.TNT) && duty.world.getEntitiesByClass(TntEntity.class, new Box(isl(0, 0, 0)).expand(30.0), e -> true).isEmpty());
         });
         // ---- what one has brought along
@@ -447,6 +459,24 @@ final class DevQuietFirm {
 
     // ------------------------------------------------------------------------------------------------ nobody has anything twice
 
+    /** How many hours they have not been given yet; and how many lie about by the chair, which are taken away with this. */
+    private static int owed() {
+        int n = 0;
+        for (net.minecraft.nbt.NbtElement e : Quiet.data(DreamerState.of(p)).getList("owed", net.minecraft.nbt.NbtElement.COMPOUND_TYPE)) {
+            n += ItemStack.fromNbt((net.minecraft.nbt.NbtCompound)e).getCount();
+        }
+        return n;
+    }
+
+    private static int lies() {
+        int n = 0;
+        for (net.minecraft.entity.ItemEntity e : ow.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new Box(b).expand(9.0), e -> e.getStack().isOf(QuietGear.HOUR))) {
+            n += e.getStack().getCount();
+            e.discard();
+        }
+        return n;
+    }
+
     private static void twice() {
         after(2, () -> {
             duty.ticks = duty.start(1) + Duty.HOUR + 20;
@@ -468,17 +498,20 @@ final class DevQuietFirm {
             check("it is the same night", Duty.of(p.getUuid()) == duty);
             check("and one has in one's pockets what one had there: no guard a second time, and no more light", have(QuietThings.THROWER_ITEM) == 0 && have(QuietThings.SINGER_ITEM) == 0 && have(QuietThings.MOONLIGHT) == count && have(QuietThings.PILLOW) == 1);
             Duty.probes = false;
+            duty.watcher(p.getUuid()).stood += 700;
+            tick = duty.watcher(p.getUuid()).stood;
             duty.rises(p);
             duty.rises(p);
         });
         after(4, () -> {
-            check("one has got up", !in(p) && DevQuiet.pockets(p).equals(had));
+            check("one has got up", !in(p) && DevQuiet.pockets(p).equals(had) && duty.watcher(p.getUuid()) == null);
             p.stopRiding();
         });
         after(2, () -> SeatEntity.sit(p, chair, 90.0F));
         until("whoever comes back finds the same night going on", 400, () -> in(p));
         after(2, () -> {
             check("with nothing more than before", Duty.of(p.getUuid()) == duty && have(QuietThings.SINGER_ITEM) == 0 && have(QuietThings.MOONLIGHT) == count);
+            check("and nothing less: what they had stood of it they have stood", duty.watcher(p.getUuid()).stood >= tick);
             duty.ward.beset(1000.0F);
         });
         until("it is lost", 200, () -> !in(p) && Duty.all().isEmpty());
@@ -490,6 +523,13 @@ final class DevQuietFirm {
         after(Duty.NODS + 120, () -> {
             check("whoever has been watched over tonight has no second night tonight", !in(p) && Duty.all().isEmpty() && p.getVehicle() instanceof SeatEntity s && s.spent);
             p.stopRiding();
+            // (and their pockets are as full as they can be)
+            for (int i = 0; i < 36; i++) {
+                if (p.getInventory().getStack(i).isEmpty()) {
+                    p.getInventory().setStack(i, new ItemStack(Items.COBBLESTONE, 64));
+                }
+            }
+            had = DevQuiet.pockets(p);
             ow.setTimeOfDay(ow.getTimeOfDay() + 24000L);
             man.sleep(b.add(-1, 0, -2));
         });
@@ -497,9 +537,28 @@ final class DevQuietFirm {
         until("but the next evening they have", 700, () -> in(p));
         after(3, () -> {
             duty = Duty.of(p.getUuid());
-            duty.over();
+            check("with full pockets, too, one has the pillow in one's hands, and a little light, and both guards", p.getMainHandStack().isOf(QuietThings.PILLOW) && have(QuietThings.MOONLIGHT) == Duty.LIGHT
+                && have(QuietThings.THROWER_ITEM) == 1 && have(QuietThings.SINGER_ITEM) == 1);
+            // ---- the night is as good as over, and they are struck down
+            duty.ticks = duty.start(3) + 5;
+            duty.watcher(p.getUuid()).stood = duty.ticks;
+            Quiet.owes(p, new ItemStack(QuietGear.HOUR, 2));
+            p.damage(p.getDamageSources().magic(), 1000.0F);
+        });
+        until("they are on their chair", 5, () -> !in(p));
+        after(1, () -> {
+            check("and of those who keep this watch still", duty.phase == Duty.RUNS && duty.inside().isEmpty() && duty.keepers().contains(p) && duty.stood(p));
+            duty.dawns();
+        });
+        until("morning comes without them", 200, () -> Duty.all().isEmpty());
+        after(2, () -> {
+            check("but they have stood it", DreamerState.of(p).count(Quiet.WATCHES) == 1 && Restless.well(man));
+            var came = ow.getEntitiesByClass(com.windykindy49.dreamrift.quiet.entity.WatchmanEntity.class, new Box(b).expand(40.0), e -> true);
+            check("and the Night Watchman comes to them", came.size() == 1);
+            came.forEach(net.minecraft.entity.Entity::discard);
         });
         after(3, () -> {
+            check("what is due to one whose pockets are full lies at their feet", lies() == 2 && owed() == 0);
             check("nothing is left of any of it", Duty.all().isEmpty() && DevQuiet.pockets(p).equals(had));
             p.stopRiding();
             man.discard();

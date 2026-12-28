@@ -111,6 +111,8 @@ public final class Duty {
     final Island island;
     final ServerWorld world;
     final List<Watcher> watchers = new ArrayList<>();
+    /** Everybody who has ever sat down to this watch, as they were when they last did: how much of it they have stood is not forgotten when they get up. */
+    private final Map<UUID, Watcher> been = new java.util.HashMap<>();
     final Map<UUID, MobEntity> foes = new LinkedHashMap<>();
     private final Map<Field.Gait, Field> fields = new EnumMap<>(Field.Gait.class);
     private byte[] ground;
@@ -197,6 +199,18 @@ public final class Duty {
         return this.world.getServer().getPlayerManager().getPlayer(w.id);
     }
 
+    /** Whoever keeps this watch: those who are there, and those who have been struck down a moment ago and nod on their chairs till they are back. */
+    List<ServerPlayerEntity> keepers() {
+        List<ServerPlayerEntity> out = new ArrayList<>();
+        for (Watcher w : this.watchers) {
+            ServerPlayerEntity p = w.state == Watcher.GONE ? null : this.player(w);
+            if (p != null) {
+                out.add(p);
+            }
+        }
+        return out;
+    }
+
     /** Whoever watches at this moment. */
     public List<ServerPlayerEntity> inside() {
         List<ServerPlayerEntity> out = new ArrayList<>();
@@ -280,6 +294,13 @@ public final class Duty {
                 return;
             }
             w = new Watcher(player.getUuid(), seat.chair(), seat.getYaw());
+            Watcher was = duty.been.put(w.id, w);
+            if (was != null) {
+                // (whoever has got up, or was woken, and comes back to it goes on from there)
+                w.stood = was.stood;
+                w.now = was.now;
+                w.paid = was.paid;
+            }
             duty.watchers.removeIf(o -> o.id.equals(player.getUuid()));
             duty.watchers.add(w);
         }
@@ -383,6 +404,10 @@ public final class Duty {
         }
         this.alone = 0;
         QuietNet.clock(player, this);
+        if (!this.gates.isEmpty() && (this.gatesFor > this.hour() || this.ticks - this.start(this.hour()) < (HOUR + LULL) / 2)) {
+            // (whoever comes in the middle of an hour, or back into it, is to see as well where the dark is)
+            QuietNet.gates(player, this);
+        }
         this.world.playSound(null, BlockPos.ofFloored(to), com.windykindy49.dreamrift.registry.ModSounds.FALL_ASLEEP, SoundCategory.PLAYERS, 0.5F, 1.0F);
         Quiet.first(player, this);
     }
@@ -407,7 +432,7 @@ public final class Duty {
         if (w != null && w.state == Watcher.IN) {
             this.out(w, SleepManager.Wake.WOKEN, this.phase == RUNS);
         } else {
-            SleepManager.wake(player, SleepManager.Wake.WOKEN, 0.0F, null);
+            Quiet.away(player);
         }
     }
 
@@ -631,17 +656,17 @@ public final class Duty {
     /** How light their sleep has been at its lightest. */
     private float least = 1.0F;
 
-    /** An hour is over: whoever has watched through it is paid for it. */
+    /** An hour is over: whoever has watched through it is paid for it, though they may have fallen off the rim just now. */
     private void pays() {
         for (Watcher w : this.watchers) {
-            ServerPlayerEntity p = this.player(w);
-            if (p != null && w.state == Watcher.IN && w.now >= (HOUR + LULL) * Payday.PAID) {
+            ServerPlayerEntity p = w.state == Watcher.GONE ? null : this.player(w);
+            if (p != null && w.now >= (HOUR + LULL) * Payday.PAID) {
                 w.paid++;
                 Quiet.owes(p, new ItemStack(QuietGear.HOUR));
                 QuietLearn.hour(p);
             }
-            w.now = 0;
         }
+        this.been.values().forEach(w -> w.now = 0);
     }
 
     /** The sun is up. */
@@ -1241,6 +1266,10 @@ public final class Duty {
             } else if (w.state != Watcher.GONE) {
                 ServerPlayerEntity p = this.player(w);
                 if (p != null) {
+                    if (!w.settled) {
+                        // (whoever has been struck down towards the very end, and is not back yet, has stood it all the same)
+                        this.settles(w, p);
+                    }
                     if (w.state == Watcher.NODDING) {
                         Passage.DROWSY.send(p, null, 0);
                     }
@@ -1292,7 +1321,7 @@ public final class Duty {
     /** Whether they have been here for most of it. */
     boolean stood(ServerPlayerEntity player) {
         Watcher w = this.watcher(player.getUuid());
-        return w != null && w.state == Watcher.IN && w.stood >= this.ticks * STOOD;
+        return w != null && w.stood >= this.ticks * STOOD;
     }
 
     /** The server goes down, or the chapter is switched off. */
