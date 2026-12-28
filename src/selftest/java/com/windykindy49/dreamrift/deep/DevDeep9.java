@@ -357,7 +357,10 @@ public final class DevDeep9 {
             check("whoever has seen them off has the gift of the layer", () -> Diver.of(p).gift(White.LAYER) && done(server, "deep/gift_5"));
             check("and there is nobody left on the plain, not even oneself", () -> all(StatueEntity.class, 140.0).isEmpty());
             check("nothing of it has been said aloud", () -> DevDeepDoor.told(p).stream().noneMatch(s -> !s.isEmpty() && !s.startsWith("over the hotbar")));
+            // as it is for one who has read their letter so far away that no train was there to go
+            TrainEntity.bears(deep, ocean, true);
         });
+        until("nothing that is not to be seen stands on the rails when the train is gone", 100, () -> !look(TrainEntity.STANDS, White.TOP + 3, White.RAILS).isOf(DeepThings.BEARS));
     }
 
     // ---- what one keeps

@@ -76,6 +76,10 @@ public final class Post {
     /** Seconds there: who waits is there, what lies about for them lies there unless somebody carries it, and as long as somebody waits, so does the train. */
     static void settled(ServerWorld deep, Ocean ocean) {
         if (ocean.gone) {
+            // (whoever read their letter far from the halt has seen no train off: what stands there in its stead is to go all the same)
+            if (rails(deep, ocean)) {
+                TrainEntity.bears(deep, ocean, false);
+            }
             return;
         }
         for (int who = 0; who < 4; who++) {
@@ -122,8 +126,7 @@ public final class Post {
             }
         }
         BlockPos rails = new BlockPos(ocean.x() + TrainEntity.STANDS, White.TOP + 1, ocean.z() + White.RAILS);
-        // (what it is made of when one runs against it reaches fifteen blocks to either side)
-        if (DeepLife.there(deep, rails) && DeepLife.there(deep, rails.west(16)) && DeepLife.there(deep, rails.east(16)) && deep.getEntitiesByClass(TrainEntity.class, new Box(rails).expand(60.0, 12.0, 12.0), t -> !t.isRemoved()).isEmpty()) {
+        if (rails(deep, ocean) && deep.getEntitiesByClass(TrainEntity.class, new Box(rails).expand(60.0, 12.0, 12.0), t -> !t.isRemoved()).isEmpty()) {
             TrainEntity t = DeepThings.TRAIN.create(deep);
             t.refreshPositionAndAngles(rails.getX() + 0.5, White.TOP + 1, rails.getZ() + 0.5, -90.0F, 0.0F);
             t.aboard(ocean.post & 31);
@@ -142,6 +145,12 @@ public final class Post {
     private static int boxed(ServerWorld deep, Ocean ocean) {
         int who = (ocean.post & FOUR) != FOUR ? -1 : !given(ocean, POSTMAN) ? POSTMAN : !given(ocean, SELF) ? SELF : -1;
         return who < 0 || carried(deep, ocean, who) ? -1 : who;
+    }
+
+    /** Whether the ground lies there where the train stands: what it is made of when one runs against it reaches fifteen blocks to either side. */
+    private static boolean rails(ServerWorld deep, Ocean ocean) {
+        BlockPos rails = new BlockPos(ocean.x() + TrainEntity.STANDS, White.TOP + 1, ocean.z() + White.RAILS);
+        return DeepLife.there(deep, rails) && DeepLife.there(deep, rails.west(16)) && DeepLife.there(deep, rails.east(16));
     }
 
     private static TrainEntity train(ServerWorld deep, Ocean ocean) {
