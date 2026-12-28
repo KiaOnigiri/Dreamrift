@@ -71,7 +71,7 @@ public final class PutBack {
         // (whoever comes back is not put back to where they were before they left)
         com.windykindy49.dreamrift.core.Leaving.tell((player, server) -> {
             KEPT.remove(player.getUuid());
-            Watch.forget(player.getUuid());
+            Watch.forget(player);
         });
     }
 
