@@ -111,6 +111,8 @@ public final class Duty {
     final Island island;
     final ServerWorld world;
     final List<Watcher> watchers = new ArrayList<>();
+    /** Everybody who has ever sat down to this watch, as they were when they last did: how much of it they have stood is not forgotten when they get up. */
+    private final Map<UUID, Watcher> been = new java.util.HashMap<>();
     final Map<UUID, MobEntity> foes = new LinkedHashMap<>();
     private final Map<Field.Gait, Field> fields = new EnumMap<>(Field.Gait.class);
     private byte[] ground;
@@ -292,6 +294,13 @@ public final class Duty {
                 return;
             }
             w = new Watcher(player.getUuid(), seat.chair(), seat.getYaw());
+            Watcher was = duty.been.put(w.id, w);
+            if (was != null) {
+                // (whoever has got up, or was woken, and comes back to it goes on from there)
+                w.stood = was.stood;
+                w.now = was.now;
+                w.paid = was.paid;
+            }
             duty.watchers.removeIf(o -> o.id.equals(player.getUuid()));
             duty.watchers.add(w);
         }
@@ -652,8 +661,8 @@ public final class Duty {
                 Quiet.owes(p, new ItemStack(QuietGear.HOUR));
                 QuietLearn.hour(p);
             }
-            w.now = 0;
         }
+        this.been.values().forEach(w -> w.now = 0);
     }
 
     /** The sun is up. */

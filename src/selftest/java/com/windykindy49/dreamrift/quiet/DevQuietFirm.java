@@ -486,17 +486,20 @@ final class DevQuietFirm {
             check("it is the same night", Duty.of(p.getUuid()) == duty);
             check("and one has in one's pockets what one had there: no guard a second time, and no more light", have(QuietThings.THROWER_ITEM) == 0 && have(QuietThings.SINGER_ITEM) == 0 && have(QuietThings.MOONLIGHT) == count && have(QuietThings.PILLOW) == 1);
             Duty.probes = false;
+            duty.watcher(p.getUuid()).stood += 700;
+            tick = duty.watcher(p.getUuid()).stood;
             duty.rises(p);
             duty.rises(p);
         });
         after(4, () -> {
-            check("one has got up", !in(p) && DevQuiet.pockets(p).equals(had));
+            check("one has got up", !in(p) && DevQuiet.pockets(p).equals(had) && duty.watcher(p.getUuid()) == null);
             p.stopRiding();
         });
         after(2, () -> SeatEntity.sit(p, chair, 90.0F));
         until("whoever comes back finds the same night going on", 400, () -> in(p));
         after(2, () -> {
             check("with nothing more than before", Duty.of(p.getUuid()) == duty && have(QuietThings.SINGER_ITEM) == 0 && have(QuietThings.MOONLIGHT) == count);
+            check("and nothing less: what they had stood of it they have stood", duty.watcher(p.getUuid()).stood >= tick);
             duty.ward.beset(1000.0F);
         });
         until("it is lost", 200, () -> !in(p) && Duty.all().isEmpty());
