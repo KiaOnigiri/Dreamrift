@@ -46,10 +46,10 @@ t(f'quiet.{M}.enough.warden', '*not a sound from down there: enough for tonight*
 t(f'quiet.{M}.five.warden', '*a sigh that makes the floor shake. Nobody has ever refused him anything*', '*вздох, от которого дрожит пол. Ему ещё никто не отказывал*')
 for _k, (_en, _ru) in enumerate((('a step', 'шаг'), ('who is there', 'кто там'), ('again', 'опять'), ('it dripped', 'капнуло'), ('there', 'вон там'), ('I heard that', 'я слышал'), ('hush', 'тише'), ('somebody breathes', 'кто-то дышит'))):
     t(f'quiet.{M}.thought.warden.{_k}', _en, _ru)
-t(f'viewer.{M}.quiet_watch.warden', 'Left by the Warden you have watched over', 'Оставит Варден, чей сон вы берегли')
+t(f'viewer.{M}.quiet_watch.warden', 'Left by the Warden you have watched over', 'Оставит Хранитель, чей сон вы берегли')
 t(f'block.{M}.quiet_sleeping_heart', 'Sleeping Heart', 'Спящее сердце')
-for _k, _en, _ru in (('quiet.warden.breath', 'Warden breathes in his sleep', 'Варден дышит во сне'), ('quiet.warden.turn', 'Warden stirs in his sleep', 'Варден ворочается во сне'), ('quiet.warden.purr', 'Warden rumbles contentedly', 'Варден довольно урчит'),
-        ('quiet.warden.sink', 'Warden wakes', 'Варден проснулся'), ('block.quiet_sleeping_heart.beat', 'A heart beats', 'Бьётся сердце'), ('block.quiet_sleeping_heart.sleep', 'Heart falls asleep', 'Сердце засыпает'),
+for _k, _en, _ru in (('quiet.warden.breath', 'Warden breathes in his sleep', 'Хранитель дышит во сне'), ('quiet.warden.turn', 'Warden stirs in his sleep', 'Хранитель ворочается во сне'), ('quiet.warden.purr', 'Warden rumbles contentedly', 'Хранитель довольно урчит'),
+        ('quiet.warden.sink', 'Warden wakes', 'Хранитель проснулся'), ('block.quiet_sleeping_heart.beat', 'A heart beats', 'Бьётся сердце'), ('block.quiet_sleeping_heart.sleep', 'Heart falls asleep', 'Сердце засыпает'),
         ('block.quiet_sleeping_heart.wake', 'Heart wakes', 'Сердце просыпается')):
     t(f'subtitles.{M}.{_k}', _en, _ru)
 
