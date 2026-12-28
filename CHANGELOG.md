@@ -148,6 +148,18 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
 - Falling asleep and waking go from world to world as every other step does: one's level, what one is under and what one can do are right from the first moment.
 - What dreams, places, days and forge pairings are made of is written down in `docs/DATA.md`.
 
+**Mended.** All of it has been read through once more, each part by somebody who had not written it.
+
+- In a bedroom with a carpet from wall to wall, with a floor of slabs or a roof of glass one comes to oneself inside it, by the bed, and not on its roof, and there is room for guests, pets and trophies. A trophy for which the ring
+  about the bed has no room stands where it is in nobody's way.
+- A world border drawn round the waking world is none of the dreams, the plane, the deep or the hotel: whoever was beyond it there was hurt by it and could touch nothing.
+- What one has in hand over an open screen goes back into the pockets before one falls asleep or wakes, and is not left behind.
+- A bag that a bellhop sets down behind the desk while its owner has the book open stays there, and what was to be at the bed is at the bed once.
+- The Eater digests only those who are still inside, and never lays one of them over another.
+- A room, a lobby or a curtain of a data pack in which a word is not what it should be is left out and told of in the log, and does not stop the server.
+- "Do not disturb" on a door at the rim of the loaded ground does not have the server wait every five seconds.
+- The deed of the first wonder has its title.
+
 ## 1.3.1
 
 Nothing new, only what was wrong. Whoever plays an earlier version should take this one.
