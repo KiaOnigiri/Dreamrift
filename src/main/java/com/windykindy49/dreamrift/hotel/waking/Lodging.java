@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.hotel.waking;
 
+import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.hotel.Decor;
 import com.windykindy49.dreamrift.hotel.Hotel;
@@ -40,6 +41,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.MinecraftServer;
@@ -136,7 +138,7 @@ public final class Lodging {
         }
     }
 
-    /** Great ones are not taken away, only out of sight: till when, and how they were before. */
+    /** Great ones, and those who are led by somebody, are not taken away, only out of sight: till when, and how they were before. */
     private static final Map<LivingEntity, long[]> HIDDEN = new HashMap<>();
 
     private Lodging() {
@@ -207,8 +209,9 @@ public final class Lodging {
         who.stopRiding();
         who.removeAllPassengers();
         door(w, who.getPos(), who.getYaw(), number, true);
-        if (who.getMaxHealth() > GREAT_LIFE || who.getType() == EntityType.WITHER || who.getType() == EntityType.ENDER_DRAGON) {
-            HIDDEN.put(who, new long[]{now + GREAT, who.isInvisible() ? 1L : 0L, who.isInvulnerable() ? 1L : 0L, ((MobEntity)who).isAiDisabled() ? 1L : 0L});
+        boolean great = who.getMaxHealth() > GREAT_LIFE || who.getType() == EntityType.WITHER || who.getType() == EntityType.ENDER_DRAGON;
+        if (great || led(who, w)) {
+            HIDDEN.put(who, new long[]{now + (great ? GREAT : STAYS), who.isInvisible() ? 1L : 0L, who.isInvulnerable() ? 1L : 0L, ((MobEntity)who).isAiDisabled() ? 1L : 0L});
             who.addCommandTag(TAG);
             who.setInvisible(true);
             who.setInvulnerable(true);
@@ -232,8 +235,17 @@ public final class Lodging {
         Register r = Register.of(w.getServer());
         r.guests.add(g);
         r.markDirty();
-        who.remove(Entity.RemovalReason.DISCARDED);
+        // (it goes somewhere else, and is no more dead than whoever goes through a portal: whatever lets fall what it carries when it is done away with keeps it)
+        who.remove(Entity.RemovalReason.CHANGED_DIMENSION);
         return true;
+    }
+
+    /**
+     * Whether this creature must not come back as another, though it be the same to look at: whoever leads it, a fight, a night or its master, would not know it again. That holds for the mod's own; for
+     * whatever is not to be written down at all; and for everything in a dream, which may be over by then, and somebody else's lie in the same place.
+     */
+    private static boolean led(LivingEntity who, ServerWorld w) {
+        return Registries.ENTITY_TYPE.getId(who.getType()).getNamespace().equals(Dreamrift.ID) || w.getRegistryKey().getValue().getNamespace().equals(Dreamrift.ID) || !who.shouldSave();
     }
 
     /** A door of the house where somebody goes in, or comes out. */
