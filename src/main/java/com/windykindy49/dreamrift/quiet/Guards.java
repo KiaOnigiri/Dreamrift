@@ -61,7 +61,6 @@ public final class Guards {
             return ActionResult.FAIL;
         }
         if (world instanceof ServerWorld w && player instanceof ServerPlayerEntity) {
-            int had = held.getCount();
             net.minecraft.item.Item what = held.getItem();
             int many = inv.count(what);
             Vec3d at = hit.getPos();

@@ -51,10 +51,6 @@ public final class Daybreak {
         }
     }
 
-    private static BlockState at(Duty duty, int x, int y, int z) {
-        return duty.world.getBlockState(new BlockPos(x, y, z));
-    }
-
     /** The topmost of all that stands in this column; null if there is nothing. */
     private static BlockPos top(Duty duty, int x, int z, int from) {
         BlockPos.Mutable p = new BlockPos.Mutable();
