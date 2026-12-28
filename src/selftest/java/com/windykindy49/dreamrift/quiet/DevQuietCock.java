@@ -125,17 +125,22 @@ final class DevQuietCock {
         until("he draws breath", 40, () -> cock.state() == CockerelEntity.BREATHES);
         after(20, () -> {
             check("nothing harms him now", !cock.damage(p.getDamageSources().playerAttack(p), 20.0F) && cock.getHealth() == health);
+            cock.setHealth(cock.getMaxHealth() * 0.4F);
             near(5.0);
         });
         until("he crows", 140, () -> cock.crowed() == 1 || !keep(true));
         after(1, () -> {
+            check("and he is the stronger for it, since nobody has stopped him: " + cock.getHealth() + " of " + cock.getMaxHealth(), Math.abs(cock.getHealth() - cock.getMaxHealth() * (0.4 + CockerelEntity.REVIVES)) < 0.5);
+            health = cock.getHealth();
             check("they sleep the less for it: " + duty.ward.left(), duty.ward.left() <= 0.62F && duty.phase == Duty.RUNS);
             check("and the lamps about the house have gone out", !duty.world.getBlockState(duty.island.dreamt(b.add(5, 0, 5))).isOf(Blocks.TORCH));
         });
         until("then he comes down himself", 120, () -> keep(cock.state() == CockerelEntity.STANDS));
         after(1, () -> {
             check("and stands on the ground: " + cock.getPos().subtract(Vec3d.ofBottomCenter(duty.island.here)), cock.getY() < duty.island.here.getY() + 2.5 && Daybreak.holds(duty, cock.getPos()));
+            float left = duty.ward.left();
             check("there he can be struck", cock.damage(p.getDamageSources().playerAttack(p), 8.0F) && cock.getHealth() < health);
+            check("and hardly anybody hears that through his feathers: " + (left - duty.ward.left()), duty.ward.left() > left - 0.005F);
             check("but not by a guard, nor by a fall", !cock.damage(duty.world.getDamageSources().generic(), 8.0F));
             near(4.0);
             times = 0;

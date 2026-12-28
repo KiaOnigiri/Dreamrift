@@ -31,7 +31,7 @@ import net.minecraft.village.VillagerProfession;
 public final class Sleeper extends Ward {
     /** Who it is. How sharp their ears are, and how often of themselves they do what is theirs to do. */
     enum Kind {
-        BABY(0.6F), VILLAGER(1.0F), SMITH(1.0F), CAT(1.5F);
+        BABY(0.6F), VILLAGER(1.0F), SMITH(1.0F), CAT(1.25F);
 
         final float ear;
 
@@ -269,7 +269,7 @@ public final class Sleeper extends Ward {
         if (this.kind == Kind.SMITH) {
             ear *= this.snores() ? 0.12F : 1.3F;
         } else if (this.kind == Kind.CAT && this.nap < 0) {
-            ear *= 1.7F;
+            ear *= 1.5F;
         }
         return ear;
     }
