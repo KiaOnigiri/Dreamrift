@@ -141,6 +141,7 @@ public final class DevBed13 {
             if (visit() == null) {
                 return;
             }
+            good("and what was carried off and has stayed behind can be found there again", gadgets(GadgetEntity.Kind.LOST).size() == 1);
             hold(new ItemStack(BedItems.ERRANDS[Theme.DACHA.ordinal()]));
             touch(v.host());
             good("one gives it to whoever has lost it; and they tell what there is to be done", v.helped() && held().isEmpty() && says(v.host().speech().now()).contains(Text.translatable("bed.host.hint.storm").getString()) && deed(p, "errand") && deed(p, "visited"));

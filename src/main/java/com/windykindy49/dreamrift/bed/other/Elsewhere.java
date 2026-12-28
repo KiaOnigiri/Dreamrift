@@ -281,11 +281,14 @@ public final class Elsewhere {
         return at(player) instanceof Outlines o && o.colours(at, player);
     }
 
-    /** What was only lent where one was stays there. */
-    private static void returns(ServerPlayerEntity player) {
+    /** What was only lent where one was stays there; and what somebody there has lost can be found there again. */
+    private static void returns(ServerPlayerEntity player, Away there) {
         player.getInventory().remove(com.windykindy49.dreamrift.bed.item.Toys5::lent, -1, player.playerScreenHandler.getCraftingInput());
         if (com.windykindy49.dreamrift.bed.item.Toys5.lent(player.currentScreenHandler.getCursorStack())) {
             player.currentScreenHandler.setCursorStack(net.minecraft.item.ItemStack.EMPTY);
+        }
+        if (there instanceof Visit v) {
+            v.missed();
         }
     }
 
@@ -348,7 +351,7 @@ public final class Elsewhere {
         if (a.players().size() <= 1) {
             a.sweeps(player);
         }
-        returns(player);
+        returns(player, a);
         NbtCompound from = DreamerState.of(player).memory.getCompound("bed_from");
         boolean known = from.contains("x") && from.getInt("plot") == a.plot;
         Rooms.settle(player, a.plot, known ? from.getDouble("x") : AT_BACK[0], known ? from.getDouble("y") : AT_BACK[1], known ? from.getDouble("z") : AT_BACK[2], known ? from.getFloat("yaw") + 180.0F : (float)AT_BACK[3], 0.0F);
@@ -363,7 +366,7 @@ public final class Elsewhere {
             a.sweeps(player);
         }
         if (a != null) {
-            returns(player);
+            returns(player, a);
         }
     }
 
@@ -372,14 +375,17 @@ public final class Elsewhere {
         parts(player);
         if (d.guestOf == null) {
             for (int strip : new int[]{ROOM, BOOK}) {
-                Away a = PLACES.remove(key(d.home(), strip));
+                Away a = PLACES.get(key(d.home(), strip));
                 if (a != null) {
-                    for (ServerPlayerEntity p : a.players()) {
-                        if (p != player) {
-                            Rooms.leave(p);
-                        }
+                    List<ServerPlayerEntity> others = a.players();
+                    others.remove(player);
+                    if (!others.isEmpty()) {
+                        a.sweeps(others.get(0));
                     }
+                    // (they go while it is there yet: what was lent to them stays behind)
+                    others.forEach(Rooms::leave);
                     // (another sleep has another room behind that door, and the pages lie flat again)
+                    PLACES.remove(key(d.home(), strip));
                     a.close();
                 }
             }
