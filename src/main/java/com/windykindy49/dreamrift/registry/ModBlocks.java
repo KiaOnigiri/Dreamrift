@@ -81,7 +81,7 @@ public final class ModBlocks {
         .luminance(s -> 10).pistonBehavior(PistonBehavior.DESTROY)));
     public static final Block WIND_CHIMES = add("wind_chimes", new SleepBlocks.WindChimes(FabricBlockSettings.create().mapColor(MapColor.GOLD).strength(0.4F).sounds(ModSoundGroups.BRASS).nonOpaque().noCollision()
         .pistonBehavior(PistonBehavior.DESTROY)));
-    public static final Block BED_LEASH = add("bed_leash", new SleepBlocks.BedLeash(FabricBlockSettings.create().mapColor(MapColor.IRON_GRAY).strength(1.5F).sounds(BlockSoundGroup.METAL).nonOpaque()));
+    public static final Block BED_LEASH = add("bed_leash", new SleepBlocks.BedLeash(FabricBlockSettings.create().mapColor(MapColor.IRON_GRAY).strength(1.5F).sounds(BlockSoundGroup.METAL).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
     public static final Block SLEEP_GRASS = add("sleep_grass", new SleepBlocks.SleepGrass(FabricBlockSettings.create().mapColor(MapColor.PALE_PURPLE).noCollision().breakInstantly().sounds(ModSoundGroups.FOLIAGE)
         .offset(net.minecraft.block.AbstractBlock.OffsetType.XZ).luminance(s -> 3).burnable().pistonBehavior(PistonBehavior.DESTROY)));
 
