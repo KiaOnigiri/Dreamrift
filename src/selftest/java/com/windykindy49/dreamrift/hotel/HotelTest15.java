@@ -411,6 +411,11 @@ final class HotelTest15 {
         fear("packed_rain", Fear.MIRE);
         fear("left_luggage", Fear.FAMILIAR);
         after(1, () -> check("it is in the book, and there is a deed for it", Sonnik.knows(d(viggo), "hotel_fears") && deed(viggo, "own_fear")));
+        for (String plan : new String[]{"corridor", "corridor_bend"}) {
+            after(2, () -> enter(plan, 71, c -> c.fear = "silence"));
+            inside("where all of the floor is carpet and skirting", () -> check("the bell stands by the door all the same: " + plan,
+                BlockPos.stream(room.exit.pos.add(-3, 0, -3), room.exit.pos.add(3, 0, -1)).anyMatch(p -> state(p).isOf(HotelBlocks.BELL))));
+        }
         after(2, () -> enter("packed_gallery", 71, c -> c.fear = "chase"));
         inside("something comes after one", () -> at(room.plan.in.x() + 0.5, 1.0, 5.0, 0.0F));
         until("and whoever does not turn round is caught", 500, () -> {

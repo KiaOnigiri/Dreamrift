@@ -13,6 +13,7 @@ import com.windykindy49.dreamrift.hotel.Lodger;
 import com.windykindy49.dreamrift.hotel.Room;
 import com.windykindy49.dreamrift.hotel.RoomDoor;
 import com.windykindy49.dreamrift.hotel.RoomPlan;
+import com.windykindy49.dreamrift.hotel.Stash;
 import com.windykindy49.dreamrift.hotel.Trace;
 import com.windykindy49.dreamrift.hotel.Tremble;
 import com.windykindy49.dreamrift.hotel.Unseen;
@@ -464,12 +465,18 @@ public final class Fears {
             if (this.room.exit == null) {
                 return;
             }
-            // (on the floor beside the door, or as near to it as there is a place)
+            // (on the floor beside the door, or as near to it as there is a place; where a corridor is all carpet and skirting, it stands in their stead)
             BlockPos door = this.room.exit.pos, best = null;
+            double least = 0.0;
             for (BlockPos p : BlockPos.iterate(door.add(-3, 0, -3), door.add(3, 0, -1))) {
-                if (this.room.within(p) && this.room.world().getBlockState(p).isAir() && !this.room.world().getBlockState(p.down()).isAir() && p.getX() != door.getX()
-                    && (best == null || p.getSquaredDistance(door) < best.getSquaredDistance(door))) {
-                    best = p.toImmutable();
+                BlockState st = this.room.world().getBlockState(p);
+                if (this.room.within(p) && !this.room.world().getBlockState(p.down()).isAir() && p.getX() != door.getX()
+                    && (st.isAir() || st.getBlock() instanceof net.minecraft.block.CarpetBlock || Stash.thing(st) instanceof com.windykindy49.dreamrift.hotel.block.Furniture.Trim)) {
+                    double far = p.getSquaredDistance(door) + (st.isAir() ? 0.0 : 100.0);
+                    if (best == null || far < least) {
+                        best = p.toImmutable();
+                        least = far;
+                    }
                 }
             }
             if (best != null) {
