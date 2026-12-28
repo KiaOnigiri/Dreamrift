@@ -362,9 +362,12 @@ public final class DevKeptThings {
             n.put("old", old);
             check("a hole of a night long past is remembered", FallenStar.read(ow, n).writeNbt(new NbtCompound()).getList("old", 10).size() == 1);
             star.remembers(Crater.read(ow, old.getCompound(0)));
+            // (somebody has made use of it meanwhile)
+            ow.setBlockState(at.add(1, -1, 0), Blocks.CHEST.getDefaultState());
         });
         until("and closes as soon as somebody is there", 200, () -> ow.getBlockState(at.down()).isOf(Blocks.GRASS_BLOCK) && ow.getBlockState(at.add(0, -4, 0)).isOf(Blocks.DIRT));
         after(3, () -> {
+            check("what somebody has set down in it stays where it is", ow.getBlockState(at.add(1, -1, 0)).isOf(Blocks.CHEST));
             FallenStar.NEAR = near;
             FallenStar.FAR = far;
             FallenStar.FIRST = first;
