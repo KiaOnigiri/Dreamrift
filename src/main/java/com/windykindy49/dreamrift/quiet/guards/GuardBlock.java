@@ -6,6 +6,7 @@ import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
 import com.windykindy49.dreamrift.guard.night.Grounds;
 import com.windykindy49.dreamrift.quiet.QuietWorld;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
@@ -18,6 +19,8 @@ import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
+import net.minecraft.loot.context.LootContextParameterSet;
+import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
@@ -83,6 +86,13 @@ public abstract class GuardBlock extends BlockWithEntity {
             }
         }
         super.onStateReplaced(state, world, pos, now, moved);
+    }
+
+    /** One that is only dreamt of leaves nothing. */
+    @SuppressWarnings("deprecation")
+    @Override
+    public List<ItemStack> getDroppedStacks(BlockState state, LootContextParameterSet.Builder builder) {
+        return builder.getOptional(LootContextParameters.BLOCK_ENTITY) instanceof Post p && Grounds.dreamt(builder.getWorld(), p.owner) ? List.of() : super.getDroppedStacks(state, builder);
     }
 
     @Override

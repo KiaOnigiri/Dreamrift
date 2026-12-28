@@ -622,7 +622,60 @@ public final class DevQuietGuards {
             }
             return true;
         });
+        // ---- and awake: what is taken up, and what becomes of them all when something goes off beside them, whatever they have in them
         after(1, () -> {
+            clicks(p, ow, ItemStack.EMPTY, about(8), false);
+            Dreamer d = DreamerState.of(p);
+            boolean had = d.memory.contains("bogey");
+            String bogey = d.memory.getString("bogey");
+            d.memory.putString("bogey", "");
+            check("a box is taken up as if it were new", ItemStack.canCombine(taken(about(8)), new ItemStack(QuietThings.SINGER_ITEM)));
+            d.memory.putString("bogey", "beaten");
+            int left = keeps(ow, about(8)).getInt("Left");
+            ItemStack wound = taken(about(8));
+            ow.breakBlock(about(8), false);
+            clicks(p, ow, wound, about(8).down(), true);
+            check("but with the Bogey beaten it is wound as far as it was, and sings on", left > 0 && ow.getBlockState(about(8)).isOf(QuietThings.SINGER) && keeps(ow, about(8)).getInt("Left") == left
+                && p.getUuid().equals(keeps(ow, about(8)).getUuid("Owner")));
+            if (had) {
+                d.memory.putString("bogey", bogey);
+            } else {
+                d.memory.remove("bogey");
+            }
+            ow.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new Box(b).expand(30.0), e -> true).forEach(Entity::discard);
+            p.teleport(ow, b.getX() + 0.5, b.getY() + 40.0, b.getZ() + 0.5, 0.0F, 0.0F);
+            p.setNoGravity(true);
+        });
+        after(3, () -> {
+            java.util.Map<Item, Integer> all = new java.util.HashMap<>();
+            for (int n = 0; n < ABOUT.length; n++) {
+                Vec3d at = Vec3d.ofCenter(about(n));
+                ow.createExplosion(null, at.x, at.y, at.z, 2.5F, net.minecraft.world.World.ExplosionSourceType.TNT);
+                for (net.minecraft.entity.ItemEntity e : ow.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new Box(b).expand(30.0), e -> e.isAlive())) {
+                    all.merge(e.getStack().getItem(), e.getStack().getCount(), Integer::sum);
+                    e.discard();
+                }
+            }
+            note("blown up they leave " + all);
+            StringBuilder wrong = new StringBuilder();
+            for (Item i : things()) {
+                int n = all.getOrDefault(i, 0) + (i == NightGuards.MOONFLOWER_ITEM ? all.getOrDefault(NightGuards.BULB, 0) : 0);
+                if (n != 1) {
+                    wrong.append(' ').append(n).append(' ').append(i);
+                }
+            }
+            check("blown up each of them is there once" + wrong, wrong.isEmpty());
+            check("and the book with them", all.getOrDefault(Items.WRITTEN_BOOK, 0) == 1);
+            boolean none = true;
+            for (int n = 0; n < ABOUT.length; n++) {
+                none &= !ow.getBlockState(about(n)).isIn(Muster.GUARDS) && !ow.getBlockState(about(n).up()).isIn(Muster.GUARDS);
+            }
+            check("no half of any is left", none);
+            CatEntity own = near(ow, CatEntity.class, about(9), 8.0);
+            check("and one's own cat sits where its cushion was, and nothing has happened to it", own != null && !(own instanceof WatchCatEntity) && own.isOwner(p) && own.getHealth() == own.getMaxHealth());
+        });
+        after(1, () -> {
+            p.setNoGravity(false);
             NowhereDoorEntity.LOCKED = locked;
             HungryRugEntity.FULL = full;
             ScarecrowEntity.EVERY = every;
@@ -636,6 +689,13 @@ public final class DevQuietGuards {
                 ow.setBlockState(about(n), Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
             }
             DevHouses.hold(ow, b, false);
+            DevSelfTest.day();
         });
+    }
+
+    /** What whoever breaks this has of it. */
+    private static ItemStack taken(BlockPos q) {
+        List<ItemStack> all = Block.getDroppedStacks(ow.getBlockState(q), ow, q, ow.getBlockEntity(q), p, ItemStack.EMPTY);
+        return all.size() == 1 ? all.get(0) : ItemStack.EMPTY;
     }
 }
