@@ -394,7 +394,8 @@ public final class Plane {
             known.until = server.getTicks() + 200;
             return;
         }
-        if (!thought(bx, bz)) {
+        // (whoever has an anchor over there, or a rift, comes out by it: nothing has to be thought out first, and they are asked about once)
+        if (!thought(bx, bz) && at == null) {
             return;
         }
         if (known != null) {
@@ -438,6 +439,11 @@ public final class Plane {
             thoughtFor = PlaneField.salt;
         }
         return THOUGHT.computeIfAbsent(net.minecraft.util.math.ChunkPos.toLong(x >> 6, z >> 6), k -> java.util.concurrent.CompletableFuture.runAsync(() -> Waysides.stands(x, z), THINKS)).isDone();
+    }
+
+    /** Whether the ground this dreamer will come out on has been asked for. (For checks.) */
+    public static boolean awaits(ServerPlayerEntity player) {
+        return COMING.containsKey(player.getUuid());
     }
 
     /** Whether the ground this dreamer will come out on is there already. (For checks.) */
