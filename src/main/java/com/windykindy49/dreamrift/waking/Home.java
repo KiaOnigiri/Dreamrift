@@ -18,9 +18,11 @@ import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.PaneBlock;
+import net.minecraft.block.SlabBlock;
 import net.minecraft.block.SnowBlock;
 import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.block.enums.SlabType;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
@@ -87,6 +89,7 @@ final class Home {
     final List<Soul> folk = new ArrayList<>();
     BlockPos low, high;
     private final Map<Long, Integer> tops = new HashMap<>();
+    private Set<BlockPos> afoot;
 
     private Home(HomeShot shot) {
         this.shot = shot;
@@ -350,10 +353,15 @@ final class Home {
         return this.common(this.floor.stream().map(BlockPos::down).toList(), Blocks.OAK_PLANKS.getDefaultState());
     }
 
+    /** Two slabs in one for a slab: so much of what a floor is made of. */
+    static BlockState whole(BlockState st) {
+        return st.getBlock() instanceof SlabBlock ? st.with(SlabBlock.TYPE, SlabType.DOUBLE).with(SlabBlock.WATERLOGGED, false) : st;
+    }
+
     private BlockState common(List<BlockPos> of, BlockState otherwise) {
         Map<BlockState, Integer> n = new HashMap<>();
         for (BlockPos p : of) {
-            BlockState st = this.at(p);
+            BlockState st = whole(this.at(p));
             if (st.isOpaqueFullCube(this.shot, p) && !st.hasBlockEntity()) {
                 n.merge(st, 1, Integer::sum);
             }
@@ -372,6 +380,26 @@ final class Home {
             }
         }
         return fit.isEmpty() ? null : fit.get(r.nextInt(fit.size()));
+    }
+
+    /** Where one can go on foot in the house, from the bed and from every door of it: up a step and onto a counter, but not onto a shelf. With no house, about the bed. */
+    Set<BlockPos> afoot() {
+        if (this.afoot == null) {
+            this.afoot = new java.util.HashSet<>();
+            java.util.function.Predicate<BlockPos> may = this.housed() ? q -> this.room(q) || Way.leaf(this.at(q)) : q -> q.isWithinDistance(this.bed, 16.0);
+            List<BlockPos> from = new ArrayList<>();
+            from.add(Way.bedside(this, 3));
+            for (Door d : this.doors) {
+                from.add(d.at().offset(d.out()));
+                from.add(d.at().offset(d.out().getOpposite()));
+            }
+            for (BlockPos p : from) {
+                if (p != null && !this.afoot.contains(p) && this.stands(p) && may.test(p)) {
+                    this.afoot.addAll(Way.reach(this, p, may, true, 90).keySet());
+                }
+            }
+        }
+        return this.afoot;
     }
 
     /** A free spot of floor, not right by the bed and not in a doorway: bare floor, for something is to stand there. */

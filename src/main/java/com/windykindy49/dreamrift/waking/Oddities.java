@@ -267,10 +267,10 @@ public final class Oddities {
                 ok &= s.pos().distanceTo(Vec3d.ofBottomCenter(before)) > 1.6;
             }
             if (low) {
-                // a door wants wall on both sides of it, and floor before it
+                // a door wants wall on both sides of it, and floor before it: not the top of a bookshelf
                 Direction side = w.in().rotateYClockwise();
                 ok &= h.solid(w.at().offset(side)) && h.solid(w.at().offset(side.getOpposite())) && h.solid(w.at().up().offset(side)) && h.solid(w.at().up().offset(side.getOpposite())) && h.solid(w.at().up(2))
-                    && h.solid(w.at().down()) && before.getSquaredDistance(h.bed) > 2.5;
+                    && h.solid(w.at().down()) && before.getSquaredDistance(h.bed) > 2.5 && h.afoot().contains(before);
             }
             if (ok) {
                 fit.add(w);
@@ -1570,8 +1570,8 @@ public final class Oddities {
     static String wood(Home h) {
         for (BlockState st : new BlockState[]{h.floorState(), h.wallState()}) {
             String n = name(st);
-            if (n.endsWith("_planks") && n.startsWith("minecraft:")) {
-                return n.substring(10, n.length() - 7);
+            if (n.startsWith("minecraft:") && (n.endsWith("_planks") || st.isIn(BlockTags.WOODEN_SLABS))) {
+                return n.substring(10, n.lastIndexOf('_'));
             }
         }
         for (Home.Door d : h.doors) {
