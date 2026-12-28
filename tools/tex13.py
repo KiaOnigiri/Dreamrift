@@ -7,7 +7,6 @@ from px import rgb, save
 from tone import M, Part as P, draw, blend, at, step, tones, ball, rod, sheet, level, facets, fade, glow, both, puff
 from skin import Skin, _hash, _smooth, cloth, soft
 from stuff import B, CLEAR, nz, ranked, even, tidy, paint, ramp_of, planks_tones, bark_tones, stamp
-from plain import settled
 from tex12 import digits, put, blank, over, ring, TEX
 
 MADE = {}
@@ -918,7 +917,7 @@ def screen(name, art, ramp='gold'):
         if rows:
             stamp(img, 95, 17, rows, {k: (ramp_of(r), t) for k, (r, t) in pal.items()})
         else:
-            img.alpha_composite(settled(old('block/' + art), 'block/' + art + '.png').crop((0, 0, 16, 16)), (95, 17))                # between the name and the arrow
+            img.alpha_composite(old('block/' + art).crop((0, 0, 16, 16)), (95, 17))                # between the name and the arrow
     return arrow_on(img, 176, 0, ramp)
 
 
