@@ -1138,7 +1138,7 @@ public final class Own {
     }
 
     private static boolean free(ServerWorld w, BlockPos at) {
-        return w.getBlockState(at).getCollisionShape(w, at).isEmpty() && w.getBlockState(at.up()).getCollisionShape(w, at.up()).isEmpty();
+        return com.windykindy49.dreamrift.core.Ground.open(w, at) && com.windykindy49.dreamrift.core.Ground.open(w, at.up());
     }
 
     // ------------------------------------------------------------------------------------------------ all that is listened to

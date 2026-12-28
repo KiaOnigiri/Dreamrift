@@ -908,7 +908,7 @@ public final class DreamWorld {
                     p.set(at.getX() + dx, at.getY() + dy, at.getZ() + dz);
                     BlockState below = plan.world.getBlockState(p.down());
                     if (below.isSolidBlock(plan.world, p.down())) {
-                        if (plan.world.getBlockState(p).getCollisionShape(plan.world, p).isEmpty() && plan.world.getBlockState(p.up()).getCollisionShape(plan.world, p.up()).isEmpty()
+                        if (Ground.open(plan.world, p) && Ground.open(plan.world, p.up())
                             && plan.world.getFluidState(p).isEmpty()) {
                             spots.add(p.toImmutable());
                         }
@@ -932,7 +932,7 @@ public final class DreamWorld {
         for (BlockPos top : found) {
             for (int dy : new int[]{0, -1, 1}) {
                 BlockPos p = new BlockPos(top.getX(), bed.getY() + dy, top.getZ());
-                if (plan.world.getBlockState(p.down()).isSolidBlock(plan.world, p.down()) && plan.world.getBlockState(p).getCollisionShape(plan.world, p).isEmpty() && plan.world.getBlockState(p.up()).getCollisionShape(plan.world, p.up()).isEmpty()
+                if (plan.world.getBlockState(p.down()).isSolidBlock(plan.world, p.down()) && Ground.open(plan.world, p) && Ground.open(plan.world, p.up())
                     && plan.world.getFluidState(p).isEmpty()) {
                     out.add(p);
                     break;
@@ -958,8 +958,8 @@ public final class DreamWorld {
     public static BlockPos standNear(ServerWorld world, BlockPos pos) {
         for (int r = 1; r <= 4; r++) {
             for (BlockPos p : BlockPos.iterate(pos.add(-r, -1, -r), pos.add(r, 1, r))) {
-                if (!p.equals(pos) && !world.getBlockState(p.down()).getCollisionShape(world, p.down()).isEmpty() && world.getBlockState(p).getCollisionShape(world, p).isEmpty()
-                    && world.getBlockState(p.up()).getCollisionShape(world, p.up()).isEmpty()) {
+                if (!p.equals(pos) && !Ground.open(world, p.down()) && Ground.open(world, p)
+                    && Ground.open(world, p.up())) {
                     return p.toImmutable();
                 }
             }

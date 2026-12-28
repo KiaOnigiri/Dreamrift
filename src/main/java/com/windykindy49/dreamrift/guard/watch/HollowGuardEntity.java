@@ -1020,7 +1020,8 @@ public class HollowGuardEntity extends PathAwareEntity {
 
     /** Whether it can stand here. */
     private boolean fits(ServerWorld world, BlockPos at) {
-        Box b = this.getDimensions(EntityPose.STANDING).getBoxAt(Vec3d.ofBottomCenter(at));
+        // (a carpet is no wall)
+        Box b = this.getDimensions(EntityPose.STANDING).getBoxAt(Vec3d.ofBottomCenter(at)).withMinY(at.getY() + 0.14);
         BlockState under = world.getBlockState(at.down());
         return under.isSolidBlock(world, at.down()) && world.isSpaceEmpty(this, b) && !world.containsFluid(b);
     }

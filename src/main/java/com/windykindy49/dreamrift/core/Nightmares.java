@@ -356,7 +356,7 @@ public final class Nightmares {
                     // the floor is scored with the footprints of those who ran
                     for (int i = 0; i < 26 && !plan.spots.isEmpty(); i++) {
                         BlockPos at = i % 2 == 0 ? plan.spots.get(plan.random.nextInt(plan.spots.size())) : stageSpots.get(plan.random.nextInt(stageSpots.size()));
-                        if (world.getBlockState(at).isAir() && world.getBlockState(at.down()).isSolidBlock(world, at.down())) {
+                        if (Ground.bare(world, at) && world.getBlockState(at.down()).isSolidBlock(world, at.down())) {
                             plan.set(at, ModBlocks.NIGHTMARE_TRACE.getDefaultState().with(NightmareBlocks.Trace.FACING, Direction.fromHorizontal(plan.random.nextInt(4))));
                         }
                     }
@@ -373,7 +373,7 @@ public final class Nightmares {
                         for (BlockPos f : s.flames) {
                             far &= f.getSquaredDistance(at) >= 16.0;
                         }
-                        if (far && world.getBlockState(at).isAir() && world.getBlockState(at.down()).isSolidBlock(world, at.down())) {
+                        if (far && Ground.bare(world, at) && world.getBlockState(at.down()).isSolidBlock(world, at.down())) {
                             plan.set(at, ModBlocks.DREAM_FLAME.getDefaultState());
                             s.flames.add(at.toImmutable());
                         }

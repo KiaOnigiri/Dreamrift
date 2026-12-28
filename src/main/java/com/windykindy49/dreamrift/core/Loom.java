@@ -254,7 +254,7 @@ public final class Loom {
     }
 
     private static boolean free(ServerWorld world, BlockPos at) {
-        return world.getBlockState(at).isAir() && world.getBlockState(at.up()).isAir() && world.getBlockState(at.down()).isSolidBlock(world, at.down());
+        return Ground.bare(world, at) && world.getBlockState(at.up()).isAir() && world.getBlockState(at.down()).isSolidBlock(world, at.down());
     }
 
     /**

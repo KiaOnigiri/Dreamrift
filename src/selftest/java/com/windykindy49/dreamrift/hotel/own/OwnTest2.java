@@ -208,6 +208,12 @@ public final class OwnTest2 {
             room().setBlockState(bed, Blocks.RED_BED.getDefaultState().with(BedBlock.PART, BedPart.FOOT).with(BedBlock.FACING, Direction.NORTH), 2);
             room().setBlockState(bed.north(), Blocks.RED_BED.getDefaultState().with(BedBlock.PART, BedPart.HEAD).with(BedBlock.FACING, Direction.NORTH), 2);
             room().setBlockState(bed.north(2), ModBlocks.DREAMER_HEADBOARD.getDefaultState());
+            // (with a carpet from wall to wall, as many a bedroom has)
+            for (BlockPos q : BlockPos.iterate(bed.add(-5, 0, -7), bed.add(5, 0, 5))) {
+                if (room().getBlockState(q).isAir() && room().getBlockState(q.down()).isSolidBlock(room(), q.down())) {
+                    room().setBlockState(q, Blocks.WHITE_CARPET.getDefaultState(), 2);
+                }
+            }
             vera.p.clearStatusEffects();
             had = pockets(vera);
             sleep(bed.north());
