@@ -69,7 +69,7 @@ public final class BedThings {
 
     // ---------------------------------------------------------------- what one builds with
     public static final Block DOMINO = BedBlocks.add("bed_domino", new Domino(own(MapColor.BLACK, BedSounds.BOARD).nonOpaque()));
-    public static final Block BOOK_PILE = BedBlocks.add("bed_book_pile", new Block(own(MapColor.RED, BedSounds.CARD).nonOpaque()));
+    public static final Block BOOK_PILE = BedBlocks.add("bed_book_pile", new Block(own(MapColor.RED, BedSounds.CARD).nonOpaque().burnable()));
     public static final Block CALTROPS = BedBlocks.add("bed_caltrops", new Caltrops(own(MapColor.YELLOW, BedSounds.PLASTIC).nonOpaque().noCollision()));
     public static final Block GARLAND = BedBlocks.add("bed_garland", new Garland(own(MapColor.GOLD, BlockSoundGroup.GLASS).nonOpaque().noCollision().luminance(s -> 14)));
     public static final Block SPOOL_TABLE = BedBlocks.add("bed_spool_table", new Holder(own(MapColor.OAK_TAN, BedSounds.BOARD).nonOpaque()));

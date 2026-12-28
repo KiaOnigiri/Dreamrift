@@ -168,6 +168,8 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
 - Everything that can be set down has been set down and broken again, by its tool and by hand, at each of its parts, by one who creates, and with what it stood on taken away. Leaves of the sleep tree can be had by shears or with
   Silk Touch, onirite ore with Silk Touch, and Fortune brings more out of it. A moth lantern gives its pollen and a clam its pearl when it is taken up, and a cone of incense that has burnt halfway is no new one afterwards. The stone
   owl is not lost to whoever strikes it with the bare hand. Shears go through cloth by the block as through wool. No piston takes one half of a wardrobe, a bath or a piano away from the other.
+- Planks, logs, panels, parquet, wallpaper, cloth, carpets, curtains, armchairs and leaves of the mod burn awake as the game's own do, and its wood and cloth heat a furnace. Doors, beds and whatever keeps something in it do
+  not burn. In dreams, on the plane and in the hotel no fire touches anything of the mod.
 - What stands about a spot of the plane is thought out beside the game: the first step onto it, a raft or a ruin no longer have the server stand still for a second or more.
 
 ## 1.3.1

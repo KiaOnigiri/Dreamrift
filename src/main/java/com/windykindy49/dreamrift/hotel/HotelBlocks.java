@@ -140,7 +140,7 @@ public final class HotelBlocks {
     public static final Block IVY = held("hotel_ivy", new Upper.Ivy(FabricBlockSettings.create().mapColor(MapColor.DARK_GREEN).strength(0.2F).sounds(BlockSoundGroup.AZALEA_LEAVES).nonOpaque().burnable()));
     /** One of two that belong together: it is not in {@link #DOORS}, for none of the rooms of the hotel has it. */
     public static final Block THROUGH_DOOR = held("hotel_through_door", new ThroughDoor(FabricBlockSettings.create().mapColor(MapColor.BLUE).strength(3.0F).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
-    public static final Block GILT = held("hotel_gilt", new PillarBlock(FabricBlockSettings.create().mapColor(MapColor.GOLD).strength(1.8F, 4.0F).sounds(BlockSoundGroup.WOOD)));
+    public static final Block GILT = held("hotel_gilt", new PillarBlock(FabricBlockSettings.create().mapColor(MapColor.GOLD).strength(1.8F, 4.0F).sounds(BlockSoundGroup.WOOD).burnable()));
 
     // ---- from the floors above the sixtieth
     public static final String[] LEATHERS = {"tan", "oxblood", "green", "navy", "black"};

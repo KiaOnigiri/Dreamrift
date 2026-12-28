@@ -422,6 +422,29 @@ public final class DevBreaks {
     /** What is used into the air, and not against something. */
     private static final java.util.Set<String> THROWN = java.util.Set.of("raft", "dream_raft", "bed_ship_bottle", "deep_bell", "bed_car", "bed_plane", "bed_plough", "bed_top", "bed_bear", "bed_blanket");
 
+    /** Whether a fire beside it has eaten it after so long that hardly any plank would be left. */
+    private static boolean burns(ServerWorld world, BlockPos at, Block what) {
+        net.minecraft.world.GameRules.BooleanRule rule = world.getGameRules().get(net.minecraft.world.GameRules.DO_FIRE_TICK);
+        boolean was = rule.get(), gone = false;
+        rule.set(true, world.getServer());
+        for (BlockPos q : BlockPos.iterate(at.add(-5, -2, -5), at.add(5, 7, 5))) {
+            world.setBlockState(q, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
+        }
+        world.setBlockState(at.down(), Blocks.NETHERRACK.getDefaultState(), Block.NOTIFY_LISTENERS);
+        world.setBlockState(at.east().down(), Blocks.STONE.getDefaultState(), Block.NOTIFY_LISTENERS);
+        world.setBlockState(at.east(), what.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        for (int i = 0; i < 900 && !gone; i++) {
+            world.setBlockState(at, Blocks.FIRE.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+            world.getBlockState(at).scheduledTick(world, at, world.random);
+            gone = !world.getBlockState(at.east()).isOf(what);
+        }
+        for (BlockPos q : BlockPos.iterate(at.add(-5, -2, -5), at.add(5, 7, 5))) {
+            world.setBlockState(q, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
+        }
+        rule.set(was, world.getServer());
+        return gone;
+    }
+
     private static int gives(BlockState st, ItemStack by, Item what) {
         return Block.getDroppedStacks(st, w, ALL[0].o, null, p, by).stream().filter(g -> g.isOf(what)).mapToInt(ItemStack::getCount).sum();
     }
@@ -567,6 +590,67 @@ public final class DevBreaks {
                 BlockState leaves = com.windykindy49.dreamrift.registry.ModBlocks.SLEEP_LEAVES.getDefaultState(), ore = com.windykindy49.dreamrift.registry.ModBlocks.ONIRITE_ORE.getDefaultState();
                 return gives(leaves, new ItemStack(Items.SHEARS), leaves.getBlock().asItem()) == 1 && gives(leaves, soft, leaves.getBlock().asItem()) == 1 && gives(ore, soft, ore.getBlock().asItem()) == 1
                     && gives(ore, new ItemStack(Items.DIAMOND_PICKAXE), com.windykindy49.dreamrift.registry.ModItems.RAW_ONIRITE) == 1;
+            });
+            check("planks, cloth, paper and carpets of the mod burn awake as the game's own do", () -> List.of("hotel_panel_walnut", "sleep_planks", "hotel_velvet", "hotel_wallpaper_damask_red", "hotel_runner_red", "deep_linen", "sleep_leaves").stream()
+                .allMatch(id -> burns(w, ALL[0].o, Registries.BLOCK.get(Dreamrift.id(id)))));
+            check("what burns keeps nothing in it, and lava lights it", () -> {
+                StringBuilder wrong = new StringBuilder();
+                int n = 0;
+                for (Block b : Registries.BLOCK) {
+                    if (Registries.BLOCK.getId(b).getNamespace().equals(Dreamrift.ID) && net.fabricmc.fabric.api.registry.FlammableBlockRegistry.getDefaultInstance().get(b).getSpreadChance() > 0) {
+                        n++;
+                        if (b instanceof net.minecraft.block.BlockEntityProvider || !b.getDefaultState().isBurnable()) {
+                            wrong.append(' ').append(Registries.BLOCK.getId(b).getPath());
+                        }
+                    }
+                }
+                Dreamrift.LOG.info("SELFTEST note: {} things burn;{}", n, wrong);
+                return n > 150 && wrong.isEmpty();
+            });
+            check("wood of the mod heats a furnace as planks do, cloth as wool does, and a door does not vanish in it unasked", () -> List.of("hotel_panel_walnut", "sleep_planks", "sleep_log", "hotel_table", "hotel_velvet", "hotel_runner_red", "deep_linen").stream()
+                .allMatch(id -> net.minecraft.block.entity.AbstractFurnaceBlockEntity.canUseAsFuel(new ItemStack(Registries.BLOCK.get(Dreamrift.id(id)))))
+                && !net.minecraft.block.entity.AbstractFurnaceBlockEntity.canUseAsFuel(new ItemStack(com.windykindy49.dreamrift.hotel.HotelBlocks.WARDROBE)));
+            check("a curtain in a doorway burns whole: no half is left hanging", () -> {
+                BlockPos o = ALL[0].o;
+                Block p = com.windykindy49.dreamrift.hotel.HotelBlocks.PORTIERE;
+                net.minecraft.world.GameRules.BooleanRule rule = w.getGameRules().get(net.minecraft.world.GameRules.DO_FIRE_TICK);
+                boolean was = rule.get();
+                rule.set(true, server);
+                for (BlockPos q : BlockPos.iterate(o.add(-5, -2, -5), o.add(5, 7, 5))) {
+                    w.setBlockState(q, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
+                }
+                w.setBlockState(o.east().down(), Blocks.STONE.getDefaultState(), Block.NOTIFY_LISTENERS);
+                w.setBlockState(o, Blocks.NETHERRACK.getDefaultState(), Block.NOTIFY_LISTENERS);
+                w.setBlockState(o.east(), p.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                w.setBlockState(o.east().up(), p.getDefaultState().with(net.minecraft.state.property.Properties.DOUBLE_BLOCK_HALF, net.minecraft.block.enums.DoubleBlockHalf.UPPER), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                for (int i = 0; i < 900 && w.getBlockState(o.east().up()).isOf(p); i++) {
+                    w.setBlockState(o.up(), Blocks.FIRE.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                    w.getBlockState(o.up()).scheduledTick(w, o.up(), w.random);
+                }
+                boolean gone = !w.getBlockState(o.east().up()).isOf(p) && !w.getBlockState(o.east()).isOf(p);
+                for (BlockPos q : BlockPos.iterate(o.add(-5, -2, -5), o.add(5, 7, 5))) {
+                    w.setBlockState(q, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
+                }
+                w.getEntitiesByType(net.minecraft.entity.EntityType.ITEM, new net.minecraft.util.math.Box(o).expand(8.0), e -> true).forEach(net.minecraft.entity.Entity::discard);
+                rule.set(was, server);
+                return gone;
+            });
+            check("in every world of the mod its things are spared, in none of the game's", () -> {
+                BlockState st = com.windykindy49.dreamrift.hotel.HotelBlocks.VELVET.getDefaultState();
+                boolean right = true;
+                for (ServerWorld any : server.getWorlds()) {
+                    right &= com.windykindy49.dreamrift.core.Burning.spared(any, st) == any.getRegistryKey().getValue().getNamespace().equals(Dreamrift.ID)
+                        && !com.windykindy49.dreamrift.core.Burning.spared(any, Blocks.OAK_PLANKS.getDefaultState());
+                }
+                return right;
+            });
+            check("doors, beds and what keeps something in it do not, as there", () -> List.of("hotel_door_walnut", "hotel_bed", "sleep_bed", "hotel_wardrobe", "hotel_suitcase_large", "twin_chest", "stone_owl").stream()
+                .noneMatch(id -> burns(w, ALL[0].o, Registries.BLOCK.get(Dreamrift.id(id)))));
+            check("in a dream nothing of the mod burns, though the game's own planks do", () -> {
+                ServerWorld dreams = com.windykindy49.dreamrift.core.DreamWorld.world(server);
+                BlockPos there = new BlockPos(30000, 200, 30000);
+                dreams.getChunk(there);
+                return burns(dreams, there, Blocks.OAK_PLANKS) && !burns(dreams, there, com.windykindy49.dreamrift.registry.ModBlocks.SLEEP_PLANKS) && !burns(dreams, there, com.windykindy49.dreamrift.hotel.HotelBlocks.VELVET);
             });
             check("a lantern gives its pollen, a clam its pearl, and incense that has burnt is no new one", () -> {
                 BlockState lantern = com.windykindy49.dreamrift.registry.ModBlocks.MOTH_LANTERN.getDefaultState().with(com.windykindy49.dreamrift.block.MothLanternBlock.POLLEN, 3);
