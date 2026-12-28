@@ -337,6 +337,7 @@ public final class DevNightGuards {
             ItemStack water = new ItemStack(ModItems.MOON_WATER, 2);
             BlockPos tub = at.add(4, 0, 0);
             use(water, tub);
+            note("the guards: watered it is " + low(tub, ow) + ", in the pockets " + DevDeepDoor.pockets(p));
             check("moon water makes it grow at once, and leaves the bottle", low(tub, ow).get(Moonflower.AGE) == 1 && p.getInventory().count(ModItems.MOON_WATER) == 1 && p.getInventory().count(Items.GLASS_BOTTLE) == 1);
             p.getInventory().clear();
         });

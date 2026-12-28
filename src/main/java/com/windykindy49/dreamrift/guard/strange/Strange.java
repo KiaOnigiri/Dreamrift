@@ -55,7 +55,7 @@ public final class Strange {
     public static final SoundEvent STRAW_TAKES = sound("block.scarecrow.take");
     public static final RegistryKey<DamageType> STRAWED = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Dreamrift.id("scarecrow"));
     public static final ScarecrowBlock SCARECROW = Registry.register(Registries.BLOCK, Dreamrift.id("scarecrow"), new ScarecrowBlock(FabricBlockSettings.create().mapColor(MapColor.SPRUCE_BROWN)
-        .strength(1.5F, 3.0F).sounds(BlockSoundGroup.WOOD).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
+        .strength(1.5F, 3.0F).sounds(BlockSoundGroup.WOOD).solid().nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
     public static final Item SCARECROW_ITEM = Registry.register(Registries.ITEM, Dreamrift.id("scarecrow"), new BlockItem(SCARECROW, new FabricItemSettings().maxCount(16).rarity(Rarity.RARE)));
     public static final BlockEntityType<ScarecrowEntity> SCARECROW_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("scarecrow"),
         FabricBlockEntityTypeBuilder.create(ScarecrowEntity::new, SCARECROW).build());

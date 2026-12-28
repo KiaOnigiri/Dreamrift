@@ -2,10 +2,12 @@ package com.windykindy49.dreamrift.quiet.guards;
 
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Mind;
+import com.windykindy49.dreamrift.guard.night.Grounds;
 import com.windykindy49.dreamrift.quiet.Duty;
 import com.windykindy49.dreamrift.quiet.QuietThings;
 import com.windykindy49.dreamrift.quiet.QuietWorld;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
@@ -14,6 +16,10 @@ import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.ItemStack;
+import net.minecraft.loot.context.LootContextParameterSet;
+import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -53,6 +59,22 @@ public class SingerBlock extends GuardBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
         return checkType(type, QuietThings.SINGER_IS, Singer::tick);
+    }
+
+    /** Taken up by one whose guards lose nothing it is wound as far as it was. */
+    @Override
+    public List<ItemStack> getDroppedStacks(BlockState state, LootContextParameterSet.Builder builder) {
+        List<ItemStack> all = super.getDroppedStacks(state, builder);
+        if (builder.getOptional(LootContextParameters.BLOCK_ENTITY) instanceof Singer box && box.left > 0 && Grounds.keeps(builder.getWorld(), box.owner)) {
+            for (ItemStack s : all) {
+                if (s.isOf(QuietThings.SINGER_ITEM)) {
+                    NbtCompound n = new NbtCompound();
+                    n.putInt("Left", box.left);
+                    BlockItem.setBlockEntityNbt(s, QuietThings.SINGER_IS, n);
+                }
+            }
+        }
+        return all;
     }
 
     @Override

@@ -63,7 +63,7 @@ public final class NightGuards {
     public static final TagKey<Block> SOIL = TagKey.of(RegistryKeys.BLOCK, Dreamrift.id("moonflower_soil"));
     public static final Moonflower MOONFLOWER = block("moonflower", new Moonflower(FabricBlockSettings.create().mapColor(MapColor.LIGHT_BLUE).strength(0.4F).sounds(ModSoundGroups.FOLIAGE).nonOpaque().ticksRandomly()
         .dynamicBounds().luminance(Moonflower::light).pistonBehavior(PistonBehavior.DESTROY)));
-    public static final MoonTub MOON_TUB = block("moon_tub", new MoonTub(FabricBlockSettings.create().mapColor(MapColor.PALE_PURPLE).strength(1.0F).sounds(ModSoundGroups.DREAMWOOD).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
+    public static final MoonTub MOON_TUB = block("moon_tub", new MoonTub(FabricBlockSettings.create().mapColor(MapColor.PALE_PURPLE).strength(1.0F).sounds(ModSoundGroups.DREAMWOOD).nonOpaque().burnable().pistonBehavior(PistonBehavior.DESTROY)));
     public static final BlockEntityType<MoonflowerEntity> MOONFLOWER_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, Dreamrift.id("moonflower"), FabricBlockEntityTypeBuilder.create(MoonflowerEntity::new, MOONFLOWER).build());
     public static final EntityType<MoonSeedEntity> MOON_SEED = Registry.register(Registries.ENTITY_TYPE, Dreamrift.id("moon_seed"),
         FabricEntityTypeBuilder.<MoonSeedEntity>create(SpawnGroup.MISC, MoonSeedEntity::new).dimensions(EntityDimensions.fixed(0.25F, 0.25F)).trackRangeBlocks(80).trackedUpdateRate(4).forceTrackedVelocityUpdates(true).build());

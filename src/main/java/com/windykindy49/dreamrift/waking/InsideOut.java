@@ -619,7 +619,7 @@ final class InsideOut extends Scene implements HomeShot.Ground {
             return;
         }
         into[s].setBlockState(x & 15, y & 15, z & 15, state, false);
-        if (state.hasBlockEntity()) {
+        if (state.hasBlockEntity() && !HomeShot.keepsNothing(state, new BlockPos(x + of.shift, y, z))) {
             NbtCompound n = new NbtCompound();
             n.putInt("x", x + of.shift);
             n.putInt("y", y);

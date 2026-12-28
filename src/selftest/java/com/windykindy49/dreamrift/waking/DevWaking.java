@@ -199,6 +199,10 @@ public final class DevWaking {
         p.clearStatusEffects();
         p.setHealth(20.0F);
         if (home == null) {
+            // (a field on all sides of the house, where the world is not flat; the yard of the first sittings beside it is let be)
+            for (int[] f : new int[][]{{-48, -48, 39}, {20, -37, 28}, {-37, 20, 28}}) {
+                com.windykindy49.dreamrift.guard.watch.WatchTest1.level(ow, new BlockPos(f[0], DevWakingDoor.ground(), f[1]), f[2]);
+            }
             home = DevHome.build(ow, new BlockPos(-32, DevWakingDoor.ground(), -34));
         }
     }

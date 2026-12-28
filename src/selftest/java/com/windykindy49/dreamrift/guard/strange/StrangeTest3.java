@@ -54,6 +54,8 @@ public final class StrangeTest3 {
     /** Where it stands, and where somebody is penned in behind glass, in its sight. */
     private static final BlockPos AT = new BlockPos(-300, Y, 640), PEN = AT.add(8, 0, 0);
     private static MinecraftServer server;
+    private static final List<MobEntity> rabbits = new java.util.ArrayList<>();
+    private static int hops;
     private static MobEntity guest;
     private static BlockPos dreamt;
     private static ScarecrowEntity.Look was;
@@ -134,7 +136,7 @@ public final class StrangeTest3 {
             check("it is on the roll, and its chapter is open", Muster.of(server, anna.getUuid()) == 1 && Sonnik.knows(DreamerState.of(anna), "guard_scarecrow"));
             glass(true);
         });
-        after(1, () -> com.windykindy49.dreamrift.DevBedDoor.hold(() -> ow.shouldTickBlockPos(AT)));
+        after(1, () -> com.windykindy49.dreamrift.DevBedDoor.hold(() -> ow.getWorldChunk(AT).getLevelType().isAfter(net.minecraft.server.world.ChunkLevelType.ENTITY_TICKING) && ow.shouldTickEntity(AT)));
         after(12, () -> {
             check("a comparator beside it knows that it is there", ow.getBlockState(AT).getComparatorOutput(ow, AT) == 15 && ow.getBlockState(AT.up()).getComparatorOutput(ow, AT.up()) == 15);
             // ---- as long as somebody looks
@@ -270,16 +272,39 @@ public final class StrangeTest3 {
             for (BlockPos q : new BlockPos[]{near, far}) {
                 ow.setBlockState(q, Blocks.GRASS_BLOCK.getDefaultState(), 2);
             }
-            guest = put(EntityType.RABBIT, ow, AT.getX() + 3.5, Y, AT.getZ() - 1.5, false);
+            // (many of them: at night one or the other would lie down on the way)
+            rabbits.clear();
+            hops = 0;
+            for (int k = 0; k < 12; k++) {
+                double a = Math.PI * k / 6.0;
+                rabbits.add(put(EntityType.RABBIT, ow, AT.getX() + 0.5 + Math.cos(a) * 3.5, Y, AT.getZ() + 0.5 + Math.sin(a) * 3.5, false));
+            }
             looks(anna, 3.0, 4.0, 3.0, 40.0);
             MobEntity f = put(EntityType.PHANTOM, ow, AT.getX() + 3.5, Y + 9.0, AT.getZ() + 6.5, false);
             f.setTarget(anna);
         });
         after(12, () -> check("no phantom comes down on whoever is at work there", WatchTest1.made.stream().noneMatch(e -> e.getType() == EntityType.PHANTOM && e.isAlive() && ((MobEntity)e).getTarget() != null)));
-        until("the rabbit is gone", 300, () -> guest.getPos().distanceTo(Vec3d.ofBottomCenter(AT)) > ScarecrowEntity.FIELD);
+        until("the rabbits are gone", 300, () -> {
+            List<MobEntity> near = rabbits.stream().filter(e -> e.getPos().distanceTo(Vec3d.ofBottomCenter(AT)) <= ScarecrowEntity.FIELD).toList();
+            if (++hops % 100 == 0) {
+                near.forEach(e -> note("after " + hops + " a rabbit is still at " + e.getPos().subtract(Vec3d.ofBottomCenter(AT)) + ", " + com.windykindy49.dreamrift.guard.Mind.of(e).way()));
+            }
+            return near.isEmpty();
+        });
         after(1, () -> {
-            check("and rabbits go round it", guest.isAlive() && guest.getPos().distanceTo(Vec3d.ofBottomCenter(AT)) > ScarecrowEntity.FIELD);
+            // (a stone beside it, and on that water, which runs at the height of its head)
+            ow.setBlockState(AT.east(), Blocks.STONE.getDefaultState());
+            ow.setBlockState(AT.east().up(), Blocks.WATER.getDefaultState());
+            check("and rabbits go round it", rabbits.stream().allMatch(e -> e.isAlive() && e.getPos().distanceTo(Vec3d.ofBottomCenter(AT)) > ScarecrowEntity.FIELD));
             clear();
+        });
+        after(20, () -> {
+            check("water does not wash it off its poles", !ow.getFluidState(AT.east().up().north()).isEmpty() && ow.getBlockState(AT).isOf(Strange.SCARECROW) && ow.getBlockState(AT.up()).isOf(Strange.SCARECROW));
+            for (BlockPos q : BlockPos.iterate(AT.add(-12, 0, -12), AT.add(12, 1, 12))) {
+                if (ow.getBlockState(q).isOf(Blocks.WATER) || ow.getBlockState(q).isOf(Blocks.STONE)) {
+                    ow.setBlockState(q, Blocks.AIR.getDefaultState(), 2);
+                }
+            }
             // ---- taken up
             List<ItemStack> as = Block.getDroppedStacks(ow.getBlockState(AT), ow, AT, it(), anna, ItemStack.EMPTY);
             check("taken up it is a scarecrow like any other", as.size() == 1 && ItemStack.canCombine(as.get(0), new ItemStack(Strange.SCARECROW_ITEM)));
