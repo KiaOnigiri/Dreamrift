@@ -138,6 +138,8 @@ public final class Plane {
         }
         if (server.getTicks() % 40 == 0) {
             for (ServerPlayerEntity player : plane.getPlayers()) {
+                // (land that was laid before the server was last started stands there, and nobody knows yet what the rapids about it are)
+                thought(player.getBlockX(), player.getBlockZ());
                 if (SleepManager.isAsleep(player)) {
                     // one is lighter here: a leap goes higher and a fall is slow
                     player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 100, 0, true, false, false));
