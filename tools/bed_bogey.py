@@ -241,7 +241,7 @@ def _(f, g, v):
     f.over(drawn(UPPER, TEETH_, others='clear'), ['teeth_u'])
     f.over(drawn(LOWER, TEETH_, others='clear'), ['teeth_d'])
     # (one of them is of gold)
-    f.over(lambda t: (GOLD + [rgb('fff0a4')])[max(0, min(3, t.fy + (9 - t.fx)))] if t.face == 'front' and 8 < t.fx < 12 and t.fy and f.px[t.u, t.v][3] else None, ['teeth_u'])
+    f.over(lambda t: (GOLD + [rgb('fff0a4')])[max(0, min(3, t.fy + 13 - t.fx))] if t.face == 'front' and 12 < t.fx < 16 and t.fy and f.px[t.u, t.v][3] else None, ['teeth_u'])
     # wrinkles: on his brows, between his eyes, along his lips
     f.over(drawn(('5665656554', '4354434433', '3423322321', '1111110110'), S_), ['lid'])
     f.over(drawn(('6566556655', '5555655544', '4454544443'), S_, ('top',)), ['lid'])
