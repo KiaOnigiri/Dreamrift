@@ -29,7 +29,6 @@ SPEC = {
     'sky_whale_withered': (M + 'SkyWhaleModel', '-', ['sky_whale_withered'], []),
     'cloud_sheep': (M + 'CloudSheepModel', '-', ['cloud_sheep'], []),
     'whale_calf': (M + 'WhaleCalfModel', '-', ['whale_calf'], []),
-    'nightmareling': (M + 'NightmarelingModel', '-', ['nightmareling', 'nightmareling_eyes'], []),
     'dream_firefly': (M + 'FireflyModel', '-', ['dream_firefly'], []),
     'rag_guardian': (R + 'DreamersRenderers$Doll', E + 'RagGuardianEntity', ['rag_guardian'], ['0,0,0,0,0,0'] + STEP + ['0,0,10,0,0,0;ALARMED~true', '0,0,13,0,0,0']),
     'woven_guardian': (M + 'Figures$Woven', E + 'WovenGuardianEntity', ['woven_guardian', 'woven_guardian_eyes'], ['0,0,0,0,0,0', '0,0,120,0,0,0'] + STEP + ['0,0,10,0,0,0;ROUSED~true', '0,0,14,0,0,0', '0,0,10,0,0,0.3', '0,0,10,0,0,0.7']),

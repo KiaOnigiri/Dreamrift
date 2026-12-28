@@ -3,7 +3,7 @@ package com.windykindy49.dreamrift.client.render;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.client.model.CloudSheepModel;
 import com.windykindy49.dreamrift.client.model.FireflyModel;
-import com.windykindy49.dreamrift.client.model.NightmarelingModel;
+import com.windykindy49.dreamrift.client.model.NightmareModel;
 import com.windykindy49.dreamrift.client.model.WhaleCalfModel;
 import com.windykindy49.dreamrift.entity.CompanionEntity;
 import net.minecraft.client.render.OverlayTexture;
@@ -21,18 +21,18 @@ import org.joml.Matrix4f;
 
 /**
  * A companion, or a wild one of its kind: a firefly as a warm light, a calf as a whale small enough to carry, a cloud sheep, a
- * nightmareling as the cub of a wandering nightmare, the size of a cat. By day all of them are the same thing: a spark at a shoulder. One in a collar wears
+ * nightmareling as a nightmare the size of a cat. By day all of them are the same thing: a spark at a shoulder. One in a collar wears
  * a ring of onirite light.
  */
 public class CompanionRenderer extends EntityRenderer<CompanionEntity> {
     private static final Identifier SPARK = Dreamrift.id("textures/entity/companion_spark.png"), CALF = Dreamrift.id("textures/entity/whale_calf.png"),
-        SHEEP = Dreamrift.id("textures/entity/cloud_sheep.png"), NIGHTMARELING = Dreamrift.id("textures/entity/nightmareling.png"), COLLAR = Dreamrift.id("textures/entity/companion_collar.png");
-    private static final RenderLayer LIGHT = RenderLayer.getEntityTranslucentEmissive(SPARK), EYES = RenderLayer.getEyes(Dreamrift.id("textures/entity/nightmareling_eyes.png")),
+        SHEEP = Dreamrift.id("textures/entity/cloud_sheep.png"), NIGHTMARE = Dreamrift.id("textures/entity/nightmare.png"), COLLAR = Dreamrift.id("textures/entity/companion_collar.png");
+    private static final RenderLayer LIGHT = RenderLayer.getEntityTranslucentEmissive(SPARK), EYES = RenderLayer.getEyes(Dreamrift.id("textures/entity/nightmare_eyes.png")),
         RING = RenderLayer.getEntityTranslucentEmissive(COLLAR);
     private final FireflyModel firefly;
     private final WhaleCalfModel calf;
     private final CloudSheepModel sheep;
-    private final NightmarelingModel nightmareling;
+    private final NightmareModel nightmare;
     private final com.windykindy49.dreamrift.bed.client.BogeyLook bogey;
     private final com.windykindy49.dreamrift.bed.client.BogeyLook.Pose bogeys = new com.windykindy49.dreamrift.bed.client.BogeyLook.Pose();
 
@@ -41,7 +41,7 @@ public class CompanionRenderer extends EntityRenderer<CompanionEntity> {
         this.firefly = new FireflyModel(context.getPart(FireflyModel.LAYER));
         this.calf = new WhaleCalfModel(context.getPart(WhaleCalfModel.LAYER));
         this.sheep = new CloudSheepModel(context.getPart(CloudSheepModel.LAYER));
-        this.nightmareling = new NightmarelingModel(context.getPart(NightmarelingModel.LAYER));
+        this.nightmare = new NightmareModel(context.getPart(NightmareModel.LAYER));
         this.bogey = new com.windykindy49.dreamrift.bed.client.BogeyLook(context);
         this.shadowRadius = 0.0F;
     }
@@ -51,7 +51,7 @@ public class CompanionRenderer extends EntityRenderer<CompanionEntity> {
         return switch (entity.getKind()) {
             case CompanionEntity.CALF -> CALF;
             case CompanionEntity.SHEEP -> SHEEP;
-            case CompanionEntity.NIGHTMARELING -> NIGHTMARELING;
+            case CompanionEntity.NIGHTMARELING -> NIGHTMARE;
             default -> FireflyModel.TEXTURE;
         };
     }
@@ -108,16 +108,17 @@ public class CompanionRenderer extends EntityRenderer<CompanionEntity> {
         } else if (kind == CompanionEntity.BOGEY) {
             this.bogey(entity, tickDelta, matrices, vertexConsumers, light, age);
         } else {
-            double dx = entity.getX() - entity.prevX, dz = entity.getZ() - entity.prevZ;
-            matrices.scale(-1.0F, -1.0F, 1.0F);
-            this.nightmareling.pose(age, (float)MathHelper.clamp(Math.hypot(dx, dz) * 9.0, 0.0, 1.0));
-            this.nightmareling.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(NIGHTMARELING)), light, OverlayTexture.DEFAULT_UV, entity.isCollared());
-            this.nightmareling.render(matrices, vertexConsumers.getBuffer(EYES), 0xF000F0, OverlayTexture.DEFAULT_UV, entity.isCollared());
+            float s = 0.34F;
+            matrices.scale(-s, -s, s);
+            matrices.translate(0.0F, -1.501F, 0.0F);
+            this.nightmare.pose(false, 0, age * 0.6F, 0.25F, age, MathHelper.sin(age * 0.04F) * 25.0F, -8.0F);
+            this.nightmare.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(NIGHTMARE)), light, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
+            this.nightmare.render(matrices, vertexConsumers.getBuffer(EYES), 0xF000F0, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
         }
         matrices.pop();
-        // (the bogey wears none: nobody has to lead him; and the nightmareling's lies about its neck, on the model itself)
-        if (entity.isCollared() && (kind == CompanionEntity.CALF || kind == CompanionEntity.SHEEP)) {
-            float[] at = kind == CompanionEntity.CALF ? new float[]{0.3F, 0.42F} : new float[]{0.36F, 0.54F};
+        // (he wears none: nobody has to lead him)
+        if (entity.isCollared() && kind != CompanionEntity.BOGEY) {
+            float[] at = kind == CompanionEntity.CALF ? new float[]{0.3F, 0.42F} : kind == CompanionEntity.SHEEP ? new float[]{0.36F, 0.54F} : new float[]{0.5F, 0.2F};
             this.ring(entity, matrices, vertexConsumers, at[0], at[1], age);
         }
         super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
