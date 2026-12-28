@@ -23,20 +23,6 @@ def tile_noise(w, h, cx, cy, seed):
     return (a(0, 0) * (1 - tx) + a(1, 0) * tx) * (1 - ty) + (a(0, 1) * (1 - tx) + a(1, 1) * tx) * ty
 
 
-def strokes(w, h, seed, many=0.006, lengths=(4, 12), up=0.5):
-    """All the unevenness the boards, the pages and the plates of the screens have, as those of the game's own: here and there a short stroke along the grain, a tone lighter (1) or darker (-1); the rest is
-    even (0). many: how much of it all is strokes; up: how many of them are the lighter ones."""
-    r = RNG(seed)
-    v = np.zeros((h, w))
-    left = int(w * h * many)
-    while left > 0:
-        n = int(r.integers(lengths[0], lengths[1] + 1)); x, y = int(r.integers(0, max(1, w - n))), int(r.integers(0, h))
-        if not v[max(0, y - 1):y + 2, max(0, x - 1):x + n + 1].any():
-            v[y, x:x + n] = 1 if r.random() < up else -1
-        left -= n
-    return v
-
-
 def image(a):
     return Image.fromarray(np.clip(np.rint(a), 0, 255).astype(np.uint8), 'RGBA')
 
@@ -129,11 +115,11 @@ def planks(s, x, y, w, h, ramp, seed, high=16, lie=0.42):
     r = RNG(seed)
     v = np.zeros((h, w))
     rows = math.ceil(h / high)
-    grain = strokes(w, h, seed + 1, 0.09, (5, 16), 0.4) / (len(ramp) - 1)
+    long_ = tile_noise(w, h, 24, 2, seed + 1); fine = tile_noise(w, h, 6, 1, seed + 2)
     for k in range(rows):
         a, b = k * high, min(h, (k + 1) * high)
         tone = lie + (r.random() - 0.5) * 0.12
-        v[a:b] = tone + grain[a:b]
+        v[a:b] = tone + (long_[a:b] - 0.5) * 0.18 + (fine[a:b] - 0.5) * 0.07
         v[a] += 0.09
         v[b - 1] -= 0.20
         cut = int(r.integers(w // 5, w * 4 // 5))
@@ -149,11 +135,12 @@ def planks(s, x, y, w, h, ramp, seed, high=16, lie=0.42):
 
 def rim(s, x, y, w, h, ramp=BRASS, thick=4, seed=1, rivets=True):
     """A frame of brass: rounded, lit from above and the left, riveted."""
+    n = tile_noise(w, h, 7, 7, seed)
     for i in range(thick):
         prof = (0.50, 0.86, 0.66, 0.44, 0.24)[i if thick > 3 else i + (thick < 3)]
         for (xx, yy, ww, hh, light) in ((x + i, y + i, w - 2 * i, 1, 0.10), (x + i, y + i, 1, h - 2 * i, 0.04), (x + i, y + h - 1 - i, w - 2 * i, 1, -0.20), (x + w - 1 - i, y + i, 1, h - 2 * i, -0.12)):
             k = prof if light > 0 else 1.0 - prof
-            v = np.full((hh, ww), min(1.0, max(0.0, k * 0.72 + 0.16 + light)))
+            v = np.clip(k * 0.72 + 0.16 + light + (n[yy - y:yy - y + hh, xx - x:xx - x + ww] - 0.5) * 0.16, 0, 1)
             s.paint(xx, yy, ww, hh, ramp, v)
     # a hard line round it, and round off the corners
     dark = ramp[0]
@@ -171,7 +158,8 @@ def rim(s, x, y, w, h, ramp=BRASS, thick=4, seed=1, rivets=True):
 
 def well(s, x, y, w, h, ramp, deep=0.10, seed=5):
     """A place let into the wood."""
-    s.paint(x, y, w, h, ramp, np.full((h, w), deep))
+    n = tile_noise(w, h, 5, 5, seed + x + y)
+    s.paint(x, y, w, h, ramp, np.clip(deep + (n - 0.5) * 0.07, 0, 1))
     s.rect(x, y, w, 1, ramp[0]); s.rect(x, y, 1, h, ramp[0])
     s.rect(x + 1, y + h - 1, w - 1, 1, ramp[min(len(ramp) - 1, 6)]); s.rect(x + w - 1, y + 1, 1, h - 1, ramp[min(len(ramp) - 1, 5)])
 
@@ -257,7 +245,8 @@ def ferry():
     rim(s, 0, 0, w, h, seed=9)
     # a strip of oilcloth for what stands above
     oil = tones('2a2008', '5a4410', '8a6a18', 'b48c26', 'd4ac42', n=9)
-    s.paint(40, 4, 200, 14, oil, np.repeat((0.36 + np.linspace(0.12, -0.14, 14))[:, None], 200, axis=1))
+    n = tile_noise(200, 14, 25, 2, 4)
+    s.paint(40, 4, 200, 14, oil, np.clip(0.36 + (n - 0.5) * 0.12 + np.linspace(0.12, -0.14, 14)[:, None], 0, 1))
     for x in range(40, 240):
         if x % 4 < 2:
             s.put(x, 17, oil[1])
@@ -270,7 +259,8 @@ def ferry():
             y = state * 20
             ramp = DRIFT if state == 0 else MAHOGANY
             lie = (0.16, 0.50, 0.62)[state]
-            s.paint(x, y, ww, 19, ramp, np.clip(lie + strokes(ww, 19, 50 + k * 3 + state, 0.05, (5, 14)) / 11, 0, 1))
+            nn = tile_noise(ww, 19, 16, 2, 50 + k * 3 + state)
+            s.paint(x, y, ww, 19, ramp, np.clip(lie + (nn - 0.5) * 0.14, 0, 1))
             edge = (DRIFT[4], MAHOGANY[10], BRASS[9])[state]; low = (DRIFT[0], MAHOGANY[1], BRASS[4])[state]
             s.rect(x, y, ww, 1, edge); s.rect(x, y, 1, 19, edge); s.rect(x, y + 18, ww, 1, low); s.rect(x + ww - 1, y, 1, 19, low)
             for cx, cy in ((x, y), (x + ww - 1, y), (x, y + 18), (x + ww - 1, y + 18)):
@@ -488,7 +478,8 @@ def album():
     s = Sheet(512, 256)
     w, h = 292, 180
     hide = tones('081a1e', '0e2a30', '163e44', '20555a', '2f7072', '4a8e88', n=10)
-    s.paint(0, 0, w, h, hide, 0.42 + strokes(w, h, 3, 0.04, (1, 2)) / 9)
+    n = tile_noise(w, h, 5, 5, 3) * 0.6 + tile_noise(w, h, 2, 2, 5) * 0.4
+    s.paint(0, 0, w, h, hide, np.clip(0.42 + (n - 0.5) * 0.36, 0, 1))
     s.rect(0, 0, w, 1, hide[7]); s.rect(0, h - 1, w, 1, hide[0]); s.rect(0, 0, 1, h, hide[6]); s.rect(w - 1, 0, 1, h, hide[0])
     for cx, cy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
         s.put(cx, cy, (0, 0, 0, 0))
@@ -511,7 +502,7 @@ def album():
             s.rect(x - (2 - k if side == 0 else 0), 6 + k, ww + 2 - k, h - 10 - k, page[2 + k * 2])
         yy, xx = np.mgrid[0:h - 16, 0:ww]
         near = (ww - 1 - xx) if side == 0 else xx
-        v = 0.82 - 0.60 * np.exp(-near / 5.0) + strokes(ww, h - 16, 60 + side, 0.004, (2, 5), 0.7) / 11
+        v = 0.80 - 0.62 * np.exp(-near / 7.0) - 0.10 * np.exp(-near / 26.0) + (tile_noise(ww, h - 16, 3, 3, 60 + side) - 0.5) * 0.10 + (tile_noise(ww, h - 16, 24, 24, 62 + side) - 0.5) * 0.16
         s.paint(x, 8, ww, h - 16, page, np.clip(v, 0, 1))
         s.rect(x, 8, ww, 1, page[11]); s.rect(x, h - 9, ww, 1, page[4])
     s.rect(w // 2 - 1, 6, 2, h - 12, page[0])
@@ -530,7 +521,8 @@ def ledger():
     s = Sheet(512, 256)
     w, h = 292, 180
     calf = tones('1c0f0c', '331a14', '4e2a1e', '6c3e2a', '8a573b', 'a97650', n=10)
-    s.paint(0, 0, w, h, calf, 0.40 + strokes(w, h, 13, 0.04, (1, 2)) / 9)
+    n = tile_noise(w, h, 5, 5, 13) * 0.6 + tile_noise(w, h, 2, 2, 15) * 0.4
+    s.paint(0, 0, w, h, calf, np.clip(0.40 + (n - 0.5) * 0.36, 0, 1))
     s.rect(0, 0, w, 1, calf[7]); s.rect(0, h - 1, w, 1, calf[0]); s.rect(0, 0, 1, h, calf[6]); s.rect(w - 1, 0, 1, h, calf[0])
     for cx, cy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
         s.put(cx, cy, (0, 0, 0, 0))
@@ -543,7 +535,7 @@ def ledger():
             s.rect(x - (2 - k if side == 0 else 0), 6 + k, ww + 2 - k, h - 10 - k, page[2 + k * 2])
         yy, xx = np.mgrid[0:h - 16, 0:ww]
         near = (ww - 1 - xx) if side == 0 else xx
-        v = 0.82 - 0.55 * np.exp(-near / 5.0) + strokes(ww, h - 16, 70 + side, 0.004, (2, 5), 0.7) / 11
+        v = 0.84 - 0.55 * np.exp(-near / 7.0) - 0.10 * np.exp(-near / 26.0) + (tile_noise(ww, h - 16, 3, 3, 70 + side) - 0.5) * 0.07 + (tile_noise(ww, h - 16, 24, 24, 72 + side) - 0.5) * 0.12
         s.paint(x, 8, ww, h - 16, page, np.clip(v, 0, 1))
         s.rect(x, 8, ww, 1, page[11]); s.rect(x, h - 9, ww, 1, page[4])
         # ruled by hand: a line under each entry, two red ones for the numbers and under the head of the page
@@ -577,15 +569,15 @@ def letter():
     w, h = 180, 200
     r = RNG(8)
     yy, xx = np.mgrid[0:h, 0:w]
-    v = 0.77 + strokes(w, h, 1, 0.004, (2, 5), 0.7) / 13
+    v = 0.80 + (tile_noise(w, h, 3, 3, 1) - 0.5) * 0.08 + (tile_noise(w, h, 30, 30, 2) - 0.5) * 0.14
     # rings where water has dried on it
     for cx, cy, rad in ((132, 160, 34), (26, 44, 22), (150, 40, 14)):
         d = np.hypot(xx - cx + (tile_noise(w, h, 12, 12, int(cx)) - 0.5) * 10, yy - cy)
-        v -= np.where(np.abs(d - rad) < 0.8, 2, np.where(d < rad, 1, 0)) / 13
+        v -= 0.16 * np.exp(-((d - rad) / 1.6) ** 2) + 0.05 * (d < rad)
     # where it was folded
     for fy in (h // 3, 2 * h // 3):
-        v[fy] -= 1 / 13; v[fy + 1] += 1 / 13
-    v[:, w // 2] -= 1 / 13; v[:, w // 2 + 1] += 1 / 13
+        v[fy] -= 0.10; v[fy + 1] += 0.06
+    v[:, w // 2] -= 0.05; v[:, w // 2 + 1] += 0.04
     ramp = tones('6c5f48', '94866a', 'b8aa8a', 'd2c6a6', 'e4dac0', 'f1ead6', n=14)
     s.paint(0, 0, w, h, ramp, np.clip(v, 0, 1))
     # faint lines to write along
@@ -641,8 +633,9 @@ def letter():
 def tag():
     s = Sheet(256, 64)
     w, h = 176, 52
+    n = tile_noise(w, h, 9, 3, 5)
     yy, xx = np.mgrid[0:h, 0:w]
-    v = 0.60 - (yy / h - 0.5) * 0.18 + strokes(w, h, 5, 0.03, (4, 12)) / 11
+    v = 0.60 + (n - 0.5) * 0.20 - (yy / h - 0.5) * 0.22 + 0.08 * np.sin(xx / 13.0 + yy / 9.0)
     s.paint(0, 0, w, h, BRASS, np.clip(v, 0, 1))
     for x in range(w):
         for y in range(h):
@@ -809,13 +802,15 @@ def goldfish():
     w, h = 176, 92
     glass = tones('0a2a30', '11404a', '1b5a62', '2a7a7e', '46a09c', '7cc8ba', 'c4eedc', n=14)
     yy, xx = np.mgrid[0:h, 0:w]
-    # (the deeper the darker; and the light that comes through water is a few short waves on it)
-    s.paint(0, 0, w, h, glass, np.clip(0.40 - yy / h * 0.20, 0, 1))
-    r = RNG(5)
-    for _ in range(26):
-        x, y = int(r.integers(6, w - 16)), int(r.integers(24, h - 6))
-        for i, dy in enumerate((0, -1, -1, 0, 0, 1, 1, 0)[:int(r.integers(4, 9))]):
-            s.put(x + i, y + dy, glass[6 if y < 60 else 5])
+    n = tile_noise(w, h, 22, 9, 5) * 0.6 + tile_noise(w, h, 7, 5, 8) * 0.4
+    s.paint(0, 0, w, h, glass, np.clip(0.42 - yy / h * 0.22 + (n - 0.5) * 0.16, 0, 1))
+    # light that comes through water lies in a net over it
+    for y in range(3, h - 3):
+        for x in range(3, w - 3):
+            v = math.sin(x * 0.23 + math.sin(y * 0.19) * 1.7) + math.sin(y * 0.31 + math.sin(x * 0.11 + 1.0) * 2.0)
+            if abs(v) < 0.10 and y > 18:
+                c = s.a[y, x]
+                s.put(x, y, tuple(int(c[i] * 0.80 + glass[9][i] * 0.20) for i in range(3)) + (255,))
     s.rect(0, 0, w, 1, glass[12]); s.rect(0, 0, 1, h, glass[11]); s.rect(0, h - 1, w, 1, glass[1]); s.rect(w - 1, 0, 1, h, glass[2])
     s.rect(1, 1, w - 2, 1, glass[10]); s.rect(1, h - 2, w - 2, 1, glass[2]); s.rect(1, 1, 1, h - 2, glass[8]); s.rect(w - 2, 1, 1, h - 2, glass[3])
     for cx, cy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
@@ -826,7 +821,8 @@ def goldfish():
     for k in range(3):
         x0, y0 = k * 52, 96
         ramp = tones(*(('0c2026', '14323a', '1e464e', '2c5e64'), ('12383e', '1c5a5e', '2c7e7e', '54aaa0'), ('4a3414', '7c5a22', 'b4883a', 'f0cc7a'))[k], n=9)
-        s.paint(x0, y0, 50, 54, ramp, 0.34 + (np.mgrid[0:54, 0:50][0] / 54.0) * 0.12)
+        nn = tile_noise(50, 54, 9, 7, 20 + k)
+        s.paint(x0, y0, 50, 54, ramp, np.clip(0.34 + (nn - 0.5) * 0.14 + (np.mgrid[0:54, 0:50][0] / 54.0) * 0.12, 0, 1))
         s.rect(x0, y0, 50, 1, ramp[1]); s.rect(x0, y0, 1, 54, ramp[1]); s.rect(x0, y0 + 53, 50, 1, ramp[8]); s.rect(x0 + 49, y0, 1, 54, ramp[7])
         # what it is stands in a round of light, what it costs in a trough under that
         for y in range(32):
@@ -854,12 +850,18 @@ def pearl_table():
     valve = tones('3e3246', '5e4c5e', '86707a', 'b0938a', 'd4b8a2', 'f0dcc4', n=12)
     dark = tones('2c2838', '443e54', '625a74', '8a82a0', n=9)
     yy, xx = np.mgrid[0:h, 0:w]
-    # nacre lies in long wavering bands, one with rose in it and the next with green, and its light in strokes along them
-    s.paint(0, 0, w, h, nacre, 0.60 + strokes(w, h, 5, 0.012, (8, 26), 0.8) / 15)
-    band = np.sin(yy * 0.075 + tile_noise(w, h, 70, 40, 21) * 5.0 + xx * 0.013)
-    a = s.a[:h, :w]
-    for i in range(3):
-        a[..., i] = np.where(band > 0.35, a[..., i] * 0.88 + (246, 206, 220)[i] * 0.12, np.where(band < -0.35, a[..., i] * 0.88 + (198, 236, 224)[i] * 0.12, a[..., i]))
+    # nacre lies in long wavering bands, and there is rose in it and green, one going over into the other
+    n = tile_noise(w, h, 40, 9, 5) * 0.5 + tile_noise(w, h, 15, 5, 8) * 0.3 + tile_noise(w, h, 6, 4, 11) * 0.2
+    s.paint(0, 0, w, h, nacre, np.clip(0.60 + (n - 0.5) * 0.44 - yy / h * 0.10 + (1 - xx / w) * 0.06, 0, 1))
+    band = np.sin(yy * 0.11 + tile_noise(w, h, 50, 30, 21) * 7.0 + xx * 0.013)
+    a = s.a
+    for y in range(h):
+        for x in range(w):
+            b = band[y, x]
+            tint = (246, 206, 220) if b > 0 else (198, 236, 224)
+            k = 0.20 * abs(b) ** 2
+            for i in range(3):
+                a[y, x, i] = a[y, x, i] * (1 - k) + tint[i] * k
     # the rim: ribs of the shell all round
     for x in range(w):
         for k in range(5):
@@ -874,7 +876,8 @@ def pearl_table():
     for cx, cy in ((0, 0), (1, 0), (0, 1), (w - 1, 0), (w - 2, 0), (w - 1, 1), (0, h - 1), (1, h - 1), (0, h - 2), (w - 1, h - 1), (w - 2, h - 1), (w - 1, h - 2)):
         s.put(cx, cy, (0, 0, 0, 0))
     def tray(x, y, ww, hh, deep=0.0):
-        s.paint(x, y, ww, hh, nacre, np.full((hh, ww), min(1.0, 0.42 + deep)))
+        nn = tile_noise(ww, hh, 9, 5, 31 + x)
+        s.paint(x, y, ww, hh, nacre, np.clip(0.42 + deep + (nn - 0.5) * 0.12, 0, 1))
         s.rect(x, y, ww, 1, dark[5]); s.rect(x, y, 1, hh, dark[6]); s.rect(x, y + hh - 1, ww, 1, nacre[15]); s.rect(x + ww - 1, y, 1, hh, nacre[14])
     def slot(x, y):
         s.rect(x - 1, y - 1, 18, 18, dark[5]); s.rect(x, y, 17, 17, nacre[15]); s.rect(x, y, 16, 16, nacre[4])
@@ -915,7 +918,8 @@ def pearl_table():
     for k in range(3):
         y0 = 230 + k * 16
         ramp = tones(*(('8c86a0', 'aaa4ba', 'c4bece', 'd8d2de'), ('5a9a94', '84bcb0', 'aedacb', 'd6f2e4'), ('c49a4a', 'e0bc6c', 'f4da98', 'fff2cc'))[k], n=9)
-        s.paint(0, y0, 74, 15, ramp, 0.62 - np.mgrid[0:15, 0:74][0] / 15.0 * 0.22)
+        nn = tile_noise(74, 15, 12, 5, 60 + k)
+        s.paint(0, y0, 74, 15, ramp, np.clip(0.62 + (nn - 0.5) * 0.14 - np.mgrid[0:15, 0:74][0] / 15.0 * 0.22, 0, 1))
         s.rect(0, y0, 74, 1, ramp[8]); s.rect(0, y0, 1, 15, ramp[7]); s.rect(0, y0 + 14, 74, 1, ramp[0]); s.rect(73, y0, 1, 15, ramp[1])
         for qx, qy in ((0, 0), (73, 0), (0, 14), (73, 14)):
             s.put(qx, y0 + qy, (0, 0, 0, 0))
@@ -929,7 +933,8 @@ def pearl_table():
     for k in range(2):
         y0 = 292 + k * 32
         pap = tones(*(('c8c0b4', 'ded6c6', 'eee8d8', 'fbf8ec'), ('d8b878', 'f0d89a', 'fcebbc', 'fffbe6'))[k], n=9)
-        s.paint(0, y0, 172, 31, pap, 0.66 + strokes(172, 31, 70 + k, 0.01, (2, 6), 0.7) / 8)
+        nn = tile_noise(172, 31, 20, 6, 70 + k)
+        s.paint(0, y0, 172, 31, pap, np.clip(0.66 + (nn - 0.5) * 0.18, 0, 1))
         s.rect(0, y0, 172, 1, pap[8]); s.rect(0, y0 + 30, 172, 1, pap[0]); s.rect(0, y0, 1, 31, pap[7]); s.rect(171, y0, 1, 31, pap[1])
         for qx, qy in ((0, 0), (171, 0), (0, 30), (171, 30)):
             s.put(qx, y0 + qy, (0, 0, 0, 0))

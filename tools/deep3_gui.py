@@ -218,7 +218,8 @@ def tin():
     w, h = 204, 74
     deep = tones('07090f', '0d1320', '141d32', '1f2c48', '2f4262', '4a6282', n=12)
     yy, xx = np.mgrid[0:h, 0:w]
-    s.paint(0, 0, w, h, deep, 0.32 - np.abs(yy / h - 0.42) * 0.34)
+    n = tile_noise(w, h, 24, 10, 5)
+    s.paint(0, 0, w, h, deep, np.clip(0.34 - np.abs(yy / h - 0.42) * 0.34 + (n - 0.5) * 0.12 - np.abs(xx / w - 0.5) * 0.10, 0, 1))
     s.rect(0, 0, w, 1, deep[9]); s.rect(0, h - 1, w, 1, deep[0]); s.rect(0, 0, 1, h, deep[8]); s.rect(w - 1, 0, 1, h, deep[2]); s.rect(1, 1, w - 2, 1, deep[1]); s.rect(1, h - 2, w - 2, 1, deep[5])
     for cx, cy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)): s.put(cx, cy, (0, 0, 0, 0))
     # the thread sags from round to round
@@ -245,7 +246,8 @@ def kept():
     w, h = 188, 86
     snow = tones('8e99a8', 'b6c0cb', 'd6dce3', 'eceff1', 'fbfbf9', n=12)
     yy, xx = np.mgrid[0:h, 0:w]
-    s.paint(0, 0, w, h, snow, np.where(yy < h * 0.6, 8, 7) / 11)
+    n = tile_noise(w, h, 18, 8, 7) * 0.7 + tile_noise(w, h, 5, 4, 9) * 0.3
+    s.paint(0, 0, w, h, snow, np.clip(0.74 - yy / h * 0.20 + (n - 0.5) * 0.22, 0, 1))
     s.rect(0, 0, w, 1, snow[11]); s.rect(0, 0, 1, h, snow[10]); s.rect(0, h - 1, w, 1, snow[1]); s.rect(w - 1, 0, 1, h, snow[3])
     for cx, cy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)): s.put(cx, cy, (0, 0, 0, 0))
     # lines of writing nobody can read any more
