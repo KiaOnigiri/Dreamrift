@@ -23,7 +23,7 @@ import net.minecraft.world.WorldView;
 /** A cocoon: somebody has spun themselves in with whatever thread they were given. It hangs from whatever is over it, or stands where it has been set down, and by itself nothing ever comes out of it. */
 public class CocoonBlock extends Block {
     public static final BooleanProperty HANGING = Properties.HANGING;
-    private static final VoxelShape HANGS = createCuboidShape(4.0, 2.0, 4.0, 12.0, 16.0, 12.0), STANDS = createCuboidShape(4.0, 0.0, 4.0, 12.0, 11.0, 12.0);
+    private static final VoxelShape HANGS = createCuboidShape(3.5, 1.0, 3.5, 12.5, 16.0, 12.5), STANDS = createCuboidShape(3.5, 0.0, 3.5, 12.5, 13.0, 12.5);
 
     public CocoonBlock(Settings settings) {
         super(settings);

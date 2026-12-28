@@ -16,17 +16,7 @@ SOUNDS.update({k: ([v], False) for k, v in _Q2.items()})
 
 # ---------------------------------------------------------------- he under the sculk, and his heart
 imodel('quiet_sleeping_heart')
-_faces = lambda tex, sides, uv=None, **k: {d: {'texture': tex, **({'uv': uv} if uv else {}), **k} for d in sides}
-def _rib(x, z):
-    """A rib at one of the corners: it stands, bends over what lies between them, and ends."""
-    a, b = (2, 4) if x < 0 else (12, 14), (2, 4) if z < 0 else (12, 14)
-    c, d = (3, 6) if x < 0 else (10, 13), (3, 6) if z < 0 else (10, 13)
-    post = {f: {'texture': '#ribs', 'uv': [u, 3, u + 2, 13]} for f, u in (('north', 0), ('east', 2), ('south', 4), ('west', 6))}
-    bend = {**{f: {'texture': '#ribs', 'uv': [u, 0, u + 3, 2]} for f, u in (('north', 8), ('east', 11), ('south', 10), ('west', 12))}, 'up': {'texture': '#ribs', 'uv': [9, 4, 12, 7]}, 'down': {'texture': '#ribs', 'uv': [8, 9, 11, 12]}}
-    return [{'from': [a[0], 2, b[0]], 'to': [a[1], 12, b[1]], 'faces': {**post, 'up': {'texture': '#ribs', 'uv': [9, 4, 11, 6]}}}, {'from': [c[0], 12, d[0]], 'to': [c[1], 14, d[1]], 'faces': bend}]
-w(f'{A}/models/block/quiet_sleeping_heart.json', {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': {'particle': 'minecraft:block/sculk', 'sculk': 'minecraft:block/sculk', 'ribs': f'{M}:block/quiet_heart_ribs'}, 'elements': [
-    {'from': [1, 0, 1], 'to': [15, 3, 15], 'faces': {**_faces('#sculk', ('north', 'south', 'west', 'east'), [1, 13, 15, 16]), 'up': {'texture': '#sculk', 'uv': [1, 1, 15, 15]}, 'down': {'texture': '#sculk', 'uv': [1, 1, 15, 15], 'cullface': 'down'}}},
-    *[e for x in (-1, 1) for z in (-1, 1) for e in _rib(x, z)]]})
+# (its cage comes with its picture, from quiet2_things_tex.py, and so do all the cocoons)
 w(f'{A}/blockstates/quiet_sleeping_heart.json', {'variants': {'': {'model': f'{M}:block/quiet_sleeping_heart'}}})
 block_self('quiet_sleeping_heart')
 _add_tag('blocks', 'minecraft', 'mineable/hoe', [f'{M}:quiet_sleeping_heart'])
@@ -36,12 +26,6 @@ SOUNDS.update({k: ([v], False) for k, v in _Q2.items()})
 
 
 # ---------------------------------------------------------------- a cocoon, and who comes out of it
-def _cocoon(low, hangs, tex):
-    def el(a, b, y0, y1): return {'from': [a, low + y0, a], 'to': [b, low + y1, b], 'faces': {**{f: {'texture': '#silk', 'uv': [a, 16 - low - y1, b, 16 - low - y0]} for f in ('north', 'south', 'west', 'east')}, **{f: {'texture': '#silk', 'uv': [a, a, b, b]} for f in ('up', 'down')}}}
-    return {'parent': 'minecraft:block/block', 'textures': {'silk': f'{M}:block/{tex}', 'particle': f'{M}:block/quiet_cocoon'}, 'elements': [el(5, 11, 0, 2), el(4, 12, 2, 8), el(5, 11, 8, 10), el(6, 10, 10, 11)] + ([el(7, 9, 11, 14)] if hangs else [])}
-for _t in ('', '_torn_1', '_torn_2', '_torn_3'):
-    w(f'{A}/models/block/quiet_cocoon{_t}.json', _cocoon(0, False, 'quiet_cocoon' + _t))
-    w(f'{A}/models/block/quiet_cocoon_hanging{_t}.json', _cocoon(2, True, 'quiet_cocoon' + _t))
 w(f'{A}/models/item/quiet_cocoon.json', {'parent': f'{M}:block/quiet_cocoon'})
 w(f'{A}/blockstates/quiet_cocoon.json', {'variants': {'hanging=false': {'model': f'{M}:block/quiet_cocoon'}, 'hanging=true': {'model': f'{M}:block/quiet_cocoon_hanging'}}})
 block_self('quiet_cocoon')

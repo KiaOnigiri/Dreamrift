@@ -86,28 +86,6 @@ def plush():
 BONES = dict(b=rgb('d1d6b6'), a=rgb('bbc39b'), e=rgb('a2af86'), d=rgb('819988'), g=rgb('40576c'))
 
 
-@pic('block/quiet_heart_ribs')
-def heart_ribs():
-    """The four ribs it lies between: each side of the post on the left, its bend beside it, and what one sees of the bend from above and from below."""
-    return rows("""
-aabaaabaaabbaaba
-abaabaababbabbab
-abaaabaabaabaabb
-aaeaaeaaaeaaaaea
-eaaeaaeaeabbabaa
-aeeaeeaaabaabbab
-eeaeeaeeaabaabba
-deeedeedbabbaaba
-edeeedeeabaababa
-ddeeddeeaaeaaeae
-gddegdededdeedde
-ggddggdddeddeded
-kgdgkgdg........
-kkgkkkgk........
-................
-................""", dict(BONES, k=rgb('111b21')))
-
-
 @pic('item/quiet_sleeping_heart')
 def heart():
     return rows("""
@@ -238,26 +216,6 @@ def spoonful():
 ...ssSssSSsss...
 .....ssssss.....
 ................""", SANDS)
-
-
-# ------------------------------------------------------------------------------------------------ a cocoon: thread wound slantwise, and what of it is torn
-
-def _silk(holes=()):
-    tones = pal('a39c86', 'c2bca6', 'dcd7c4', 'efecdf'); im = new(16, 16)
-    for y in range(16):
-        for x in range(16): im.putpixel((x, y), tones[(1, 2, 3, 2)[(y + x // 3) % 4]])
-    key = {'o': rgb('8a8470'), 'k': rgb('2a2430'), 'g': rgb('6fae86'), 'G': rgb('afe0b6')}
-    for (x0, y0), rows_ in holes:
-        for y, r in enumerate(rows_):
-            for x, c in enumerate(r):
-                if c != '.': im.putpixel((x0 + x, y0 + y), key[c])
-    return im
-
-
-_HOLES = [((8, 7), ['oo.', 'kgo', 'okk', '.oo']), ((4, 9), ['.oo.', 'okko', 'kGgk', 'okko', '.oo.']), ((9, 4), ['ooo.', 'kkko', 'kGGk', 'gGgk', 'okko', '.oo.'])]
-pic('block/quiet_cocoon')(lambda: _silk())
-for _n in (1, 2, 3):
-    pic(f'block/quiet_cocoon_torn_{_n}')(lambda n=_n: _silk(_HOLES[:n]))
 
 
 if __name__ == '__main__':

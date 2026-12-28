@@ -45,7 +45,7 @@ public class SleepingHeartBlock extends BlockWithEntity {
     public static final BooleanProperty AWAKE = BooleanProperty.of("awake"), POWERED = Properties.POWERED;
     /** How far about it nothing is heard, in blocks; how much of a noise is left to those who have ears; and how much of it to whoever sleeps on an island. */
     public static double DEAFENS = 12.0, SOFTENS = 0.35, DREAMT = 0.6;
-    private static final VoxelShape SHAPE = VoxelShapes.union(createCuboidShape(1.0, 0.0, 1.0, 15.0, 3.0, 15.0), createCuboidShape(3.0, 3.0, 3.0, 13.0, 13.0, 13.0));
+    private static final VoxelShape SHAPE = VoxelShapes.union(createCuboidShape(1.0, 0.0, 1.0, 15.0, 3.0, 15.0), createCuboidShape(1.0, 3.0, 2.5, 15.0, 16.0, 13.5));
     /** Where there are any, for each world that is there. */
     private static final Map<World, Set<BlockPos>> ALL = Collections.synchronizedMap(new WeakHashMap<>());
 
