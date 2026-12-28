@@ -237,7 +237,8 @@ def _(f, g, v):
             return MILK[max(3, min(8, 7 - t.fy // 3 - (1 if t.fx > 7 else 0)))]
     f.over(face, ['skull'])
     f.over(lambda t: ROSE[(4, 3, 3, 1)[t.fx + 2 * t.fy] if t.face == 'front' else 4 if t.face == 'top' else 2], ['nose'])
-    f.over(drawn_(('........', '........', '.3.22.3.', '.2....2.', '3.2222.3', '........'), {'2': rgb('6d4f42'), '3': MILK[2]}), ['muzzle'])
+    # (no smile: one stroke under his nose, and his teeth)
+    f.over(drawn_(('........', '........', '...22...', '........', '........', '........'), {'2': rgb('a98578')}), ['muzzle'])
     f.over(lambda t: MILK[7 if t.fy else 5] if t.face in ('front', 'back') and (t.fy == 1 and t.fx < 6 or t.fy == 3) else 'clear', ['hairs'])
     # his toes, four and three
     f.over(lambda t: ROSE[(3 if t.fx % 2 else 2) - (1 if t.face == 'bottom' else 0)] if t.face == 'front' and t.fy == t.fh - 1 or t.face == 'bottom' and t.fy < 2 else None, ['arm', 'sole'])
