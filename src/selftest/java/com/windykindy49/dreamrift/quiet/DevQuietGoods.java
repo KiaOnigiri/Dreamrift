@@ -170,7 +170,11 @@ final class DevQuietGoods {
         });
         until("another gets hold of something", 700, () -> thief.laden());
         until("and is off with it, where he came from", 700, () -> thief.isRemoved());
-        after(1, () -> check("he is nobody's any more", !duty.foes.containsValue(thief) && lying(QuietMore.EMBER).isEmpty()));
+        after(1, () -> {
+            check("he is nobody's any more", !duty.foes.containsValue(thief) && lying(QuietMore.EMBER).isEmpty());
+            // (whoever it belongs to has left the game, and the others have sat there till morning)
+            ((ForgeBlock.Entity)ow.getBlockEntity(spot)).owner = java.util.UUID.randomUUID();
+        });
         close(true);
         after(3, () -> {
             ForgeBlock.Entity forge = (ForgeBlock.Entity)ow.getBlockEntity(spot);

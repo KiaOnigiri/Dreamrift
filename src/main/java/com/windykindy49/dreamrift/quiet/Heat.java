@@ -156,12 +156,11 @@ public final class Heat extends Thing {
         this.shown.depth(this.left());
     }
 
-    /** In the morning it is done, as if whoever owns it had slept there; and one thing besides is in it that nobody has laid there. */
+    /** In the morning it is done, as if whoever owns it had slept there, though they may have gone home long before the others; and one thing besides is in it that nobody has laid there. */
     @Override
     void leave(ServerWorld from, boolean well) {
-        if (this.duty.won && Ground.lies(from, this.home) && from.getBlockEntity(this.home) instanceof ForgeBlock.Entity forge && forge.owner != null
-            && from.getServer().getPlayerManager().getPlayer(forge.owner) != null) {
-            forge.watched(from.getServer().getPlayerManager().getPlayer(forge.owner));
+        if (this.duty.won && Ground.lies(from, this.home) && from.getBlockEntity(this.home) instanceof ForgeBlock.Entity forge) {
+            forge.watched(from);
         } else if (!well) {
             this.declines(from, null);
         }
