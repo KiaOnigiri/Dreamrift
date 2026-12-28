@@ -90,10 +90,10 @@ public final class Doors {
             return false;
         }
         // from the floor up, whichever of its two halves was pointed at
-        BlockPos low = !world.getBlockState(at.down()).getCollisionShape(world, at.down()).isEmpty() ? at : at.down();
+        BlockPos low = !com.windykindy49.dreamrift.core.Ground.open(world, at.down()) ? at : at.down();
         for (int k = 0; k < 2; k++) {
             BlockPos p = low.up(k), wall = p.offset(side.getOpposite());
-            if (!world.getBlockState(p).isReplaceable() || world.getBlockState(wall).getCollisionShape(world, wall).isEmpty()) {
+            if (!com.windykindy49.dreamrift.core.Ground.bare(world, p) || world.getBlockState(wall).getCollisionShape(world, wall).isEmpty()) {
                 return false;
             }
         }

@@ -170,12 +170,17 @@ final class HotelTest1 {
         // ---- the waking key: in the lobby that is a check-out
         after(4, () -> {
             anna.p.getInventory().insertStack(Found.mark(new ItemStack(Items.GOLD_INGOT, 4), anna.lodger().stay));
+            // (with the book of the desk open before them, and something in hand)
+            HotelScreens.openDesk(anna.p, 0);
+            anna.p.currentScreenHandler.setCursorStack(Found.mark(new ItemStack(Items.EMERALD, 2), anna.lodger().stay));
             Hotel.tryWake(anna.p);
         });
         after(3, () -> {
             check("the bill is paid and one is awake", !SleepManager.isAsleep(anna.p) && Stay.of(anna.p.getUuid()) == null && Stay.all().isEmpty());
             check("one's own is there, the finds of the night too, the parcel lies by the bed", anna.count(Items.DIAMOND) == 3 && anna.count(Items.GOLD_INGOT) == 4 && anna.count(Items.QUARTZ) == 7);
             check("the mark is off them", !Found.is(find(anna, Items.GOLD_INGOT)) && !Found.is(find(anna, Items.QUARTZ)));
+            check("and so is what they had in hand over the open book", anna.count(Items.EMERALD) == 2 && !Found.is(find(anna, Items.EMERALD)));
+            check("the parcel is not written down once more as the book is shut", record(anna).forBed().stream().allMatch(ItemStack::isEmpty) && anna.p.currentScreenHandler == anna.p.playerScreenHandler);
             check("the deposit is back in the vial, the card in the pocket", Hotel.inVials(anna.p.getInventory()) == 20 && anna.count(HotelItems.CARD) == 1 && record(anna).deposit() == 0);
             check("the drawing went home as well", anna.count(HotelItems.PLAN_DOORS) == 1);
             check("what lies in the cloakroom lies there", record(anna).store().get(0).isOf(Items.AMETHYST_SHARD));

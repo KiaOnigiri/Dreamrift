@@ -175,7 +175,7 @@ public final class Deep {
                 player.setNoGravity(false);
             }
         });
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+        com.windykindy49.dreamrift.core.Leaving.stopping(server -> {
             BEHIND.values().forEach(b -> b.player.setNoGravity(false));
             BEHIND.clear();
         });

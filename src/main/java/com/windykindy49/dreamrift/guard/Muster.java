@@ -130,6 +130,8 @@ public final class Muster extends PersistentState {
         private final UUID owner;
         private final long till;
         private long called = -1L;
+        /** Called by one whose guards are there at once: it waits for no morning, but for the ground it stands on, which may be far from everybody. */
+        private boolean now;
         /** The one of its owner's that never dozes. */
         private boolean sleepless;
 
@@ -148,6 +150,8 @@ public final class Muster extends PersistentState {
      * the fewer for them at home. What stands there from the first, because it stands by that house, is counted there and not here.
      */
     private static final Map<Long, Post> NIGHT = new HashMap<>();
+    /** Whether one is on its way that is to be there at once. */
+    private static boolean hurried;
 
     private Muster() {
     }
@@ -194,7 +198,7 @@ public final class Muster extends PersistentState {
 
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.getTicks() % 20 == 1) {
+            if (server.getTicks() % 100 == 41 || hurried && server.getTicks() % 5 == 1) {
                 of(server).bring(server);
             }
         });
@@ -435,10 +439,12 @@ public final class Muster extends PersistentState {
                     if (Won.INSOMNIA.by(DreamerState.of(player))) {
                         m.posts.values().forEach(there -> there.values().stream().filter(q -> q.owner.equals(p.owner)).forEach(q -> q.sleepless = q == p));
                     }
-                } else if (p.called < 0L && Won.DOUBLE.by(DreamerState.of(player)) && m.home(player.getServer(), p, player)) {
-                    m.posts.getOrDefault(p.world, new HashMap<>()).remove(p.pos.asLong());
                 } else {
                     p.called = p.called >= 0L ? -1L : day(player.getServer());
+                    p.now = p.called >= 0L && Won.DOUBLE.by(DreamerState.of(player));
+                    if (p.now) {
+                        m.bring(player.getServer());
+                    }
                 }
                 m.markDirty();
                 Net.note(player, "guard_muster", roll(player));
@@ -448,18 +454,24 @@ public final class Muster extends PersistentState {
         }
     }
 
-    /** Those that have been called come in the first light of the next day, and lie by whoever has called them; to whoever has got the better of their double they come at once, that is, as soon as the ground they stand on lies there. */
+    /** Those that have been called come in the first light of the next day, and lie by whoever has called them; and some of them at once. */
     private void bring(MinecraftServer server) {
-        long tod = server.getOverworld().getTimeOfDay() % 24000L, day = day(server);
+        long day = day(server);
+        boolean light = server.getOverworld().getTimeOfDay() % 24000L <= 12000L;
         List<Post> due = new ArrayList<>();
-        this.posts.values().forEach(there -> there.values().stream().filter(p -> p.called >= 0L && (tod <= 12000L && p.called < day || won(server, p.owner, Won.DOUBLE))).forEach(due::add));
+        this.posts.values().forEach(there -> there.values().stream().filter(p -> p.called >= 0L && (p.now || light && p.called < day)).forEach(due::add));
+        hurried = false;
         for (Post p : due) {
             ServerPlayerEntity owner = server.getPlayerManager().getPlayer(p.owner);
             if (owner == null || !this.home(server, p, owner)) {
+                hurried |= p.now && owner != null;
                 continue;
             }
             this.posts.getOrDefault(p.world, new HashMap<>()).remove(p.pos.asLong());
             this.markDirty();
+            if (p.now) {
+                Net.note(owner, "guard_muster", roll(owner));                // (whoever has called it has the book open yet)
+            }
         }
     }
 
@@ -470,8 +482,7 @@ public final class Muster extends PersistentState {
         }
         ServerWorld world = server.getWorld(RegistryKey.of(RegistryKeys.WORLD, new Identifier(p.world))), home = owner.getServerWorld();
         if (world != null && !Ground.comes(world, p.pos, 0)) {
-            // (it is on its way: it is asked again in a moment, and the server does not wait for it)
-            return false;
+            return false;                                                    // (nobody stands still till the ground it is on has been read)
         }
         BlockState state = world == null ? Blocks.AIR.getDefaultState() : world.getBlockState(p.pos);
         if (state.isIn(GUARDS)) {

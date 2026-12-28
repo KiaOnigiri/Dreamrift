@@ -276,6 +276,13 @@ public final class DevDeep9 {
         after(5, () -> {
             check("four letters lie about on the plain", () -> java.util.stream.IntStream.range(0, 4).allMatch(i -> deep.getBlockState(Post.spot(ocean, i)).isOf(DeepThings.ENVELOPE) && deep.getBlockState(Post.spot(ocean, i)).get(BottomBlocks.Envelope.WHO) == i));
             check("and there is nothing in the box yet", () -> !deep.getBlockState(Post.box(ocean)).get(BottomBlocks.Mailbox.FULL));
+            BlockPos dug = p.getBlockPos().add(4, 0, 0).withY(White.TOP);
+            for (int y = -4; y <= 7; y++) {
+                deep.setBlockState(dug.up(y), net.minecraft.block.Blocks.CAVE_AIR.getDefaultState());
+            }
+            StatueEntity over = DeepThings.STATUE.create(deep);
+            over.stand(Post.GIRL, ocean, dug.getX() - ocean.x() + 0.5, dug.getZ() - ocean.z() + 0.5, 0.0F);
+            check("they have a place to stand where somebody has dug the ground away", () -> Double.isFinite(over.getY()) && over.getY() > White.TOP);
             put(p, White.LETTERS[0][0] + 1.5, White.TOP + 2, White.LETTERS[0][1] + 0.5);
             use(Post.spot(ocean, 0));
             check("one picks it up", () -> !letter(0).isEmpty() && !deep.getBlockState(Post.spot(ocean, 0)).isOf(DeepThings.ENVELOPE));
@@ -328,6 +335,16 @@ public final class DevDeep9 {
             check("he gives one one's own for it", () -> !letter(Post.SELF).isEmpty());
             check("in it stands who one is", () -> letter(Post.SELF).getNbt().getString("Name").equals(p.getGameProfile().getName()) && letter(Post.SELF).getNbt().contains("Walked"));
             check("the train does not go yet", () -> train.goes() == 0 && !ocean.gone);
+        });
+        // whoever wakes before they have read it has it at home, and there it is of no use
+        after(45, () -> {
+            check("while one has it there is none in the box", () -> !deep.getBlockState(Post.box(ocean)).get(BottomBlocks.Mailbox.FULL));
+            letter(Post.SELF).decrement(1);
+        });
+        until("one's own waits in the box when one has it no more", 100, () -> deep.getBlockState(Post.box(ocean)).get(BottomBlocks.Mailbox.FULL));
+        after(1, () -> {
+            use(Post.box(ocean));
+            check("and there it is, with who one is in it", () -> !letter(Post.SELF).isEmpty() && letter(Post.SELF).getNbt().getString("Name").equals(p.getGameProfile().getName()));
             p.setStackInHand(Hand.OFF_HAND, letter(Post.SELF).copyAndEmpty());
             p.getOffHandStack().use(deep, p, Hand.OFF_HAND);
             check("when it has been read the train makes ready", () -> train.goes() < 0);
@@ -340,7 +357,10 @@ public final class DevDeep9 {
             check("whoever has seen them off has the gift of the layer", () -> Diver.of(p).gift(White.LAYER) && done(server, "deep/gift_5"));
             check("and there is nobody left on the plain, not even oneself", () -> all(StatueEntity.class, 140.0).isEmpty());
             check("nothing of it has been said aloud", () -> DevDeepDoor.told(p).stream().noneMatch(s -> !s.isEmpty() && !s.startsWith("over the hotbar")));
+            // as it is for one who has read their letter so far away that no train was there to go
+            TrainEntity.bears(deep, ocean, true);
         });
+        until("nothing that is not to be seen stands on the rails when the train is gone", 100, () -> !look(TrainEntity.STANDS, White.TOP + 3, White.RAILS).isOf(DeepThings.BEARS));
     }
 
     // ---- what one keeps
@@ -411,9 +431,12 @@ public final class DevDeep9 {
         });
         again();
         after(1, () -> {
-            // with one thing only there is nothing to choose
+            // with one thing only there is nothing to choose; and there may be no room for it but in the hand it is in
             p.getInventory().clear();
-            p.getInventory().insertStack(new ItemStack(DeepThings.PEARL, 2));
+            for (int i = 0; i < 36; i++) {
+                p.getInventory().setStack(i, new ItemStack(Items.IRON_SWORD));
+            }
+            p.setStackInHand(Hand.OFF_HAND, new ItemStack(DeepThings.PEARL, 2));
             forgets();
         });
         until("one wakes a third time", 200, () -> !SleepManager.isAsleep(p));

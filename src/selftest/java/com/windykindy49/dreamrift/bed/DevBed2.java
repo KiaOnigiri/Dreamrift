@@ -104,6 +104,9 @@ final class DevBed2 {
         boolean put = click(chest, net.minecraft.util.math.Direction.UP).isAccepted();
         check("bed: and nothing is put to it", !put && rooms().getBlockState(chest.up()).isAir() && held().getCount() == 1);
         hold(ItemStack.EMPTY);
+        rooms().setBlockState(chest, net.minecraft.block.Blocks.SWEET_BERRY_BUSH.getDefaultState().with(net.minecraft.block.SweetBerryBushBlock.AGE, 3), net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
+        click(chest, net.minecraft.util.math.Direction.UP);
+        check("bed: nobody picks anything there either", rooms().getBlockState(chest).get(net.minecraft.block.SweetBerryBushBlock.AGE) == 3);
         rooms().setBlockState(chest, there);
         // ---- somebody who sleeps in the open
         BlockPos high = DevBedDoor.overworld().getSpawnPos().withY(250);

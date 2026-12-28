@@ -41,9 +41,12 @@ public final class Watch {
         SHOWN.clear();
     }
 
-    static void forget(UUID who) {
-        TOLD.remove(who);
-        SHOWN.remove(who);
+    static void forget(ServerPlayerEntity p) {
+        TOLD.remove(p.getUuid());
+        if (SHOWN.remove(p.getUuid()) != null) {
+            // (else the name would stand on the card for ever)
+            Things.GuestCard.visitor(p, null);
+        }
     }
 
     static void tick(MinecraftServer server) {

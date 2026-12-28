@@ -13,6 +13,7 @@ import com.windykindy49.dreamrift.hotel.Lodger;
 import com.windykindy49.dreamrift.hotel.Room;
 import com.windykindy49.dreamrift.hotel.RoomDoor;
 import com.windykindy49.dreamrift.hotel.RoomPlan;
+import com.windykindy49.dreamrift.hotel.Stash;
 import com.windykindy49.dreamrift.hotel.Trace;
 import com.windykindy49.dreamrift.hotel.Tremble;
 import com.windykindy49.dreamrift.hotel.Unseen;
@@ -95,6 +96,11 @@ public final class Fears {
             RULES.put(r, rule);
             rule.built();
         }
+    }
+
+    /** The room is over. (What is kept of it here holds on to the room itself, and would be kept for ever.) */
+    public static void forget(Room r) {
+        RULES.remove(r);
     }
 
     /** Called every tick while somebody is in the room. */
@@ -264,6 +270,7 @@ public final class Fears {
             if (this.shade == null || this.shade.isRemoved()) {
                 this.shade = this.room.spawn(HotelEntities.ECHO, this.at, 0.0F).as(to.id, EchoEntity.SHADE);
             }
+            Echoes.face(this.room, this.shade);
             this.shade.go(this.at, (float)(MathHelper.atan2(d.z, d.x) * 180.0 / Math.PI) - 90.0F, 0.0F, 0);
             if (d.horizontalLengthSquared() < 1.0 && Math.abs(d.y) < 1.8) {
                 this.shade.strike();
@@ -458,12 +465,18 @@ public final class Fears {
             if (this.room.exit == null) {
                 return;
             }
-            // (on the floor beside the door, or as near to it as there is a place)
+            // (on the floor beside the door, or as near to it as there is a place; where a corridor is all carpet and skirting, it stands in their stead)
             BlockPos door = this.room.exit.pos, best = null;
+            double least = 0.0;
             for (BlockPos p : BlockPos.iterate(door.add(-3, 0, -3), door.add(3, 0, -1))) {
-                if (this.room.within(p) && this.room.world().getBlockState(p).isAir() && !this.room.world().getBlockState(p.down()).isAir() && p.getX() != door.getX()
-                    && (best == null || p.getSquaredDistance(door) < best.getSquaredDistance(door))) {
-                    best = p.toImmutable();
+                BlockState st = this.room.world().getBlockState(p);
+                if (this.room.within(p) && !this.room.world().getBlockState(p.down()).isAir() && p.getX() != door.getX()
+                    && (st.isAir() || st.getBlock() instanceof net.minecraft.block.CarpetBlock || Stash.thing(st) instanceof com.windykindy49.dreamrift.hotel.block.Furniture.Trim)) {
+                    double far = p.getSquaredDistance(door) + (st.isAir() ? 0.0 : 100.0);
+                    if (best == null || far < least) {
+                        best = p.toImmutable();
+                        least = far;
+                    }
                 }
             }
             if (best != null) {
@@ -594,6 +607,7 @@ public final class Fears {
                 this.one = this.room.spawn(HotelEntities.ECHO, this.at, 180.0F).as(to.id, EchoEntity.SHADE);
             }
             Vec3d d = p.getPos().subtract(this.at);
+            Echoes.face(this.room, this.one);
             this.one.go(this.at, (float)(MathHelper.atan2(d.z, d.x) * 180.0 / Math.PI) - 90.0F, 0.0F, 0);
             this.one.hold(p.getMainHandStack());
             for (Lodger l : here) {

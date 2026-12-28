@@ -394,6 +394,9 @@ public final class Plane {
             known.until = server.getTicks() + 200;
             return;
         }
+        if (!thought(bx, bz)) {
+            return;
+        }
         if (known != null) {
             known.ground.letGo();
         }
@@ -412,6 +415,29 @@ public final class Plane {
                 }
             }
         }
+    }
+
+    /** Which parts of the plane have been thought out, or are being thought out just now. */
+    private static final Map<Long, java.util.concurrent.CompletableFuture<Void>> THOUGHT = new HashMap<>();
+    private static long thoughtFor;
+    /** (Not one of those that lay the ground and spread the light: on a small server there is but one of them, and all of that would wait.) */
+    private static final java.util.concurrent.Executor THINKS = new java.util.concurrent.ThreadPoolExecutor(0, 1, 20L, java.util.concurrent.TimeUnit.SECONDS, new java.util.concurrent.LinkedBlockingQueue<>(), run -> {
+        Thread t = new Thread(run, "dreamrift-thinks");
+        t.setDaemon(true);
+        t.setPriority(Thread.NORM_PRIORITY - 1);
+        return t;
+    });
+
+    /**
+     * Whether it is known already what stands about this spot of the plane. For some parts of it that has to be reckoned out once with all the rapids for five hundred blocks round, and that takes
+     * a second or more: it is done beside the game, from when somebody lies down over there, and nobody stands still for it.
+     */
+    public static boolean thought(int x, int z) {
+        if (thoughtFor != PlaneField.salt || THOUGHT.size() > 512) {
+            THOUGHT.clear();
+            thoughtFor = PlaneField.salt;
+        }
+        return THOUGHT.computeIfAbsent(net.minecraft.util.math.ChunkPos.toLong(x >> 6, z >> 6), k -> java.util.concurrent.CompletableFuture.runAsync(() -> Waysides.stands(x, z), THINKS)).isDone();
     }
 
     /** Whether the ground this dreamer will come out on is there already. (For checks.) */

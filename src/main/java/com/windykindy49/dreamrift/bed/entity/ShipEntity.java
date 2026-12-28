@@ -70,6 +70,13 @@ public class ShipEntity extends ChestBoatEntity {
         return super.interact(player, hand);
     }
 
+    /** (A boat that comes down hard on land goes to pieces, and leaves planks and sticks. There is but one of these.) */
+    @Override
+    protected void fall(double by, boolean onGround, net.minecraft.block.BlockState state, net.minecraft.util.math.BlockPos on) {
+        this.fallDistance = Math.min(this.fallDistance, 3.0F);
+        super.fall(by, onGround, state, on);
+    }
+
     @Override
     public void dropItems(DamageSource source) {
         this.dropStack(this.bottled());

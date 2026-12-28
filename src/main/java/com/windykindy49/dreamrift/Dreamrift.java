@@ -40,6 +40,7 @@ public final class Dreamrift implements ModInitializer {
         Net.initServer();
         com.windykindy49.dreamrift.core.MobDreams.init();
         SleepManager.init();
+        com.windykindy49.dreamrift.core.Edge.init();
         com.windykindy49.dreamrift.core.Slumber.init();
         com.windykindy49.dreamrift.core.NightSpawns.init();
         TimeRules.init();

@@ -515,7 +515,8 @@ public final class Ruins {
                 BlockPos next = at.offset(dir);
                 boolean near = Math.abs(next.getX() - island.x()) <= reach && Math.abs(next.getZ() - island.z()) <= reach
                     || PlaneField.stream(next.getX(), next.getZ()) && next.getSquaredDistance(from) < 70.0 * 70.0;
-                if (near && !seen.contains(next) && passable(plane, next) && passable(plane, next.up()) && !plane.getBlockState(next.down()).getCollisionShape(plane, next.down()).isEmpty()) {
+                // (and only on ground that lies there: a stream runs on into land nobody has come to yet)
+                if (near && !seen.contains(next) && Ground.lies(plane, next) && passable(plane, next) && passable(plane, next.up()) && !plane.getBlockState(next.down()).getCollisionShape(plane, next.down()).isEmpty()) {
                     seen.add(next);
                     queue.add(next);
                 }

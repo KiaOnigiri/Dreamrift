@@ -286,6 +286,11 @@ public class HollowGuardEntity extends PathAwareEntity implements Dreamt {
         return null;
     }
 
+    /** The world they were about in has been shut: none of them is kept, and that world with them. */
+    static void forget() {
+        BURNING.clear();
+    }
+
     /** Whom it would raise its hand against, if they came near enough. */
     public boolean wants(LivingEntity e) {
         return e != this && !(e instanceof HollowGuardEntity) && (Foes.monster(e, Comer.Blow.IRON) || this.minds() && this.fair() && Foes.stranger(e, this.owner));
@@ -1065,9 +1070,9 @@ public class HollowGuardEntity extends PathAwareEntity implements Dreamt {
 
     /** Whether it can stand here. */
     private boolean fits(ServerWorld world, BlockPos at) {
-        Box b = this.getDimensions(EntityPose.STANDING).getBoxAt(Vec3d.ofBottomCenter(at));
-        BlockState under = world.getBlockState(at.down());
-        return under.isSolidBlock(world, at.down()) && world.isSpaceEmpty(this, b) && !world.containsFluid(b);
+        // (a carpet is no wall)
+        Box b = this.getDimensions(EntityPose.STANDING).getBoxAt(Vec3d.ofBottomCenter(at)).withMinY(at.getY() + 0.14);
+        return com.windykindy49.dreamrift.core.Ground.firm(world, at.down()) && world.isSpaceEmpty(this, b) && !world.containsFluid(b);
     }
 
     /** With a light in its hand it walks about its post in a ring, stands at every turn of it and looks out into the dark. */

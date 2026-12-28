@@ -400,6 +400,8 @@ public final class Room {
             return;
         }
         this.closed = true;
+        com.windykindy49.dreamrift.hotel.room.Fears.forget(this);
+        com.windykindy49.dreamrift.hotel.room.Yours.forget(this);
         this.kind.closed();
         this.twists.forEach(t -> t.closed());
         if (this.service != null) {

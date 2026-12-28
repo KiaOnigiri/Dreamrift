@@ -71,7 +71,7 @@ public final class PutBack {
         // (whoever comes back is not put back to where they were before they left)
         com.windykindy49.dreamrift.core.Leaving.tell((player, server) -> {
             KEPT.remove(player.getUuid());
-            Watch.forget(player.getUuid());
+            Watch.forget(player);
         });
     }
 
@@ -110,6 +110,10 @@ public final class PutBack {
                 k.steps.clear();
                 k.health.clear();
                 k.struck.clear();
+            }
+            if (!p.isAlive()) {
+                // (the place where they lie dead is not one to be put back to, once they are up again somewhere else)
+                continue;
             }
             Trace.Step s = new Trace.Step();
             s.of(p, k.steps.peekLast());

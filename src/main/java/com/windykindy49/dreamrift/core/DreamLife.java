@@ -179,7 +179,7 @@ public final class DreamLife {
         List<BlockPos> ok = new ArrayList<>();
         for (BlockPos s : plan.spots) {
             double q = s.getSquaredDistance(o);
-            if (q >= min * min && q <= max * max && plan.world.getBlockState(s).isAir() && plan.world.getBlockState(s.up()).isAir()) {
+            if (q >= min * min && q <= max * max && Ground.bare(plan.world, s) && plan.world.getBlockState(s.up()).isAir()) {
                 ok.add(s);
             }
         }
@@ -260,7 +260,7 @@ public final class DreamLife {
             for (int i = 0; i < 8; i++) {
                 double a = Math.PI * 2.0 * i / 8.0 + 0.3;
                 BlockPos at = o.add((int)Math.round(Math.cos(a) * 4.0), 0, (int)Math.round(Math.sin(a) * 4.0));
-                if (world.getBlockState(at).isAir() && world.getBlockState(at.down()).isSolidBlock(world, at.down())) {
+                if (Ground.bare(world, at) && world.getBlockState(at.up()).isAir() && Ground.firm(world, at.down())) {
                     plan.set(at, Blocks.SPRUCE_FENCE.getDefaultState());
                     plan.set(at.up(), Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, false));
                 }
@@ -305,6 +305,55 @@ public final class DreamLife {
         }
     }
 
+    /** Where the pillar with this one of the trophies stands: in a ring about the bed; and where the ring has no room for it, the nearest place to its own at which it is in nobody's way. */
+    private static BlockPos pillar(DreamWorld.Plan plan, BlockPos o, int n) {
+        double a = Math.PI * 0.25 + n * 0.8;
+        BlockPos want = o.add((int)Math.round(Math.cos(a) * 3.0), 0, (int)Math.round(Math.sin(a) * 3.0)), best = null;
+        double least = Double.MAX_VALUE;
+        java.util.Set<BlockPos> walked = new java.util.HashSet<>(plan.spots);
+        for (int known = 0; known < 2 && best == null; known++) {
+            // (where one can walk to, first; only then on the lawn before the window)
+            for (BlockPos p : BlockPos.iterate(o.add(-5, -1, -5), o.add(5, 1, 5))) {
+                double q = p.getSquaredDistance(want), far = p.getSquaredDistance(o);
+                if (q < least && far >= 5.0 && far <= 30.0 && (known > 0 || p.equals(want) || walked.contains(p)) && aside(plan.world, p)) {
+                    best = p.toImmutable();
+                    least = q;
+                }
+            }
+        }
+        return best;
+    }
+
+    /** Whether something as high as a man can be set down here without a way being cut in two by it: what is open round about it has to hang together. */
+    private static boolean aside(ServerWorld world, BlockPos p) {
+        if (!Ground.bare(world, p) || !world.getBlockState(p.up()).isAir() || !Ground.firm(world, p.down())) {
+            return false;
+        }
+        int[][] round = {{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}};
+        boolean[] open = new boolean[8];
+        int all = 0;
+        for (int k = 0; k < 8; k++) {
+            BlockPos q = p.add(round[k][0], 0, round[k][1]);
+            open[k] = Ground.open(world, q) && Ground.open(world, q.up());
+            all += open[k] ? 1 : 0;
+        }
+        if (all == 8) {
+            return true;
+        }
+        // stretches of the ring that are open, of those by which one can step in here at all
+        int ways = 0;
+        for (int k = 0; k < 8; k++) {
+            if (open[k] && !open[(k + 7) % 8]) {
+                boolean steps = false;
+                for (int m = k; open[m % 8]; m++) {
+                    steps |= m % 2 == 0;
+                }
+                ways += steps ? 1 : 0;
+            }
+        }
+        return ways <= 1;
+    }
+
     /** Not everything one keeps is there to stand. The folded Insomnia hangs, as moths do: on a pillar as high as one is, on the side one sees from the bed. */
     private static void hang(DreamWorld.Plan plan, BlockPos on, BlockPos o, BlockState kept) {
         plan.set(on, Blocks.QUARTZ_PILLAR.getDefaultState());
@@ -326,10 +375,10 @@ public final class DreamLife {
             if (!k.startsWith("trophy.")) {
                 continue;
             }
-            double a = Math.PI * 0.25 + i++ * 0.8;
-            BlockPos at = o.add((int)Math.round(Math.cos(a) * 3.0), 0, (int)Math.round(Math.sin(a) * 3.0));
-            if (world.getBlockState(at).isAir() && world.getBlockState(at.up()).isAir() && world.getBlockState(at.down()).isSolidBlock(world, at.down())) {
+            BlockPos at = pillar(plan, o, i++);
+            if (at != null) {
                 plan.set(at, Blocks.QUARTZ_PILLAR.getDefaultState());
+                plan.spots.remove(at);
                 BlockState kept = trophy(k.substring(7));
                 if (kept.isOf(com.windykindy49.dreamrift.deep.DeepThings.FOLDED)) {
                     hang(plan, at.up(), o, kept);
