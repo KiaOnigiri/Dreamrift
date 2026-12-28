@@ -356,9 +356,11 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
         for (double far : new double[]{1.0, 1.5, 2.2}) {
             for (int up : new int[]{0, 1, -1}) {
                 Vec3d at = this.before(side, far).add(0.0, up, 0.0);
-                Box b = m.getDimensions(m.getPose()).getBoxAt(at).contract(0.02);
-                if (world.isSpaceEmpty(null, b) && !world.isSpaceEmpty(null, b.offset(0.0, -0.6, 0.0))) {
-                    return at;
+                // (a carpet before the door is no wall: they come out on to it)
+                Box b = m.getDimensions(m.getPose()).getBoxAt(at).contract(0.02).withMinY(at.y + 0.14);
+                if (world.isSpaceEmpty(null, b) && !world.isSpaceEmpty(null, b.offset(0.0, -0.72, 0.0))) {
+                    BlockPos on = BlockPos.ofFloored(at);
+                    return Ground.open(world, on) ? at.add(0.0, Ground.over(world, on), 0.0) : at;
                 }
             }
         }
