@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.deep.client.model;
 
 import com.windykindy49.dreamrift.Dreamrift;
+import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
@@ -22,7 +23,7 @@ public final class SmallModels {
             ModelPartData body = root.addChild("body", ModelPartBuilder.create().uv(20, 0).cuboid(-3.5F, -3.5F, -3.0F, 7.0F, 7.0F, 6.0F).uv(0, 0).cuboid(-2.5F, -4.5F, -2.4F, 5.0F, 9.0F, 5.0F).uv(34, 24).cuboid(-4.5F, -2.5F, -2.4F, 9.0F, 5.0F, 5.0F), ModelTransform.pivot(0.0F, 18.0F, 0.0F));
             body.addChild("ball", ModelPartBuilder.create().uv(48, 34).cuboid(-3.0F, -3.0F, -1.0F, 6.0F, 6.0F, 1.0F), ModelTransform.pivot(0.0F, 0.0F, -3.0F));
             body.addChild("iris", ModelPartBuilder.create().uv(46, 9).cuboid(-1.5F, -1.5F, -0.5F, 3.0F, 3.0F, 1.0F), ModelTransform.pivot(0.0F, 0.0F, -4.0F));
-            body.addChild("lid", ModelPartBuilder.create().uv(46, 0).cuboid(-3.5F, 0.0F, -1.5F, 7.0F, 7.0F, 2.0F), ModelTransform.pivot(0.0F, -3.5F, -3.1F));
+            body.addChild("lid", ModelPartBuilder.create().uv(46, 0).cuboid(-3.5F, 0.0F, -1.5F, 7.0F, 7.0F, 2.0F, new Dilation(0.04F)), ModelTransform.pivot(0.0F, -3.5F, -3.1F));
             body.addChild("tail", ModelPartBuilder.create().uv(0, 14).cuboid(-2.0F, -2.0F, 0.0F, 4.0F, 4.0F, 4.0F).uv(48, 41).cuboid(-1.0F, -1.0F, 4.0F, 2.0F, 2.0F, 2.0F), ModelTransform.of(0.0F, 1.0F, 3.0F, -0.4F, 0.0F, 0.0F));
             body.addChild("feeler_left", ModelPartBuilder.create().uv(38, 34).cuboid(-2.5F, -8.0F, 0.0F, 5.0F, 8.0F, 0.0F, Flat.Z), ModelTransform.of(1.6F, -3.6F, -1.6F, 0.5F, 0.0F, 0.45F));
             body.addChild("feeler_right", ModelPartBuilder.create().uv(38, 34).mirrored().cuboid(-2.5F, -8.0F, 0.0F, 5.0F, 8.0F, 0.0F, Flat.Z), ModelTransform.of(-1.6F, -3.6F, -1.6F, 0.5F, 0.0F, -0.45F));

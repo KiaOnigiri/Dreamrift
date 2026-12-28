@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.deep.client.model;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.deep.entity.TailorFishEntity;
+import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.ModelPartBuilder;
@@ -43,10 +44,10 @@ public class TailorFishModel extends SinglePartEntityModel<TailorFishEntity> {
         ModelPartData mid = head.addChild("mid", ModelPartBuilder.create().uv(28, 7).cuboid(-5.0F, -0.5F, 0.0F, 10.0F, 1.0F, 5.0F), ModelTransform.pivot(0.0F, 0.0F, 1.0F));
         ModelPartData back = mid.addChild("back", ModelPartBuilder.create().uv(0, 13).cuboid(-4.0F, -0.5F, 0.0F, 8.0F, 1.0F, 5.0F), ModelTransform.pivot(0.0F, 0.0F, 5.0F));
         back.addChild("tail", ModelPartBuilder.create().uv(0, 19).cuboid(-3.0F, 0.0F, 0.0F, 6.0F, 0.0F, 5.0F, Flat.Y), ModelTransform.pivot(0.0F, 0.0F, 5.0F));
-        head.addChild("screw", ModelPartBuilder.create().uv(54, 0).cuboid(-1.0F, -1.6F, -1.0F, 2.0F, 3.0F, 2.0F), ModelTransform.pivot(0.0F, 0.0F, -4.0F));
+        head.addChild("screw", ModelPartBuilder.create().uv(54, 0).cuboid(-1.0F, -1.6F, -1.0F, 2.0F, 3.0F, 2.0F, new Dilation(0.08F)), ModelTransform.pivot(0.0F, 0.0F, -4.0F));
         // the blade that goes to the left before the screw goes to the right behind it
-        ModelPartData bladeLeft = head.addChild("blade_left", ModelPartBuilder.create().uv(0, 0).cuboid(-1.0F, -0.9F, -6.0F, 2.0F, 1.0F, 9.0F), ModelTransform.pivot(0.0F, 0.0F, -4.0F));
-        bladeLeft.addChild("tip_left", ModelPartBuilder.create().uv(0, 24).cuboid(-0.5F, -0.9F, -10.0F, 1.0F, 1.0F, 4.0F), ModelTransform.NONE);
+        ModelPartData bladeLeft = head.addChild("blade_left", ModelPartBuilder.create().uv(0, 0).cuboid(-1.0F, -0.9F, -6.0F, 2.0F, 1.0F, 9.0F, new Dilation(0.04F)), ModelTransform.pivot(0.0F, 0.0F, -4.0F));
+        bladeLeft.addChild("tip_left", ModelPartBuilder.create().uv(0, 24).cuboid(-0.5F, -0.9F, -10.0F, 1.0F, 1.0F, 4.0F, new Dilation(0.04F)), ModelTransform.NONE);
         bladeLeft.addChild("bow_right", ModelPartBuilder.create().uv(28, 0).cuboid(-6.0F, -0.5F, 0.0F, 7.0F, 1.0F, 6.0F), ModelTransform.pivot(0.0F, -0.3F, 3.0F));
         ModelPartData bladeRight = head.addChild("blade_right", ModelPartBuilder.create().uv(0, 0).mirrored().cuboid(-1.0F, -0.1F, -6.0F, 2.0F, 1.0F, 9.0F), ModelTransform.pivot(0.0F, 0.0F, -4.0F));
         bladeRight.addChild("tip_right", ModelPartBuilder.create().uv(0, 24).mirrored().cuboid(-0.5F, -0.1F, -10.0F, 1.0F, 1.0F, 4.0F), ModelTransform.NONE);

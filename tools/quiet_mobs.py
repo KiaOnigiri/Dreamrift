@@ -10,7 +10,7 @@ from bed_form import Model, MODELS, SCALE, POSES
 from px import rgb, mix
 from tone import tones, blend
 from skin import Skin, cols, plain, cloth, fur, stone, soft, thread, plates, smoke, _hash, _smooth
-from quiet_skin import Mob, pal, clump, flat, art, both, cut, dots
+from quiet_skin import Mob, pal, clump, flat, art, both, cut, dots, lay, key, BRASS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 JAVA = os.path.join(HERE, '..', 'src', 'main', 'java', 'com', 'windykindy49', 'dreamrift', 'quiet', 'client', 'QuietForms.java')
@@ -27,7 +27,7 @@ m = Mob('mosquito', 64, 32)
 m.part('body', None, (0, 15, 0))
 m.box('body', 'chest', (-1.5, -2, -2), (3, 4, 4))
 m.part('head', 'body', (0, 0, -2), (12, 0, 0))
-m.box('head', 'head', (-1.5, -1.5, -3), (3, 3, 3))
+m.box('head', 'head', (-1.5, -1.5, -3), (3, 3, 3), grow=-0.03)
 m.part('sting', 'head', (0, 1, -3), (30, 0, 0))
 m.box('sting', 'sting', (-0.5, -0.5, -5), (1, 1, 5))
 m.part('belly', 'body', (0, 0, 2), (-28, 0, 0))
@@ -43,9 +43,9 @@ for k, z in enumerate((-1.5, 0, 1.5)):
         m.part(n, 'body', (1 * s_, 1, z))
         m.part(q, n, (4 * s_, 0, 0))
         if k == 0 and s_ == 1:
-            m.box(n, 'thigh', (0, -0.5, -0.5), (4, 1, 1)); m.box(q, 'shin', (0, -0.5, -0.5), (7, 1, 1))
+            m.box(n, 'thigh', (0, -0.5, -0.5), (4, 1, 1)); m.box(q, 'shin', (0, -0.5, -0.5), (7, 1, 1), grow=-0.03)
         else:
-            m.box(n, 'thigh' + n, (0 if s_ > 0 else -4, -0.5, -0.5), (4, 1, 1), like='thigh', mirror=s_ < 0); m.box(q, 'shin' + q, (0 if s_ > 0 else -7, -0.5, -0.5), (7, 1, 1), like='shin', mirror=s_ < 0)
+            m.box(n, 'thigh' + n, (0 if s_ > 0 else -4, -0.5, -0.5), (4, 1, 1), like='thigh', mirror=s_ < 0); m.box(q, 'shin' + q, (0 if s_ > 0 else -7, -0.5, -0.5), (7, 1, 1), like='shin', mirror=s_ < 0, grow=-0.03)
 
 
 def legs(sits):
@@ -113,9 +113,9 @@ m.box('tip', 'tip', (-1, -3, -1), (2, 3, 2))
 m.part('core', 'body', (0, -5, 0))
 m.box('core', 'core', (-3, -3, -3), (6, 6, 6))
 m.part('eye_l', 'core', (2, -1, -3))
-m.box('eye_l', 'eye', (-1, -1, -0.5), (2, 2, 1))
+m.box('eye_l', 'eye', (-1, -1, -0.5), (2, 2, 1), grow=-0.03)
 m.part('eye_r', 'core', (-2, -1, -3))
-m.box('eye_r', 'eye_', (-1, -1, -0.5), (2, 2, 1), like='eye', mirror=True)
+m.box('eye_r', 'eye_', (-1, -1, -0.5), (2, 2, 1), like='eye', mirror=True, grow=-0.03)
 
 
 @m.paint
@@ -151,9 +151,10 @@ WITH = {'white': ('light_blue', 'pink'), 'orange': ('brown', 'yellow'), 'magenta
 
 
 def dyed(name):
-    """Four tones of a dye: a seam, a shade, the stuff itself, a light."""
+    """Seven tones of a dye: a seam and its neighbour, a shade, the stuff itself (3), and three lights."""
     _, lo, hi = next(d for d in DYE if d[0] == name)
-    return [blend(rgb(lo), rgb('140c24'), 0.35), rgb(lo), blend(rgb(lo), rgb(hi), 0.55), rgb(hi)]
+    lo, hi = rgb(lo), rgb(hi); seam = blend(lo, rgb('140c24'), 0.35); own = blend(lo, hi, 0.55)
+    return [seam, blend(seam, lo, 0.55), lo, own, blend(own, hi, 0.6), blend(hi, rgb('ffffff'), 0.10), blend(hi, rgb('ffffff'), 0.40)]
 
 
 m = Mob('quilt', 64, 64)
@@ -168,24 +169,34 @@ for i in range(5):
         else: m.box(f'hem{i}_{side}', f'hem{i}{side}', (0 if s > 0 else -4, -0.5, -2.5), (4, 1, 5), like='hem', mirror=s < 0)
 
 
+# what is printed on each of its stuffs, a row of tones to a row of texels: 0 the seam, 6 the lightest. The bed's own colour has a star in it; one of the others is checked, one striped; and on the cream somebody has worked a cross
+PRINT = (('020202', '233533', '035653', '233532', '013321'), ('020202', '243434', '032323', '243433', '012321'), ('020202', '252525', '052525', '242424', '014141'), ('020202', '2x545x', '05x5x4', '254x54', '03x4x3'))
+
+
 @m.paint
 def _(s, v):
-    own = dyed(DYE[v][0]); a, b = (dyed(n) for n in WITH[DYE[v][0]])
+    own, a, b = (dyed(n) for n in (DYE[v][0],) + WITH[DYE[v][0]]); cream = tones('7d6a50', 'a89272', 'cdb997', 'e4d6b8', 'f4ebd6', 'fffaf0', n=7)
     # which stuff each patch is of, three by five: 0 the bed's own, 1 and 2 what goes with it, 3 cream
     stuff = ((0, 3, 1), (2, 0, 3), (3, 1, 0), (0, 2, 3), (1, 0, 2))
     for i in range(5):
         fx, fy, fw, fh = s.faces(f'top{i}')['top']
         for y in range(fh):
             for x in range(fw):
-                r = (own, a, b, CREAM)[stuff[i][x // 6]]; q = x % 6
-                # a seam along two sides of it, and a light opposite
-                t = 1 if q == 0 or y == 0 else 3 if q in (3, 4) and y in (2, 3) and (i + x // 6) % 2 == 0 or q == 5 and y == 4 else 2
-                s.px[fx + x, fy + y] = r[t]
-        flat(s, f'top{i}', CREAM[1], ('bottom',)); flat(s, f'top{i}', own[1], ROUNDS)
+                k = stuff[i][x // 6]; c = PRINT[k][y][x % 6]
+                s.px[fx + x, fy + y] = own[3] if c == 'x' else (own, a, b, cream)[k][int(c)]
+        # the side of it is bound with its own colour, stitch by stitch; beneath it is lined, and the lining puckers where the seams are
         for f in ROUNDS:
-            for x in range(s.faces(f'top{i}')[f][2]): s.put(f'top{i}', f, x, 0, own[2])
-    flat(s, 'hem', own[1]); flat(s, 'hem', CREAM[2], ('bottom',))
-    art(s, 'hem', 'top', ['22c1'] * 5, {'2': own[2], 'c': CREAM[2], '1': own[1]})
+            w = s.faces(f'top{i}')[f][2]
+            for x in range(w):
+                end = f in ('front', 'back') and x in (0, w - 1)                    # (there the hem lies in one plane with it, and is of the same colour)
+                s.put(f'top{i}', f, x, 0, own[2 if end else 4 if x % 3 else 3]); s.put(f'top{i}', f, x, 1, own[2 if end or x % 3 == 0 else 1])
+        fx, fy, fw, fh = s.faces(f'top{i}')['bottom']
+        for y in range(fh):
+            for x in range(fw): s.px[fx + x, fy + y] = cream[2 if x % 6 == 0 or y == 0 else 4 if (x % 6, y) in ((2, 2), (3, 2), (2, 3), (5, 4)) else 3]
+    # the hem hangs in folds, and ends in lace
+    for f in ROUNDS: flat(s, 'hem', own[2], (f,))
+    art(s, 'hem', 'top', ['432c', '543e', '321d', '543e', '432c'], key(own, c=cream[4], d=cream[3], e=cream[6]))
+    art(s, 'hem', 'bottom', ['c321', 'd321', 'e432', 'd321', 'c321'], key(own, c=cream[3], d=cream[2], e=cream[4]))
 
 
 # ================================================================== the creak
@@ -200,7 +211,7 @@ for k, (x, h, z, roll) in enumerate(((-3, 11, -1, 2), (0, 12, -1.5, -1), (3, 11,
     m.box(f'board{k}', f'board{k}', (-1.5, -h, 0), (3, h, 2))
 m.box('body', 'batten', (-4, -9, 1), (8, 2, 1))
 m.part('head', 'body', (0, -12, 0), (0, 0, 5))
-m.box('head', 'neck', (-1, -2, -0.5), (2, 3, 1))
+m.box('head', 'neck', (-1, -2, -0.5), (2, 3, 1), grow=-0.03)
 m.box('head', 'head', (-3, -8, -1), (6, 7, 2))
 for s_, side in ((1, 'l'), (-1, 'r')):
     def bar(part, name, at, size):
@@ -281,10 +292,9 @@ def _(s, v):
 
 
 # ================================================================== the alarm clock
-MINT = pal('2a6f70', '3b8f8a', '55aca2', '7cc9ba', 'a9e2d2')
-BRASS = pal('7a4e14', 'a8761f', 'd1a02f', 'eec755', 'fbe793')
-DIAL = pal('c9bb98', 'e4dabf', 'f5efdc')
-BOOT = pal('33211a', '4d342a', '6b4b3b')
+ENAMEL = tones('123c40', '1f585a', '327a76', '4d9c93', '74bcae', 'a5d9c9', 'd8f3e6', n=9)
+DIAL = tones('9b8a62', 'bcab83', 'd6c9a4', 'e9dfc1', 'f6f0db', 'fffcf0', n=7)
+BOOT = tones('1e110c', '351f16', '4f3223', '6c4934', '8c6549', 'b08a69', n=8)
 m = Mob('alarm', 64, 32)
 m.part('body', None, (0, 15, 0))
 m.box('body', 'case', (-4, -4, -2), (8, 8, 4))
@@ -306,25 +316,36 @@ m.part('key', 'body', (0, 0, 2))
 m.box('key', 'key', (-1.5, -1, 0), (3, 2, 2))
 
 
-@m.paint
-def _(s, v):
-    clump(s, 'case', MINT, 2.2, amp=0.7, cell=2.6, seed=41, run=lambda u, w: 0.8 - 1.6 * w)
-    # its face: a dial with two eyes that have no bottom, and a mouth that is out of breath
-    flat(s, 'case', DIAL[2], ('front',))
-    art(s, 'case', 'front', ['bbbbbbbb', 'b......b', 'b.kk.kkb', 'b.kk.kkb', 'b......b', 'b..kk..b', 'bd....db', 'bbbbbbbb'], {'k': BLACK, 'b': DIAL[1], 'd': DIAL[1]})
-    # a rim of brass before and behind
-    for f in SIDES: flat(s, 'rim', CLEAR, (f,))
-    rim = ['cddddddc', 'c      b', 'c      b', 'c      b', 'c      b', 'c      b', 'c      b', 'baaaaaab']
-    for f in ('front', 'back'): art(s, 'rim', f, rim, dict(zip('abcd', BRASS[1:])))
-    for f, col in (('left', 0), ('right', 3)):
-        for y in range(8): s.put('rim', f, col, y, BRASS[2]); s.put('rim', f, 3 - col, y, BRASS[1])
-    for f, c in (('top', BRASS[3]), ('bottom', BRASS[0])):
-        for x in range(8): s.put('rim', f, x, 0, c); s.put('rim', f, x, 3, c)
-    clump(s, 'bell', BRASS, 2.2, amp=0.6, cell=2.4, seed=42, run=lambda u, w: 0.6 - 1.2 * w)
-    dots(s, 'bell', {'top': [(1, 1)], 'front': [(0, 0)], 'left': [(1, 0)]}, BRASS[4])
-    clump(s, 'leg', BRASS, 1.4, amp=0.3, seed=43); clump(s, 'hammer', BRASS, 1.0, amp=0.3, seed=44); clump(s, 'key', BRASS, 1.8, amp=0.6, cell=2.0, seed=45)
-    clump(s, 'boot', BOOT, 1.0, amp=0.5, cell=2.2, seed=46); art(s, 'boot', 'top', ['.t.'], {'t': DIAL[1]}, at=(0, 1))
-    flat(s, 'hour', BOOT[0]); flat(s, 'minute', BOOT[0])
+@m.live
+def _(f, v):
+    lay(f, 'case', ENAMEL, (2.2, 0.06), round=0.25, contrast=0.9, rise=0.14, shade=0.20)
+    lay(f, ('bell', 'leg', 'hammer', 'key'), BRASS, (2.0, 0.07), round=0.6, contrast=1.1, rise=0.05, shade=0.25)
+    lay(f, 'boot', BOOT, (1.6, 0.10), round=0.45, contrast=0.9, rise=0.0, shade=0.2, lift=0.06)
+    lay(f, ('rim', 'hour', 'minute'), BRASS, None, shade=0.0, solid=False)
+    f.paint(tidy=False)
+    # enamel: a streak of light down each side of it, and at the corners it has come off and the metal shows
+    for face, x in (('left', 1), ('right', 2)):
+        for y in range(1, 6): f.put('case', face, x, y, ENAMEL[8 if y == 1 else 7 if y < 4 else 6])
+        dots(f, 'case', {face: [(0, 7), (3, 7), (0, 0)]}, BRASS[3]); dots(f, 'case', {face: [(1, 7), (3, 6)]}, BRASS[2])
+    for x in range(8): f.put('case', 'top', x, 1, ENAMEL[7 if x in (2, 3, 4) else 6])
+    dots(f, 'case', {'top': [(0, 0), (7, 3), (6, 3)], 'back': [(0, 7), (1, 7), (0, 6), (7, 0)]}, BRASS[3]); dots(f, 'case', {'back': [(2, 2), (5, 2), (2, 5), (5, 5)]}, BRASS[5])
+    # its face: a dial of paper gone yellow at its rim, with two eyes that have no bottom, and a mouth that is out of breath
+    art(f, 'case', 'front', ['12233221', '24522542', '2kk55kk3', '2kk55kk3', '32555523', '245kk542', '23454432', '12232221'], key(DIAL, k=BLACK))
+    # a rim of brass before and behind: light above and on the left, dark beneath
+    for face in SIDES: flat(f, 'rim', CLEAR, (face,))
+    m_ = key(BRASS)
+    for face in ('front', 'back'): art(f, 'rim', face, ['67765565', '6      3', '5      4', '5      3', '4      3', '5      2', '4      2', '32232211'], m_, turn=face == 'back')
+    for face, x, less in (('left', 0, 1), ('right', 3, 0)):
+        for y in range(8): f.put('rim', face, x, y, BRASS[(6, 5, 5, 4, 4, 3, 3, 2)[y] - less]); f.put('rim', face, 3 - x, y, BRASS[(4, 4, 3, 3, 3, 2, 2, 1)[y]])
+    for y, row in ((3, '67876676'), (0, '55655455')): art(f, 'rim', 'top', [row], m_, at=(0, y))
+    for y in (0, 3): art(f, 'rim', 'bottom', ['11212112'], m_, at=(0, y))
+    # the bells: one hard light on each, and a dark lip
+    for face in ROUNDS: art(f, 'bell', face, ['5864', '3432'] if face in ('front', 'right') else ['4653', '2321'], m_)
+    art(f, 'bell', 'top', ['5665', '6786', '5775', '4554'], m_)
+    # boots, worn at the toe, and laced
+    art(f, 'boot', 'top', ['232', '3c3', '454', '565'], key(BOOT, c=DIAL[1]))
+    for face in ROUNDS: art(f, 'boot', face, ['464', '222'] if face == 'front' else ['4433', '2221'], key(BOOT))
+    flat(f, 'hour', BOOT[0]); flat(f, 'minute', BOOT[0])
 
 
 # ================================================================== the shadow, as it sits on somebody
@@ -365,8 +386,8 @@ m.box('head', 'head', (-4, -4, -3), (8, 8, 6))
 for s_, side in ((1, 'l'), (-1, 'r')):
     m.part(f'cheek_{side}', 'head', (2.5 * s_, 1.5, -3))
     m.part(f'lock_{side}', 'head', (4 * s_, -1, 0), (0, -18 * s_, 0))
-    if s_ == 1: m.box('cheek_l', 'cheek', (-1.5, -1.5, -1), (3, 3, 2)); m.box('lock_l', 'lock', (0, -3, 0), (6, 6, 0))
-    else: m.box('cheek_r', 'cheek_', (-1.5, -1.5, -1), (3, 3, 2), like='cheek', mirror=True); m.box('lock_r', 'lock_', (-6, -3, 0), (6, 6, 0), like='lock', mirror=True)
+    if s_ == 1: m.box('cheek_l', 'cheek', (-1.5, -1.5, -1), (3, 3, 2), grow=-0.03); m.box('lock_l', 'lock', (0, -3, 0), (6, 6, 0))
+    else: m.box('cheek_r', 'cheek_', (-1.5, -1.5, -1), (3, 3, 2), like='cheek', mirror=True, grow=-0.03); m.box('lock_r', 'lock_', (-6, -3, 0), (6, 6, 0), like='lock', mirror=True)
 m.part('lips', 'head', (0, 2, -3))
 m.box('lips', 'lips', (-1, -1, -1), (2, 2, 1))
 for k in range(3):

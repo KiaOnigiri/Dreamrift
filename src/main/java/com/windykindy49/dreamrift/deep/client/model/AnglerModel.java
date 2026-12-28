@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.deep.client.model;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.deep.entity.AnglerEntity;
+import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.ModelPartBuilder;
@@ -156,11 +157,11 @@ public class AnglerModel extends SinglePartEntityModel<AnglerEntity> {
         head.addChild("under4", ModelPartBuilder.create().uv(94, 223).cuboid(-1.5F, -2.0F, -1.5F, 3.0F, 4.0F, 3.0F).uv(12, 227).cuboid(-1.0F, 2.0F, -1.0F, 2.0F, 2.0F, 2.0F).uv(508, 18).cuboid(-0.5F, 4.0F, -0.8F, 1.0F, 2.0F, 1.0F).uv(408, 22).cuboid(-0.5F, 6.0F, -1.3F, 1.0F, 1.0F, 1.0F), ModelTransform.of(24.0F, -1.2F, -44.0F, 0.0F, 0.0F, 0.0F));
         head.addChild("under5", ModelPartBuilder.create().uv(118, 215).cuboid(-1.5F, -2.0F, -1.5F, 3.0F, 4.0F, 3.0F).uv(182, 168).cuboid(-1.0F, 2.0F, -1.0F, 2.0F, 2.0F, 2.0F).uv(279, 100).cuboid(-0.5F, 4.0F, -0.8F, 1.0F, 2.0F, 1.0F).uv(412, 22).cuboid(-0.5F, 6.0F, -1.3F, 1.0F, 1.0F, 1.0F), ModelTransform.of(-24.0F, -1.2F, -42.0F, 0.0F, 0.0F, 0.0F));
         // skin that hangs in fringes from its lips and its flanks
-        head.addChild("fringe_left", ModelPartBuilder.create().uv(0, 0).cuboid(0.0F, 0.0F, -56.0F, 0.0F, 8.0F, 56.0F, Flat.X), ModelTransform.of(36.6F, 0.0F, -2.0F, 0.0F, 0.1F, -0.12F));
-        head.addChild("fringe_right", ModelPartBuilder.create().uv(0, 0).mirrored().cuboid(0.0F, 0.0F, -56.0F, 0.0F, 8.0F, 56.0F, Flat.X), ModelTransform.of(-36.6F, 0.0F, -2.0F, 0.0F, -0.1F, 0.12F));
-        head.addChild("forelock", ModelPartBuilder.create().uv(264, 115).cuboid(-24.0F, 0.0F, 0.0F, 48.0F, 7.0F, 0.0F, Flat.Z), ModelTransform.of(0.0F, 0.0F, -67.3F, 0.0F, 0.0F, 0.0F));
-        all.addChild("beard_left", ModelPartBuilder.create().uv(0, 25).cuboid(0.0F, -9.0F, -54.0F, 0.0F, 9.0F, 56.0F, Flat.X), ModelTransform.of(37.0F, 19.0F, -4.0F, 0.0F, 0.11F, 0.16F));
-        all.addChild("beard_right", ModelPartBuilder.create().uv(0, 25).mirrored().cuboid(0.0F, -9.0F, -54.0F, 0.0F, 9.0F, 56.0F, Flat.X), ModelTransform.of(-37.0F, 19.0F, -4.0F, 0.0F, -0.11F, -0.16F));
+        head.addChild("fringe_left", ModelPartBuilder.create().uv(0, 0).cuboid(0.0F, 0.0F, -56.0F, 0.0F, 8.0F, 56.0F, Flat.X), ModelTransform.of(36.0F, 0.0F, -2.0F, 0.0F, 0.1F, -0.12F));
+        head.addChild("fringe_right", ModelPartBuilder.create().uv(0, 0).mirrored().cuboid(0.0F, 0.0F, -56.0F, 0.0F, 8.0F, 56.0F, Flat.X), ModelTransform.of(-36.0F, 0.0F, -2.0F, 0.0F, -0.1F, 0.12F));
+        head.addChild("forelock", ModelPartBuilder.create().uv(264, 115).cuboid(-24.0F, 0.0F, 0.0F, 48.0F, 7.0F, 0.0F, Flat.Z), ModelTransform.of(0.0F, -1.0F, -66.8F, 0.0F, 0.0F, 0.0F));
+        all.addChild("beard_left", ModelPartBuilder.create().uv(0, 25).cuboid(0.0F, -9.0F, -54.0F, 0.0F, 9.0F, 56.0F, Flat.X), ModelTransform.of(35.8F, 19.0F, -4.0F, 0.0F, 0.11F, 0.16F));
+        all.addChild("beard_right", ModelPartBuilder.create().uv(0, 25).mirrored().cuboid(0.0F, -9.0F, -54.0F, 0.0F, 9.0F, 56.0F, Flat.X), ModelTransform.of(-35.8F, 19.0F, -4.0F, 0.0F, -0.11F, -0.16F));
         // the skin of its cheeks, stretched between the jaws as long as it gapes
         all.addChild("cheek0_left", ModelPartBuilder.create().uv(178, 33).cuboid(0.0F, -9.0F, -46.0F, 0.0F, 18.0F, 48.0F, Flat.X), ModelTransform.of(30.5F, 13.0F, 0.0F, -0.17F, 0.09F, 0.0F));
         all.addChild("cheek0_right", ModelPartBuilder.create().uv(178, 33).mirrored().cuboid(0.0F, -9.0F, -46.0F, 0.0F, 18.0F, 48.0F, Flat.X), ModelTransform.of(-30.5F, 13.0F, 0.0F, -0.17F, -0.09F, 0.0F));
@@ -169,7 +170,7 @@ public class AnglerModel extends SinglePartEntityModel<AnglerEntity> {
         all.addChild("cheek2_left", ModelPartBuilder.create().uv(178, 51).cuboid(0.0F, -9.0F, -46.0F, 0.0F, 18.0F, 48.0F, Flat.X), ModelTransform.of(29.7F, 13.0F, 0.0F, -0.85F, 0.09F, 0.0F));
         all.addChild("cheek2_right", ModelPartBuilder.create().uv(178, 51).mirrored().cuboid(0.0F, -9.0F, -46.0F, 0.0F, 18.0F, 48.0F, Flat.X), ModelTransform.of(-29.7F, 13.0F, 0.0F, -0.85F, -0.09F, 0.0F));
         // the rod grows out of its brow, over the mouth, and lets the line down before the teeth
-        ModelPartData rod = head.addChild("rod", ModelPartBuilder.create().uv(448, 30).cuboid(-2.5F, -27.0F, -2.5F, 5.0F, 30.0F, 5.0F).uv(338, 86).cuboid(-3.5F, -3.0F, -3.5F, 7.0F, 6.0F, 7.0F), ModelTransform.of(0.0F, -36.0F, -20.0F, 1.37F, 0.0F, 0.0F));
+        ModelPartData rod = head.addChild("rod", ModelPartBuilder.create().uv(448, 30).cuboid(-2.5F, -27.0F, -2.5F, 5.0F, 30.0F, 5.0F).uv(338, 86).cuboid(-3.5F, -3.0F, -3.5F, 7.0F, 6.0F, 7.0F, new Dilation(0.05F)), ModelTransform.of(0.0F, -36.0F, -20.0F, 1.37F, 0.0F, 0.0F));
         ModelPartData rodb = rod.addChild("rodb", ModelPartBuilder.create().uv(14, 170).cuboid(-2.0F, -26.0F, -2.0F, 4.0F, 27.0F, 4.0F), ModelTransform.of(0.0F, -26.5F, 0.0F, 0.6F, 0.0F, 0.0F));
         ModelPartData rodc = rodb.addChild("rodc", ModelPartBuilder.create().uv(30, 170).cuboid(-1.5F, -24.0F, -1.5F, 3.0F, 25.0F, 3.0F), ModelTransform.of(0.0F, -25.5F, 0.0F, 0.55F, 0.0F, 0.0F));
         ModelPartData rodd = rodc.addChild("rodd", ModelPartBuilder.create().uv(42, 170).cuboid(-1.0F, -19.0F, -1.0F, 2.0F, 20.0F, 2.0F).uv(244, 81).cuboid(-1.5F, -20.0F, -1.5F, 3.0F, 2.0F, 3.0F), ModelTransform.of(0.0F, -23.5F, 0.0F, 0.45F, 0.0F, 0.0F));
@@ -179,7 +180,7 @@ public class AnglerModel extends SinglePartEntityModel<AnglerEntity> {
         bulb.addChild("hair_1", ModelPartBuilder.create().uv(57, 0).cuboid(-2.5F, 0.0F, 0.0F, 5.0F, 9.0F, 0.0F, Flat.Z), ModelTransform.of(-1.4F, 2.4F, 0.6F, 0.32F, 2.2F, 0.0F));
         bulb.addChild("hair_2", ModelPartBuilder.create().uv(57, 0).cuboid(-2.5F, 0.0F, 0.0F, 5.0F, 9.0F, 0.0F, Flat.Z), ModelTransform.of(0.0F, 2.4F, -1.4F, 0.32F, 4.1F, 0.0F));
         // what is behind it, going back into the dark: a sack of a body, a crooked sail, a tail
-        ModelPartData body = all.addChild("body", ModelPartBuilder.create().uv(256, 0).cuboid(-28.0F, -24.0F, -4.0F, 56.0F, 46.0F, 40.0F).uv(224, 162).cuboid(-21.0F, -32.0F, -2.0F, 42.0F, 9.0F, 36.0F).uv(0, 290).cuboid(-24.0F, 20.0F, 0.0F, 48.0F, 5.0F, 34.0F), ModelTransform.of(0.0F, 2.0F, 8.0F, -0.06F, 0.0F, 0.0F));
+        ModelPartData body = all.addChild("body", ModelPartBuilder.create().uv(256, 0).cuboid(-28.0F, -24.0F, -4.0F, 56.0F, 46.0F, 40.0F, new Dilation(0.1F)).uv(224, 162).cuboid(-21.0F, -32.0F, -2.0F, 42.0F, 9.0F, 36.0F).uv(0, 290).cuboid(-24.0F, 20.0F, 0.0F, 48.0F, 5.0F, 34.0F), ModelTransform.of(0.0F, 2.0F, 8.0F, -0.06F, 0.0F, 0.0F));
         body.addChild("flank_left", ModelPartBuilder.create().uv(178, 258).cuboid(-4.0F, -14.0F, -14.0F, 10.0F, 30.0F, 32.0F), ModelTransform.of(28.0F, -2.0F, 16.0F, 0.0F, 0.0F, 0.06F));
         body.addChild("flank_right", ModelPartBuilder.create().uv(178, 258).mirrored().cuboid(-6.0F, -14.0F, -14.0F, 10.0F, 30.0F, 32.0F), ModelTransform.of(-28.0F, -2.0F, 16.0F, 0.0F, 0.0F, -0.06F));
         ModelPartData back = body.addChild("back", ModelPartBuilder.create().uv(330, 86).cuboid(-20.0F, -19.0F, 0.0F, 40.0F, 38.0F, 36.0F).uv(0, 329).cuboid(-14.0F, -25.0F, -2.0F, 28.0F, 8.0F, 32.0F), ModelTransform.of(0.0F, 1.0F, 33.0F, 0.05F, 0.0F, 0.0F));
@@ -195,8 +196,8 @@ public class AnglerModel extends SinglePartEntityModel<AnglerEntity> {
         ModelPartData armRight = all.addChild("arm_right", ModelPartBuilder.create().uv(408, 290).mirrored().cuboid(-14.0F, -7.0F, -8.0F, 20.0F, 14.0F, 17.0F), ModelTransform.of(-31.0F, 9.0F, 26.0F, 0.0F, -0.45F, -0.42F));
         ModelPartData handLeft = armLeft.addChild("hand_left", ModelPartBuilder.create().uv(192, 39).cuboid(-3.0F, -4.0F, -8.0F, 13.0F, 8.0F, 17.0F), ModelTransform.of(13.0F, 1.0F, 0.0F, 0.0F, 0.1F, -0.1F));
         ModelPartData handRight = armRight.addChild("hand_right", ModelPartBuilder.create().uv(192, 39).mirrored().cuboid(-10.0F, -4.0F, -8.0F, 13.0F, 8.0F, 17.0F), ModelTransform.of(-13.0F, 1.0F, 0.0F, 0.0F, -0.1F, 0.1F));
-        handLeft.addChild("finger0_left", ModelPartBuilder.create().uv(167, 162).cuboid(-2.0F, -1.5F, -1.5F, 12.0F, 3.0F, 3.0F).uv(235, 52).cuboid(10.0F, -1.0F, -1.0F, 7.0F, 2.0F, 2.0F), ModelTransform.of(9.0F, 1.4F, -6.0F, 0.0F, 0.85F, 0.1F));
-        handRight.addChild("finger0_right", ModelPartBuilder.create().uv(167, 162).mirrored().cuboid(-10.0F, -1.5F, -1.5F, 12.0F, 3.0F, 3.0F).uv(235, 52).mirrored().cuboid(-17.0F, -1.0F, -1.0F, 7.0F, 2.0F, 2.0F), ModelTransform.of(-9.0F, 1.4F, -6.0F, 0.0F, -0.85F, -0.1F));
+        handLeft.addChild("finger0_left", ModelPartBuilder.create().uv(167, 162).cuboid(-2.0F, -1.5F, -1.5F, 12.0F, 3.0F, 3.0F, new Dilation(0.05F)).uv(235, 52).cuboid(10.0F, -1.0F, -1.0F, 7.0F, 2.0F, 2.0F), ModelTransform.of(9.0F, 1.4F, -6.0F, 0.0F, 0.85F, 0.1F));
+        handRight.addChild("finger0_right", ModelPartBuilder.create().uv(167, 162).mirrored().cuboid(-10.0F, -1.5F, -1.5F, 12.0F, 3.0F, 3.0F, new Dilation(0.05F)).uv(235, 52).mirrored().cuboid(-17.0F, -1.0F, -1.0F, 7.0F, 2.0F, 2.0F), ModelTransform.of(-9.0F, 1.4F, -6.0F, 0.0F, -0.85F, -0.1F));
         handLeft.addChild("web0_left", ModelPartBuilder.create().uv(179, 39).cuboid(0.0F, 0.0F, 0.0F, 15.0F, 0.0F, 13.0F, Flat.Y), ModelTransform.of(9.0F, 1.7F, -6.0F, 0.0F, 0.8F, 0.1F));
         handRight.addChild("web0_right", ModelPartBuilder.create().uv(179, 39).mirrored().cuboid(-15.0F, 0.0F, 0.0F, 15.0F, 0.0F, 13.0F, Flat.Y), ModelTransform.of(-9.0F, 1.7F, -6.0F, 0.0F, -0.8F, -0.1F));
         handLeft.addChild("finger1_left", ModelPartBuilder.create().uv(408, 30).cuboid(-2.0F, -1.5F, -1.5F, 15.0F, 3.0F, 3.0F).uv(192, 26).cuboid(13.0F, -1.0F, -1.0F, 9.0F, 2.0F, 2.0F), ModelTransform.of(9.0F, 1.4F, -3.0F, 0.0F, 0.45F, 0.1F));
@@ -207,8 +208,8 @@ public class AnglerModel extends SinglePartEntityModel<AnglerEntity> {
         handRight.addChild("finger2_right", ModelPartBuilder.create().uv(254, 22).mirrored().cuboid(-14.0F, -1.5F, -1.5F, 16.0F, 3.0F, 3.0F).uv(408, 36).mirrored().cuboid(-24.0F, -1.0F, -1.0F, 10.0F, 2.0F, 2.0F), ModelTransform.of(-9.0F, 1.4F, 0.0F, 0.0F, -0.05F, -0.1F));
         handLeft.addChild("web2_left", ModelPartBuilder.create().uv(22, 0).cuboid(0.0F, 0.0F, 0.0F, 22.0F, 0.0F, 13.0F, Flat.Y), ModelTransform.of(9.0F, 2.1F, 0.0F, 0.0F, 0.0F, 0.1F));
         handRight.addChild("web2_right", ModelPartBuilder.create().uv(22, 0).mirrored().cuboid(-22.0F, 0.0F, 0.0F, 22.0F, 0.0F, 13.0F, Flat.Y), ModelTransform.of(-9.0F, 2.1F, 0.0F, 0.0F, 0.0F, -0.1F));
-        handLeft.addChild("finger3_left", ModelPartBuilder.create().uv(264, 122).cuboid(-2.0F, -1.5F, -1.5F, 14.0F, 3.0F, 3.0F).uv(324, 115).cuboid(12.0F, -1.0F, -1.0F, 9.0F, 2.0F, 2.0F), ModelTransform.of(9.0F, 1.4F, 3.0F, 0.0F, -0.35F, 0.1F));
-        handRight.addChild("finger3_right", ModelPartBuilder.create().uv(264, 122).mirrored().cuboid(-12.0F, -1.5F, -1.5F, 14.0F, 3.0F, 3.0F).uv(324, 115).mirrored().cuboid(-21.0F, -1.0F, -1.0F, 9.0F, 2.0F, 2.0F), ModelTransform.of(-9.0F, 1.4F, 3.0F, 0.0F, 0.35F, -0.1F));
+        handLeft.addChild("finger3_left", ModelPartBuilder.create().uv(264, 122).cuboid(-2.0F, -1.5F, -1.5F, 14.0F, 3.0F, 3.0F, new Dilation(0.05F)).uv(324, 115).cuboid(12.0F, -1.0F, -1.0F, 9.0F, 2.0F, 2.0F), ModelTransform.of(9.0F, 1.4F, 3.0F, 0.0F, -0.35F, 0.1F));
+        handRight.addChild("finger3_right", ModelPartBuilder.create().uv(264, 122).mirrored().cuboid(-12.0F, -1.5F, -1.5F, 14.0F, 3.0F, 3.0F, new Dilation(0.05F)).uv(324, 115).mirrored().cuboid(-21.0F, -1.0F, -1.0F, 9.0F, 2.0F, 2.0F), ModelTransform.of(-9.0F, 1.4F, 3.0F, 0.0F, 0.35F, -0.1F));
         handLeft.addChild("web3_left", ModelPartBuilder.create().uv(179, 13).cuboid(0.0F, 0.0F, 0.0F, 19.0F, 0.0F, 13.0F, Flat.Y), ModelTransform.of(9.0F, 2.3F, 3.0F, 0.0F, -0.4F, 0.1F));
         handRight.addChild("web3_right", ModelPartBuilder.create().uv(179, 13).mirrored().cuboid(-19.0F, 0.0F, 0.0F, 19.0F, 0.0F, 13.0F, Flat.Y), ModelTransform.of(-9.0F, 2.3F, 3.0F, 0.0F, 0.4F, -0.1F));
         handLeft.addChild("finger4_left", ModelPartBuilder.create().uv(338, 99).cuboid(-2.0F, -1.5F, -1.5F, 11.0F, 3.0F, 3.0F).uv(192, 52).cuboid(9.0F, -1.0F, -1.0F, 6.0F, 2.0F, 2.0F), ModelTransform.of(9.0F, 1.4F, 6.0F, 0.0F, -0.8F, 0.1F));
@@ -252,7 +253,7 @@ public class AnglerModel extends SinglePartEntityModel<AnglerEntity> {
         head.addChild("wart5_4", ModelPartBuilder.create().uv(264, 99).cuboid(-2.5F, -2.0F, -2.5F, 5.0F, 4.0F, 5.0F), ModelTransform.of(28.0F, -17.6F, -56.0F, 0.0F, 1.6F, 0.0F));
         head.addChild("wart6_5", ModelPartBuilder.create().uv(408, 11).cuboid(-3.0F, -2.4F, -3.0F, 6.0F, 5.0F, 6.0F), ModelTransform.of(-20.0F, -30.0F, -8.0F, 0.1F, 2.0F, 0.12F));
         head.addChild("wart4_6", ModelPartBuilder.create().uv(0, 14).cuboid(-2.0F, -1.6F, -2.0F, 4.0F, 3.0F, 4.0F), ModelTransform.of(4.0F, -20.4F, -58.0F, -0.1F, 2.4F, 0.0F));
-        body.addChild("knob6_0", ModelPartBuilder.create().uv(408, 0).cuboid(-3.0F, -2.4F, -3.0F, 6.0F, 5.0F, 6.0F), ModelTransform.of(-14.0F, -32.6F, 8.0F, 0.1F, 0.0F, 0.0F));
+        body.addChild("knob6_0", ModelPartBuilder.create().uv(408, 0).cuboid(-3.0F, -2.4F, -3.0F, 6.0F, 5.0F, 6.0F, new Dilation(0.05F)), ModelTransform.of(-14.0F, -32.6F, 8.0F, 0.1F, 0.0F, 0.0F));
         body.addChild("knob5_1", ModelPartBuilder.create().uv(488, 13).cuboid(-2.5F, -2.0F, -2.5F, 5.0F, 4.0F, 5.0F), ModelTransform.of(17.0F, -32.4F, 22.0F, 0.1F, 0.5F, 0.0F));
         body.addChild("knob5_2", ModelPartBuilder.create().uv(488, 13).cuboid(-2.5F, -2.0F, -2.5F, 5.0F, 4.0F, 5.0F), ModelTransform.of(-24.0F, -24.6F, 26.0F, 0.1F, 1.0F, 0.0F));
         body.addChild("knob6_3", ModelPartBuilder.create().uv(408, 0).cuboid(-3.0F, -2.4F, -3.0F, 6.0F, 5.0F, 6.0F), ModelTransform.of(25.0F, -24.4F, 6.0F, 0.1F, 1.5F, 0.0F));

@@ -1,8 +1,10 @@
-"""«The quiet hour»: how skins are painted here. As those of the game itself are: four to six tones to a colour, laid in clumps with a ragged edge; nothing that shades from texel
-to texel, no texel by itself, no hair and no feather drawn one by one. What matters (eyes, a beak, a buckle) is set by hand, texel by texel, with art()."""
+"""«The quiet hour»: how skins are painted here. In one of two ways. Whoever is thin, dark or clear (paint()): a few tones to a colour, laid in clumps with a ragged edge. Whoever has a
+large side to show (live()): lit as one body, and covered with what it is made of, stitch, fold, streak and tuft, so that no side of it is of one colour. What matters (eyes, a beak, a
+buckle) is set by hand, texel by texel, with art()."""
 import math, re
-from bed_form import Model
+from bed_form import Model, Cover, Cloth, Locks, _own
 from px import rgb
+from tone import tones
 from skin import Skin, _hash, _smooth
 
 CLEAR = (0, 0, 0, 0)
@@ -30,7 +32,16 @@ class Mob(Model):
             return out + (m[3] or '')
         return re.sub(r'(\.mirrored\(\))?\.cuboid\(([^()]*)\)(\.mirrored\(false\))?', two, super().java())
 
+    def live(self, f):
+        """For whoever is lit as one body: f(form, variant)."""
+        self.lit = f
+        return f
+
     def skin(self, variant=0, ramps=None):
+        if getattr(self, 'lit', None):
+            f = self.shape()
+            self.lit(f, variant)
+            return f
         s = Skin(self.w, self.h)
         for (name, u, v, w, h, d, *_rest) in self.boxes:
             s.boxes[name] = (u, v, w, h, d)
@@ -150,3 +161,117 @@ def frame(s, name, colour, faces=SIDES, wide=1):
         for y in range(fh):
             for x in range(fw):
                 if min(x, fw - 1 - x) < wide or min(y, fh - 1 - y) < wide: s.px[fx + x, fy + y] = colour
+
+
+# ------------------------------------------------------------------ what the living ones are covered with
+# each pushes the light on a texel up and down by tones, as bed_form.Cover tells it
+AROUND = {'right': 0, 'front': 40, 'left': 80, 'back': 120, 'top': 160, 'bottom': 200}
+BRASS = tones('46290a', '764a10', 'a6731b', 'cf9b2b', 'ebbf4a', 'fade80', 'fff4c8', n=9)
+OAK = tones('3f2f1a', '5e4a29', '7e6237', '9c7f4a', 'b8945f', 'cfb07a', 'e3cb9b', n=9)
+BOG = tones('1c1008', '2f1d10', '452d1a', '5e4026', '7a5636', '98724c', n=9)                # oak that has lain in a bog
+
+
+def key(ramp, **more):
+    """For art(): a figure is a tone of a ramp."""
+    return {**{str(q): c for q, c in enumerate(ramp[:10])}, **more}
+
+
+def lay(f, names, ramp, cover=None, **kw):
+    """Lays boxes with a stuff: ramp, dark to light; cover, what it is made of (a class, told the name of the box, or a pair for uneven light)."""
+    from form import Stuff
+    kw = {'round': 0.35, 'contrast': 0.85, 'rise': 0.12, 'shade': 0.28, **kw}
+    for n in [names] if isinstance(names, str) else names:
+        f.lay(re.escape(n) + '$', Stuff(ramp, grain=cover(n) if callable(cover) and not isinstance(cover, Cover) else cover, **kw))
+
+
+def step(f, name, face, x, y, by):
+    """One texel so many tones lighter or darker than the light has made it, of the same stuff."""
+    fx, fy, fw, fh = f.faces(name)[face]
+    if not (0 <= x < fw and 0 <= y < fh): return
+    ramp = [tuple(c[:3]) for c in f.stuff[name].ramp]; c = f.px[fx + x, fy + y]
+    if c[3] and c[:3] in ramp: f.px[fx + x, fy + y] = ramp[max(0, min(len(ramp) - 1, ramp.index(c[:3]) + by))] + (c[3],)
+
+
+class Stitch(Cover):
+    """Knitted, of thick wool: a stitch is a V two texels wide, one stands upon another, and the whole of it sags in soft folds."""
+    def __init__(self, name, n=9, deep=0.85, sag=0.5, loose=0.55, every=6, top=0.55):
+        super().__init__(n); self.n, self.deep, self.sag, self.loose, self.every, self.top = _own(name), deep, sag, loose, every, top
+
+    def push(self, face, x, y, w, h, at):
+        c = x + AROUND[face]; left = c % 2 == 0
+        v = ((0.75 if left else -0.25) if y % 2 == 0 else (-0.35 if left else 0.45)) * self.deep
+        v += self.sag * math.cos((y + 1.6 * _hash(c // 3, 5, self.n)) / self.every * 2 * math.pi) + (_hash(c // 2, y // 2, self.n) - 0.5) * self.loose * 2
+        return v * (self.top if face in ('top', 'bottom') else 1.0)
+
+
+class Down(Cover):
+    """Down: tufts two texels wide, each paler at its tip, and no two rows of them alike."""
+    def __init__(self, name, n=9, deep=0.62, loose=1.0):
+        super().__init__(n); self.n, self.deep, self.loose = _own(name), deep, loose
+
+    def push(self, face, x, y, w, h, at):
+        c = x + AROUND[face]; a = c // 2; r = y + a % 2 + int(_hash(a, 3, self.n) * 1.5)
+        return ((1.0 if r % 3 == 2 else -0.9 if r % 3 == 0 else 0.1) + (0.35 if c % 2 == 0 else -0.35) + (_hash(a, r // 3, self.n) - 0.5) * self.loose) * self.deep
+
+
+class Grain(Cover):
+    """Wood: streaks one texel wide and a few long, that run the way it has grown; where it is sawn across, its rings; and its edges are worn pale. along: 'x', 'y' or 'z'."""
+    LIES = {'y': ('front', 'back', 'left', 'right'), 'x': ('front', 'back', 'top', 'bottom'), 'z': ('left', 'right', 'top', 'bottom')}
+
+    def __init__(self, name, along='y', n=9, deep=1.0, streak=(3, 6), worn=0.9, much=0.5):
+        super().__init__(n); self.n, self.along, self.deep, self.streak, self.worn, self.much = _own(name), along, deep, streak, worn, much
+
+    def push(self, face, x, y, w, h, at):
+        if face not in self.LIES[self.along]:
+            r = int(max(abs(x - (w - 1) / 2), abs(y - (h - 1) / 2)))
+            return (0.6 if r % 2 == 0 else -0.6) + (_hash(x, y, self.n) - 0.5) * 0.6
+        up = self.along == 'y' or self.along == 'z' and face in ('top', 'bottom')
+        a, c, wide = (y, x, w) if up else (x, y, h)
+        q = c + AROUND[face]; k, s = 0, -int(_hash(q, 1, self.n) * self.streak[1])
+        while s <= a:
+            s += self.streak[0] + int(_hash(q, k, self.n + 3) * (self.streak[1] - self.streak[0] + 0.999)); k += 1
+        v = (_hash(q, k, self.n + 5) - 0.5) * 2 * self.deep
+        if wide > 2 and c in (0, wide - 1) and _hash(a // 2, c, self.n + 7) < self.much: v += self.worn
+        return v
+
+
+class Weave(Cover):
+    """Sacking: threads over and under one another, a slub here and there, and creases that run down from where it is tied. ties: how many texels below its top they reach."""
+    def __init__(self, name, n=9, deep=0.45, ties=0, crease=1.6, loose=0.5):
+        super().__init__(n); self.n, self.deep, self.ties, self.crease, self.loose = _own(name), deep, ties, crease, loose
+
+    def push(self, face, x, y, w, h, at):
+        c = x + AROUND[face]
+        v = (self.deep if (c + y) % 2 == 0 else -self.deep) + (_hash(c // 2, y, self.n) - 0.5) * 2 * self.loose
+        if self.ties and face not in ('top', 'bottom'):
+            far = self.ties * (0.55 + 0.45 * _hash(c // 3, 2, self.n))
+            if y < far: v += self.crease * (1 - y / far) * (0.8, -1.0, 0.1)[(c + (1 if y > far / 2 and c // 3 % 2 else 0)) % 3]
+        return v
+
+
+class Hide(Cover):
+    """Wet skin, in wrinkles: it lies in small cushions, each light in the middle, with a crease between one and the next. wide, high: of a cushion."""
+    def __init__(self, name, n=9, deep=0.9, wide=3, high=2, loose=0.6):
+        super().__init__(n); self.n, self.deep, self.wide, self.high, self.loose = _own(name), deep, wide, high, loose
+
+    def push(self, face, x, y, w, h, at):
+        r = y // self.high; q = x + AROUND[face] + (r % 2) * (self.wide // 2 + 1) + int(_hash(r, 3, self.n) * 2); k = q // self.wide
+        v = -0.9 if q % self.wide == 0 and _hash(k, r, self.n + 3) > 0.25 else -0.55 if y % self.high == self.high - 1 and _hash(k, r, self.n + 5) > 0.4 else 0.5
+        return (v + (_hash(k, r, self.n) - 0.5) * 2 * self.loose) * self.deep
+
+
+class Fur(Locks):
+    """Short fur: small locks in rows, each dark where it comes out and pale at its tip."""
+    def __init__(self, name, size, long=3, wide=(2, 3), n=9, deep=1.0, ragged=False, lies='down'):
+        super().__init__(name, size, long=long, wide=wide, tones=n, dark=1.2 * deep, pale=0.9 * deep, tip=0.7 * deep, side=0.4 * deep, rise=0.3, jag=0.8, uneven=0.7, alike=0.4, ragged=ragged, lies=lies)
+
+
+def spread(f, name, faces, ramp, cover, base=4.0, where=None):
+    """Lays another stuff over sides that are lit already: a head has skin before and hair behind. where(face, x, y): only there."""
+    for face in [faces] if isinstance(faces, str) else faces:
+        fw, fh = f.faces(name)[face][2:]
+        for y in range(fh):
+            for x in range(fw):
+                if where and not where(face, x, y): continue
+                t = base + {'top': 1.0, 'front': 0.0, 'right': -0.3, 'left': -0.3, 'back': -0.8, 'bottom': -2.0}[face] + cover.push(face, x, y, fw, fh, None)
+                f.put(name, face, x, y, ramp[max(0, min(len(ramp) - 1, int(math.floor(t + 0.5))))])
