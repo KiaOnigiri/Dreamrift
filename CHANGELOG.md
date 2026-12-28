@@ -54,8 +54,8 @@ What changed from version to version, the newest first. The in-game book says ho
 
 **Mended.**
 
-- **A new version brings its numbers with it.** `config/dreamrift-numbers.json` kept every number as the version had made it that wrote the file first, so that what a later one changed about them never came to pass where the mod
-  had been updated. Now a number nobody has touched is what the version at hand makes it, and one that somebody has set stays as they set it.
+- **A new version brings its numbers with it.** `config/dreamrift-numbers.json` kept every number as the version had made it that wrote the file first, so that what a later one changed about them would never have come to pass where
+  the mod is updated. Now a number nobody has touched is what the version at hand makes it, and one that somebody has set stays as they set it.
 - What hangs on a wall or from a ceiling breaks off when a piston runs into it, as it does in the game: lamps, mirrors, pictures, radiators, ivy, chandeliers and the like came out double.
 
 ## 1.4.0
