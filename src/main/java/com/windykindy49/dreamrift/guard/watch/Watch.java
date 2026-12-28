@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.guard.watch;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.registry.ModSoundGroups;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
@@ -79,6 +80,7 @@ public final class Watch {
                 LaidDown.of(server).morning(server);
             }
         });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> HollowGuardEntity.forget());
         FabricDefaultAttributeRegistry.register(HOLLOW_GUARD, HollowGuardEntity.attributes());
         ItemGroupEvents.modifyEntriesEvent(TAB).register(entries -> {
             entries.add(STONE_OWL_ITEM);

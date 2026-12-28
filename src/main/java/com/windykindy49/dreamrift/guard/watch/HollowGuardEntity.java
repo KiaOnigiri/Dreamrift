@@ -277,6 +277,11 @@ public class HollowGuardEntity extends PathAwareEntity {
         return null;
     }
 
+    /** The world they were about in has been shut: none of them is kept, and that world with them. */
+    static void forget() {
+        BURNING.clear();
+    }
+
     /** Whom it would raise its hand against, if they came near enough. */
     public boolean wants(LivingEntity e) {
         return e != this && !(e instanceof HollowGuardEntity) && (Foes.monster(e) || this.minds() && this.fair() && Foes.stranger(e, this.owner));
