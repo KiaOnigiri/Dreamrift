@@ -169,6 +169,11 @@ public final class Duty {
         return null;
     }
 
+    /** Whether somebody watches over this one, or is about to. */
+    public static boolean sleeps(Entity e) {
+        return ALL.containsKey(e.getUuid());
+    }
+
     /** The watch that is kept at this place of the quiet world. */
     public static Duty at(net.minecraft.world.World world, double x) {
         if (QuietWorld.is(world) && !world.isClient()) {
