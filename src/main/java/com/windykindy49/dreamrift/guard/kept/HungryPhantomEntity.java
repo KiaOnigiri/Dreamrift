@@ -24,6 +24,13 @@ public class HungryPhantomEntity extends PhantomEntity {
     protected void initGoals() {
     }
 
+    /** (Left to itself it would rise and rise.) */
+    @Override
+    protected void mobTick() {
+        super.mobTick();
+        Comers.forgets(this);
+    }
+
     void flies(Vec3d to, double pace) {
         this.bound = to;
         this.pace = pace;

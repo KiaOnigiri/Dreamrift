@@ -105,7 +105,7 @@ public class ScarecrowBlock extends BlockWithEntity {
     public boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
         BlockPos under = pos.down();
         BlockState below = world.getBlockState(under);
-        return state.get(HALF) == DoubleBlockHalf.LOWER ? Block.sideCoversSmallSquare(world, under, Direction.UP) || below.isOf(Blocks.FARMLAND) : below.isOf(this);
+        return state.get(HALF) == DoubleBlockHalf.LOWER ? Grounds.bears(world, under) : below.isOf(this);
     }
 
     @Override

@@ -122,7 +122,7 @@ public class Moonflower extends BlockWithEntity {
         if (state.get(HALF) == DoubleBlockHalf.UPPER) {
             return under.isOf(this) && under.get(HALF) == DoubleBlockHalf.LOWER && under.get(AGE) >= 2;
         }
-        return state.get(TUB) ? sideCoversSmallSquare(world, pos.down(), Direction.UP) : under.isIn(NightGuards.SOIL);
+        return state.get(TUB) ? Grounds.bears(world, pos.down()) : under.isIn(NightGuards.SOIL);
     }
 
     /** Whether there is room over this spot for one of this age. */

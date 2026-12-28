@@ -599,6 +599,17 @@ public final class WatchTest1 {
             hold(anna, keeps.copy());
             click(anna, q.down(), Direction.UP);
             check("in other hands it begins from nothing", ow.getBlockState(q).isOf(Watch.STONE_OWL) && !ow.getBlockState(q).get(StoneOwlBlock.STRANGERS));
+            // (one that is blown up seldom leaves anything of itself)
+            ItemStack lens = new ItemStack(com.windykindy49.dreamrift.quiet.QuietGear.LENS);
+            check("it has a lens put before its eye", owl(ow, q).fits(lens, anna));
+            for (int beaten = 0; beaten < 2; beaten++) {
+                List<ItemStack> left = ow.getBlockState(q).getDroppedStacks(new net.minecraft.loot.context.LootContextParameterSet.Builder(ow).add(net.minecraft.loot.context.LootContextParameters.ORIGIN, Vec3d.ofCenter(q))
+                    .add(net.minecraft.loot.context.LootContextParameters.TOOL, ItemStack.EMPTY).add(net.minecraft.loot.context.LootContextParameters.EXPLOSION_RADIUS, 1000000.0F)
+                    .add(net.minecraft.loot.context.LootContextParameters.BLOCK_ENTITY, owl(ow, q)));
+                check("blown to pieces it leaves its lens" + (beaten == 0 ? "" : ", whoever has been beaten"), left.stream().filter(i -> i.isOf(lens.getItem())).count() == 1);
+                DreamerState.of(anna).memory.putString("bogey", "guards");
+            }
+            DreamerState.of(anna).memory.remove("bogey");
             ow.setBlockState(q, Blocks.AIR.getDefaultState());
             hold(anna, ItemStack.EMPTY);
             // ---- and when what it sits on is gone

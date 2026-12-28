@@ -88,6 +88,14 @@ public class SackThiefEntity extends SleeplessEntity {
     }
 
     @Override
+    protected void mobTick() {
+        super.mobTick();
+        if (this.pulls()) {
+            Comers.forgets(this);
+        }
+    }
+
+    @Override
     protected SoundEvent getAmbientSound() {
         return KeptThings.THIEF_MUTTERS;
     }

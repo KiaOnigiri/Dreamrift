@@ -351,10 +351,13 @@ public class NowhereDoorEntity extends StrangeBlockEntity {
         }
     }
 
+    /** How far above or below the threshold somebody may find the floor there: as it is, or with a carpet or two layers of snow on it, or a slab. */
+    private static final double[] FLOORS = {0.0, 0.14, 0.52, 1.0, 1.14, -1.0, -0.86, -0.48};
+
     /** A place before the door, on this side of it, where somebody can stand; null if there is none. */
     private Vec3d out(ServerWorld world, MobEntity m, int side) {
         for (double far : new double[]{1.0, 1.5, 2.2}) {
-            for (int up : new int[]{0, 1, -1}) {
+            for (double up : FLOORS) {
                 Vec3d at = this.before(side, far).add(0.0, up, 0.0);
                 Box b = m.getDimensions(m.getPose()).getBoxAt(at).contract(0.02);
                 if (world.isSpaceEmpty(null, b) && !world.isSpaceEmpty(null, b.offset(0.0, -0.6, 0.0))) {

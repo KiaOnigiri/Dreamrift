@@ -5,6 +5,7 @@ import com.windykindy49.dreamrift.core.FirstDreamer;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.night.Grounds;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
@@ -97,7 +98,7 @@ public class Storyteller extends BlockWithEntity {
 
     @Override
     public boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
-        return sideCoversSmallSquare(world, pos.down(), Direction.UP);
+        return Grounds.bears(world, pos.down());
     }
 
     @Override
@@ -189,6 +190,15 @@ public class Storyteller extends BlockWithEntity {
             p.sendMessage(Text.translatable("message.dreamrift.storyteller." + no), true);
         }
         return ActionResult.CONSUME;
+    }
+
+    /** Whoever breaks it in creative mode has nothing of it but the book: that somebody has written, and it is not to be had anew for a click. */
+    @Override
+    public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+        if (!world.isClient() && player.getAbilities().creativeMode && world.getBlockEntity(pos) instanceof StorytellerEntity e && !e.dreamt() && !e.book().isEmpty()) {
+            dropStack(world, pos, e.book().copy());
+        }
+        super.onBreak(world, pos, state, player);
     }
 
     /** One that is only dreamt of leaves nothing. */
