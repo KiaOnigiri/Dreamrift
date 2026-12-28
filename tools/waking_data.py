@@ -71,20 +71,20 @@ def _board(x0, y0, z0, x1, y1, z1, only=None):
 
 
 def _cup(x, z, handle):
-    side = {'uv': [0, 0, 4, 3], 'texture': '#cup'}
-    ear = {s: {'uv': [4, 8, 5 if s in ('north', 'south') else 6, 10], 'texture': '#cup'} for s in _SIDES}
-    return [{'from': [x - 3, 13, z - 3], 'to': [x + 3, 14, z + 3], 'faces': dict({'up': {'uv': [8, 0, 14, 6], 'texture': '#cup'}}, **{s: {'uv': [8, 6, 14, 7], 'texture': '#cup'} for s in ('north', 'south', 'west', 'east')})},
-        {'from': [x - 2, 14, z - 2], 'to': [x + 2, 17, z + 2], 'faces': dict({'up': {'uv': [0, 8, 4, 12], 'texture': '#cup'}}, **{s: side for s in ('north', 'south', 'west', 'east')})},
-        {'from': [x + (2 if handle > 0 else -3), 14, z - 1], 'to': [x + (3 if handle > 0 else -2), 16, z + 1], 'faces': ear}]
+    side = {'uv': [0, 0, 4, 3.5], 'texture': '#cup'}
+    ear = {s: {'uv': [4, 8, 5, 10], 'texture': '#cup'} for s in _SIDES}
+    return [{'from': [x - 3, 13, z - 3], 'to': [x + 3, 13.5, z + 3], 'faces': dict({'up': {'uv': [8, 0, 14, 6], 'texture': '#cup'}}, **{s: {'uv': [8, 5, 14, 5.5], 'texture': '#cup'} for s in ('north', 'south', 'west', 'east')})},
+        {'from': [x - 2, 13.5, z - 2], 'to': [x + 2, 17, z + 2], 'faces': dict({'up': {'uv': [0, 8, 4, 12], 'texture': '#cup'}}, **{s: side for s in ('north', 'south', 'west', 'east')})},
+        {'from': [x + (2 if handle > 0 else -3), 14.25, z - 0.5], 'to': [x + (3 if handle > 0 else -2), 16.25, z + 0.5], 'faces': ear}]
 
 
 w(f'{A}/models/block/waking_table.json', {'textures': {'particle': '#wood', 'cup': f'{M}:block/waking_cup'}, 'elements': [
     _board(0, 11, 0, 16, 13, 16), _board(1, 9, 1, 15, 11, 2, ('north', 'south', 'down')), _board(1, 9, 14, 15, 11, 15, ('north', 'south', 'down')), _board(1, 9, 2, 2, 11, 14, ('west', 'east', 'down')), _board(14, 9, 2, 15, 11, 14, ('west', 'east', 'down')),
-    *[_board(x, 0, z, x + 2, 11, z + 2, ('north', 'south', 'west', 'east', 'down')) for x in (1, 13) for z in (1, 13)], *_cup(4, 10, 1), *_cup(12, 6, -1)]})
+    *[_board(x, 0, z, x + 2, 11, z + 2, ('north', 'south', 'west', 'east', 'down')) for x in (1, 13) for z in (1, 13)], *_cup(4.5, 9.5, 1), *_cup(11.5, 6.5, -1)]})
 # (it looks to the north: its back is behind whoever sits on it)
 w(f'{A}/models/block/waking_chair.json', {'textures': {'particle': '#wood'}, 'elements': [
     _board(2, 7, 2, 14, 9, 14), *[_board(x, 0, z, x + 2, 7, z + 2, ('north', 'south', 'west', 'east', 'down')) for x in (2, 12) for z in (2, 12)], _board(2, 9, 12, 4, 20, 14), _board(12, 9, 12, 14, 20, 14),
-    _board(4, 16, 12, 12, 19, 13, ('north', 'south', 'up', 'down')), _board(4, 11, 12, 12, 13, 13, ('north', 'south', 'up', 'down')), _board(3, 4, 3, 4, 5, 12, ('west', 'east', 'up', 'down')), _board(12, 4, 3, 13, 5, 12, ('west', 'east', 'up', 'down'))]})
+    _board(4, 16, 12.5, 12, 19, 13.5, ('north', 'south', 'up', 'down')), _board(4, 11.5, 12.5, 12, 13.5, 13.5, ('north', 'south', 'up', 'down')), _board(3, 4, 3, 4, 5, 12, ('west', 'east', 'up', 'down')), _board(12, 4, 3, 13, 5, 12, ('west', 'east', 'up', 'down'))]})
 for wood in WOODS:
     for thing in ('table', 'chair'):
         w(f'{A}/models/block/waking_{thing}_{wood}.json', {'parent': f'{M}:block/waking_{thing}', 'textures': {'wood': f'minecraft:block/{wood}_planks'}})

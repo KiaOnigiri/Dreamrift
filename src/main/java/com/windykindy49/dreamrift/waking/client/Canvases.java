@@ -90,9 +90,6 @@ public final class Canvases {
         return 0.3F * (c >> 16 & 255) + 0.59F * (c >> 8 & 255) + 0.11F * (c & 255);
     }
 
-    /** The gaps one looks through, from the last to the nearest, and how much of its own colour what lies between them has: each hall is of flat tones. */
-    private static final float[] GAPS = {0.2F, 0.36F, 0.62F}, OWN = {0.0F, 0.26F, 0.58F, 0.94F};
-
     /** One picture, frame and all: a hall that runs away from the eye, gap behind gap, full of light, and in it, so many halls off, the house. */
     public static int[][] pixels(NbtCompound more, int far) {
         int floor = more.getInt("floor"), wall = more.getInt("wall"), low = more.getInt("low"), ceiling = more.getInt("ceiling"), carpet = more.getInt("carpet");
@@ -106,10 +103,6 @@ public final class Canvases {
             for (int x = 0; x < WIDE; x++) {
                 float dx = (x + 0.5F - hx) / (WIDE * 0.5F), up = (hy - y - 0.5F) / (HIGH * 0.5F), down = (y + 0.5F - hy) / (HIGH * 0.5F);
                 float side = Math.abs(dx), deep = Math.max(side, Math.max(up, down));
-                int hall = 0;
-                while (hall < GAPS.length && deep > GAPS[hall]) {
-                    hall++;
-                }
                 int c;
                 if (deep == side) {
                     c = down > side * 0.5F ? lit(low, 0.96F) : lit(wall, 1.0F);
@@ -117,14 +110,14 @@ public final class Canvases {
                 } else if (up > down) {
                     c = lit(ceiling, 0.62F);
                     float beam = (x + 0.5F - hx) / Math.max(0.6F, hy - y - 0.5F) * 1.6F;
-                    if (hall > 1 && beam - Math.floor(beam) < 0.2F) {
+                    if (beam - Math.floor(beam) < 0.2F) {
                         c = lit(c, 0.8F);
                     }
                 } else {
                     c = lit(floor, 1.12F);
                     // boards, narrower the farther off
                     float plank = (x + 0.5F - hx) / Math.max(0.6F, y + 0.5F - hy) * 2.6F;
-                    if (hall > 1 && plank - Math.floor(plank) < 0.15F) {
+                    if (plank - Math.floor(plank) < 0.15F) {
                         c = lit(c, 0.84F);
                     }
                     if (Math.abs(x + 0.5F - hx) < (y + 0.5F - hy) * 0.28F) {
@@ -132,11 +125,11 @@ public final class Canvases {
                     }
                 }
                 // the farther, the more of the light between
-                px[y][x] = mix(air, c, OWN[hall]);
+                px[y][x] = mix(air, c, MathHelper.clamp((deep - 0.1F) * 1.15F, 0.0F, 1.0F));
             }
         }
         // the frames of the gaps one looks through
-        for (float d : GAPS) {
+        for (float d : new float[]{0.2F, 0.36F, 0.62F}) {
             int x0 = Math.round(hx - d * WIDE * 0.5F), x1 = Math.round(hx + d * WIDE * 0.5F) - 1, y0 = Math.round(hy - d * HIGH * 0.5F), y1 = Math.round(hy + d * HIGH * 0.5F);
             int post = mix(air, lit(wall, 0.52F), 0.12F + d * 0.95F);
             for (int y = Math.max(0, y0); y <= Math.min(HIGH - 1, y1); y++) {
@@ -227,9 +220,12 @@ public final class Canvases {
                     boolean lightSide = y < FRAME && x >= y && x < out[y].length - y || x < FRAME && y >= x && y < out.length - x;
                     c = in == 0 ? lightSide ? frame[1] : frame[0] : lightSide ? frame[3] : frame[2];
                 } else {
-                    c = px[y - FRAME][x - FRAME];
-                    // in few tones, and flat
-                    c = (c >> 16 & 255) / 8 * 8 + 4 << 16 | (c >> 8 & 255) / 8 * 8 + 4 << 8 | (c & 255) / 8 * 8 + 4;
+                    int qx = x - FRAME, qy = y - FRAME;
+                    c = px[qy][qx];
+                    // laid on with a brush, dab by dab, in few tones
+                    int dab = (qx * 7 + qy * 13 + (qx >> 1) * 5 + (qy >> 1) * 11) & 7;
+                    c = lit(c, 0.965F + dab * 0.01F);
+                    c = Math.min(255, (c >> 16 & 255) / 8 * 8 + 4) << 16 | Math.min(255, (c >> 8 & 255) / 8 * 8 + 4) << 8 | Math.min(255, (c & 255) / 8 * 8 + 4);
                 }
                 out[y][x] = c;
             }
