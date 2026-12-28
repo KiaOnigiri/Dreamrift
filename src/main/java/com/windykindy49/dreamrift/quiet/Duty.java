@@ -1578,6 +1578,9 @@ public final class Duty {
 
     /** Where the last of those sits who have stood this watch to its good end; null if nobody has. */
     private BlockPos stoodBy;
+    /** Whoever has been here the longest of those who were there at the end of it: what comes out of such a night is somebody's, though several have had a part of it each and nobody the whole. */
+    UUID longest;
+    private int most;
     /** Who has had this night to their name already: it is one night, however often they sit down to it yet. */
     private final java.util.Set<UUID> counted = new java.util.HashSet<>();
 
@@ -1585,6 +1588,10 @@ public final class Duty {
     private void settles(Watcher w, ServerPlayerEntity by) {
         long t = System.nanoTime();
         w.settled = true;
+        if (by != null && w.stood > this.most) {
+            this.most = w.stood;
+            this.longest = w.id;
+        }
         // (whoever has only looked in towards the end has not stood it)
         if (this.won && by != null && w.stood >= this.ticks * STOOD && this.counted.add(w.id)) {
             Quiet.stood(by, this.ward, this.least >= Payday.CALM);

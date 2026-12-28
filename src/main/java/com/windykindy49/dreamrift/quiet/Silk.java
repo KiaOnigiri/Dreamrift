@@ -141,7 +141,7 @@ public final class Silk extends Thing {
             MoonMothEntity moth = QuietMore.MOON_MOTH.create(from);
             if (moth != null) {
                 moth.refreshPositionAndAngles(x, y, z, from.random.nextFloat() * 360.0F, 0.0F);
-                moth.hatches(this.by);
+                moth.hatches(this.whose());
                 from.spawnEntity(moth);
             }
             from.playSound(null, this.home, QuietMore.COCOON_OPENS, SoundCategory.NEUTRAL, 1.0F, 1.0F);

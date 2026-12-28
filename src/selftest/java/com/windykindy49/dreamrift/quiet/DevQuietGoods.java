@@ -73,7 +73,10 @@ final class DevQuietGoods {
             duty.foes.values().forEach(MobEntity::discard);
             duty.foes.clear();
             duty.well = duty.won = well;
-            if (duty.ward instanceof Thing t) {
+            if (duty.ward instanceof Silk) {
+                // (of the night by the cocoon several have had a part each, and nobody the whole)
+                duty.longest = p.getUuid();
+            } else if (duty.ward instanceof Thing t) {
                 t.by = p.getUuid();
             }
             duty.over();
