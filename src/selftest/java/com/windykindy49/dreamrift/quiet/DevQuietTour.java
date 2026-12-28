@@ -151,7 +151,8 @@ public final class DevQuietTour {
     }
 
     public static void tick(ServerPlayerEntity one) {
-        if (steady && there(one) && Duty.of(one.getUuid()) instanceof Duty d && d.ward instanceof Sleeper s) {
+        Duty duty = steady && there(one) ? Duty.of(one.getUuid()) : null;
+        if (duty != null && duty.ward instanceof Sleeper s) {
             s.depth = Math.max(45.0F, s.depth);
         }
     }
