@@ -326,6 +326,10 @@ public final class Duty {
                 return;
             }
             duty = ALL.get(ward.id);
+            if (duty != null && duty.ward.endless() != ward.endless()) {
+                // (others still sit where this one watched over themselves; they have lain down since, in another bed, and have only one night)
+                return;
+            }
             if (duty == null) {
                 if (Tonight.had(world, ward.id)) {
                     // whoever has been watched over once tonight, for better or worse, has had their night
