@@ -242,14 +242,13 @@ final class Creatures4 {
             if (!glove) {
                 palm.visible = false;
                 arm.visible = true;
-                int n = (int)Math.min(18, Math.ceil(back / s * 1.28));
+                int n = (int)Math.min(14, Math.ceil(back / s));
                 for (int i = 0; i < n; i++) {
                     // it is thicker the farther in one sees it, and goes up and down a little, like something that breathes
-                    // (the ends of its hair hang over the piece before it)
-                    arm.pivotZ = 12.0F + i * 12.5F;
+                    arm.pivotZ = 13.0F + i * 15.5F;
                     arm.pivotX = 1.4F * MathHelper.sin(age * 0.09F - i * 0.7F);
                     arm.pivotY = 15.0F + 0.8F * MathHelper.sin(age * 0.12F - i * 0.9F);
-                    arm.xScale = arm.yScale = 0.88F + i * 0.045F;
+                    arm.xScale = arm.yScale = 0.86F + i * 0.05F;
                     f.draw(m, to, SKIN, light, overlay);
                 }
             }
