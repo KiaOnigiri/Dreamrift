@@ -121,8 +121,11 @@ final class Comers {
 
     // ------------------------------------------------------------------------------------------------ they come
 
-    /** Somebody of this kind comes out of the dark, so far from here; null if there is no ground there to come over. */
-    static <T extends MobEntity> T out(ServerWorld w, EntityType<T> type, Vec3d to, double near, double far) {
+    /** So much higher or lower than what it comes for one comes out of the dark, if there is ground there; and so much, if there is none and it goes up through the air as others go through a meadow. */
+    private static final double LEVEL = 14.0, CLIMBS = 80.0;
+
+    /** Somebody of this kind comes out of the dark, so far from here; null if there is no ground there to come over. {@code climbs}: a tower is nothing to it. */
+    static <T extends MobEntity> T out(ServerWorld w, EntityType<T> type, Vec3d to, double near, double far, boolean climbs) {
         for (int tries = 0; tries < 30; tries++) {
             double a = w.random.nextDouble() * Math.PI * 2.0, r = near + w.random.nextDouble() * (far - near);
             BlockPos column = BlockPos.ofFloored(to.x + Math.cos(a) * r, to.y, to.z + Math.sin(a) * r);
@@ -130,7 +133,7 @@ final class Comers {
                 continue;
             }
             BlockPos at = w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, column);
-            if (Math.abs(at.getY() - to.y) > 14.0 || !w.getFluidState(at).isEmpty() || !w.getFluidState(at.down()).isEmpty() || w.isPlayerInRange(at.getX(), at.getY(), at.getZ(), 7.0)) {
+            if (Math.abs(at.getY() - to.y) > (climbs && tries >= 15 ? CLIMBS : LEVEL) || !w.getFluidState(at).isEmpty() || !w.getFluidState(at.down()).isEmpty() || w.isPlayerInRange(at.getX(), at.getY(), at.getZ(), 7.0)) {
                 continue;
             }
             T e = type.create(w);
@@ -151,7 +154,7 @@ final class Comers {
 
     /** One who goes straight to it on foot, through whatever there is. */
     boolean walks(ServerWorld w, EntityType<? extends SleeplessEntity> type, Prize p, int much, int takes) {
-        SleeplessEntity s = out(w, type, p.at(), 20.0, 27.0);
+        SleeplessEntity s = out(w, type, p.at(), 20.0, 27.0, true);
         if (s == null) {
             return false;
         }
@@ -162,7 +165,7 @@ final class Comers {
 
     /** One who flutters about it, and sips. */
     boolean flies(ServerWorld w, EntityType<? extends DreamMothEntity> type, Prize p, int takes) {
-        DreamMothEntity m = out(w, type, p.at(), 14.0, 20.0);
+        DreamMothEntity m = out(w, type, p.at(), 14.0, 20.0, false);
         if (m == null) {
             return false;
         }

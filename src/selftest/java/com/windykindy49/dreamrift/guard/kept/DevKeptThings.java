@@ -492,6 +492,11 @@ public final class DevKeptThings {
             boolean two = use(new ItemStack(KeptThings.SEED), at.add(6, -1, 0)).isAccepted();
             check("a second one beside it is not", !two && said("near") && ow.getBlockState(at.add(6, 0, 0)).isAir());
             check("whoever has held its seed has a chapter about it", () -> Sonnik.knows(DreamerState.of(p), "guard_flower"));
+            MobEntity foot = Comers.out(ow, KeptThings.DUSK_HARE, Vec3d.ofBottomCenter(at.up(30)), 20.0, 27.0, true);
+            check("for one on a tower somebody comes from the foot of it", foot != null && foot.getY() < at.getY() + 3);
+            if (foot != null) {
+                foot.discard();
+            }
         });
         after(60, () -> {
             check("on the day it is planted it does not grow", stage() == 0);
