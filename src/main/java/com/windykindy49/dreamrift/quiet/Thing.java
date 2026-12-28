@@ -82,7 +82,7 @@ public abstract class Thing extends Ward {
 
     /** Whose it is, what comes out of it in the morning. */
     UUID whose() {
-        return this.by != null ? this.by : this.duty.longest;
+        return this.by != null ? this.by : this.duty.stayer;
     }
 
     /** What it is on the island: only its shape, and its light. The thing itself is drawn by whoever looks, since it changes. */

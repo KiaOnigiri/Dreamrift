@@ -75,7 +75,7 @@ final class DevQuietGoods {
             duty.well = duty.won = well;
             if (duty.ward instanceof Silk) {
                 // (of the night by the cocoon several have had a part each, and nobody the whole)
-                duty.longest = p.getUuid();
+                duty.stayer = p.getUuid();
             } else if (duty.ward instanceof Thing t) {
                 t.by = p.getUuid();
             }
