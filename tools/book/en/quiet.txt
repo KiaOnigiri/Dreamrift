@@ -630,11 +630,11 @@ Stay till morning
 Every night that is stood to the end counts.
 
 @@ quiet_service.1
-**Ten.** The Sleepless give your bed a wide berth. While you sleep they do not come for your body any more.
+With the **tenth, the thirtieth and the hundredth** there is room for two more guards, each time.
 
-**Thirty.** One more guard serves beside you.
+After **ten** the Sleepless give your bed a wide berth. While you sleep they do not come for your body any more.
 
-**A hundred.** The chair folds. Sneak, use an empty hand on it, and it is in your pocket. You can sit down on it wherever you are, and when you get up it folds by itself.
+After **a hundred** the chair folds. Sneak, use an empty hand on it, and it is in your pocket. You can sit down on it wherever you are, and when you get up it folds by itself.
 
 // ------------------------------------------------------------ the guards of this chapter
 @@ quiet_thrower.title

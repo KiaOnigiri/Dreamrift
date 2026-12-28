@@ -22,7 +22,8 @@ What changed from version to version, the newest first. The in-game book says ho
 - **Things need a quiet night as well.** A candle that burns through one goes out no more, and nightmares keep off from its light. A bed of plants grows to twice its size, as far as moths and snails have left it alone. And the cockerel lays
   an egg now and then: out of that comes somebody who is nowhere else to be found.
 - **It is paid.** For every hour a silver one, twice as many for a night without a stir, and in the morning the Night Watchman comes to the chair with his cart: felt soles, a night light, earplugs, a nightcap, and the plans of two guards,
-  one that throws pillows and one that sings. A cat of one's own can go on duty. After ten watches the Sleepless give one's bed a wide berth, after thirty one more guard serves beside one, and after a hundred the chair folds up.
+  one that throws pillows and one that sings. A cat of one's own can go on duty. After ten watches the Sleepless give one's bed a wide berth, after a hundred the chair folds up, and with the tenth,
+  the thirtieth and the hundredth there is room for two more guards.
 - 34 chapters in the dream book, 34 deeds in a tab of their own, more than 300 sounds, 116 numbers for a server to set; `/dreamrift quiet [on|off]`, and `quiet_hours` in `dreamrift.json`.
 
 **Two stranger ones on the watch, and two nights to sit up for.**
