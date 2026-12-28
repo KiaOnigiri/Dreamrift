@@ -1436,6 +1436,7 @@
   "message.dreamrift.hotel.card_served": "Этой ночью уже использовано",
   "message.dreamrift.hotel.card_empty": "Ваша камера хранения пуста",
   "message.dreamrift.hotel.poor": "Не хватает чаевых",
+  "message.dreamrift.hotel.full": "В инвентаре нет места",
   "message.dreamrift.hotel.few_digits": "Не хватает цифр",
   "message.dreamrift.hotel.radio.clear": "Прогноз: ясно, ещё около %s мин",
   "message.dreamrift.hotel.radio.rain": "Прогноз: дождь, ещё около %s мин",

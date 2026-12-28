@@ -90,6 +90,21 @@ public final class WingTest2 {
             Room.Place at = room.spot("gift");
             check("after number " + number + " there is a parcel on the landing", at != null && room.world().getBlockState(at.pos()).isOf(WingThings.GIFT) && !room.world().getBlockState(at.pos()).get(Gifts.Parcel.OPEN));
             jonas.moveTo(HotelBot.beside(room.world(), jonas.p.getPos(), at.pos()), 0.0F, 0.0F);
+            if (number == 300) {
+                // (somebody whose pockets are full to the last)
+                List<ItemStack> main = jonas.p.getInventory().main;
+                List<Integer> filled = new ArrayList<>();
+                for (int i = 0; i < main.size(); i++) {
+                    if (main.get(i).isEmpty()) {
+                        main.set(i, new ItemStack(Items.COBBLESTONE, 64));
+                        filled.add(i);
+                    }
+                }
+                jonas.use(at.pos());
+                check("with full pockets one is told so, and it stays shut and waits", jonas.count(what) == 0 && !room.world().getBlockState(at.pos()).get(Gifts.Parcel.OPEN) && Gifts.due(HotelOpen.record(jonas), number)
+                    && room.world().getEntitiesByClass(ItemEntity.class, new Box(at.pos()).expand(6.0), e -> e.getStack().isOf(what)).isEmpty());
+                filled.forEach(i -> main.set(i, ItemStack.EMPTY));
+            }
             jonas.use(at.pos());
             check("with " + many + " of what is due", jonas.count(what) == many);
             jonas.use(at.pos());

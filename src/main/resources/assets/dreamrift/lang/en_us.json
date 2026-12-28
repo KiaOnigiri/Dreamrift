@@ -1436,6 +1436,7 @@
   "message.dreamrift.hotel.card_served": "Already used this night",
   "message.dreamrift.hotel.card_empty": "Your cloakroom is empty",
   "message.dreamrift.hotel.poor": "Not enough tips",
+  "message.dreamrift.hotel.full": "Not enough room in your inventory",
   "message.dreamrift.hotel.few_digits": "Not enough digits",
   "message.dreamrift.hotel.radio.clear": "Forecast: clear for about %s min",
   "message.dreamrift.hotel.radio.rain": "Forecast: rain for about %s min",

@@ -163,6 +163,7 @@ card_not_yours | This is somebody else's card | Это чужая карта
 card_served | Already used this night | Этой ночью уже использовано
 card_empty | Your cloakroom is empty | Ваша камера хранения пуста
 poor | Not enough tips | Не хватает чаевых
+full | Not enough room in your inventory | В инвентаре нет места
 few_digits | Not enough digits | Не хватает цифр
 radio.clear | Forecast: clear for about %s min | Прогноз: ясно, ещё около %s мин
 radio.rain | Forecast: rain for about %s min | Прогноз: дождь, ещё около %s мин
