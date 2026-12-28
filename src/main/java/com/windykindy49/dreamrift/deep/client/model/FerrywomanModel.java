@@ -52,8 +52,8 @@ public class FerrywomanModel extends SinglePartEntityModel<FerrywomanEntity> {
         body.addChild("neckerchief", ModelPartBuilder.create().uv(16, 51).cuboid(-3.0F, -13.6F, -3.4F, 6.0F, 2.0F, 6.0F), ModelTransform.NONE);
         ModelPartData head = body.addChild("head", ModelPartBuilder.create().uv(74, 0).cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 7.0F), ModelTransform.pivot(0.0F, -12.6F, -0.6F));
         head.addChild("nose", ModelPartBuilder.create().uv(116, 35).cuboid(-1.0F, -4.0F, -5.4F, 2.0F, 3.0F, 2.0F), ModelTransform.NONE);
-        head.addChild("hair", ModelPartBuilder.create().uv(88, 28).cuboid(-4.5F, -7.0F, -1.5F, 9.0F, 7.0F, 5.0F), ModelTransform.NONE);
-        head.addChild("hat", ModelPartBuilder.create().uv(94, 15).cuboid(-4.5F, -11.0F, -4.0F, 9.0F, 5.0F, 8.0F, new Dilation(0.04F)), ModelTransform.of(0.0F, 0.0F, 0.0F, -0.06F, 0.0F, 0.0F));
+        head.addChild("hair", ModelPartBuilder.create().uv(88, 28).cuboid(-4.5F, -7.0F, -1.5F, 9.0F, 7.0F, 5.0F, new Dilation(0.04F)), ModelTransform.NONE);
+        head.addChild("hat", ModelPartBuilder.create().uv(94, 15).cuboid(-4.5F, -11.0F, -4.0F, 9.0F, 5.0F, 8.0F, new Dilation(0.08F)), ModelTransform.of(0.0F, 0.0F, 0.0F, -0.06F, 0.0F, 0.0F));
         head.addChild("brim", ModelPartBuilder.create().uv(0, 28).cuboid(-6.0F, -6.8F, -6.0F, 12.0F, 1.0F, 12.0F), ModelTransform.of(0.0F, 0.0F, 0.0F, -0.06F, 0.0F, 0.0F));
         head.addChild("brim_back", ModelPartBuilder.create().uv(40, 58).cuboid(-5.0F, 0.0F, 0.0F, 10.0F, 1.0F, 5.0F), ModelTransform.of(0.0F, -6.5F, 5.4F, -0.62F, 0.0F, 0.0F));
         ModelPartData plait = body.addChild("plait", ModelPartBuilder.create().uv(24, 18).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F, new Dilation(0.04F)), ModelTransform.pivot(3.4F, -13.0F, -3.6F));
