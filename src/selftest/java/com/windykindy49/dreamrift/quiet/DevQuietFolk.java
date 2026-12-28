@@ -272,6 +272,36 @@ final class DevQuietFolk {
             Logbook.Night last = all.get(all.size() - 1);
             check("it is written down: " + last, last.kind() == WardEntity.FRIEND && last.won() && last.hours() == Sleeper.FRIENDLY);
             p.stopRiding();
+            // ---- and one who gets up in the middle of the minutes they have asked for
+            Duty.FIVE = 1;
+            DevSelfTest.night();
+            friend.sleep(head);
+            check("a friend falls asleep once more", SleepManager.fallAsleep(friend, true));
+        });
+        until("and is away again", 400, () -> SleepManager.isDreaming(friend) && friend.getWorld() != ow);
+        after(10, () -> sit(p, chair));
+        until("one nods off by them again", 3000, () -> in(p));
+        after(2, () -> {
+            duty = Duty.of(p.getUuid());
+            p.stopRiding();
+            duty.ticks = duty.start(duty.hours) - 30;
+            duty.watchers.forEach(w -> w.stood = duty.ticks);
+        });
+        after(4, () -> duty.dawns());
+        after(4, () -> {
+            com.windykindy49.dreamrift.quiet.entity.SeatEntity s = com.windykindy49.dreamrift.quiet.entity.SeatEntity.at(duty.world, duty.island.dreamt(chair), 0.0F);
+            s.spent = true;
+            p.startRiding(s, true);
+        });
+        until("they have five minutes more", 60, () -> duty.more == 1);
+        until("and somebody comes", 200, () -> !duty.foes.isEmpty());
+        after(1, () -> SleepManager.wake(friend, SleepManager.Wake.RISEN, 0.0F, null));
+        until("they get up before the time is up", 60, () -> duty.phase == Duty.ENDS);
+        after(1, () -> check("the night counts, and the minutes do not", duty.won && !duty.well));
+        until("one is back on one's chair", 400, () -> !in(p));
+        after(4, () -> {
+            p.stopRiding();
+            Duty.FIVE = 0;
             Duty.HOUR = hour;
             Duty.LULL = lull;
             Duty.EVENING = dusk;

@@ -678,7 +678,8 @@ public final class Duty {
             }
         }
         if (this.ticks % 20 == 0 && !this.holds(from)) {
-            this.end(this.ward.slept());
+            // (whoever gets up by themselves in the middle of the minutes they have asked for has not slept through them)
+            this.end(this.ward.slept() && (!this.won || this.between()));
             return;
         }
         if (this.ticks % 20 == 0 && this.ticks > this.ten) {
@@ -829,6 +830,11 @@ public final class Duty {
     /** Whether they have been asked for just now, and not yet answered. */
     boolean asksNow() {
         return this.phase == RUNS && this.asks > 0;
+    }
+
+    /** Whether nobody comes just now, between six and the next five minutes: whoever goes then, or gets up, takes along what has been heaped up. */
+    private boolean between() {
+        return this.asks > 0 || this.ticks < this.from5;
     }
 
     /** By how much sharper the ears of whoever sleeps are just now. */
