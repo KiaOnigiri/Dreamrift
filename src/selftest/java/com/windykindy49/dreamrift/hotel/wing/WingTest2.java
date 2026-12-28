@@ -65,6 +65,7 @@ public final class WingTest2 {
     private static HotelBot jonas, lotte;
     private static Room room;
     private static ThirteenCat cat;
+    private static int life;
     private static String looked = "";
     private static RevolvingDoor door;
     private static Path pack;
@@ -522,10 +523,38 @@ public final class WingTest2 {
             lies.forEach(net.minecraft.entity.Entity::discard);
             ow.getEntitiesByClass(ViewEntity.class, new Box(FAR).expand(2.0), e -> true).forEach(net.minecraft.entity.Entity::discard);
         });
+
+        // ------------------------------------------------------------------------------------------------ a cat that has been told to stay
         after(2, () -> {
-            if (cat != null) {
-                ThirteenCat.loaded().forEach(net.minecraft.entity.Entity::discard);
-            }
+            com.windykindy49.dreamrift.DevSelfTest.day();
+            ThirteenCat.loaded().forEach(net.minecraft.entity.Entity::discard);
+            HotelOpen.record(jonas).raw().putLong("wingCatDay", Math.floorDiv(ow.getTimeOfDay() + 1000L, 24000L));
+            cat = ThirteenCat.come(jonas.p, HotelOpen.record(jonas).raw());
+            cat.setCustomName(net.minecraft.text.Text.literal("Dreizehn"));
+            HotelOpen.hold(jonas, ItemStack.EMPTY);
+            jonas.p.interact(cat, Hand.MAIN_HAND);
+        });
+        after(25, () -> {
+            net.minecraft.nbt.NbtCompound raw = HotelOpen.record(jonas).raw(), at = raw.getCompound("wingCatAt").copy();
+            check("where he has been told to stay is written down (" + at + ")", BlockPos.fromLong(at.getLong("Pos")).isWithinDistance(cat.getPos(), 2.0) && ThirteenCat.waits(server(), raw));
+            life = raw.getInt("wingCatLife");
+            cat.discard();
+            check("and struck out if he is not there any more", raw.getCompound("wingCatAt").isEmpty() && !ThirteenCat.waits(server(), raw));
+            // (as if he lay asleep at the other end of the world, where nobody is)
+            at.putLong("Pos", new BlockPos(90000, Y, 90000).asLong());
+            raw.put("wingCatAt", at);
+            raw.remove("wingCatDay");
+        });
+        after(45, () -> {
+            net.minecraft.nbt.NbtCompound raw = HotelOpen.record(jonas).raw();
+            check("told to stay, he stays, though his own wake far from him", raw.contains("wingCatDay") && raw.getInt("wingCatLife") == life);
+            raw.getCompound("wingCatAt").putLong("Pos", jonas.p.getBlockPos().asLong());
+            raw.remove("wingCatDay");
+        });
+        until("if he is not where he should be he has got lost, and is there in the morning", 60, () -> HotelOpen.record(jonas).raw().getInt("wingCatLife") == life + 1);
+        after(2, () -> {
+            check("and is called what he was called", ThirteenCat.loaded().stream().anyMatch(c -> jonas.p.getUuid().equals(c.owner()) && c.hasCustomName() && c.getCustomName().getString().equals("Dreizehn")));
+            ThirteenCat.loaded().forEach(net.minecraft.entity.Entity::discard);
             jonas.leaveGame();
             lotte.leaveGame();
         });
