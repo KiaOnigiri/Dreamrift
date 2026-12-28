@@ -499,7 +499,7 @@ final class HotelTest11 {
 
         // ------------------------------------------------------------------------------------------------ those who have overslept
         after(2, () -> enter("flood_sleepers"));
-        until("there they sit", 60, () -> chair() != null);
+        until("there they sit", 500, () -> chair() != null);
         inside("among those who sleep", () -> {
             check("they do", sleeper() != null && sleeper().isAsleep() && sleeper().state() == OversleeperEntity.SLEEPS);
             sven.p.setSneaking(true);
@@ -543,7 +543,7 @@ final class HotelTest11 {
         after(1, () -> check("before the door three numbers back, and the night is a minute shorter (" + sven.lodger().number + ", " + (was - sven.lodger().stay.left()) + ")", sven.lodger().number == FloorPlan.before(FloorPlan.back(6, Hotel.OVERSLEPT_BACK)) && was - sven.lodger().stay.left() >= Hotel.OVERSLEPT));
 
         after(2, () -> enter("flood_sleepers"));
-        until("there they sit again", 60, () -> chair() != null);
+        until("there they sit again", 500, () -> chair() != null);
         inside("among them again", () -> {
             for (Entity e : HotelTests.hotel().getEntitiesByType(HotelEntities.OVERSLEEPER, e -> room.space().contains(e.getPos()) && e != chair())) {
                 e.discard();

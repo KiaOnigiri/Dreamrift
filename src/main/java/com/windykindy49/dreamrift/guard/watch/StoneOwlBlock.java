@@ -188,10 +188,11 @@ public class StoneOwlBlock extends BlockWithEntity implements Waterloggable {
             return List.of();
         }
         List<ItemStack> as = super.getDroppedStacks(state, builder);
-        if (as.isEmpty() || !(builder.getOptional(LootContextParameters.BLOCK_ENTITY) instanceof StoneOwlBlockEntity owl)) {
+        if (!(builder.getOptional(LootContextParameters.BLOCK_ENTITY) instanceof StoneOwlBlockEntity owl)) {
             return as;
         }
-        if (Muster.won(builder.getWorld().getServer(), owl.owner(), Muster.Won.BOGEY)) {
+        // (its lens is left in any case, even if nothing is left of itself)
+        if (!as.isEmpty() && Muster.won(builder.getWorld().getServer(), owl.owner(), Muster.Won.BOGEY)) {
             as.stream().filter(s -> s.isOf(Watch.STONE_OWL_ITEM)).forEach(s -> StoneOwlBlockEntity.keep(s, state.get(STRANGERS), owl.lens()));
         } else if (owl.lens()) {
             as = new java.util.ArrayList<>(as);

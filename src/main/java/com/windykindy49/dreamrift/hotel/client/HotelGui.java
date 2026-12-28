@@ -812,7 +812,7 @@ public final class HotelGui {
 
     /** A card with a few words on it, held up to the light: whatever is pressed, it is put down again. */
     public static final class NoteScreen extends Screen {
-        private static final int W = 176, H = 124;
+        private static final int W = 176, H = 124, FOLD = 62;
         private final int words;
         private List<OrderedText> lines = List.of();
 
@@ -857,7 +857,10 @@ public final class HotelGui {
             // (each has its own little sign above the words)
             int sign = Math.floorMod(this.words, 12);
             c.drawTexture(NOTE, left + W / 2 - 12, top + 11, 180.0F + sign % 3 * 25, sign / 3 * 25.0F, 24, 24, 256, 128);
-            int step = this.lines.size() > 5 ? 9 : 10, y = top + 38 + Math.max(0, (58 - this.lines.size() * step) / 2);
+            int step = this.lines.size() > 5 ? 9 : 10, y = 38 + Math.max(0, (58 - this.lines.size() * step) / 2);
+            // (the card is folded across the middle, and the fold goes between two lines: through one of them it looks as if that had been crossed out)
+            int over = Math.floorMod(FOLD - 8 - y, step);
+            y += top + (over * 2 <= step ? over : over - step);
             for (OrderedText l : this.lines) {
                 c.drawText(this.textRenderer, l, left + (W - this.textRenderer.getWidth(l)) / 2, y, INK, false);
                 y += step;

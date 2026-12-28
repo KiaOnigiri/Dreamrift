@@ -119,6 +119,12 @@ public final class DevDeep10 {
         return n;
     }
 
+    private static int tins;
+
+    private static int lies(net.minecraft.item.Item what) {
+        return all(net.minecraft.entity.ItemEntity.class, 40.0).stream().filter(e -> e.getStack().isOf(what)).mapToInt(e -> e.getStack().getCount()).sum();
+    }
+
     /** She stays where she is and does nothing of her own while something else is looked at. */
     private static void calmly(int state) {
         v.does(state);
@@ -476,7 +482,7 @@ public final class DevDeep10 {
             HEARD.addAll(DevDeepDoor.heard(p));
             check("one is by his face again", () -> Frame.at(ocean, p.getX()) == Frame.FACE && SleepManager.isAsleep(p));
             check("she is gone, and nothing of hers is left", () -> all(InsomniaEntity.class, 150.0).isEmpty() && all(ThoughtEntity.class, 150.0).isEmpty() && Vigil.of(ocean) == null);
-            check("one has her folded, and a tin on a thread", () -> has(DeepThings.FOLDED_ITEM) == 1 && has(DeepThings.TIN) == 1);
+            tins = has(DeepThings.TIN);
             check("she is given to one's dream as any trophy is, and a second one stays in the hand", () -> {
                 com.windykindy49.dreamrift.core.Dreamer d = com.windykindy49.dreamrift.core.DreamerState.of(p);
                 d.known.remove("trophy.dreamrift:deep_insomnia");
@@ -495,7 +501,12 @@ public final class DevDeep10 {
         });
         until("and after a while he smiles", 400, () -> !Smile.goes(ocean));
         until("she does not come back of herself", 1, () -> true);
-        after(120, () -> check("nobody sits on the lid any more", () -> all(InsomniaEntity.class, 150.0).isEmpty() && all(LidEntity.class, 90.0).stream().allMatch(l -> l.target() == 0.0F)));
+        after(118, () -> {
+            // (the pockets are full of what the other sittings have left in them: what has no room there lies at one's feet, and is not lost)
+            note("the tin: " + tins + " and " + lies(DeepThings.TIN) + " at one's feet; she: " + has(DeepThings.FOLDED_ITEM) + " and " + lies(DeepThings.FOLDED_ITEM));
+            check("one has her folded, and a tin on a thread", () -> has(DeepThings.FOLDED_ITEM) + lies(DeepThings.FOLDED_ITEM) == 1 && tins + lies(DeepThings.TIN) == 1);
+        });
+        after(2, () -> check("nobody sits on the lid any more", () -> all(InsomniaEntity.class, 150.0).isEmpty() && all(LidEntity.class, 90.0).stream().allMatch(l -> l.target() == 0.0F)));
     }
 
     // ---- once more, and the other way it can end

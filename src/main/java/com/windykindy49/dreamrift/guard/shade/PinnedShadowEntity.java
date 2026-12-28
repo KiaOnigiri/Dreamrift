@@ -282,7 +282,7 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
             return true;
         }
         // (by the first light it goes home, but on an island, where it is night till the watch is over; and where there is no floor any more there is nothing to be pinned to)
-        if (Grounds.day(w) > this.day && !QuietWorld.is(w) || w.isSpaceEmpty(this, this.getBoundingBox().offset(0.0, -0.4, 0.0))) {
+        if (Grounds.day(w) != this.day && !QuietWorld.is(w) || w.isSpaceEmpty(this, this.getBoundingBox().offset(0.0, -0.4, 0.0))) {
             this.home(w);
             return true;
         }
@@ -300,9 +300,15 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
         return false;
     }
 
+    /** Whether the line of this place on the roll is free, or its own: where a flower stands or a rug lies it is theirs, and with it what is written there of them. */
+    private boolean lined(ServerWorld w) {
+        String who = Muster.who(w, this.getBlockPos());
+        return who == null || who.equals(this.getType().getTranslationKey());
+    }
+
     /** It is on the roll; off it by itself a minute after nobody has said so any more. */
     void enters(ServerWorld w) {
-        if (this.dreamt) {
+        if (this.dreamt || !this.lined(w)) {
             return;
         }
         Muster.enter(w, this.getBlockPos(), this.owner(), this.getType().getTranslationKey(), w.getServer().getOverworld().getTime() + 1200L);
@@ -325,7 +331,8 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
         now.rested = p.getAttackCooldownProgress(0.5F);
         // a swing is new in the one tick after it was begun
         boolean fresh = p.handSwinging && p.handSwingTicks < 0;
-        now.strikes = fresh && !this.swung;
+        // (whoever only looks on lifts no hand anywhere)
+        now.strikes = fresh && !this.swung && !p.isSpectator();
         this.swung = fresh;
         if (now.strikes) {
             // (the swing itself has already tired the arm: what counts is how rested it was before)
@@ -437,6 +444,10 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
 
     /** With an empty hand, and nobody there to push, it presses what is before it: a button, a door, a bell. */
     private void presses(ServerWorld w, ServerPlayerEntity p, Step s) {
+        if (!p.getMainHandStack().isEmpty()) {
+            // (they have taken something in their hand meanwhile: that is none of its business, and is not to be used on a door they are nowhere near)
+            return;
+        }
         Vec3d eye = this.getPos().add(0.0, (s.how & SNEAKS) != 0 ? 1.27 : 1.62, 0.0), look = Vec3d.fromPolar(s.pitch, s.yaw);
         BlockHitResult hit = w.raycast(new RaycastContext(eye, eye.add(look.multiply(3.2)), RaycastContext.ShapeType.OUTLINE, RaycastContext.FluidHandling.NONE, this));
         if (hit.getType() != HitResult.Type.BLOCK) {
@@ -477,7 +488,7 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
         this.dataTracker.set(GOING, how);
         this.say(AT, -1);
         this.say(UP, how == WIPED);
-        if (!this.dreamt) {
+        if (!this.dreamt && this.lined(w)) {
             Muster.leave(w, this.getBlockPos());
         }
     }
@@ -578,6 +589,12 @@ public class PinnedShadowEntity extends Entity implements Dreamt {
     @Override
     public boolean canHit() {
         return this.going() == STAYS;
+    }
+
+    /** (A hand can take hold of the pin; an arrow flies through.) */
+    @Override
+    public boolean canBeHitByProjectile() {
+        return false;
     }
 
     @Override

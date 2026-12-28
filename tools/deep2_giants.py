@@ -36,6 +36,38 @@ def tidy(a):
     return np.where(lone, near[2], a)
 
 
+L0, L1 = (np.array(q) / np.linalg.norm(q) for q in ((0.2, -1.0, -0.7), (-0.2, -1.0, 0.7)))
+
+
+def lit(n):
+    """How much of the light of the game falls on a side that looks this way (y goes down)."""
+    return np.minimum(1.0, 0.4 + 0.6 * (np.maximum(0, n @ L0) + np.maximum(0, n @ L1)))
+
+
+def seen(v, rp, step, n):
+    """v made lighter or darker just so far that one sees it from near by: so many steps of 255 as it looks lit, be it on the dark or on the pale end of the ramp. Fewer than seven are lost on whoever looks."""
+    m = len(rp) - 1; tone = rp @ np.array([0.299, 0.587, 0.114]); step = np.broadcast_to(np.asarray(step, dtype=float), v.shape)
+    i = np.rint(np.clip(v, 0, 1) * m).astype(int); want = tone[i] + step / lit(n)
+    return np.where(np.abs(step) < 0.5, v, np.abs(tone[None, :] - want[:, None]).argmin(1) / m)
+
+
+def flecks(t, seed, many=0.5, pale=0.5, cell=(6, 5), crowd=0.0):
+    """Wear, fleck by fleck: two to four texels each, 1 where it is rubbed pale, -1 where it has darkened, else 0. many: how often there is one in a field of this size; crowd: how far they keep together."""
+    w, h = cell; f = t.f.astype(int); cx = np.floor(t.fx / w).astype(int); y = t.fy + (cx % 2) * (h // 2); cy = np.floor(y / h).astype(int); d = lambda k: dice(cx, cy, f, seed=seed + k)
+    dx, dy = t.fx - cx * w - np.floor(d(1) * (w - 2)), y - cy * h - np.floor(d(2) * (h - 1)); kind = np.floor(d(3) * 5).astype(int)
+    on = np.select([kind == 0, kind == 1, kind == 2, kind == 3], [(dy == 0) & (dx >= 0) & (dx < 2), (dy == 0) & (dx >= 0) & (dx < 3), (dx >= 0) & (dx < 2) & (dy >= 0) & (dy < 2) & (dx + dy < 2), (dx == 0) & (dy >= 0) & (dy < 2)],
+                   (dx >= 0) & (dx < 2) & (dy >= 0) & (dy < 2))
+    here = d(4) < many * (1.0 if not crowd else np.clip(1.0 + crowd * (noise3(t.p, 14.0, seed) - 0.5) * 4, 0, 2))
+    return np.where(on & here, np.where(d(5) < pale, 1, -1), 0)
+
+
+def drips(t, seed, many=0.16, long=(3, 9), start=0):
+    """What has run down an upright side from its upper edge: in some columns, to where it dried."""
+    along = np.floor(np.where(np.abs(t.n[:, 0]) > 0.5, t.p[:, 2], t.p[:, 0])).astype(int); face = t.f.astype(int)
+    down = t.fy - start - (dice(along, face, seed=seed + 1) * 2.0)
+    return (np.abs(t.n[:, 1]) < 0.5) & (dice(along, face, seed=seed) < many) & (down >= 0) & (down < long[0] + dice(along, face, seed=seed + 2) * (long[1] - long[0]))
+
+
 class Coat:
     """What a box is made of. ramp: its tones from dark to light. round, lift, contrast, rise, shade: as in form.Stuff. detail(g, t, v): gives back the light with what is drawn on it, and
     layers of another colour over it, [(where, ramp, light)]; where may be None for everywhere."""
@@ -206,6 +238,15 @@ def windows(t, v, layers):
             layers.append((side & (ax < w / 2 + 3) & (y > h / 2 + 2) & (y < h / 2 + 3), WALL_, 0.12))
 
 
+def pleats(t, v, rp, step=12.0):
+    """Folds three and four texels wide that run the length of a throat or a belly: a furrow, a slope, a pale ridge. They wander a little on their way, each a little otherwise than the next; else they were drawn
+    with a ruler."""
+    across = np.where(np.abs(t.n[:, 1]) > 0.6, t.p[:, 0], t.p[:, 1]); z = t.p[:, 2]; wander = noise3(np.stack([across * 0.25, z * 0, z], 1), 23.0, 111)
+    k = np.floor(across + 200 + np.floor(wander * 5.0)).astype(int) % 8; worn = noise3(t.p * np.array([1, 1, 0.40]), 6.0, 113)
+    way = np.select([k == 0, k == 1, k == 2, k == 4, k == 5, k == 6], [-0.95, -1.1, -0.5, 0.45, 0.85, 0.70], 0.0)
+    return seen(v, rp, np.where((k > 3) & (worn < 0.34), 0.0, way) * step, t.n)
+
+
 def hide(g, t, v):
     base = t.name.split('.')[0]
     link = base if base in LINK else OF.get(base[-1], 'trunk') if base[:-1] in ('side', 'hump', 'under') else 'trunk'
@@ -218,10 +259,8 @@ def hide(g, t, v):
     layers = []
     belly = t.name.endswith('.2') or base.startswith('under')
     if belly:
-        # pleats that run the length of the belly
-        k = np.floor(np.where(np.abs(t.n[:, 1]) > 0.6, t.p[:, 0], t.p[:, 1] * 1.0) + 200).astype(int) % 5
-        low = 0.60 + (v - push - 0.35) * 0.55 + np.where(k == 0, -0.20, np.where(k == 1, -0.05, np.where(k == 3, 0.07, 0.0))) + (noise3(t.p * np.array([1, 1, 0.3]), 5.0, 8) - 0.5) * 0.10
-        layers.append((np.ones(len(v), bool), PALE, low - 0.08))
+        low = 0.52 + (v - push - 0.35) * 0.55 + (noise3(t.p * np.array([1, 1, 0.3]), 5.0, 8) - 0.5) * 0.10
+        layers.append((np.ones(len(v), bool), PALE, pleats(t, low, PALE)))
     grown = weedy(t, 0.76)
     if grown.any() and not belly:
         layers.append((grown, WEED, 0.42 + (v - 0.45) * 0.9))
@@ -244,10 +283,19 @@ def skull(g, t, v):
         ring = np.floor(d + (noise3(t.p, 7.0, 21) - 0.5) * 5.0).astype(int) % 5
         near = side & (d < 34) & (d > 14)
         v = v + np.where(near & (ring == 0), -0.12, np.where(near & (ring == 1), 0.05, 0.0)) * np.clip((36 - d) / 14.0, 0, 1)
+    side = np.abs(t.n[:, 0]) > 0.6
+    if base.startswith('cover'):
+        # the cheek, a shutter of old hide: the wrinkles about the eye go on over it, and it is flecked all over
+        d = np.hypot(t.p[:, 2] - 85.0, (t.p[:, 1] + 39.0) * 1.05) + (noise3(t.p, 9.0, 23) - 0.5) * 9.0; ring = np.floor(d).astype(int) % 9; there = side & (d < 66) & (noise3(t.p, 10.0, 25) > 0.36)
+        way = flecks(t, 121, 0.80, 0.55, (6, 5), 0.6) * 1.0; v = seen(v, HIDE, np.where(there & (ring < 2), -1.0, np.where(there & (ring == 2), 0.85, way)) * 11.0, t.n)
+    if base.startswith(('lid', 'underlid')):
+        # a lid is creased along its length, and pale where it is worn against the other
+        swerve = np.floor(noise3(np.stack([t.p[:, 2], t.p[:, 2] * 0, t.p[:, 2] * 0], 1), 6.0, 27) * 3.0); y = t.fy - swerve if base.startswith('lid') else t.fh - 1 - t.fy - swerve
+        rim = (t.fy == t.fh - 1) if base.startswith('lid') else (t.fy == 0); way = flecks(t, 125, 0.75, 0.6, (6, 4)) * 1.0
+        way = np.where(side & ((y == 2) | (y == 3)), -1.0, np.where(side & (y == 4), 0.85, way)); v = seen(v, HIDE, np.where(side & rim & (dice(np.floor(t.fx / 3), seed=129) > 0.30), 1.1, way) * 11.0, t.n)
     if base in ('throat',) or t.name in ('jaw.3',):
-        k = np.floor(np.where(np.abs(t.n[:, 1]) > 0.6, t.p[:, 0], t.p[:, 1]) + 200).astype(int) % 5
-        low = 0.52 + (v - 0.35) * 0.55 + np.where(k == 0, -0.20, np.where(k == 3, 0.07, 0.0))
-        layers.append(((t.n[:, 1] > 0.6) | (t.p[:, 1] > (-28 + 24)), PALE, low - 0.06))
+        low = 0.46 + (v - 0.35) * 0.55
+        layers.append(((t.n[:, 1] > 0.6) | (t.p[:, 1] > (-28 + 24)), PALE, pleats(t, low, PALE)))
     # what is inside the mouth is not to be made out
     if base == 'head': layers.append(((t.n[:, 1] > 0.9) & (t.name != 'head.4'), HIDE, 0.0))
     if base == 'jaw': layers.append(((t.n[:, 1] < -0.9), HIDE, 0.0))
@@ -370,6 +418,12 @@ def gaping(g, t, v):
     if base in ('lip_left', 'lip_right', 'rim_left', 'rim_right') or t.name in ('head.3', 'jaw', 'jaw.2'):
         edge = (t.fy == 0) if base.startswith(('rim', 'jaw')) else (t.fy == t.fh - 1)
         v = v + np.where(edge & (np.abs(t.n[:, 1]) < 0.5), 0.12, 0.03)
+    if base.startswith(('body', 'flank', 'temple', 'stalk', 'taper', 'back', 'chamfer', 'arch', 'head', 'lip', 'rim', 'jaw')):
+        # where it lives there is hardly any light: its flanks are a shade paler than its back would have them, and flecked, large flecks and small ones, in crowds, so that one makes out what it is that hangs there
+        up = np.abs(t.n[:, 1]) < 0.6; face = base.startswith(('head', 'lip', 'rim', 'jaw')); large = flecks(t, 241, 0.75, 0.70, (9, 7), 1.0); large = np.where(large != 0, large, flecks(t, 243, 0.60, 0.70, (9, 7), 1.0)); small = flecks(t, 247, 0.70, 0.62, (6, 5), 0.8)
+        if face: v = v + np.where(side, 0.08, np.where(t.n[:, 1] > 0.6, 0.06, 0.0)); much = np.where(t.n[:, 1] < -0.6, 0.0, np.where(side, 0.9, 0.75))   # (the top of the head is lively enough as it is)
+        else: v = v + np.where(up, 0.11, 0.0); much = np.where(up, 1.0, 0.75)
+        v = seen(v, DARK, np.where(large != 0, large * 17.0, small * 12.0) * much, t.n)
     # what is inside
     black = np.zeros(len(v), bool)
     if t.name.split('.')[0] == 'head': black |= t.n[:, 1] > 0.9

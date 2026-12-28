@@ -18,6 +18,7 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
@@ -29,8 +30,11 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 /**
  * Where a guard may be set, and what becomes of one that is dreamt of. What stands by one's house stands there in one's dream too, and minds that; it is made of the dream then, and nothing can be had of it. While
@@ -57,6 +61,12 @@ public final class Grounds {
         return world.isClient() || !Foes.hushed(world, Vec3d.ofCenter(pos)) && world.getEntitiesByClass(LivingEntity.class, new Box(pos).expand(BOSS), e -> e.isAlive() && (Foes.boss(e) || e instanceof EnderDragonEntity || e instanceof Monster && e.getMaxHealth() > 150.0F)).isEmpty();
     }
 
+    /** Whether one that is a block can stand on this: on whatever a lantern stands on, and on a trodden path and a field as well, which are hardly any lower. (Over half a block it would hang in the air.) */
+    public static boolean bears(WorldView world, BlockPos under) {
+        BlockState s = world.getBlockState(under);
+        return Block.sideCoversSmallSquare(world, under, Direction.UP) || s.isOf(Blocks.DIRT_PATH) || s.isOf(Blocks.FARMLAND);
+    }
+
     /** The same, and it is said why nothing comes of it. */
     public static boolean refused(World world, BlockPos pos, PlayerEntity player) {
         if (open(world, pos, player)) {
@@ -71,7 +81,12 @@ public final class Grounds {
 
     /** Whether there are as many guards in this place, or as many of this player's, as there may be. That is said too, by the roll itself; whoever only looks on leaves it to the one who knows. */
     public static boolean full(PlayerEntity player, BlockPos pos) {
-        if (!(player instanceof ServerPlayerEntity p) || Muster.room(p, pos)) {
+        return full(player, pos, true);
+    }
+
+    /** The same; and where nothing can be built just now there is still room for what is not {@code built}. */
+    public static boolean full(PlayerEntity player, BlockPos pos, boolean built) {
+        if (!(player instanceof ServerPlayerEntity p) || Muster.room(p, pos, built)) {
             return false;
         }
         p.currentScreenHandler.syncState();
@@ -113,7 +128,7 @@ public final class Grounds {
     /** By what whoever is good for nothing till the morning knows that it has come: it is another as soon as a new day has begun, and where the sun has been told to stand still after as long a time. */
     public static long morning(ServerWorld world) {
         ServerWorld over = world.getServer().getOverworld();
-        return over.getGameRules().getBoolean(net.minecraft.world.GameRules.DO_DAYLIGHT_CYCLE) ? day(world) : (1L << 40) + over.getTime() / 24000L;
+        return over.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE) ? day(world) : (1L << 40) + over.getTime() / 24000L;
     }
 
     /** Something has gone off, and all these blocks go with it. The guards of whoever has got the better of the Eater of Dreams do not, nor what they stand on; but they are good for nothing till the morning. */

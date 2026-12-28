@@ -497,7 +497,10 @@ final class DevQuietFirm {
             p.addExperience(500);
             p.damage(p.getDamageSources().magic(), 1000.0F);
         });
-        after(4, () -> check("awake one has what one had, and nothing of the island", !in(p) && DevQuiet.pockets(p).equals(had) && p.experienceLevel == 0 && p.totalExperience == 0));
+        after(4, () -> {
+            check("awake one has what one had, and nothing of the island", !in(p) && DevQuiet.pockets(p).equals(had) && p.experienceLevel == 0 && p.totalExperience == 0);
+            check("struck down on one's feet one keeps the watch still", duty.keepers().contains(p));
+        });
         until("one nods off again", 500, () -> in(p));
         after(2, () -> {
             check("it is the same night", Duty.of(p.getUuid()) == duty);
@@ -550,6 +553,7 @@ final class DevQuietFirm {
             Quiet.owes(p, new ItemStack(QuietGear.HOUR, 2));
             p.damage(p.getDamageSources().magic(), 1000.0F);
         });
+        // (they sit on the chair over there as yet: that they are torn off it is no getting up)
         until("they are on their chair", 5, () -> !in(p));
         after(1, () -> {
             check("and of those who keep this watch still", duty.phase == Duty.RUNS && duty.inside().isEmpty() && duty.keepers().contains(p) && duty.stood(p));

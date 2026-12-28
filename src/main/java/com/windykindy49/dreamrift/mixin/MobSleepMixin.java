@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** A creature that sleeps does not think: no goals, no path, no looking around, until it wakes. */
 @Mixin(MobEntity.class)
@@ -24,6 +25,14 @@ public abstract class MobSleepMixin {
                 self.setJumping(false);
             }
             ci.cancel();
+        }
+    }
+
+    /** Whoever is watched over is there in the morning: a cat that is nobody's would be gone as soon as nobody is near it but those who sit by it, and they are elsewhere just then. */
+    @Inject(method = "cannotDespawn", at = @At("HEAD"), cancellable = true)
+    private void dreamrift$watched(CallbackInfoReturnable<Boolean> cir) {
+        if (((MobEntity)(Object)this).hasStatusEffect(ModEffects.DEEP_SLEEP) && com.windykindy49.dreamrift.quiet.Duty.sleeps((MobEntity)(Object)this)) {
+            cir.setReturnValue(true);
         }
     }
 }

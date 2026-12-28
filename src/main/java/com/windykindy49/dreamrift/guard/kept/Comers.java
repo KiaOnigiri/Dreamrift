@@ -7,7 +7,10 @@ import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.guard.shade.Tales;
 import com.windykindy49.dreamrift.registry.ModParticles;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.WeakHashMap;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
@@ -80,9 +83,32 @@ final class Comers {
     }
 
     private final List<One> all = new ArrayList<>();
+    /** All who lead somebody to something, wherever that is: two flowers may be open in one night, and a star may lie beside them. */
+    private static final Set<Comers> LEAD = Collections.newSetFromMap(new WeakHashMap<>());
+    /** For so many ticks they are still led of whom nobody has asked meanwhile. */
+    private static final int ASKED = 400;
+    private long asked;
+
+    /** Whether somebody still knows what this one has come for. When the world was shut in the middle of it, nobody does any more. */
+    static boolean led(MobEntity e) {
+        long now = e.getWorld().getTime();
+        return LEAD.stream().anyMatch(c -> Math.abs(now - c.asked) <= ASKED && c.all.stream().anyMatch(o -> o.e == e));
+    }
+
+    /** One of them that nobody leads any more, for the world was shut while it was on its way, has nothing to look for here. Asked by itself, for as long as it is about. */
+    static void forgets(MobEntity e) {
+        if (e.age > ASKED && e.age % 40 == 0 && !e.isRemoved() && e.getWorld() instanceof ServerWorld w && !led(e)) {
+            gone(w, e);
+        }
+    }
 
     int here() {
         return this.all.size();
+    }
+
+    /** How much of it they have about them just now. */
+    int carried() {
+        return this.all.stream().mapToInt(o -> o.load).sum();
     }
 
     int loaded() {
@@ -95,8 +121,11 @@ final class Comers {
 
     // ------------------------------------------------------------------------------------------------ they come
 
-    /** Somebody of this kind comes out of the dark, so far from here; null if there is no ground there to come over. */
-    static <T extends MobEntity> T out(ServerWorld w, EntityType<T> type, Vec3d to, double near, double far) {
+    /** So much higher or lower than what it comes for one comes out of the dark, if there is ground there; and so much, if there is none and it goes up through the air as others go through a meadow. */
+    private static final double LEVEL = 14.0, CLIMBS = 80.0;
+
+    /** Somebody of this kind comes out of the dark, so far from here; null if there is no ground there to come over. {@code climbs}: a tower is nothing to it. */
+    static <T extends MobEntity> T out(ServerWorld w, EntityType<T> type, Vec3d to, double near, double far, boolean climbs) {
         for (int tries = 0; tries < 30; tries++) {
             double a = w.random.nextDouble() * Math.PI * 2.0, r = near + w.random.nextDouble() * (far - near);
             BlockPos column = BlockPos.ofFloored(to.x + Math.cos(a) * r, to.y, to.z + Math.sin(a) * r);
@@ -104,7 +133,7 @@ final class Comers {
                 continue;
             }
             BlockPos at = w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, column);
-            if (Math.abs(at.getY() - to.y) > 14.0 || !w.getFluidState(at).isEmpty() || !w.getFluidState(at.down()).isEmpty() || w.isPlayerInRange(at.getX(), at.getY(), at.getZ(), 7.0)) {
+            if (Math.abs(at.getY() - to.y) > (climbs && tries >= 15 ? CLIMBS : LEVEL) || !w.getFluidState(at).isEmpty() || !w.getFluidState(at.down()).isEmpty() || w.isPlayerInRange(at.getX(), at.getY(), at.getZ(), 7.0)) {
                 continue;
             }
             T e = type.create(w);
@@ -125,7 +154,7 @@ final class Comers {
 
     /** One who goes straight to it on foot, through whatever there is. */
     boolean walks(ServerWorld w, EntityType<? extends SleeplessEntity> type, Prize p, int much, int takes) {
-        SleeplessEntity s = out(w, type, p.at(), 20.0, 27.0);
+        SleeplessEntity s = out(w, type, p.at(), 20.0, 27.0, true);
         if (s == null) {
             return false;
         }
@@ -136,7 +165,7 @@ final class Comers {
 
     /** One who flutters about it, and sips. */
     boolean flies(ServerWorld w, EntityType<? extends DreamMothEntity> type, Prize p, int takes) {
-        DreamMothEntity m = out(w, type, p.at(), 14.0, 20.0);
+        DreamMothEntity m = out(w, type, p.at(), 14.0, 20.0, false);
         if (m == null) {
             return false;
         }
@@ -165,6 +194,8 @@ final class Comers {
     // ------------------------------------------------------------------------------------------------ five ticks
 
     void tick(ServerWorld w, Prize at) {
+        this.asked = w.getTime();
+        LEAD.add(this);
         if (w.getTime() % 100L < 5L) {
             this.strays(w, at);
         }
@@ -193,13 +224,12 @@ final class Comers {
         }
     }
 
-    /** Whoever has come for it while somebody else led the game is sent away: what they are after nobody knows any more. */
+    /** Whoever has come for it while somebody else led the game is sent away: what they are after nobody knows any more. (Whoever has come for the next flower is none of its business.) */
     private void strays(ServerWorld w, Prize p) {
-        List<MobEntity> known = this.mobs();
         BlockPos at = BlockPos.ofFloored(p.at());
         for (MobEntity e : w.getEntitiesByClass(MobEntity.class, Box.of(p.at(), 100.0, 60.0, 100.0), e -> e instanceof HungryPhantomEntity || e instanceof SleeplessEntity s && s.pulls() && (s.pullsAt(at) || s instanceof SackThiefEntity || s instanceof DuskHareEntity))) {
-            if (!known.contains(e)) {
-                this.gone(w, e);
+            if (!led(e)) {
+                gone(w, e);
             }
         }
     }
@@ -218,7 +248,7 @@ final class Comers {
                 w.spawnParticles(p.spark(), o.last.x, o.last.y, o.last.z, 2, 0.3, 0.1, 0.3, 0.01);
             }
             if (f.squaredDistanceTo(at) > (OFF - 5.0) * (OFF - 5.0) || o.goes > GIVES_UP) {
-                this.gone(w, f);
+                gone(w, f);
                 this.all.remove(o);
             }
             return;
@@ -257,7 +287,7 @@ final class Comers {
                 w.spawnParticles(p.spark(), o.last.x, o.last.y + 0.2, o.last.z, 2, 0.2, 0.25, 0.2, 0.01);
             }
             if (s.squaredDistanceTo(p.at()) > (OFF - 4.0) * (OFF - 4.0) || o.goes > GIVES_UP) {
-                this.gone(w, s);
+                gone(w, s);
                 this.all.remove(o);
             }
             return;
@@ -325,7 +355,7 @@ final class Comers {
         w.playSound(null, to.x, to.y, to.z, p.heardBack(), SoundCategory.BLOCKS, 1.0F, 0.95F + w.random.nextFloat() * 0.1F);
     }
 
-    private void gone(ServerWorld w, MobEntity e) {
+    static void gone(ServerWorld w, MobEntity e) {
         w.spawnParticles(ModParticles.NIGHT_DUST, e.getX(), e.getBodyY(0.5), e.getZ(), 12, 0.3, 0.5, 0.3, 0.02);
         e.discard();
     }
@@ -339,7 +369,7 @@ final class Comers {
             if (o.e instanceof DreamMothEntity m) {
                 m.lured(null);
             } else if (!o.e.isRemoved()) {
-                this.gone(w, o.e);
+                gone(w, o.e);
             }
         }
         this.all.clear();

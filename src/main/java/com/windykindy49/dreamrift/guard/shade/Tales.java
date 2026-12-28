@@ -145,7 +145,7 @@ public final class Tales extends PersistentState {
             gone = NIGHT.getOrDefault(new Here(place, story.sign()), 0);
         } else {
             Told t = of(world.getServer()).told.get(story.sign());
-            gone = t == null || t.day() != Grounds.day(world) ? 0 : t.by();
+            gone = t == null || t.day() != Grounds.morning(world) ? 0 : t.by();
         }
         if (!LISTEN.isEmpty()) {
             synchronized (LISTEN) {
@@ -165,7 +165,7 @@ public final class Tales extends PersistentState {
             return;
         }
         Tales t = of(world.getServer());
-        long day = Grounds.day(world);
+        long day = Grounds.morning(world);
         t.told.values().removeIf(d -> d.day() != day);
         t.told.merge(story.sign(), new Told(day, more), (a, b) -> new Told(day, a.by() + b.by()));
         t.markDirty();

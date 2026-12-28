@@ -7,7 +7,28 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "dreamrift:sleep_incense"
+          "name": "dreamrift:sleep_incense",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "dreamrift:sleep_incense",
+              "properties": [
+                "burnt"
+              ],
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:block_state_property",
+                    "block": "dreamrift:sleep_incense",
+                    "properties": {
+                      "burnt": "0"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

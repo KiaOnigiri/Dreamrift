@@ -36,9 +36,11 @@ public final class Hearing implements GameEventListener {
     /** How near a step is heard, and how near anything is. */
     public static int NEAR = 8, FAR = 16;
     /** How much of the depth of a sleep the common noises take away: a step, a blow, a block set down, one broken, a door, a bang. */
-    public static double STEP = 0.55, BLOW = 2.6, SET = 3.6, BROKEN = 4.6, DOOR = 3.0, BANG = 45.0;
+    public static double STEP = 0.55, BLOW = 1.8, SET = 3.6, BROKEN = 4.6, DOOR = 3.0, BANG = 45.0;
     /** How loud it is beside one of iron when something strikes that is of light, of wool, or only a shadow: so do those who stand guard and are no smiths. */
     public static double SOFT = 0.12;
+    /** How loud a blow is on the First Cockerel, who is all feathers, beside one on anybody else; and how loud one is that hits whoever watches, and has them bite their lips. */
+    public static double FEATHERS = 0.15, BITES = 0.5;
     private static final Map<GameEvent, Double> LOUD = new HashMap<>();
 
     /** A blow with something that makes no sound is being struck: nothing of it is heard. */
@@ -169,7 +171,14 @@ public final class Hearing implements GameEventListener {
         if (on != null && on.isIn(BlockTags.DAMPENS_VIBRATIONS)) {
             return false;
         }
+        if (event == GameEvent.HIT_GROUND && who instanceof NightComer && !(who instanceof com.windykindy49.dreamrift.quiet.entity.DropEntity)) {
+            // (who comes through walls comes down off a step without a thud: only the drops fall so that one hears it)
+            return false;
+        }
         double loud = loud(event), far = at.distanceTo(Vec3d.ofCenter(this.bed));
+        if (event == GameEvent.ENTITY_DAMAGE) {
+            loud *= who instanceof com.windykindy49.dreamrift.quiet.entity.CockerelEntity ? FEATHERS : who instanceof PlayerEntity ? BITES : 1.0;
+        }
         boolean step = event == GameEvent.STEP || event == GameEvent.SWIM || event == GameEvent.FLAP;
         double near = NEAR * this.keen, most = FAR * this.keen;
         if (far > (step ? near : most)) {

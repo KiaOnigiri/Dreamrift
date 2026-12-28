@@ -1130,6 +1130,9 @@ public final class DevSelfTest {
         if (!skip.contains("g2")) {
             com.windykindy49.dreamrift.guard.watch.WatchTest2.script(server);
         }
+        if (!skip.contains("x1")) {
+            DevBreaks.script(server);
+        }
         if (!skip.contains("g5")) {
             com.windykindy49.dreamrift.guard.strange.StrangeTest1.script(server);
         }

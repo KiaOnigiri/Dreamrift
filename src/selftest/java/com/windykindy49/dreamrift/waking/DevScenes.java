@@ -213,12 +213,16 @@ final class DevScenes {
         after(30, () -> {
             Morning m = m();
             Yesterday y = (Yesterday)m.scene;
+            note("yesterday has gone out: " + y.passed() + ", the door is open: " + Doings.isOpen(ww(), m.shot.dreamt(y.door().at())) + ", glance " + y.glance() + ", rounds " + y.rounds());
             check("when it has gone out the door stands open", () -> y.passed() && Doings.isOpen(ww(), m.shot.dreamt(y.door().at())));
+            // a neighbour shuts it behind him
+            Doings.leaf(ww(), m.shot.dreamt(y.door().at()), false);
             p.setNoGravity(false);
             to(Vec3d.ofBottomCenter(m.shot.dreamt(y.door().inner())));
         });
         after(4, () -> {
             Morning m = m();
+            check("and it stays open, whoever would shut it", () -> Doings.isOpen(ww(), m.shot.dreamt(((Yesterday)m.scene).door().at())));
             to(Vec3d.ofBottomCenter(m.shot.dreamt(((Yesterday)m.scene).door().outer())));
         });
         after(14, () -> {

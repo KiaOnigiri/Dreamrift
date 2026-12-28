@@ -206,7 +206,8 @@ public final class OneNightFlowerEntity extends BlockEntity implements Comers.Pr
             return;
         }
         long today = Grounds.day(w), tod = w.getTimeOfDay() % 24000L;
-        if (this.planted < 0L) {
+        if (this.planted < 0L || this.planted > today) {
+            // (nobody knows when that was, or the clock has been set back since: as far as it has grown it has)
             this.planted = today - (long)Math.ceil(GROWS * stage / 3.0);
             this.markDirty();
         }
@@ -263,7 +264,7 @@ public final class OneNightFlowerEntity extends BlockEntity implements Comers.Pr
             return;
         }
         long tod = w.getTimeOfDay() % 24000L;
-        if (Grounds.day(w) > this.night || tod >= 23000L && !hurry || this.left <= 0 && (this.comers == null || this.comers.loaded() == 0)) {
+        if (Grounds.day(w) != this.night || (tod >= 23000L || tod < 12500L) && !hurry || this.left <= 0 && (this.comers == null || this.comers.loaded() == 0)) {
             this.shuts(w);
             return;
         }
@@ -399,7 +400,8 @@ public final class OneNightFlowerEntity extends BlockEntity implements Comers.Pr
         }
         n.putLong("planted", this.planted);
         n.putLong("night", this.night);
-        n.putInt("left", this.left);
+        // (what somebody is off with while the world is shut is back when it opens again: they are not)
+        n.putInt("left", this.comers == null ? this.left : Math.max(this.left, Math.min(DROPS, this.left + this.comers.carried())));
         n.putInt("since", this.since);
         n.putInt("next", this.next);
         n.putBoolean("blooms", this.blooms);

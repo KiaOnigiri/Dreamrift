@@ -11,6 +11,7 @@
     "DayRiftMixin",
     "DreamFleetingMixin",
     "EdgeMixin",
+    "FireMixin",
     "FishedMixin",
     "ForgeDamageMixin",
     "InspirationMixin",

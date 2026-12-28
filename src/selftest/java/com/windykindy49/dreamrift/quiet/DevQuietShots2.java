@@ -39,6 +39,7 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
@@ -60,6 +61,11 @@ final class DevQuietShots2 {
 
     private static Vec3d on(double x, double y, double z) {
         return Vec3d.ofBottomCenter(duty.island.here).add(lawn).add(x, y, z);
+    }
+
+    /** Puts whoever looks on with their feet there. */
+    private static void stands(ServerPlayerEntity p, Vec3d feet, Vec3d at) {
+        place(p, feet.add(0.0, 1.62, 0.0), at);
     }
 
     private static void faces(Entity e, float yaw) {
@@ -104,11 +110,12 @@ final class DevQuietShots2 {
                 v.refreshPositionAndAngles(b.getX() - 1.0 + i * 1.5, b.getY(), b.getZ() + 0.5, 180.0F, 0.0F);
                 v.setVillagerData(v.getVillagerData().withProfession(new VillagerProfession[]{VillagerProfession.FARMER, VillagerProfession.LIBRARIAN, VillagerProfession.BUTCHER}[i]));
                 v.setAiDisabled(true);
-                w.spawnEntity(v);
-                faces(v, 180.0F);
                 if (i == 0) {
                     v.addCommandTag(Restless.BADLY);
-                } else if (i == 2) {
+                }
+                w.spawnEntity(v);
+                faces(v, 180.0F);
+                if (i == 2) {
                     Restless.rests(v);
                 }
             }
@@ -117,17 +124,17 @@ final class DevQuietShots2 {
             w.setBlockState(b.add(-2, 0, 2), QuietThings.UNFADING.getDefaultState());
             w.setBlockState(b.add(-4, 0, 2), QuietThings.EGG.getDefaultState());
             w.setTimeOfDay(w.getTimeOfDay() / 24000L * 24000L + 1200L);
-            place(p, Vec3d.ofBottomCenter(b).add(0.4, 0.0, -2.8), Vec3d.ofBottomCenter(b).add(0.4, 1.3, 0.0));
+            stands(p, Vec3d.ofBottomCenter(b).add(0.4, 0.0, -2.8), Vec3d.ofBottomCenter(b).add(0.4, 1.3, 0.0));
         });
         settled(30);
         shot("q2_rings", 6);
-        server("closer", 6, p -> place(p, Vec3d.ofBottomCenter(b).add(-0.8, 0.0, -1.0), Vec3d.ofBottomCenter(b).add(-1.5, 1.5, 0.0)));
+        server("closer", 6, p -> stands(p, Vec3d.ofBottomCenter(b).add(-0.8, 0.0, -1.0), Vec3d.ofBottomCenter(b).add(-1.5, 1.5, 0.0)));
         shot("q2_ring_near", 4);
-        server("the vane", 8, p -> place(p, Vec3d.ofBottomCenter(b).add(1.6, 0.0, 0.2), Vec3d.ofBottomCenter(b).add(3.0, 0.8, 2.0)));
+        server("the vane", 8, p -> stands(p, Vec3d.ofBottomCenter(b).add(1.6, 0.0, 0.2), Vec3d.ofBottomCenter(b).add(3.0, 0.8, 2.0)));
         shot("q2_vane", 6);
         server("the candles", 8, p -> {
             p.getServerWorld().setTimeOfDay(p.getServerWorld().getTimeOfDay() / 24000L * 24000L + 15000L);
-            place(p, Vec3d.ofBottomCenter(b).add(-2.6, 0.0, -0.4), Vec3d.ofBottomCenter(b).add(-3.0, 0.3, 2.0));
+            stands(p, Vec3d.ofBottomCenter(b).add(-2.6, 0.0, -0.4), Vec3d.ofBottomCenter(b).add(-3.0, 0.3, 2.0));
         });
         shot("q2_unfading", 30);
         server("the man with the cart", 40, p -> {
@@ -138,15 +145,15 @@ final class DevQuietShots2 {
             m.setAiDisabled(true);
             who[0] = m;
             p.getServerWorld().setTimeOfDay(p.getServerWorld().getTimeOfDay() / 24000L * 24000L + 23600L);
-            place(p, Vec3d.ofBottomCenter(b).add(-1.6, 0.0, -9.2), Vec3d.ofBottomCenter(b).add(0.4, 1.0, -5.0));
+            stands(p, Vec3d.ofBottomCenter(b).add(-1.6, 0.0, -9.2), Vec3d.ofBottomCenter(b).add(0.4, 1.0, -5.0));
         });
         shot("q2_man", 8);
-        server("the man from the side", 10, p -> place(p, Vec3d.ofBottomCenter(b).add(4.4, 0.0, -5.0), Vec3d.ofBottomCenter(b).add(0.2, 0.9, -5.2)));
+        server("the man from the side", 10, p -> stands(p, Vec3d.ofBottomCenter(b).add(4.4, 0.0, -5.0), Vec3d.ofBottomCenter(b).add(0.2, 0.9, -5.2)));
         shot("q2_man_side", 6);
-        server("his face", 10, p -> place(p, Vec3d.ofBottomCenter(b).add(0.4, 0.0, -7.6), Vec3d.ofBottomCenter(b).add(0.0, 1.7, -5.5)));
+        server("his face", 10, p -> stands(p, Vec3d.ofBottomCenter(b).add(0.4, 0.0, -7.6), Vec3d.ofBottomCenter(b).add(0.0, 1.7, -5.5)));
         shot("q2_man_face", 6);
         server("he trades", 12, p -> {
-            place(p, Vec3d.ofBottomCenter(b).add(0.4, 0.0, -7.8), Vec3d.ofBottomCenter(b).add(0.0, 1.5, -5.5));
+            stands(p, Vec3d.ofBottomCenter(b).add(0.4, 0.0, -7.8), Vec3d.ofBottomCenter(b).add(0.0, 1.5, -5.5));
             p.getInventory().setStack(0, new ItemStack(QuietGear.HOUR, 24));
             who[0].interact(p, Hand.MAIN_HAND);
         });
@@ -159,7 +166,7 @@ final class DevQuietShots2 {
         // what is worn
         server("a cap", 10, p -> {
             p.equipStack(EquipmentSlot.HEAD, new ItemStack(QuietGear.CAP));
-            place(p, Vec3d.ofBottomCenter(b).add(0.0, 0.0, 4.0), Vec3d.ofBottomCenter(b).add(0.0, 1.6, 9.0));
+            stands(p, Vec3d.ofBottomCenter(b).add(0.0, 0.0, 4.0), Vec3d.ofBottomCenter(b).add(0.0, 1.6, 9.0));
         });
         step("from without", c -> c.options.setPerspective(Perspective.THIRD_PERSON_FRONT), null, 0, 10, "q2_cap");
         server("a mask", 8, p -> p.equipStack(EquipmentSlot.HEAD, new ItemStack(QuietGear.MASK)));
@@ -186,7 +193,7 @@ final class DevQuietShots2 {
             who[1].refreshPositionAndAngles(b.getX() + 0.5, b.getY(), b.getZ() + 6.5, 180.0F, 0.0F);
             who[1].setAiDisabled(true);
             faces(who[1], 200.0F);
-            place(p, Vec3d.ofBottomCenter(b).add(-0.4, -0.9, 4.6), Vec3d.ofBottomCenter(b).add(0.0, 0.3, 6.0));
+            stands(p, Vec3d.ofBottomCenter(b).add(-0.4, -0.9, 4.6), Vec3d.ofBottomCenter(b).add(0.0, 0.3, 6.0));
         });
         shot("q2_chick", 6);
         server("things in hand", 6, p -> {
@@ -277,7 +284,7 @@ final class DevQuietShots2 {
             cock(4.0, 1.6, 4.4, 0.8, 8, "q2_cock_lies");
             when("once more", () -> duty.cock.state() == CockerelEntity.BREATHES && duty.cock.since > 16, 6000);
             server("a cloth", 7, p -> {
-                place(p, duty.cock.getPos().add(1.8, 0.0, 1.8), duty.cock.getPos().add(0.0, 3.6, 0.0));
+                stands(p, duty.cock.getPos().add(1.8, 0.0, 1.8), duty.cock.getPos().add(0.0, 3.6, 0.0));
                 duty.cock.covers(p, 14);
             });
             cock(4.6, 1.6, 4.8, 3.0, 2, "q2_cock_cloth");
@@ -375,7 +382,7 @@ final class DevQuietShots2 {
             }
             ((ChairBlock.Kept)w.getBlockEntity(chair)).owner = p.getUuid();
             p.getInventory().clear();
-            place(p, Vec3d.ofBottomCenter(chair).add(0.0, 0.0, kind == 2 ? -1.2 : 1.4), Vec3d.ofBottomCenter(b));
+            stands(p, Vec3d.ofBottomCenter(chair).add(0.0, 0.0, kind == 2 ? -1.2 : 1.4), Vec3d.ofBottomCenter(b));
         });
         settled(30);
         String n = kind == 0 ? "candle" : kind == 1 ? "egg" : "garden";
@@ -513,7 +520,7 @@ final class DevQuietShots2 {
         server("in one's arms", 10, p -> {
             p.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
             who[0].interact(p, Hand.MAIN_HAND);
-            place(p, Vec3d.ofBottomCenter(duty.island.here).add(4.0, 0.0, -6.0), Vec3d.ofBottomCenter(duty.island.here).add(0.0, 1.0, 0.0));
+            stands(p, Vec3d.ofBottomCenter(duty.island.here).add(4.0, 0.0, -6.0), Vec3d.ofBottomCenter(duty.island.here).add(0.0, 1.0, 0.0));
         });
         shot("q3_snail_borne", 6);
         step("from without", c -> c.options.setPerspective(Perspective.THIRD_PERSON_FRONT), null, 0, 8, "q3_snail_borne_without");

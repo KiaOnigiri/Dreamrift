@@ -211,6 +211,11 @@ public final class Duty {
         return null;
     }
 
+    /** Whether somebody watches over this one, or is about to. */
+    public static boolean sleeps(Entity e) {
+        return ALL.containsKey(e.getUuid());
+    }
+
     /** The watch that is kept at this place of the quiet world. */
     public static Duty at(net.minecraft.world.World world, double x) {
         if (QuietWorld.is(world) && !world.isClient()) {
@@ -490,13 +495,14 @@ public final class Duty {
     /** Somebody leaves the island, as we have it: they wake on their chair, and nod off again if {@code again}. */
     private void out(Watcher w, SleepManager.Wake reason, boolean again) {
         ServerPlayerEntity p = this.player(w);
-        w.state = again ? Watcher.OUT : Watcher.GONE;
-        w.rest = AGAIN;
         if (p == null || !SleepManager.isAsleep(p)) {
             w.state = Watcher.GONE;
             return;
         }
+        // (off the chair they sit on there while they still count as being there: whoever gets up from one at any other time gives up the watch, see stands)
         p.stopRiding();
+        w.state = again ? Watcher.OUT : Watcher.GONE;
+        w.rest = AGAIN;
         SleepManager.wake(p, reason, 0.0F, null);
         SeatEntity.back(p, w.chair, w.yaw, !again);
     }
@@ -1305,6 +1311,11 @@ public final class Duty {
         if (this.phase == RUNS) {
             this.ward.hears(loud, at);
         }
+    }
+
+    /** Whether it is a child they have come to: by a cradle none of them strikes back, for that is where everybody learns it. */
+    public boolean gentle() {
+        return this.ward.cradle();
     }
 
     /** Where the head of the one who sleeps is. */

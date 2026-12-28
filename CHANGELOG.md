@@ -3,7 +3,7 @@
 What changed from version to version, the newest first. The in-game book says how each thing works; this says only what is new.
 (Versions before 0.28.0 are not listed here.)
 
-## After 1.4.0
+## 1.5.0
 
 **A chapter beside the way: The Quiet Hour.** Somebody sleeps badly, and there is a chair from which that can be mended. It stands open early, before the first boss, to whoever has slept by a headboard once.
 
@@ -17,14 +17,15 @@ What changed from version to version, the newest first. The in-game book says ho
 - **The night goes by the clock**, which is the moon. From ten till six every hour brings others: the Sleepless, mosquitoes, drops that leap all to one beat, somebody who is not to be seen but for the boards that give, draughts that put
   out the lamps and shadows that sit down on one's chest, thoughts that grow as they roll, a cat at four in the morning, alarm clocks on two feet. Walls are nothing to them, and no slower a way than a meadow; what a
   house is good for is its doors against the draught, its carpets against steps and its lamps against shadows.
-- **At six the First Cockerel comes**, vast, with the sun in his throat. He crows three times, and then everybody is awake. A crow can be stopped: with a pillow in his beak, a thread about his neck, a carpet over his head.
+- **At six the First Cockerel comes**, vast, with the sun in his throat. He crows three times, and then everybody is awake. A crow can be stopped: with a pillow in his beak, a thread about his neck, a carpet over his head;
+  one that is not gives him back some of his strength. The first hours of a night are for everybody, a child's night for whoever has a pillow; to see six o'clock by one who is grown, and to stand up to him, one has to come prepared.
   What he leaves is a weathervane: by night its beak turns to whatever steals up on one, and its crow at first light sends the undead running.
 - **Things need a quiet night as well.** A candle that burns through one goes out no more, and nightmares keep off from its light. A bed of plants grows to twice its size, as far as moths and snails have left it alone. And the cockerel lays
   an egg now and then: out of that comes somebody who is nowhere else to be found.
 - **It is paid.** For every hour a silver one, twice as many for a night without a stir, and in the morning the Night Watchman comes to the chair with his cart: felt soles, a night light, earplugs, a nightcap, and the plans of two guards,
   one that throws pillows and one that sings. A cat of one's own can go on duty. After ten watches the Sleepless give one's bed a wide berth, after a hundred the chair folds up, and with the tenth,
   the thirtieth and the hundredth there is room for two more guards.
-- 34 chapters in the dream book, 34 deeds in a tab of their own, more than 300 sounds, 117 numbers for a server to set; `/dreamrift quiet [on|off]`, and `quiet_hours` in `dreamrift.json`.
+- 34 chapters in the dream book, 34 deeds in a tab of their own, more than 300 sounds, 120 numbers for a server to set; `/dreamrift quiet [on|off]`, and `quiet_hours` in `dreamrift.json`.
 
 **Three more on the watch: out of the hotel, from under the bed, and out of a false morning.**
 
@@ -186,12 +187,14 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
 **Looks.**
 
 - The bogeyman, large and small, and his pencils, the one on the chair, the moth and the hamster are built of fewer and larger pieces, with fur in strands, folds and shadows in pixels one can see, one eye on each side of the head.
+- The diving bell is cast anew: copper gone green under its ledges, rivets one can count, a lamp behind bars.
+- The stitches by which one climbs up the quilt are long and thick, and do not swarm from afar.
 - Insomnia folded up looks like her: her face, her ruff, and on each wing an eye that is shut.
 - The dust of a dream is sparks, that of a nightmare crumbs and that of the night ash, each in a few whole pixels, and no soft round spots.
 - A companion's collar is a band about its neck, and does not hang in the air beside it.
 - The weight of the pendulum goes to and fro in the window of a clock as tall as a man.
 - Every word on a screen is of the size the game writes in. What is too long goes to and fro, as on the game's own buttons.
-- Wings, fringes and ribbons do not flicker any more: a dream moth's, a woven guardian's, those of the Sleepless.
+- Wings, fringes and ribbons do not flicker any more: a dream moth's, a woven guardian's, those of the Sleepless. Nor does anything that is thin on some forty blocks and on those who live in the deep.
 - The game's own beds are as fine from far off again as they are without the mod.
 
 **The dream book is another book.**
@@ -226,6 +229,14 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
 - The deed of the first wonder has its title.
 - A parrot on the shoulder of whoever nods off by a spindle, a pillow or a potion stays where they are, and is not lost in the dream.
 - A false awakening finds its way about in a home with rugs on all floors, with floors of slabs or with a little snow, and never comes back for ever to one in which it has nothing to show.
+- A trophy that stands in a dream is not lost under a path that is laid there after it.
+- Whoever is taken on the moment a dream begins opens their eyes where they are, and not ten seconds later.
+- The door that yesterday goes out by stands open for whoever goes after it, though a neighbour should shut it.
+- Everything that can be set down has been set down and broken again, by its tool and by hand, at each of its parts, by one who creates, and with what it stood on taken away. Leaves of the sleep tree can be had by shears or with
+  Silk Touch, onirite ore with Silk Touch, and Fortune brings more out of it. A moth lantern gives its pollen and a clam its pearl when it is taken up, and a cone of incense that has burnt halfway is no new one afterwards. The stone
+  owl is not lost to whoever strikes it with the bare hand. Shears go through cloth by the block as through wool. No piston takes one half of a wardrobe, a bath or a piano away from the other.
+- Planks, logs, panels, parquet, wallpaper, cloth, carpets, curtains, armchairs and leaves of the mod burn awake as the game's own do, and its wood and cloth heat a furnace. Doors, beds and whatever keeps something in it do
+  not burn. In dreams, on the plane and in the hotel no fire touches anything of the mod.
 - What stands about a spot of the plane is thought out beside the game: the first step onto it, a raft or a ruin no longer have the server stand still for a second or more.
 
 ## 1.3.1

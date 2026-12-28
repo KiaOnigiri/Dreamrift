@@ -846,6 +846,8 @@ final class NumbersTable {
         Numbers.expose("quiet.loud_door", com.windykindy49.dreamrift.quiet.Hearing.class, "DOOR", "How much of the depth of a sleep a door takes.", 0.0, 100.0);
         Numbers.expose("quiet.loud_bang", com.windykindy49.dreamrift.quiet.Hearing.class, "BANG", "How much of the depth of a sleep a blast takes.", 0.0, 100.0);
         Numbers.expose("quiet.soft_blow", com.windykindy49.dreamrift.quiet.Hearing.class, "SOFT", "How loud it is beside a blow of iron when light strikes, or wool, or a shadow.", 0.0, 1.0);
+        Numbers.expose("quiet.blow_on_the_cockerel", com.windykindy49.dreamrift.quiet.Hearing.class, "FEATHERS", "How loud a blow on the First Cockerel is beside one on anybody else.", 0.0, 1.0);
+        Numbers.expose("quiet.blow_on_a_watcher", com.windykindy49.dreamrift.quiet.Hearing.class, "BITES", "How loud a blow is that hits whoever watches, beside one on anybody else.", 0.0, 1.0);
         Numbers.expose("quiet.guard_costs", com.windykindy49.dreamrift.quiet.Guards.class, "PRICE", "How many drops of moonlight it takes to set a guard down on the island.", 0.0, 64.0);
         Numbers.expose("quiet.guard_mended", com.windykindy49.dreamrift.quiet.Guards.class, "MENDS", "How much strength a drop of moonlight gives back to a guard that lives.", 0.0, 200.0);
         Numbers.expose("quiet.pillow_hurts", com.windykindy49.dreamrift.quiet.PillowItem.class, "HARM", "How much harm a pillow does.", 0.0, 100.0);
@@ -912,6 +914,7 @@ final class NumbersTable {
         Numbers.expose("quiet.snail_turned", com.windykindy49.dreamrift.quiet.entity.SnailEntity.class, "TURNED", "How long a snail lies on its back, in ticks.");
         Numbers.expose("quiet.cockerel_life", com.windykindy49.dreamrift.quiet.entity.CockerelEntity.class, "LIFE", "How much life the First Cockerel has.", 20.0, 1024.0);
         Numbers.expose("quiet.cockerel_life_more", com.windykindy49.dreamrift.quiet.entity.CockerelEntity.class, "MORE", "And how much more for each who watches besides the first.", 0.0, 500.0);
+        Numbers.expose("quiet.cockerel_revives", com.windykindy49.dreamrift.quiet.entity.CockerelEntity.class, "REVIVES", "What part of his life a crow gives back to the First Cockerel that nobody has stopped.", 0.0, 1.0);
         Numbers.expose("quiet.cockerel_pecks", com.windykindy49.dreamrift.quiet.entity.CockerelEntity.class, "PECK", "What the beak of the First Cockerel does.", 0.0, 100.0);
         Numbers.expose("quiet.cockerel_stamps", com.windykindy49.dreamrift.quiet.entity.CockerelEntity.class, "STOMP", "What the foot of the First Cockerel does.", 0.0, 100.0);
         Numbers.expose("quiet.cockerel_breath", com.windykindy49.dreamrift.quiet.entity.CockerelEntity.class, "BREATH", "For how long the First Cockerel draws breath, in ticks.", 40.0, 1200.0);

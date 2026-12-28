@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -247,6 +248,15 @@ public final class DevShadeGuards {
         return use(new ItemStack(ShadeGuards.SHADOW_PIN), at.add(dx, -1, dz)).isAccepted();
     }
 
+    /** Pins it to the top of this block, so far from its corner. */
+    private static boolean pin(BlockPos on, double dx, double dz) {
+        p.getInventory().clear();
+        ItemStack one = new ItemStack(ShadeGuards.SHADOW_PIN);
+        holds(one);
+        Vec3d hit = new Vec3d(on.getX() + dx, on.getY() + ow.getBlockState(on).getOutlineShape(ow, on).getMax(Direction.Axis.Y), on.getZ() + dz);
+        return one.useOnBlock(new ItemUsageContext(p, Hand.MAIN_HAND, new BlockHitResult(hit, Direction.UP, on, false))).isAccepted();
+    }
+
     private static void swing() {
         hand.add(() -> p.swingHand(Hand.MAIN_HAND));
     }
@@ -294,6 +304,44 @@ public final class DevShadeGuards {
             DevDeepDoor.told(p);
             check("nobody has two of them", !pin(3, 0) && said("without") && pins() == 1);
             p.getInventory().clear();
+        });
+        after(3, () -> {
+            // ---- what will do for a floor
+            it().interact(p, Hand.MAIN_HAND);
+            for (BlockState floor : new BlockState[]{Blocks.GLASS.getDefaultState(), Blocks.OAK_SLAB.getDefaultState(), Blocks.DIRT_PATH.getDefaultState(), Blocks.SNOW.getDefaultState(), Blocks.WHITE_CARPET.getDefaultState()}) {
+                ow.setBlockState(at, floor, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                double top = floor.getOutlineShape(ow, at).getMax(Direction.Axis.Y);
+                check("it is pinned to " + Registries.BLOCK.getId(floor.getBlock()).getPath(), pin(at, 0.5, 0.5) && out() && Math.abs(it().getY() - at.getY() - top) < 0.001);
+                if (!floor.isOf(Blocks.WHITE_CARPET)) {
+                    it().interact(p, Hand.MAIN_HAND);
+                }
+            }
+        });
+        after(25, () -> {
+            check("and stays there, on a carpet as on the bare ground", out());
+            check("every pin that was pulled out has come back", pins() == 5);
+            Muster.enter(ow, at, p.getUuid(), "block.dreamrift.hungry_rug");
+            it().enters(ow);
+            check("where another guard is on the roll with this place that one keeps its line", "block.dreamrift.hungry_rug".equals(Muster.who(ow, at)));
+            Muster.leave(ow, at);
+            it().enters(ow);
+            it().interact(p, Hand.MAIN_HAND);
+            ow.setBlockState(at, Blocks.CHEST.getDefaultState());
+            check("a chest is no floor", !pin(at, 0.5, 0.5) && !out());
+            for (int y = 0; y < 3; y++) {
+                ow.setBlockState(at.add(0, y, 0), Blocks.AIR.getDefaultState());
+                ow.setBlockState(at.add(1, y, 0), Blocks.STONE.getDefaultState());
+            }
+            check("hard by a wall there is room for it as well", pin(at.down(), 0.97, 0.5) && out());
+            for (int y = 0; y < 3; y++) {
+                ow.setBlockState(at.add(1, y, 0), Blocks.AIR.getDefaultState());
+            }
+            it().interact(p, Hand.MAIN_HAND);
+            check("and once more in the middle", pin(0, 0) && out());
+        });
+        after(25, () -> {
+            check("and so have these two", pins() == 2);
+            p.getInventory().clear();
             p.setYaw(137.0F);
             p.setPitch(20.0F);
             p.setSneaking(true);
@@ -302,6 +350,7 @@ public final class DevShadeGuards {
         after(6, () -> {
             check("and then it is as they were", Math.abs(it().getYaw() - 137.0F) < 1.0F && Math.abs(it().getPitch() - 20.0F) < 1.0F && it().is(PinnedShadowEntity.SNEAKS));
             check("while nobody is about it lies", !it().up());
+            check("an arrow flies through it", it().canHit() && !it().canBeHitByProjectile());
             p.setSneaking(false);
             p.setYaw(0.0F);
             p.setPitch(0.0F);
@@ -323,6 +372,13 @@ public final class DevShadeGuards {
             check("it is turned to whom it has struck", it().at() == one && Math.abs(net.minecraft.util.math.MathHelper.wrapDegrees(it().getYaw() + 90.0F)) < 3.0F);
             check("nobody stands behind that blow, and beasts are let be", one.getAttacker() == null && one.getPrimeAdversary() == null && two.getHealth() == two.getMaxHealth());
             check("that is a deed", deed("shadow_struck"));
+            one.discard();
+            one = stand(EntityType.HUSK, 2.0, 0.0, false);
+            one.setCustomName(net.minecraft.text.Text.literal("Fred"));
+        });
+        after(30, DevShadeGuards::swing);
+        after(PinnedShadowEntity.LATE + 4, () -> {
+            check("whoever has a name is somebody's, and no guard lays a hand on them", !Foes.monster(one) && one.getHealth() == one.getMaxHealth());
             one.discard();
         });
         // ---- a tired arm
@@ -410,6 +466,12 @@ public final class DevShadeGuards {
         after(30, DevShadeGuards::swing);
         after(PinnedShadowEntity.LATE + 4, () -> {
             check("and with something in its hand it does not", ow.getBlockState(at.add(0, 1, 1)).get(net.minecraft.block.LeverBlock.POWERED));
+            holds(ItemStack.EMPTY);
+        });
+        after(30, DevShadeGuards::swing);
+        after(3, () -> holds(new ItemStack(Items.STICK)));
+        after(PinnedShadowEntity.LATE + 1, () -> {
+            check("nor if they have taken something in their hand since", ow.getBlockState(at.add(0, 1, 1)).get(net.minecraft.block.LeverBlock.POWERED));
             clearBlocks();
             // ---- somebody else
             her = DevDeepDoor.fake(server, "Stranger");
@@ -446,6 +508,15 @@ public final class DevShadeGuards {
             DevDeepDoor.told(p);
             check("nor can one be pinned down", !pin(0, 0) && said("without"));
             p.getInventory().clear();
+            // (where the sun has been told to stand still there is no morning, and yet one comes)
+            net.minecraft.world.GameRules.BooleanRule sun = ow.getGameRules().get(net.minecraft.world.GameRules.DO_DAYLIGHT_CYCLE);
+            boolean goes = sun.get();
+            sun.set(true, server);
+            long a = com.windykindy49.dreamrift.guard.night.Grounds.morning(ow);
+            sun.set(false, server);
+            long b = com.windykindy49.dreamrift.guard.night.Grounds.morning(ow);
+            sun.set(goes, server);
+            check("a morning is waited for by the sun, or, if that stands still, by the clock", a == com.windykindy49.dreamrift.guard.night.Grounds.day(ow) && b - (1L << 40) == ow.getTime() / 24000L);
             hour(23200L);
         });
         after(30, () -> {
@@ -458,6 +529,15 @@ public final class DevShadeGuards {
         after(50, () -> {
             check("the first light brings it home, and the pin with it", it() == null && pins() == 1 && !Shadows.without(DreamerState.of(p)) && Muster.of(server, p.getUuid()) == 0);
             hour(15000L);
+        });
+        after(3, () -> check("and again", pin(0, 0) && out()));
+        after(20, () -> {
+            day = ow.getTimeOfDay();
+            ow.setTimeOfDay(day - 48000L);
+        });
+        after(50, () -> {
+            check("a day of long ago is another day as well: it is home", it() == null && pins() == 1 && !Shadows.without(DreamerState.of(p)));
+            ow.setTimeOfDay(day);
         });
         after(3, () -> check("and again", pin(0, 0) && out()));
         after(20, () -> {
@@ -555,6 +635,23 @@ public final class DevShadeGuards {
                 it().tick();
             }
             note("the guards: a pinned shadow takes " + String.format("%.4f", (System.nanoTime() - t) / 2000.0 / 1.0E6) + " ms a tick");
+            for (int i = 0; i < 100; i++) {
+                double a = i * 2.4, r = 3.0 + i * 37 % 100 * 0.1;
+                stand(EntityType.HUSK, Math.cos(a) * r, Math.sin(a) * r, false);
+            }
+        });
+        after(3, () -> {
+            Vec3d eyes = Vec3d.ofCenter(at.up());
+            int[] asked = new int[1];
+            long t = System.nanoTime();
+            for (int k = 0; k < 20; k++) {
+                Foes.first(ow, eyes, 16.0, e -> {
+                    asked[0]++;
+                    return Foes.monster(e) && com.windykindy49.dreamrift.guard.Through.sees(ow, eyes, e);
+                });
+            }
+            note("the guards: twenty that look for one enemy among a hundred ask " + asked[0] + " times whether one is to be seen, and take " + String.format("%.3f", (System.nanoTime() - t) / 1.0E6) + " ms together");
+            check("they ask that of few", asked[0] >= 20 && asked[0] < 20 * 40);
         });
         after(3, () -> {
             clear(20);
@@ -662,6 +759,12 @@ public final class DevShadeGuards {
         });
         after(45, () -> {
             check("while nobody is about it is silent", !stand().telling() && stand().fresh() && ow.getBlockState(at).getComparatorOutput(ow, at) == 0);
+            guests(1, 6.0);
+            guests.get(0).getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(300.0);
+        });
+        after(45, () -> {
+            check("nor does it begin for one as great as the Wither", !stand().telling());
+            guests.get(0).discard();
             guests(5, 8.0);
         });
         until("enemies come, and it begins to read", 60, () -> stand().telling());
@@ -669,6 +772,8 @@ public final class DevShadeGuards {
             check("its candle burns, and a comparator knows the page", ow.getBlockState(at).get(Storyteller.TELLS) && ow.getLuminance(at) > 6 && ow.getBlockState(at).getComparatorOutput(ow, at) == 1);
             check("as many are called as it has pages", stand().called() == 3 && listen() == 3);
             check("no guard takes a listener for an enemy; the others it does", guests.stream().noneMatch(e -> Tales.listens(e) && Foes.monster(e)) && guests.stream().filter(Foes::monster).count() == 2);
+            ShadowShotEntity shot = new ShadowShotEntity(ow, Vec3d.ofCenter(at.up(2)), guests.stream().filter(Foes::monster).findFirst().orElseThrow(), 1.0F);
+            check("and what is shot at the others goes past those who listen", guests.stream().allMatch(e -> shot.canHit(e) != Tales.listens(e)));
         });
         until("they come and sit down", 130, () -> stand() != null && stand().sit() == 3);
         after(2, () -> {
@@ -832,6 +937,17 @@ public final class DevShadeGuards {
                 StorytellerEntity.tick(ow, at, ow.getBlockState(at), stand());
             }
             note("the guards: a storyteller at rest takes " + String.format("%.4f", (System.nanoTime() - t) / 2000.0 / 1.0E6) + " ms a tick");
+            // (blown up it may leave nothing of itself; and one whose guards keep what they have must not be the worse off for that)
+            Dreamer him = DreamerState.of(p);
+            String bogey = him.memory.getString("bogey");
+            for (String beaten : new String[]{"", "beaten"}) {
+                him.memory.putString("bogey", beaten);
+                List<ItemStack> left = ow.getBlockState(at).getDroppedStacks(new net.minecraft.loot.context.LootContextParameterSet.Builder(ow).add(net.minecraft.loot.context.LootContextParameters.ORIGIN, Vec3d.ofCenter(at))
+                    .add(net.minecraft.loot.context.LootContextParameters.TOOL, ItemStack.EMPTY).add(net.minecraft.loot.context.LootContextParameters.EXPLOSION_RADIUS, 1000000.0F)
+                    .add(net.minecraft.loot.context.LootContextParameters.BLOCK_ENTITY, stand()));
+                check("blown to pieces it leaves the book, whoever has set it" + (beaten.isEmpty() ? "" : ", and if they have beaten the Bogey"), left.stream().filter(b -> b.isOf(Items.WRITTEN_BOOK)).count() == 1);
+            }
+            him.memory.putString("bogey", bogey);
             Block.dropStacks(ow.getBlockState(at), ow, at, stand(), p, ItemStack.EMPTY);
             ow.setBlockState(at, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
             check("broken, it leaves itself and the book", dropped(ShadeGuards.STORYTELLER_ITEM) == 1 && dropped(Items.WRITTEN_BOOK) == 1);

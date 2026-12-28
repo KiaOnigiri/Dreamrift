@@ -29,7 +29,8 @@ public final class GuardArrow extends ArrowEntity {
 
     @Override
     protected boolean canHit(Entity e) {
-        return super.canHit(e) && (!(e instanceof LivingEntity l) || this.guard == null || this.guard.wants(l));
+        // (whoever looks on does not know whom it is meant for: to them it flies on till it is gone, and does not bounce off somebody it only passes)
+        return super.canHit(e) && (!(e instanceof LivingEntity l) || this.guard != null && this.guard.wants(l));
     }
 
     @Override

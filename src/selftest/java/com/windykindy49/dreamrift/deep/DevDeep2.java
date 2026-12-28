@@ -302,7 +302,11 @@ public final class DevDeep2 {
             Diver.of(p).memory = Diver.of(p).most();
             before = Diver.of(p).memory;
         });
-        after(600, () -> {
+        for (int i = 0; i < 30; i++) {
+            // (what swims by there and touches one takes some of it too: that is not what is looked at here)
+            after(20, () -> deep.getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class, p.getBoundingBox().expand(40.0), e -> true).forEach(net.minecraft.entity.Entity::discard));
+        }
+        after(0, () -> {
             float took = before - Diver.of(p).memory;
             note("in the suit half a minute of the Twilight took " + took);
             check("in the whole suit the water takes half as much", () -> Math.abs(took - Memory.TWILIGHT_TAKES / 4.0F) < 0.3F);

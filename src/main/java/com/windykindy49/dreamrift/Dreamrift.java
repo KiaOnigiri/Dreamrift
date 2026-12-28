@@ -113,6 +113,7 @@ public final class Dreamrift implements ModInitializer {
         com.windykindy49.dreamrift.guard.night.NightGuards.init();
         com.windykindy49.dreamrift.guard.shade.ShadeGuards.init();
         com.windykindy49.dreamrift.guard.kept.KeptThings.init();
+        com.windykindy49.dreamrift.core.Burning.init();
         if (System.getProperty("dreamrift.selftest") != null) {
             try {
                 Class.forName("com.windykindy49.dreamrift.DevSelfTest").getMethod("init").invoke(null);

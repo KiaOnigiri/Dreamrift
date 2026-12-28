@@ -121,9 +121,10 @@ final class DevQuietNight {
         after(3, () -> {
             check("whoever is struck where they sit wakes at once, and has all that is theirs", !SleepManager.isAsleep(three) && three.getWorld() == ow && pockets(three).equals(had[2]) && three.getHealth() < three.getMaxHealth());
             check("the cat sleeps on for a while", Duty.all().contains(second) && second.phase == Duty.RUNS);
+            check("and is not gone, though it is nobody's, as long as somebody watches over it", cat.cannotDespawn() && !cat.isTamed());
         });
         until("and then wakes, since nobody is there", 400, () -> !Duty.all().contains(second));
-        after(1, () -> check("nothing hangs about the cat", !cat.hasStatusEffect(ModEffects.SLEEP) && !cat.isInSleepingPose() && second.phase == Duty.OVER));
+        after(1, () -> check("nothing hangs about the cat", !cat.hasStatusEffect(ModEffects.SLEEP) && !cat.isInSleepingPose() && second.phase == Duty.OVER && !cat.cannotDespawn()));
         // ---- and the night goes on
         after(1, () -> {
             lowest = 100;
