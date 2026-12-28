@@ -154,8 +154,9 @@ final class DevQuietGoods {
             thief = come(Hours.Who.THIEF, 0, 9);
         });
         until("a thief gets to it, and gets hold of something", 700, () -> thief.laden());
-        after(1, () -> {
-            check("he has it in his tongs", thief.getMainHandStack().isOf(QuietMore.TONGS_FULL) && thief.state() == ThiefEntity.RUNS_OFF);
+        // (he takes it on one tick, and turns to go on the next)
+        after(2, () -> {
+            check("he has it in his tongs: " + thief.getMainHandStack() + ", he does " + thief.state(), thief.getMainHandStack().isOf(QuietMore.TONGS_FULL) && thief.state() == ThiefEntity.RUNS_OFF);
             was = duty.ward.left();
         });
         after(20, () -> {
@@ -288,6 +289,8 @@ final class DevQuietGoods {
             check("in the air it costs it strength: " + moth.strength(), moth.strength() < was);
             check("and the game does not take whoever rides it for somebody who hangs there by themselves", moth.hasNoGravity());
             moth.setPosition(moth.getX(), moth.getY() + 140.0, moth.getZ());
+            // (whoever sits on it is taken along at the next tick only)
+            moth.updatePassengerPosition(p);
             p.stopRiding();
             net.minecraft.entity.effect.StatusEffectInstance dust = p.getStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOW_FALLING);
             check("whoever gets off high up comes down as a feather all the way", dust != null && dust.getDuration() > 380);

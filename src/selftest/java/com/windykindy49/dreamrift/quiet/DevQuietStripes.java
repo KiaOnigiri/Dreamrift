@@ -42,7 +42,9 @@ import net.minecraft.util.math.Vec3d;
 
 /** q14: what those who stand guard learn by it: who has a night more to its name after a watch, and who has not; what is forgotten and what is not; and how one tells one of them how to go on. */
 final class DevQuietStripes {
-    private static BlockPos b, owl, thrower, far;
+    /** (known from the first: where everything stands is reckoned from it before the first step is taken) */
+    private static final BlockPos b = new BlockPos(5500, 150, 600);
+    private static BlockPos owl, thrower, far;
     private static ServerPlayerEntity p, other;
     private static PlushEntity plush;
 
@@ -67,7 +69,6 @@ final class DevQuietStripes {
     static void script(MinecraftServer server) {
         after(1, () -> {
             DevSelfTest.night();
-            b = new BlockPos(5500, 150, 600);
             DevHouses.hold(ow, b, true);
             DevHouses.land(ow, b, 40);
             p = DevQuiet.guest(server, "Sergeant", b);
