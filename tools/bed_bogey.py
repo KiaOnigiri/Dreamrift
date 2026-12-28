@@ -108,26 +108,6 @@ LOWER = ('----------------4---',
          '21322132213221322132')
 
 
-def skirts(m, part, name, y, half, long, tilt, corner=8, sides='fbrl', corners=('fl', 'fr', 'bl', 'br')):
-    """Hair that stands away from a body all round: a sheet to each side and one over each corner. half: of the body, to x and to z."""
-    hx, hz = half
-    for k, (side, a) in enumerate((('f', 0), ('r', 90), ('b', 180), ('l', 270))):
-        if side not in sides:
-            continue
-        w = 2 * (hx if side in 'fb' else hz)
-        x, z = {'f': (0, -hz), 'b': (0, hz), 'l': (hx, 0), 'r': (-hx, 0)}[side]
-        n = f'{name}_{side}'
-        own = f'{name}_{("f" if "f" in sides else "b") if side in "fb" else "l"}'
-        m.part(n, part, (x, y, z), (-tilt, {'f': 0, 'l': -90, 'b': 180, 'r': 90}[side], 0))
-        m.box(n, n if own not in m.at else n, (-w / 2, 0, 0), (int(w), long, 0), **({'like': own} if own in m.at else {}))
-    for n, x, z, a in (('fl', 1, -1, -45), ('fr', -1, -1, 45), ('bl', 1, 1, -135), ('br', -1, 1, 135)):
-        if n not in corners:
-            continue
-        q, own = f'{name}_{n}', f'{name}_{corners[0]}'
-        m.part(q, part, (x * (hx - 1), y, z * (hz - 1)), (-tilt - 3, a, 0))
-        m.box(q, q, (-corner / 2, 0, 0), (corner, long, 0), **({'like': own} if own in m.at else {}))
-
-
 # ================================================================== large: 59 of his texels high
 m = Model('bogey', 256, 128)
 m.part('body', None, (0, 24, 0))
