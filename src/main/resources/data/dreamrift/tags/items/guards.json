@@ -13,11 +13,39 @@
       "required": false
     },
     {
+      "id": "dreamrift:moon_bulb",
+      "required": false
+    },
+    {
       "id": "dreamrift:sentinel_spindle",
       "required": false
     },
     {
+      "id": "dreamrift:watch_candle",
+      "required": false
+    },
+    {
       "id": "dreamrift:hollow_guard",
+      "required": false
+    },
+    {
+      "id": "dreamrift:nowhere_door",
+      "required": false
+    },
+    {
+      "id": "dreamrift:hungry_rug",
+      "required": false
+    },
+    {
+      "id": "dreamrift:scarecrow",
+      "required": false
+    },
+    {
+      "id": "dreamrift:shadow_pin",
+      "required": false
+    },
+    {
+      "id": "dreamrift:storyteller",
       "required": false
     }
   ]

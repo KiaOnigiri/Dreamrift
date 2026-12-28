@@ -123,7 +123,8 @@ public final class Stride {
     public void heads(Vec3d to, double pace) {
         this.leaves();
         if (this.who.age % 8 == 0 || this.who.getNavigation().isIdle()) {
-            this.who.getNavigation().startMovingTo(to.x, to.y, to.z, pace);
+            // (to the very spot: left to itself it would think a block off near enough)
+            this.who.getNavigation().startMovingAlong(this.who.getNavigation().findPathTo(BlockPos.ofFloored(to), 0), pace);
         }
     }
 

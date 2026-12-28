@@ -32,6 +32,7 @@ _NUMBERS = (
     ('Hearing.java', 'BROKEN', 'loud_block_broken', 'How much of the depth of a sleep a block takes that is broken.', (0, 100)),
     ('Hearing.java', 'DOOR', 'loud_door', 'How much of the depth of a sleep a door takes.', (0, 100)),
     ('Hearing.java', 'BANG', 'loud_bang', 'How much of the depth of a sleep a blast takes.', (0, 100)),
+    ('Hearing.java', 'SOFT', 'soft_blow', 'How loud it is beside a blow of iron when light strikes, or wool, or a shadow.', (0, 1)),
     ('Guards.java', 'PRICE', 'guard_costs', 'How many drops of moonlight it takes to set a guard down on the island.', (0, 64)),
     ('Guards.java', 'MENDS', 'guard_mended', 'How much strength a drop of moonlight gives back to a guard that lives.', (0, 200)),
     ('PillowItem.java', 'HARM', 'pillow_hurts', 'How much harm a pillow does.', (0, 100)),

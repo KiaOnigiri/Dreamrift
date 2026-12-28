@@ -2,7 +2,9 @@ package com.windykindy49.dreamrift.guard.strange;
 
 import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.guard.strange.HungryRugBlock.Mood;
 import com.windykindy49.dreamrift.guard.watch.HollowGuardEntity;
 import com.windykindy49.dreamrift.guard.watch.Owls;
@@ -156,7 +158,7 @@ public class HungryRugEntity extends StrangeBlockEntity {
     /** Whether it would have this one at all. Whoever goes on tiptoe is not noticed, guards leave each other alone, and other people are none of its business unless it has been told. */
     private boolean likes(LivingEntity e) {
         return e.isAlive() && !e.isRemoved() && !e.isSpectator() && (e instanceof MobEntity || e instanceof PlayerEntity p && !p.getAbilities().creativeMode) && !(e instanceof HollowGuardEntity)
-            && !Foes.boss(e) && e.getWidth() <= WIDEST && e.getHeight() <= HIGHEST && !e.hasVehicle() && !e.isSneaking() && !(e instanceof MobEntity m && m.isAiDisabled()) && !Sway.has(e)
+            && !Foes.boss(e) && e.getWidth() <= WIDEST && e.getHeight() <= HIGHEST && !e.hasVehicle() && !e.isSneaking() && !(e instanceof MobEntity m && (m.isAiDisabled() || !Mind.lets(m, Mind.Way.HELD))) && !Sway.has(e)
             && (this.wild || !Foes.stranger(e, this.owner()) || this.minds(e));
     }
 
@@ -223,7 +225,7 @@ public class HungryRugEntity extends StrangeBlockEntity {
             world.addSyncedBlockEvent(this.pos, this.getCachedState().getBlock(), SQUEEZES, 0);
             this.say(world, Strange.RUG_SQUEEZES, 0.7F, 0.9F + world.random.nextFloat() * 0.2F);
             if (this.foe && SQUEEZE > 0.0 && e.getHealth() > SQUEEZE + 0.5) {
-                e.damage(world.getDamageSources().create(Strange.SQUEEZED), (float)SQUEEZE);
+                Through.softly(e, world.getDamageSources().create(Strange.SQUEEZED), (float)SQUEEZE);
             }
         }
         if (world.getTime() >= this.until) {

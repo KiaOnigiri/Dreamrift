@@ -3,7 +3,9 @@ package com.windykindy49.dreamrift.guard.strange;
 import com.windykindy49.dreamrift.core.Deeds;
 import com.windykindy49.dreamrift.entity.UninvitedEntity;
 import com.windykindy49.dreamrift.guard.Foes;
+import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.guard.watch.Owls;
 import com.windykindy49.dreamrift.waking.Straw;
 import java.util.HashSet;
@@ -48,7 +50,7 @@ import net.minecraft.world.WorldEvents;
 public class ScarecrowEntity extends StrangeBlockEntity {
     /** How far from its poles it goes, and how long after one of them it goes for the next, in ticks; whoever has more life left than MIGHT is too much for it; and what it costs a player. */
     public static double REACH = 16.0, MIGHT = 40.0, HARM = 8.0;
-    public static int EVERY = 240;
+    public static int EVERY = 600;
     /** How far about it nobody tramples a field, or eats what grows there, or comes down on anybody out of the sky. */
     public static int FIELD = 9;
     /** So high it is with its hat on. */
@@ -233,7 +235,7 @@ public class ScarecrowEntity extends StrangeBlockEntity {
         boolean foe = e instanceof MobEntity m ? (Foes.monster(e) || Owls.dreamt(world) && Foes.uninvited(e)) && !e.hasCustomName() && !e.hasVehicle() && !m.isLeashed() && !m.isAiDisabled()
             && !(e instanceof ZombieVillagerEntity z && z.isConverting())
             : this.getCachedState().get(ScarecrowBlock.STRANGERS) && Foes.stranger(e, this.owner()) && fair(world.getServer());
-        return foe && !Foes.boss(e) && !Sway.has(e) && e.getHealth() <= MIGHT && ground(world, e) != null && sees(world, this.eyes(), e) && !watched(world, e.getPos(), e.getHeight(), e);
+        return foe && !Foes.boss(e) && !Sway.has(e) && e.getHealth() <= MIGHT && ground(world, e) != null && Through.sees(world, this.eyes(), e) && !watched(world, e.getPos(), e.getHeight(), e);
     }
 
     /** What this one stands on, or flies a little above; null if there is nothing of the kind. */
@@ -256,7 +258,7 @@ public class ScarecrowEntity extends StrangeBlockEntity {
         } else {
             // (nobody has seen what became of them: there is nothing left, and nothing to be had for it)
             leaves((MobEntity)e);
-            e.discard();
+            Mind.of((MobEntity)e).leave();
         }
         this.straw = at;
         this.say(world, at, Strange.STRAW_TAKES, 0.9F);

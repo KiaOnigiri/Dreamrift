@@ -17,6 +17,10 @@
     {
       "id": "dreamrift:hollow_guard",
       "required": false
+    },
+    {
+      "id": "dreamrift:pinned_shadow",
+      "required": false
     }
   ]
 }

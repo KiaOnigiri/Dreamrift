@@ -183,7 +183,7 @@ public class Storyteller extends BlockWithEntity {
                 no = "not_yours";
             }
         } else if (!e.telling() && !e.begins(w, true)) {
-            no = e.fresh() ? null : "told";
+            no = e.voice(w) <= 0 ? "hoarse" : e.fresh() ? null : "told";
         }
         if (no != null) {
             p.sendMessage(Text.translatable("message.dreamrift.storyteller." + no), true);

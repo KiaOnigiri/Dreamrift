@@ -19,6 +19,12 @@ STONE = Stuff(DREAMSTONE, n=24, round=0.50, contrast=1.10, grain=(2.4, 0.045), r
 PALE = STONE.but(ramp=('3a3266', '5a4f8c', '7f74ae', 'a298cc', 'bfb5e2', 'd8d0f2', 'eee9fc', 'fffdff'), n=24, lift=0.02)
 DARK = STONE.but(ramp=('140f2a', '221a42', '352b5e', '4c407c', '67599a', '867ab6', 'aba0d4'), n=22, round=0.6, contrast=1.3)
 GLASS = tones('4b5a9c', '7f93d0', 'aebff0', 'cfdcfc', 'e9f0ff', 'ffffff', n=12)
+BRASS = [(*c, 255) for c in ((0x6b, 0x45, 0x12), (0xa8, 0x75, 0x2a), (0xdc, 0xae, 0x4c), (0xf7, 0xe3, 0x9a))]
+RING = ('.332.',                                                              # the lens before one eye: a ring of brass, and in it one gleam
+        '3g..2',
+        '3...1',
+        '2...1',
+        '.111.')
 HOLE = [(3, 2, 8, 255), (6, 4, 14, 255), (10, 7, 22, 255)]                     # what the eyes are: nothing at all, and a little of the night at its edge
 CLEAR = (0, 0, 0, 0)
 
@@ -51,6 +57,7 @@ def stone_owl():
     f.lay(['left_wing', 'right_wing'], STONE.but(round=0.3, lift=0.05, shade=0.16, rim=0.10))
     f.lay(['beak'], DARK.but(lift=0.04, rim=0.16))
     f.lay(['left_lid', 'right_lid'], STONE.but(round=0.0, lift=0.04, shade=0.10, grain=(1.5, 0.02)))
+    f.lay(['lens'], STONE.but(solid=False))                                      # (it is not always there, and throws no shade)
     f.paint()
     glow = Image.new('RGBA', (64, 64), CLEAR)
     def shine(t, k):
@@ -61,6 +68,11 @@ def stone_owl():
     def finish(t):
         b = t.part.split('.')[0]
         side = t.face not in ('top', 'bottom')
+        if b == 'lens':
+            if t.face in ('front', 'back'):
+                c = RING[t.fy][t.fx]
+                return CLEAR if c == '.' or c == 'g' and t.face == 'back' else (0xe9, 0xf0, 0xff, 255) if c == 'g' else BRASS[int(c)]
+            return CLEAR if (t.fy if side else t.fx) in (0, 4) else BRASS[{'top': 3, 'bottom': 0}.get(t.face, 2 if t.face == 'left' else 1)]
         if b in ('left_disc', 'right_disc') and t.face == 'front':
             x, y = abs(t.lx) - 2.5, t.ly + 2.5                                        # from the middle of the eye, outward and down
             if max(abs(x), abs(y)) < 1.6:

@@ -11,6 +11,7 @@ import com.windykindy49.dreamrift.entity.WanderingNightmareEntity;
 import com.windykindy49.dreamrift.guard.shade.Tales;
 import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.plane.Plane;
+import com.windykindy49.dreamrift.quiet.QuietWorld;
 import com.windykindy49.dreamrift.waking.WakingWorld;
 import java.util.Collections;
 import java.util.HashMap;
@@ -100,6 +101,15 @@ public final class Foes {
         return till != null;
     }
 
+    /** A watch is over, and nothing lies about on its island any more. */
+    static void over(int place) {
+        DOWN.forEach((world, there) -> {
+            if (QuietWorld.is(world)) {
+                there.keySet().removeIf(at -> QuietWorld.placeAt(at.getX()) == place);
+            }
+        });
+    }
+
     /** Points somebody out to every guard about, for so many ticks. */
     public static void mark(LivingEntity e, int ticks) {
         MARKED.merge(e, e.getWorld().getTime() + ticks, Math::max);
@@ -115,22 +125,27 @@ public final class Foes {
         return e instanceof Monster && !boss(e) && e.isAlive() && !e.isSpectator() && !Slumber.sleeps(e) && !Tales.listens(e) && !(e instanceof Tameable t && t.getOwnerUuid() != null);
     }
 
+    /** The same, for one who strikes with this: a monster that feels it. */
+    public static boolean monster(LivingEntity e, Comer.Blow with) {
+        return monster(e) && (!(e instanceof Comer c) || c.feels(with));
+    }
+
     /** Whoever has walked into a dream unasked. He harms nobody with his hands; it is what he takes away. */
     public static boolean uninvited(LivingEntity e) {
         return e instanceof UninvitedEntity u && u.isAlive() && u.getMode() == UninvitedEntity.WALKER;
     }
 
-    /** A player who is neither the one who has set the guard nor a friend of theirs. */
+    /** A player who is neither the one who has set the guard nor a friend of theirs. On the island of a watch there are none: whoever is there watches along. */
     public static boolean stranger(LivingEntity e, UUID owner) {
-        if (!(e instanceof ServerPlayerEntity p) || !p.isAlive() || p.isSpectator() || p.getAbilities().creativeMode || p.getUuid().equals(owner)) {
+        if (!(e instanceof ServerPlayerEntity p) || !p.isAlive() || p.isSpectator() || p.getAbilities().creativeMode || p.getUuid().equals(owner) || QuietWorld.is(p.getWorld())) {
             return false;
         }
         return owner == null || !near(p, owner);
     }
 
-    /** Whether this player is the one who has set the guard, or a friend of theirs: what the guard has noticed is shown to them. */
+    /** Whether this player is the one who has set the guard, or a friend of theirs: what the guard has noticed is shown to them. So is everybody who watches along on an island, whoever has set it and if nobody has. */
     public static boolean friend(ServerPlayerEntity p, UUID owner) {
-        return owner != null && (owner(p, owner) || near(p, owner));
+        return QuietWorld.is(p.getWorld()) || owner != null && (owner(p, owner) || near(p, owner));
     }
 
     /** Of one team with them, asleep in one dream by agreement, or with their key in the pocket; while they are not in the game themselves, by the team and the key alone. */
@@ -150,8 +165,9 @@ public final class Foes {
         return host != null ? host.getGameProfile().getName() : owner == null || server.getUserCache() == null ? "?" : server.getUserCache().getByUuid(owner).map(GameProfile::getName).orElse("?");
     }
 
+    /** Whether this player is the one to say what a guard does: whoever has set it; and on an island everybody who watches, for there they have all things in common. */
     public static boolean owner(PlayerEntity p, UUID owner) {
-        return owner != null && owner.equals(p.getUuid());
+        return QuietWorld.is(p.getWorld()) || owner != null && owner.equals(p.getUuid());
     }
 
     /** How pressing somebody is: whoever has a hand on the nail that holds the moon goes before whoever has been pointed out, and those before the rest. */

@@ -88,7 +88,7 @@ public class NowhereDoorBlock extends BlockWithEntity {
                 p.sendMessage(Text.translatable("message.dreamrift.guard.elsewhere"), true);
             }
             // (the second of a pair does its work together with the first, and is not counted)
-            if (!allowed || (Owls.dreamt(here) || NowhereDoors.of(here.getServer()).lone(p.getUuid()) == null) && !Muster.room(p, pos)) {
+            if (!allowed || (NowhereDoorEntity.alone(here) || NowhereDoors.of(here.getServer()).lone(p.getUuid()) == null) && !Muster.room(p, pos)) {
                 p.currentScreenHandler.syncState();
                 return null;
             }

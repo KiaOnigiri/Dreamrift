@@ -70,7 +70,6 @@ public final class Strange {
     }
 
     public static void init() {
-        Sway.init();
         ItemGroupEvents.modifyEntriesEvent(TAB).register(entries -> {
             entries.add(NOWHERE_DOOR_ITEM);
             entries.add(HUNGRY_RUG_ITEM);

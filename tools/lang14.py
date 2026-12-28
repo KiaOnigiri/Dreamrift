@@ -96,6 +96,7 @@ storyteller.not_yet | You haven't finished the old story | Вы не дочит�
 storyteller.not_yours | This is someone else's storyteller | Это чужой сказочник
 storyteller.nothing | There is no story in it | Здесь нечего рассказывать
 storyteller.told | Everyone has heard this one tonight | Сегодня эту уже слышали
+storyteller.hoarse | The storyteller has no voice left until morning | Сказочник охрип до утра
 garden.elsewhere | A garden bed can't be placed here | Здесь нельзя поставить грядку
 garden.far | A garden bed can't be placed here | Здесь нельзя поставить грядку
 garden.many | Garden beds in one dream: %s at most | Грядок в одном сне: не больше %s

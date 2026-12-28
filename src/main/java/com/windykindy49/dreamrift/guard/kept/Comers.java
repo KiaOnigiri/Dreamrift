@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.guard.kept;
 
 import com.windykindy49.dreamrift.entity.DreamMothEntity;
 import com.windykindy49.dreamrift.entity.SleeplessEntity;
+import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.guard.shade.Tales;
 import com.windykindy49.dreamrift.registry.ModParticles;
 import java.util.ArrayList;
@@ -176,8 +177,8 @@ final class Comers {
                 continue;
             }
             o.last = o.e.getPos().add(0.0, o.e.getHeight() * 0.5, 0.0);
-            if (Tales.listens(o.e)) {
-                // (somebody tells it a story, and it has forgotten what it came for)
+            if (Tales.listens(o.e) || Mind.busy(o.e)) {
+                // (somebody tells it a story, or has hold of it, or has called it away: it has something else in its head than what it came for)
                 o.hands = 0;
                 continue;
             }

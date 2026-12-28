@@ -45,7 +45,7 @@ public final class QuietWorld {
     }
 
     /** At which place something lies there. */
-    static int placeAt(double x) {
+    public static int placeAt(double x) {
         return Math.floorDiv(MathHelper.floor(x) + APART / 2, APART);
     }
 

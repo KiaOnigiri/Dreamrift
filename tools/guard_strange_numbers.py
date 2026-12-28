@@ -19,8 +19,8 @@ OWN.update({
     'ScarecrowEntity.MIGHT': ('guard.straw_might', 'Whoever has more life left than this is too much for it, in halves of a heart.'),
     'ScarecrowEntity.HARM': ('guard.straw_harm', 'What it costs a player its master does not know, if it has been told to mind them, in halves of a heart.'),
     'ScarecrowEntity.FIELD': ('guard.straw_field', 'How far about it nobody tramples a field, no rabbit eats what grows there and no phantom comes down on anybody, in blocks.'),
-    'Straw.FIRST': ('guard.straw_first', 'After how many false mornings that have been seen through a scarecrow stands in the field for the first time.'),
-    'Straw.AGAIN': ('guard.straw_again', 'How many false mornings go by without it after somebody has taken one home.'),
+    'Straw.FIRST': ('waking.straw_first', 'After how many false mornings that have been seen through a scarecrow stands in the field for the first time.'),
+    'Straw.AGAIN': ('waking.straw_again', 'How many false mornings go by without it after somebody has taken one home.'),
 })
 BOUNDS.update({'NowhereDoorEntity.REACH': (0, 48), 'NowhereDoorEntity.LOCKED': (0, 24000), 'DoorDesk.NIGHT': (1, 100), 'DoorDesk.PRICE': (0, 640),
                'HungryRugEntity.HOLDS': (20, 1200), 'HungryRugEntity.LETS': (0, 1200), 'HungryRugEntity.FULL': (0, 24000), 'HungryRugEntity.SQUEEZE': (0, 20), 'RugFind.NIGHT': (1, 100), 'RugFind.AGAIN': (1, 1000),

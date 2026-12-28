@@ -148,11 +148,20 @@ public class ShadowEntity extends NightEntity {
         if (source.isOf(DamageTypes.GENERIC_KILL) || source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return super.damage(source, amount);
         }
+        if (source.isIn(QuietThings.OF_LIGHT)) {
+            // (a seed of light goes home)
+            return super.damage(source, amount);
+        }
         // a blow goes through it, and it closes again behind it
         if (!this.getWorld().isClient() && source.getAttacker() != null) {
             this.playSound(QuietThings.THROUGH, 0.5F, 0.9F + this.random.nextFloat() * 0.2F);
         }
         return false;
+    }
+
+    @Override
+    public boolean feels(Blow with) {
+        return with == Blow.LIGHT;
     }
 
     /** Nothing holds a shadow that is not cast by light; and it goes where there is none. */
