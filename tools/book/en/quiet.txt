@@ -727,7 +727,7 @@ Take the cushion away, and it is simply your cat again.
 Five Minutes More
 
 @@ quiet_five.hint
-Get the better of the First Cockerel by somebody's bed
+Watch by somebody's bed until it is morning in earnest
 
 @@ quiet_five
 > Five minutes more: you will sleep till noon.
@@ -792,7 +792,9 @@ Set the chair beside your own empty bed
 The chair by your own bed, and nobody in it. You nod off, and it is you who lies there.
 
 @@ quiet_self.1
-**There is no morning here.** At six the cockerel comes, and at seven it all begins again, with more of them every hour. Every eighth hour the cockerel is back, and stronger.
+**There is no morning here.** Hour follows upon hour, and with every one there are more of them.
+
+?quiet_cockerel At six [[quiet_cockerel|the cockerel]] comes, and at seven it all begins again. Every eighth hour he is back, and stronger.
 
 Every hour is paid for, and the later the better. And nobody takes that away.
 
@@ -820,9 +822,11 @@ He has never slept in his life: nobody ever sat down beside him. Set the chair b
 
 Guards fall over then. Those stay up that have **something soft** under them: wool, a hay bale, a slime block. Lay it there by day.
 
-**He dreads water.** [[quiet_drop|Drops]] make him rust, and that itches. Hold the right button, and your sleeve does the rest.
+**He dreads water:** it makes him rust, and that itches. Hold the right button, and your sleeve does the rest.
+?quiet_drop Keep the [[quiet_drop|drops]] off him.
 
-For the night he gives you [[quiet_plush|a giant of plush]], and till the evening he goes along with you himself. With a poppy.
+?quiet_plush For such a night he gives [[quiet_plush|a giant of plush]], and till the evening he goes along with you himself. With a poppy.
+?!quiet_plush For such a night he will not stay in your debt.
 
 // ------------------------------------------------------------
 @@ quiet_plush.title
@@ -856,7 +860,7 @@ Stand ten watches, and set the chair by a shrieker in the deep dark
 **He hears everything.** Set the chair by a shrieker that has grown there by itself: the Warden sleeps under it. He lets nobody near who has not stood **ten watches**.
 
 @@ quiet_warden.1
-A step, a drop, the clank of armour, the click of a sensor: he hears it all **louder and from farther off** than anybody. Carpets help, [[quiet_gear|felt and earplugs]], and guards that are quiet.
+A step, a drop, the clank of iron, the click of a sensor: he hears it all **louder and from farther off** than anybody. Carpets help, [[quiet_gear|felt and earplugs]], and guards that are quiet.
 
 How well he sleeps you hear by his heart: the quicker it beats, the worse.
 
@@ -867,9 +871,11 @@ Hold the right button to scratch him behind the feelers. He likes that.
 
 If anybody is left, he lies down again and the night goes on. The next time he looks for longer.
 
-No cockerel goes down as far as that. At six it is over by itself.
+At six it is over by itself.
+?quiet_cockerel [[quiet_cockerel|The cockerel]] does not go down as far as that.
 
-For the night he leaves a [[quiet_heart|sleeping heart]], and that shrieker calls nobody any more.
+?quiet_heart For such a night he leaves a [[quiet_heart|sleeping heart]], and that shrieker calls nobody any more.
+?!quiet_heart What he leaves whoever has let him sleep his fill, only he knows.
 
 // ------------------------------------------------------------
 @@ quiet_heart.title
@@ -903,9 +909,13 @@ Beat the Night Terror, and set the chair by a forge of yours that is all laid ou
 The [[forge|oniric forge]] works while its owner sleeps. But when everything is laid out, one can sit down and keep watch by it instead: by morning it has managed by itself.
 
 @@ quiet_forge.1
-**The fire goes down of itself.** Hold the right button to work the bellows. Drops put it out, [[quiet_chill|the Chill]] warms himself at it, and a draught, for once, fans it.
+**The fire goes down of itself.** Hold the right button to work the bellows.
 
-It is [[quiet_thief|thieves]] who come for its embers.
+?quiet_thief It is [[quiet_thief|thieves]] who come for its embers.
+?!quiet_thief You are not the only one who has a use for its embers.
+?quiet_drop [[quiet_drop|Drops]] put it out.
+?quiet_chill [[quiet_chill|The Chill]] warms himself at it.
+?quiet_draught [[quiet_draught|A draught]], for once, fans it.
 
 @@ quiet_forge.2
 By morning there are **two new properties** in the thing: the one you have ordered, and a small one besides, whichever it turns out to be. It takes up no socket, and cannot be taken out. No thing is as lucky twice.
@@ -925,9 +935,12 @@ Beat the Night Terror, and set the chair by the Sandman when he comes in the wak
 He puts everybody to sleep, and nobody ever put him to bed. Set the chair by [[sandman|the Sandman]] when he comes to a village by night, sit down, and he sits down as well. Only for a minute.
 
 @@ quiet_sack.1
-Nothing wakes him. It is **the sack** that has to be watched: [[quiet_thief|thieves]] come for it with spoons, a draught blows the sand out, and at four comes the cat and thinks it is there for her.
+Nothing wakes him. It is **the sack** that has to be watched. Hold the right button to heap the sand up again.
 
-Hold the right button to heap the sand up again.
+?quiet_thief [[quiet_thief|Thieves]] come for it with spoons.
+?!quiet_thief Somebody is on tiptoe to it already.
+?quiet_draught [[quiet_draught|A draught]] blows the sand out.
+?quiet_cat At four comes [[quiet_cat|the cat]] and thinks it is there for her.
 
 @@ quiet_sack.2
 In the morning he pays **in dreams**, and the fuller the sack, the better. Look for them in the pockets you have when you dream. And for a week everything at his stall is **a quarter cheaper**.
@@ -944,7 +957,7 @@ Meet a thief on the island
 @@ quiet_thief
 > They come on tiptoe: count the spoons.
 
-At the forge they are black with soot and have tongs; at the sack they are full of sand and have spoons. Up to it, a good grab, a snigger, and off at a run to where they climbed out.
+They are dirty from head to foot. Up to it, a good grab, a snigger, and off at a run to where they climbed out.
 
 @@ quiet_thief.1
 **Catch up with him and strike**: he drops what he has. Pick it up, go back and hold the right button, and it is all where it was.
@@ -952,6 +965,9 @@ At the forge they are black with soot and have tongs; at the sack they are full 
 It does not lie on the floor for long, and what they have carried off is gone.
 
 A thread or a hug makes him open his hands as well.
+
+?quiet_forge At [[quiet_forge|the forge]] they are black with soot and have tongs.
+?quiet_sack At [[quiet_sack|the sack]] they are full of sand and have spoons.
 
 // ------------------------------------------------------------
 @@ quiet_cocoon.title
@@ -968,10 +984,17 @@ Give the moth out of a [[lantern|lantern]] some thread, and it wraps itself up. 
 @@ quiet_cocoon.1
 **It likes the dark.** A lamp nearer than eight blocks opens a cocoon before its time. Take torches and lanterns up before ten, and glowstone out of the walls while it is still day.
 
-Wind thread over the holes: hold the right button. [[quiet_magpie|Magpies]] do it the most harm, and at four in the morning the cat finds that something interesting hangs there.
+Wind thread over the holes: hold the right button.
+
+?quiet_magpie [[quiet_magpie|Magpies]] do it the most harm.
+?!quiet_magpie You are not the only one who wonders what is inside.
+?quiet_cat At four in the morning [[quiet_cat|the cat]] finds that something interesting hangs there.
 
 @@ quiet_cocoon.2
-If it lasts till morning, a [[quiet_moon_moth|moon moth]] comes out. If it opens before that, it is the same moth that was in the lantern.
+?quiet_moon_moth If it lasts till morning, a [[quiet_moon_moth|moon moth]] comes out.
+?!quiet_moon_moth If it lasts till morning, it is not at all the one who crept in that comes out.
+
+If it opens before that, it is the same moth that was in the lantern.
 
 // ------------------------------------------------------------
 @@ quiet_magpie.title
@@ -1051,7 +1074,8 @@ Guards learn. For every watch kept till morning, those that stand about the bed 
 ?guard_scarecrow - The scarecrow goes for stouter ones too
 ?guard_storyteller - The story is a frightful one, and every page of it hurts
 
-Take a guard up, and it forgets it all. Only those of whoever has beaten the Bogeyman remember.
+Take a guard up, and it forgets it all.
+?bed_bogey_after Only those of whoever has beaten [[bed_bogey_after|the Bogeyman]] remember.
 
 ?guard_hollow The empty armour remembers by itself: it has to get up anew every night.
 

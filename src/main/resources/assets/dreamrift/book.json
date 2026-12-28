@@ -11698,7 +11698,10 @@
           "k": "book.dreamrift.quiet_self.2"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "quiet_cockerel"
+      ]
     },
     {
       "id": "quiet_golem",
@@ -11715,7 +11718,11 @@
           "k": "book.dreamrift.quiet_golem.1"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "quiet_drop",
+        "quiet_plush"
+      ]
     },
     {
       "id": "quiet_plush",
@@ -11757,7 +11764,11 @@
           "k": "book.dreamrift.quiet_warden.2"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "quiet_cockerel",
+        "quiet_heart"
+      ]
     },
     {
       "id": "quiet_heart",
@@ -11797,7 +11808,13 @@
           "k": "book.dreamrift.quiet_forge.2"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "quiet_chill",
+        "quiet_draught",
+        "quiet_drop",
+        "quiet_thief"
+      ]
     },
     {
       "id": "quiet_sack",
@@ -11818,7 +11835,12 @@
           "k": "book.dreamrift.quiet_sack.2"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "quiet_cat",
+        "quiet_draught",
+        "quiet_thief"
+      ]
     },
     {
       "id": "quiet_thief",
@@ -11837,7 +11859,11 @@
           "k": "book.dreamrift.quiet_thief.1"
         }
       ],
-      "items": []
+      "items": [],
+      "grows": [
+        "quiet_forge",
+        "quiet_sack"
+      ]
     },
     {
       "id": "quiet_cocoon",
@@ -11895,6 +11921,11 @@
       ],
       "items": [
         "dreamrift:quiet_cocoon"
+      ],
+      "grows": [
+        "quiet_cat",
+        "quiet_magpie",
+        "quiet_moon_moth"
       ]
     },
     {
@@ -11956,6 +11987,7 @@
       ],
       "items": [],
       "grows": [
+        "bed_bogey_after",
         "guard_door",
         "guard_hollow",
         "guard_moonflower",
