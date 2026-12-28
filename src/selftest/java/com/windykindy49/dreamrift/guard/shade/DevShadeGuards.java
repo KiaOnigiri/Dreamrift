@@ -783,7 +783,8 @@ public final class DevShadeGuards {
             ShadowShotEntity shot = new ShadowShotEntity(ow, Vec3d.ofCenter(at.up(2)), guests.stream().filter(Foes::monster).findFirst().orElseThrow(), 1.0F);
             check("and what is shot at the others goes past those who listen", guests.stream().allMatch(e -> shot.canHit(e) != Tales.listens(e)));
         });
-        until("they come and sit down", 130, () -> stand() != null && stand().sit() == 3);
+        // (whoever cannot get past the others to their place sits down where they are, and that takes them seven seconds)
+        until("they come and sit down", 160, () -> stand() != null && stand().sit() == 3);
         after(2, () -> {
             note("the storyteller: they sit " + guests.stream().filter(Tales::listens).map(e -> String.format("%.1f", Math.sqrt(e.squaredDistanceTo(stand().eyes())))).toList() + " blocks off, on page " + stand().page());
             check("close about it, and not in one another's lap", guests.stream().filter(Tales::listens).allMatch(e -> e.squaredDistanceTo(stand().eyes()) < 36.0)
