@@ -447,6 +447,24 @@ final class DevQuietFirm {
 
     // ------------------------------------------------------------------------------------------------ nobody has anything twice
 
+    /** How many hours they have not been given yet; and how many lie about by the chair, which are taken away with this. */
+    private static int owed() {
+        int n = 0;
+        for (net.minecraft.nbt.NbtElement e : Quiet.data(DreamerState.of(p)).getList("owed", net.minecraft.nbt.NbtElement.COMPOUND_TYPE)) {
+            n += ItemStack.fromNbt((net.minecraft.nbt.NbtCompound)e).getCount();
+        }
+        return n;
+    }
+
+    private static int lies() {
+        int n = 0;
+        for (net.minecraft.entity.ItemEntity e : ow.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, new Box(b).expand(9.0), e -> e.getStack().isOf(QuietGear.HOUR))) {
+            n += e.getStack().getCount();
+            e.discard();
+        }
+        return n;
+    }
+
     private static void twice() {
         after(2, () -> {
             duty.ticks = duty.start(1) + Duty.HOUR + 20;
@@ -490,6 +508,13 @@ final class DevQuietFirm {
         after(Duty.NODS + 120, () -> {
             check("whoever has been watched over tonight has no second night tonight", !in(p) && Duty.all().isEmpty() && p.getVehicle() instanceof SeatEntity s && s.spent);
             p.stopRiding();
+            // (and their pockets are as full as they can be)
+            for (int i = 0; i < 36; i++) {
+                if (p.getInventory().getStack(i).isEmpty()) {
+                    p.getInventory().setStack(i, new ItemStack(Items.COBBLESTONE, 64));
+                }
+            }
+            had = DevQuiet.pockets(p);
             ow.setTimeOfDay(ow.getTimeOfDay() + 24000L);
             man.sleep(b.add(-1, 0, -2));
         });
@@ -497,9 +522,12 @@ final class DevQuietFirm {
         until("but the next evening they have", 700, () -> in(p));
         after(3, () -> {
             duty = Duty.of(p.getUuid());
+            Quiet.owes(p, new ItemStack(QuietGear.HOUR, 2));
             duty.over();
+            check("what is due to one whose pockets are full is not forgotten", !in(p) && DevQuiet.pockets(p).equals(had) && owed() == 2);
         });
         after(3, () -> {
+            check("it lies at their feet", lies() == 2 && owed() == 0);
             check("nothing is left of any of it", Duty.all().isEmpty() && DevQuiet.pockets(p).equals(had));
             p.stopRiding();
             man.discard();
