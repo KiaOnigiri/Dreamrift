@@ -15,7 +15,8 @@ import org.joml.Matrix4f;
 
 /** Light, mist and other things without a body: pictures that face the eye, and faces of plain colour that fade out at their edges. */
 final class Light {
-    static final Identifier GLINT = Dreamrift.id("textures/environment/star_glint.png"), HALO = Dreamrift.id("textures/environment/moon_halo.png"), MIST = Dreamrift.id("textures/environment/mist.png");
+    /** A star, a round shine, a puff of steam: each of a few whole pixels, and clear in steps; and mist, which is as far as the sky. */
+    static final Identifier GLINT = Dreamrift.id("textures/misc/wonder_star.png"), HALO = Dreamrift.id("textures/misc/wonder_shine.png"), PUFF = Dreamrift.id("textures/misc/wonder_puff.png"), MIST = Dreamrift.id("textures/environment/mist.png");
 
     private Light() {
     }

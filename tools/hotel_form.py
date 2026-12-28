@@ -92,14 +92,12 @@ def side(t):
     return t.face not in ('top', 'bottom')
 
 
-def twin(f, names, *more):
-    """A sheet without thickness has two faces in the same place: both must show the same, or they fight."""
+def thin(f, names, *more):
+    """A sheet without thickness has two faces in the same place, and they fight for it. It is seen from both sides whatever is on it: so its picture is on the one, and nothing on the other."""
     for n in names:
-        q = f.faces(n); (x0, y0, w, h), (x1, y1, _, _) = q['front'], q['back']
+        x0, y0, w, h = f.faces(n)['back']
         for img in (f.img,) + more:
-            for y in range(h):
-                for x in range(w):
-                    img.putpixel((x1 + w - 1 - x, y1 + y), img.getpixel((x0 + x, y0 + y)))
+            img.paste((0, 0, 0, 0), (x0, y0, x0 + w, y0 + h))
 
 
 # ------------------------------------------------------------------ what they have in common

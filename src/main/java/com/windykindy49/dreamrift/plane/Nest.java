@@ -5,6 +5,7 @@ import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.Garden;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.core.Visits;
@@ -277,7 +278,8 @@ public final class Nest {
         }
         for (int x = box[0]; x <= box[3]; x += 8) {
             for (int z = box[2]; z <= box[5]; z += 8) {
-                if (PlaneField.lie(x + 0.5, z + 0.5) + 6 >= box[1]) {
+                // (the tallest that stands by a way is a sleep tree on a ledge of its own)
+                if (PlaneField.lie(x + 0.5, z + 0.5) + 12 >= box[1]) {
                     return false;
                 }
             }
@@ -421,7 +423,7 @@ public final class Nest {
         int wide = RADIUS + 5;
         for (int dz = -1; dz <= 1; dz++) {
             for (int dx = -1; dx <= 1; dx++) {
-                if (!plane.isChunkLoaded(m.getX() + dx * wide >> 4, m.getZ() + dz * wide >> 4)) {
+                if (!Ground.lies(plane, m.getX() + dx * wide >> 4, m.getZ() + dz * wide >> 4)) {
                     return false;
                 }
             }
@@ -522,7 +524,7 @@ public final class Nest {
                     long key = ((long)(pcx + dx) << 32) ^ ((pcz + dz) & 0xFFFFFFFFL);
                     BlockPos at = bitten(pcx + dx, pcz + dz);
                     RiftEntity has = REMAINS.get(key);
-                    if (at == null || has != null && !has.isRemoved() || at.getSquaredDistance(p.getX(), at.getY(), p.getZ()) > 112.0 * 112.0 || !plane.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4)) {
+                    if (at == null || has != null && !has.isRemoved() || at.getSquaredDistance(p.getX(), at.getY(), p.getZ()) > 112.0 * 112.0 || !Ground.lies(plane, at.getX() >> 4, at.getZ() >> 4)) {
                         continue;
                     }
                     RiftEntity rift = ModEntities.RIFT.create(plane);
@@ -538,7 +540,7 @@ public final class Nest {
             if (spot != null && spot.far(p.getX(), p.getZ()) < 112.0) {
                 RiftEntity maw = MAWS.get(spot.index());
                 Vec3d at = spot.maw();
-                if ((maw == null || maw.isRemoved()) && plane.isChunkLoaded(MathHelper.floor(at.x) >> 4, MathHelper.floor(at.z) >> 4) && renew(plane, spot)) {
+                if ((maw == null || maw.isRemoved()) && Ground.lies(plane, MathHelper.floor(at.x) >> 4, MathHelper.floor(at.z) >> 4) && renew(plane, spot)) {
                     maw = ModEntities.RIFT.create(plane);
                     maw.setup(null, Integer.toString(spot.index()), RiftEntity.MAW);
                     maw.setLook(RiftEntity.BITTEN);

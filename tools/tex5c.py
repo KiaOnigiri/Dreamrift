@@ -8,29 +8,6 @@ from px import save, mix, ramp, noise_grid, quantize, box_uv, sheet, rgb
 T = (0, 0, 0, 0)
 BLOCKS, MISC = {}, {}
 
-# ---------------------------------------------------------------- the firefly: halo, heart, husk
-def firefly():
-    img = Image.new('RGBA', (48, 16), T)
-    px = img.load()
-    for y in range(16):
-        for x in range(16):
-            r = math.hypot(x - 7.5, y - 7.5) / 8.0
-            if r < 1.0:
-                px[x, y] = (255, 226, 150, int((1.0 - r) ** 1.8 * 210))
-            r2 = math.hypot(x - 7.5, y - 7.5)
-            if r2 < 6.5:
-                c = mix(rgb('fffbe6'), rgb('ffd966'), min(1.0, r2 / 6.0))
-                px[16 + x, y] = (c[0], c[1], c[2], 255 if r2 < 4.5 else int(255 * (6.5 - r2) / 2.0))
-    husk = ['................', '................', '................', '.....k....k.....', '......k..k......', '.....dkddkd.....', '....dwdkkdwd....', '...dwwdkkdwwd...',
-            '...dwwdggdwwd...', '....dddggddd....', '......dggd......', '......dggd......', '.......gg.......', '.......dd.......', '................', '................']
-    pal = {'k': '15101e', 'd': '2a2338', 'w': '4a4460', 'g': '3a3350'}
-    for y, row in enumerate(husk):
-        for x, ch in enumerate(row):
-            if ch != '.':
-                px[32 + x, y] = rgb(pal[ch])
-    return img
-MISC['entity/dream_firefly'] = firefly()
-
 # ---------------------------------------------------------------- the passer-by: a person's shape of pale light, with no face
 def passerby():
     img = Image.new('RGBA', (64, 64), T)
@@ -263,7 +240,7 @@ for name, img in MISC.items():
     save(img, f'{name}.png')
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build')
 os.makedirs(out, exist_ok=True)
-sheet([MISC['entity/dream_firefly'], MISC['entity/passerby'], MISC['entity/wandering_nightmare'], MISC['entity/wandering_nightmare_eyes'], MISC['entity/lost_dream'],
+sheet([MISC['entity/passerby'], MISC['entity/wandering_nightmare'], MISC['entity/wandering_nightmare_eyes'], MISC['entity/lost_dream'],
        BLOCKS['order_board_front'], BLOCKS['order_board_back']], cols=4, scale=6).save(os.path.join(out, 'sheet5c.png'))
 sheet([MISC['entity/sky_whale'], MISC['entity/sky_whale_withered']], cols=1, scale=2).save(os.path.join(out, 'sheet5c_whale.png'))
 print('stage 5c textures written:', len(BLOCKS) + len(MISC))

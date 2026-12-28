@@ -5,7 +5,7 @@ import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw
 from px import rgb, save
-from tone import tones, blend
+from tone import tones, blend, step
 from skin import _hash
 from stuff import CLEAR, nz
 from bed_tex import DYES
@@ -238,7 +238,7 @@ def friend(n):
     return cut(printed(l.im))
 
 
-@pic('entity/bed/paper_folk')
+@pic('entity/underbed/paper_folk')
 def paper_folk():
     out = Image.new('RGBA', (512, 256), CLEAR)
     for i in range(2):
@@ -338,7 +338,7 @@ def flap(n):
     return printed(l.im, 720 + n * 2, 0.07)
 
 
-@pic('entity/bed/paper_flaps')
+@pic('entity/underbed/paper_flaps')
 def paper_flaps():
     out = Image.new('RGBA', (W9 * 4, W9 * 2), CLEAR)
     for i in range(8):
@@ -409,7 +409,7 @@ def behind(n):
     return printed(l.im, 740 + n * 2, 0.06)
 
 
-@pic('entity/bed/paper_behind')
+@pic('entity/underbed/paper_behind')
 def paper_behind():
     out = Image.new('RGBA', (W9 * 4, W9 * 2), CLEAR)
     for i in range(8):
@@ -417,7 +417,7 @@ def paper_behind():
     return out
 
 
-@pic('entity/bed/paper_door')
+@pic('entity/underbed/paper_door')
 def paper_door():
     l = Leaf(208, 192)
     l.box(P('leaf'), 0, 0, 207, 191, width=2)
@@ -437,7 +437,7 @@ def paper_door():
 
 
 # ================================================================== doors in the back of the wardrobe
-@pic('entity/bed/way_chalk')
+@pic('entity/underbed/way_chalk')
 def way_chalk():
     out = Image.new('RGBA', (256, 208), CLEAR)
     for home in (0, 1):
@@ -488,7 +488,7 @@ def crayon(l, seed):
     return l
 
 
-@pic('entity/bed/way_pictures')
+@pic('entity/underbed/way_pictures')
 def way_pictures():
     w, h = 116, 87
     out = Image.new('RGBA', (w * 5, h), CLEAR)
@@ -538,7 +538,7 @@ def way_pictures():
 
 
 # ================================================================== small things that go by
-@pic('entity/bed/notes')
+@pic('entity/underbed/notes')
 def notes():
     img = Image.new('RGBA', (64, 16), CLEAR)
     shapes = (["......kk", "......kkk", "......k.kk", "......k..k", "......k...", "......k...", "..kkk.k...", ".kkkkkk...", ".kkkkkk...", "..kkkk...."], ["..kkkkkkkk", "..kkkkkkkk", "..k......k", "..k......k", "..k......k", "..k......k", ".kk.....kk", "kkk....kkk", "kkk....kkk", ".k......k."],
@@ -551,7 +551,7 @@ def notes():
     return img
 
 
-@pic('entity/bed/swirl')
+@pic('entity/underbed/swirl')
 def swirl():
     s = 48
     img = Image.new('RGBA', (s, s), CLEAR)
@@ -565,7 +565,7 @@ def swirl():
     return img
 
 
-@pic('entity/bed/stream')
+@pic('entity/underbed/stream')
 def stream():
     img = Image.new('RGBA', (16, 64), CLEAR)
     for y in range(64):
@@ -659,7 +659,7 @@ def coats():
     """The hems of coats one pushes through: three of them, wool, one with fur."""
     w, h = 256, 64
     img = Image.new('RGBA', (w, h), CLEAR)
-    cloth = [tones(*DYES[c], n=11) for c in ('brown', 'blue', 'red', 'gray')]
+    cloth = [tones(rgb('05040a'), *DYES[c], n=9) for c in ('brown', 'blue', 'red', 'gray')]; fur = tones(*DYES['white'], n=11)
     for x in range(w):
         i = x // 64
         low = 46 + math.sin(x * 0.10) * 4 + math.sin(x * 0.031 + 1.0) * 6 + (x % 64 - 32) ** 2 * -0.006
@@ -668,14 +668,14 @@ def coats():
                 break
             fold = math.sin(x * 0.42 + math.sin(y * 0.05) * 1.2) * 0.16
             seam = x % 64 in (0, 1)
-            k = 0.30 + fold + (nz(x, y, 851, 2, 2) - 0.5) * 0.18 + (y / h) * 0.10
+            # (the higher the darker, in three steps: up there is no light)
+            k = (0.40 if y > 26 else 0.22 if y > 13 else 0.10) + fold * (1.0 if y > 26 else 0.6 if y > 13 else 0.3)
             if seam:
                 img.putpixel((x, y), rgb('05040a'))
             elif i == 1 and y > low - 13:
-                img.putpixel((x, y), tones(*DYES['white'], n=11)[max(0, min(10, int((0.45 + (nz(x, y, 852, 1.6, 4) - 0.5) * 0.9) * 10)))])
+                img.putpixel((x, y), fur[(3, 6, 8)[int(_hash(x // 2, (y + x % 3) // 4, 852) * 3)]])
             else:
-                c = cloth[i][max(0, min(10, int(k * 10)))]
-                img.putpixel((x, y), blend(c, rgb('ffffff'), 0.10) if low - 4 < y <= low - 3 else blend(c, rgb('05040a'), max(0.0, 0.75 - y / 26.0)))
+                img.putpixel((x, y), step(cloth[i], k + (0.10 if low - 4 < y <= low - 3 else 0.0)))
     return img
 
 
@@ -689,10 +689,9 @@ def leaf():
         low = 50 + math.sin(x * 0.0246) * 4
         for y in range(h):
             if y <= low:
-                k = 0.72 + (nz(x, y, 853, 5, 5) - 0.5) * 0.16 - max(0.0, (y - low + 10) / 10.0) * 0.45
-                img.putpixel((x, y), r[max(0, min(8, int(k * 8)))])
+                img.putpixel((x, y), r[6 if y < low - 8 else 5 if y < low - 4 else 3 if y < low - 1 else 1])
             elif y <= low + 6:
-                img.putpixel((x, y), (30, 22, 16, int(130 * (1.0 - (y - low) / 6.0))))
+                img.putpixel((x, y), (30, 22, 16, 110 if y <= low + 2 else 70 if y <= low + 4 else 30))
     ink = rgb('5a4a44')
     for y in (8, 15, 22, 29):
         x = 14

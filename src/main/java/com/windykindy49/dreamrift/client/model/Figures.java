@@ -7,6 +7,7 @@ import com.windykindy49.dreamrift.entity.SleepwalkerEntity;
 import com.windykindy49.dreamrift.entity.UninvitedEntity;
 import com.windykindy49.dreamrift.entity.WovenGuardianEntity;
 import com.windykindy49.dreamrift.registry.ModEffects;
+import java.util.Set;
 import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
@@ -19,6 +20,7 @@ import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -29,6 +31,8 @@ import org.joml.Vector3f;
  * pictures of their skins are painted by tools/tex8.py; the places of the boxes on them are named there as they are here.
  */
 public final class Figures {
+    /** The sides of a sheet, each told by itself. A sheet has no thickness, and two pictures in one place would fight for it: they lie a hair apart, and there is nothing at the edges. */
+    static final Set<Direction> TOP = Set.of(Direction.DOWN), UNDER = Set.of(Direction.UP), FORE = Set.of(Direction.NORTH), HIND = Set.of(Direction.SOUTH), ONE = Set.of(Direction.WEST), OTHER = Set.of(Direction.EAST);
     private Figures() {
     }
 
@@ -586,8 +590,8 @@ public final class Figures {
             // a great spool for a body: the thread between two wheels of wood, and its loose ends under the lower one
             ModelPartData body = root.addChild("body", ModelPartBuilder.create().uv(26, 23).cuboid(-4.0F, 0.0F, -3.0F, 8.0F, 2.0F, 6.0F).uv(24, 0).cuboid(-3.0F, 2.0F, -2.0F, 6.0F, 8.0F, 4.0F)
                 .uv(26, 31).cuboid(-4.0F, 10.0F, -3.0F, 8.0F, 2.0F, 6.0F), ModelTransform.NONE);
-            body.addChild("fringe", ModelPartBuilder.create().uv(48, 8).cuboid(-4.0F, 0.0F, -2.8F, 8.0F, 8.0F, 0.0F).uv(48, 8).cuboid(-4.0F, 0.0F, 2.8F, 8.0F, 8.0F, 0.0F)
-                .uv(4, 0).cuboid(-3.8F, 0.0F, -3.0F, 0.0F, 8.0F, 6.0F).uv(4, 0).cuboid(3.8F, 0.0F, -3.0F, 0.0F, 8.0F, 6.0F), ModelTransform.pivot(0.0F, 11.9F, 0.0F));
+            body.addChild("fringe", ModelPartBuilder.create().uv(48, 8).cuboid(-4.0F, 0.0F, -2.81F, 8.0F, 8.0F, 0.0F, FORE).cuboid(-4.0F, 0.0F, -2.79F, 8.0F, 8.0F, 0.0F, HIND).uv(48, 8).cuboid(-4.0F, 0.0F, 2.79F, 8.0F, 8.0F, 0.0F, FORE).cuboid(-4.0F, 0.0F, 2.81F, 8.0F, 8.0F, 0.0F, HIND)
+                .uv(4, 0).cuboid(-3.81F, 0.0F, -3.0F, 0.0F, 8.0F, 6.0F, ONE).cuboid(-3.79F, 0.0F, -3.0F, 0.0F, 8.0F, 6.0F, OTHER).uv(4, 0).cuboid(3.79F, 0.0F, -3.0F, 0.0F, 8.0F, 6.0F, ONE).cuboid(3.81F, 0.0F, -3.0F, 0.0F, 8.0F, 6.0F, OTHER), ModelTransform.pivot(0.0F, 11.9F, 0.0F));
             ModelPartData right = root.addChild("right_arm", arm(false), ModelTransform.pivot(-5.0F, 2.0F, 0.0F));
             right.addChild("needle", ModelPartBuilder.create().uv(0, 0).cuboid(-0.5F, -22.0F, -0.5F, 1.0F, 29.0F, 1.0F).uv(56, 22).cuboid(-1.5F, 6.4F, -0.5F, 3.0F, 5.0F, 1.0F, new Dilation(0.1F)),
                 ModelTransform.pivot(-1.0F, 11.5F, 0.0F));

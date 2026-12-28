@@ -27,6 +27,7 @@ import org.lwjgl.glfw.GLFW;
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.hotel.HotelItems;
 import com.windykindy49.dreamrift.hotel.HotelSounds;
+import com.windykindy49.dreamrift.hotel.client.Words;
 import com.windykindy49.dreamrift.hotel.own.OwnDesk;
 import com.windykindy49.dreamrift.hotel.own.OwnNet;
 import com.windykindy49.dreamrift.hotel.own.OwnThings;
@@ -94,17 +95,6 @@ public final class OwnGui {
         to.accept(k);
     }
 
-    /** Writes a line so that it fits into so much room: what is too long is written smaller. align: -1 from the left, 0 about the middle, 1 up to the right. */
-    private static void fit(DrawContext c, TextRenderer font, Text text, float x, float y, int room, int align, int color, boolean shadow) {
-        int w = font.getWidth(text);
-        float k = w > room ? room / (float)w : 1.0F;
-        c.getMatrices().push();
-        c.getMatrices().translate(x, y + (1.0F - k) * 4.0F, 0.0F);
-        c.getMatrices().scale(k, k, 1.0F);
-        c.drawText(font, text, align < 0 ? 0 : align == 0 ? -w / 2 : -w, 0, color, shadow);
-        c.getMatrices().pop();
-    }
-
     /** A key of the desk: at rest, under the hand, not to be had, one below another in its picture. */
     private static class Key extends ButtonWidget {
         private final int u, v, wide, high;
@@ -138,11 +128,11 @@ public final class OwnGui {
             }
             int from = this.stack.isEmpty() ? 4 : 21, to = this.width - 5;
             if (!this.price.isEmpty()) {
-                fit(c, font, Text.literal(this.price), x + to, y + (this.height - 8) / 2.0F, 24, 1, ink, true);
+                Words.line(c, font, Text.literal(this.price), x + to, y + (this.height - 8) / 2, 24, 1, ink, true);
                 to -= Math.min(24, font.getWidth(this.price)) + 3;
             }
             if (words) {
-                fit(c, font, this.getMessage(), this.stack.isEmpty() && this.price.isEmpty() ? x + this.width / 2.0F : x + from, y + (this.height - 8) / 2.0F, to - from, this.stack.isEmpty() && this.price.isEmpty() ? 0 : -1, ink, true);
+                Words.line(c, font, this.getMessage(), this.stack.isEmpty() && this.price.isEmpty() ? x + this.width / 2 : x + from, y + (this.height - 8) / 2, to - from, this.stack.isEmpty() && this.price.isEmpty() ? 0 : -1, ink, true);
             }
         }
 
@@ -289,7 +279,7 @@ public final class OwnGui {
         public void render(DrawContext c, int mouseX, int mouseY, float delta) {
             this.renderBackground(c);
             c.drawTexture(BOARD, this.left, this.top, 0.0F, 0.0F, 176, 104, 256, 128);
-            fit(c, this.textRenderer, this.title, this.left + 88, this.top + 11, 150, 0, GILT, true);
+            Words.line(c, this.textRenderer, this.title, this.left + 88, this.top + 11, 150, 0, GILT, true);
             RenderSystem.enableBlend();
             int n = this.number.length(), shown = Math.min(4, n + (n < 4 ? 1 : 0));
             c.getMatrices().push();
@@ -298,7 +288,7 @@ public final class OwnGui {
             int x0 = -(shown * 6 - 1) / 2;
             c.setShaderColor(0.25F, 0.12F, 0.02F, 0.45F);
             c.getMatrices().push();
-            c.getMatrices().translate(0.4F, 0.4F, 0.0F);
+            c.getMatrices().translate(1.0F / 3.0F, 1.0F / 3.0F, 0.0F);
             digits(c, this.number, 2, x0, 0);
             c.getMatrices().pop();
             c.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -324,7 +314,7 @@ public final class OwnGui {
                     case OwnDesk.YOURS -> "yours";
                     default -> "none";
                 }, this.number);
-            fit(c, this.textRenderer, says, this.left + 88, this.top + 110, 154, 0, n == 0 || this.said < 0 ? PALE : this.said == OwnDesk.FREE ? GREEN : this.said == OwnDesk.YOURS ? INK : RED, false);
+            Words.line(c, this.textRenderer, says, this.left + 88, this.top + 110, 154, 0, n == 0 || this.said < 0 ? PALE : this.said == OwnDesk.FREE ? GREEN : this.said == OwnDesk.YOURS ? INK : RED, false);
             super.render(c, mouseX, mouseY, delta);
         }
     }
@@ -497,7 +487,7 @@ public final class OwnGui {
             this.renderBackground(c);
             Sheet s = this.sheet;
             c.drawTexture(SHEET, this.left, this.top, 0.0F, 0.0F, W, H, 512, 256);
-            fit(c, this.textRenderer, Text.translatable("screen.dreamrift.own.title", Integer.toString(s.number), Text.translatable("screen.dreamrift.own.size." + Suite.SIZE[s.size])), this.left + 9, this.top + 6, 170, -1, GILT, true);
+            Words.line(c, this.textRenderer, Text.translatable("screen.dreamrift.own.title", Integer.toString(s.number), Text.translatable("screen.dreamrift.own.size." + Suite.SIZE[s.size])), this.left + 9, this.top + 6, 170, -1, GILT, true);
             this.count(c, new ItemStack(HotelItems.TIP), s.tips, this.left + W - 92, this.top + 2);
             this.count(c, new ItemStack(ModItems.DREAM), s.dreams, this.left + W - 48, this.top + 2);
             this.plan(c);
@@ -506,8 +496,8 @@ public final class OwnGui {
             }
             // (in line with the red rules of the paper)
             int x = this.left + 8 + PLAN + 14, right = this.left + W - 14, over = this.cross(mouseX, mouseY);
-            fit(c, this.textRenderer, Text.translatable("screen.dreamrift.own.doors"), x, this.top + 25, 110, -1, RED, false);
-            fit(c, this.textRenderer, Text.translatable("screen.dreamrift.own.of", s.doors.size(), s.doorsMost), right, this.top + 25, 40, 1, PALE, false);
+            Words.line(c, this.textRenderer, Text.translatable("screen.dreamrift.own.doors"), x, this.top + 25, 110, -1, RED, false);
+            Words.line(c, this.textRenderer, Text.translatable("screen.dreamrift.own.of", s.doors.size(), s.doorsMost), right, this.top + 25, 40, 1, PALE, false);
             for (int i = 0; i < Math.max(s.doorsMost, s.doors.size()) && i < 4; i++) {
                 int y = this.doorsAt() + i * 12;
                 if (i >= s.doors.size()) {
@@ -516,11 +506,11 @@ public final class OwnGui {
                 }
                 Hung h = s.doors.get(i);
                 Text where = Text.translatable("screen.dreamrift.own.where", world(h.world), h.pos.getX(), h.pos.getY(), h.pos.getZ());
-                fit(c, this.textRenderer, this.asked == i ? Text.translatable("screen.dreamrift.own.unhang") : where, x, y, right - 16 - x, -1, this.asked == i ? RED : h.settled ? INK : PALE, false);
+                Words.line(c, this.textRenderer, this.asked == i ? Text.translatable("screen.dreamrift.own.unhang") : where, x, y, right - 16 - x, -1, this.asked == i ? RED : h.settled ? INK : PALE, false);
                 this.cross(c, right - 10, y - 1, over == i, this.asked == i);
             }
-            fit(c, this.textRenderer, Text.translatable("screen.dreamrift.own.keys"), x, this.top + 75, 110, -1, RED, false);
-            fit(c, this.textRenderer, Text.translatable("screen.dreamrift.own.of", s.keys.size(), s.keysMost), right, this.top + 75, 40, 1, PALE, false);
+            Words.line(c, this.textRenderer, Text.translatable("screen.dreamrift.own.keys"), x, this.top + 75, 110, -1, RED, false);
+            Words.line(c, this.textRenderer, Text.translatable("screen.dreamrift.own.of", s.keys.size(), s.keysMost), right, this.top + 75, 40, 1, PALE, false);
             for (int i = 0; i < Math.max(s.keysMost, s.keys.size()) && i < 4; i++) {
                 int y = this.keysAt() + i * 12;
                 if (i >= s.keys.size()) {
@@ -528,7 +518,7 @@ public final class OwnGui {
                     continue;
                 }
                 String who = s.keys.get(i);
-                fit(c, this.textRenderer, this.asked == 10 + i ? Text.translatable("screen.dreamrift.own.revoke") : who.isEmpty() ? Text.translatable("screen.dreamrift.own.unused") : Text.literal(who), x, y, right - 16 - x, -1,
+                Words.line(c, this.textRenderer, this.asked == 10 + i ? Text.translatable("screen.dreamrift.own.revoke") : who.isEmpty() ? Text.translatable("screen.dreamrift.own.unused") : Text.literal(who), x, y, right - 16 - x, -1,
                     this.asked == 10 + i ? RED : who.isEmpty() ? PALE : INK, false);
                 this.cross(c, right - 10, y - 1, over == 10 + i, this.asked == 10 + i);
             }
@@ -544,7 +534,7 @@ public final class OwnGui {
 
         private void count(DrawContext c, ItemStack stack, int n, int x, int y) {
             c.drawItem(stack, x, y);
-            fit(c, this.textRenderer, Text.literal(Integer.toString(n)), x + 18, y + 5, 26, -1, GILT, true);
+            Words.line(c, this.textRenderer, Text.literal(Integer.toString(n)), x + 18, y + 5, 26, -1, GILT, true);
         }
 
         /** What the next size takes, on the wood between the plan and the button; red is what one has too little of. */
@@ -579,13 +569,7 @@ public final class OwnGui {
                         c.fill(x0 + w - 1, y0 + i, x0 + w, y0 + i + 1, color);
                     }
                 }
-                Text says = Text.literal(measure(size));
-                c.getMatrices().push();
-                c.getMatrices().translate(x0 + 4, y0 + 4, 0.0F);
-                float k = size == 0 ? 0.5F : 0.75F;
-                c.getMatrices().scale(k, k, 1.0F);
-                c.drawText(this.textRenderer, says, 0, 0, have ? CHALK : 0x9AB4D8, false);
-                c.getMatrices().pop();
+                c.drawText(this.textRenderer, Suite.WIDE[size] + "×" + Suite.DEEP[size], x0 + 4, y0 + 4, have ? CHALK : 0x9AB4D8, false);
             }
             // the wall with the door in it
             int w = Suite.WIDE[Math.max(0, this.sheet.size)] * 3 + 2;
@@ -605,7 +589,7 @@ public final class OwnGui {
 
     /** The board beside the inner door for those who may use the ways of the staff: every door of theirs hangs on it, and the one they came by is marked. */
     static final class DoorsScreen extends Screen {
-        private static final int W = 160;
+        private static final int W = 196;
         private final List<Way> ways;
         private int left, top, high;
 
@@ -656,12 +640,12 @@ public final class OwnGui {
         public void render(DrawContext c, int mouseX, int mouseY, float delta) {
             this.renderBackground(c);
             // its head, as many rows as there are doors, and its foot
-            c.drawTexture(SHEET, this.left, this.top, 352.0F, 0.0F, W, 21, 512, 256);
+            c.drawTexture(SHEET, this.left, this.top, 312.0F, 16.0F, W, 21, 512, 256);
             for (int i = 0; i < this.ways.size(); i++) {
-                c.drawTexture(SHEET, this.left, this.top + 21 + 23 * i, 352.0F, 21.0F, W, 23, 512, 256);
+                c.drawTexture(SHEET, this.left, this.top + 21 + 23 * i, 312.0F, 37.0F, W, 23, 512, 256);
             }
-            c.drawTexture(SHEET, this.left, this.top + this.high - 7, 352.0F, 44.0F, W, 7, 512, 256);
-            fit(c, this.textRenderer, this.title, this.left + W / 2.0F, this.top + 7, W - 24, 0, GILT, true);
+            c.drawTexture(SHEET, this.left, this.top + this.high - 7, 312.0F, 60.0F, W, 7, 512, 256);
+            Words.line(c, this.textRenderer, this.title, this.left + W / 2, this.top + 7, W - 24, 0, GILT, true);
             super.render(c, mouseX, mouseY, delta);
         }
     }

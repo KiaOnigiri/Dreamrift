@@ -4,6 +4,7 @@ import com.windykindy49.dreamrift.block.FirstBlocks;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.FirstDreamer;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.entity.FirstDreamerEntity;
@@ -395,7 +396,7 @@ public final class FirstDream {
     /** The First Dreamer sits under his tree whenever anyone is near enough to see him. Returns him, or null while that part of the plane is not there. */
     public static FirstDreamerEntity dreamer(ServerWorld plane, Spot spot) {
         BlockPos bed = spot.island().up();
-        if (!plane.isChunkLoaded(bed.getX() >> 4, bed.getZ() >> 4) || !plane.getBlockState(bed).isOf(ModBlocks.STONE_BED)) {
+        if (!Ground.lies(plane, bed.getX() >> 4, bed.getZ() >> 4) || !plane.getBlockState(bed).isOf(ModBlocks.STONE_BED)) {
             return null;
         }
         Vec3d at = spot.seat();

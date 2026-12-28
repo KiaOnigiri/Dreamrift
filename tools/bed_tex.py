@@ -647,23 +647,29 @@ def yarn(k):
 
 @pic('bed_domino')
 def domino():
-    r = ramp(DYES['black'], 11)
-    return lay(field(lambda x, y: 0.42 + (0.2 if y == 0 or x == 0 else -0.16 if y == 15 or x == 15 else 0.0) + (nz(x, y, 157, 6, 6) - 0.5) * 0.14), r)
+    r = DYES['black']
+    img = Image.new('RGBA', (N, N), rgb(r[2]))
+    for i in range(N):
+        img.putpixel((i, 15), rgb(r[1])); img.putpixel((i, 0), rgb(r[3]))
+    return img
 
 
 @pic(*['bed_domino_%d' % i for i in range(7)])
 def domino_pips():
+    """Its face is the eight pixels in the middle of the picture, as wide as the stone itself: an edge that catches the light, one that does not, and between them room for three spots."""
     out = []
     spots = {0: [], 1: [(1, 1)], 2: [(0, 0), (2, 2)], 3: [(0, 0), (1, 1), (2, 2)], 4: [(0, 0), (2, 0), (0, 2), (2, 2)], 5: [(0, 0), (2, 0), (1, 1), (0, 2), (2, 2)], 6: [(0, 0), (2, 0), (0, 1), (2, 1), (0, 2), (2, 2)]}
-    w = ramp(DYES['white'], 9)
+    r, w = DYES['black'], DYES['white']
     for n in range(7):
         img = domino()
+        for y in range(1, 16):
+            img.putpixel((4, y), rgb(r[3])); img.putpixel((11, y), rgb(r[1]))
         for half in range(2):
             for (i, j) in spots[(n + half * 3) % 7]:
-                x, y = 3 + i * 4, 1 + half * 8 + j * 2
-                img.putpixel((x, y), w[7]); img.putpixel((x + 1, y), w[6])
-        for x in range(2, 14):
-            img.putpixel((x, 7), w[2])
+                for k in range(2):
+                    img.putpixel((5 + i * 2 + k, 1 + half * 8 + j * 2), rgb(w[3]))
+        for x in range(5, 11):
+            img.putpixel((x, 7), rgb(w[0]))
         out.append(img)
     return out
 

@@ -80,7 +80,7 @@ def _(f, g, v):
     # the keys, on a ring
     keys = ('.gGGg.', 'gG--Gg', 'G----G', 'gG--Gg', '.gGGg.', '.G-.G.', '.g-.Gg', '.gG.g-', '.G-.Gg')
     f.over(lambda t: 'clear' if t.face not in ('front', 'back') or keys[t.fy][t.fx] in '.-' else GOLD[3 if keys[t.fy][t.fx] == 'G' else 1], ['keys'])
-    twin(f, ['keys'])
+    thin(f, ['keys'])
     # sheets, folded, with a ribbon about them
     f.over(lambda t: (CASE[4 if t.fx % 5 else 3] if t.face == 'top' else CASE[1 if t.fy % 2 else 3]) if t.face != 'bottom' else CASE[0], ['stack'])
     f.over(lambda t: RED[2 if t.fx == 3 else 3] if t.face != 'bottom' and t.fx in (3, 4) and t.face != 'left' and t.face != 'right' else None, ['stack'])
@@ -175,7 +175,7 @@ def _(f, g, v):
     f.over(lambda t: WOODEN[2 if t.fy < 13 else 1] if t.face == 'front' or t.face == 'bottom' else None, ['wing'])
     coil = ('sS......Ss', '.Ss....sS.', 'sS......Ss', '.Ss....sS.')
     f.over(lambda t: STEEL[4 if coil[t.fy][t.fx] == 'S' else 2] if t.face in ('front', 'back') and coil[t.fy][t.fx] != '.' else 'clear', ['springs'])
-    twin(f, ['springs'])
+    thin(f, ['springs'])
 
 
 # ================================================================== the Paperer: his skin is the paper of the wall he comes out of
@@ -273,7 +273,7 @@ def _(f, g, v):
     f.over(torn, ['hole'])
     # (what hangs out of the wall is turned over: one sees the back of the paper)
     f.over(lambda t: 'clear' if abs(t.fx - 3.5) > 4.5 - t.fy * 0.6 - _hash(t.fy // 2, 3, 9) else BACK[4] if abs(t.fx - 3.5) > 3.5 - t.fy * 0.6 - _hash(t.fy // 2, 3, 9) else BACK[2 if t.fy < 2 else 3], ['burst0'])
-    twin(f, ['rag0', 'rag1', 'hole', 'burst0'], where)
+    thin(f, ['rag0', 'rag1', 'hole', 'burst0'], where)
     f.beside = {'map': where}
 
 
@@ -421,21 +421,24 @@ def _(f, g, v):
 
 
 # ------------------------------------------------------------------ writing it down
-import hotel_forms2, hotel_forms3
+import hotel_forms2, hotel_forms3, hotel_forms4
 POSES['paperer'] = [{'spine': {'move': (0, 4, 0), 'rot': (10, 0, 0)}, 'jaw': {'rot': (14, 0, 0)}, 'hole': H, 'left_arm': {'rot': (0, 0, -8)}, 'left_fore': {'rot': (-20, 0, 0)}, 'left_hand': {'move': (0, 0, -4)}, 'right_arm': {'rot': (0, 0, 8)}, 'right_fore': {'rot': (-20, 0, 0)}, 'right_hand': {'move': (0, 0, -4)}}]
 
 def write_java():
-    body = '\n\n'.join(MODELS[n].java() for n in MODELS)
+    body = '\n\n'.join(MODELS[n].java(seen_through=True) for n in MODELS)
     text = '''package com.windykindy49.dreamrift.hotel.client;
 
+import java.util.Set;
 ''' + ('import net.minecraft.client.model.Dilation;\n' if 'new Dilation' in body else '') + '''import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.util.math.Direction;
 
 /** Written by tools/hotel_forms.py, which draws the skins as well: the forms of whoever serves in the hotel, or walks there. Not to be edited by hand. */
 final class HotelForms {
+''' + ''.join(f'    private static final Set<Direction> {n} = Set.of(Direction.{d});\n' for n, d in (('ONE', 'WEST'), ('OTHER', 'EAST'), ('TOP', 'DOWN'), ('UNDER', 'UP'), ('FORE', 'NORTH'), ('HIND', 'SOUTH')) if f', {n})' in body) + '''
     private HotelForms() {
     }
 
@@ -458,7 +461,7 @@ def skins(names=None):
         many = getattr(m, 'variants', 1)
         for v in range(many):
             s = m.skin(v)
-            s.save(f'entity/hotel_{name}' + (f'_{v}' if many > 1 else '') + '.png'); n += 1
+            s.save(f'entity/hotel_{name}' + (('', '_tidy')[v] if name == 'sign' else f'_{v}' if many > 1 else '') + '.png'); n += 1
             if v == 0 and s.glow.img.getbbox():
                 s.glow.save(f'entity/hotel_{name}_{getattr(m, "shines", "eyes")}.png'); n += 1
             for more, img in getattr(s, 'beside', {}).items():

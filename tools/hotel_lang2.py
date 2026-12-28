@@ -24,7 +24,7 @@ for n, en, ru in [('matron', 'Matron', 'Кастелянша'), ('oversleeper', 
                   ('giant', 'Giant', 'Великан'), ('breath', 'Breathing Walls', 'Дышащие стены')]:
     t(f'entity.{M}.hotel_{n}', en, ru)
 t(f'screen.{M}.hotel_dial.done', 'Call', 'Позвонить')
-t(f'screen.{M}.hotel_dial.none', 'Hang up', 'Повесить трубку')
+t(f'screen.{M}.hotel_dial.none', 'Hang up', 'Отбой')
 t(f'screen.{M}.hotel_floors.floor', 'Floor %s', 'Этаж %s')
 
 for _l in '''

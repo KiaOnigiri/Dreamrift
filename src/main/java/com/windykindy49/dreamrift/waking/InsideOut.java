@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.waking;
 
+import com.windykindy49.dreamrift.core.Ground;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -894,7 +895,7 @@ final class InsideOut extends Scene implements HomeShot.Ground {
         ServerWorld world = p.getServerWorld();
         if (m.ticks % 10 == 0) {
             for (Hang h : this.hangs) {
-                if (h.what != null && !this.hung.contains(h) && this.shot.dreamt(h.at).isWithinDistance(p.getPos(), 52.0) && world.isChunkLoaded(this.shot.dreamt(h.at))) {
+                if (h.what != null && !this.hung.contains(h) && this.shot.dreamt(h.at).isWithinDistance(p.getPos(), 52.0) && Ground.lies(world, this.shot.dreamt(h.at))) {
                     this.hung.add(h);
                     RegistryEntry<PaintingVariant> variant = Registries.PAINTING_VARIANT.getEntry(net.minecraft.registry.RegistryKey.of(RegistryKeys.PAINTING_VARIANT, h.what)).orElse(null);
                     if (variant != null) {

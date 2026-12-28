@@ -98,6 +98,11 @@ public final class DevBed13 {
             if (v == null) {
                 return;
             }
+            note("the evening has gone on for " + v.ticks() + " ticks, said: " + v.host().speech().now());
+            if (v.host().speech().now() == null) {
+                // (it has been said by now, where the machine is slow; whoever asks hears it again)
+                touch(v.host());
+            }
             good("whoever lives there says what they have lost", says(v.host().speech().now()).equals(Text.translatable("bed.host.dacha.ask").getString()));
             GadgetEntity lost = gadgets(GadgetEntity.Kind.LOST).get(0);
             hold(ItemStack.EMPTY);

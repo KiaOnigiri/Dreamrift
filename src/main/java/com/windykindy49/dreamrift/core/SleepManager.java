@@ -98,6 +98,7 @@ public final class SleepManager {
                 player.getWorld().playSound(null, pos, ModSounds.HEADBOARD_HUM, SoundCategory.BLOCKS, 0.7F, 1.0F);
                 Passage.DROWSY.send(player, null, FALLING_ASLEEP);
                 Dreamer d = DreamerState.of(player);
+                DreamWorld.ahead(player.getServer(), d, player.getUuid());
                 if (com.windykindy49.dreamrift.plane.Anchor.at(d) != null) {
                     // (they are not going to stay in their own dream, but come out by their anchor)
                     com.windykindy49.dreamrift.plane.Plane.ahead(player, d, true);
@@ -118,6 +119,7 @@ public final class SleepManager {
         });
         Leaving.tell((player, server) -> {
             LYING.remove(player.getUuid());
+            DreamWorld.notAhead(player.getUuid());
             if (isAsleep(player)) {
                 wake(player, Wake.LEFT, 0.0F, null);
             }
@@ -293,11 +295,14 @@ public final class SleepManager {
             ServerPlayerEntity player = server.getPlayerManager().getPlayer(e.getKey());
             if (player == null || !player.isSleeping()) {
                 it.remove();
+                DreamWorld.notAhead(e.getKey());
             } else if (e.getValue() >= FALLING_ASLEEP) {
                 it.remove();
                 if (!fallAsleep(player, true)) {
                     Passage.DROWSY.send(player, null, 0);
                 }
+                // (whoever has come into another dream than their own, or into none, holds nothing of it)
+                DreamWorld.notAhead(e.getKey());
             } else {
                 e.setValue(e.getValue() + 1);
             }

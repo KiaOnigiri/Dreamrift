@@ -222,7 +222,7 @@ public final class Seepage extends PersistentState {
                     }
                     String[] c = e.getKey().substring(prefix.length()).split(",");
                     BlockPos board = new BlockPos(Integer.parseInt(c[0]), Integer.parseInt(c[1]), Integer.parseInt(c[2]));
-                    if (board.getSquaredDistance(player.getBlockPos()) > 40.0 * 40.0 || !world.isChunkLoaded(board)) {
+                    if (board.getSquaredDistance(player.getBlockPos()) > 40.0 * 40.0 || !Ground.lies(world, board)) {
                         continue;
                     }
                     if (!world.getBlockState(board).isOf(ModBlocks.DREAMER_HEADBOARD)) {

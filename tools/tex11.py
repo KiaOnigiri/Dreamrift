@@ -1635,17 +1635,8 @@ def dreamer_headboard():
 
 @it
 def first_dream():
-    # the first of all dreams: a ball of light on a stand of gold, the air about it lit
-    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    for y in range(12):
-        for x in range(16):
-            d = math.hypot(x - 7.5, y - 5.5)
-            if d < 7.2:
-                a = int(max(0, min(1, (7.4 - d) / 3.2)) ** 1.3 * 150)
-                c = blend(M['gold'][7], M['violet'][6], max(0.0, min(1.0, (d - 4) / 3.4)))
-                if a > 14:
-                    img.putpixel((x, y), (c[0], c[1], c[2], a))
-    img = over(img, digits('gold', '''
+    # the first of all dreams: a ball of light on a stand of gold
+    return digits('gold', '''
 ................
 .....455554.....
 ....57777765....
@@ -1662,8 +1653,7 @@ def first_dream():
 ......1642......
 .....166421.....
 ....12444321....
-'''))
-    return img
+''')
 
 
 @it

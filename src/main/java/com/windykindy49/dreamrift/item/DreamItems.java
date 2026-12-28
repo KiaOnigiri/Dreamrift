@@ -4,6 +4,7 @@ import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.Gaze;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.PlayerDreams;
 import com.windykindy49.dreamrift.core.Rules;
 import com.windykindy49.dreamrift.core.SleepManager;
@@ -190,7 +191,7 @@ public final class DreamItems {
             if (post != null && Plane.is(world)) {
                 to = BlockPos.fromLong(post.getLong("pos"));
                 what = 3;
-                if (!post.getString("name").startsWith("@") && world.isChunkLoaded(to) && !world.getBlockState(to).isOf(com.windykindy49.dreamrift.registry.ModBlocks.WAYPOST)) {
+                if (!post.getString("name").startsWith("@") && Ground.lies(world, to) && !world.getBlockState(to).isOf(com.windykindy49.dreamrift.registry.ModBlocks.WAYPOST)) {
                     // it has been taken down: the compass lets go of it
                     com.windykindy49.dreamrift.block.PlaneThings.Waypost.forget(DreamerState.of(player), to);
                     stack.getOrCreateNbt().remove("Post");

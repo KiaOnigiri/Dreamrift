@@ -15,6 +15,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.hotel.client.Words;
 import com.windykindy49.dreamrift.hotel.wing.Postcards;
 import com.windykindy49.dreamrift.hotel.wing.WingThings;
 
@@ -87,7 +88,7 @@ public final class PostcardScreen extends Screen {
         this.renderBackground(c);
         float t = MathHelper.lerp(delta, this.before, this.turned), wide = Math.max(0.02F, Math.abs(MathHelper.sin(t * MathHelper.HALF_PI)));
         c.getMatrices().push();
-        c.getMatrices().translate(this.width / 2.0F, this.height / 2.0F, 0.0F);
+        c.getMatrices().translate(this.width / 2, this.height / 2, 0.0F);
         c.getMatrices().scale(wide, 1.0F, 1.0F);
         c.getMatrices().translate(-W / 2.0F, -H / 2.0F, 0.0F);
         RenderSystem.enableBlend();
@@ -99,13 +100,7 @@ public final class PostcardScreen extends Screen {
             int i = this.card - 1;
             c.drawTexture(PICTURES, 0, 0, i % 4 * PW, i / 4 * PH, PW, PH, 384, 192);
             c.getMatrices().pop();
-            Text says = this.title;
-            float k = Math.min(1.0F, 184.0F / this.textRenderer.getWidth(says));
-            c.getMatrices().push();
-            c.getMatrices().translate(W / 2.0F, 132.0F + (1.0F - k) * 4.0F, 0.0F);
-            c.getMatrices().scale(k, k, 1.0F);
-            c.drawText(this.textRenderer, says, -this.textRenderer.getWidth(says) / 2, 0, PALE, false);
-            c.getMatrices().pop();
+            Words.line(c, this.textRenderer, this.title, W / 2, 132, W - 2 * EDGE, 0, PALE, false);
         } else {
             c.drawTexture(CARD, 0, 0, 0.0F, 146.0F, W, H, 256, 384);
             // the stamp of the house, and the date it was never franked with

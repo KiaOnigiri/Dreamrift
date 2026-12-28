@@ -7,6 +7,7 @@ from px import rgb, save
 from tone import M, Part as P, draw, blend, at, step, tones, ball, rod, sheet, level, facets, fade, glow, both, puff
 from skin import Skin, _hash, _smooth, cloth, soft
 from stuff import B, CLEAR, nz, ranked, even, tidy, paint, ramp_of, planks_tones, bark_tones, stamp
+from plain import settled
 from tex12 import digits, put, blank, over, ring, TEX
 
 MADE = {}
@@ -406,27 +407,83 @@ def weariness():
 
 
 # ------------------------------------------------------------------ motes, 8 by 8
-def mote(ramp, r, core, soft):
-    """A speck that shines: its heart lightest, its edge fading in one step."""
-    img = blank(8, 8)
-    c = ramp_of(ramp)
-    for y in range(8):
-        for x in range(8):
-            d = math.hypot(x - 3.5, y - 3.5)
-            if d < r:
-                t = core - d * (core * 0.6) / r - (0.5 if x + y > 7 else 0)
-                q = c[max(0, min(len(c) - 1, int(t + 0.5)))]
-                img.putpixel((x, y), q)
-            elif d < r + soft:
-                q = c[max(1, int(core * 0.4))]
-                img.putpixel((x, y), (q[0], q[1], q[2], 130 if d < r + soft / 2 else 70))
-    return img
+def specks(name, ramp, *ways):
+    """A speck of dust as it ages, from the largest it is to its last pixel: whole pixels in three tones of one colour, and nothing half there."""
+    r = ramp_of(ramp)
+    for k, way in enumerate(ways):
+        def paint_it(rows=way.split()):
+            img = blank(8, 8)
+            for y, row in enumerate(rows):
+                for x, ch in enumerate(row):
+                    if ch != '.':
+                        img.putpixel((x, y), r[int(ch)])
+            return img
+        MADE['particle/%s_%d' % (name, k)] = paint_it
 
 
-for _k, (_r, _c, _s) in enumerate(((2.9, 8.4, 1.1), (2.4, 8.2, 1.2), (1.7, 7.6, 1.1), (1.1, 7.0, 1.1))):
-    MADE['particle/dream_dust_%d' % _k] = (lambda r, c, s: lambda: mote('gold', r, c, s))(_r, _c, _s)
-    MADE['particle/nightmare_dust_%d' % _k] = (lambda r, c, s: lambda: mote('red', r, c - 2.9, s))(_r, _c, _s)
-    MADE['particle/night_dust_%d' % _k] = (lambda r, c, s: lambda: mote('violet', r, c - 2.6, s))(_r, _c, _s)
+# a spark that opens into four points and shuts again
+specks('dream_dust', 'gold', """
+........
+...4....
+...6....
+.46764..
+...6....
+...4....""", """
+........
+........
+...6....
+..476...
+...4....""", """
+........
+........
+...7....
+..54....""", """
+........
+........
+........
+...6....""")
+# a flake of something burnt
+specks('nightmare_dust', 'red', """
+........
+...3....
+..344...
+..2432..
+.1.22...
+...1....""", """
+........
+........
+...34...
+..232...
+...1....""", """
+........
+........
+...3....
+...21...""", """
+........
+........
+........
+...2....""")
+# a few grains of the dark, that keep together
+specks('night_dust', 'violet', """
+........
+....4...
+..45....
+..4653..
+...43.3.
+..3.....""", """
+........
+........
+...5....
+..464...
+....3...""", """
+........
+........
+...5....
+....3...""", """
+........
+........
+........
+...4....""")
 
 
 def zzz(k):
@@ -438,9 +495,6 @@ def zzz(k):
         for i, ch in enumerate(row):
             if ch != '.':
                 img.putpixel((ox + i, oy + j), v[int(ch)])
-                if oy + j + 1 < 8 and (j + 1 >= len(rows) or rows[j + 1][i] == '.'):
-                    q = v[1]
-                    img.putpixel((ox + i, oy + j + 1), (q[0], q[1], q[2], 120))
     return img
 
 
@@ -470,25 +524,14 @@ for _k in range(4):
 # ------------------------------------------------------------------ small things of the plane
 @made('entity/dream_bobber')
 def dream_bobber():
-    img = draw({'t': P('gold', ball(7.5, 6.5, 6, 6.5), lo=3, hi=8), 'b': P('gold', ball(7.5, 5.5, 6, 7), lo=1, hi=5), 'w': P('wax', rod(90), lo=2, hi=7)}, '''
-................
-......####......
-.....#tttt#.....
-....#tttttt#....
-...#tttttttt#...
-...#tttttttt#...
-...##########...
-...#wwwwwwww#...
-...##########...
-...#bbbbbbbb#...
-....#bbbbbb#....
-.....#bbbb#.....
-......####......
-.......##.......
-.......##.......
-................
-''')
-    return put(img, M['gold'], [(5, 4, 8), (6, 3, 8), (7, 14, 6), (8, 14, 4)])
+    """As large as the game's own float, eight by eight on half a block: a drop of gold with a blue band about it."""
+    ink = {'w': 'fff6c8', 'y': 'ffd85a', 'o': 'd99a2a', 'b': '8fb4f0', 'B': '3a5ab8', 'n': '9a5a1c', 'd': '6a3a10'}
+    img = blank(8, 8)
+    for y, row in enumerate(('..wyy...', '.wwyyo..', '.wyyyo..', '.bbbBB..', '.onnnd..', '..onnd..', '...nd...', '...d....')):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                img.putpixel((x, y), rgb(ink[ch]))
+    return img
 
 
 @made('entity/omen')
@@ -519,24 +562,6 @@ def omen():
     for x, y, t in ((6, 14, 6), (9, 14, 5), (5, 15, 5), (10, 15, 4), (5, 16, 5), (10, 16, 4), (6, 17, 4), (9, 17, 3)):      # the iris
         img.putpixel((x, y), v[t])
     img.putpixel((7, 14), rgb('ffffff'))
-    return img
-
-
-@made('entity/companion_collar')
-def companion_collar():
-    a = old('entity/companion_collar')
-    img = blank()
-    t, g = M['teal'], M['gold']
-    for y in range(16):
-        for x in range(16):
-            c = a.getpixel((x, y))
-            if not c[3]:
-                continue
-            d = math.hypot(x - 7.5, y - 7.5)
-            v = 5.8 - ((x - 7.5) * 0.62 + (y - 7.5) * 0.78) / max(d, 0.1) * 1.7 + (0.7 if (x + y) % 3 == 0 else -0.3)
-            bead = c[:3] == (0xff, 0xf0, 0xb0)
-            q = (g if bead else t)[max(1, min(8, int(v + 0.5)))]
-            img.putpixel((x, y), (q[0], q[1], q[2], c[3]))
     return img
 
 
@@ -617,39 +642,6 @@ def place_memory():
     return img
 
 
-@made('entity/memory_shard')
-def memory_shard():
-    # drawn in greys, for the game gives it its colour: a cut stone, and the light about it
-    a = old('entity/memory_shard')
-    r = tones('7e7e8c', '9c9caa', 'bcbcc8', 'dadae2', 'f2f2f8', 'ffffff', n=9)
-    shard = """
-................
-................
-.......5........
-.......7........
-......784.......
-......883.......
-.....88743......
-.....88742......
-.....87642......
-.....87532......
-......7532......
-......643.......
-.......42.......
-.......3........
-................
-................
-"""
-    img = a.copy()
-    for y, row in enumerate(shard.strip('\n').split('\n')):
-        for x, ch in enumerate(row):
-            if ch != '.' and a.getpixel((x, y))[3]:
-                img.putpixel((x, y), r[int(ch)])
-            elif ch == '.' and x < 16 and a.getpixel((x, y))[3]:
-                img.putpixel((x, y), r[3])
-    return img
-
-
 @made('entity/lost_dream')
 def lost_dream():
     # the stuff of a lost dream: a small cloud, for the game gives it its colour
@@ -684,130 +676,36 @@ def chalk(path):
     return img
 
 
-MADE['entity/chalk_mark'] = lambda: chalk('entity/chalk_mark')
-MADE['entity/chalk_note'] = lambda: chalk('entity/chalk_note')
-
-
-@made('entity/rift_threads')
-def rift_threads():
-    a = old('entity/rift_threads')
-    img = Image.new('RGBA', a.size, CLEAR)
-    l, g = M['lilac'], M['gold']
-    for y in range(a.height):
-        for x in range(a.width):
-            c = a.getpixel((x, y))
-            if c[3]:
-                gold = c[2] < 100
-                t = (6 if (x // 2 + y) % 3 else 5) if gold else 7 - (x + y * 2) % 4 // 2 - (1 if x > a.width * 0.6 else 0)
-                q = (g if gold else l)[t]
-                img.putpixel((x, y), (q[0], q[1], q[2], c[3]))
-    return img
-
-
-HUES = [rgb(c) for c in ('ff7470', 'ffb862', 'fff084', '7ef0a4', '7ecaff', 'b892ff')]
-
-
-def tear(path):
-    """The rift: a white heart, and the light broken into colours toward its rim, each passing into the next. Where it was bitten the edge is bare."""
-    a = old(path)
-    W, H = a.size
-    img = Image.new('RGBA', a.size, CLEAR)
-    al = lambda x, y: a.getpixel((x, y))[3] if 0 <= x < W and 0 <= y < H else 0
-    heart = rgb('fffef6')
-    mid = {}
-    for y in range(H):
-        xs = [x for x in range(W) if al(x, y) == 255]
-        mid[y] = (xs[0] + xs[-1]) / 2 if xs else W / 2
-    for y in range(H):
-        for x in range(W):
-            if not al(x, y):
-                continue
-            s = (y / 3.2 + (0.0 if x < mid[y] else 3.0) + math.sin(y * 0.7) * 0.3) % 6
-            k = int(s) % 6
-            hue = blend(HUES[k], HUES[(k + 1) % 6], s - int(s))
-            if al(x, y) < 255:
-                img.putpixel((x, y), (hue[0], hue[1], hue[2], al(x, y)))
-                continue
-            d, bare = 9.0, False
-            for j in range(-5, 6):
-                for i in range(-5, 6):
-                    if al(x + i, y + j) < 255:
-                        q = math.hypot(i, j)
-                        if q < d:
-                            d, bare = q, al(x + i, y + j) == 0
-            if bare and 'bitten' in path and d < 1.5:
-                c = rgb('ffffff')
-            else:
-                c = blend(hue, heart, max(0.0, min(1.0, (d - 0.9) / 1.4)) ** 0.7 if d > 0.9 else 0.0)
-                if 1.3 < d < 2.3:
-                    c = blend(c, rgb('ffe7a6'), 0.30)                          # a warm ring round the heart
-            img.putpixel((x, y), (c[0], c[1], c[2], 255))
-    return img
-
-
-MADE['entity/rift'] = lambda: tear('entity/rift')
-MADE['entity/rift_bitten'] = lambda: tear('entity/rift_bitten')
-
-
-@made('entity/dream_firefly')
-def dream_firefly():
-    """Four squares of 32: the halo, that thins out to nothing before its edge; the firefly itself, 8 by 8 pixels; its husk, 16 by 16; and a bare light, for a companion
-    that has gone into a spark."""
-    img = Image.new('RGBA', (128, 32), CLEAR)
-    g = M['gold']
-    for y in range(32):
-        for x in range(32):
-            d = math.hypot(x - 15.5, y - 15.5) / 15.5
-            if d < 1.0:
-                k = (1.0 - d) ** 1.6
-                q = blend(g[6], g[8], k)
-                img.putpixel((x, y), (q[0], q[1], q[2], int(k * 225)))
-            if d < 0.86:
-                k = 1.0 - d / 0.86
-                q = g[min(8, int(6.2 + k * 3))]
-                img.putpixel((96 + x, y), (q[0], q[1], q[2], 255 if d < 0.70 else 170))
-    pale, dusk = M['pale'], M['dusk']
-    pal = {'w': (*pale[6][:3], 110), 'W': (*pale[8][:3], 190), 'h': dusk[5], 'H': dusk[3], 'a': dusk[2], 'o': g[4], 'O': g[6], 'L': g[8]}
-    for j, row in enumerate("""
-a......a
-.a.hh.a.
-wWhhHHWw
-WWwhHwWW
-wW.oO.Ww
-..oLLO..
-..OLLo..
-...Oo...
-""".strip('\n').split('\n')):
-        for i, ch in enumerate(row):
-            if ch != '.':
-                for dy in range(4):
-                    for dx in range(4):
-                        img.putpixel((32 + i * 4 + dx, j * 4 + dy), pal[ch])
-    d = M['dusk']                                                              # the husk: a shell in two halves with a line of light down it
+@made('entity/chalk_mark')
+def chalk_mark():
+    """An arrow in chalk, a block wide: two strokes for its head and one for its shaft, worn where the floor is rough. It points to the top of the picture."""
+    c = [rgb('cfc8b4'), rgb('ece6d4'), rgb('fffdf2')]
+    img = blank()
     for y, row in enumerate("""
 ................
+.......21.......
+......2221......
+.....21.121.....
+....21.21.21....
+...21..22..11...
+..21...12...21..
+..1....22....1..
+.......21.......
+.......22.......
+.......12.......
+.......2........
+.......21.......
+.......22.......
+......0110......
 ................
-................
-...5......5.....
-....4....4......
-.....4334.......
-....365543......
-...35655431.....
-...45654331.....
-...3565432......
-....454321......
-.....4321.......
-.....3221.......
-......21........
-................
-................
-""".strip('\n').split('\n')):
+""".strip().split('\n')):
         for x, ch in enumerate(row):
-            c = g[{10: 5, 11: 6, 12: 5}[y]] if (x, y) in ((7, 10), (7, 11), (6, 12)) else d[int(ch)] if ch != '.' else None
-            if c:
-                for k in range(4):
-                    img.putpixel((64 + x * 2 + k % 2, y * 2 + k // 2), c)
+            if ch != '.':
+                img.putpixel((x, y), c[int(ch)])
     return img
+
+
+MADE['entity/chalk_note'] = lambda: chalk('entity/chalk_note')
 
 
 # ------------------------------------------------------------------ the sky of the plane
@@ -881,7 +779,7 @@ for _k in range(3):
 
 @made('environment/far_whale')
 def far_whale():
-    """White, for the game gives it its colour; but round: light on its back, shade under it."""
+    """White, for the game gives it its colour; but round, in four even tones: light on its back, shade under it, and the folds of its throat."""
     a = old('environment/far_whale')
     img = Image.new('RGBA', a.size, CLEAR)
     W, H = a.size
@@ -889,13 +787,13 @@ def far_whale():
         ys = [y for y in range(H) if a.getpixel((x, y))[3]]
         if not ys:
             continue
-        y0, y1 = ys[0], ys[-1]
+        y0, y1 = max(ys[0], 14), ys[-1]                                       # (what stands on its back, a hill and a tree, is all in the light)
         for y in ys:
-            k = (y - y0) / max(1, y1 - y0)
-            v = 255 - int(round(k * k * 5)) * 16 - (10 if _hash(x // 3, y, 361) < 0.18 else 0)
-            if k > 0.72 and (x + 1) % 4 == 0 and x < W * 0.6:
-                v -= 18                                                        # the folds of its throat
-            img.putpixel((x, y), (max(150, v - 6), max(150, v - 3), max(160, v), a.getpixel((x, y))[3]))
+            k = (y - y0) / max(1, y1 - y0) if y >= y0 else 0.0
+            n = 0 if k < 0.45 else 1 if k < 0.75 else 2
+            if n == 2 and (x + 1) % 4 == 0 and x < W * 0.6:
+                n = 3                                                          # the folds of its throat
+            img.putpixel((x, y), ((255, 255, 255), (228, 232, 238), (196, 202, 212), (170, 176, 190))[n] + (a.getpixel((x, y))[3],))
     return img
 
 
@@ -1037,7 +935,7 @@ def screen(name, art, ramp='gold'):
         if rows:
             stamp(img, 95, 17, rows, {k: (ramp_of(r), t) for k, (r, t) in pal.items()})
         else:
-            img.alpha_composite(old('block/' + art).crop((0, 0, 16, 16)), (95, 17))                # between the name and the arrow
+            img.alpha_composite(settled(old('block/' + art), 'block/' + art + '.png').crop((0, 0, 16, 16)), (95, 17))                # between the name and the arrow
     return arrow_on(img, 176, 0, ramp)
 
 
@@ -1174,7 +1072,7 @@ if __name__ == '__main__':
     for n in (sys.argv[1:] or list(MADE)):
         img = MADE[n]()
         was = old(n) if os.path.exists(os.path.join(TEX, n + '.png')) else img
-        if img.size != was.size and n != 'entity/dream_firefly':             # (that one is laid out anew)
+        if img.size != was.size:
             raise SystemExit('%s is %s, was %s' % (n, img.size, was.size))
         save(img, n + '.png')
     if len(sys.argv) < 2:

@@ -749,6 +749,18 @@ public final class DevSelfTest5y {
             use(AT.south(2));
             check("but one a day is enough", p.hasStatusEffect(ModEffects.WEARINESS));
             p.removeStatusEffect(ModEffects.WEARINESS);
+            com.windykindy49.dreamrift.core.Dreamer d = com.windykindy49.dreamrift.core.DreamerState.of(p);
+            boolean first = true;
+            int more = 0;
+            for (String whose : new String[]{"manager", "bogey", "double", "insomnia"}) {
+                d.memory.remove("keepsake." + whose);
+                first &= com.windykindy49.dreamrift.block.Keepsakes.due(d, whose, ow.random);
+                for (int i = 0; i < 150; i++) {
+                    more += com.windykindy49.dreamrift.block.Keepsakes.due(d, whose, ow.random) ? 1 : 0;
+                }
+                d.memory.remove("keepsake." + whose);
+            }
+            check("each of them leaves something the first time, and one time in three or so after that", first && more > 140 && more < 260);
             for (BlockPos q : new BlockPos[]{AT, AT.north(2), AT.south(2)}) {
                 ow.setBlockState(q, Blocks.AIR.getDefaultState());
             }

@@ -119,6 +119,7 @@ public final class NestRun {
     private int phase = WAY, fallen, front, began, biteAt = -1, nextBite, nextSip, nextSwallow, empty, level = 1;
     private final List<Woven> before = new ArrayList<>();
     private int swept;
+    private final Map<String, Integer> sweptOf = new java.util.TreeMap<>();
     private long took;
     private UUID swallowing;
     private int swallowAt = -1;
@@ -555,6 +556,7 @@ public final class NestRun {
                                     }
                                     this.world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
                                     this.swept++;
+                                    this.sweptOf.merge(net.minecraft.registry.Registries.BLOCK.getId(was.getBlock()).getPath() + " at y " + (y - this.spot.middle().getY() - UP), 1, Integer::sum);
                                 }
                             }
                         }
@@ -570,6 +572,11 @@ public final class NestRun {
     /** For checks: how many blocks were in the way of it when it was built, how many it is built of, and how long that took, in milliseconds. */
     public int swept() {
         return this.swept;
+    }
+
+    /** And of what they were, by how high over its floor they hung. */
+    public Map<String, Integer> sweptOf() {
+        return this.sweptOf;
     }
 
     public int size() {

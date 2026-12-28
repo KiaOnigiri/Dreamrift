@@ -75,10 +75,8 @@ public class GreatNightmareModel extends EntityModel<WanderingNightmareEntity> {
     }
 
     private void row(ModelPart of, String name, int k, float far) {
-        for (String n : new String[]{name + k, name + "_right" + k, name + "_left" + k}) {
-            this.quills.add(of.getChild(n));
-            this.along.add(far);
-        }
+        this.quills.add(of.getChild(name + k));
+        this.along.add(far);
     }
 
     public static TexturedModelData texturedModelData() {
@@ -130,37 +128,19 @@ public class GreatNightmareModel extends EntityModel<WanderingNightmareEntity> {
         ModelPartData knot1 = loin.addChild("knot1", ModelPartBuilder.create().uv(160, 120).cuboid(-1.5F, -2.0F, -1.5F, 3.0F, 3.0F, 3.0F).uv(84, 126).cuboid(-0.5F, -4.0F, -0.5F, 1.0F, 3.0F, 2.0F), ModelTransform.of(0.0F, -5.0F, 6.0F, -0.35F, 0.0F, 0.0F));
         ModelPartData knot2 = loin.addChild("knot2", ModelPartBuilder.create().uv(172, 120).cuboid(-1.5F, -2.0F, -1.5F, 3.0F, 3.0F, 3.0F).uv(90, 126).cuboid(-0.5F, -4.0F, -0.5F, 1.0F, 3.0F, 2.0F), ModelTransform.of(0.0F, -5.0F, 10.0F, -0.35F, 0.0F, 0.0F));
         ModelPartData haunch = loin.addChild("haunch", ModelPartBuilder.create().uv(194, 25).cuboid(-7.5F, -6.0F, 0.0F, 15.0F, 13.0F, 11.0F).uv(0, 101).cuboid(-5.5F, -8.0F, 1.0F, 11.0F, 3.0F, 8.0F), ModelTransform.pivot(0.0F, 0.6F, 11.0F));
-        // quills: one row along the middle, and shorter ones to either side, that lift when it strikes
+        // quills: one row along the middle, that lift when it strikes
         ModelPartData quill0 = body.addChild("quill0", ModelPartBuilder.create().uv(202, 70).cuboid(-1.0F, -11.0F, -2.0F, 2.0F, 13.0F, 4.0F).uv(250, 68).cuboid(-0.5F, -15.0F, -1.0F, 1.0F, 4.0F, 2.0F), ModelTransform.of(0.0F, -15.0F, -8.5F, -0.45F, 0.0F, 0.0F));
         ModelPartData quill1 = body.addChild("quill1", ModelPartBuilder.create().uv(180, 27).cuboid(-1.0F, -13.0F, -2.0F, 2.0F, 15.0F, 4.0F).uv(250, 74).cuboid(-0.5F, -17.0F, -1.0F, 1.0F, 4.0F, 2.0F), ModelTransform.of(0.0F, -16.6F, -4.0F, -0.6F, 0.0F, 0.0F));
         ModelPartData quill2 = body.addChild("quill2", ModelPartBuilder.create().uv(168, 52).cuboid(-1.0F, -12.0F, -2.0F, 2.0F, 14.0F, 4.0F).uv(250, 80).cuboid(-0.5F, -16.0F, -1.0F, 1.0F, 4.0F, 2.0F), ModelTransform.of(0.0F, -16.4F, 1.0F, -0.74F, 0.0F, 0.0F));
         ModelPartData quill3 = body.addChild("quill3", ModelPartBuilder.create().uv(146, 71).cuboid(-1.0F, -10.0F, -2.0F, 2.0F, 12.0F, 4.0F).uv(86, 101).cuboid(-0.5F, -14.0F, -1.0F, 1.0F, 4.0F, 2.0F), ModelTransform.of(0.0F, -13.0F, 6.0F, -0.86F, 0.0F, 0.0F));
-        ModelPartData quill_right0 = body.addChild("quill_right0", ModelPartBuilder.create().uv(158, 86).cuboid(-1.0F, -9.0F, -1.5F, 2.0F, 11.0F, 3.0F).uv(52, 38).cuboid(-0.5F, -12.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(-4.6F, -13.6F, -7.0F, -0.5F, 0.0F, -0.34F));
-        ModelPartData quill_left0 = body.addChild("quill_left0", ModelPartBuilder.create().mirrored().uv(158, 86).cuboid(-1.0F, -9.0F, -1.5F, 2.0F, 11.0F, 3.0F).uv(52, 38).cuboid(-0.5F, -12.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(4.6F, -13.6F, -7.0F, -0.5F, 0.0F, 0.34F));
-        ModelPartData quill_right1 = body.addChild("quill_right1", ModelPartBuilder.create().uv(246, 25).cuboid(-1.0F, -10.0F, -1.5F, 2.0F, 12.0F, 3.0F).uv(52, 42).cuboid(-0.5F, -13.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(-5.2F, -14.0F, -2.0F, -0.66F, 0.0F, -0.42F));
-        ModelPartData quill_left1 = body.addChild("quill_left1", ModelPartBuilder.create().mirrored().uv(246, 25).cuboid(-1.0F, -10.0F, -1.5F, 2.0F, 12.0F, 3.0F).uv(52, 42).cuboid(-0.5F, -13.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(5.2F, -14.0F, -2.0F, -0.66F, 0.0F, 0.42F));
-        ModelPartData quill_right2 = body.addChild("quill_right2", ModelPartBuilder.create().uv(116, 87).cuboid(-1.0F, -9.0F, -1.5F, 2.0F, 11.0F, 3.0F).uv(130, 45).cuboid(-0.5F, -12.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(-5.0F, -12.8F, 3.4F, -0.8F, 0.0F, -0.44F));
-        ModelPartData quill_left2 = body.addChild("quill_left2", ModelPartBuilder.create().mirrored().uv(116, 87).cuboid(-1.0F, -9.0F, -1.5F, 2.0F, 11.0F, 3.0F).uv(130, 45).cuboid(-0.5F, -12.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(5.0F, -12.8F, 3.4F, -0.8F, 0.0F, 0.44F));
-        ModelPartData quill_right3 = body.addChild("quill_right3", ModelPartBuilder.create().uv(190, 100).cuboid(-1.0F, -7.0F, -1.5F, 2.0F, 9.0F, 3.0F).uv(52, 46).cuboid(-0.5F, -10.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(-4.6F, -10.4F, 8.0F, -0.92F, 0.0F, -0.4F));
-        ModelPartData quill_left3 = body.addChild("quill_left3", ModelPartBuilder.create().mirrored().uv(190, 100).cuboid(-1.0F, -7.0F, -1.5F, 2.0F, 9.0F, 3.0F).uv(52, 46).cuboid(-0.5F, -10.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(4.6F, -10.4F, 8.0F, -0.92F, 0.0F, 0.4F));
         ModelPartData rump0 = haunch.addChild("rump0", ModelPartBuilder.create().uv(148, 87).cuboid(-1.0F, -8.0F, -1.5F, 2.0F, 10.0F, 3.0F).uv(252, 49).cuboid(-0.5F, -11.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(0.0F, -7.0F, 2.5F, -0.62F, 0.0F, 0.0F));
-        ModelPartData rump_right0 = haunch.addChild("rump_right0", ModelPartBuilder.create().uv(244, 100).cuboid(-1.0F, -6.0F, -1.5F, 2.0F, 8.0F, 3.0F).uv(188, 46).cuboid(-0.5F, -8.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.of(-4.4F, -5.6F, 3.1F, -0.62F, 0.0F, -0.42F));
-        ModelPartData rump_left0 = haunch.addChild("rump_left0", ModelPartBuilder.create().mirrored().uv(244, 100).cuboid(-1.0F, -6.0F, -1.5F, 2.0F, 8.0F, 3.0F).uv(188, 46).cuboid(-0.5F, -8.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.of(4.4F, -5.6F, 3.1F, -0.62F, 0.0F, 0.42F));
         ModelPartData rump1 = haunch.addChild("rump1", ModelPartBuilder.create().uv(200, 100).cuboid(-1.0F, -7.0F, -1.5F, 2.0F, 9.0F, 3.0F).uv(252, 53).cuboid(-0.5F, -10.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(0.0F, -7.0F, 7.0F, -0.76F, 0.0F, 0.0F));
-        ModelPartData rump_right1 = haunch.addChild("rump_right1", ModelPartBuilder.create().uv(60, 101).cuboid(-1.0F, -5.0F, -1.5F, 2.0F, 7.0F, 3.0F).uv(130, 49).cuboid(-0.5F, -7.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.of(-4.4F, -5.6F, 7.6F, -0.76F, 0.0F, -0.42F));
-        ModelPartData rump_left1 = haunch.addChild("rump_left1", ModelPartBuilder.create().mirrored().uv(60, 101).cuboid(-1.0F, -5.0F, -1.5F, 2.0F, 7.0F, 3.0F).uv(130, 49).cuboid(-0.5F, -7.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.of(4.4F, -5.6F, 7.6F, -0.76F, 0.0F, 0.42F));
         // a long neck, carried low
         ModelPartData neck = body.addChild("neck", ModelPartBuilder.create().uv(134, 28).cuboid(-5.0F, -6.0F, -10.0F, 10.0F, 11.0F, 13.0F), ModelTransform.of(0.0F, -4.0F, -11.0F, 0.25F, 0.0F, 0.0F));
         ModelPartData neck_b = neck.addChild("neck_b", ModelPartBuilder.create().uv(216, 49).cuboid(-4.0F, -4.6F, -8.0F, 8.0F, 9.0F, 10.0F), ModelTransform.of(0.0F, -0.6F, -9.0F, 0.06F, 0.0F, 0.0F));
         ModelPartData nape0 = neck.addChild("nape0", ModelPartBuilder.create().uv(158, 71).cuboid(-1.0F, -10.0F, -1.5F, 2.0F, 12.0F, 3.0F).uv(252, 57).cuboid(-0.5F, -13.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(0.0F, -5.6F, -1.5F, -0.52F, 0.0F, 0.0F));
-        ModelPartData nape_right0 = neck.addChild("nape_right0", ModelPartBuilder.create().uv(248, 0).cuboid(-1.0F, -8.0F, -1.0F, 2.0F, 10.0F, 2.0F).uv(52, 50).cuboid(-0.5F, -10.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.of(-3.2F, -4.8F, -0.7F, -0.52F, 0.0F, -0.46F));
-        ModelPartData nape_left0 = neck.addChild("nape_left0", ModelPartBuilder.create().mirrored().uv(248, 0).cuboid(-1.0F, -8.0F, -1.0F, 2.0F, 10.0F, 2.0F).uv(52, 50).cuboid(-0.5F, -10.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.of(3.2F, -4.8F, -0.7F, -0.52F, 0.0F, 0.46F));
         ModelPartData nape1 = neck.addChild("nape1", ModelPartBuilder.create().uv(126, 87).cuboid(-1.0F, -9.0F, -1.5F, 2.0F, 11.0F, 3.0F).uv(252, 61).cuboid(-0.5F, -12.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(0.0F, -5.6F, -6.5F, -0.44F, 0.0F, 0.0F));
-        ModelPartData nape_right1 = neck.addChild("nape_right1", ModelPartBuilder.create().uv(122, 53).cuboid(-1.0F, -7.0F, -1.0F, 2.0F, 9.0F, 2.0F).uv(252, 65).cuboid(-0.5F, -9.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.of(-3.2F, -4.8F, -5.7F, -0.44F, 0.0F, -0.46F));
-        ModelPartData nape_left1 = neck.addChild("nape_left1", ModelPartBuilder.create().mirrored().uv(122, 53).cuboid(-1.0F, -7.0F, -1.0F, 2.0F, 9.0F, 2.0F).uv(252, 65).cuboid(-0.5F, -9.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.of(3.2F, -4.8F, -5.7F, -0.44F, 0.0F, 0.46F));
         ModelPartData nape2 = neck_b.addChild("nape2", ModelPartBuilder.create().uv(202, 87).cuboid(-1.0F, -8.0F, -1.5F, 2.0F, 10.0F, 3.0F).uv(198, 88).cuboid(-0.5F, -11.0F, -0.5F, 1.0F, 3.0F, 1.0F), ModelTransform.of(0.0F, -4.4F, -3.4F, -0.38F, 0.0F, 0.0F));
-        ModelPartData nape_right2 = neck_b.addChild("nape_right2", ModelPartBuilder.create().uv(210, 101).cuboid(-1.0F, -6.0F, -1.0F, 2.0F, 8.0F, 2.0F).uv(132, 109).cuboid(-0.5F, -8.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.of(-2.6F, -3.6F, -2.6F, -0.38F, 0.0F, -0.46F));
-        ModelPartData nape_left2 = neck_b.addChild("nape_left2", ModelPartBuilder.create().mirrored().uv(210, 101).cuboid(-1.0F, -6.0F, -1.0F, 2.0F, 8.0F, 2.0F).uv(132, 109).cuboid(-0.5F, -8.0F, -0.5F, 1.0F, 2.0F, 1.0F), ModelTransform.of(2.6F, -3.6F, -2.6F, -0.38F, 0.0F, 0.46F));
         // the head: a bare skull, long as a horse's, and in its sockets two sparks
         ModelPartData head = neck_b.addChild("head", ModelPartBuilder.create().uv(42, 53).cuboid(-6.0F, -6.0F, -7.0F, 12.0F, 9.0F, 9.0F).uv(84, 53).cuboid(-3.0F, -2.6F, -19.0F, 6.0F, 5.0F, 13.0F).uv(0, 112).cuboid(-4.5F, 0.2F, -10.0F, 9.0F, 2.6F, 5.0F).uv(164, 100).cuboid(-1.5F, -3.6F, -17.0F, 3.0F, 2.0F, 10.0F), ModelTransform.pivot(0.0F, -0.6F, -7.4F));
         ModelPartData ridge_right = head.addChild("ridge_right", ModelPartBuilder.create().uv(50, 120).cuboid(-3.2F, -1.4F, -2.4F, 6.0F, 2.0F, 5.0F).uv(72, 120).cuboid(-4.2F, -0.6F, -1.4F, 2.0F, 3.0F, 4.0F), ModelTransform.of(-3.2F, -5.2F, -6.2F, 0.1F, 0.16F, -0.24F));

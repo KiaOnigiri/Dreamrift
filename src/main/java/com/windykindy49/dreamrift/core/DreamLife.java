@@ -305,6 +305,18 @@ public final class DreamLife {
         }
     }
 
+    /** Not everything one keeps is there to stand. The folded Insomnia hangs, as moths do: on a pillar as high as one is, on the side one sees from the bed. */
+    private static void hang(DreamWorld.Plan plan, BlockPos on, BlockPos o, BlockState kept) {
+        plan.set(on, Blocks.QUARTZ_PILLAR.getDefaultState());
+        Direction to = Direction.getFacing(o.getX() - on.getX(), 0.0, o.getZ() - on.getZ());
+        for (Direction d : new Direction[]{to, to.rotateYClockwise(), to.rotateYCounterclockwise(), to.getOpposite()}) {
+            if (plan.world.getBlockState(on.offset(d)).isAir()) {
+                plan.set(on.offset(d), kept.with(net.minecraft.block.HorizontalFacingBlock.FACING, d).with(com.windykindy49.dreamrift.deep.block.BottomBlocks.Folded.DREAMT, true));
+                return;
+            }
+        }
+    }
+
     /** What every dream of one's own has besides its islands: the trophies won, the window to the body, sometimes an omen, the pets that came along. */
     static void furnish(DreamWorld.Plan plan, ServerPlayerEntity player, Dreamer d, BlockPos o, ServerWorld from, BlockPos bed) {
         ServerWorld world = plan.world;
@@ -318,7 +330,12 @@ public final class DreamLife {
             BlockPos at = o.add((int)Math.round(Math.cos(a) * 3.0), 0, (int)Math.round(Math.sin(a) * 3.0));
             if (world.getBlockState(at).isAir() && world.getBlockState(at.up()).isAir() && world.getBlockState(at.down()).isSolidBlock(world, at.down())) {
                 plan.set(at, Blocks.QUARTZ_PILLAR.getDefaultState());
-                plan.set(at.up(), trophy(k.substring(7)));
+                BlockState kept = trophy(k.substring(7));
+                if (kept.isOf(com.windykindy49.dreamrift.deep.DeepThings.FOLDED)) {
+                    hang(plan, at.up(), o, kept);
+                } else {
+                    plan.set(at.up(), kept);
+                }
             }
         }
         // the window into the room where the body lies
@@ -462,6 +479,7 @@ public final class DreamLife {
             case "dreamrift:hotel_manager" -> ModBlocks.MANAGER_TROPHY;
             case "dreamrift:bed_bogey" -> ModBlocks.BOGEY_TROPHY;
             case "dreamrift:waking_double" -> ModBlocks.DOUBLE_TROPHY;
+            case "dreamrift:deep_insomnia" -> com.windykindy49.dreamrift.deep.DeepThings.FOLDED;
             default -> Blocks.GOLD_BLOCK;
         }).getDefaultState();
     }

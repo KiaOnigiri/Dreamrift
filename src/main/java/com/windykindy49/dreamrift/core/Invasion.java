@@ -192,7 +192,7 @@ public final class Invasion {
             nearest = by;
             best = (by.getX() - x) * (by.getX() - x) + (by.getZ() - z) * (by.getZ() - z);
         }
-        if (best <= SEEN_FROM * SEEN_FROM && plane.isChunkLoaded((int)Math.floor(x) >> 4, (int)Math.floor(z) >> 4)) {
+        if (best <= SEEN_FROM * SEEN_FROM && Ground.lies(plane, (int)Math.floor(x) >> 4, (int)Math.floor(z) >> 4)) {
             BlockPos at = PlaneField.nearestWay((int)Math.floor(x), (int)Math.floor(z), 24);
             if (at == null) {
                 // the stream it stood on is not there: it sets out anew next time

@@ -5,7 +5,7 @@ import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageFilter
 from px import rgb, save
-from tone import tones, blend, at
+from tone import tones, blend, at, step
 from skin import _hash, _smooth
 from stuff import CLEAR, nz
 from bed_tex import DYES, WOODS, METALS, ramp
@@ -28,40 +28,69 @@ def noise(x, y, seed, cell):
 # ------------------------------------------------------------------ small lights
 @pic('misc/bed_halo')
 def halo():
+    """The light about the moon in the window: of the sky, far behind everything, and so the one thing here that has no edge."""
     img = Image.new('RGBA', (32, 32), CLEAR)
     for y in range(32):
         for x in range(32):
-            q = math.hypot(x - 15.5, y - 15.5) / 15.5
-            v = max(0.0, 1.0 - q)
-            v = v * v * (0.55 + 0.45 * v)
-            c = int(255 * v)
-            img.putpixel((x, y), (c, c, c, 255 if False else c))
-    return img
-
-
-@pic('misc/bed_glint')
-def glint():
-    img = Image.new('RGBA', (32, 32), CLEAR)
-    for y in range(32):
-        for x in range(32):
-            a, b = abs(x - 15.5), abs(y - 15.5)
-            q = math.hypot(a, b) / 15.5
-            ray = max(math.exp(-b * 1.5) * max(0.0, 1.0 - a / 15.5), math.exp(-a * 1.5) * max(0.0, 1.0 - b / 15.5))
-            d = abs(a - b) * 0.7
-            ray = max(ray, 0.45 * math.exp(-d * 1.8) * max(0.0, 1.0 - (a + b) / 18.0))
-            v = min(1.0, ray * 0.9 + max(0.0, 1.0 - q * 3.2) ** 1.5)
-            c = int(255 * v)
+            v = max(0.0, 1.0 - math.hypot(x - 15.5, y - 15.5) / 15.5)
+            c = int(255 * v * v * (0.55 + 0.45 * v))
             img.putpixel((x, y), (c, c, c, c))
     return img
 
 
+GLINTS = ("""
+.m.
+mhm
+.m.
+""", """
+...m...
+...h...
+..mhm..
+mhhhhhm
+..mhm..
+...h...
+...m...
+""", """
+.....l.....
+.....m.....
+.....h.....
+.....h.....
+....hhh....
+lmhhhhhhhml
+....hhh....
+.....h.....
+.....h.....
+.....m.....
+.....l.....
+""")
+
+
+@pic('misc/bed_glint')
+def glint():
+    """The wink of a thing: it begins, it grows, it is all there. Three in a row, 16 by 16 each, a texel to a pixel of the world. What shines is added to what is behind it, so the darker is the thinner."""
+    img = Image.new('RGBA', (48, 16), CLEAR)
+    for k, art in enumerate(GLINTS):
+        rows = art.strip('\n').split('\n')
+        d = 7 - len(rows) // 2
+        for y, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                if ch != '.':
+                    v = {'l': 90, 'm': 170, 'h': 255}[ch]
+                    img.putpixel((k * 16 + d + x, d + y), (v, v, v, 255))
+    return img
+
+
+STEPS = ((0.52, 176), (0.29, 118), (0.13, 66), (0.045, 28))
+
+
 @pic('misc/bed_underlight')
 def underlight():
-    """Light on the floor round a bed of one block by two, two blocks and a half out from it: warm by the frame, soon gone, uneven as light is that comes past feet and slippers."""
-    img = Image.new('RGBA', (96, 116), CLEAR)
-    for y in range(116):
-        for x in range(96):
-            wx, wz = (x + 0.5) / 96 * 4.8 - 2.4, (y + 0.5) / 116 * 5.8 - 2.9
+    """Light on the floor round a bed of one block by two, not two blocks out from it: warm by the frame, soon gone, in four steps with an edge of whole pixels to each, uneven as light is that comes past
+    feet and slippers. A texel to a pixel of the world: five blocks by six; then to the right of it what leans out of the gap, along the bed and across it."""
+    img = Image.new('RGBA', (128, 128), CLEAR)
+    for y in range(96):
+        for x in range(80):
+            wx, wz = (x + 0.5) / 16 - 2.5, (y + 0.5) / 16 - 3.0
             dx, dz = max(0.0, abs(wx) - 0.5), max(0.0, abs(wz) - 1.0)
             d = math.hypot(dx, dz)
             a = math.atan2(wz, wx)
@@ -72,8 +101,19 @@ def underlight():
                     ang = math.atan2(wz - lz * 0.4, wx - lx * 0.4) - math.atan2(lz * 0.6, lx * 0.6)
                     ang = (ang + math.pi) % (2 * math.pi) - math.pi
                     v *= 1.0 - 0.55 * math.exp(-(ang * 9.0) ** 2) * min(1.0, d * 6)
-            c = int(255 * max(0.0, min(1.0, v)))
-            img.putpixel((x, y), (c, c, c, 255))
+            c = next((c for least, c in STEPS if v > least), 0)
+            if c:
+                img.putpixel((x, y), (c, c, c, 255))
+    for x0, y0, w in ((80, 0, 32), (80, 16, 16)):
+        for x in range(w):
+            # (sheaves of light three pixels wide or four, no two of them as long)
+            k = x * 2 // 7
+            long_ = 5 + int(_hash(k, w, 41) * 9)
+            for y in range(14):
+                up = 13 - y
+                c = 0 if up > long_ or x in (0, w - 1) else 92 if up < 3 else 60 if up < long_ - 3 else 28
+                if c and k % 2 == 0:
+                    img.putpixel((x0 + x, y0 + y), (c, c, c, 255))
     return img
 
 
@@ -201,38 +241,36 @@ def hem():
                 continue
             up = 1.0 - y / low
             v = (0.10 + 0.62 * (1.0 - up) ** 2.0) * (0.45 + 0.75 * fold)
-            v += (nz(x, y, 301, 3, 3, w, 64) - 0.5) * 0.05
-            c = at(cloth, max(0.0, min(1.0, v)))
+            c = step(cloth, v)
             if low - 8 <= y <= low - 7:
                 # the seam: big stitches
-                c = at(cloth, min(1.0, v + (0.26 if x % 6 < 4 else -0.10)))
+                c = step(cloth, v + (0.26 if x % 6 < 4 else -0.10))
             if y >= low - 1:
-                # light catches the very edge
-                c = at(warm, 0.25 + 0.65 * fold)
+                # light catches the very edge, and comes a little way in
+                c = step(warm, 0.25 + 0.65 * fold)
             elif y >= low - 3:
-                c = blend(c, at(warm, 0.5 * fold + 0.1), 0.45)
+                c = step(warm, 0.35 * fold)
             a = 255
             img.putpixel((x, y), (c[0], c[1], c[2], a))
         # tassels: one in every ten dots or so
         if x % 9 in (3, 4):
             for y in range(low + 1, min(h, low + 6 + (x // 9) % 3)):
-                img.putpixel((x, y), at(warm, 0.55 - (y - low) * 0.06 + (0.15 if x % 9 == 3 else 0.0)))
+                img.putpixel((x, y), step(warm, 0.55 - (y - low) * 0.06 + (0.15 if x % 9 == 3 else 0.0)))
     return img
 
 
 @pic('misc/bed_tape_strip')
 def tape_strip():
-    img = Image.new('RGBA', (16, 5), CLEAR)
-    for y in range(5):
-        for x in range(16):
-            if x in (0, 15) and (y + (x == 0)) % 2:
-                continue
-            v = 236 + (8 if y == 0 else -10 if y == 4 else 0) + (6 if (x + y) % 7 == 0 else 0)
-            img.putpixel((x, y), (min(255, v + 6), min(255, v), v - 44, 150 if 0 < x < 15 else 120))
+    """A strip of tape, eight by three: torn at both ends, and what is under it is seen through it."""
+    img = Image.new('RGBA', (8, 3), CLEAR)
+    for y in range(3):
+        for x in range(8):
+            if (x, y) not in ((0, 1), (7, 0), (7, 2)):
+                img.putpixel((x, y), (*((250, 242, 200) if y == 0 else (240, 230, 186)), 150))
     return img
 
 
-@pic('entity/bed/plane')
+@pic('entity/underbed/plane')
 def plane():
     """A page out of an exercise book, folded: ruled in blue, a red line for a margin, sums that came out wrong."""
     img = Image.new('RGBA', (64, 64), CLEAR)
@@ -276,17 +314,16 @@ def album():
             if inside(x, y, 0, 6, W, H, 5):
                 rim = not inside(x, y, 1, 7, W - 1, H - 1, 5)
                 light = not inside(x, y, 2, 8, W + 9, H + 9, 5)
-                v = 0.46 + (nz(x, y, 321, 6, 6, 256, 256) - 0.5) * 0.10 + (0.03 if (x + y) % 2 else 0.0)
-                img.putpixel((x, y), at(c, 0.05 if rim else v + 0.22 if light else v))
+                img.putpixel((x, y), step(c, 0.05 if rim else 0.68 if light else 0.46))
     # the leaves: some lie under the uppermost and show at its foot
     for k in range(3, -1, -1):
         for y in range(18 - 0, 18 + 140):
             for x in range(52, 52 + 140):
                 if inside(x, y, 52, 18, 192, 158, 2):
                     X, Y = x + k, y + k
-                    v = 0.80 + (nz(x, y, 323, 14, 14, 256, 256) - 0.5) * 0.10
+                    v = 0.80
                     edge = not inside(x, y, 53, 19, 191, 157, 2)
-                    img.putpixel((X, Y), at(paper, 0.22 if edge and k else 0.42 if edge else v if k == 0 else v - 0.10))
+                    img.putpixel((X, Y), step(paper, 0.22 if edge and k else 0.42 if edge else v if k == 0 else v - 0.10))
     # the wire that holds them
     s = ramp(METALS['steel'], 9)
     for i in range(14):
@@ -303,8 +340,7 @@ def album():
                 if inside(x, y, x0, 18, x1, 162, 3):
                     deep = not inside(x, y, x0 + 1, 19, x1 + 9, 171, 3)
                     high = not inside(x, y, x0 - 9, 9, x1 - 1, 161, 3)
-                    v = 0.26 + (nz(x, y, 325, 7, 7, 256, 256) - 0.5) * 0.06
-                    img.putpixel((x, y), at(c, 0.10 if deep else 0.62 if high else v))
+                    img.putpixel((x, y), step(c, 0.10 if deep else 0.62 if high else 0.26))
     # ---- small pictures under it: what the buttons show, twelve by twelve, in a row
     ic = lambda i: (4 + i * 18, 184)
     ink = tones('2a2440', '4a4068', 'c8c0e0', 'f6f0ff', n=5)
@@ -332,7 +368,7 @@ def album():
                     rim = not inside(x, y, 1, 1, 19, 19, 3)
                     up = not inside(x, y, 2, 2, 29, 29, 3)
                     dn = not inside(x, y, -9, -9, 18, 18, 3)
-                    img.putpixel((4 + k * 24 + x, 204 + y), at(c, 0.04 if rim else hi if up else lo - 0.14 if dn else lo))
+                    img.putpixel((4 + k * 24 + x, 204 + y), step(c, 0.04 if rim else hi if up else lo - 0.14 if dn else lo))
     return img
 
 
@@ -351,15 +387,15 @@ def waxes():
                     d = y - 5.5
                     if abs(d) > half or x < 1:
                         continue
-                    v = 0.70 - (d / 5.5) * 0.30 - (d / 5.5) ** 2 * 0.12
+                    v = 0.85 if d < -2 else 0.70 if d < 1 else 0.50 if d < 4 else 0.35
                     ramp_ = lab_ if 3 <= x <= 22 else r
-                    q = at(ramp_, max(0.05, min(1.0, v)))
+                    q = step(ramp_, v)
                     if x in (4, 21) and abs(d) < 4.8:
-                        q = at(lab_, max(0.0, v - 0.34))
+                        q = step(lab_, v - 0.30)
                     if 8 <= x <= 17 and abs(d) <= 2.6 and (x - 12.5) ** 2 / 25 + d * d / 7.5 < 1.0:
-                        q = at(T('white'), max(0.3, v + 0.12))
+                        q = step(T('white'), 0.95 if d < 1 else 0.70)
                     if abs(d) > half - 1.0 or x == 1:
-                        q = at(ramp_, 0.10 if d > 0 else 0.22)
+                        q = step(ramp_, 0.10 if d > 0 else 0.22)
                     if gone:
                         q = (18, 24, 52, 150)
                     img.putpixel((gone * 32 + x, i * 16 + 2 + y), q)

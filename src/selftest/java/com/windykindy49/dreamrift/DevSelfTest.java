@@ -301,6 +301,7 @@ public final class DevSelfTest {
     }
 
     public static void init() {
+        DevSlow.init();
         if (System.getProperty("dreamrift.waking.shots") != null || System.getProperty("dreamrift.seam.shots") != null || "stage".equals(System.getProperty("dreamrift.selftest"))) {
             // pictures of false awakenings, and of falling asleep and waking, are staged by their own script (waking/DevWakingShots)
             return;

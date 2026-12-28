@@ -447,10 +447,10 @@ final class Giants {
             float lives = smooth((t - 330.0F) / 90.0F) * (1.0F - smooth((t - 1430.0F) / 30.0F));
             if (lives > 0.02F) {
                 Vec3d e = pen.eye(), mid = at.subtract(e);
-                Light.glow(Light.GLINT, b -> Light.facing(b, m.peek().getPositionMatrix(), mid.add(0.0, 3.6, 0.0), 13.0, 1.0F, 0.72F, 0.36F, 0.34F * lives));
+                Light.glow(Light.HALO, b -> Light.facing(b, m.peek().getPositionMatrix(), mid.add(0.0, 3.6, 0.0), 13.0, 1.0F, 0.72F, 0.36F, 0.34F * lives));
                 double r = Math.toRadians(turn), sx = 2.5 * 1.25, sz = -1.5 * 1.25;
                 Vec3d chimney = mid.add(sx * Math.cos(r) + sz * Math.sin(r), 13.6, -sx * Math.sin(r) + sz * Math.cos(r));
-                Light.cover(Light.HALO, b -> {
+                Light.cover(Light.PUFF, b -> {
                     for (int k = 0; k < 7; k++) {
                         float s = ((this.time() + pen.delta()) * 0.006F + k / 7.0F) % 1.0F;
                         Light.facing(b, m.peek().getPositionMatrix(), chimney.add(Math.sin(s * 5.0 + k) * s * 2.6, s * 15.0, Math.cos(s * 4.0 + k) * s * 2.0), 1.2 + s * 3.4, 0.86F, 0.80F, 0.95F, 0.42F * lives * (1.0F - s));
@@ -869,7 +869,7 @@ final class Giants {
                     }
                 }
             });
-            Light.glow(Light.GLINT, b -> {
+            Light.glow(Light.HALO, b -> {
                 Light.facing(b, f, o.add(-c * 28.5, 15.0, -s * 28.5), 9.0, 1.0F, 0.70F, 0.34F, 0.75F);
                 Light.facing(b, f, o.add(-c * 22.0, 7.5, -s * 22.0), 12.0, 1.0F, 0.66F, 0.30F, 0.40F);
                 Light.facing(b, f, o.add(c * 10.5, 54.0, s * 10.5), 6.0, 1.0F, 0.80F, 0.5F, 0.6F);

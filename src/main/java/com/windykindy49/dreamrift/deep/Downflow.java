@@ -3,6 +3,7 @@ package com.windykindy49.dreamrift.deep;
 import com.windykindy49.dreamrift.block.PlaneBlocks.Glaze;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.deep.net.DeepNet;
@@ -127,14 +128,18 @@ public final class Downflow {
                     lay(plane, at);
                     Sonnik.learn(player, "deep_stream");
                 }
+                double along = at.getX() - player.getX();
+                if (server.getTicks() % 40 == 20 && along > LEVEL && along < LONG + 3.0 && Math.abs(dz) < 3.0) {
+                    // (whoever goes down it will be at its end in a moment: till then the pier is made ready)
+                    Deep.ready(player);
+                }
                 if (server.getTicks() % 30 == 0) {
                     BlockPos end = at.add(-LONG + 6, -DOWN, 0);
                     plane.playSound(null, end, DeepSounds.STREAM_FALL, SoundCategory.AMBIENT, 1.4F, 1.0F);
                 }
-                double along = at.getX() - player.getX();
                 if (along > LONG - 3.5 && along < LONG + 3.0 && Math.abs(dz) < 3.0 && player.getY() < at.getY() - DOWN + 4 && Deep.mayCross(player)) {
                     CAME.put(player.getUuid(), at);
-                    Deep.behindVeil(player, () -> Deep.arrive(player));
+                    Deep.behindVeil(player, () -> Deep.ready(player), () -> Deep.arrive(player));
                     break;
                 }
             }
@@ -144,7 +149,12 @@ public final class Downflow {
     /** Lays the arm if it is not there. */
     public static void lay(ServerWorld plane, BlockPos at) {
         BlockPos mark = at.add(-LEVEL, 0, 0);
-        if (!plane.isChunkLoaded(at.getX() - LONG >> 4, at.getZ() >> 4) || !plane.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4) || plane.getBlockState(mark).isOf(ModBlocks.DREAM_GLAZE)) {
+        for (int x = at.getX() - LONG >> 4; x <= at.getX() >> 4; x++) {
+            if (!Ground.lies(plane, x, at.getZ() - 1 >> 4) || !Ground.lies(plane, x, at.getZ() + 1 >> 4)) {
+                return;
+            }
+        }
+        if (plane.getBlockState(mark).isOf(ModBlocks.DREAM_GLAZE)) {
             return;
         }
         for (int i = 1; i <= LONG; i++) {
@@ -166,6 +176,18 @@ public final class Downflow {
         }
     }
 
+    private static BlockPos end(BlockPos at) {
+        return at.add(-LONG + 7, -down(LONG - 7) + 1, 0);
+    }
+
+    /** Whether the arm one comes out on lies ready, from its end to the stream: for if nobody has laid it yet it is laid before one stands on it. It is made ready by being asked for. */
+    static boolean readyBack(ServerPlayerEntity player) {
+        ServerWorld plane = Plane.world(player.getServer());
+        BlockPos at = CAME.getOrDefault(player.getUuid(), common());
+        // (both are asked for, whether the first of them lies there or not)
+        return plane == null || at == null || Ground.comes(plane, end(at), 1) & Ground.comes(plane, at.add(-LEVEL, 0, 0), 1);
+    }
+
     /** Up the stair from the pier: back on the plane, at the end of the arm one came down by. */
     static void back(ServerPlayerEntity player) {
         MinecraftServer server = player.getServer();
@@ -181,7 +203,7 @@ public final class Downflow {
         d.viaPlane = false;
         Deep.crossed(player);
         DeepNet.veil(player, true);
-        BlockPos end = at.add(-LONG + 7, -down(LONG - 7) + 1, 0);
+        BlockPos end = end(at);
         plane.getChunk(end);
         lay(plane, at);
         SleepManager.move(player, plane, end.getX() + 0.5, end.getY(), end.getZ() + 0.5, -90.0F, -10.0F);

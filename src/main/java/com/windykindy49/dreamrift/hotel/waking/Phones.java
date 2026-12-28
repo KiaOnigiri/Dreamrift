@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.hotel.waking;
 
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.hotel.HotelBlocks;
 import com.windykindy49.dreamrift.hotel.HotelNet;
@@ -73,7 +74,7 @@ public final class Phones extends PersistentState {
         if (has != null && !has.equals(p)) {
             ServerWorld o = w.getServer().getWorld(has.getDimension());
             // (a set that is no more does not keep its number)
-            if (o != null && (!o.isChunkLoaded(has.getPos()) || o.getBlockState(has.getPos()).isOf(HotelBlocks.PHONE))) {
+            if (o != null && (!Ground.lies(o, has.getPos()) || o.getBlockState(has.getPos()).isOf(HotelBlocks.PHONE))) {
                 return false;
             }
         }
@@ -193,7 +194,7 @@ public final class Phones extends PersistentState {
             if (c.second != null) {
                 continue;
             }
-            boolean near = b.isChunkLoaded(c.b.getPos());
+            boolean near = Ground.lies(b, c.b.getPos());
             if (near && !b.getBlockState(c.b.getPos()).isOf(HotelBlocks.PHONE)) {
                 end(server, c, c.b);
                 continue;
@@ -228,7 +229,7 @@ public final class Phones extends PersistentState {
         CALLS.remove(c);
         for (GlobalPos g : new GlobalPos[]{c.a, c.b}) {
             ServerWorld w = server.getWorld(g.getDimension());
-            if (w != null && w.isChunkLoaded(g.getPos()) && w.getBlockState(g.getPos()).isOf(HotelBlocks.PHONE)) {
+            if (w != null && Ground.lies(w, g.getPos()) && w.getBlockState(g.getPos()).isOf(HotelBlocks.PHONE)) {
                 ring(w, g.getPos(), false);
                 if (g.equals(down)) {
                     w.playSound(null, g.getPos(), HotelSounds.PHONE_PICKED, SoundCategory.BLOCKS, 0.7F, 0.85F);

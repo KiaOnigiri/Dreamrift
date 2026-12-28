@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.deep.vigil;
 
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.deep.Deep;
 import com.windykindy49.dreamrift.deep.DeepDeeds;
@@ -152,7 +153,7 @@ public final class Vigil {
 
     private static boolean loaded(ServerWorld deep, Vec3d at) {
         int x = MathHelper.floor(at.x) >> 4, z = MathHelper.floor(at.z) >> 4;
-        return deep.isChunkLoaded(x, z) && deep.isChunkLoaded(ChunkPos.toLong(x, z));
+        return Ground.lies(deep, x, z) && deep.isChunkLoaded(ChunkPos.toLong(x, z));
     }
 
     private static InsomniaEntity spawn(ServerWorld deep, Ocean ocean, int state) {
@@ -612,7 +613,7 @@ public final class Vigil {
             this.does(deep, here, null);
             return;
         }
-        if (here.isEmpty() && this.carried.isEmpty()) {
+        if (here.isEmpty() && this.arrived(deep)) {
             if (++this.alone > 160) {
                 this.leave(deep);
             }
@@ -767,7 +768,7 @@ public final class Vigil {
                 if (this.t == 120) {
                     this.carry(deep, here, Frame.FACE);
                 }
-                if (this.t >= 138 && this.carried.isEmpty()) {
+                if (this.t >= 138 && this.arrived(deep)) {
                     this.won(deep);
                 }
             }
@@ -994,7 +995,7 @@ public final class Vigil {
         if (this.t == CARRIES_AT) {
             this.carry(deep, here, this.frame + 1);
         }
-        if (this.t >= STARTLED_LASTS && this.carried.isEmpty()) {
+        if (this.t >= STARTLED_LASTS && this.arrived(deep)) {
             this.move(deep, this.frame + 1);
         }
     }
@@ -1026,7 +1027,7 @@ public final class Vigil {
             UUID who = p.getUuid();
             this.carried.add(who);
             p.stopRiding();
-            Deep.behindVeil(p, () -> {
+            Deep.behindVeil(p, () -> Ground.comes(deep, BlockPos.ofFloored(spot), 1), () -> {
                 this.carried.remove(who);
                 DeepNet.veil(p, true);
                 deep.getChunk(BlockPos.ofFloored(spot));
@@ -1035,8 +1036,15 @@ public final class Vigil {
                 p.velocityModified = true;
             });
         }
-        // (whoever leaves in the meantime is not waited for)
-        deep.getServer().execute(() -> this.carried.removeIf(u -> deep.getServer().getPlayerManager().getPlayer(u) == null));
+    }
+
+    /** Whether nobody is on the way any more. Whoever has woken, died or left the game behind the haze does not come, and is not waited for. */
+    private boolean arrived(ServerWorld deep) {
+        this.carried.removeIf(u -> {
+            ServerPlayerEntity p = deep.getServer().getPlayerManager().getPlayer(u);
+            return p == null || !Deep.waits(p);
+        });
+        return this.carried.isEmpty();
     }
 
     // ---- the end
@@ -1079,11 +1087,9 @@ public final class Vigil {
             DeepDeeds.give(p, "insomnia");
             com.windykindy49.dreamrift.core.DreamerState.of(p).bump("wins.deep_insomnia", 1);
             p.addExperience(new_ ? 400 : 120);
-            if (new_) {
+            p.getInventory().offerOrDrop(new_ ? new ItemStack(DeepThings.TIN) : new ItemStack(DeepThings.PEARL, 3));
+            if (com.windykindy49.dreamrift.block.Keepsakes.due(com.windykindy49.dreamrift.core.DreamerState.of(p), "insomnia", p.getRandom())) {
                 p.getInventory().offerOrDrop(new ItemStack(DeepThings.FOLDED_ITEM));
-                p.getInventory().offerOrDrop(new ItemStack(DeepThings.TIN));
-            } else {
-                p.getInventory().offerOrDrop(new ItemStack(DeepThings.PEARL, 3));
             }
             com.windykindy49.dreamrift.core.Sonnik.learn(p, "deep_names");
         }

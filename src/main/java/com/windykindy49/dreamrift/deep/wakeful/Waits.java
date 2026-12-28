@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.deep.wakeful;
 
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.deep.Deep;
 import com.windykindy49.dreamrift.deep.DeepDeeds;
 import com.windykindy49.dreamrift.deep.DeepField;
@@ -168,7 +169,7 @@ public final class Waits {
             for (int i = 0; i < all.waits.size(); i++) {
                 BlockPos at = spot(ocean, i);
                 ItemStack thing = all.waits.get(i);
-                if (!at.isWithinDistance(player.getPos(), 110.0) || !deep.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4)) {
+                if (!at.isWithinDistance(player.getPos(), 110.0) || !Ground.lies(deep, at.getX() >> 4, at.getZ() >> 4)) {
                     continue;
                 }
                 UUID id = Wake.id(thing);

@@ -121,7 +121,7 @@ Defeat the Eater of Dreams, or obtain one of its things
 
 The first victory gives up its heart, and a page of the [[story|old story]]. After that three trophies of nightmare come in their place. Ripe [[onirite|onirite]] it leaves every time, up to three crystals.
 
-The mask, the mantle and the fang are a matter of luck, each by itself. What you have already comes as a trophy. Their level is the number of your victories, up to three, and they all grow together.
+The mask, the mantle and the fang are a matter of luck, each by itself. What you have already comes as a trophy of nightmare. Their level is the number of your victories, up to three, and they all grow together.
 
 Every fighter has spoils of their own. The onirite and the trophies are in your hands at once, the rest will be waiting when you wake.
 
@@ -134,7 +134,7 @@ Falls one time in five.
 It is still beating, slowly and in time with nothing. Whoever took it out became a [[weaver|Weaver]]. The [[loom|loom of dreams]] is built around it.
 
 @@ eater_things.eater_trophy
-A head on a stand, and its eyes still glow. On the floor it looks at whoever set it there. Use it while holding it, and it goes into your dream and stays there for good.
+A head on a stand, and its eyes still glow. On the floor it looks at whoever set it there. Use it while you look at nothing, and it goes into your dream and stays there for good.
 
 For the first victory it is always given, after that one time in ten.
 

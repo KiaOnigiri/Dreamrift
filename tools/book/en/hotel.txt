@@ -216,7 +216,7 @@ Good manners pay as well. Once a night the Porter gives a coin to a guest who ha
 
 **The machine**: one for tea, two for cocoa, three for a sign on a door.
 
-**At the desk** [[hotel_bell|the bell]] is eight, a drawing for the workbench ten, supper in the room three, a thing out of lost and found two, and a friend back again five.
+**At the desk** [[hotel_bell|the bell]] is eight, a drawing for the workbench ten, supper in the room three, a thing out of lost and found two, and a friend back again five. A late check-out, two minutes more of the night, is five, the second ten, the third fifteen. There is no fourth.
 
 // ------------------------------------------------------------
 @@ hotel_tremble.title
@@ -375,7 +375,7 @@ What helped then will help here.
 
 ?fear_doors **A door ajar.** The door on leads back into the room. Leave by the one you came in by.
 
-?fear_falling **A falling man.** The floor crumbles behind you, and the door is locked. Fall.
+?fear_falling **An arrow pointing down.** The floor crumbles behind you, and the door is locked. Fall.
 
 ?fear_silence **A bell crossed out.** Get to the door quietly: the bell that stands there drives everything away.
 
@@ -457,7 +457,7 @@ Nothing begins here by itself. Look round, listen to the waltz, and if that is e
 
 In the umbrella stand there is a cane for everybody who has come without a weapon.
 
-But touch the clock, or ring the bell, and [[hotel_manager|the master of the house]] will answer.
+But touch the clock, or ring the bell on the little table by the arch, and [[hotel_manager|the master of the house]] will answer.
 
 // ------------------------------------------------------------
 @@ hotel_bellhop.title
@@ -560,7 +560,7 @@ Stroke the Cat without a Number
 @@ hotel_cat
 > A black cat on the carpet: sit down beside it.
 
-It has a brass tag on its collar, there is nothing on the tag, and it is not on the staff. It sleeps on landings and in [[hotel_cozy|warm rooms]].
+It has a brass tag on its collar, there is nothing on the tag, and it is not on the staff. It sleeps on landings and in [[hotel_cozy|cosy rooms]].
 
 @@ hotel_cat.1
 Where it sleeps, it is safe. If it has woken, arched its back and hisses, then somebody is coming, and there is still time to find a place by the wall.
@@ -611,14 +611,14 @@ Meet an Oversleeper
 A guest who has slept for so long that he and his armchair have grown together. Where the snoring comes from, there he sits, or hangs in a bed that floats. While he sleeps he harms nobody.
 
 @@ hotel_oversleeper.1
-Go by crouching, or [[hotel_robe|in the hotel slippers]], and with nothing in your hands that shines. Steps, a jump, a blow, a bell, a lamp lit near him: he hears and sees it from twelve blocks. First he mutters and tosses. Stand still then, and he settles.
+Go by crouching, or [[hotel_robe|in the hotel slippers]], and with nothing in your hands that shines. Steps, running, a jump, a blow, a bell, a lamp lit near him: he hears and sees it from twelve blocks, and the nearer, the better. First he mutters and tosses. Stand still then, and he settles.
 
 @@ hotel_oversleeper.2
-Once awake he gets up together with the armchair and goes to the light, in your hand or in the nearest lamp. If there is no light, he comes to you. With every touch you walk slower. The third puts you to sleep: you come to yourself three numbers back, and the night is a minute shorter.
+Once awake he gets up together with the armchair and goes to the light, in your hand or in the nearest lamp. If there is no light, he comes to you. With every touch you walk slower, and your eyes close for a moment. The third puts you to sleep: you come to yourself three numbers back, and the night is a minute shorter.
 
 He falls asleep again by a burning lamp, if nobody makes a noise for three seconds.
 
-Or you can fight him. He has eighteen hearts and is slow, and something is left of him.
+Or you can fight him. There is hardly anybody else to fight in the hotel, and he has eighteen hearts and is slow. Something is left of him, tips among other things.
 
 // ------------------------------------------------------------
 @@ hotel_neighbour.title
@@ -695,7 +695,7 @@ He crouches and leaps: a ring runs out over the floor. Jump over it.
 
 He takes a sheaf of papers out of his coat: those are bills, three throws. Step aside.
 
-He rings a little bell: one of the staff comes, and any of them can knock down the Manager as well. The cart comes from behind your back straight at him, jump clear at the last moment and let it arrive. The Matron puts to bed everybody who is on their feet, and if you are all lying in beds already, he is the only one left. The Bellhop waits for a tip: give it to him, and he will trip up his master.
+He rings a little bell: one of the staff comes, and any of them can knock down the Manager as well. The cart comes from behind your back straight at him, jump clear at the last moment and let it arrive. The Matron puts to bed the first one she finds on their feet, and if you are all lying in beds already, he is the only one left. The Bellhop waits for a tip: give it to him, and he will trip up his master.
 
 @@ hotel_manager.4
 ## When the clock strikes
@@ -1055,7 +1055,7 @@ Get past the Matron on watch in the dormitory
 @@ hotel_room_lights_out
 > Many beds and none of them yours: tread softly.
 
-Two long rows of beds, and between them [[hotel_matron|the Matron]] walks up and down.
+Three long rows of beds, and along the aisles between them [[hotel_matron|the Matron]] walks up and down.
 
 @@ hotel_room_lights_out.1
 It is your own light that gives you away. At every lamp that comes on beside you she turns round, and then goes to look.
@@ -1075,7 +1075,7 @@ Leave a room through a suitcase
 Suitcases as tall as you are stand open, with coats hanging in them. There is no other door.
 
 @@ hotel_room_cases.1
-Walk in between the coats and go on. You come out in somebody's room, or in a dead end with nothing but a shelf and a hat.
+Walk in between the coats and go on. You come out in somebody's room: in a bedroom, in a bathroom, at a table laid for tea. Only behind one lot of coats is there a corridor, and a door at its end.
 
 Read the labels. The suitcase that leads on has the number of the next room. The others lead to where somebody might have forgotten something.
 
@@ -1132,7 +1132,7 @@ The way is shut: boards are nailed across, plaster lies on the floor, and where 
 @@ hotel_room_two_times.1
 Touch a clock, and it is yesterday. The room is the same, but the boards are not nailed up yet, and something else is in the way instead. Touch it again, and it is today once more.
 
-Go round an obstacle in the day in which it is not there.
+You stay where you are, and only the day changes. Go round an obstacle in the day in which it is not there.
 
 // ------------------------------------------------------------
 @@ hotel_room_cords.title
@@ -1271,14 +1271,14 @@ Obtain a hotel robe or hotel slippers
 @@ hotel_robe
 > To receive guests in a robe: you are at home.
 
-They lie in wardrobes and suitcases, and one is calmer in them.
+They lie in wardrobes and suitcases. They protect from nothing, and yet one is calmer in them.
 
 @@ hotel_robe.1
 **In the robe** you do not grow hungry, in any dream, and you are a quarter braver [[hotel_tremble|in the hotel]].
 
-**In the slippers** your steps are not heard: they wake no sleepers, and creatures notice you from a fifth less far.
+**In the slippers** your steps are not heard: they give off no vibrations, wake no sleepers, and creatures notice you from a fifth less far.
 
-Both can be enchanted, and they are mended with wool.
+Neither ever wears out. An enchanting table will not take them, but an enchanted book on an anvil will do.
 
 // ------------------------------------------------------------
 @@ hotel_livery.title
@@ -1293,17 +1293,17 @@ Obtain a piece of the livery
 It is what the staff wears. Its four pieces are left behind in wardrobes, each on a floor of its own: the higher the floor, the lower it is worn.
 
 @@ hotel_livery.1
-**The cap**, from No. 21 on. [[hotel_liftman|The Liftman]] takes no tips from his own: he goes where he is told, for nothing.
+**The cap**, No. 21 to No. 30. [[hotel_liftman|The Liftman]] takes no tips from his own: he goes where he is told, for nothing.
 
-**The coat**, from No. 41 on. [[hotel_matron|The Matron]] pays no attention to whoever stands still in it.
+**The coat**, No. 41 to No. 50. [[hotel_matron|The Matron]] pays no attention to whoever stands still in it.
 
 ?!hotel_night For the rest you will have to go higher.
 
-?hotel_night **The trousers**, from No. 61 on, and **the shoes**, from No. 81. By themselves they can do nothing.
+?hotel_night **The trousers**, No. 61 to No. 70, and **the shoes**, No. 81 to No. 90. By themselves they can do nothing.
 
 **All four at once**, and you belong to the house. The Matron walks past even if you are moving. [[hotel_bellhop|The Bellhop]] asks for nothing and carries your things as if tipped. Doors open before you without a sound, and at home too: nobody will hear you come and go.
 
-It protects from nothing, but it can be enchanted.
+It protects from nothing, but it never wears out either. Enchantments go on it only from a book, on an anvil.
 
 // ------------------------------------------------------------
 @@ hotel_through_door.title
@@ -1325,7 +1325,7 @@ In the open doorway you see doors behind doors; where it leads you will see when
 A door whose fellow does not hang, or hangs too far away, is only a door.
 
 @@ hotel_through_door.2
-The drawing [[hotel_plan_doors|"Doors and Numbers"]]. They are also found in suitcases.
+The drawing [[hotel_plan_doors|"Doors and Numbers"]]. They are also found in wardrobes and suitcases, from No. 11 to No. 40.
 
 // ------------------------------------------------------------
 @@ hotel_watering_can.title
@@ -1342,7 +1342,7 @@ Fill it at any source: the water lasts for three times. How much is left the blu
 @@ hotel_watering_can.1
 Water a bed, and the soil is moist for three blocks by three, and whatever grows on it, crops, saplings, bushes, grows on a little.
 
-In the winter garden of the hotel [[hotel_room_door_tree|doors are watered]] with it.
+In the winter garden of the hotel [[hotel_room_door_tree|doors are watered]] with it. That one stays there, but others are left behind in wardrobes and suitcases, from No. 51 to No. 60.
 
 // ------------------------------------------------------------
 @@ hotel_phone.title
@@ -1417,7 +1417,7 @@ Obtain the Manager's Watch
 @@ hotel_watch
 > To put the clock back: to do it once more, but better.
 
-It is given to whoever has stopped [[hotel_manager|the Manager]], and only once. Use it, and you are where you stood five seconds ago, with the health you had then, if it was more.
+It is given to whoever has stopped [[hotel_manager|the Manager]]. Nobody is given a second who still has the first about them. Use it, and you are where you stood five seconds ago, with the health you had then, if it was more.
 
 @@ hotel_watch.1
 An echo stays in your place. For five seconds it does again what you did, and strikes whomever you struck with three quarters of the force.

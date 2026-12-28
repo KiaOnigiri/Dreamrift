@@ -510,10 +510,11 @@ def grand_clock(name, low):
 
 @piece('pendulum')
 def pendulum(name):
-    """What goes in it: a rod and a bob as bright as a coin, hung by its upper end from the middle of its block (client)."""
-    p = Piece(name, 32, 599)
-    p.box((7.7, -8, 7.8), (8.3, 8, 8.2), m_brass(5.5), skip=('up',)); p.box((6.4, -10.4, 7.5), (9.6, -7.2, 8.5), m_brass(6.5)); p.box((6.9, -10.9, 7.55), (9.1, -6.7, 8.45), m_brass(6.0)); p.box((5.9, -9.9, 7.55), (10.1, -7.7, 8.45), m_brass(6.0))
-    p.box((7.4, -9.4, 7.3), (8.6, -8.2, 8.7), m_brass(9.0))
+    """What goes in it: a rod and a bob as bright as a coin, as long as the window is high, hung by its upper end from the middle of its block (client)."""
+    p = Piece(name, 16, 599)
+    def coin(img, x, y, w, h):
+        rows(img, x, y, "hhm\nhmm\nmml", {'h': (BRASS, 9), 'm': (BRASS, 7), 'l': (BRASS, 5)})
+    p.box((7.5, 4, 7.5), (8.5, 8, 8.5), m_brass(5.0), skip=('up',)); p.box((6.5, 1, 7.5), (9.5, 4, 8.5), m_brass(5.5), over={'north': coin, 'south': coin})
     return p
 
 # ================================================================================================ the ballroom

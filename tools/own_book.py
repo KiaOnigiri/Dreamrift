@@ -30,7 +30,10 @@ _wing('wing_dark', 'own', 'hotel_sconce')
 _wing('wing_feather', 'own', 'minecraft:feather')
 _wing('wing_liar', 'own', 'hotel_door_cream')
 _wing('wing_gifts', 'own', 'wing_case', 'wing_case wing_view wing_chain wing_exit')
-spot(['wing_case']); spot(['wing_view']); spot(['wing_chain']); spot(['wing_exit'])
+for _thing, _after in (('wing_case', 200), ('wing_view', 300), ('wing_chain', 500), ('wing_exit', 1000)):
+    # (of a parcel nothing is said before it has been opened)
+    spot([_thing])
+    BOOK_BY['wing_gifts']['pages'][-1]['if'] = f'wing_gift_{_after}'
 _wing('wing_staff', 'own', 'wing_exit')
 _wing('wing_thirteen', 'own', 'hotel_plate')
 _wing('wing_tag', 'own', 'wing_tag', 'wing_tag')

@@ -3,6 +3,7 @@ what is wrong in the sky, and the small things in the air. Run after the other t
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageFilter
+from even import strokes
 from px import rgb, save
 from tone import M, tones, blend, at, step
 from skin import _hash as _part, _smooth
@@ -42,62 +43,19 @@ SILVER = tones('14162a', '2c3050', '4e567e', '7c85aa', 'aab2cc', 'd2d6e2', 'f0f0
 GOLD = M['gold']
 
 # ------------------------------------------------------------------ the coin
-ROUND = [4, 8, 10, 10, 12, 12, 12, 12, 10, 10, 8, 4]
-# heads: the sun of the waking world; tails: the moon. In a dream it falls on neither. A digit is a tone of the silver, '.' leaves the metal as it is
-SUN = """
-............
-............
-.....77.....
-...7....7...
-.....87.....
-..7.8887.6..
-..7.8877.6..
-.....77.....
-...6....6...
-.....66.....
-............
-............"""
-MOON = """
-............
-............
-....777.....
-...887......
-..887...7...
-..887..787..
-..887...7...
-..7887......
-...7877.76..
-....7776....
-............
-............"""
-
-
-def face(motif):
-    img = Image.new('RGBA', (12, 12), (0, 0, 0, 0))
-    rows = motif.strip('\n').split('\n')
-    for y in range(12):
-        half = ROUND[y] // 2
-        for x in range(6 - half, 6 + half):
-            dx, dy = (x + 0.5 - 6) / 6.0, (y + 0.5 - 6) / 6.0
-            r = math.hypot(dx, dy)
-            light = -(dx * 0.55 + dy * 0.75)
-            if x in (6 - half, 5 + half) or y in (0, 11) or r > 0.9:
-                t = 5.7 + light * 1.9                                     # the raised border
-            else:
-                t = 3.05 + light * 0.85                                     # the field, sunk and tarnished: what is struck on it stands out
-            m = rows[y][x]
-            img.putpixel((x, y), SILVER[int(m)] if m != '.' and r < 0.9 else SILVER[max(0, min(8, int(round(t))))])
-    return img
-
-
+# (heads: the sun of the waking world; tails: the moon. In a dream it falls on neither)
 @pic('entity/waking_coin')
 def coin_faces():
-    img = Image.new('RGBA', (32, 16), (0, 0, 0, 0))
-    img.paste(face(SUN), (0, 0))
-    img.paste(face(MOON), (12, 0))
-    for y in range(16):
-        img.putpixel((24, y), SILVER[6 if y < 5 else 5 if y < 9 else 4])
-        img.putpixel((25, y), SILVER[3 if y < 5 else 2])
+    """As it lies about the world, a texel to a pixel of it: seven by seven, the sun, and beside it the moon with its star; then the rim, light and dark by turns."""
+    img = Image.new('RGBA', (16, 8), (0, 0, 0, 0))
+    for k, rows in enumerate((('..776..', '.73835.', '7388835', '7888885', '6388834', '.53834.', '..544..'), ('..776..', '.78825.', '7882225', '7882825', '6882224', '.58884.', '..544..'))):
+        for y, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                if ch != '.':
+                    img.putpixel((k * 7 + x, y), SILVER[int(ch)])
+    for y in range(8):
+        img.putpixel((14, y), SILVER[6 if y < 3 else 5 if y < 5 else 4])
+        img.putpixel((15, y), SILVER[3 if y < 3 else 2])
     return img
 
 
@@ -718,9 +676,12 @@ WWww............""".replace('WWWW WW', 'WWWWWW').replace('WtTW wl', 'WtTWwl'), {
 LINEN = tones('6b5c4a', 'a8977c', 'd2c3a6', 'e8dcc4', 'f3ead8', 'fbf5e8')
 
 
-def linen(x, y, seed=3):
-    """A spot of linen: one tone, and clumps of two more, longer than they are high."""
-    k = clumps(x * 0.6, y, seed, 2.2, 0.34, 0.66)
+THREADS = strokes(48, 48, 3, 0.05, (2, 5), 0.6)
+
+
+def linen(x, y):
+    """A spot of linen: one tone, and here and there a thread that is a little lighter or darker."""
+    k = THREADS[y % 48, x % 48]
     return LINEN[6] if k == 0 else blend(LINEN[6], LINEN[7 if k > 0 else 5], 0.5)
 
 
@@ -740,7 +701,7 @@ def talk():
             elif rim == 1:
                 c = LINEN[7] if x == 1 or y == 1 else LINEN[4]
             elif rim < 6:                                                                   # the hem is folded over: a little lighter, and it throws a shade inwards
-                c = LINEN[8] if clumps(x * 0.6, y, 4, 2.6, 0.0, 0.5) else LINEN[7]
+                c = LINEN[8]
             elif rim == 6:
                 c = LINEN[4]
             img.putpixel((x, y), c)
@@ -789,7 +750,7 @@ def talk():
                 rim = min(x, y, 23 - x, 17 - y)
                 if (x in (0, 23)) and (y in (0, 17)):
                     continue
-                c = (LINEN[8] if k else LINEN[5]) if clumps(x * 0.6, y, 5, 2.4, 0.0, 0.42) else (LINEN[7] if k else LINEN[4])
+                c = LINEN[8 if k else 5]
                 if rim == 0:
                     c = thread[0] if k else LINEN[1]
                 elif rim == 1:
@@ -803,9 +764,13 @@ def talk():
 PAPER = tones('5a4630', '9a8260', 'c4ae84', 'dccaa0', 'ecdfbe', 'f6edd4', 'fcf7e8')
 
 
-def sheet(x, y, seed=11):
-    """A spot of cheap paper: even, and here and there a cloudy place."""
-    return blend(PAPER[7], PAPER[6], 0.6) if clumps(x, y, seed, 7.0, 0.30, 0.62) else PAPER[7]
+FIBRES = strokes(64, 64, 11, 0.012, (2, 4), 0.35)
+
+
+def sheet(x, y):
+    """A spot of cheap paper: even, and here and there a fibre in it."""
+    k = FIBRES[y % 64, x % 64]
+    return PAPER[7] if k == 0 else blend(PAPER[7], PAPER[8 if k > 0 else 6], 0.6)
 
 
 @pic('gui/waking_note')
@@ -859,18 +824,14 @@ def note():
 
 @pic('entity/waking_note')
 def note_small():
-    """The same as it lies on a table: twelve by sixteen, written over, the rest of the picture empty."""
+    """The same as it lies on a table: seven by nine, a texel to a pixel of the world, written over, the rest of the picture empty."""
     img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
     ink = tones('4a1826', '74293b', '9c5a62', n=4)
-    rows = ['.PPPPPPPPP..', '.PPPPPPPPPd.', 'PPPPPPPPPPdd', '.PIiIPIiPPPP', 'PPPPPPPPPPPP', '.PPIiIiPiIPP', '.PPPPPPPPPPP', 'PPIiPIiIPPPP', '.PPPPPPPPPPP', '.PPIPIiIiPPP', 'PPPPPPPPPPPP', '.PIiIPiPPPPP', '.PPPPPPPPPPP', 'PPPIiIPPPPPP', '.PPPPPPPPPPP', '.EEEEEEEEEEE']
-    for y, r in enumerate(rows):
+    tone_ = {'P': PAPER[7], 'p': PAPER[6], 'd': PAPER[3], 'E': PAPER[2], 'I': ink[1], 'i': ink[2]}
+    for y, r in enumerate(('.PPPPPd', 'PPPPPpp', 'PIiIiPp', 'PPPPPPp', 'pIIPiIp', 'PPPPPpp', 'PIiIPPp', 'pPPPppp', '.EEEEEE')):
         for x, ch in enumerate(r):
-            if ch == '.':
-                continue
-            c = sheet(x * 3, y * 3) if ch == 'P' else PAPER[3] if ch == 'd' else PAPER[2] if ch == 'E' else blend(ink[1 if ch == 'I' else 2], PAPER[6], 0.12)
-            if ch == 'P' and x == 11:
-                c = blend(c, PAPER[2], 0.5)
-            img.putpixel((x, y), c)
+            if ch != '.':
+                img.putpixel((x, y), tone_[ch])
     return img
 
 
@@ -1009,33 +970,33 @@ def wisp(rows):
     for y, r in enumerate(rows.strip('\n').split('\n')):
         for x, ch in enumerate(r):
             if ch != '.':
-                img.putpixel((x, y), (255, 252, 246, {'a': 70, 'b': 130, 'c': 190}[ch]))
+                img.putpixel((x, y), {'b': (222, 218, 212, 255), 'c': (250, 247, 241, 255)}[ch])
     return img
 
 
 @pic('particle/waking_steam_0')
 def steam0():
     return wisp("""
-...a....
-..ab....
-..bca...
-...bca..
-...abb..
-..abca..
-..bca...
-...a....""")
+........
+...b....
+..bc....
+...cb...
+....bb..
+...bc...
+..bc....
+...b....""")
 
 
 @pic('particle/waking_steam_1')
 def steam1():
     return wisp("""
-....a...
-...bba..
-...cba..
-..abb...
-..bca...
-...bba..
-....ba..
+........
+....bb..
+....cb..
+...bb...
+..bc....
+...bb...
+....b...
 ........""")
 
 

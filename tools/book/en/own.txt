@@ -57,7 +57,7 @@ The number on the door glows and light falls from under it. Anybody can see that
 ## Asleep
 A door of yours that stands within five blocks of your bed is in your own dream as well. And on the [[plane|common plane]], with the key on you, you find your doors on firm ground not far from where they really stand. They open there too.
 
-Out of a dream you can take into the room only what would wake up with you, and out of the room into a dream only what crosses between layers. Everything else waits at the threshold and is given back: the things of the dream when you return to it, the things of the room when you come in awake.
+Whoever comes asleep can carry over the threshold, in or out, only what one both falls asleep and wakes up with: a [[vial|vial]], for one. Everything else waits at the threshold and is given back: the things of the dream when you return to it, the things of the room when you come in awake.
 
 // ------------------------------------------------------------
 @@ own_room.title
@@ -95,7 +95,7 @@ In an ordinary bed the night passes as it does at home. By a dreamer's headboard
 ?hotel_guest_card If the owner has a permanent guest's [[hotel_guest_card|card]], nobody can strike or rob a body that sleeps there while the door holds.
 
 @@ own_room.4
-Glass in a brass frame, for this house or any other. In your number whatever glass you set into the outer wall is a window: behind it there is rain, or stars.
+Glass in a brass frame, for this house or any other. In your number any glass but tinted glass is a window once you have set it into the outer wall: behind it there is rain, or stars.
 
 // ------------------------------------------------------------
 @@ own_second.title
@@ -245,7 +245,7 @@ Find a door with a wrong number in a room beyond No. 100
 @@ wing_liar.1
 > Two doors where there was one: read what is written.
 
-There is one door more in the room than there should be. It hangs in the same wall as the right one or not far from it, and its number is nearly right: two digits have changed places, or it is ten too many, or one too few.
+There is one door more in the room than there should be. It hangs in the same wall as the right one or not far from it, and its number is nearly right: two digits have changed places, say, or it is ten too many, or one too few.
 
 **Read the number before you touch the handle.** The next number is always greater by one, and only 13 is passed over.
 

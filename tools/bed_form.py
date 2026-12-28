@@ -123,12 +123,22 @@ class Model:
         return s
 
     # ---- as the game builds it
-    def java(self):
+    def java(self, seen_through=False):
+        """seen_through: it is drawn with nothing culled, and what has no thickness flickers there, its two faces lying in one plane; so each of the two is laid down by itself, a hair apart."""
         out = [f'    static TexturedModelData {self.name}() {{', '        ModelData data = new ModelData();', '        ModelPartData root = data.getRoot();']
         for n in self.order:
             p = self.parts[n]
             b = 'ModelPartBuilder.create()'
             for (name, at, size, (u, v), grow, mirror) in p['boxes']:
+                if seen_through and 0 in size:
+                    a = size.index(0)
+                    pair = (('ONE', 'OTHER'), ('TOP', 'UNDER'), ('FORE', 'HIND'))[a]
+                    b += f'.uv({u}, {v})' + ('.mirrored()' if mirror else '')
+                    for by, side in zip((-0.02, 0.02), pair):
+                        q = [c + (by if i == a else 0) for i, c in enumerate(at)]
+                        b += f'.cuboid({q[0]:.4g}F, {q[1]:.4g}F, {q[2]:.4g}F, {size[0]}.0F, {size[1]}.0F, {size[2]}.0F, {side})'
+                    b += '.mirrored(false)' if mirror else ''
+                    continue
                 b += f'.uv({u}, {v})' + ('.mirrored()' if mirror else '') + f'.cuboid({at[0]:.4g}F, {at[1]:.4g}F, {at[2]:.4g}F, {size[0]}.0F, {size[1]}.0F, {size[2]}.0F' + (f', new Dilation({grow}F)' if grow else '') + ')' + ('.mirrored(false)' if mirror else '')
             r = p['rot']
             t = f"ModelTransform.of({p['pivot'][0]:.4g}F, {p['pivot'][1]:.4g}F, {p['pivot'][2]:.4g}F, {r[0]:.6g}F, {r[1]:.6g}F, {r[2]:.6g}F)"

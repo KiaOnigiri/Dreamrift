@@ -31,6 +31,7 @@ final class Look {
         layer("dust", BedForms::dust);
         layer("sock", BedForms::sock);
         layer("tin", BedForms::tin);
+        layer("tinling", BedForms::tinling);
         layer("captain", BedForms::captain);
         layer("bear", BedForms::bear);
         layer("car", BedForms::car);
@@ -56,6 +57,7 @@ final class Look {
         layer("hush", BedForms::hush);
         layer("bogey", BedForms::bogey);
         layer("bogle", BedForms::bogle);
+        layer("bogling", BedForms::bogling);
     }
 
     private static void layer(String name, Supplier<TexturedModelData> form) {
@@ -69,7 +71,7 @@ final class Look {
     }
 
     static Identifier skin(String name) {
-        return Dreamrift.id("textures/entity/bed/" + name + ".png");
+        return Dreamrift.id("textures/entity/underbed/" + name + ".png");
     }
 
     /** A form of the chapter with its parts by name. Before it is drawn it is laid in the pose it was made in. */

@@ -3,7 +3,7 @@
 What changed from version to version, the newest first. The in-game book says how each thing works; this says only what is new.
 (Versions before 0.28.0 are not listed here.)
 
-## Next
+## 1.4.0
 
 **The Thirteenth Hour, to the top of the house.** Behind the landing after No. 60 the door opens now, and there are forty numbers more. The last of them is No. 100, and in No. 100 stands a clock.
 
@@ -56,7 +56,7 @@ With this the chapter is whole.
   letters lie in the snow; whoever is given their own gets their colours back. The last of the letters is for you.
 - **The Sleeper, 850 to 900.** Under the plain is another sea, gold and warm, and in it nothing is forgotten. A face as large as a town lies there under a quilt that is the land round your own bed,
   seen from high up. He breathes, and one feels it on the plain above. Nobody fights him.
-- **Insomnia** sits on his lid and pulls it up: a moth as large as a house, with a hundred eyes on her wings. Light shuts them, one by one; a photograph she cannot help looking at; a blow drives her
+- **Insomnia** sits on his lid and pulls it up: a moth as large as a house, with eyes all over her wings. Light shuts them, one by one; a photograph she cannot help looking at; a blow drives her
   off the lid; and seven bells on his face play a lullaby whose order nobody has written down. It goes on in three places: on the lid, on the lashes when he has turned his head and the whole face
   stands on its side like a wall, and inside the half-open eye, in whose window one sees everybody who is asleep on the server just then. At the end a light only makes it worse. One can do it alone.
   She has music of her own, three pieces and an end.
@@ -90,14 +90,14 @@ With this the chapter is whole.
 
 - **A bottle of night.** Hold an empty bottle up to a clear sky at night, and a minute of it is in the bottle. Three to a night. Where nights are counted by the minute it can be let out again.
 - **Nails for the moon.** Each is made after the likeness of a trophy, and the trophy stays in the grid. Set one on the ground under the moon and strike it three times: a thread runs up from its head, the moon hangs by it, and the night
-  stands still, for everybody, from three minutes to fifteen. The Sleepless come to draw it, two of them and then one more every minute, straight on through whatever has been built, and whoever finds nowhere to stand pulls at the thread
+  stands still, for everybody, from three minutes to fifteen. The Sleepless come to draw it, two of them at first and more with every minute, straight on through whatever has been built, and whoever finds nowhere to stand pulls at the thread
   from the moon. Only a hand or a guard reaches them, no lava and no trap; and within sixteen blocks of a nail that holds nothing can be broken or built. What was held has to be paid back, minute for minute, by the nights that follow.
 - **Seven of them**, by what each is made after. By the giant drawing pin whoever comes is no larger than a toy. The nail with two heads is in two places. The thirteenth goes back into the ground once by itself. The sleepless one needs
   nobody to watch by it.
 - **A later check-out** is for sale at the desk of the hotel, and while its master is fought the night stands still.
 
-**Trophies.** The manager of the hotel, the Bogey and one's own double leave something to remember them by, as Insomnia does: a pendulum that stands still when a monster is near, two crayons on cardboard that say "Boo!" once in two minutes,
-and a cup of tea that does not get cold. All of them, and the heads of the Night Terror and the Eater of Dreams, are given for certain for the first victory, and by luck after that. Each can be hung on a wall or given to one's own dream.
+**Trophies.** The manager of the hotel, the Bogey and one's own double leave something to remember them by, as Insomnia does: a pendulum that stands still when a monster is near, two pencils in a tuft of hair that say "Boo!" once in two minutes,
+and a cup of tea that does not get cold. All of them, and the heads of the Night Terror and the Eater of Dreams, are given for certain for the first victory, and by luck after that. Each can be hung on a wall or given to one's own dream, and each has its place on the page of trophies in the book.
 
 **The watch: those who are on their feet while you sleep.**
 
@@ -116,11 +116,26 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
   sixty-four blocks. The book keeps a roll of them: who stands where, and who is to come home.
 - 87 sounds, 4 deeds, 5 chapters of the book, 34 numbers for a server to set.
 
+**Looks.** Whatever was drawn finer than the game draws its own has been made anew.
+
+- The staff of the hotel and Mr Thirteen, the bogeyman and everybody else under the bed, what other children are afraid of, the great ones of the deep, one's double, the mouse and the Wing's things: few boxes, few tones, pixels as large as
+  those of the game's own creatures, and larger ones on giants. They move and behave as before.
+- The furniture of the hotel and of the houses in the deep, and every block and thing that had more tones than a block of the game has, in four or five flat ones, laid in patches, as planks and wool are. An umbrella somebody let fall
+  lies open.
+- Dust, sparks, steam, footprints and small lights are a few whole pixels, without a halo. A rift is a crack of three flat tones, and a dream that drifts in the air a star that opens and shuts.
+- A wandering nightmare looks with two eyes. Its cub, the calf of a whale, the firefly, the small bogey and the tin soldier who go with one have bodies of their own, in pixels as large as anybody's, and are not large ones made small.
+  A companion's collar is a band about its neck.
+- The screens lie on even paper, boards and brass, as those of the game do, and every word on them is of the size the game writes in. What is too long goes to and fro, as on the game's own buttons.
+- Wings, fringes and ribbons do not flicker any more: a dream moth's, a woven guardian's, those of the Sleepless.
+- The game's own beds are as fine from far off again as they are without the mod.
+
 **The dream book is another book.**
 
 - Written anew from the first page to the last, in both languages, and shorter. It says less than it knows: what lies ahead of its reader is hinted at or left out, and is written in when they get there. A ribbon marks where.
 - It has faces of its own, one for words, one for headings and one for the large first letter, and creatures hang in the middle of their page.
 - A section about a chapter beside the way is not there at all till one has come upon that chapter.
+- The search on its first page finds a chapter by the things it tells of as well, and not only by its name.
+- Every line of it has been held against what the mod really does.
 - Next to nothing is said in chat or over the hotbar any more: whoever wants to know looks into the book.
 
 **The plane and the dream.**
@@ -128,7 +143,9 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
 - No island of the plane lies over another, or over a quiet backwater, and no islet of a dream, no wonder and no path over any other piece of it.
 - The nest hangs where nothing of the plane reaches up into its air, and nobody has to wait while a place for it is looked for.
 - An ender chest stays shut in a dream.
-- Falling asleep and waking go from world to world as every other step does: one's level, what one is under and what one can do are right from the first moment, and the server waits for nothing.
+- A monster that is frightened off makes for the farthest place it can find, and not for one a step away.
+- The ground of a dream is laid while its dreamer lies down, and the place behind the haze of the deep while the haze is closed. Nothing of the mod has the server stand still till a piece of land is there.
+- Falling asleep and waking go from world to world as every other step does: one's level, what one is under and what one can do are right from the first moment.
 - What dreams, places, days and forge pairings are made of is written down in `docs/DATA.md`.
 
 ## 1.3.1

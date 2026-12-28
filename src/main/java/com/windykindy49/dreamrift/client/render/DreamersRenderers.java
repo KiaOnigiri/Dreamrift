@@ -44,7 +44,7 @@ public final class DreamersRenderers {
     /** A shard of memory: a splinter of light that turns slowly, in the colour of what it remembers, with a glow about it. */
     public static class Shard extends EntityRenderer<MemoryShardEntity> {
         private static final Identifier TEXTURE = Dreamrift.id("textures/entity/memory_shard.png");
-        private static final RenderLayer LAYER = RenderLayer.getEntityTranslucentEmissive(TEXTURE);
+        private static final RenderLayer STONE = RenderLayer.getEntityCutoutNoCull(TEXTURE), AIR = RenderLayer.getEntityTranslucentEmissive(TEXTURE);
 
         public Shard(EntityRendererFactory.Context context) {
             super(context);
@@ -83,18 +83,12 @@ public final class DreamersRenderers {
                 default -> {
                 }
             }
-            VertexConsumer buf = vertexConsumers.getBuffer(LAYER);
             matrices.push();
             matrices.translate(0.0F, 0.4F + MathHelper.sin(age * 0.06F) * 0.1F, 0.0F);
-            // the glow faces whoever looks; the splinter itself turns, and is drawn as two crossed planes so that it has a body from every side
-            matrices.push();
-            matrices.multiply(this.dispatcher.getRotation());
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
-            quad(matrices, buf, 0.62F, -0.62F, 0.62F, 0.5F, 1.0F, r, g, b, 0.4F + 0.15F * MathHelper.sin(age * 0.11F));
-            matrices.pop();
+            // the splinter turns, and is drawn as two crossed planes, so that it has a body from every side; the light about it is of its own shape and of one tone
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 2.2F));
-            for (int i = 0; i < 2; i++) {
-                quad(matrices, buf, 0.26F, -0.45F, 0.45F, 0.0F, 0.5F, r, g, b, 1.0F);
+            for (int i = 0; i < 4; i++) {
+                quad(matrices, vertexConsumers.getBuffer(i < 2 ? STONE : AIR), 0.5F, -0.5F, 0.5F, i < 2 ? 0.0F : 0.5F, i < 2 ? 0.5F : 1.0F, r, g, b, i < 2 ? 1.0F : 0.22F + 0.06F * MathHelper.sin(age * 0.11F));
                 matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F));
             }
             matrices.pop();
@@ -125,7 +119,7 @@ public final class DreamersRenderers {
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-this.dispatcher.camera.getYaw()));
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(sway * 40.0F));
             float a = 0.46F + 0.12F * MathHelper.sin(age * 0.05F);
-            quad(matrices, vertexConsumers.getBuffer(LAYER), tall * (0.34F + sway), 0.0F, tall * 1.08F, 0.0F, 1.0F, 0.82F, 0.88F, 1.0F, a);
+            quad(matrices, vertexConsumers.getBuffer(LAYER), tall * (0.27F + sway * 0.5F), 0.0F, tall * 1.08F, 0.0F, 1.0F, 0.82F, 0.88F, 1.0F, a);
             matrices.pop();
         }
     }

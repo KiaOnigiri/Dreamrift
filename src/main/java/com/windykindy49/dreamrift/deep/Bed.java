@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.deep;
 
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.deep.block.BottomBlocks;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.Direction;
@@ -65,15 +66,18 @@ public final class Bed {
         }
     }
 
-    /** One column of the mouth as it is to be now, where it was otherwise before. */
-    public static void anew(net.minecraft.server.world.ServerWorld deep, Ocean ocean, int u, int v) {
+    /** One column of the mouth as it is to be now, where it was otherwise before. False when its ground is still on the way: it is to be asked again (and is not waited for, or the whole game would stand still). */
+    public static boolean anew(net.minecraft.server.world.ServerWorld deep, Ocean ocean, int u, int v) {
         int x = ocean.x() + Sleeper.X + u, z = ocean.z() + Sleeper.Z + v;
         if (!deep.isChunkLoaded(x >> 4, z >> 4)) {
-            return;                                                          // (as nobody sees it, it goes on as it was: the next time it is laid it is laid rightly)
+            return true;                                                     // (as nobody sees it, it goes on as it was: the next time it is laid it is laid rightly)
+        }
+        if (!Ground.lies(deep, x >> 4, z >> 4)) {
+            return false;
         }
         Sleeper.Column now = Sleeper.at(u, v, ocean.calm ? 1.0 : 0.0), was = Sleeper.at(u, v, ocean.calm ? 0.0 : 1.0);
         if (now.kind() == Sleeper.NOSTRIL || was.kind() == Sleeper.NOSTRIL || now.kind() == Sleeper.LID) {
-            return;
+            return true;
         }
         int top = Sleeper.BED + (int)Math.round(now.high()), before = Sleeper.BED + (int)Math.round(was.high());
         BlockState s = state(ocean, now, u, v);
@@ -84,6 +88,7 @@ public final class Bed {
                 deep.setBlockState(p, want, net.minecraft.block.Block.NOTIFY_LISTENERS | net.minecraft.block.Block.FORCE_STATE);
             }
         }
+        return true;
     }
 
     /** What lies uppermost there. */

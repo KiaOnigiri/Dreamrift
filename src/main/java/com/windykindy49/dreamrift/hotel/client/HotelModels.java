@@ -8,11 +8,7 @@ import com.windykindy49.dreamrift.hotel.entity.HotelCatEntity;
 import com.windykindy49.dreamrift.hotel.entity.LiftmanEntity;
 import com.windykindy49.dreamrift.hotel.entity.PapererEntity;
 import com.windykindy49.dreamrift.hotel.entity.PorterEntity;
-import net.minecraft.client.model.Dilation;
-import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.model.ModelPartBuilder;
-import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.SinglePartEntityModel;
@@ -998,10 +994,7 @@ public final class HotelModels {
         }
 
         public static TexturedModelData texturedModelData() {
-            ModelData data = new ModelData();
-            data.getRoot().addChild("cover", ModelPartBuilder.create().uv(0, 0).cuboid(-7.6F, -3.0F, 0.0F, 15.0F, 3.0F, 22.0F).uv(0, 25).cuboid(-5.5F, -4.6F, 0.6F, 11.0F, 2.0F, 20.0F).uv(74, 0).cuboid(-4.0F, -5.6F, 1.4F, 8.0F, 2.0F, 7.0F).uv(104, 0).cuboid(-3.5F, -6.0F, 16.0F, 7.0F, 2.0F, 4.0F), ModelTransform.NONE);
-            data.getRoot().addChild("sheet", ModelPartBuilder.create().uv(74, 9).cuboid(-7.8F, -3.3F, -1.6F, 15.0F, 3.0F, 2.0F).uv(74, 14).cuboid(-5.7F, -5.0F, -1.4F, 11.0F, 2.0F, 2.0F), ModelTransform.NONE);
-            return TexturedModelData.of(data, 128, 64);
+            return HotelForms.cover();
         }
     }
 
@@ -1013,10 +1006,7 @@ public final class HotelModels {
         }
 
         public static TexturedModelData texturedModelData() {
-            ModelData data = new ModelData();
-            data.getRoot().addChild("card", ModelPartBuilder.create().uv(0, 0).cuboid(-2.5F, 2.0F, -0.5F, 5.0F, 8.0F, 1.0F, new Dilation(-0.05F)), ModelTransform.NONE);
-            data.getRoot().addChild("cord", ModelPartBuilder.create().uv(12, 0).cuboid(-1.5F, 0.0F, -0.5F, 3.0F, 3.0F, 1.0F, new Dilation(-0.3F)), ModelTransform.NONE);
-            return TexturedModelData.of(data, 32, 16);
+            return HotelForms.sign();
         }
     }
 }

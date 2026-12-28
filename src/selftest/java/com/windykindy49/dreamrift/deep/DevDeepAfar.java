@@ -26,9 +26,40 @@ public final class DevDeepAfar {
         return p.getServerWorld().getEntitiesByClass(kind, new Box(p.getPos(), p.getPos()).expand(150.0), e -> !e.isRemoved());
     }
 
+    /** The ground there is asked for, and not waited for with the whole game standing still: true when it lies there. */
+    private static boolean lies(ServerPlayerEntity p, Vec3d to) {
+        ServerWorld deep = Deep.world(p.getServer());
+        net.minecraft.util.math.BlockPos at = net.minecraft.util.math.BlockPos.ofFloored(to);
+        net.minecraft.util.math.ChunkPos c = new net.minecraft.util.math.ChunkPos(at);
+        deep.getChunkManager().addTicket(net.minecraft.server.world.ChunkTicketType.PORTAL, c, 4, at);
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
+                if (deep.getChunkManager().getWorldChunk(c.x + x, c.z + z) == null) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static Vec3d halt(Ocean o) {
+        return new Vec3d(o.x() + 2.5, White.TOP + 3, o.z() + 24.5);
+    }
+
+    private static Vec3d face(Ocean o) {
+        return Frame.spot(o, Frame.FACE, Frame.U + 2.0, Frame.V + 8.0, Frame.TOP + 9.0);
+    }
+
+    public static boolean haltLies(ServerPlayerEntity p) {
+        return lies(p, halt(Ocean.of(p)));
+    }
+
+    public static boolean faceLies(ServerPlayerEntity p) {
+        return lies(p, face(Ocean.of(p)));
+    }
+
     private static void go(ServerPlayerEntity p, Vec3d to) {
         ServerWorld deep = Deep.world(p.getServer());
-        deep.getChunk(net.minecraft.util.math.BlockPos.ofFloored(to));
         p.stopRiding();
         p.teleport(deep, to.x, to.y, to.z, p.getYaw(), 20.0F);
         Diver.of(p).memory = Diver.of(p).most();
@@ -40,7 +71,7 @@ public final class DevDeepAfar {
         Ocean o = Ocean.of(p);
         o.post = 0;
         o.gone = false;
-        go(p, new Vec3d(o.x() + 2.5, White.TOP + 3, o.z() + 24.5));
+        go(p, halt(o));
     }
 
     public static boolean wait(ServerPlayerEntity p) {
@@ -66,7 +97,7 @@ public final class DevDeepAfar {
     /** By the lid of the one who sleeps, with a light in one's hand. */
     public static void face(ServerPlayerEntity p) {
         Ocean.of(p).calm = false;
-        go(p, Frame.spot(Ocean.of(p), Frame.FACE, Frame.U + 2.0, Frame.V + 8.0, Frame.TOP + 9.0));
+        go(p, face(Ocean.of(p)));
         p.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.LANTERN));
     }
 
