@@ -382,6 +382,9 @@ public final class Yesterday extends Scene {
         ServerWorld world = p.getServerWorld();
         if (!this.passed && m.ticks % 3 == 0) {
             this.shut(m, world);
+        } else if (this.passed && !this.shut && this.door.leaf()) {
+            // and what it has opened stands open till it falls to by itself, though a neighbour should shut it behind him
+            Doings.leaf(world, m.shot.dreamt(this.door.at()), true);
         }
         if (this.caughtFor > 0) {
             // it looks one in the face; and then it is morning
