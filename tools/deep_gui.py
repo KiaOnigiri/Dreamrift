@@ -778,15 +778,15 @@ def sparks():
             a = (255, 236, 200, 150 if r < 4.6 else 84)
         return a
     save(dot(16, at), 'environment/deep_spark.png')
-    # (a quarter of a block by a half each: a texel to a pixel of the world)
-    a = np.zeros((8, 8, 4))
-    boot = ('.xx.', 'xooy', 'xooy', 'xxy.', '.xy.', '....', '.xy.', '.yy.')
-    foot = ('x.xy', '....', 'xxxy', 'xoxy', '.xxy', '..xy', '.xxy', '.yy.')
+    a = np.zeros((16, 16, 4))
+    boot = ('..xxxx..', '.xxxxxx.', '.xxxxxx.', '.xoooox.', '.xxxxxx.', '.xoooox.', '.xxxxxx.', '..xxxx..', '........', '........', '..xxxx..', '..xoox..', '..xoox..', '..xxxx..', '...xx...', '........')
+    foot = ('.....x..', '.x.x.xx.', '.x.x.xx.', '........', '.xxxxxx.', '.xxxxxx.', '..xxxxx.', '...xxxx.', '....xxx.', '....xxx.', '....xx..', '...xxx..', '..xxxx..', '..xxxx..', '..xxxx..', '...xx...')
     for k, rows in enumerate((boot, foot)):
         for y, row in enumerate(rows):
             for x, c in enumerate(row):
                 if c != '.':
-                    a[y, x + k * 4] = (255, 255, 255, {'x': 255, 'y': 190, 'o': 130}[c])
+                    edge = any(not (0 <= y + dy < 16 and 0 <= x + dx < 8) or rows[y + dy][x + dx] == '.' for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                    a[y, x + k * 8] = (255, 255, 255, 92 if c == 'o' else 255 if edge else 190)
     save(image(a), 'environment/deep_prints.png')
 
 
