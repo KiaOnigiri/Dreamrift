@@ -13,6 +13,7 @@ import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.item.ShieldItem;
 import net.minecraft.item.ToolItem;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 
@@ -60,12 +61,45 @@ final class Pockets {
         inv.setStack(hand, new ItemStack(QuietThings.PILLOW));
         inv.selectedSlot = hand;
         p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket(hand));
-        // (what was in that hand goes into any other pocket; if there is none, it is only a picture that is lost)
+        // (what was in that hand goes into any other pocket)
         if (!held.isEmpty()) {
-            inv.insertStack(held);
+            gives(p, held);
         }
-        inv.insertStack(new ItemStack(QuietThings.MOONLIGHT, Math.max(1, Math.min(64, Duty.LIGHT))));
+        gives(p, new ItemStack(QuietThings.MOONLIGHT, Math.max(1, Math.min(64, Duty.LIGHT))));
         p.playerScreenHandler.syncState();
+    }
+
+    /** Of what use something is there: 0 is what cannot even be set down, 1 whatever else one has about one, 2 what one can do with, and 3 what one goes there for. */
+    private static int worth(ItemStack s) {
+        if (s.isIn(QuietThings.GUARDS) || s.isIn(QuietThings.BRINGS) || s.isOf(QuietThings.PILLOW) || s.isOf(QuietThings.MOONLIGHT)) {
+            return 3;
+        }
+        if (s.getItem() instanceof BlockItem b) {
+            return b.getBlock().getDefaultState().isIn(Firm.SETS) || s.isOf(Items.ARMOR_STAND) ? 2 : 0;
+        }
+        return s.getItem() instanceof ToolItem || s.getItem() instanceof ArmorItem || s.getItem() instanceof RangedWeaponItem || s.getItem() instanceof ShieldItem || s.isFood()
+            || s.isIn(Quiet.NOOSES) || s.isIn(ItemTags.ARROWS) || s.isOf(Items.BONE_MEAL) || s.isOf(Items.ARMOR_STAND) ? 2 : 1;
+    }
+
+    /** Something goes into their pockets there. If they are full, what is of the least use goes for it: it is only a picture that is lost. */
+    static void gives(ServerPlayerEntity p, ItemStack what) {
+        PlayerInventory inv = p.getInventory();
+        inv.insertStack(what);
+        if (what.isEmpty()) {
+            return;
+        }
+        int at = -1, least = worth(what);
+        for (int i = 0; i < inv.main.size(); i++) {
+            int n = i == inv.selectedSlot ? 3 : worth(inv.main.get(i));
+            if (n < least || n == least && at >= 0) {
+                least = n;
+                at = i;
+            }
+        }
+        if (at >= 0) {
+            inv.main.set(at, what.copy());
+            what.setCount(0);
+        }
     }
 
     /** Somebody has come again: with what they had when they were torn out of it, or got up, and nothing of it twice. */
@@ -75,7 +109,7 @@ final class Pockets {
         inv.readNbt(had.copy());
         if (inv.count(QuietThings.PILLOW) == 0) {
             // (it has flown out of their hands, and nobody has caught it)
-            inv.insertStack(new ItemStack(QuietThings.PILLOW));
+            gives(p, new ItemStack(QuietThings.PILLOW));
         }
         p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket(inv.selectedSlot));
         p.playerScreenHandler.syncState();

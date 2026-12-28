@@ -522,6 +522,8 @@ final class DevQuietFirm {
         until("but the next evening they have", 700, () -> in(p));
         after(3, () -> {
             duty = Duty.of(p.getUuid());
+            check("with full pockets, too, one has the pillow in one's hands, and a little light, and both guards", p.getMainHandStack().isOf(QuietThings.PILLOW) && have(QuietThings.MOONLIGHT) == Duty.LIGHT
+                && have(QuietThings.THROWER_ITEM) == 1 && have(QuietThings.SINGER_ITEM) == 1);
             Quiet.owes(p, new ItemStack(QuietGear.HOUR, 2));
             duty.over();
             check("what is due to one whose pockets are full is not forgotten", !in(p) && DevQuiet.pockets(p).equals(had) && owed() == 2);

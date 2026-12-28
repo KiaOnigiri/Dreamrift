@@ -60,7 +60,7 @@ public final class Quiet {
     /** How often they have got the better of the First Cockerel. */
     static final String COCKERELS = "wins.first_cockerel";
     /** What one can throw about his neck, and what over his head. */
-    private static final TagKey<Item> NOOSES = TagKey.of(RegistryKeys.ITEM, Dreamrift.id("quiet_nooses")), CLOTHS = TagKey.of(RegistryKeys.ITEM, Dreamrift.id("quiet_cloths"));
+    static final TagKey<Item> NOOSES = TagKey.of(RegistryKeys.ITEM, Dreamrift.id("quiet_nooses")), CLOTHS = TagKey.of(RegistryKeys.ITEM, Dreamrift.id("quiet_cloths"));
     /** After so many watches one may sit even by the Warden. */
     public static int OLD_HAND = 10;
     /** And after so many their chair folds up. */
