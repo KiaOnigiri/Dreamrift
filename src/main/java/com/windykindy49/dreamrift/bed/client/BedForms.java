@@ -477,7 +477,7 @@ final class BedForms {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
         ModelPartData p_palm = root.addChild("palm", ModelPartBuilder.create().uv(0, 0).cuboid(-15F, -7F, -32F, 30.0F, 11.0F, 32.0F).uv(124, 0).cuboid(-13F, 3F, -14F, 26.0F, 4.0F, 14.0F).uv(124, 18).cuboid(-14F, -9F, -31F, 28.0F, 4.0F, 8.0F), ModelTransform.of(0F, 18F, 0F, 0F, 0F, 0F));
-        p_palm.addChild("cuff", ModelPartBuilder.create().uv(124, 30).cuboid(-14F, -8F, 0F, 28.0F, 14.0F, 12.0F, new Dilation(0.4F)).uv(0, 43).cuboid(-16F, -10F, 9F, 32.0F, 18.0F, 5.0F), ModelTransform.of(0F, -1F, 0F, 0F, 0F, 0F));
+        ModelPartData p_cuff = p_palm.addChild("cuff", ModelPartBuilder.create().uv(124, 30).cuboid(-14F, -8F, 0F, 28.0F, 14.0F, 12.0F, new Dilation(0.4F)).uv(0, 43).cuboid(-16F, -10F, 9F, 32.0F, 18.0F, 5.0F), ModelTransform.of(0F, -1F, 0F, 0F, 0F, 0F));
         ModelPartData p_finger0 = p_palm.addChild("finger0", ModelPartBuilder.create().uv(204, 0).cuboid(-3.5F, -4F, -19F, 7.0F, 8.0F, 19.0F), ModelTransform.of(-11.4F, -2F, -31F, 0.174533F, 0.15708F, 0F));
         ModelPartData p_mid0 = p_finger0.addChild("mid0", ModelPartBuilder.create().uv(204, 27).cuboid(-3F, -3.5F, -16F, 6.0F, 7.0F, 16.0F).uv(74, 43).cuboid(-3.3F, -3.8F, -17F, 6.0F, 7.0F, 7.0F, new Dilation(0.25F)), ModelTransform.of(0F, 0F, -18F, 0.453786F, 0F, 0F));
         p_mid0.addChild("claw0", ModelPartBuilder.create().uv(204, 50).cuboid(-1.5F, -1.5F, -9F, 3.0F, 3.0F, 10.0F), ModelTransform.of(0F, -1F, -16F, 0.418879F, 0F, 0F));
@@ -494,10 +494,14 @@ final class BedForms {
         ModelPartData p_thumb2 = p_thumb.addChild("thumb2", ModelPartBuilder.create().uv(194, 104).cuboid(-3.5F, -3.5F, -14F, 7.0F, 8.0F, 14.0F).uv(154, 110).cuboid(-3.8F, -3.8F, -15F, 7.0F, 8.0F, 6.0F, new Dilation(0.25F)), ModelTransform.of(0.5F, 0F, -15F, 0.244346F, 0.418879F, 0F));
         p_thumb2.addChild("clawt", ModelPartBuilder.create().uv(100, 43).cuboid(-1.5F, -1.5F, -8F, 3.0F, 3.0F, 9.0F), ModelTransform.of(0F, 0F, -14F, 0.349066F, 0F, 0F));
         ModelPartData p_arm = root.addChild("arm", ModelPartBuilder.create().uv(52, 112).cuboid(-10F, -9F, 0F, 20.0F, 18.0F, 16.0F), ModelTransform.of(0F, 16F, 14F, 0F, 0F, 0F));
-        p_arm.addChild("tuft0", ModelPartBuilder.create().uv(124, 126).cuboid(-11F, -6F, 0F, 22.0F, 6.0F, 18.0F), ModelTransform.of(0F, -9F, 0F, 0F, 0F, 0F));
-        p_arm.addChild("tuft1", ModelPartBuilder.create().uv(124, 126).cuboid(-11F, -6F, 0F, 22.0F, 6.0F, 18.0F), ModelTransform.of(0F, 9F, 0F, 0F, 0F, 3.14159F));
-        p_arm.addChild("tuft2", ModelPartBuilder.create().uv(124, 126).cuboid(-11F, -6F, 0F, 22.0F, 6.0F, 18.0F), ModelTransform.of(10F, 0F, 0F, 0F, 0F, 1.5708F));
-        p_arm.addChild("tuft3", ModelPartBuilder.create().uv(124, 126).cuboid(-11F, -6F, 0F, 22.0F, 6.0F, 18.0F), ModelTransform.of(-10F, 0F, 0F, 0F, 0F, -1.5708F));
+        p_arm.addChild("hair_t", ModelPartBuilder.create().uv(124, 124).cuboid(-10F, 0F, -15F, 20.0F, 0.0F, 15.0F), ModelTransform.of(0F, -9F, 16F, -0.226893F, 0F, 0F));
+        p_arm.addChild("hair_b", ModelPartBuilder.create().uv(124, 124).cuboid(-10F, 0F, -15F, 20.0F, 0.0F, 15.0F), ModelTransform.of(0F, 9F, 16F, -0.226893F, 0F, 3.14159F));
+        p_arm.addChild("hair_l", ModelPartBuilder.create().uv(0, 121).cuboid(0F, -9F, -15F, 0.0F, 18.0F, 15.0F), ModelTransform.of(10F, 0F, 16F, 0F, -0.226893F, 0F));
+        p_arm.addChild("hair_r", ModelPartBuilder.create().uv(0, 121).cuboid(0F, -9F, -15F, 0.0F, 18.0F, 15.0F), ModelTransform.of(-10F, 0F, 16F, 0F, -0.226893F, 3.14159F));
+        p_cuff.addChild("fringe_t", ModelPartBuilder.create().uv(124, 139).cuboid(-15.5F, 0F, -12F, 31.0F, 0.0F, 12.0F), ModelTransform.of(0F, -9.5F, 14F, -0.20944F, 0F, 0F));
+        p_cuff.addChild("fringe_b", ModelPartBuilder.create().uv(124, 139).cuboid(-15.5F, 0F, -12F, 31.0F, 0.0F, 12.0F), ModelTransform.of(0F, 7.5F, 14F, -0.20944F, 0F, 3.14159F));
+        p_cuff.addChild("fringe_l", ModelPartBuilder.create().uv(210, 126).cuboid(0F, -8.5F, -12F, 0.0F, 17.0F, 12.0F), ModelTransform.of(15.5F, -1F, 14F, 0F, -0.20944F, 0F));
+        p_cuff.addChild("fringe_r", ModelPartBuilder.create().uv(210, 126).cuboid(0F, -8.5F, -12F, 0.0F, 17.0F, 12.0F), ModelTransform.of(-15.5F, -1F, 14F, 0F, -0.20944F, 3.14159F));
         return TexturedModelData.of(data, 256, 192);
     }
 

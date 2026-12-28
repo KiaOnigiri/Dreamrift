@@ -289,7 +289,8 @@ class Cover:
 class Locks(Cover):
     """Hair in locks that lie over one another as shingles do. A lock is a few pixels wide and comes to a point; it comes out dark from under the one above, grows
     paler down to its tip, takes the light on its left side and has its shadow on the right. size: (w, h, d) of the box. long, wide: of a lock. ragged: whether
-    the last ones hang free, with nothing between their tips. lies: 'down', or 'back' for hair that lies along a body, with its tips to where z is greatest."""
+    the last ones hang free, with nothing between their tips. lies: 'down', or 'back' for hair
+    that lies along a body with its tips to where z is greatest, or 'ahead', to where it is least."""
     def __init__(self, name, size, long=7, wide=(3, 5), tones=9, dark=1.9, pale=1.5, tip=0.9, side=0.5, rise=0.5, jag=1.2, uneven=1.4, alike=0.45, ragged=True, lies='down'):
         super().__init__(tones)
         self.n, self.lies, (self.w, self.h, self.d) = _own(name), lies, size if lies == 'down' else (size[0], size[2], size[1])
@@ -320,6 +321,8 @@ class Locks(Cover):
 
     def spot(self, face, x, y, w, h):
         """Column round the box, and how far down it is; a top is combed outward to its edges."""
+        if self.lies == 'ahead':
+            return {'top': (x, y), 'left': (self.w + y, w - 1 - x), 'bottom': (2 * self.w + self.d - 1 - x, y), 'right': (2 * self.w + 2 * self.d - 1 - y, x)}[face]
         if self.lies == 'back':
             # (here h is how long it is, and d how high; before it is combed outward, as it is on the top of what hangs)
             if face == 'front':
@@ -333,8 +336,8 @@ class Locks(Cover):
         return (off['front'] + x if m == h - 1 - y else off['right'] + y if m == x else off['left'] + h - 1 - y if m == w - 1 - x else off['back'] + w - 1 - x), -1 - m
 
     def push(self, face, x, y, w, h, at):
-        if self.lies == 'back' and face == 'back':
-            return 0.6
+        if self.lies == 'back' and face == 'back' or self.lies == 'ahead' and face in ('front', 'back'):
+            return 0.6 if face == 'front' or self.lies == 'back' else -3.0
         if self.lies == 'down' and (face == 'bottom' or self.d == 0 and face == 'back'):
             return -4.0
         c, y = self.spot(face, x, y, w, h)
@@ -349,7 +352,7 @@ class Locks(Cover):
         return v + (_hash(i, k, self.n + 13) - 0.5) * 2 * self.alike + self.rise * (y / max(1, self.h - 1) - 0.5) * 2
 
     def cut(self, t):
-        if self.lies == 'back':
+        if self.lies != 'down':
             if t.face in ('front', 'back'):
                 return 'clear' if self.w * self.d == 0 else None
             c, y = self.spot(t.face, t.fx, t.fy, t.fw, t.fh)
@@ -395,17 +398,17 @@ class Cloth(Cover):
 
 class Knit(Cover):
     """Something knitted: ribs that run down it, a row of stitches here and there, and it sags in rings where it is bent."""
-    def __init__(self, name, tones=7, rib=0.45, rings=0.0):
+    def __init__(self, name, tones=7, rib=0.45, rings=0.0, loose=0.7):
         super().__init__(tones)
-        self.n, self.rib, self.rings = _own(name), rib, rings
+        self.n, self.rib, self.rings, self.loose = _own(name), rib, rings, loose
 
     def push(self, face, x, y, w, h, at):
-        if face in ('top', 'bottom'):
+        if face in ('top', 'bottom') and self.rib:
             return 0.3 if (x + y) % 2 else -0.3
-        v = self.rib if (x + AROUND[face]) % 2 == 0 else -self.rib
+        v = self.rib if (x + AROUND.get(face, 400)) % 2 == 0 else -self.rib
         if self.rings:
             v += self.rings * math.cos((y + 1.3 * _hash(x // 2, 1, self.n)) * 2.1)
-        return v + (_hash(x + AROUND[face], y // 2, self.n) - 0.5) * 0.7
+        return v + (_hash(x + AROUND.get(face, 400), y // 2, self.n) - 0.5) * self.loose
 
 
 def again(f, boxes, ramp, pick):
