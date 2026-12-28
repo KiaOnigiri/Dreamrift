@@ -428,7 +428,12 @@ public final class WingTest2 {
             }
             int there = HotelOpen.record(jonas).store().stream().filter(s -> s.isOf(Items.DIAMOND)).mapToInt(ItemStack::getCount).sum();
             check("and put in, it lies there and not here: " + jonas.count(Items.DIAMOND) + ", " + there, jonas.count(Items.DIAMOND) == 0 && there == 5);
+            // (while the case stands open somebody of the house hangs something up)
+            List<ItemStack> now = new ArrayList<>(HotelOpen.record(jonas).store());
+            now.set(rows - 1, new ItemStack(Items.GOLD_INGOT, 2));
+            HotelOpen.record(jonas).setStore(now);
             jonas.p.closeHandledScreen();
+            check("and what has been hung there meanwhile is there when it is shut", HotelOpen.record(jonas).store().get(rows - 1).getCount() == 2 && HotelOpen.record(jonas).store().stream().filter(s -> s.isOf(Items.DIAMOND)).mapToInt(ItemStack::getCount).sum() == 5);
             HotelOpen.hold(lotte, new ItemStack(WingThings.CASE));
             lotte.p.interactionManager.interactItem(lotte.p, ow, lotte.p.getMainHandStack(), Hand.MAIN_HAND);
             boolean empty = true;
