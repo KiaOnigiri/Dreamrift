@@ -1578,13 +1578,15 @@ public final class Duty {
 
     /** Where the last of those sits who have stood this watch to its good end; null if nobody has. */
     private BlockPos stoodBy;
+    /** Who has had this night to their name already: it is one night, however often they sit down to it yet. */
+    private final java.util.Set<UUID> counted = new java.util.HashSet<>();
 
     /** What one of them has earned is put by for them, and what they have done is remembered. */
     private void settles(Watcher w, ServerPlayerEntity by) {
         long t = System.nanoTime();
         w.settled = true;
         // (whoever has only looked in towards the end has not stood it)
-        if (this.won && by != null && w.stood >= this.ticks * STOOD) {
+        if (this.won && by != null && w.stood >= this.ticks * STOOD && this.counted.add(w.id)) {
             Quiet.stood(by, this.ward, this.least >= Payday.CALM);
             if (this.least >= Payday.CALM && w.paid > 0) {
                 // not once have they opened an eye: that is paid double
