@@ -307,7 +307,7 @@ public final class Seepage extends PersistentState {
     private static void bedsideShade(ServerWorld world, BlockPos board) {
         for (int i = 0; i < 16; i++) {
             BlockPos at = board.add(world.random.nextInt(7) - 3, world.random.nextInt(3) - 1, world.random.nextInt(7) - 3);
-            if (Ground.bare(world, at) && world.getBlockState(at.up()).isAir() && world.getBlockState(at.down()).isSolidBlock(world, at.down())) {
+            if (Ground.bare(world, at) && world.getBlockState(at.up()).isAir() && Ground.firm(world, at.down())) {
                 ShadeEntity shade = new ShadeEntity(ModEntities.SHADE, world);
                 shade.setSource(EntityType.ZOMBIE);
                 shade.setBedside();

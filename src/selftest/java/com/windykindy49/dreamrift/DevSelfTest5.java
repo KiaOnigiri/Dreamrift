@@ -5,6 +5,7 @@ import static com.windykindy49.dreamrift.DevSelfTest.check;
 import static com.windykindy49.dreamrift.DevSelfTest.countItem;
 import static com.windykindy49.dreamrift.DevSelfTest.d;
 import static com.windykindy49.dreamrift.DevSelfTest.hold;
+import static com.windykindy49.dreamrift.DevSelfTest.until;
 
 import com.windykindy49.dreamrift.block.PlaneBlocks;
 import com.windykindy49.dreamrift.core.DreamWorld;
@@ -198,6 +199,14 @@ final class DevSelfTest5 {
             bodyZ = d().bodyZ;
             d().bodyX = 4100.5;
             d().bodyZ = -3300.5;
+            Plane.thought(4100, -3301);
+        });
+        // (what stands about that spot is thought out beside the game, from when one lies down there; here nobody has lain down there)
+        until("what stands about the spot is thought out", 4000, () -> plane == null || Plane.thought(4100, -3301));
+        after(1, () -> {
+            if (plane == null) {
+                return;
+            }
             long t0 = System.nanoTime();
             Plane.ahead(p, d(), false);
             aheadMs = (System.nanoTime() - t0) / 1000000L;

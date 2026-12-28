@@ -260,7 +260,7 @@ public final class DreamLife {
             for (int i = 0; i < 8; i++) {
                 double a = Math.PI * 2.0 * i / 8.0 + 0.3;
                 BlockPos at = o.add((int)Math.round(Math.cos(a) * 4.0), 0, (int)Math.round(Math.sin(a) * 4.0));
-                if (Ground.bare(world, at) && world.getBlockState(at.up()).isAir() && world.getBlockState(at.down()).isSolidBlock(world, at.down())) {
+                if (Ground.bare(world, at) && world.getBlockState(at.up()).isAir() && Ground.firm(world, at.down())) {
                     plan.set(at, Blocks.SPRUCE_FENCE.getDefaultState());
                     plan.set(at.up(), Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, false));
                 }
@@ -326,7 +326,7 @@ public final class DreamLife {
 
     /** Whether something as high as a man can be set down here without a way being cut in two by it: what is open round about it has to hang together. */
     private static boolean aside(ServerWorld world, BlockPos p) {
-        if (!Ground.bare(world, p) || !world.getBlockState(p.up()).isAir() || !world.getBlockState(p.down()).isSolidBlock(world, p.down())) {
+        if (!Ground.bare(world, p) || !world.getBlockState(p.up()).isAir() || !Ground.firm(world, p.down())) {
             return false;
         }
         int[][] round = {{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}};

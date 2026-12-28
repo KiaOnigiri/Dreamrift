@@ -97,6 +97,13 @@ public final class Ground {
         return s.isEmpty() || s.getMax(net.minecraft.util.math.Direction.Axis.Y) <= FLAT;
     }
 
+    /** Whether this bears somebody as a floor does: whole ground, slabs of either kind, glass, a trodden path; and not a chest, a fence or the head of a bed. */
+    public static boolean firm(net.minecraft.world.BlockView world, net.minecraft.util.math.BlockPos at) {
+        net.minecraft.block.BlockState s = world.getBlockState(at);
+        return s.isSolidBlock(world, at) || s.getBlock() instanceof net.minecraft.block.SlabBlock || s.isOf(net.minecraft.block.Blocks.DIRT_PATH) || s.isOf(net.minecraft.block.Blocks.FARMLAND)
+            || s.isSideSolidFullSquare(world, at, net.minecraft.util.math.Direction.UP);
+    }
+
     /** How far above the floor of this spot one stands who stands in it: a carpet's height, or nothing. */
     public static double over(net.minecraft.world.BlockView world, net.minecraft.util.math.BlockPos at) {
         net.minecraft.util.shape.VoxelShape s = world.getBlockState(at).getCollisionShape(world, at);

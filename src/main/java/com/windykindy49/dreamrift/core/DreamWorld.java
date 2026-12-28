@@ -217,7 +217,7 @@ public final class DreamWorld {
         if (d.bedroom != null) {
             island(plan, o, d.bedroom, 5, centre);
             // under a roof one comes to oneself by the bed, and not on the roof
-            List<BlockPos> under = inside(plan, o, centre);
+            List<BlockPos> under = inside(plan, o, 5);
             if (!under.isEmpty()) {
                 centre.clear();
                 centre.addAll(under);
@@ -920,22 +920,27 @@ public final class DreamWorld {
     }
 
     /** Of a bedroom whose bed has a ceiling over it: the places to stand on that are as high as the bed, or nearly; none if one sleeps under the sky. */
-    private static List<BlockPos> inside(Plan plan, BlockPos bed, List<BlockPos> found) {
+    private static List<BlockPos> inside(Plan plan, BlockPos bed, int r) {
         List<BlockPos> out = new ArrayList<>();
         boolean roof = false;
-        for (int dy = 2; dy <= 5 && !roof; dy++) {
-            roof = plan.world.getBlockState(bed.up(dy)).isSolidBlock(plan.world, bed.up(dy));
+        for (int dy = 2; dy <= 6 && !roof; dy++) {
+            // (of glass, of slabs or of beams as well as of whole blocks)
+            roof = !Ground.open(plan.world, bed.up(dy));
         }
         if (!roof) {
             return out;
         }
-        for (BlockPos top : found) {
-            for (int dy : new int[]{0, -1, 1}) {
-                BlockPos p = new BlockPos(top.getX(), bed.getY() + dy, top.getZ());
-                if (plan.world.getBlockState(p.down()).isSolidBlock(plan.world, p.down()) && Ground.open(plan.world, p) && Ground.open(plan.world, p.up())
-                    && plan.world.getFluidState(p).isEmpty()) {
-                    out.add(p);
-                    break;
+        for (int dz = -r + 1; dz < r; dz++) {
+            for (int dx = -r + 1; dx < r; dx++) {
+                if (dx * dx + dz * dz > (r - 1) * (r - 1)) {
+                    continue;
+                }
+                for (int dy : new int[]{0, -1, 1}) {
+                    BlockPos p = bed.add(dx, dy, dz);
+                    if (Ground.firm(plan.world, p.down()) && Ground.open(plan.world, p) && Ground.open(plan.world, p.up()) && plan.world.getFluidState(p).isEmpty()) {
+                        out.add(p);
+                        break;
+                    }
                 }
             }
         }
