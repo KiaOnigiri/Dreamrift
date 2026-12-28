@@ -152,11 +152,11 @@ Loose pages lie in chests by monster spawners, in abandoned mineshafts, woodland
 You need not carry the book, it will write everything down without you. But if you do, you will hear it: when something has been added, it rustles, and a golden ribbon hangs out.
 
 ## How to get about in it
-Underlined words lead to other chapters, pale ones to those still closed. **The right mouse button** or Backspace goes back, **the wheel** and the arrows turn the pages. A little star stands by what has not been read. In the corner of a chapter there is a **ribbon** to mark what you need, up to eight of them. And on the first page a chapter can be **looked up** by name.
+Underlined words lead to other chapters, pale ones to those still closed. **The right mouse button** or Backspace goes back, **the wheel** and the arrows turn the pages. A little star stands by what has not been read. In the corner of a chapter there is a **ribbon** to mark what you need, up to eight of them. And on the first page an open chapter can be **looked up** by its name, or by a thing it tells of.
 
 @@ sonnik.2
 ## Where to get a thing
-If no recipe makes a thing, type its name on the first page. Its chapter says who drops it, what chest it lies in, who sells it, how it is caught or grown.
+You have held a thing in your hands, and no recipe makes it? Type its name on the first page. Its chapter says who drops it, what chest it lies in, who sells it, how it is caught or grown.
 
 @@ sonnik.3
 ## Beside EMI, REI and JEI

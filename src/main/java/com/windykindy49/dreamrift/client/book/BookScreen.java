@@ -22,6 +22,7 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.entity.Entity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.registry.Registries;
@@ -229,8 +230,15 @@ public class BookScreen extends Screen {
         }
         List<BookData.Chapter> found = new ArrayList<>();
         String q = this.view.id.toLowerCase(Locale.ROOT).trim();
+        // (whoever wants more of a thing knows what the thing is called, and not what its chapter is)
+        Set<String> tell = new HashSet<>();
+        for (Map.Entry<Item, String> thing : this.data.byItem.entrySet()) {
+            if (I18n.translate(thing.getKey().getTranslationKey()).toLowerCase(Locale.ROOT).contains(q)) {
+                tell.add(thing.getValue());
+            }
+        }
         for (BookData.Chapter c : this.data.chapters.values()) {
-            if (this.has(c) && I18n.translate(c.titleKey()).toLowerCase(Locale.ROOT).contains(q)) {
+            if (this.has(c) && (tell.contains(c.id()) || I18n.translate(c.titleKey()).toLowerCase(Locale.ROOT).contains(q))) {
                 found.add(c);
             }
         }
