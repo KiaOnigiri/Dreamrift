@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hotel_kit import *
 from hotel_kit import _hash
 
+from bed_form import Locks
 KEPT = ('manager_trophy', 'bogey_trophy', 'double_trophy')
 
 
@@ -140,42 +141,58 @@ def _bob(p, at=(0, 0, 0)):
 
 
 # ------------------------------------------------------------------------------------------------ the horns
-BOARD = _C('33230f', '432f18', '5b4324', '6f5230', '82613a', '936f44')
-HAIR = _C('07070d', '0d0d16', '141421', '1d1d2e', '292940', '3a3a58')
-PAINT = {'red': _C('6a1518', '9c2426', 'c83c34', 'e4695a'), 'yellow': _C('8a6410', 'c4931c', 'e8bd34', 'fadc66')}
-CUT, POINT = _C('8a6238', 'b48a54', 'd8b27c'), _C('24242c', '46464f')
-COIN = _C('8a5a14', 'c8922a', 'f0c850')
+BOARD = _C('24160a', '372512', '4c361c', '614626', '775833', '8d6c42', 'a48354')
+HAIR = _C('04040a', '08080f', '0e0e19', '151524', '1e1e31', '282841', '353554', '47486c', '60628c')
+PAINT = {'red': _C('561016', '8a1e22', 'b8322e', 'd9543f', 'f28a68'), 'yellow': _C('7a520c', 'b27e16', 'dcac28', 'f4cf48', 'fdec8c')}
+CUT, POINT = _C('7a5230', 'a87a48', 'cfa56c', 'ecd09c'), _C('1a1a22', '34343f', '5a5a68', '8e8e9c')
+COIN = _C('8a5a14', 'c8922a', 'f0c850', 'fff0a4')
 
 
 def _planks(img, x, y, w, h, side, seed):
-    """Boards in a dark rim: four pixels high, as the game's own planks are, a dark line under each and one end somewhere in it."""
+    """Three boards in a frame, a nail in each corner of it; and a plate for a name nobody has written there."""
     for j in range(h):
         for i in range(w):
-            if side in ('up', 'down', 'east', 'west'):
-                c = 2 if side == 'up' else 0 if side == 'down' else 1
-            elif min(i, j, w - 1 - i, h - 1 - j) == 0:
-                c = 2 if j == 0 else 0 if j == h - 1 else 1
-            elif (j - 1) % 4 == 3 or i == (3 if (j - 1) // 4 % 2 else 7):
-                c = 2
+            if side != 'north':
+                k = {'up': 4, 'down': 0}.get(side, 2)
+                put(img, x + i, y + j, BOARD[k + (1 if side == 'up' and j == h - 1 else 0) - (1 if _hash(i, j, 1307) > 0.75 and k else 0)])
+                continue
+            if min(i, j, w - 1 - i, h - 1 - j) == 0:
+                c = 5 if j == 0 or i == 0 and j < h - 1 else 1 if j == h - 1 else 2
+                if (i in (0, w - 1)) and j in (0, h - 1):
+                    c = 6 if j == 0 else 3
+            elif j == 1 or i == 1:
+                c = 1                                                        # the frame throws its shadow in
             else:
+                row, at = (j - 1) // 3, (j - 1) % 3
                 k = _hash(i // 2, j, 1311)
-                c = 5 if k > 0.80 else 3 if k < 0.30 else 4
+                c = (3, 4, 5)[at] - 1 + (1 if k > 0.70 else -1 if k < 0.22 else 0)
+                if at == 0 or i == (8, 3, 9, 5)[row]:
+                    c = 2
             put(img, x + i, y + j, BOARD[c])
     if side == 'north':
-        for i, c in enumerate((2, 2, 1, 1)):
-            # a plate for a name nobody has written there
-            put(img, x + 4 + i, y + h - 3, COIN[c])
+        for j, r in enumerate(('3332', '2110')):
+            for i, c in enumerate(r):
+                put(img, x + 4 + i, y + h - 4 + j, COIN[int(c)])
 
 
-def _locks(seed, fringe):
-    """Hair that hangs down over the edge, dark above and paler at its ends."""
+def _hair(name, long, wide=(2, 3), base=3.2, coat=None, **kw):
+    """His hair, as it is on himself (tools/bed_form.py)."""
     def f(img, x, y, w, h):
+        c = Locks('horns' + name, (w, h, 0), long, wide, 9, **dict(dict(jag=1.7, uneven=1.8, dark=1.6, pale=2.2, tip=1.1), **kw))
         for i in range(w):
-            long = h - int(_hash(i, 3, seed) * (fringe + 0.99))
-            for j in range(long):
-                lock = _hash(i, (j + int(3 * _hash(i, 5, seed))) // 3, seed + 7)
-                v = 1.7 + 2.2 * j / (h - 1) + (1 if lock > 0.70 else -1 if lock < 0.30 else 0)
-                put(img, x + i, y + j, HAIR[max(0, min(5, int(round(v))))])
+            for j in range(h):
+                if j < c.ends(c.last, i):
+                    put(img, x + i, y + j, HAIR[max(0, min(8, int(round(base + c.push('front', i, j, w, h, None)))))])
+    return f
+
+
+def _stands(name, base=5):
+    def f(img, x, y, w, h):
+        c = Locks('horns' + name, (w, h, 0), h + 1, (2, 3), 9, jag=1.3, uneven=1.4)
+        for i in range(w):
+            for j in range(h):
+                if h - 1 - j < c.ends(0, i):
+                    put(img, x + i, y + j, HAIR[max(0, min(8, base - j + (1 if i % 3 == 0 else -1 if i % 3 == 2 else 0)))])
     return f
 
 
@@ -183,52 +200,58 @@ def _crown(img, x, y, w, h, side, seed):
     for j in range(h):
         for i in range(w):
             k = _hash(i, j // 2 + i % 2, seed + 11)
-            put(img, x + i, y + j, HAIR[0 if side == 'down' else 3 if k > 0.7 else 1 if k < 0.25 else 2])
+            put(img, x + i, y + j, HAIR[0 if side == 'down' else min(w - 1 - i, i, j, h - 1 - j) + 2 + (1 if k > 0.7 else -1 if k < 0.25 else 0)] if side in ('up', 'down') else HAIR[(5, 4, 2)[i % 3] - j])
 
 
-def _coined(under):
+def _coin(img, x, y, w, h):
     """The coin somebody lost in there."""
-    def f(img, x, y, w, h):
-        under(img, x, y, w, h)
-        for i, j, c in ((3, 1, 2), (4, 1, 1), (3, 2, 1), (4, 2, 0)):
-            put(img, x + i, y + j, COIN[c])
-    return f
+    for j, r in enumerate(('232', '301', '210')):
+        for i, c in enumerate(r):
+            put(img, x + i, y + j, COIN[int(c)])
 
 
 def _pencil(p, name, x, lean):
-    """One of the two pencils: the paint ends in a wave where it was sharpened, and the lead of it has been in somebody's mouth."""
+    """One of the two pencils: the paint ends in a wave where it was sharpened, there is a name on it in gold, and the end of it has been in somebody's mouth."""
     r, turn = PAINT[name], ((x, 10, 12), 'z', lean)
 
     def body(img, x0, y0, w, h, side, seed):
         for j in range(h):
             for i in range(w):
                 if side in ('up', 'down'):
+                    c = CUT[2 if i + j < 2 else 1]
+                elif j == 0 or j == 1 and i == {'north': 0, 'west': 1}.get(side, 0):
+                    c = CUT[3 if i == 0 and side in ('north', 'west') else 2 if i == 0 else 1]
+                elif j == 3:
+                    c = COIN[(3, 1)[i] if side == 'north' else 1]
+                elif side == 'north' and (i, j) == (1, 5):
                     c = CUT[1]
-                elif j == 0:
-                    c = CUT[2] if i == 0 else CUT[1]
                 else:
-                    c = r[{'north': (3, 2), 'west': (2, 1), 'east': (1, 0), 'south': (2, 1)}[side][i]]
+                    c = r[{'north': (4, 2), 'west': (3, 2), 'east': (2, 1), 'south': (3, 1)}[side][i]]
                 put(img, x0 + i, y0 + j, c)
 
     def tip(img, x0, y0, w, h, side, seed):
         for j in range(h):
             for i in range(w):
-                put(img, x0 + i, y0 + j, POINT[0 if side == 'up' else 1] if side == 'up' or j == 0 else CUT[2])
-    p.box((x - 1, 9, 11), (x + 1, 16, 13), Mat(body, (name, 'body')), skip=('down',), turn=turn)
-    p.box((x - 0.5, 16, 11.5), (x + 0.5, 18, 12.5), Mat(tip, (name, 'tip')), skip=('down',), turn=turn)
+                put(img, x0 + i, y0 + j, POINT[2] if side == 'up' else (POINT if j == 0 else CUT)[3 if side in ('north', 'west') else 1])
+    p.box((x - 1, 9, 11), (x + 1, 17, 13), Mat(body, (name, 'body')), skip=('down',), turn=turn)
+    p.box((x - 0.5, 17, 11.5), (x + 0.5, 19, 12.5), Mat(tip, (name, 'tip')), skip=('down',), turn=turn)
 
 
 def bogey():
     p = Piece('bogey_trophy', 64, 1311, cutout=True)
     board = Mat(_planks, ('board',))
     p.box((2, 1, 14), (14, 13, 16), board)
-    # the crown of his head, and the hair that hangs from it
+    # the crown of his head, and the hair that hangs from it and stands on it
     crown = Mat(_crown, ('crown',))
-    p.box((4, 7, 10), (12, 11, 14), crown, only=('up', 'down'))
-    p.box((6, 11, 11), (10, 12, 14), crown, skip=('down',))
-    p.sheet((4, 5, 10), (12, 11, 10), _coined(_locks(1313, 2)), ('north', 'south'))
-    p.sheet((4, 5, 10), (4, 11, 14), _locks(1317, 2), ('west', 'east'))
-    p.sheet((12, 5, 10), (12, 11, 14), _locks(1319, 2), ('east', 'west'))
+    p.box((4, 5, 11), (12, 11, 14), crown, skip=('south',))
+    p.box((5, 11, 11), (11, 12, 14), crown, skip=('down', 'south'))
+    p.sheet((4, 3.5, 10.4), (12, 11.5, 10.4), _hair('front', 5, (2, 4)), ('north', 'south'), turn=((8, 11.5, 10.4), 'x', 10))
+    p.sheet((4, 4.5, 11), (4, 11.5, 14), _hair('west', 5), ('west', 'east'), turn=((4, 11.5, 12), 'z', -14))
+    p.sheet((12, 4.5, 11), (12, 11.5, 14), _hair('east', 5), ('east', 'west'), turn=((12, 11.5, 12), 'z', 14))
+    p.sheet((5, 8.2, 10.8), (11, 12.2, 10.8), _hair('fringe', 4, (2, 3), 3.8), ('north', 'south'), turn=((8, 12.2, 10.8), 'x', 30))
+    p.sheet((5, 12, 11.4), (11, 15, 11.4), _stands('crest'), ('north', 'south'), turn=((8, 12, 11.4), 'x', -14))
+    p.sheet((5, 12, 13), (11, 15, 13), _stands('nape', 4), ('north', 'south'), turn=((8, 12, 13), 'x', 10))
+    p.sheet((6.5, 5.5, 9.9), (9.5, 8.5, 9.9), _coin, ('north', 'south'), turn=((8, 11.5, 10.4), 'x', 10))
     _pencil(p, 'red', 10.5, -24)
     _pencil(p, 'yellow', 5.5, 24)
     # (out of breath: they hang)
@@ -237,7 +260,7 @@ def bogey():
     q.els, q.out = [dict(e) for e in p.els], list(p.out)
     for e in q.els:
         r = e.get('rotation')
-        if r and r['axis'] == 'z':
+        if r and r['axis'] == 'z' and abs(r['angle']) == 24:
             e['rotation'] = dict(r, angle=r['angle'] / 24 * 58)
     return p, {'tired': q}
 
