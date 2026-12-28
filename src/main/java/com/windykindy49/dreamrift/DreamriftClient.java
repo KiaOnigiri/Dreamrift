@@ -112,6 +112,9 @@ public final class DreamriftClient implements ClientModInitializer {
         com.windykindy49.dreamrift.client.OreGlint.init();
         com.windykindy49.dreamrift.client.SourceVeil.init();
         EntityModelLayerRegistry.registerModelLayer(com.windykindy49.dreamrift.client.model.CloudSheepModel.LAYER, com.windykindy49.dreamrift.client.model.CloudSheepModel::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(com.windykindy49.dreamrift.client.model.NightmarelingModel.LAYER, com.windykindy49.dreamrift.client.model.NightmarelingModel::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(com.windykindy49.dreamrift.client.model.WhaleCalfModel.LAYER, com.windykindy49.dreamrift.client.model.WhaleCalfModel::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(com.windykindy49.dreamrift.client.model.FireflyModel.LAYER, com.windykindy49.dreamrift.client.model.FireflyModel::texturedModelData);
         EntityRendererRegistry.register(ModEntities.COMPANION, com.windykindy49.dreamrift.client.render.CompanionRenderer::new);
         EntityRendererRegistry.register(ModEntities.UNINVITED, com.windykindy49.dreamrift.client.render.GuestRenderers.Uninvited::new);
         EntityRendererRegistry.register(ModEntities.FIGURE, com.windykindy49.dreamrift.client.render.GuestRenderers.Figure::new);

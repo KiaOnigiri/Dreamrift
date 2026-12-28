@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift;
 
 import com.windykindy49.dreamrift.bed.Rooms;
 import com.windykindy49.dreamrift.bed.night.NightRun;
+import com.windykindy49.dreamrift.bed.other.DevOtherTour;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.SleepManager;
@@ -12,6 +13,8 @@ import com.windykindy49.dreamrift.deep.vigil.Frame;
 import com.windykindy49.dreamrift.deep.vigil.Rig;
 import com.windykindy49.dreamrift.deep.vigil.Vigil;
 import com.windykindy49.dreamrift.entity.RiftEntity;
+import com.windykindy49.dreamrift.guard.night.DevNightTour;
+import com.windykindy49.dreamrift.guard.watch.DevWatchTour;
 import com.windykindy49.dreamrift.hotel.DevHotelTour;
 import com.windykindy49.dreamrift.hotel.own.OwnTour;
 import com.windykindy49.dreamrift.plane.Nest;
@@ -43,7 +46,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 
 /**
- * All the chapters, one after another, on a server of its own with two real games joined to it (-Ddreamrift.afar.tour=hotel,bed,waking,deep,nest or all): what goes over the wire here is
+ * All the chapters, one after another, on a server of its own with two real games joined to it (-Ddreamrift.afar.tour=hotel,bed,other,waking,deep,nest,night or all): what goes over the wire here is
  * written out and read in again, and whoever the server thinks to be flying is put out, neither of which happens to the players of a sitting. The two games walk about, turn, jump and
  * click ({@link DevAfarClient}). What matters is in the logs afterwards: nobody has left, nothing threw. With -Ddreamrift.afar.solo=1 there is only One, and with
  * -Ddreamrift.afar.part=2/4 only the second quarter of the rooms, nights and mornings, for machines on which a run may not be long. Never shipped.
@@ -122,6 +125,9 @@ final class DevAfarTour {
         if (all || what.contains("bed")) {
             bed();
         }
+        if (all || what.contains("other")) {
+            others();
+        }
         if (all || what.contains("waking")) {
             waking();
         }
@@ -130,6 +136,9 @@ final class DevAfarTour {
         }
         if (all || what.contains("nest")) {
             nest();
+        }
+        if (all || what.contains("night")) {
+            night();
         }
         Dreamrift.LOG.info("AFAR TOUR " + STEPS.size() + " steps");
     }
@@ -280,6 +289,84 @@ final class DevAfarTour {
         }
     }
 
+    /** Through the back of the wardrobe into the rooms of other children, one of each kind, through their dark and their morning; and into the three open books. */
+    private static void others() {
+        for (int n = 0; n < 5; n++) {
+            int which = n;
+            if (!mine(n, 5)) {
+                continue;
+            }
+            String k = "other" + (n + 1) + "_";
+            each(k + "sleep", 400, p -> {
+                DevOtherTour.knows(p);
+                sleep(p);
+            }, SleepManager::isDreaming);
+            each(k + "before", 300, DevBedSeam::before, null);
+            each(k + "in", 300, DevBedSeam::crawl, p -> Rooms.run(p) != null);
+            each(k + "goes", 900, p -> DevOtherTour.visits(p, which), DevOtherTour::there);
+            each(k + "there", 200, p -> { }, null);
+            each(k + "dark", 360, p -> DevOtherTour.stands(p, NightRun.Phase.DARK, 0, 40.0F), null);
+            each(k + "dawn", 300, p -> DevOtherTour.stands(p, NightRun.Phase.DAWN, 200, 0.0F), p -> !DevOtherTour.there(p));
+            if (n < 3) {
+                each(k + "book", 900, p -> DevOtherTour.reads(p, which + 1), DevOtherTour::there);
+                each(k + "page", 300, p -> { }, null);
+            }
+            reload("other" + (n + 1));
+            each(k + "out", 100, DevAfarTour::wake, p -> !SleepManager.isAsleep(p));
+        }
+    }
+
+    private static BlockPos yard = BlockPos.ORIGIN;
+
+    /** A night awake on the bare ground, with one of each of the guards and a nail that holds the moon: One has set them out, and both see them at it. */
+    private static void night() {
+        add("night_yard", 160, (one, two) -> {
+            ServerWorld w = one.getServer().getOverworld();
+            w.setTimeOfDay(w.getTimeOfDay() / 24000L * 24000L + 15000L);
+            w.getGameRules().get(net.minecraft.world.GameRules.DO_DAYLIGHT_CYCLE).set(true, one.getServer());
+            yard = w.getTopPosition(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, new BlockPos(296, 0, 200));
+            for (ServerPlayerEntity p : two == null || two == one ? List.of(one) : List.of(one, two)) {
+                p.teleport(w, yard.getX() + (p == one ? 3.5 : -2.5), yard.getY(), yard.getZ() + 0.5, p == one ? 90.0F : -90.0F, 0.0F);
+                p.setInvulnerable(true);
+                DreamerState.of(p).bump("wins.deep_insomnia", 1);
+            }
+        }, null);
+        add("night_guards", 200, (one, two) -> {
+            DevWatchTour.owl(one, yard.add(0, 0, 4));
+            DevNightTour.set(one, yard.add(5, 0, 5), yard.add(-5, 0, 5));
+            DevWatchTour.hollow(one, yard.getX() + 0.5, yard.getY(), yard.getZ() - 2.5, net.minecraft.item.Items.IRON_SWORD);
+            DevWatchTour.hollow(one, yard.getX() + 4.5, yard.getY(), yard.getZ() - 2.5, net.minecraft.item.Items.BOW);
+        }, null);
+        add("night_foes", 400, (one, two) -> {
+            ServerWorld w = one.getServerWorld();
+            for (int i = 0; i < 6; i++) {
+                net.minecraft.entity.mob.MobEntity m = (i % 3 == 2 ? net.minecraft.entity.EntityType.SKELETON : net.minecraft.entity.EntityType.ZOMBIE).create(w);
+                m.refreshPositionAndAngles(yard.getX() + 15.5 * Math.cos(i), yard.getY(), yard.getZ() + 15.5 * Math.sin(i), 0.0F, 0.0F);
+                m.setPersistent();
+                w.spawnEntity(m);
+            }
+        }, null);
+        for (int i = 0; i < 3; i++) {
+            int n = i;
+            add("night_nail" + (i + 1), 30, (one, two) -> {
+                ServerWorld w = one.getServerWorld();
+                if (n == 0) {
+                    w.setBlockState(yard, ModBlocks.EATER_NAIL.getDefaultState());
+                }
+                com.windykindy49.dreamrift.core.BorrowedNight.strike(w, yard, w.getBlockState(yard), one);
+            }, null);
+        }
+        add("night_held", 1200, (one, two) -> Dreamrift.LOG.info("AFAR TOUR the moon is held: " + com.windykindy49.dreamrift.core.BorrowedNight.nailed(one.getServer())), null);
+        reload("night");
+        // (whoever has not set it may draw it as well)
+        add("night_drawn", 60, (one, two) -> {
+            BlockPos at = yard;
+            (two == null ? one : two).interactionManager.tryBreakBlock(at);
+            Dreamrift.LOG.info("AFAR TOUR and is let go: " + !com.windykindy49.dreamrift.core.BorrowedNight.nailed(one.getServer()));
+        }, null);
+        add("night_morning", 300, (one, two) -> { }, null);
+    }
+
     private static void phase(ServerPlayerEntity p, NightRun.Phase phase, int ticks, float fear) {
         NightRun run = Rooms.run(p);
         if (run == null) {
@@ -334,11 +421,13 @@ final class DevAfarTour {
                 each(k + "layer" + (n + 1), 250, p -> DeepCommands.set(p, layer), null);
             }
             if (part == 1) {
+                each(k + "halt_ahead", 1200, p -> { }, DevDeepAfar::haltLies);
                 each(k + "halt", 300, DevDeepAfar::halt, DevDeepAfar::wait);
                 each(k + "halt_there", 160, p -> { }, null);
                 each(k + "letters", 700, DevDeepAfar::letters, DevDeepAfar::gone);
             }
             if (part >= 2) {
+                each(k + "face_ahead", 1200, p -> { }, DevDeepAfar::faceLies);
                 each(k + "face", 300, DevDeepAfar::face, DevDeepAfar::there);
                 each(k + "she_begins", part == 2 ? 100 : 40, DevDeepAfar::begins, null);
             }

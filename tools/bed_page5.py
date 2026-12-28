@@ -238,7 +238,7 @@ def friend(n):
     return cut(printed(l.im))
 
 
-@pic('entity/bed/paper_folk')
+@pic('entity/underbed/paper_folk')
 def paper_folk():
     out = Image.new('RGBA', (512, 256), CLEAR)
     for i in range(2):
@@ -338,7 +338,7 @@ def flap(n):
     return printed(l.im, 720 + n * 2, 0.07)
 
 
-@pic('entity/bed/paper_flaps')
+@pic('entity/underbed/paper_flaps')
 def paper_flaps():
     out = Image.new('RGBA', (W9 * 4, W9 * 2), CLEAR)
     for i in range(8):
@@ -409,7 +409,7 @@ def behind(n):
     return printed(l.im, 740 + n * 2, 0.06)
 
 
-@pic('entity/bed/paper_behind')
+@pic('entity/underbed/paper_behind')
 def paper_behind():
     out = Image.new('RGBA', (W9 * 4, W9 * 2), CLEAR)
     for i in range(8):
@@ -417,7 +417,7 @@ def paper_behind():
     return out
 
 
-@pic('entity/bed/paper_door')
+@pic('entity/underbed/paper_door')
 def paper_door():
     l = Leaf(208, 192)
     l.box(P('leaf'), 0, 0, 207, 191, width=2)
@@ -437,7 +437,7 @@ def paper_door():
 
 
 # ================================================================== doors in the back of the wardrobe
-@pic('entity/bed/way_chalk')
+@pic('entity/underbed/way_chalk')
 def way_chalk():
     out = Image.new('RGBA', (256, 208), CLEAR)
     for home in (0, 1):
@@ -488,7 +488,7 @@ def crayon(l, seed):
     return l
 
 
-@pic('entity/bed/way_pictures')
+@pic('entity/underbed/way_pictures')
 def way_pictures():
     w, h = 116, 87
     out = Image.new('RGBA', (w * 5, h), CLEAR)
@@ -538,7 +538,7 @@ def way_pictures():
 
 
 # ================================================================== small things that go by
-@pic('entity/bed/notes')
+@pic('entity/underbed/notes')
 def notes():
     img = Image.new('RGBA', (64, 16), CLEAR)
     shapes = (["......kk", "......kkk", "......k.kk", "......k..k", "......k...", "......k...", "..kkk.k...", ".kkkkkk...", ".kkkkkk...", "..kkkk...."], ["..kkkkkkkk", "..kkkkkkkk", "..k......k", "..k......k", "..k......k", "..k......k", ".kk.....kk", "kkk....kkk", "kkk....kkk", ".k......k."],
@@ -551,7 +551,7 @@ def notes():
     return img
 
 
-@pic('entity/bed/swirl')
+@pic('entity/underbed/swirl')
 def swirl():
     s = 48
     img = Image.new('RGBA', (s, s), CLEAR)
@@ -565,7 +565,7 @@ def swirl():
     return img
 
 
-@pic('entity/bed/stream')
+@pic('entity/underbed/stream')
 def stream():
     img = Image.new('RGBA', (16, 64), CLEAR)
     for y in range(64):

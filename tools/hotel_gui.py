@@ -739,37 +739,30 @@ def note():
 # ================================================================================================ what flies and shines
 def particles():
     """The print of a sole, twice, whole and worn; three bits of brass; the lights of those who go home. White where the game lays its own colour over it."""
-    sole = '''
-.....xxx.
-....xxxxx
-...xxxxxx
-...xxxxxx
-...xxxxxx
-...xxxxxx
-...xxxxx.
-...xxxxx.
-....xxx..
-.........
-....xxx..
-....xxxx.
-....xxxx.
-.....xx..
-'''.strip('\n').split('\n')
-    for name, worn in (('hotel_step_0', False), ('hotel_past_step_0', True)):
-        img = new(16, 16)
-        on = lambda i, j: 0 <= j < len(sole) and 0 <= i < 9 and sole[j][i] == 'x'
-        for j in range(16):
-            for i in range(16):
-                x, y = i - 3, j - 1
-                if on(x, y):
-                    rim = not all(on(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-                    a = 255 if rim else 150 if (x + y) % 2 else 200
-                    if worn and _hash(i, j, 871) < 0.34:
-                        a = 40 if rim else 0
-                    if a:
-                        put(img, i, j, (255, 255, 255, a))
-                elif not worn and any(on(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                    put(img, i, j, (255, 255, 255, 46))                        # it glows a little beyond itself
+    for name, sole in (('hotel_step_0', '''
+...xxx..
+..xoox..
+..xoox..
+..xoox..
+...xx...
+........
+...xx...
+...xx...
+'''), ('hotel_past_step_0', '''
+...x.x..
+..xo....
+...ox...
+..x.x...
+...xx...
+........
+....x...
+...x....
+''')):
+        img = new(8, 8)
+        for j, row in enumerate(sole.strip('\n').split('\n')):
+            for i, ch in enumerate(row):
+                if ch != '.':
+                    put(img, i, j, (255, 255, 255, 255) if ch == 'x' else (214, 210, 224, 255))
         save(img, f'particle/{name}.png')
     for k, art_ in enumerate(('''
 ..x.x..
@@ -802,14 +795,13 @@ xxx.xxx
                 if ch == 'x':
                     put(img, i, j, tone(BRASS, 9.5 - (i + j) * 0.55))
         save(img, f'particle/hotel_brass_{k}.png')
-    for k, r in enumerate((3.4, 2.4)):
+    for k, r in enumerate((3, 2)):
         img = new(8, 8)
         for j in range(8):
             for i in range(8):
-                d = math.hypot(i - 3.5, j - 3.5)
-                a = 1.0 if d < 1.0 else max(0.0, 1.0 - (d - 0.6) / r)
-                if a > 0.04:
-                    put(img, i, j, (255, 255, 255, int(255 * a ** 1.4)))
+                d = abs(i - 3.5) + abs(j - 3.5)                                   # a small lozenge of light, three tones of it or two
+                if d <= r:
+                    put(img, i, j, (255, 255, 255, 255) if d <= 1 else (222, 222, 222, 255) if d <= 2 else (182, 182, 182, 255))
         save(img, f'particle/hotel_guest_{k}.png')
 
 MADE = {'hotel_lining': lining, 'hotel_note': note, 'hotel_desk': desk, 'hotel_machine': machine, 'hotel_lift': lift, 'hotel_buttons': buttons, 'hotel_rules': rules, 'hotel_ledger': ledger, 'hotel_number': number, 'hotel_digits': digits,

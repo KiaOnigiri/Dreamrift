@@ -68,8 +68,37 @@ public final class DreamWorld {
 
     /** The dreamer is in the dream on this plot: all of it stays alive until {@link #release}. */
     public static void hold(MinecraftServer server, java.util.UUID dreamer, int plot) {
-        release(server, dreamer);
+        releaseAway(server, dreamer);
+        AHEAD.remove(dreamer);
+        Ground has = HOLDING.get(dreamer);
+        if (has != null && plot >= 0 && has.about(new net.minecraft.util.math.ChunkPos(origin(plot)))) {
+            return;
+        }
+        letGo(HOLDING, dreamer);
         hold(HOLDING, server, dreamer, plot);
+    }
+
+    /** Whose ground is being made ready although they do not sleep yet. */
+    private static final java.util.Set<java.util.UUID> AHEAD = new java.util.HashSet<>();
+
+    /** Somebody has lain down: by the time their eyes are shut the bare ground of their dream is there, and nobody on the server has to wait for it while the dream is laid out. */
+    static void ahead(MinecraftServer server, Dreamer d, java.util.UUID dreamer) {
+        if (HOLDING.containsKey(dreamer)) {
+            // (their last dream is still standing, with guests in it)
+            return;
+        }
+        if (d.plot < 0) {
+            d.plot = DreamerState.of(server).claimPlot();
+        }
+        hold(HOLDING, server, dreamer, d.plot >= com.windykindy49.dreamrift.plane.Plane.AWAY ? d.plot - com.windykindy49.dreamrift.plane.Plane.AWAY : d.plot);
+        AHEAD.add(dreamer);
+    }
+
+    /** They have got up again. */
+    static void notAhead(java.util.UUID dreamer) {
+        if (AHEAD.remove(dreamer)) {
+            letGo(HOLDING, dreamer);
+        }
     }
 
     private static final java.util.Map<java.util.UUID, Ground> HOLDING_AWAY = new java.util.HashMap<>();
@@ -93,11 +122,13 @@ public final class DreamWorld {
     /** The server is going down, and its worlds with it. */
     public static void forgetHolds() {
         HOLDING.clear();
+        AHEAD.clear();
         HOLDING_AWAY.clear();
     }
 
     public static void release(MinecraftServer server, java.util.UUID dreamer) {
         releaseAway(server, dreamer);
+        AHEAD.remove(dreamer);
         letGo(HOLDING, dreamer);
     }
 
