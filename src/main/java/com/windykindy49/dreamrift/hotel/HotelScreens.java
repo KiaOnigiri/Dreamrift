@@ -275,6 +275,11 @@ public final class HotelScreens {
                 Offer o = this.offers.get(id - SOLD);
                 if (o.stack.isOf(LATER_SIGN)) {
                     int price = l == null ? 0 : l.stay.laterPrice();
+                    if (l != null && price != o.price) {
+                        // (one of the company has paid for one since the book was opened: nobody pays another price than the one on the button)
+                        openDesk(p, this.landing);
+                        return true;
+                    }
                     if (price <= 0) {
                         return true;
                     }
