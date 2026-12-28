@@ -67,6 +67,8 @@ _states('lullaby_bell', {f'sign={i}': {'model': _T + 'lullaby_yoke'} for i in ra
 # she who hangs on the wall: trophies.py
 from trophies import kept as _kept
 _p, _item, _ = _kept('deep_folded')
+for _e in _p + _item[0]:                                                       # (her wings end a hair over her lamp, else the two flicker through one another from below)
+    if 'rotation' in _e and _e['from'][1] == 0: _e['from'] = [_e['from'][0], 0.02, _e['from'][2]]
 _pictures = {'t': _T + 'folded', 'particle': _T + 'folded'}
 _model('folded', {'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout', 'textures': _pictures, 'elements': _p})
 _it('folded', {'parent': 'minecraft:block/block', 'textures': _pictures, 'elements': _item[0], 'display': _item[1]})

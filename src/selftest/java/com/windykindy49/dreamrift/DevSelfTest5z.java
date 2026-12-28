@@ -190,6 +190,15 @@ public final class DevSelfTest5z {
                 cut += on.contains(q) ? 0 : 1;
             }
         }
+        StringBuilder map = new StringBuilder();
+        for (int z = -6; z <= 7; z++) {
+            map.append(z == -6 ? "" : " / ");
+            for (int x = -6; x <= 6; x++) {
+                BlockState st = dw.getBlockState(o.add(x, 0, z));
+                map.append(st.isOf(Blocks.QUARTZ_PILLAR) ? dw.getBlockState(o.add(x, 1, z)).isOf(Blocks.QUARTZ_PILLAR) ? 'I' : 'P' : st.getBlock() instanceof BedBlock ? 'B' : on.contains(o.add(x, 0, z)) ? '.' : Ground.open(dw, o.add(x, 0, z)) ? ',' : st.isOf(Blocks.OAK_PLANKS) ? '#' : 'x');
+            }
+        }
+        Dreamrift.LOG.info("SELFTEST note: ground: bedroom " + kind + ": " + map);
         String what = new String[]{"with a carpet from wall to wall", "of slabs, floor and roof", "with half slabs under foot and glass overhead", "with a trodden path under glass", "no larger than a closet"}[kind];
         check("in a bedroom " + what + " one comes to oneself inside, by the bed (" + String.format("%.1f %.1f %.1f", in.x, in.y, in.z) + ")", Math.abs(in.x) < wx && in.z > -wz + 1 && in.z < wz + 1 && in.y > -0.6 && in.y < 1.6);
         check("the insomniac hangs on hers, and all nine trophies have a pillar there, and none cuts the room in two (" + pillars + ", " + cut + " of " + cells + ")", pillars == all.size() + 1 && cells > 2 && cut == 0);

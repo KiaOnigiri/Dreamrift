@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.deep.client.model;
 
 import com.windykindy49.dreamrift.Dreamrift;
+import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.ModelPartBuilder;
@@ -123,13 +124,13 @@ public final class FallenWhaleModel {
         root.addChild("left_fluke0", ModelPartBuilder.create().uv(326, 165).cuboid(0.0F, -2.0F, -2.0F, 52.0F, 4.0F, 4.0F), ModelTransform.of(0.0F, 44.59F, 208.0F, 0.0F, 0.05F, 0.0F));
         root.addChild("left_fluke1", ModelPartBuilder.create().uv(308, 184).cuboid(0.0F, -2.0F, -2.0F, 48.0F, 4.0F, 4.0F), ModelTransform.of(0.0F, 44.33F, 208.0F, 0.0F, -0.3F, 0.0F));
         root.addChild("left_fluke2", ModelPartBuilder.create().uv(658, 78).cuboid(0.0F, -2.0F, -2.0F, 38.0F, 4.0F, 4.0F), ModelTransform.of(0.0F, 44.07F, 208.0F, 0.0F, -0.62F, 0.0F));
-        root.addChild("left_fluke3", ModelPartBuilder.create().uv(204, 244).cuboid(0.0F, -2.0F, -2.0F, 26.0F, 4.0F, 4.0F), ModelTransform.of(0.0F, 43.81F, 208.0F, 0.0F, -0.95F, 0.0F));
+        root.addChild("left_fluke3", ModelPartBuilder.create().uv(204, 244).cuboid(0.0F, -2.0F, -2.0F, 26.0F, 4.0F, 4.0F, new Dilation(0.1F)), ModelTransform.of(0.0F, 43.81F, 208.0F, 0.0F, -0.95F, 0.0F));
         root.addChild("right_fluke0", ModelPartBuilder.create().uv(326, 165).mirrored().cuboid(-52.0F, -2.0F, -2.0F, 52.0F, 4.0F, 4.0F), ModelTransform.of(0.0F, 44.59F, 208.0F, 0.0F, -0.05F, 0.0F));
         root.addChild("right_fluke1", ModelPartBuilder.create().uv(308, 184).mirrored().cuboid(-48.0F, -2.0F, -2.0F, 48.0F, 4.0F, 4.0F), ModelTransform.of(0.0F, 44.33F, 208.0F, 0.0F, 0.3F, 0.0F));
         root.addChild("right_fluke2", ModelPartBuilder.create().uv(658, 78).mirrored().cuboid(-38.0F, -2.0F, -2.0F, 38.0F, 4.0F, 4.0F), ModelTransform.of(0.0F, 44.07F, 208.0F, 0.0F, 0.62F, 0.0F));
         root.addChild("right_fluke3", ModelPartBuilder.create().uv(204, 244).mirrored().cuboid(-26.0F, -2.0F, -2.0F, 26.0F, 4.0F, 4.0F), ModelTransform.of(0.0F, 43.81F, 208.0F, 0.0F, 0.95F, 0.0F));
         // what has grown on it: moss along the back and the brow, weed hanging from the ribs, a few flowers
-        root.addChild("moss", ModelPartBuilder.create().uv(112, 0).cuboid(-10.0F, -2.0F, -48.0F, 20.0F, 4.0F, 68.0F).uv(156, 72).cuboid(-8.0F, -2.0F, 20.0F, 16.0F, 4.0F, 52.0F), ModelTransform.of(0.0F, -35.2F, 0.0F, -0.02F, 0.0F, 0.0F));
+        root.addChild("moss", ModelPartBuilder.create().uv(112, 0).cuboid(-10.0F, -2.0F, -48.0F, 20.0F, 4.0F, 68.0F).uv(156, 72).cuboid(-8.0F, -2.0F, 20.0F, 16.0F, 4.0F, 52.0F, new Dilation(0.1F)), ModelTransform.of(0.0F, -35.2F, 0.0F, -0.02F, 0.0F, 0.0F));
         // what is left of the sieve it sang through, and the arches and seams of the skull
         skull.addChild("skull_brow_left", ModelPartBuilder.create().uv(262, 105).cuboid(-5.0F, -3.0F, -15.0F, 9.0F, 6.0F, 30.0F), ModelTransform.of(26.0F, -13.0F, -28.0F, 0.06F, 0.06F, 0.24F));
         skull.addChild("skull_brow_right", ModelPartBuilder.create().uv(262, 105).mirrored().cuboid(-4.0F, -3.0F, -15.0F, 9.0F, 6.0F, 30.0F), ModelTransform.of(-26.0F, -13.0F, -28.0F, 0.06F, -0.06F, -0.24F));

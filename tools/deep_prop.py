@@ -27,6 +27,36 @@ def _turn(axis, angle):
     return np.array({'y': [[c, 0, s], [0, 1, 0], [-s, 0, c]], 'x': [[1, 0, 0], [0, c, -s], [0, s, c]], 'z': [[c, -s, 0], [s, c, 0], [0, 0, 1.0]]}[axis])
 
 
+HAIR = 0.02
+
+
+def apart(out):
+    """Where sides of two boxes lie in one plane, or as good as in one, look the same way and are over one another, they flicker through one another in the game: the later box stands a hair before the
+    earlier; at the edge of the block, beyond which nothing may stand, a hair behind it."""
+    ends, seen = {'north': (2, 'from'), 'south': (2, 'to'), 'west': (0, 'from'), 'east': (0, 'to'), 'up': (1, 'to'), 'down': (1, 'from')}, []
+    g = np.stack(np.meshgrid((np.arange(12) + 0.5) / 12, (np.arange(12) + 0.5) / 12), -1).reshape(-1, 2)
+    for e in out:
+        r = e.get('rotation'); R, o = (_turn(r['axis'], r['angle']), np.array(r['origin'], dtype=float)) if r else (np.eye(3), np.zeros(3))
+        lo, hi = np.array(e['from'], dtype=float), np.array(e['to'], dtype=float); mine = []; e['from'], e['to'] = list(e['from']), list(e['to'])
+        for s in e['faces']:
+            i, end = ends[s]; j, k = [q for q in range(3) if q != i]; way = 1.0 if end == 'to' else -1.0; n = R[:, i] * way
+            p = np.zeros((len(g), 3)); p[:, i] = e[end][i]; p[:, j] = lo[j] + g[:, 0] * (hi - lo)[j]; p[:, k] = lo[k] + g[:, 1] * (hi - lo)[k]; p = (p - o) @ R.T + o
+            at = p[0] @ n; near = []
+            for n2, d2, R2, o2, lo2, hi2, i2 in seen:
+                if n @ n2 < 0.9999: continue
+                q = (p - o2) @ R2 + o2; on = np.ones(len(q), bool)
+                for a in range(3):
+                    if a != i2: on &= (q[:, a] > lo2[a] + 1e-3) & (q[:, a] < hi2[a] - 1e-3)
+                if on.any(): near.append(d2)
+            to, inward = at, e[end][i] in (0.0, 16.0)
+            for d in sorted(near, reverse=inward):
+                if abs(d - to) < HAIR - 1e-6: to = d - HAIR if inward else d + HAIR
+            if to != at: e[end][i] = round(e[end][i] + way * (to - at), 4)
+            mine.append((n, to, R, o, lo, hi, i))
+        seen += mine
+    return out
+
+
 class Prop:
     def __init__(self, name, size=None, kind='block', of='deep_'):
         self.name, self.kind, self.size, self.of = name, kind, size, of          # (of: what the names of its files begin with)
@@ -122,7 +152,7 @@ class Prop:
             if not b['shade']:
                 e['shade'] = False
             out.append(e)
-        return out
+        return apart(out)
 
     def model(self, mod='dreamrift', **extra):
         tex = '%s:%s/%s%s' % (mod, self.kind, self.of, self.name)
