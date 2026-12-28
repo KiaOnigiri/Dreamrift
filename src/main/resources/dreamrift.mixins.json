@@ -38,6 +38,7 @@
     "hotel.HotelBellMixin",
     "hotel.HotelBlindMixin",
     "hotel.HotelBreakDoorMixin",
+    "hotel.HotelHangsMixin",
     "hotel.HotelHushMixin",
     "hotel.HotelLiesMixin",
     "hotel.HotelNoticedMixin",
