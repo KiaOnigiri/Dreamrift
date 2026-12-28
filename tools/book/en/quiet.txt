@@ -328,6 +328,8 @@ A black tangle of scrawl. It rolls, and mutters, and grows as it rolls, and with
 
 Catch hold of the end of its thread and keep the right button down: the tangle comes undone, and nothing is left of it.
 
+Guards know that. They leave the large ones to you and see to the crumbs.
+
 // ------------------------------------------------------------
 @@ quiet_alarm.title
 The Alarm Clock
@@ -344,6 +346,8 @@ Five in the morning. They run for the bed on their two feet from every side, and
 Where one gets to the bed, it rings. Where you break one, it rings as well.
 
 **Knock it over well away from the bed, and smother it with the pillow** while it lies on its back.
+
+Of all guards only the [[quiet_thrower|pillow thrower]] is any good against it; the others let it be.
 
 // ------------------------------------------------------------
 @@ quiet_cat.title
