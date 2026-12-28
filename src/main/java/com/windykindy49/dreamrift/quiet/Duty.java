@@ -134,6 +134,8 @@ public final class Duty {
     private boolean opens;
     private final java.util.Set<String> kept = new java.util.LinkedHashSet<>();
     private final java.util.Set<UUID> watched = new java.util.HashSet<>();
+    /** For how many ticks each of them has been there since they had five minutes more for the last time. */
+    private final Map<UUID, Integer> lately = new java.util.HashMap<>();
     /** What each of them has got together in those minutes, and has in truth only when they are over and nobody has woken. */
     private final Map<UUID, List<ItemStack>> heaped = new java.util.HashMap<>();
     /** How long it has been going on, in ticks; and how long nobody has been there. */
@@ -656,6 +658,9 @@ public final class Duty {
             }
             w.stood++;
             w.now++;
+            if (this.more > 0) {
+                this.lately.merge(w.id, 1, Integer::sum);
+            }
             w.up |= !p.hasVehicle();
             if (p.getY() < this.island.here.getY() - Island.DOWN - 6) {
                 this.out(w, SleepManager.Wake.WOKEN, true);
@@ -917,6 +922,7 @@ public final class Duty {
     private void goesOnFor() {
         this.asks = 0;
         this.more++;
+        this.lately.clear();
         this.from5 = this.ticks + QUIETER;
         this.said = -1;
         this.bands = Hours.more(this.more, this.world.random);
@@ -940,11 +946,24 @@ public final class Duty {
         return !this.won || this.ward.slept() ? MathHelper.clamp(this.hour(), 0, this.hours) : this.ward.endless() ? this.hours + this.held : this.hours;
     }
 
+    /** Those who have been there for most of these five minutes, though they may have been struck down a moment ago: whoever only looks in when they are all but over has had no hand in it. */
+    List<ServerPlayerEntity> stayed() {
+        List<ServerPlayerEntity> out = new ArrayList<>();
+        double most = (this.ticks - this.from5 + QUIETER) * Payday.PAID;
+        for (Watcher w : this.watchers) {
+            ServerPlayerEntity p = w.state == Watcher.GONE ? null : this.player(w);
+            if (p != null && this.lately.getOrDefault(w.id, 0) >= most) {
+                out.add(p);
+            }
+        }
+        return out;
+    }
+
     /** Another five minutes are over, and nobody has woken: the heap by the bed grows. */
     private void heap() {
         this.held = this.more;
         if (this.ward.endless()) {
-            for (ServerPlayerEntity p : this.inside()) {
+            for (ServerPlayerEntity p : this.stayed()) {
                 Quiet.owes(p, new ItemStack(QuietGear.HOUR, 1 + this.more / 4));
                 QuietLearn.alone(p, this.hours + this.more);
             }
@@ -953,7 +972,7 @@ public final class Duty {
         }
         List<ItemStack> all = Payday.more(this.more, this.ward);
         Vec3d at = this.head();
-        for (ServerPlayerEntity p : this.inside()) {
+        for (ServerPlayerEntity p : this.stayed()) {
             List<ItemStack> own = this.heaped.computeIfAbsent(p.getUuid(), id -> new ArrayList<>());
             all.forEach(s -> own.add(s.copy()));
             QuietLearn.held(p, this.more);

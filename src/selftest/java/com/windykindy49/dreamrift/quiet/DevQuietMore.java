@@ -136,12 +136,19 @@ final class DevQuietMore {
         });
         until("the other has had enough", 40, () -> !in(two));
         after(3, () -> check("and has what has come on top, for nobody had come yet: " + two.getInventory().count(QuietGear.HOUR), two.getInventory().count(QuietGear.HOUR) >= 2));
+        after(1, () -> {
+            two.stopRiding();
+            sit(two, other);
+        });
+        until("they look in once more", 260, () -> in(two));
+        after(2, () -> check("whoever only looks in has no share in it", duty.more == 2 && duty.stayed().contains(one) && !duty.stayed().contains(two)));
         until("till they come again", 200, () -> !duty.foes.isEmpty());
         after(2, () -> duty.ward.beset(1000.0F));
         after(3, () -> check("now they have woken: it is over, and the night is won all the same", duty.phase == Duty.ENDS && !duty.well && duty.won));
         until("one wakes on one's chair", 400, () -> !in(one));
         after(4, () -> {
             check("the night counts", DreamerState.of(one).count(Quiet.WATCHES) == 2);
+            check("and once, however often one has sat down to it", DreamerState.of(two).count(Quiet.WATCHES) == 2);
             check("what had come on top is gone: " + one.getInventory().count(QuietGear.HOUR) + " hours", one.getInventory().count(ModItems.DREAM_THREAD) == 0 && one.getInventory().count(QuietGear.HOUR) == 0);
             List<Logbook.Night> all = Logbook.of(server).nights();
             Logbook.Night last = all.get(all.size() - 1);
@@ -152,6 +159,7 @@ final class DevQuietMore {
                 check("five minutes, for the " + n + ". time: " + bands.size() + " kinds", bands.size() >= 2 && bands.stream().allMatch(q -> q.times() > 0 && (q.every() == 0 || q.first() + (q.times() - 1) * q.every() <= 1200 + 140)));
             }
             one.stopRiding();
+            two.stopRiding();
             Duty.HOUR = hour;
             Duty.LULL = lull;
             Duty.EVENING = dusk;
