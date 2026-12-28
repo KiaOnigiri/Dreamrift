@@ -4,10 +4,19 @@ import com.windykindy49.dreamrift.bed.BedSounds;
 import com.windykindy49.dreamrift.bed.Rooms;
 import com.windykindy49.dreamrift.bed.block.BedBlocks;
 import com.windykindy49.dreamrift.bed.block.BedThings;
+import com.windykindy49.dreamrift.bed.draw.FriendEntity;
+import com.windykindy49.dreamrift.bed.draw.PictureEntity;
+import com.windykindy49.dreamrift.bed.entity.BearEntity;
 import com.windykindy49.dreamrift.bed.entity.BedEntities;
+import com.windykindy49.dreamrift.bed.entity.CarEntity;
+import com.windykindy49.dreamrift.bed.entity.FoundEntity;
 import com.windykindy49.dreamrift.bed.entity.GadgetEntity;
+import com.windykindy49.dreamrift.bed.entity.PlaneEntity;
 import com.windykindy49.dreamrift.bed.entity.PloughEntity;
 import com.windykindy49.dreamrift.bed.entity.ShipEntity;
+import com.windykindy49.dreamrift.bed.entity.SoldierEntity;
+import com.windykindy49.dreamrift.bed.entity.StickerEntity;
+import com.windykindy49.dreamrift.bed.entity.TopEntity;
 import com.windykindy49.dreamrift.bed.night.BedLearn;
 import com.windykindy49.dreamrift.bed.night.Child;
 import com.windykindy49.dreamrift.bed.night.NightRun;
@@ -15,7 +24,10 @@ import com.windykindy49.dreamrift.bed.other.Away;
 import com.windykindy49.dreamrift.bed.other.Elsewhere;
 import com.windykindy49.dreamrift.bed.other.Visit;
 import com.windykindy49.dreamrift.bed.room.Theme;
+import java.util.List;
 import net.minecraft.advancement.criterion.Criteria;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -313,6 +325,24 @@ public final class Toys5 {
             }
             return ActionResult.success(c.getWorld().isClient());
         }
+    }
+
+    /** What somebody has set up or let fall, as it was in their pocket; nothing if it was in nobody's. */
+    public static List<ItemStack> up(Entity e) {
+        if (e instanceof ItemEntity i) {
+            return List.of(i.getStack());
+        } else if (e instanceof SoldierEntity s) {
+            return s.lent() ? List.of() : List.of(new ItemStack(BedItems.SOLDIER));
+        } else if (e instanceof BearEntity b) {
+            return List.of(b.up());
+        } else if (e instanceof FriendEntity f) {
+            return List.of(f.leaf(), f.getMainHandStack());
+        } else if (e instanceof PlaneEntity) {
+            return List.of(new ItemStack(BedItems.PLANE));
+        } else if (e instanceof CarEntity || e instanceof TopEntity || e instanceof PloughEntity || e instanceof StickerEntity || e instanceof FoundEntity || e instanceof PictureEntity) {
+            return List.of(e.getPickBlockStack());
+        }
+        return List.of();
     }
 
     /** Whether something is only lent where one is: it stays there when one goes. */

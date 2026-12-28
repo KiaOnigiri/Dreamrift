@@ -131,7 +131,7 @@ public class TopEntity extends Entity {
 
     @Override
     public ItemStack getPickBlockStack() {
-        return new ItemStack(BedItems.TOP);
+        return this.stack.isEmpty() ? new ItemStack(BedItems.TOP) : this.stack.copy();
     }
 
     @Override
