@@ -151,11 +151,10 @@ final class Things5 {
 
     /** On whatever one wears: up to three to a piece, each in its place. */
     static final class Worn<T extends LivingEntity, M extends BipedEntityModel<T>> extends FeatureRenderer<T, M> {
-        private static final Identifier SHEET = Look.skin("stickers");
-        /** Where on each piece: which part, x, y, z, how it is turned (degrees), and how askew it is stuck; in the sixteenths of the model. Each is five of them across, as many as it has dots. */
-        private static final float[][] HEAD = {{0, -1.9F, -6.2F, -5.12F, 0, -8}, {0, 5.12F, -5.4F, 0.4F, -90, 6}, {0, -5.12F, -5.6F, -0.6F, 90, -7}},
-            CHEST = {{1, 1.5F, 3.2F, -3.12F, 0, 7}, {1, -1.5F, 8.6F, -3.12F, 0, -10}, {1, 0.0F, 4.6F, 3.12F, 180, 5}},
-            LEGS = {{2, -0.2F, 3.0F, -2.62F, 0, -9}, {3, 0.3F, 4.5F, -2.62F, 0, 8}, {2, -2.62F, 4.4F, 0.0F, 90, 4}}, FEET = {{2, -0.3F, 9.2F, -3.12F, 0, 6}, {3, 0.3F, 9.0F, -3.12F, 0, -8}, {2, -3.12F, 9.0F, 0.0F, 90, 8}};
+        /** Where on each piece: which part, x, y, z, how it is turned (degrees), how large; in the sixteenths of the model. */
+        private static final float[][] HEAD = {{0, -1.9F, -6.6F, -5.12F, 0, 3.6F, -8}, {0, 5.12F, -5.4F, 0.4F, -90, 3.8F, 6}, {0, -5.12F, -5.6F, -0.6F, 90, 3.8F, -7}},
+            CHEST = {{1, 2.0F, 3.4F, -3.12F, 0, 3.8F, 7}, {1, -2.1F, 7.8F, -3.12F, 0, 3.8F, -10}, {1, 0.0F, 4.6F, 3.12F, 180, 5.2F, 5}},
+            LEGS = {{2, -0.2F, 3.0F, -2.62F, 0, 3.2F, -9}, {3, 0.3F, 4.5F, -2.62F, 0, 3.2F, 8}, {2, -2.62F, 4.4F, 0.0F, 90, 3.2F, 4}}, FEET = {{2, -0.6F, 9.4F, -3.12F, 0, 3.0F, 6}, {3, 0.7F, 9.0F, -3.12F, 0, 3.0F, -8}, {2, -3.12F, 9.0F, 0.0F, 90, 3.0F, 8}};
 
         Worn(FeatureRendererContext<T, M> context) {
             super(context);
@@ -179,11 +178,10 @@ final class Things5 {
                 part.rotate(m);
                 m.translate(at[1] / 16.0F, at[2] / 16.0F, at[3] / 16.0F);
                 m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(at[4]));
-                m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F + at[5]));
-                float h = 2.5F / 16.0F;
-                int n = Math.floorMod(on[i], Stickers.MANY);
+                m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F + at[6]));
+                float h = at[5] / 32.0F;
                 // (the model stands on its head, and its front is towards the north)
-                quad(to.getBuffer(RenderLayer.getEntityCutoutNoCull(SHEET)), m.peek(), -h, -h, h * 2.0F, h * 2.0F, (n % 8 * 8 + 5) / 64.0F, n / 8 * 8 / 32.0F, -5.0F / 64.0F, 5.0F / 32.0F, light);
+                quad(to.getBuffer(RenderLayer.getEntityCutoutNoCull(sticker(Math.floorMod(on[i], Stickers.MANY)))), m.peek(), -h, -h, h * 2.0F, h * 2.0F, 1, 0, -1, 1, light);
                 m.pop();
             }
         }
