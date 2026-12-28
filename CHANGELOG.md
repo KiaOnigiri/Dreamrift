@@ -9,7 +9,7 @@ What changed from version to version, the newest first. The in-game book says ho
 
 - **One villager in five has bad nights**, and two children in five. They toss about and mumble, in the morning they have rings under their eyes, and what they sell is dearer. Whoever sits by them a whole night has them rested for a week:
   cheaper, and with one thing to sell that they never sold before.
-- **The watchman's chair**, of planks, wool, a bottle of night and two threads of dream, is set beside whoever sleeps, and one nods off on it by night. Up to four may watch together. What one comes to is the very same place cut out of the
+- **The watchman's chair**, of planks, wool, a bottle of night and two dream threads, is set beside whoever sleeps, and one nods off on it by night. Up to four may watch together. What one comes to is the very same place cut out of the
   world, with one's walls and doors and carpets, as an island with nothing round it. Nothing can be broken or built there, and nothing is lost: what one has in one's pockets is only its likeness. Before the clock strikes ten there is time to
   set down guards, carpets and lamps.
 - **There is one way only to lose: they open their eyes.** They hear as sculk does. How deep they sleep is written nowhere: one sees it by their breath and by the letters over them, and hears it by the lullaby, out of which one after
