@@ -346,6 +346,8 @@ public final class DevQuietTour {
     public static void carried(ServerPlayerEntity p) {
         ServerWorld w = p.getServer().getOverworld();
         p.stopRiding();
+        // (the game on the other side may be crouching)
+        p.setSneaking(false);
         p.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
         // (it needs a while till its wings are dry)
         MoonMothEntity m = QuietMore.MOON_MOTH.create(w);
@@ -366,6 +368,7 @@ public final class DevQuietTour {
 
     public static void reads(ServerPlayerEntity p) {
         p.stopRiding();
+        p.getServerWorld().setTimeOfDay(p.getServerWorld().getTimeOfDay() / 24000L * 24000L + 15200L);
         p.setStackInHand(Hand.MAIN_HAND, new ItemStack(QuietGear.LOGBOOK));
         p.interactionManager.interactItem(p, p.getServerWorld(), p.getMainHandStack(), Hand.MAIN_HAND);
     }
@@ -373,8 +376,8 @@ public final class DevQuietTour {
     public static void flies(ServerPlayerEntity p) {
         ServerWorld w = p.getServer().getOverworld();
         p.closeHandledScreen();
+        p.setSneaking(false);
         p.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
-        w.setTimeOfDay(w.getTimeOfDay() / 24000L * 24000L + 15200L);
         MoonMothEntity m = w.getEntitiesByClass(MoonMothEntity.class, new net.minecraft.util.math.Box(b).expand(40.0), x -> x.isOwner(p)).stream().findFirst().orElse(null);
         if (m == null) {
             say(p, "has no moth");
@@ -383,7 +386,7 @@ public final class DevQuietTour {
         m.refreshPositionAndAngles(b.getX() + who(p) * 5 - 2.0, b.getY() + 5.0, b.getZ() + 12.5, 0.0F, 0.0F);
         p.networkHandler.requestTeleport(m.getX(), m.getY(), m.getZ() + 0.6, 0.0F, -12.0F);
         m.interact(p, Hand.MAIN_HAND);
-        say(p, "flies: " + p.hasVehicle());
+        say(p, "flies: " + p.hasVehicle() + (m.hatching() ? ", its wings are wet" : ""));
     }
 
     public static void lands(ServerPlayerEntity p) {
