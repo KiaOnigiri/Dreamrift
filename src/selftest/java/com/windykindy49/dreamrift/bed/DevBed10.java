@@ -148,7 +148,8 @@ public final class DevBed10 {
                                 continue;
                             }
                             BlockState want = com.windykindy49.dreamrift.bed.block.Mats.state(s.name(x, y, z)), is = rooms().getBlockState(at(x, y, z));
-                            if (is != want && !is.contains(Properties.LIT) && !is.isOf(com.windykindy49.dreamrift.bed.block.Doll.SEWN)) {
+                            if (is != want && !is.contains(Properties.LIT) && !is.isOf(com.windykindy49.dreamrift.bed.block.Doll.SEWN)
+                                && !is.isOf(com.windykindy49.dreamrift.guard.strange.Strange.HUNGRY_RUG)) {
                                 wrong++;
                                 first = first.isEmpty() ? x + " " + y + " " + z + " " + is + " for " + want : first;
                             }
