@@ -157,11 +157,11 @@ public class AnglerModel extends SinglePartEntityModel<AnglerEntity> {
         head.addChild("under4", ModelPartBuilder.create().uv(94, 223).cuboid(-1.5F, -2.0F, -1.5F, 3.0F, 4.0F, 3.0F).uv(12, 227).cuboid(-1.0F, 2.0F, -1.0F, 2.0F, 2.0F, 2.0F).uv(508, 18).cuboid(-0.5F, 4.0F, -0.8F, 1.0F, 2.0F, 1.0F).uv(408, 22).cuboid(-0.5F, 6.0F, -1.3F, 1.0F, 1.0F, 1.0F), ModelTransform.of(24.0F, -1.2F, -44.0F, 0.0F, 0.0F, 0.0F));
         head.addChild("under5", ModelPartBuilder.create().uv(118, 215).cuboid(-1.5F, -2.0F, -1.5F, 3.0F, 4.0F, 3.0F).uv(182, 168).cuboid(-1.0F, 2.0F, -1.0F, 2.0F, 2.0F, 2.0F).uv(279, 100).cuboid(-0.5F, 4.0F, -0.8F, 1.0F, 2.0F, 1.0F).uv(412, 22).cuboid(-0.5F, 6.0F, -1.3F, 1.0F, 1.0F, 1.0F), ModelTransform.of(-24.0F, -1.2F, -42.0F, 0.0F, 0.0F, 0.0F));
         // skin that hangs in fringes from its lips and its flanks
-        head.addChild("fringe_left", ModelPartBuilder.create().uv(0, 0).cuboid(0.0F, 0.0F, -56.0F, 0.0F, 8.0F, 56.0F, Flat.X), ModelTransform.of(36.6F, 0.0F, -2.0F, 0.0F, 0.1F, -0.12F));
-        head.addChild("fringe_right", ModelPartBuilder.create().uv(0, 0).mirrored().cuboid(0.0F, 0.0F, -56.0F, 0.0F, 8.0F, 56.0F, Flat.X), ModelTransform.of(-36.6F, 0.0F, -2.0F, 0.0F, -0.1F, 0.12F));
-        head.addChild("forelock", ModelPartBuilder.create().uv(264, 115).cuboid(-24.0F, 0.0F, 0.0F, 48.0F, 7.0F, 0.0F, Flat.Z), ModelTransform.of(0.0F, 0.0F, -67.3F, 0.0F, 0.0F, 0.0F));
-        all.addChild("beard_left", ModelPartBuilder.create().uv(0, 25).cuboid(0.0F, -9.0F, -54.0F, 0.0F, 9.0F, 56.0F, Flat.X), ModelTransform.of(37.0F, 19.0F, -4.0F, 0.0F, 0.11F, 0.16F));
-        all.addChild("beard_right", ModelPartBuilder.create().uv(0, 25).mirrored().cuboid(0.0F, -9.0F, -54.0F, 0.0F, 9.0F, 56.0F, Flat.X), ModelTransform.of(-37.0F, 19.0F, -4.0F, 0.0F, -0.11F, -0.16F));
+        head.addChild("fringe_left", ModelPartBuilder.create().uv(0, 0).cuboid(0.0F, 0.0F, -56.0F, 0.0F, 8.0F, 56.0F, Flat.X), ModelTransform.of(36.0F, 0.0F, -2.0F, 0.0F, 0.1F, -0.12F));
+        head.addChild("fringe_right", ModelPartBuilder.create().uv(0, 0).mirrored().cuboid(0.0F, 0.0F, -56.0F, 0.0F, 8.0F, 56.0F, Flat.X), ModelTransform.of(-36.0F, 0.0F, -2.0F, 0.0F, -0.1F, 0.12F));
+        head.addChild("forelock", ModelPartBuilder.create().uv(264, 115).cuboid(-24.0F, 0.0F, 0.0F, 48.0F, 7.0F, 0.0F, Flat.Z), ModelTransform.of(0.0F, -1.0F, -66.8F, 0.0F, 0.0F, 0.0F));
+        all.addChild("beard_left", ModelPartBuilder.create().uv(0, 25).cuboid(0.0F, -9.0F, -54.0F, 0.0F, 9.0F, 56.0F, Flat.X), ModelTransform.of(35.8F, 19.0F, -4.0F, 0.0F, 0.11F, 0.16F));
+        all.addChild("beard_right", ModelPartBuilder.create().uv(0, 25).mirrored().cuboid(0.0F, -9.0F, -54.0F, 0.0F, 9.0F, 56.0F, Flat.X), ModelTransform.of(-35.8F, 19.0F, -4.0F, 0.0F, -0.11F, -0.16F));
         // the skin of its cheeks, stretched between the jaws as long as it gapes
         all.addChild("cheek0_left", ModelPartBuilder.create().uv(178, 33).cuboid(0.0F, -9.0F, -46.0F, 0.0F, 18.0F, 48.0F, Flat.X), ModelTransform.of(30.5F, 13.0F, 0.0F, -0.17F, 0.09F, 0.0F));
         all.addChild("cheek0_right", ModelPartBuilder.create().uv(178, 33).mirrored().cuboid(0.0F, -9.0F, -46.0F, 0.0F, 18.0F, 48.0F, Flat.X), ModelTransform.of(-30.5F, 13.0F, 0.0F, -0.17F, -0.09F, 0.0F));
