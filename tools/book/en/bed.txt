@@ -1181,7 +1181,7 @@ When all seven nights are behind you, little doors drawn in chalk appear in the 
 @@ bed_others.2
 **The middle one** leads to a child you do not know. Their drawing hangs on it. Every night there is another room behind it: another toy lives there, the furniture stands differently, and the child is afraid of something else.
 
-**The others** are there while a friend is asleep too: one to the room of each, and in their wardrobe one like it leads home.
+**The others** are there while a friend is under a bed of their own: one to the room of each, but no more than three. In their wardrobe one like it leads home.
 
 Your own night stands still meanwhile, if nobody has stayed in it.
 
@@ -1213,7 +1213,7 @@ Enter the pirates' room behind the wardrobe
 @@ bed_others_pirates.1
 > A captain lives here. The parrot says so.
 
-The bed here is a ship with a mast, the night light a ship's lantern, and there is a chart on the wall. Outside the window is the sea.
+The bed here is a ship with a mast, the night light a ship's lantern, and a sea is painted on the walls, with a whale looking out of it. Outside the window is a sea too, with a sail and a lighthouse.
 
 @@ bed_others_pirates.2
 **A parrot** is awake. He has lost his gold earring.
@@ -1232,7 +1232,7 @@ Enter the room in space behind the wardrobe
 @@ bed_others_space.1
 > The robot counts to three, and then he starts again.
 
-The bed here is a rocket, the night light a lamp in which something slowly rises and sinks, and planets hang from the ceiling. There is a great deal of sky in the window.
+The bed here is a rocket, the night light a lamp in which something slowly rises and sinks, and planets hang from the ceiling. But outside the window is only a town, where not everybody has gone to bed yet.
 
 @@ bed_others_space.2
 **A tin robot** is awake. He has lost the red bulb off his head.
@@ -1251,7 +1251,7 @@ Enter the castle room behind the wardrobe
 @@ bed_others_castle.1
 > This is the king's room. The king has gone to bed.
 
-The bed has towers at its corners, the night light here is a candle of glass, and there are banners on the wall. Outside the window are other towers.
+The bed has towers at its corners, the night light here is a candlestick with three candles, there are shields on the walls and flags under the ceiling. Outside the window are other towers.
 
 @@ bed_others_castle.2
 **A knight** is awake. He has lost the red plume off his helmet.
@@ -1270,7 +1270,7 @@ Enter the dinosaur room behind the wardrobe
 @@ bed_others_dinos.1
 > He has two horns. That is a mistake.
 
-The bed here stands under a roof of leaves, the night light is a volcano, and somebody huge has walked across the wall. Outside the window is a forest of ferns.
+The bed here stands under a roof of leaves, the night light is a volcano, and on the wall, behind the palms, somebody huge goes about. Outside the window is a forest of firs.
 
 @@ bed_others_dinos.2
 **A triceratops** is awake. He has lost his third horn.
@@ -1289,7 +1289,7 @@ Enter the room at grandmother's behind the wardrobe
 @@ bed_others_dacha.1
 > It smells of jam here. Even the pillow does.
 
-The bed here is of iron, with knobs, a fire burns in the stove, and there are cornflowers on the wallpaper. Outside the window is a garden with sunflowers.
+The bed here is of iron, with knobs, there is a carpet on the wall above it, and there are roses on the wallpaper. If the room has a stove, a fire is burning low in it. Outside the window are apple trees and somebody's lit window.
 
 @@ bed_others_dacha.2
 **A cat** is awake. She has lost her felt mouse.
@@ -1316,7 +1316,7 @@ Down there in the dark stands a heron. She puts her head up through a hole and l
 Whoever falls falls for long, and drops out from under the ceiling. It does not hurt, but the child will be more afraid.
 
 ## What helps
-Throw **seven pillows** down the holes. Eleven lie about, on the floor and on the furniture, and you can carry three at a time. Each of them calms the child, and with the seventh it is soft down there, and that is not a height any more.
+Throw **seven pillows** down the holes. Eleven lie about, on the floor and on the furniture. Each of them calms the child, and with the seventh it is soft down there, and that is not a height any more.
 
 // ------------------------------------------------------------
 @@ bed_dread_water.title
@@ -1414,7 +1414,7 @@ Keep a child asleep in the castle room until morning
 @@ bed_gift_castle.1
 It takes blows as a wooden one does, only it wears out a little sooner.
 
-Crouch behind it, and you are a wall: bricks and a small window are painted on it. Creatures notice you from an eighth of the usual distance.
+Raise it and crouch, and you are a wall: bricks and a small window are painted on it. Creatures notice you from an eighth of the usual distance.
 
 It is mended with paper on an anvil. It works awake and in dreams.
 
