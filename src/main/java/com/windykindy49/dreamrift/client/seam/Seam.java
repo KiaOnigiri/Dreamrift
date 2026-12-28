@@ -46,6 +46,9 @@ public final class Seam {
     private static int colour;
     /** Where the eye is while one lies, or null. */
     private static Vec3d pillow;
+    /** The world this passage began in; and for how long one has been standing somewhere else than by that pillow. */
+    private static RegistryKey<World> from;
+    private static int astray;
     /** A false morning has been seen through: the picture comes apart by itself, and nothing else is to be seen of the change. */
     private static boolean sewn, keys, lay;
     /** One is lying down on the ground, where there is no bed: the eye goes down to it. */
@@ -215,6 +218,8 @@ public final class Seam {
         }
         stage = Stage.UNDER;
         sink = sinkBefore = 0.0F;
+        from = CLIENT.world == null ? null : CLIENT.world.getRegistryKey();
+        astray = 0;
         pillow = at;
         up = upBefore = at == null ? 1.0F : 0.0F;
         over = overBefore = 0.0F;
@@ -367,7 +372,19 @@ public final class Seam {
         };
     }
 
+    /** Whether one has been taken on at once, away from where one was to come to. For as long as the eye is kept on that pillow nothing is laid out about where one stands, and the lids would wait for it in vain. */
+    private static boolean taken() {
+        ClientPlayerEntity p = CLIENT.player;
+        boolean arrived = p != null && CLIENT.world != null && (CLIENT.world.getRegistryKey() != from || ticks > 100);
+        astray = arrived && p.getEyePos().squaredDistanceTo(pillow) > 5.0 * 5.0 ? astray + 1 : 0;
+        return astray > 4;
+    }
+
     private static void between(boolean held) {
+        if (held && pillow != null && taken()) {
+            pillow = null;
+            up = upBefore = 1.0F;
+        }
         if (sewn) {
             lids = tint = 0.0F;
         } else {
