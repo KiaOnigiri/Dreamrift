@@ -623,6 +623,10 @@ public final class WingTest2 {
         says("a wall across the room", good.replace("[[\"###\", \"###\", \"###\"], [\"# #\", \"# #\", \"# #\"]", "[[\"###\", \"###\", \"###\"], [\"# #\", \"###\", \"# #\"]").replace("\"# #\", \"# #\", \"# #\"], [\"###\"", "\"# #\", \"###\", \"# #\"], [\"###\""), "there is no way on foot from \"in\" to \"out\"");
         says("a hole in the wall", good.replace("[\"# #\", \"# #\", \"# #\"], [\"###\"", "[\"# #\", \"#  \", \"# #\"], [\"###\"").replace("[\"###\", \"###\", \"###\"], [\"# #\", \"# #\", \"# #\"]", "[\"###\", \"###\", \"###\"], [\"# #\", \"#  \", \"# #\"]"), "one can walk out of it through its wall at 2 1 1");
         says("a part nobody asks for", good.replace("\"size\"", "\"args\": {\"part\": \"attic\"}, \"size\""), "no floor asks for the part \"attic\"");
+        says("one name where a list of them belongs", good.replace("\"size\"", "\"args\": {\"staff\": \"bellhop\"}, \"size\""), "Expected staff to be a JsonArray");
+        says("a word where a number belongs", good.replace("\"size\"", "\"args\": {\"rise\": \"high\"}, \"size\""), "Expected rise to be a Int");
+        says("a room of a kind that goes by spots it has not", good.replace("\"size\"", "\"kind\": \"long\", \"size\""), "a room of the kind \"long\" needs the spot \"gate\"");
+        says("a cat that lies as high as a word", good.replace("[\"out\", 1, 1, 2]", "[\"out\", 1, 1, 2], [\"cat\", 1, 1, 1, \"south\", \"asleep\"]"), "a number, and not \"asleep\"");
         says("a sound there is none of", good.replace("\"size\"", "\"behind\": \"hotel.behind.nothing\", \"size\""), "there is no sound \"hotel.behind.nothing\"");
         says("a kind nobody runs", good.replace("\"size\"", "\"kind\": \"swimming\", \"size\""), "nobody runs a room of the kind \"swimming\"");
         says("a decor there is none of", good.replace("\"size\"", "\"decor\": \"attic\", \"size\""), "there is no decor \"attic\"");

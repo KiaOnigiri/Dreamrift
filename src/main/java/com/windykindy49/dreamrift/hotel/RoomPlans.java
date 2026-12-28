@@ -100,7 +100,7 @@ public final class RoomPlans {
             try {
                 return !RoomCheck.stands(plan, worn, asked, tell);
             } catch (RuntimeException x) {
-                // ("staff": "cart" where a list is meant, and such: the room of one data pack is not to keep the whole server from coming up)
+                // (a word where there should be a number, one name where there should be a list of them: a room is left out for that, and not the whole world)
                 tell.accept(plan.id + " is left out: " + (x.getMessage() == null ? x.toString() : x.getMessage()));
                 return true;
             }

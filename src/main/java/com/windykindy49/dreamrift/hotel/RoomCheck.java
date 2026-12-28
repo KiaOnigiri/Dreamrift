@@ -33,6 +33,14 @@ import com.windykindy49.dreamrift.hotel.wing.Twists;
 final class RoomCheck {
     /** Rooms in which one simply walks from one door to the other; all the others have ways of their own. */
     private static final Set<String> WALKED = Set.of("plain", "cozy");
+    /** The spots a room of a kind cannot do without: whoever runs it goes by them as soon as it is laid. */
+    private static final Map<String, List<String>> NEEDS = Map.ofEntries(Map.entry("asleep", List.of("sleeper")), Map.entry("own", List.of("home", "home_to")), Map.entry("long", List.of("gate", "gate_end")), Map.entry("stairs", List.of("turn")),
+        Map.entry("falling", List.of("pit", "chandelier")), Map.entry("two_doors", List.of("door2", "curtain_back")), Map.entry("wrong_lift", List.of("lift_front", "lift_back")), Map.entry("void", List.of("void_from", "void_to")),
+        Map.entry("dollhouse", List.of("model")), Map.entry("mirror", List.of("other", "other_door", "key", "glass")), Map.entry("twelve", List.of("thirteen")), Map.entry("twelve_last", List.of("thirteen")),
+        Map.entry("painting", List.of("inside", "canvas", "back")), Map.entry("door_tree", List.of("bud", "can")), Map.entry("giant", List.of("giant")), Map.entry("knocking", List.of("neighbour")), Map.entry("lobby", List.of("front")));
+    /** What a room can say of itself besides, by what it has to be: a number, a list, yes or no, a word. */
+    private static final List<String> NUMBERS = List.of("below", "level", "shift", "period", "rise", "side", "down", "up"), LISTS = List.of("span", "walks", "staff", "twists"), EITHER = List.of("beyond", "misplaced", "fear", "again"),
+        WORDS = List.of("part", "air", "sky", "lamps", "flip", "of");
     private static final Set<String> MOODS = Set.of("uneasy", "scary", "cozy"), STAFF = Set.of("bellhop", "cart", "paperer", "matron", "neighbour", "oversleeper", "echo");
 
     private final RoomPlan plan;
@@ -52,7 +60,7 @@ final class RoomCheck {
             return false;
         }
         c.blocks(worn);
-        c.spots();
+        stands &= c.spots();
         if (plan.to > 0 && !c.doors(worn.get(0))) {
             return false;
         }
@@ -72,6 +80,11 @@ final class RoomCheck {
             this.tell.accept("nobody runs a room of the kind \"" + p.kind + "\"; there are " + String.join(", ", RoomKinds.names()));
             return false;
         }
+        // (whatever is not of the right kind is found out here, and not by whoever is in the room already)
+        NUMBERS.forEach(k -> JsonHelper.getInt(p.args, k, 0));
+        LISTS.forEach(k -> JsonHelper.getArray(p.args, k, null));
+        EITHER.forEach(k -> JsonHelper.getBoolean(p.args, k, false));
+        WORDS.forEach(k -> JsonHelper.getString(p.args, k, ""));
         if (!MOODS.contains(p.mood) && p.to > 0) {
             this.tell.accept("the mood \"" + p.mood + "\" is not known; there are uneasy, scary and cozy");
         }
@@ -123,12 +136,29 @@ final class RoomCheck {
         }
     }
 
-    private void spots() {
+    /** Whether every spot is there that the room cannot do without, and what is said of it can be made out. */
+    private boolean spots() {
+        boolean all = true;
+        for (String need : NEEDS.getOrDefault(this.plan.kind, List.of())) {
+            if (this.plan.spot(need) == null) {
+                this.tell.accept("a room of the kind \"" + this.plan.kind + "\" needs the spot \"" + need + "\"");
+                all = false;
+            }
+        }
+        if (this.plan.kind.equals("one_lamp") && JsonHelper.getArray(this.plan.args, "span", new JsonArray()).size() != 4) {
+            this.tell.accept("a room of the kind \"one_lamp\" needs \"span\": four numbers, from where to where its floor is laid out board by board");
+            all = false;
+        }
         for (RoomPlan.Spot s : this.plan.spots) {
+            if (s.id().equals("cat") && !s.arg().isEmpty() && !s.arg().matches("-?\\d+(\\.\\d+)?")) {
+                this.tell.accept("what is said of the spot \"cat\" besides is how high over the floor it lies, a number, and not \"" + s.arg() + "\"");
+                all = false;
+            }
             if (s.x() < 0 || s.y() < 0 || s.z() < 0 || s.x() >= this.plan.sx || s.y() >= this.plan.sy || s.z() >= this.plan.sz) {
                 this.tell.accept("the spot \"" + s.id() + "\" at " + s.x() + " " + s.y() + " " + s.z() + " is outside the room, which is " + this.plan.sx + " x " + this.plan.sy + " x " + this.plan.sz);
             }
         }
+        return all;
     }
 
     /** The way in is a gap in the near wall. The door that leads on is hung by the hotel in the far one, whatever stands there. */
