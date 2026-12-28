@@ -495,6 +495,8 @@ public final class Own {
             refuse(p, "wrong_key", at.pos);
             return;
         }
+        // (another number may have been written down at the desk since: what stands on the key follows, as it does on the plate)
+        key.getNbt().putInt("Number", s.number);
         if (!enabled(server) || SleepManager.isAsleep(p) && !SleepManager.isDreaming(p)) {
             // (in a morning that is none everything is as it should be but this)
             refuse(p, "stuck", at.pos);

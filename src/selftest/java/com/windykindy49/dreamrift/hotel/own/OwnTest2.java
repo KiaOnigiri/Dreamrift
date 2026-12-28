@@ -379,9 +379,15 @@ public final class OwnTest2 {
         });
 
         // ------------------------------------------------------------------------------------------------ the ways of the staff, and other ways of playing
-        after(2, () -> OwnTest1.night(13500L));
+        after(2, () -> {
+            OwnTest1.night(13500L);
+            // (another number has been written down for her at the desk, while her key lay at home)
+            suite.number = 904;
+            check("on her key stands the old number still", OwnTest1.in(vera, OwnThings.KEY).getNbt().getInt("Number") == 902);
+        });
         in(() -> vera, () -> DOOR, OwnThings.KEY, "Vera looks at her penthouse");
         after(2, () -> {
+            check("and the new one as soon as it is turned", OwnTest1.in(vera, OwnThings.KEY).getNbt().getInt("Number") == 904);
             check("she hears of a sky", vera.word("own_sky") != null);
             Own.leaveBy(vera.p, 1);
             check("nobody leaves by another door who has not been past the thousandth number", Gate.all().isEmpty());
