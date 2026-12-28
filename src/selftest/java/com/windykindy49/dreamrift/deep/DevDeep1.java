@@ -331,7 +331,9 @@ public final class DevDeep1 {
             p.teleport(plane, arm[0].getX() - 43.5, arm[0].getY() - 32.5, arm[0].getZ() + 0.5, 90.0F, 0.0F);
         });
         after(12, () -> check("a haze closes first, and nobody falls meanwhile", () -> Plane.is(p.getWorld()) && Deep.waits(p)));
-        after(24, () -> {
+        // (the haze stays closed till the place behind it lies ready: how long that takes is the machine's affair)
+        until("the haze opens again on the other side", 400, () -> Deep.is(p.getWorld()) && !Deep.waits(p));
+        after(12, () -> {
             check("at its end one comes out on one's own stair, still asleep", () -> Deep.is(p.getWorld()) && SleepManager.isDreaming(p) && Ocean.at(p.getX()) != null && Ocean.at(p.getX()).owner.equals(p.getUuid()));
             check("and there too the light runs down, to the boards", () -> flows((ServerWorld)p.getWorld(), new BlockPos(Ocean.at(p.getX()).x() + 38, Deep.SURFACE, Ocean.at(p.getX()).z() - 1), new BlockPos(Ocean.at(p.getX()).x() + DeepField.STAIR_FAR + 8, DeepField.STAIR_TOP, Ocean.at(p.getX()).z() + 1)));
             ocean = Ocean.at(p.getX());
