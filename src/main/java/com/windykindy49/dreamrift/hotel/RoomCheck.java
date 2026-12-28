@@ -33,11 +33,12 @@ import com.windykindy49.dreamrift.hotel.wing.Twists;
 final class RoomCheck {
     /** Rooms in which one simply walks from one door to the other; all the others have ways of their own. */
     private static final Set<String> WALKED = Set.of("plain", "cozy");
-    /** The spots a room of a kind cannot do without: whoever runs it goes by them as soon as it is laid. */
+    /** The spots a room of a kind, or of a name, cannot do without: whoever runs it goes by them as soon as it is laid. */
     private static final Map<String, List<String>> NEEDS = Map.ofEntries(Map.entry("asleep", List.of("sleeper")), Map.entry("own", List.of("home", "home_to")), Map.entry("long", List.of("gate", "gate_end")), Map.entry("stairs", List.of("turn")),
         Map.entry("falling", List.of("pit", "chandelier")), Map.entry("two_doors", List.of("door2", "curtain_back")), Map.entry("wrong_lift", List.of("lift_front", "lift_back")), Map.entry("void", List.of("void_from", "void_to")),
         Map.entry("dollhouse", List.of("model")), Map.entry("mirror", List.of("other", "other_door", "key", "glass")), Map.entry("twelve", List.of("thirteen")), Map.entry("twelve_last", List.of("thirteen")),
-        Map.entry("painting", List.of("inside", "canvas", "back")), Map.entry("door_tree", List.of("bud", "can")), Map.entry("giant", List.of("giant")), Map.entry("knocking", List.of("neighbour")));
+        Map.entry("painting", List.of("inside", "canvas", "back")), Map.entry("door_tree", List.of("bud", "can")), Map.entry("giant", List.of("giant")), Map.entry("knocking", List.of("neighbour")), Map.entry("landing", List.of("curtain_in")),
+        Map.entry("passage_in", List.of("curtain_in")));
     /** What a room can say of itself besides, by what it has to be: a number, a list, yes or no, a word. */
     private static final List<String> NUMBERS = List.of("below", "level", "shift", "period", "rise", "side", "down", "up"), LISTS = List.of("span", "walks", "staff", "twists"), EITHER = List.of("beyond", "misplaced", "fear", "again"),
         WORDS = List.of("part", "air", "sky", "lamps", "flip", "of");
@@ -139,10 +140,12 @@ final class RoomCheck {
     /** Whether every spot is there that the room cannot do without, and what is said of it can be made out. */
     private boolean spots() {
         boolean all = true;
-        for (String need : NEEDS.getOrDefault(this.plan.kind, List.of())) {
-            if (this.plan.spot(need) == null) {
-                this.tell.accept("a room of the kind \"" + this.plan.kind + "\" needs the spot \"" + need + "\"");
-                all = false;
+        for (String what : new String[]{this.plan.kind, this.plan.name()}) {
+            for (String need : NEEDS.getOrDefault(what, List.of())) {
+                if (this.plan.spot(need) == null) {
+                    this.tell.accept("a room of the kind \"" + what + "\" needs the spot \"" + need + "\"");
+                    all = false;
+                }
             }
         }
         if (this.plan.kind.equals("one_lamp") && JsonHelper.getArray(this.plan.args, "span", new JsonArray()).size() != 4) {
