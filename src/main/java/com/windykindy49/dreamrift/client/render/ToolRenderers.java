@@ -69,7 +69,7 @@ public final class ToolRenderers {
             Matrix4f pos = matrices.peek().getPositionMatrix();
             Matrix3f normal = matrices.peek().getNormalMatrix();
             VertexConsumer buf = vertexConsumers.getBuffer(entity.isNote() ? NOTE_LAYER : LAYER);
-            float h = 0.5F;
+            float h = 0.45F;
             corner(buf, pos, normal, -h, 0.0F, -h, 0.0F, 0.0F, 1.0F, 0.96F, 0.8F, glow);
             corner(buf, pos, normal, -h, 0.0F, h, 0.0F, 1.0F, 1.0F, 0.96F, 0.8F, glow);
             corner(buf, pos, normal, h, 0.0F, h, 1.0F, 1.0F, 1.0F, 0.96F, 0.8F, glow);
@@ -151,14 +151,14 @@ public final class ToolRenderers {
             float age = entity.age + tickDelta;
             float dip = entity.isBiting() ? -0.1F + 0.07F * MathHelper.sin(age * 1.6F) : 0.03F * MathHelper.sin(age * 0.12F);
             matrices.push();
-            matrices.translate(0.0F, 0.17F + dip, 0.0F);
+            matrices.translate(0.0F, 0.12F + dip, 0.0F);
             matrices.push();
             matrices.multiply(this.dispatcher.getRotation());
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
             Matrix4f pos = matrices.peek().getPositionMatrix();
             Matrix3f normal = matrices.peek().getNormalMatrix();
             VertexConsumer buf = vertexConsumers.getBuffer(LAYER);
-            float h = 0.25F;
+            float h = 0.16F;
             corner(buf, pos, normal, -h, -h, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F);
             corner(buf, pos, normal, h, -h, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F);
             corner(buf, pos, normal, h, h, 0.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 1.0F);
@@ -169,7 +169,7 @@ public final class ToolRenderers {
             if (owner != null) {
                 float body = MathHelper.lerp(tickDelta, owner.prevBodyYaw, owner.bodyYaw) * 0.017453292F;
                 Vec3d hand = owner.getLerpedPos(tickDelta).add(-MathHelper.cos(body) * 0.4 - MathHelper.sin(body) * 0.6, owner.getStandingEyeHeight() - 0.25, -MathHelper.sin(body) * 0.4 + MathHelper.cos(body) * 0.6);
-                Vec3d from = entity.getLerpedPos(tickDelta).add(0.0, 0.17 + dip, 0.0);
+                Vec3d from = entity.getLerpedPos(tickDelta).add(0.0, 0.12 + dip, 0.0);
                 float x = (float)(hand.x - from.x), y = (float)(hand.y - from.y), z = (float)(hand.z - from.z);
                 VertexConsumer line = vertexConsumers.getBuffer(RenderLayer.getLineStrip());
                 MatrixStack.Entry entry = matrices.peek();

@@ -457,7 +457,7 @@ public final class HotelBlockRenderers {
 
     // ------------------------------------------------------------------------------------------------ of the floors above the sixtieth
 
-    /** The plate on a door behind which a rule out of the Book of fears holds; clocks as tall as a man; the great dial under the ceiling of the ballroom. */
+    /** The black plate on a door behind which a rule out of the Book of fears holds; clocks as tall as a man; the great dial under the ceiling of the ballroom. */
     private static final class Late {
         static final Identifier PENDULUM = Dreamrift.id("block/hotel_pendulum");
         private static final Identifier SIGNS = Dreamrift.id("textures/entity/hotel_fear_plates.png"), DIAL = Dreamrift.id("textures/entity/hotel_great_dial.png"), HANDS = Dreamrift.id("textures/entity/hotel_great_hands.png");
@@ -466,11 +466,11 @@ public final class HotelBlockRenderers {
         static void warning(HotelDoorBlock.Entity e, float delta, MatrixStack m, VertexConsumerProvider consumers, int light, int overlay) {
             int n = e.fear - 1;
             float t = e.getWorld() == null ? 0.0F : Math.floorMod(e.getWorld().getTime(), 72000L) + delta;
-            m.translate(4.5F * P, 16.6F * P, -0.09F);
+            m.translate(3.4F * P, 16.6F * P, -0.09F);
             m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(4.0F * MathHelper.sin(t * 0.11F) + 1.6F * MathHelper.sin(t * 0.47F)));
             VertexConsumer buf = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(SIGNS));
-            float u = n % 5 * 10.0F / 64.0F, v = n / 5 * 13.0F / 32.0F;
-            upright(buf, m.peek(), -5.0F * P, -12.0F * P, 5.0F * P, 1.0F * P, 0.0F, u, v, u + 10.0F / 64.0F, v + 13.0F / 32.0F, polished(light), overlay);
+            float u = n % 5 * 16.0F / 80.0F, v = n / 5 * 24.0F / 48.0F;
+            upright(buf, m.peek(), -4.0F * P, -11.0F * P, 4.0F * P, 1.0F * P, 0.0F, u, v, u + 16.0F / 80.0F, v + 24.0F / 48.0F, polished(light), overlay);
         }
 
         static void grand(Fittings.Face e, BlockState st, World world, float t, MatrixStack m, VertexConsumerProvider consumers, int light, int overlay) {
@@ -514,8 +514,8 @@ public final class HotelBlockRenderers {
             }
             lies(m, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(DIAL)), 0.012F, 6.4F, 6.4F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F);
             VertexConsumer buf = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(HANDS));
-            lies(m, buf, 0.07F, 0.9F, 4.6F, 0.0F, 15.0F / 64.0F, 0.5F, 1.0F, hour);
-            lies(m, buf, 0.13F, 0.9F, 6.0F, 0.5F, 3.0F / 64.0F, 1.0F, 1.0F, minute);
+            lies(m, buf, 0.07F, 0.9F, 4.6F, 0.0F, 0.0F, 0.5F, 1.0F, hour);
+            lies(m, buf, 0.13F, 0.9F, 6.0F, 0.5F, 0.0F, 1.0F, 1.0F, minute);
             m.pop();
         }
 

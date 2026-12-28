@@ -152,7 +152,7 @@ final class DeepParticles {
                 }
                 case STEAM -> {
                     this.setSpriteForAge(this.sprites);
-                    this.alpha = MathHelper.clamp(this.age / 5.0F, 0.0F, 1.0F) * out * 0.3F;
+                    this.alpha = MathHelper.clamp(this.age / 5.0F, 0.0F, 1.0F) * out * 0.5F;
                     this.scale = this.size * (1.0F + t * 1.6F);
                     this.move(this.velocityX + MathHelper.sin(this.age * 0.2F + this.phase) * 0.004, this.velocityY + 0.018, this.velocityZ);
                 }

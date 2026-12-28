@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""The textures of the fifth stage, first part: sleep wood, moon glass, shifting brick, onirite, the needle."""
+"""The textures of the fifth stage, first part: sleep wood, moon glass, shifting brick, onirite, the needle, the rift."""
 import math, random, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
-from px import save, ramp, noise_grid, quantize, surface, sheet, rgb
+from px import save, mix, ramp, noise_grid, quantize, surface, sheet, rgb
 
 T = (0, 0, 0, 0)
-ITEMS, BLOCKS = {}, {}
+ITEMS, BLOCKS, MISC = {}, {}, {}
 
 def draw(rows, pal):
     rows = rows.strip('\n').split('\n')
@@ -245,11 +245,75 @@ def well():
     return img
 BLOCKS['rain_well'] = well()
 
+# ---------------------------------------------------------------- the rift
+def rift():
+    w, h = 32, 64
+    img = Image.new('RGBA', (w, h), T)
+    px = img.load()
+    rnd = random.Random(3)
+    # the middle line of the crack wanders; its width swells in the middle and pinches at both ends
+    cx = 15.5
+    line = []
+    for y in range(h):
+        cx += rnd.uniform(-1.3, 1.3)
+        cx = max(11.0, min(20.0, cx + (15.5 - cx) * 0.12))
+        line.append(cx)
+    rainbow = [rgb('ff6a6a'), rgb('ffb45a'), rgb('fff07a'), rgb('7af0a0'), rgb('7ac8ff'), rgb('b48aff')]
+    for y in range(h):
+        t = y / (h - 1)
+        half = 0.4 + 4.6 * math.sin(t * math.pi) ** 0.7 * (0.75 + 0.25 * math.sin(y * 0.9))
+        for x in range(w):
+            d = abs(x - line[y])
+            if d <= half:
+                q = d / max(half, 0.01)
+                # white heart, warm body, the light broken into colours at the rim
+                if q < 0.35:
+                    c = rgb('fffdf0')
+                elif q < 0.75:
+                    c = mix(rgb('fffdf0'), rgb('ffe08a'), (q - 0.35) / 0.4)
+                else:
+                    c = rainbow[(y // 3 + (0 if x < line[y] else 3)) % 6]
+                px[x, y] = (c[0], c[1], c[2], 255)
+            elif d <= half + 1.2:
+                c = rainbow[(y // 3 + (0 if x < line[y] else 3)) % 6]
+                px[x, y] = (c[0], c[1], c[2], 120)
+    return img
+MISC['entity/rift'] = rift()
+def glow():
+    w, h = 32, 64
+    img = Image.new('RGBA', (w, h), T)
+    px = img.load()
+    for y in range(h):
+        for x in range(w):
+            dx, dy = (x - 15.5) / 15.5, (y - 31.5) / 31.5
+            r = math.sqrt(dx * dx + dy * dy)
+            a = max(0.0, 1.0 - r) ** 2.2
+            px[x, y] = (255, 240, 205, int(a * 150))
+    return img
+MISC['entity/rift_glow'] = glow()
+def threads():
+    w, h = 32, 64
+    img = Image.new('RGBA', (w, h), T)
+    px = img.load()
+    rnd = random.Random(9)
+    for k in range(11):
+        y = 5 + k * 5 + rnd.randint(-1, 1)
+        slope = rnd.uniform(-0.35, 0.35)
+        for x in range(4, 28):
+            yy = int(round(y + (x - 16) * slope + math.sin(x * 0.7 + k) * 0.8))
+            if 0 <= yy < h:
+                px[x, yy] = rgb('e8e2f0', 235) if (x + k) % 5 else rgb('c9a227', 255)
+    return img
+MISC['entity/rift_threads'] = threads()
+
 for name, img in ITEMS.items():
     save(img, f'item/{name}.png')
 for name, img in BLOCKS.items():
     save(img, f'block/{name}.png')
+for name, img in MISC.items():
+    save(img, f'{name}.png')
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build')
 os.makedirs(out, exist_ok=True)
 sheet(list(ITEMS.values()) + list(BLOCKS.values()), cols=8, scale=8).save(os.path.join(out, 'sheet5.png'))
-print('stage 5 textures written:', len(ITEMS) + len(BLOCKS))
+sheet([MISC['entity/rift'], MISC['entity/rift_glow'], MISC['entity/rift_threads']], cols=3, scale=5).save(os.path.join(out, 'sheet5_rift.png'))
+print('stage 5 textures written:', len(ITEMS) + len(BLOCKS) + len(MISC))

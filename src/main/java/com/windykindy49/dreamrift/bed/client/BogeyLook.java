@@ -12,8 +12,7 @@ import net.minecraft.util.math.MathHelper;
 
 /** How the Bogey looks, large and small: under the bed, and by the side of whoever took him along. The large one is told in texels four times as large as anybody else's, as a ghast is. */
 public final class BogeyLook {
-    private static final Identifier SKIN = Look.skin("bogey"), GLOW = Look.skin("bogey_glow"), TEETH = Look.skin("bogey_teeth"), LITTLE = Look.skin("bogle"), LITTLE_GLOW = Look.skin("bogle_glow"),
-        LEAST = Look.skin("bogling"), LEAST_GLOW = Look.skin("bogling_glow");
+    private static final Identifier SKIN = Look.skin("bogey"), GLOW = Look.skin("bogey_glow"), TEETH = Look.skin("bogey_teeth"), LITTLE = Look.skin("bogle"), LITTLE_GLOW = Look.skin("bogle_glow");
     /** How high the large form is, in its own texels, and the small one with its horns. */
     public static final float HIGH = 59.0F, LOW = 26.0F;
     /** How many sixteenths of a block a texel of the large form measures at size one. */
@@ -21,7 +20,7 @@ public final class BogeyLook {
     private static final String FACE = "body/upper/face";
     /** What he wears, one over the other, from below. */
     private static final String[] COATS = {"body/tier0", "body/tier1", "body/upper/tier2", "body/upper/tier3", "body/upper/tuft"}, LITTLE_COATS = {"body/tier0", "body/tier1", "body/tuft"};
-    private final Look.Form large, small, least;
+    private final Look.Form large, small;
 
     /** What he is doing, for whoever draws him large. {@code how}: see {@link com.windykindy49.dreamrift.bed.entity.BogeyEntity}, or {@link #ROARS}. */
     public static final class Pose {
@@ -36,7 +35,6 @@ public final class BogeyLook {
     public BogeyLook(EntityRendererFactory.Context ctx) {
         this.large = new Look.Form(ctx.getPart(Look.layer("bogey")));
         this.small = new Look.Form(ctx.getPart(Look.layer("bogle")));
-        this.least = new Look.Form(ctx.getPart(Look.layer("bogling")));
     }
 
     private static float mix(float t, float a, float b) {
@@ -226,21 +224,12 @@ public final class BogeyLook {
 
     // ------------------------------------------------------------------ small
     /** Draws him small, standing at nought. {@code whole}: with everything that belongs to him, or only what is left of him in the end. */
-    public void small(Pose p, boolean whole, MatrixStack m, VertexConsumerProvider to, int light, int overlay) {
-        this.little(this.small, 1.0F, LITTLE, LITTLE_GLOW, p, whole, m, to, light, overlay);
-    }
-
-    /** Draws him as he goes at somebody's heels: no higher than a cat, and in pixels as large as a cat's, with a form of its own for that. */
-    public void least(Pose p, MatrixStack m, VertexConsumerProvider to, int light, int overlay) {
-        this.little(this.least, 0.5F, LEAST, LEAST_GLOW, p, true, m, to, light, overlay);
-    }
-
-    /** {@code u}: how much of the way a part goes in the small form it goes in this one. */
-    private void little(Look.Form f, float u, Identifier skin, Identifier glow, Pose p, boolean whole, MatrixStack m, VertexConsumerProvider to, int light, int overlay) {
+    public void small(Pose p, float size, boolean whole, MatrixStack m, VertexConsumerProvider to, int light, int overlay) {
         m.push();
+        m.scale(size, size, size);
         Look.stand(m);
-        f.rest();
-        ModelPart body = f.part("body"), face = f.part("body/face"), jaw = f.part("body/face/jaw");
+        Look.Form f = this.small.rest();
+        ModelPart body = f.part("body"), face = f.part("body/face"), jaw = f.part("body/face/jaw"), ll = f.part("body/face/eye_l/lid_l"), lr = f.part("body/face/eye_r/lid_r");
         ModelPart al = f.part("body/arm_l"), ar = f.part("body/arm_r"), pl = f.part("body/foot_l"), pr = f.part("body/foot_r"), hl = f.part("body/horn_l"), hr = f.part("body/horn_r");
         float a = p.age, breath = sin(a * 0.11F), runs = 1.0F - p.leans, step = sin(p.gone * 3.1415927F);
         for (ModelPart q : new ModelPart[]{hl, hr, al, ar, pl, pr}) {
@@ -249,7 +238,7 @@ public final class BogeyLook {
         f.part("body/face/chalk").visible = p.drawn != 0;
         pl.pitch = 0.75F * step * runs;
         pr.pitch = -0.75F * step * runs;
-        body.pivotY -= 2.2F * u * Math.abs(step) * runs;
+        body.pivotY -= 2.2F * Math.abs(step) * runs;
         body.roll = 0.10F * step * runs;
         body.pitch = 0.12F * runs;
         al.pitch += -0.9F * step * runs + 0.06F * breath;
@@ -271,47 +260,37 @@ public final class BogeyLook {
             lids = Math.max(lids, 0.12F);
         } else if (p.how == SULKS) {
             float k = Look.ease(p.into / 8.0F);
-            body.pivotY += 1.4F * u * k;
+            body.pivotY += 1.4F * k;
             body.pitch += 0.16F * k;
             al.pitch = mix(k, al.pitch, -0.9F);
             ar.pitch = mix(k, ar.pitch, -0.9F);
             al.roll = mix(k, al.roll, 0.5F);
             ar.roll = mix(k, ar.roll, -0.5F);
-            jaw.pivotY += 0.6F * u * k;
+            jaw.pivotY += 0.6F * k;
             sad = k;
             lids = Math.max(lids, 0.35F * k);
             // now and then his shoulders go up and down
-            body.pivotY -= 0.5F * u * k * Math.max(0.0F, sin(a * 0.45F)) * (sin(a * 0.05F) > 0.2F ? 1.0F : 0.0F);
+            body.pivotY -= 0.5F * k * Math.max(0.0F, sin(a * 0.45F)) * (sin(a * 0.05F) > 0.2F ? 1.0F : 0.0F);
         } else if (p.how == LAUGHS) {
             float ha = Math.abs(sin(a * 0.75F));
             body.pitch -= 0.16F;
             body.yScale = 0.95F + 0.10F * ha;
-            jaw.pivotY += u * (1.0F + 1.2F * ha);
+            jaw.pivotY += 1.0F + 1.2F * ha;
             al.roll = 0.35F;
             ar.roll = -0.35F;
             al.pitch = ar.pitch = -0.75F - 0.12F * ha;
             lids = 0.0F;
         }
-        boolean laughs = p.how == LAUGHS && whole;
-        if (f == this.least) {
-            // (his eyes are of two rows each, and shut in two steps)
-            for (String side : new String[]{"l", "r"}) {
-                f.part("body/face/eye_" + side + "/shut_" + side + "_a").visible = !laughs && lids > 0.3F;
-                f.part("body/face/eye_" + side + "/shut_" + side + "_b").visible = laughs || lids > 0.75F;
-            }
-        } else {
-            ModelPart ll = f.part("body/face/eye_l/lid_l"), lr = f.part("body/face/eye_r/lid_r");
-            ll.pivotY += 0.8F * lids - (laughs ? 0.9F : 0.0F);
-            lr.pivotY += 0.8F * lids - (laughs ? 0.9F : 0.0F);
-            shuts(f, "body/face", lids, laughs);
-            ll.roll = p.how == LAUGHS ? 0.0F : -0.20F * sad + 0.05F;
-            lr.roll = p.how == LAUGHS ? 0.0F : 0.20F * sad - 0.05F;
-        }
+        ll.pivotY += 0.8F * lids - (p.how == LAUGHS && whole ? 0.9F : 0.0F);
+        lr.pivotY += 0.8F * lids - (p.how == LAUGHS && whole ? 0.9F : 0.0F);
+        shuts(f, "body/face", lids, p.how == LAUGHS && whole);
+        ll.roll = p.how == LAUGHS ? 0.0F : -0.20F * sad + 0.05F;
+        lr.roll = p.how == LAUGHS ? 0.0F : 0.20F * sad - 0.05F;
         hl.roll += 0.05F * sin(a * 0.13F);
         hr.roll -= 0.05F * sin(a * 0.13F + 1.0F);
         coats(f, LITTLE_COATS, a * 1.6F, 0.0F, Math.abs(step) * runs);
-        f.draw(m, to, skin, light, overlay);
-        VertexConsumer eyes = to.getBuffer(RenderLayer.getEyes(glow));
+        f.draw(m, to, LITTLE, light, overlay);
+        VertexConsumer eyes = to.getBuffer(RenderLayer.getEyes(LITTLE_GLOW));
         f.draw(m, eyes, Look.BRIGHT, OverlayTexture.DEFAULT_UV, 0.85F, 0.85F, 0.85F, 1.0F);
         m.pop();
     }
