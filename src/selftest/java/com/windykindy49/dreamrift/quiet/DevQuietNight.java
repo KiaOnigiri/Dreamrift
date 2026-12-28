@@ -106,6 +106,7 @@ final class DevQuietNight {
             first = Duty.of(one.getUuid());
             second = Duty.of(three.getUuid());
             check("beside one who may, one may as well: two chairs, one watch", Duty.of(two.getUuid()) == first && first.inside().size() == 2);
+            check("a chair on which somebody has nodded off is taken, and the one right beside it is not", !com.windykindy49.dreamrift.quiet.entity.SeatEntity.free(ow, chairA) && com.windykindy49.dreamrift.quiet.entity.SeatEntity.free(ow, chairA.south()) && com.windykindy49.dreamrift.quiet.entity.SeatEntity.free(ow, chairA.east()));
             check("another sleeper is another watch, at another place", second != first && second.island.place != first.island.place && Duty.all().size() == 2);
             check("the one is a smith, the other a cat", first.ward.shown.kind() == WardEntity.SMITH && second.ward.shown.kind() == WardEntity.CAT && second.ward.shown.colour() == -1);
             check("a whole night has eight hours", first.hours == 8 && second.hours == 8);
@@ -153,7 +154,8 @@ final class DevQuietNight {
         });
         after(1, () -> {
             note("who came by the hour: " + CAME + "; at the most " + most + " at a time");
-            check("at every hour somebody came", CAME.size() == 8 && CAME.values().stream().allMatch(m -> m.values().stream().mapToInt(Integer::intValue).sum() >= 4));
+            // (of the first hour only the end is counted here: those who come before the cat has woken are not)
+            check("at every hour somebody came", CAME.size() == 8 && CAME.entrySet().stream().allMatch(m -> m.getValue().values().stream().mapToInt(Integer::intValue).sum() >= (m.getKey() == 0 ? 1 : 4)));
             check("all nine kinds of them", CAME.values().stream().flatMap(m -> m.keySet().stream()).distinct().count() == 9);
             check("it is won", first.well && first.phase == Duty.ENDS);
             check("whoever was still about is gone", first.foes.isEmpty());
