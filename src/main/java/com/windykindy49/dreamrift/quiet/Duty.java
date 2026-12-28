@@ -575,6 +575,10 @@ public final class Duty {
             this.over();
             return;
         }
+        if (this.phase < READY && this.world.getServer().getTicks() % 20 == 0) {
+            // (whoever has been sung to sleep for this is not to wake before it is all there: on a slow server that takes its time)
+            this.holds(from);
+        }
         switch (this.phase) {
             case LOOKS -> {
                 if (this.island.look(from)) {
