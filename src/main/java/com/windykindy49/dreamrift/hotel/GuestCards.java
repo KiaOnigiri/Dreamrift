@@ -108,7 +108,7 @@ public final class GuestCards {
                 double x = p.getX() + (back.x * Math.cos(a) - back.z * Math.sin(a)) * r, z = p.getZ() + (back.x * Math.sin(a) + back.z * Math.cos(a)) * r;
                 for (int dy = 1; dy >= -2; dy--) {
                     BlockPos b = BlockPos.ofFloored(x, p.getY() + dy, z);
-                    if (p.getWorld().getBlockState(b.down()).isSideSolidFullSquare(p.getWorld(), b.down(), net.minecraft.util.math.Direction.UP)
+                    if (com.windykindy49.dreamrift.core.Ground.firm(p.getWorld(), b.down())
                         && com.windykindy49.dreamrift.core.Ground.open(p.getWorld(), b) && com.windykindy49.dreamrift.core.Ground.open(p.getWorld(), b.up())) {
                         return Vec3d.ofBottomCenter(b);
                     }

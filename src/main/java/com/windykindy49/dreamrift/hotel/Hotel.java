@@ -527,7 +527,7 @@ public final class Hotel {
         double score = Double.MAX_VALUE;
         for (BlockPos b : walked) {
             double dist = Math.sqrt(b.getSquaredDistance(start));
-            if (dist < 4.0 || dist > 26.0 || !world.getBlockState(b.down()).isSideSolidFullSquare(world, b.down(), Direction.UP)) {
+            if (dist < 4.0 || dist > 26.0 || !Ground.firm(world, b.down())) {
                 continue;
             }
             // (where there is a carpet it is set in the carpet)
