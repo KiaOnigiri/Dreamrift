@@ -1,0 +1,136 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "from": [
+        7.75,
+        6.5,
+        13.7
+      ],
+      "to": [
+        8.25,
+        11.5,
+        13.9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            0.0,
+            0.5,
+            5.0
+          ]
+        },
+        "east": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            0.0,
+            0.2,
+            5.0
+          ]
+        },
+        "west": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            0.0,
+            0.2,
+            5.0
+          ]
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            5.0,
+            0.5,
+            5.2
+          ]
+        },
+        "down": {
+          "texture": "#t",
+          "uv": [
+            1.0,
+            5.0,
+            1.5,
+            5.2
+          ]
+        },
+        "south": {
+          "texture": "#t",
+          "uv": [
+            0.0,
+            0.0,
+            0.5,
+            5.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        7.5,
+        13.5
+      ],
+      "to": [
+        8.5,
+        8.5,
+        13.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#t",
+          "uv": [
+            2.0,
+            5.0,
+            3.0,
+            6.0
+          ]
+        },
+        "east": {
+          "texture": "#t",
+          "uv": [
+            2.0,
+            5.0,
+            2.2,
+            6.0
+          ]
+        },
+        "west": {
+          "texture": "#t",
+          "uv": [
+            2.0,
+            5.0,
+            2.2,
+            6.0
+          ]
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            3.0,
+            5.0,
+            4.0,
+            5.2
+          ]
+        },
+        "down": {
+          "texture": "#t",
+          "uv": [
+            4.0,
+            5.0,
+            5.0,
+            5.2
+          ]
+        }
+      }
+    }
+  ],
+  "textures": {
+    "t": "dreamrift:block/hotel_hand_second_small",
+    "particle": "dreamrift:block/hotel_hand_second_small"
+  }
+}

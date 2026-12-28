@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The textures of the companions: the cloud sheep, the collar as a thing in the hand and as a ring of light about its wearer."""
+"""The textures of the companions: the cloud sheep, and the collar as a thing in the hand."""
 import math, random, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
@@ -46,23 +46,6 @@ def sheep():
     box_uv(img, 0, 52, 3, 3, 3, fluff(0, 52))                     # the tail
     return img
 MISC['entity/cloud_sheep'] = sheep()
-
-# ---- the collar about its wearer: a ring seen from above, onirite green-blue with knots of thread
-def ring():
-    img = Image.new('RGBA', (16, 16), T)
-    px = img.load()
-    for y in range(16):
-        for x in range(16):
-            d = math.hypot(x - 7.5, y - 7.5)
-            if 5.6 <= d <= 7.2:
-                a = math.atan2(y - 7.5, x - 7.5)
-                knot = abs(math.sin(a * 3.0)) > 0.93
-                c = rgb('fff0b0') if knot else mix(rgb('5fe0d0'), rgb('b9fff0'), 0.5 + 0.5 * math.sin(a * 5.0))
-                px[x, y] = (c[0], c[1], c[2], 255 if knot else 215)
-            elif 5.0 <= d < 5.6 or 7.2 < d <= 7.8:
-                px[x, y] = (95, 224, 208, 70)
-    return img
-MISC['entity/companion_collar'] = ring()
 
 # ---- the collar in the hand: a loop of woven thread with a crystal of ripe onirite set in it
 def collar():

@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.hotel.block;
 
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.hotel.HotelBlocks;
 import com.windykindy49.dreamrift.hotel.HotelSounds;
 import com.windykindy49.dreamrift.hotel.waking.Pairs;
@@ -45,7 +46,7 @@ public class ThroughDoor extends HotelDoorBlock {
             all.hang(l.pair, pos);
             BlockPos other = all.other(l.pair, pos);
             l.link(other != null);
-            if (other != null && w.isChunkLoaded(other) && w.getBlockEntity(other) instanceof Leaf o) {
+            if (other != null && Ground.lies(w, other) && w.getBlockEntity(other) instanceof Leaf o) {
                 o.link(true);
             }
             if (other != null) {
@@ -62,7 +63,7 @@ public class ThroughDoor extends HotelDoorBlock {
             Pairs all = Pairs.of(w);
             BlockPos other = all.other(l.pair, pos);
             all.take(l.pair, pos);
-            if (other != null && w.isChunkLoaded(other) && w.getBlockEntity(other) instanceof Leaf o) {
+            if (other != null && Ground.lies(w, other) && w.getBlockEntity(other) instanceof Leaf o) {
                 o.link(false);
             }
         }
@@ -116,7 +117,7 @@ public class ThroughDoor extends HotelDoorBlock {
             BlockPos other = this.pair == null || !open && !this.was ? null : Pairs.of(w).other(this.pair, this.pos);
             if (open != this.was) {
                 this.was = open;
-                if (other != null && w.isChunkLoaded(other) && w.getBlockEntity(other) instanceof Leaf o && w.getBlockState(other).get(OPEN) != open) {
+                if (other != null && Ground.lies(w, other) && w.getBlockEntity(other) instanceof Leaf o && w.getBlockState(other).get(OPEN) != open) {
                     o.was = open;
                     for (BlockPos p : new BlockPos[]{other, other.up()}) {
                         BlockState s = w.getBlockState(p);
@@ -134,7 +135,7 @@ public class ThroughDoor extends HotelDoorBlock {
                 this.before.clear();
                 return;
             }
-            if (!w.isChunkLoaded(other)) {
+            if (!Ground.lies(w, other)) {
                 // (the ground behind the other one is asked for as long as this one stands open; till it is there, the doorway is dark and leads through itself)
                 w.getChunkManager().addTicket(AHEAD, new net.minecraft.util.math.ChunkPos(other), 2, new net.minecraft.util.math.ChunkPos(other));
                 this.before.clear();

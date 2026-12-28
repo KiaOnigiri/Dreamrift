@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.hotel.block;
 
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.hotel.HotelBlocks;
 import com.windykindy49.dreamrift.hotel.HotelNet;
 import com.windykindy49.dreamrift.hotel.HotelSounds;
@@ -409,7 +410,7 @@ public final class Late {
                     to.add(st.get(RIGHT) == Reach.EDGE ? p.offset(f.rotateYCounterclockwise()) : p.offset(f));
                 }
                 for (BlockPos q : to) {
-                    if (world.isChunkLoaded(q) && world.getBlockState(q).getBlock() instanceof Wire && all.add(q)) {
+                    if (Ground.lies(world, q) && world.getBlockState(q).getBlock() instanceof Wire && all.add(q)) {
                         open.add(q);
                     }
                 }

@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.hotel.waking;
 
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.hotel.GuestCards;
 import com.windykindy49.dreamrift.hotel.HotelGuest;
@@ -58,7 +59,7 @@ public final class Watch {
             Identifier id = Identifier.tryParse(d.bodyWorld);
             ServerWorld w = id == null ? null : server.getWorld(RegistryKey.of(RegistryKeys.WORLD, id));
             Vec3d body = new Vec3d(d.bodyX, d.bodyY, d.bodyZ);
-            if (w == null || !w.isChunkLoaded(BlockPos.ofFloored(body))) {
+            if (w == null || !Ground.lies(w, BlockPos.ofFloored(body))) {
                 continue;
             }
             Map<UUID, Long> told = TOLD.computeIfAbsent(p.getUuid(), k -> new HashMap<>());

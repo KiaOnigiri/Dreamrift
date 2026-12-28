@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.deep;
 
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.deep.block.BottomBlocks;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.Direction;
@@ -71,7 +72,7 @@ public final class Bed {
         if (!deep.isChunkLoaded(x >> 4, z >> 4)) {
             return true;                                                     // (as nobody sees it, it goes on as it was: the next time it is laid it is laid rightly)
         }
-        if (deep.getChunkManager().getWorldChunk(x >> 4, z >> 4) == null) {
+        if (!Ground.lies(deep, x >> 4, z >> 4)) {
             return false;
         }
         Sleeper.Column now = Sleeper.at(u, v, ocean.calm ? 1.0 : 0.0), was = Sleeper.at(u, v, ocean.calm ? 0.0 : 1.0);

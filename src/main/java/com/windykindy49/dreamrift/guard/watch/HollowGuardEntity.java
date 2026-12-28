@@ -2,6 +2,7 @@ package com.windykindy49.dreamrift.guard.watch;
 
 import com.windykindy49.dreamrift.core.Compat;
 import com.windykindy49.dreamrift.core.Deeds;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.Rules;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
@@ -1183,7 +1184,7 @@ public class HollowGuardEntity extends PathAwareEntity implements Dreamt {
         }
         this.dim(world);
         Vec3d at = this.follows() ? this.safe(world) : this.home;
-        if (!world.isChunkLoaded(BlockPos.ofFloored(at))) {
+        if (!Ground.lies(world, BlockPos.ofFloored(at))) {
             at = this.getPos();
         }
         float yaw = this.follows() ? this.getYaw() : this.homeYaw;

@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.hotel.wing;
 
+import com.windykindy49.dreamrift.core.Ground;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -104,7 +105,7 @@ public class RevolvingDoor extends Entity {
 
     /** Whether the stream is wide enough here for the door to stand in it and somebody to go by. */
     private static BlockPos ground(ServerWorld w, int x, int z) {
-        if (!PlaneField.stream(x, z) || !w.isChunkLoaded(x >> 4, z >> 4)) {
+        if (!PlaneField.stream(x, z) || !Ground.lies(w, x >> 4, z >> 4)) {
             return null;
         }
         BlockPos top = w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));

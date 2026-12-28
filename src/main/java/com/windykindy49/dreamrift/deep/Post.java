@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.deep;
 
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.deep.block.BottomBlocks;
 import com.windykindy49.dreamrift.deep.entity.StatueEntity;
 import com.windykindy49.dreamrift.deep.entity.TrainEntity;
@@ -79,7 +80,7 @@ public final class Post {
         }
         for (int who = 0; who < 4; who++) {
             BlockPos at = spot(ocean, who);
-            if (!deep.isChunkLoaded(at.getX() >> 4, at.getZ() >> 4)) {
+            if (!Ground.lies(deep, at.getX() >> 4, at.getZ() >> 4)) {
                 continue;
             }
             boolean lies = deep.getBlockState(at).isOf(DeepThings.ENVELOPE), ought = !given(ocean, who) && !carried(deep, ocean, who);
@@ -88,7 +89,7 @@ public final class Post {
             }
         }
         BlockPos box = box(ocean);
-        BlockState is = deep.isChunkLoaded(box.getX() >> 4, box.getZ() >> 4) ? deep.getBlockState(box) : null;
+        BlockState is = Ground.lies(deep, box.getX() >> 4, box.getZ() >> 4) ? deep.getBlockState(box) : null;
         if (is != null && is.isOf(DeepThings.MAILBOX)) {
             boolean ought = (ocean.post & FOUR) == FOUR && !given(ocean, POSTMAN) && !carried(deep, ocean, POSTMAN);
             if (is.get(BottomBlocks.Mailbox.FULL) != ought) {
@@ -115,13 +116,14 @@ public final class Post {
         if (given(ocean, LAMPLIGHTER)) {
             // the third of the lamps burns again
             BlockPos lamp = White.dark(ocean);
-            if (deep.isChunkLoaded(lamp.getX() >> 4, lamp.getZ() >> 4) && deep.getBlockState(lamp).isOf(Blocks.TINTED_GLASS)) {
+            if (Ground.lies(deep, lamp.getX() >> 4, lamp.getZ() >> 4) && deep.getBlockState(lamp).isOf(Blocks.TINTED_GLASS)) {
                 deep.setBlockState(lamp, DeepThings.LAMP.getDefaultState());
                 deep.playSound(null, lamp, net.minecraft.sound.SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 0.9F, 0.8F);
             }
         }
         BlockPos rails = new BlockPos(ocean.x() + TrainEntity.STANDS, White.TOP + 1, ocean.z() + White.RAILS);
-        if (DeepLife.there(deep, rails) && deep.getEntitiesByClass(TrainEntity.class, new Box(rails).expand(60.0, 12.0, 12.0), t -> !t.isRemoved()).isEmpty()) {
+        // (what it is made of when one runs against it reaches fifteen blocks to either side)
+        if (DeepLife.there(deep, rails) && DeepLife.there(deep, rails.west(16)) && DeepLife.there(deep, rails.east(16)) && deep.getEntitiesByClass(TrainEntity.class, new Box(rails).expand(60.0, 12.0, 12.0), t -> !t.isRemoved()).isEmpty()) {
             TrainEntity t = DeepThings.TRAIN.create(deep);
             t.refreshPositionAndAngles(rails.getX() + 0.5, White.TOP + 1, rails.getZ() + 0.5, -90.0F, 0.0F);
             t.aboard(ocean.post & 31);

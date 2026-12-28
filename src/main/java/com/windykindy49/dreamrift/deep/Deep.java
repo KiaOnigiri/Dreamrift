@@ -219,7 +219,7 @@ public final class Deep {
             }
             // up the stair one came down by, back onto the plane
             if (player.getY() > DeepField.STAIR_TOP - 1.5 && player.getX() - ocean.x() > DeepField.STAIR_FAR + 1.0 && may(player, server)) {
-                behindVeil(player, () -> Downflow.back(player));
+                behindVeil(player, () -> Downflow.readyBack(player), () -> Downflow.back(player));
                 continue;
             }
             // out over the edge of one's own ocean there is nothing at all: the water turns one round
@@ -244,6 +244,27 @@ public final class Deep {
     }
 
     // ---- coming and going
+    /** Whose ocean it is that one comes down into: one's own, or that of whoever went down a moment before. */
+    private static Ocean into(ServerPlayerEntity player, ServerWorld deep) {
+        if (lastDown != null && !lastDown.equals(player.getUuid()) && player.getServer().getTicks() - lastDownAt < FOLLOWS) {
+            Ocean theirs = Ocean.byIndex(lastDownOcean);
+            if (theirs != null && company(deep, theirs).size() < TOGETHER) {
+                return theirs;
+            }
+        }
+        return Ocean.of(player);
+    }
+
+    private static Vec3d pier(Ocean ocean) {
+        return new Vec3d(ocean.x() + DeepField.STAIR_FAR - 0.5, DeepField.STAIR_TOP - 1.0, ocean.z() + 0.5);
+    }
+
+    /** Whether the pier one would come out on lies ready. It is made ready by being asked for. */
+    static boolean ready(ServerPlayerEntity player) {
+        ServerWorld deep = world(player.getServer());
+        return deep == null || com.windykindy49.dreamrift.core.Ground.comes(deep, BlockPos.ofFloored(pier(into(player, deep))), 1);
+    }
+
     /** From the end of the stream that runs down, onto the pier: one's own, or that of whoever went down a moment before. */
     public static boolean arrive(ServerPlayerEntity player) {
         MinecraftServer server = player.getServer();
@@ -251,20 +272,11 @@ public final class Deep {
         if (deep == null || !SleepManager.isAsleep(player) || !may(player, server)) {
             return false;
         }
-        Ocean ocean = null;
-        if (lastDown != null && !lastDown.equals(player.getUuid()) && server.getTicks() - lastDownAt < FOLLOWS) {
-            Ocean theirs = Ocean.byIndex(lastDownOcean);
-            if (theirs != null && company(deep, theirs).size() < TOGETHER) {
-                ocean = theirs;
-            }
-        }
-        if (ocean == null) {
-            ocean = Ocean.of(player);
-        }
+        Ocean ocean = into(player, deep);
         lastDown = player.getUuid();
         lastDownAt = server.getTicks();
         lastDownOcean = ocean.index;
-        settle(player, ocean, new Vec3d(ocean.x() + DeepField.STAIR_FAR - 0.5, DeepField.STAIR_TOP - 1.0, ocean.z() + 0.5), 90.0F);
+        settle(player, ocean, pier(ocean), 90.0F);
         Diver diver = Diver.of(player);
         diver.newNight(player);
         Sonnik.learn(player, "deep_stream");
@@ -293,8 +305,11 @@ public final class Deep {
         Memory.sync(player);
     }
 
-    private record Behind(ServerPlayerEntity player, long at, World from, Runnable then) {
+    private record Behind(ServerPlayerEntity player, long at, World from, java.util.function.BooleanSupplier ready, Runnable then) {
     }
+
+    /** For how long the haze stays closed at the most till the place behind it lies ready. */
+    private static final int VEIL_WAITS = 240;
 
     /** How long the haze takes to close. */
     public static final int VEIL_CLOSES = 15;
@@ -302,9 +317,15 @@ public final class Deep {
 
     /** Does it once the haze has closed over them; what is asked while it is closing already is not done twice. */
     public static void behindVeil(ServerPlayerEntity player, Runnable then) {
+        behindVeil(player, () -> true, then);
+    }
+
+    /** As above, but the haze stays closed till the place behind it is ready, which is asked again and again: the server does not wait for it meanwhile. */
+    public static void behindVeil(ServerPlayerEntity player, java.util.function.BooleanSupplier ready, Runnable then) {
         if (!BEHIND.containsKey(player.getUuid())) {
             DeepNet.veil(player, true);
-            BEHIND.put(player.getUuid(), new Behind(player, player.getServer().getTicks() + VEIL_CLOSES, player.getWorld(), then));
+            ready.getAsBoolean();
+            BEHIND.put(player.getUuid(), new Behind(player, player.getServer().getTicks() + VEIL_CLOSES, player.getWorld(), ready, then));
             if (!player.hasVehicle()) {
                 // in the meantime one hangs where one is, and falls past nothing
                 player.setNoGravity(true);
@@ -321,8 +342,13 @@ public final class Deep {
         if (BEHIND.isEmpty()) {
             return;
         }
+        long now = server.getTicks();
         for (Behind b : new ArrayList<>(BEHIND.values())) {
-            if (b.at > server.getTicks()) {
+            boolean here = !b.player.isDisconnected() && b.player.isAlive() && b.player.getWorld() == b.from;
+            if (b.at > now || here && now < b.at + VEIL_WAITS && !b.ready.getAsBoolean()) {
+                if (b.at <= now && now % 8 == 0) {
+                    DeepNet.veil(b.player, true);
+                }
                 if (!b.player.hasVehicle()) {
                     b.player.setVelocity(b.player.getVelocity().multiply(0.7, 0.3, 0.7));
                     b.player.velocityModified = true;
@@ -330,7 +356,7 @@ public final class Deep {
             } else {
                 BEHIND.remove(b.player.getUuid());
                 b.player.setNoGravity(false);
-                if (!b.player.isDisconnected() && b.player.isAlive() && b.player.getWorld() == b.from) {
+                if (here) {
                     b.then.run();
                 }
             }

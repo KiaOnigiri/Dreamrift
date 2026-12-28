@@ -112,6 +112,7 @@ public final class DreamriftClient implements ClientModInitializer {
         com.windykindy49.dreamrift.client.OreGlint.init();
         com.windykindy49.dreamrift.client.SourceVeil.init();
         EntityModelLayerRegistry.registerModelLayer(com.windykindy49.dreamrift.client.model.CloudSheepModel.LAYER, com.windykindy49.dreamrift.client.model.CloudSheepModel::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(com.windykindy49.dreamrift.client.model.CollarModel.LAYER, com.windykindy49.dreamrift.client.model.CollarModel::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(com.windykindy49.dreamrift.client.model.NightmarelingModel.LAYER, com.windykindy49.dreamrift.client.model.NightmarelingModel::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(com.windykindy49.dreamrift.client.model.WhaleCalfModel.LAYER, com.windykindy49.dreamrift.client.model.WhaleCalfModel::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(com.windykindy49.dreamrift.client.model.FireflyModel.LAYER, com.windykindy49.dreamrift.client.model.FireflyModel::texturedModelData);
@@ -139,6 +140,7 @@ public final class DreamriftClient implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(DreamMothModel.LAYER, DreamMothModel::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(DrowserModel.LAYER, DrowserModel::texturedModelData);
         EntityModelLayerRegistry.registerModelLayer(SleeplessModel.LAYER, SleeplessModel::texturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(SleeplessModel.TOY, SleeplessModel::toyModelData);
         EntityRendererRegistry.register(ModEntities.DREAM_MOTH, MobRenderers.Moth::new);
         EntityRendererRegistry.register(ModEntities.DROWSER, MobRenderers.Drowser::new);
         EntityRendererRegistry.register(ModEntities.SLEEPLESS, MobRenderers.Sleepless::new);

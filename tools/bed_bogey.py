@@ -332,3 +332,64 @@ def _(f, g, v):
 SCALE['bogle'] = 14
 POSES['bogle'] = [{**SHUTS, 'lid_l': {'rot': (0, 0, -10)}, 'lid_r': {'rot': (0, 0, 10)}, 'jaw': {'move': (0, 1, 0)}},
                   {**SHUTS, 'horn_l': H, 'horn_r': H, 'arm_l': H, 'arm_r': H, 'foot_l': H, 'foot_r': H, 'chalk': H, 'lid_l': {'move': (0, -1, 0)}, 'lid_r': {'move': (0, -1, 0)}}]
+
+
+# ================================================================== and as he goes at somebody's heels: half of that again, and so with half as many pixels, for a pixel is as large on everybody
+m = Model('bogling', 64, 32)
+m.part('body', None, (0, 20, 0))
+m.part('tier0', 'body')
+m.box('tier0', 'fur0', (-4, -2, -3), (8, 5, 6))
+m.part('tier1', 'body')
+m.box('tier1', 'fur1', (-3, -6, -3), (6, 5, 6))
+m.part('tuft', 'body')
+m.box('tuft', 'fur2', (-2, -8, -2), (4, 3, 4))
+m.part('face', 'body', (0, -2, -3))
+m.box('face', 'mask', (-3, -3, -1), (6, 5, 1))
+for side, s in SIDES:
+    m.part('eye_' + side, 'face', (2 * s, -1, -1))
+    for n, y in (('a', -1), ('b', 0)):
+        m.part(f'shut_{side}_{n}', 'eye_' + side)
+        m.box(f'shut_{side}_{n}', f'shut_{n}' + Q(s), (-1, y, -0.2), (2, 1, 0), **K(s, f'shut_{n}'))
+    m.part('horn_' + side, 'body', (2.5 * s, -6, 0), (-12, 0, 26 * s))
+    m.box('horn_' + side, 'pencil_' + side, (-0.5, -4 if s > 0 else -3, -0.5), (1, 4 if s > 0 else 3, 1))
+    m.part('arm_' + side, 'body', (4 * s, -2, 0), (-12, 0, -20 * s))
+    m.box('arm_' + side, 'sleeve' + Q(s), (-1, 0, -1), (2, 5, 2), **K(s, 'sleeve'))
+    m.part('foot_' + side, 'body', (2 * s, 3, -1))
+    m.box('foot_' + side, 'paw' + Q(s), (-1, 0, -3), (2, 1, 3), **K(s, 'paw'))
+m.part('jaw', 'face', (0, 2, 0))
+m.box('jaw', 'chin', (-3, 0, -1), (6, 1, 1))
+m.part('chalk', 'face')
+m.box('chalk', 'chalk_moustache', (-3, 0, -1.2), (6, 1, 0))
+
+
+@m.body
+def _(f, g, v):
+    for i, fringe in enumerate((2, 2, 2)):
+        f.over(fur(f'less{i}', fringe, low=(0.8, 1.2, 1.8)[i], short=2), [f'fur{i}'])
+    f.over(fur('sleeve', 1, low=1.0, short=2), ['sleeve'])
+    f.over(lambda t: HIDE[2] if t.face == 'front' and t.fy == t.fh - 1 else None, ['sleeve'])
+    for n, base in (('mask', 1), ('chin', 2), ('paw', 1), ('shut_a', 2), ('shut_b', 1)):
+        f.over(hide('less' + n, base), [n])
+    g.boxes = dict(f.boxes)
+
+    def looks(t):
+        """A brow, an eye to a side, two by two, with a pupil by his nose; and lowest his mouth, with a tooth here and there."""
+        if t.face != 'front':
+            return None
+        x, y = min(t.fx, 5 - t.fx), t.fy
+        if x < 2 and y in (1, 2):
+            c = 'k' if (x, y) == (1, 2) else 'o' if (x, y) == (0, 2) else 'y'
+            if c != 'k':
+                g.px[t.u, t.v] = tuple(EYE[c][:3]) + (255,)
+            return EYE[c]
+        return HIDE[3] if y == 0 and x < 2 else (TEETH[4] if t.fx in (1, 4) else VOID[1]) if y == 4 else None
+    f.over(looks, ['mask'])
+    f.over(lambda t: CLAW[3] if t.face == 'front' else None, ['paw'])
+    for n, r in (('pencil_l', YELLOW), ('pencil_r', RED)):
+        f.over(lambda t: LEAD_[0] if t.face == 'top' or t.fy == 0 and t.face != 'bottom' else WOOD_[2] if t.fy == 1 else r[2], [n])
+    f.over(lambda t: CHALK_[1] if t.face == 'front' and t.fx not in (2, 3) else 'clear', ['chalk_moustache'])
+
+
+SHUTS_ = {f'shut_{side}_{n}': H for side in 'lr' for n in 'ab'}
+SCALE['bogling'] = 16
+POSES['bogling'] = [{**SHUTS_}, {'shut_l_b': H, 'shut_r_b': H, 'jaw': {'move': (0, 1, 0)}, 'chalk': H}]

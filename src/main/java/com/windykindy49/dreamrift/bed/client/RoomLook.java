@@ -52,7 +52,7 @@ import org.joml.Vector3f;
  * stands in the air as well as on the floor. Before all of it come the shadows of those who are here (see {@link Shadows}).
  */
 public final class RoomLook {
-    private static final Identifier WINDOW = Dreamrift.id("textures/misc/bed_window.png"), MOTE = Dreamrift.id("textures/misc/bed_halo.png");
+    private static final Identifier WINDOW = Dreamrift.id("textures/misc/bed_window.png");
     private static final Identifier DOOR = Dreamrift.id("textures/block/bed_paint_white.png"), BRASS = Dreamrift.id("textures/block/bed_metal_brass.png"), STEEL = Dreamrift.id("textures/block/bed_metal_steel.png"),
         TIE = Dreamrift.id("textures/block/bed_wood_cherry.png");
     /** The window, in the measure of the room: its sides and how far north its glass is. */
@@ -439,10 +439,9 @@ public final class RoomLook {
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);
         RenderSystem.depthMask(false);
-        RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
-        RenderSystem.setShaderTexture(0, MOTE);
+        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
         BufferBuilder b = Tessellator.getInstance().getBuffer();
-        b.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+        b.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
         Vector3f u = ctx.camera().getVerticalPlane(), d = ctx.camera().getDiagonalPlane();
         Matrix4f p = m.peek().getPositionMatrix();
         // the air is parted into cells of six blocks; those near by have some specks each
@@ -458,14 +457,15 @@ public final class RoomLook {
                             continue;
                         }
                         double rx = px - in.x, ry = py - in.y, rz = pz - in.z, q = Math.sqrt(rx * rx + ry * ry + rz * rz);
-                        float s = 0.018F + 0.03F * a, fade = (float)MathHelper.clamp((30.0 - q) / 12.0, 0.0, 1.0) * (0.35F + 0.65F * Math.max(0.0F, MathHelper.sin(t * (0.02F + 0.03F * c) + e * 6.28F)));
-                        int alpha = (int)(fade * 210.0F * Math.min(1.0F, open * 4.0F));
-                        if (alpha < 6 || q < 0.4) {
+                        // (a pixel each, or half of one)
+                        float s = a > 0.6F ? 0.03125F : 0.015625F, fade = (float)MathHelper.clamp((30.0 - q) / 12.0, 0.0, 1.0) * (0.35F + 0.65F * Math.max(0.0F, MathHelper.sin(t * (0.02F + 0.03F * c) + e * 6.28F)));
+                        int alpha = Math.round(fade * Math.min(1.0F, open * 4.0F) * 4.0F) * 50;
+                        if (alpha == 0 || q < 0.4) {
                             continue;
                         }
                         for (int v = 0; v < 4; v++) {
                             float i = v == 0 || v == 3 ? -s : s, j = v < 2 ? -s : s;
-                            b.vertex(p, (float)rx + d.x * i + u.x * j, (float)ry + d.y * i + u.y * j, (float)rz + d.z * i + u.z * j).texture(i < 0 ? 0.0F : 1.0F, j < 0 ? 1.0F : 0.0F).color(255, 226, 168, alpha).next();
+                            b.vertex(p, (float)rx + d.x * i + u.x * j, (float)ry + d.y * i + u.y * j, (float)rz + d.z * i + u.z * j).color(255, 226, 168, alpha).next();
                         }
                     }
                 }

@@ -189,7 +189,7 @@ public final class PlayerDreams {
                 // if the chest can be looked into now, it is; otherwise it is remembered as it was when last opened
                 ServerWorld world = player.getServer().getWorld(RegistryKey.of(RegistryKeys.WORLD, new Identifier(chest.getString("world"))));
                 BlockPos pos = BlockPos.fromLong(chest.getLong("pos"));
-                if (world != null && world.isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4)) {
+                if (world != null && Ground.lies(world, pos.getX() >> 4, pos.getZ() >> 4)) {
                     if (world.getBlockEntity(pos) instanceof Inventory inv) {
                         chest.put("items", contents(inv));
                     } else {

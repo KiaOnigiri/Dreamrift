@@ -1,5 +1,6 @@
 package com.windykindy49.dreamrift.hotel.waking;
 
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.hotel.Decor;
 import com.windykindy49.dreamrift.hotel.Hotel;
 import com.windykindy49.dreamrift.hotel.HotelBlocks;
@@ -400,7 +401,7 @@ public final class Lodging {
             }
             ServerWorld w = world(server, g.world);
             BlockPos at = BlockPos.ofFloored(g.x, g.y, g.z);
-            if (!w.isChunkLoaded(at) || !w.shouldTickEntity(at)) {
+            if (!Ground.lies(w, at) || !w.shouldTickEntity(at)) {
                 // (nobody is there to see it come back; it comes when somebody is)
                 continue;
             }

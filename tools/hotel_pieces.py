@@ -1300,19 +1300,20 @@ if __name__ == '__main__':
     print(len(ALL), 'pieces')
 
 # ================================================================================================ what turns
-@piece('hand', hour={'k': 'hour'}, minute={'k': 'minute'}, second={'k': 'second'}, lift={'k': 'lift'})
-def hand(name, k):
-    """The hands of the clock and the hand of the dial over the lift: each points straight up, and is turned about the middle of its face (client)."""
+@piece('hand', hour={'k': 'hour'}, minute={'k': 'minute'}, second={'k': 'second'}, hour_small={'k': 'hour', 'small': True}, minute_small={'k': 'minute', 'small': True}, second_small={'k': 'second', 'small': True}, lift={'k': 'lift'})
+def hand(name, k, small=False):
+    """The hands of the clock on the wall and of the clock as tall as a man, whose dial is smaller, and the hand of the dial over the lift: each a pixel wide, and that of the
+    seconds half of one; pointing straight up, and turned about the middle of its face (client)."""
     p = Piece(name, 16, 191)
     ink = m_flat(IRON, 2.0, 'ink'); red = m_flat(DYE['red'], 6.0, 'redhand')
     if k == 'hour':
-        p.box((7.4, 7, 14.1), (8.6, 11, 14.35), ink, skip=('south',)); p.box((7, 10, 14.05), (9, 11, 14.3), ink, skip=('south',)); p.box((7.5, 11, 14.1), (8.5, 12, 14.35), ink, skip=('south',))
+        p.box((7.5, 7.5, 14.1), (8.5, 10.5 if small else 11.5, 14.35), ink, skip=('south',))
     elif k == 'minute':
-        p.box((7.6, 6.8, 13.9), (8.4, 13.4, 14.1), ink, skip=('south',))
+        p.box((7.5, 7.5, 13.9), (8.5, 11.5 if small else 13.5, 14.1), ink, skip=('south',))
     elif k == 'second':
-        p.box((7.8, 5.6, 13.75), (8.2, 13, 13.9), red, skip=('south',)); p.box((7.4, 7.4, 13.55), (8.6, 8.6, 13.75), brass, skip=('south',))
+        p.box((7.75, 6.5 if small else 5.5, 13.7), (8.25, 11.5 if small else 13.5, 13.9), red, skip=('south',)); p.box((7.5, 7.5, 13.5), (8.5, 8.5, 13.7), brass, skip=('south',))
     else:
-        p.box((7.6, 4, 14.25), (8.4, 10.2, 14.45), red, skip=('south',)); p.box((7, 3.6, 14.1), (9, 5, 14.4), brass, skip=('south',))
+        p.box((7.5, 4, 14.25), (8.5, 10, 14.45), red, skip=('south',)); p.box((7, 3, 14.1), (9, 5, 14.4), brass, skip=('south',))
     return p
 
 @piece('umbrella_open')

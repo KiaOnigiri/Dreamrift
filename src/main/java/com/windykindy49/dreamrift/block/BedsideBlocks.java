@@ -4,6 +4,7 @@ import com.windykindy49.dreamrift.core.DreamWorld;
 import com.windykindy49.dreamrift.core.Dreamer;
 import com.windykindy49.dreamrift.core.DreamerState;
 import com.windykindy49.dreamrift.core.Gaze;
+import com.windykindy49.dreamrift.core.Ground;
 import com.windykindy49.dreamrift.core.PlayerDreams;
 import com.windykindy49.dreamrift.core.SleepManager;
 import com.windykindy49.dreamrift.core.Sonnik;
@@ -241,7 +242,7 @@ public final class BedsideBlocks {
                 ServerWorld world = player.getServer().getWorld(RegistryKey.of(RegistryKeys.WORLD, new Identifier(m.getString("world"))));
                 BlockPos pos = BlockPos.fromLong(m.getLong("pos"));
                 // a mirror in a part of the world that is asleep is taken on trust
-                if (world != null && (!world.isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4) || world.getBlockState(pos).getBlock() instanceof WatchMirror)) {
+                if (world != null && (!Ground.lies(world, pos.getX() >> 4, pos.getZ() >> 4) || world.getBlockState(pos).getBlock() instanceof WatchMirror)) {
                     still.add(m);
                 }
             }
