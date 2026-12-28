@@ -47,9 +47,9 @@ for k, en, ru in [
 for k, en, ru in [
         ('own', 'Own number', 'Свой номер'), ('own.title', 'No. %s: %s', '№ %s: %s'), ('own.size.room', 'room', 'комната'), ('own.size.suite', 'suite', 'люкс'), ('own.size.penthouse', 'penthouse', 'пентхаус'),
         ('own.ask', 'Your number', 'Ваш номер'), ('own.ask.take', 'Take it', 'Взять'), ('own.ask.later', 'Later', 'Позже'), ('own.ask.any', 'Any from 1 to 9999', 'Любой от 1 до 9999'),
-        ('own.ask.free', 'No. %s is free', '№ %s свободен'), ('own.ask.taken', 'No. %s is taken', '№ %s занят'), ('own.ask.yours', 'No. %s is yours', '№ %s ваш'), ('own.ask.none', 'There is no No. %s in the house', '№ %s в отеле нет'),
+        ('own.ask.free', 'No. %s is free', '№ %s свободен'), ('own.ask.taken', 'No. %s is taken', '№ %s занят'), ('own.ask.yours', 'No. %s is yours', '№ %s ваш'), ('own.ask.none', 'The house has no No. %s', '№ %s в отеле нет'),
         ('own.larger', 'Make larger', 'Расширить'), ('own.larger.to', '%s, %s. Tips: %s, dreams: %s', '%s, %s. Чаевые: %s, грёзы: %s'),
-        ('own.plate', 'One more', 'Ещё одна'), ('own.plate.about', 'Plate for one more door', 'Табличка ещё на одну дверь'),
+        ('own.plate', 'More', 'Ещё'), ('own.plate.about', 'Plate for one more door', 'Табличка ещё на одну дверь'),
         ('own.second', 'Second', 'Второй'), ('own.second.about', 'Second key, for a friend. It can be taken back here', 'Второй ключ, для друга. Отозвать его можно здесь'),
         ('own.key', 'New', 'Новый'), ('own.key.about', 'A new key for you. The old one stops working', 'Новый ключ для вас. Старый перестанет подходить'),
         ('own.renumber', 'Another', 'Другой'), ('own.renumber.about', 'Another number. Everything inside stays as it is', 'Другой номер. Всё внутри останется как есть'),

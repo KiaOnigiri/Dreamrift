@@ -190,12 +190,13 @@ kKKk....kKKk
 def machine():
     img = new(256, 256)
     r = DYE['red']
-    for j in range(132):
+    H = 122
+    for j in range(H):
         for i in range(176):
             put(img, i, j, tone(r, 5.0 if j < 72 else 4.5))
-    frame(img, 1, 1, 174, 130, r, 8.0, 2.0); frame(img, 0, 0, 176, 132, BRASS, 8.0, 3.0); frame(img, 2, 2, 172, 128, r, 6.5, 3.0)
-    round_off(img, 0, 0, 176, 132)
-    for x, y in ((5, 5), (169, 5), (5, 125), (169, 125)):
+    frame(img, 1, 1, 174, H - 2, r, 8.0, 2.0); frame(img, 0, 0, 176, H, BRASS, 8.0, 3.0); frame(img, 2, 2, 172, H - 4, r, 6.5, 3.0)
+    round_off(img, 0, 0, 176, H)
+    for x, y in ((5, 5), (169, 5), (5, H - 7), (169, H - 7)):
         stud(img, x, y)
     # three lit windows, a cup behind each
     for k in range(3):
@@ -350,16 +351,10 @@ def arrows(img, r):
 
 def ledger():
     img = opened(DYE['green'], 57)
-    for x0 in (12, 152):
-        for k in range(8):                                                     # the lines guests write on
-            y = 40 + k * 17
-            for i in range(128):
-                put(img, x0 + i, y, blend(img.getpixel((x0 + i, y)), tone(DYE['light_blue'], 6), 0.55))
+    for x0 in (12, 152):                                                       # (the lines guests write on are ruled by the screen: the lists have other ones than the words)
         for i in range(128):
             for y in (20, 22):
                 put(img, x0 + i, y, blend(img.getpixel((x0 + i, y)), tone(DYE['red'], 6), 0.7))
-        for j in range(24, 164):
-            put(img, x0 + 98, j, blend(img.getpixel((x0 + 98, j)), tone(DYE['red'], 7), 0.45))
     arrows(img, DYE['green'])
     # a ribbon to keep the place
     for j in range(150, 180):
@@ -383,7 +378,7 @@ def number():
             x, y = 34 + i, 26 + j
             if i in (0, 107) and j in (0, 37):
                 continue
-            t = 6.0 + brush[j, i] * 0.5
+            t = 4.5 + brush[j, i] * 0.5                                        # (darker than the digits that stand on it)
             if j == 0 or i == 0:
                 t = 9.0
             elif j == 37 or i == 107:

@@ -313,19 +313,20 @@ def own_sheet():
             for i, ch in enumerate(row):
                 if ch == '#':
                     put(img, ox + 2 + i, 2 + j, ink)
-    # ---- the little board by the inner door: its head (21), one row (23), its foot (7)
-    planks(img, 352, 0, 160, 51, MAH, 4.2, 31, 23)
+    # ---- the little board by the inner door, wide enough for where a door stands: its head (21), one row (23), its foot (7)
+    bx, by, bw = 312, 16, 196
+    planks(img, bx, by, bw, 51, MAH, 4.2, 31, 23)
     for j in range(51):
-        for i, t in ((0, 1.0), (1, 7.0), (2, 5.5), (157, 2.5), (158, 1.5), (159, 0.5)):
-            put(img, 352 + i, j, tone(MAH, t))
-    for i in range(160):
-        put(img, 352 + i, 0, tone(MAH, 1.0)); put(img, 352 + i, 50, tone(MAH, 0.5))
-        if 0 < i < 159:
-            put(img, 352 + i, 1, tone(MAH, 8.0)); put(img, 352 + i, 49, tone(MAH, 1.5))
-    brass_line(img, 354, 17, 156)
-    for x, y in ((356, 4), (506, 4)):
+        for i, t in ((0, 1.0), (1, 7.0), (2, 5.5), (bw - 3, 2.5), (bw - 2, 1.5), (bw - 1, 0.5)):
+            put(img, bx + i, by + j, tone(MAH, t))
+    for i in range(bw):
+        put(img, bx + i, by, tone(MAH, 1.0)); put(img, bx + i, by + 50, tone(MAH, 0.5))
+        if 0 < i < bw - 1:
+            put(img, bx + i, by + 1, tone(MAH, 8.0)); put(img, bx + i, by + 49, tone(MAH, 1.5))
+    brass_line(img, bx + 2, by + 17, bw - 4)
+    for x, y in ((bx + 4, by + 4), (bx + bw - 6, by + 4)):
         stud(img, x, y)
-    round_off(img, 352, 0, 160, 51)
+    round_off(img, bx, by, bw, 51)
     # ---- the slip on which the Porter answers
     for j in range(19):
         for i in range(168):
