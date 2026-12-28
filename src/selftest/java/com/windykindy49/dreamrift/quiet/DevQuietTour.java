@@ -101,6 +101,10 @@ public final class DevQuietTour {
     public static void sits(ServerPlayerEntity p) {
         BlockPos c = CHAIRS[who(p)];
         ServerWorld w = p.getServer().getOverworld();
+        // (the game on the other side clicks about, and may have sat down by itself, or be crouching)
+        say(p, "before the chair: rides " + p.getVehicle() + ", crouches " + p.isSneaking() + ", free " + SeatEntity.free(w, c));
+        p.stopRiding();
+        p.setSneaking(false);
         say(p, "sits down: " + (w.getBlockState(c).contains(ChairBlock.FACING) && SeatEntity.sit(p, c, w.getBlockState(c).get(ChairBlock.FACING).asRotation())));
     }
 
