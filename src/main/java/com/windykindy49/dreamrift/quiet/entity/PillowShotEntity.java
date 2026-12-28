@@ -168,7 +168,8 @@ public class PillowShotEntity extends Entity {
         for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, this.getBoundingBox().expand(BURSTS), this::hits)) {
             Vec3d off = e.getPos().subtract(this.getPos());
             double near = 1.0 - Math.min(1.0, off.length() / (BURSTS + 0.8));
-            if (near > 0.0 && com.windykindy49.dreamrift.guard.Foes.monster(e)) {
+            // (a large thought that lies about there would only go to pieces)
+            if (near > 0.0 && com.windykindy49.dreamrift.guard.Foes.monster(e, com.windykindy49.dreamrift.guard.Comer.Blow.DOWN)) {
                 PillowItem.lands(world, this, null, e, off.lengthSquared() < 0.01 ? this.getVelocity() : off, (float)(0.45 + 0.55 * near) * (float)(BLOWS / PillowItem.HARM));
                 // (down in its wings: whatever flies comes down with it)
                 if (e instanceof MosquitoEntity m) {
