@@ -95,6 +95,13 @@ final class DevQuietGoods {
         return e.damage(p.getDamageSources().playerAttack(p), much);
     }
 
+    /** How much of it there is in the pockets one dreams with. */
+    private static int slept(net.minecraft.item.Item what) {
+        PlayerInventory dream = new PlayerInventory(p);
+        dream.readNbt(DreamerState.of(p).dreamInventory);
+        return dream.count(what);
+    }
+
     private static List<ItemEntity> lying(net.minecraft.item.Item what) {
         return duty.world.getEntitiesByClass(ItemEntity.class, new Box(isl(0, 0, 0)).expand(24.0), e -> e.getStack().isOf(what));
     }
@@ -193,11 +200,17 @@ final class DevQuietGoods {
             duty.bares();
             check("a draught does it no good", duty.ward.left() < was - 0.03F);
             thief.discard();
+            had = slept(ModItems.DREAM);
+            DreamerState.of(p).asleep = true;
             duty.ward.gives(p, DreamerState.of(p));
-            PlayerInventory dream = new PlayerInventory(p);
-            dream.readNbt(DreamerState.of(p).dreamInventory);
-            had = dream.count(ModItems.DREAM);
-            check("he pays into the pockets one dreams with: " + had, had >= Sack.DREAMS);
+            Sack.pays(p);
+            check("as long as one sleeps yet he does not pay: it would melt with whatever else is there", slept(ModItems.DREAM) == had);
+            DreamerState.of(p).asleep = false;
+            Sack.pays(p);
+            int paid = slept(ModItems.DREAM) - had;
+            check("he pays into the pockets one dreams with: " + paid, paid >= Sack.DREAMS);
+            Sack.pays(p);
+            check("and once", slept(ModItems.DREAM) - had == paid);
             TradeOffer first = SandmanShop.offers(p).get(0);
             check("and asks less for a week: " + first.getOriginalFirstBuyItem().getCount() + " " + first.getAdjustedFirstBuyItem().getCount(), Quiet.favoured(p) && first.getAdjustedFirstBuyItem().getCount() < first.getOriginalFirstBuyItem().getCount());
         });

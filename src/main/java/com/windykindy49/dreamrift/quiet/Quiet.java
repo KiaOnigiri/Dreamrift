@@ -76,7 +76,7 @@ public final class Quiet {
         return d.memory.getCompound(DATA);
     }
 
-    private static NbtCompound peek(Dreamer d) {
+    static NbtCompound peek(Dreamer d) {
         return d == null ? new NbtCompound() : d.memory.getCompound(DATA);
     }
 
@@ -145,6 +145,7 @@ public final class Quiet {
                 p.removeStatusEffect(com.windykindy49.dreamrift.registry.ModEffects.WEARINESS);
                 p.resetStat(net.minecraft.stat.Stats.CUSTOM.getOrCreateStat(net.minecraft.stat.Stats.TIME_SINCE_REST));
             }
+            Sack.pays(p);
         }
     }
 
