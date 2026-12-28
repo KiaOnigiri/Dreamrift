@@ -327,12 +327,23 @@ public final class Elsewhere {
     }
 
     private static void comes(ServerPlayerEntity player, int plot) {
-        NightRun was = Rooms.run(player);
+        NightRun run = Rooms.run(plot), was = Rooms.run(player);
+        Dreamer d = DreamerState.of(player);
+        boolean home = d.home() == plot;
+        if (!home && (run == null || run.players().isEmpty())) {
+            // (the friend has woken meanwhile: one is where one was)
+            BedNet.crawl(player, BedNet.BACK, COATS);
+            return;
+        }
+        if (home && Rooms.lit(player.getServer(), d, plot) == null) {
+            // (somebody who stayed in one's own room has seen that night through, or it has cried: there is not another in the same sleep)
+            Rooms.leave(player);
+            return;
+        }
         if (was != null) {
             was.part(player);
         }
-        NightRun run = Rooms.run(plot);
-        if (DreamerState.of(player).home() == plot || run != null && (run.opened() & com.windykindy49.dreamrift.bed.room.Opened.WOOD) != 0) {
+        if (home || (run.opened() & com.windykindy49.dreamrift.bed.room.Opened.WOOD) != 0) {
             Rooms.settle(player, plot, AT_BACK[0], AT_BACK[1], AT_BACK[2], (float)AT_BACK[3], 0.0F);
         } else {
             // the friend's wardrobe is shut yet: one comes out where everybody does
