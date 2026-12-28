@@ -52,6 +52,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.village.Merchant;
 import net.minecraft.world.PersistentState;
 
 /**
@@ -208,6 +209,10 @@ public final class Lodging {
         }
         who.stopRiding();
         who.removeAllPassengers();
+        if (who instanceof Merchant m && m.getCustomer() != null) {
+            // (whoever was dealing with them would go on dealing with nobody, and what was sold would be for sale again afterwards)
+            m.setCustomer(null);
+        }
         door(w, who.getPos(), who.getYaw(), number, true);
         boolean great = who.getMaxHealth() > GREAT_LIFE || who.getType() == EntityType.WITHER || who.getType() == EntityType.ENDER_DRAGON;
         if (great || led(who, w)) {
