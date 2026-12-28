@@ -134,6 +134,14 @@ public final class Works {
         add(new Clear(box));
     }
 
+    /** Whatever is still to be done in this box is done now: something else is to be laid there, and would be taken away with what was there before. */
+    public static void settle(ServerWorld world, int[] box) {
+        for (Job j : touching(box)) {
+            finish(world, j);
+            HotelState.of(world.getServer()).cleared(j.box);
+        }
+    }
+
     /** Builds go before clearing. */
     static void addFirst(Job job) {
         JOBS.addFirst(job);

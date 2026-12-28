@@ -247,6 +247,12 @@ public final class Lodging {
         return new BlockPos(64 * i, 128, FAR);
     }
 
+    /** Where the corridor of this cell stands, from corner to corner. */
+    private static int[] box(RoomPlan plan, int cell) {
+        BlockPos at = cell(cell).add(-plan.sx / 2, -1, 0);
+        return new int[]{at.getX(), at.getY(), at.getZ(), at.getX() + plan.sx - 1, at.getY() + plan.sy - 1, at.getZ() + plan.sz - 1};
+    }
+
     private static boolean player(ServerWorld w, ServerPlayerEntity p, String number, long now) {
         RoomPlan plan = RoomPlans.plan("strange_corridor");
         Decor decor = plan == null ? null : RoomPlans.decor(plan.decor);
@@ -281,6 +287,8 @@ public final class Lodging {
             numbers.add(Integer.toString(i));
         }
         Collections.shuffle(numbers, new Random(now ^ p.getUuid().getLeastSignificantBits()));
+        // (somebody may have come out of this very corridor a moment ago, and it is still being taken down)
+        Works.settle(hotel, box(plan, cell));
         Room.lay(hotel, plan, decor, at, new ArrayList<>());
         int k = 0;
         for (RoomPlan.Spot s : plan.spots) {
@@ -352,8 +360,7 @@ public final class Lodging {
     private static void raze(Guest g) {
         RoomPlan plan = g.cell < 0 ? null : RoomPlans.plan("strange_corridor");
         if (plan != null) {
-            BlockPos at = cell(g.cell).add(-plan.sx / 2, -1, 0);
-            Works.clear(new int[]{at.getX(), at.getY(), at.getZ(), at.getX() + plan.sx - 1, at.getY() + plan.sy - 1, at.getZ() + plan.sz - 1});
+            Works.clear(box(plan, g.cell));
         }
     }
 
