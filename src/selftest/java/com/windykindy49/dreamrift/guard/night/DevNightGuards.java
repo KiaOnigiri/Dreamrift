@@ -23,7 +23,11 @@ import com.windykindy49.dreamrift.entity.SleeplessEntity;
 import com.windykindy49.dreamrift.entity.UninvitedEntity;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.shade.ShadeGuards;
+import com.windykindy49.dreamrift.guard.strange.Strange;
+import com.windykindy49.dreamrift.guard.watch.Watch;
 import com.windykindy49.dreamrift.plane.Plane;
+import com.windykindy49.dreamrift.quiet.QuietThings;
 import com.windykindy49.dreamrift.registry.ModBlocks;
 import com.windykindy49.dreamrift.registry.ModEffects;
 import com.windykindy49.dreamrift.registry.ModEntities;
@@ -994,6 +998,16 @@ public final class DevNightGuards {
             p.getInventory().clear();
             check("a spindle that stands guard is made of a dream spindle, copper and gold", () -> makes(NightGuards.SPINDLE_ITEM, 1, Items.AIR, ModItems.DREAM_SPINDLE, Items.AIR, Items.COPPER_INGOT, Items.GOLD_INGOT, Items.COPPER_INGOT, Items.COPPER_INGOT, Items.AIR, Items.COPPER_INGOT));
             check("it is set on the ground", () -> use(new ItemStack(NightGuards.SPINDLE_ITEM), at.down()).isAccepted() && low(at, ow).isOf(NightGuards.SPINDLE) && spindle(at).owner().equals(p.getUuid()) && spindle(at).left() == 0);
+            // ---- on what else than grass
+            BlockPos road = at.add(6, 0, 0);
+            List<BlockState> all = List.of(NightGuards.SPINDLE.getDefaultState(), NightGuards.MOON_TUB.getDefaultState(), ShadeGuards.STORYTELLER.getDefaultState(), Strange.SCARECROW.getDefaultState(),
+                Watch.STONE_OWL.getDefaultState(), QuietThings.THROWER.getDefaultState(), QuietThings.SINGER.getDefaultState(), QuietThings.CAT_POST.getDefaultState());
+            for (Block on : new Block[]{Blocks.STONE, Blocks.GLASS, Blocks.DIRT_PATH, Blocks.FARMLAND, Blocks.OAK_SLAB}) {
+                ow.setBlockState(road.down(), on.getDefaultState());
+                List<String> not = all.stream().filter(s -> !s.canPlaceAt(ow, road)).map(s -> s.getBlock().getTranslationKey()).toList();
+                check("all that stand guard as blocks stand on " + on.getTranslationKey() + (on == Blocks.OAK_SLAB ? " only if they can sit lower: " : ": ") + not, on == Blocks.OAK_SLAB ? not.size() == all.size() - 1 && Watch.STONE_OWL.getDefaultState().canPlaceAt(ow, road) : not.isEmpty());
+            }
+            ow.setBlockState(road.down(), Blocks.GRASS_BLOCK.getDefaultState());
             // ---- thread
             use(new ItemStack(ModItems.DREAM_THREAD, 3), at);
             check("a ball of dream thread is eight throws", spindle(at).left() == 8 && hand().getCount() == 2);

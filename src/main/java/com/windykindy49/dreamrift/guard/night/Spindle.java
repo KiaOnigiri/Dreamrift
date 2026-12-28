@@ -91,7 +91,7 @@ public class Spindle extends BlockWithEntity {
 
     @Override
     public boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
-        return sideCoversSmallSquare(world, pos.down(), Direction.UP);
+        return Grounds.bears(world, pos.down());
     }
 
     @Override

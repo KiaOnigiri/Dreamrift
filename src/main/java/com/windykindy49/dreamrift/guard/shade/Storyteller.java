@@ -5,6 +5,7 @@ import com.windykindy49.dreamrift.core.FirstDreamer;
 import com.windykindy49.dreamrift.core.Sonnik;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.night.Grounds;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
@@ -97,7 +98,7 @@ public class Storyteller extends BlockWithEntity {
 
     @Override
     public boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
-        return sideCoversSmallSquare(world, pos.down(), Direction.UP);
+        return Grounds.bears(world, pos.down());
     }
 
     @Override
