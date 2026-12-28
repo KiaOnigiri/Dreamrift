@@ -2,16 +2,30 @@ package com.windykindy49.dreamrift.quiet;
 
 import static com.windykindy49.dreamrift.DevSelfTest.after;
 import static com.windykindy49.dreamrift.DevSelfTest.check;
+import static com.windykindy49.dreamrift.DevSelfTest.until;
 import static com.windykindy49.dreamrift.quiet.DevQuiet.note;
 import static com.windykindy49.dreamrift.quiet.DevQuiet.ow;
 
 import com.windykindy49.dreamrift.DevSelfTest;
 import com.windykindy49.dreamrift.Dreamrift;
+import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.guard.Muster;
+import com.windykindy49.dreamrift.guard.shade.ShadeGuards;
+import com.windykindy49.dreamrift.guard.shade.StorytellerEntity;
+import com.windykindy49.dreamrift.guard.shade.Tales;
+import com.windykindy49.dreamrift.guard.strange.HungryRugBlock;
+import com.windykindy49.dreamrift.guard.strange.HungryRugEntity;
+import com.windykindy49.dreamrift.guard.strange.NowhereDoorEntity;
+import com.windykindy49.dreamrift.guard.strange.ScarecrowEntity;
+import com.windykindy49.dreamrift.guard.strange.Strange;
 import com.windykindy49.dreamrift.quiet.guards.PlushEntity;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
@@ -116,6 +130,108 @@ final class DevQuietStripes {
             }
             p.getInventory().clear();
             other.getInventory().clear();
+        });
+        late();
+    }
+
+    private static final List<ZombieEntity> FOES = new ArrayList<>();
+    private static int every, page, locked;
+    private static float was;
+
+    private static ZombieEntity foe(BlockPos at) {
+        ZombieEntity z = EntityType.ZOMBIE.create(ow);
+        z.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
+        z.setPersistent();
+        ow.spawnEntity(z);
+        FOES.add(z);
+        return z;
+    }
+
+    private static void done(BlockPos... of) {
+        for (BlockPos q : of) {
+            ow.setBlockState(q, Blocks.AIR.getDefaultState());
+        }
+        FOES.forEach(net.minecraft.entity.Entity::discard);
+        FOES.clear();
+    }
+
+    /** One of them is set down, and has fifteen nights to its name and red dye on it. */
+    private static void old(Block what, BlockPos at) {
+        sets(p, what, at);
+        for (int n = 0; n < Stripes.THIRD; n++) {
+            Stripes.served(ow, b, Set.of(p.getUuid()));
+        }
+        check("it goes about it grimly: " + what, dye(p, Items.RED_DYE, at) == ActionResult.SUCCESS && Stripes.knows(ow, at) && Stripes.grimly(ow, at));
+        p.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+    }
+
+    /** The five that came last: each does what it has learnt. */
+    private static void late() {
+        BlockPos rug = b.add(8, 0, 8), crow = b.add(8, 0, -8), door = b.add(-8, 0, 8), second = b.add(-18, 0, 8), tale = b.add(-8, 0, -8);
+        after(3, () -> {
+            DevSelfTest.night();
+            every = ScarecrowEntity.EVERY;
+            page = StorytellerEntity.PAGE;
+            locked = NowhereDoorEntity.LOCKED;
+            ScarecrowEntity.EVERY = 20;
+            StorytellerEntity.PAGE = 40;
+            NowhereDoorEntity.LOCKED = 20;
+            for (ServerPlayerEntity q : new ServerPlayerEntity[]{p, other}) {
+                // (nobody looks)
+                q.teleport(ow, b.getX() + 0.5, b.getY(), b.getZ() + 0.5, 0.0F, 90.0F);
+            }
+            old(Strange.HUNGRY_RUG, rug);
+        });
+        until("the rug has got used to the place", HungryRugEntity.FULL + 40, () -> ow.getBlockState(rug).get(HungryRugBlock.MOOD) == HungryRugBlock.Mood.HUNGRY);
+        after(1, () -> foe(rug).setPosition(rug.getX() + 1.3, rug.getY(), rug.getZ() + 0.5));
+        until("the rug reaches for one who only stands beside it", 60, () -> ow.getBlockState(rug).get(HungryRugBlock.MOOD) == HungryRugBlock.Mood.HOLDS);
+        after(1, () -> {
+            done(rug);
+            old(Strange.SCARECROW, crow);
+        });
+        after(30, () -> {
+            foe(crow.add(4, 0, 0));
+            foe(crow.add(6, 0, 0));
+        });
+        until("the scarecrow takes one, and the other shies away", 400, () -> FOES.stream().anyMatch(net.minecraft.entity.Entity::isRemoved) && FOES.stream().anyMatch(z -> !z.isRemoved() && Mind.of(z).way() == Mind.Way.TURNED));
+        after(1, () -> {
+            done(crow);
+            old(Strange.NOWHERE_DOOR, door);
+            sets(p, Strange.NOWHERE_DOOR, second);
+        });
+        after(60, () -> {
+            foe(door.add(0, 0, 4));
+            was = FOES.get(0).getHealth();
+        });
+        until("whoever has come out of the door is the worse for it", 700, () -> FOES.get(0).getHealth() < was && FOES.get(0).squaredDistanceTo(Vec3d.ofBottomCenter(second)) < 36.0);
+        after(1, () -> {
+            check("and does not know what they were after", Mind.of(FOES.get(0)).way() == Mind.Way.LOST);
+            done(door, second);
+            old(ShadeGuards.STORYTELLER, tale);
+            p.interactionManager.changeGameMode(net.minecraft.world.GameMode.CREATIVE);
+            ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
+            net.minecraft.nbt.NbtList pages = new net.minecraft.nbt.NbtList();
+            for (String one : new String[]{"There was once a house in which something walked about under the floor", "And whoever went to look did not come up again", "Till one night it knocked"}) {
+                pages.add(net.minecraft.nbt.NbtString.of(net.minecraft.text.Text.Serializer.toJson(net.minecraft.text.Text.literal(one))));
+            }
+            book.getOrCreateNbt().put("pages", pages);
+            book.getNbt().putString("title", "Under the Floor");
+            book.getNbt().putString("author", "Nobody");
+            p.setStackInHand(Hand.MAIN_HAND, book);
+            p.interactionManager.interactBlock(p, ow, book, Hand.MAIN_HAND, new BlockHitResult(Vec3d.ofCenter(tale).add(0.0, 0.5, 0.0), Direction.UP, tale, false));
+            p.interactionManager.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+            p.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+            foe(tale.add(4, 0, 0));
+        });
+        until("somebody sits down to a story that is none for children", 300, () -> Tales.listens(FOES.get(0)));
+        after(1, () -> was = FOES.get(0).getHealth());
+        until("a page of it hurts, and they listen on", 200, () -> FOES.get(0).getHealth() < was && Tales.listens(FOES.get(0)));
+        after(1, () -> {
+            done(tale);
+            ScarecrowEntity.EVERY = every;
+            StorytellerEntity.PAGE = page;
+            NowhereDoorEntity.LOCKED = locked;
+            p.getInventory().clear();
         });
     }
 }
