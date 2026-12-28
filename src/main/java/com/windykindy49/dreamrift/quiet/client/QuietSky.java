@@ -31,7 +31,7 @@ final class QuietSky {
     private static final Identifier MOON = Dreamrift.id("textures/environment/quiet_moon.png"), AWAKE = Dreamrift.id("textures/environment/quiet_moon_awake.png");
     private static final Identifier HANDS = Dreamrift.id("textures/environment/quiet_hands.png"), RING = Dreamrift.id("textures/environment/quiet_ring.png");
     private static final Identifier FAR = Dreamrift.id("textures/environment/quiet_far.png"), LIT = Dreamrift.id("textures/environment/quiet_far_lit.png"), CLOUD = Dreamrift.id("textures/environment/quiet_cloud.png");
-    private static final Identifier HALO = Dreamrift.id("textures/environment/moon_halo.png"), GLINT = Dreamrift.id("textures/environment/star_glint.png"), MIST = Dreamrift.id("textures/environment/mist.png");
+    private static final Identifier HALO = Dreamrift.id("textures/environment/quiet_halo.png"), STAR = Dreamrift.id("textures/environment/quiet_star.png"), SEA = Dreamrift.id("textures/environment/quiet_sea.png"), SUN = Dreamrift.id("textures/entity/quiet/sun.png");
     private static final float R = 100.0F, DEG = 0.017453292F;
     /** How high the moon hangs, in degrees; it is the same as {@link com.windykindy49.dreamrift.quiet.QuietNet#SKY}. */
     private static final float HIGH = 35.52F, SIZE = 25.0F;
@@ -162,23 +162,22 @@ final class QuietSky {
             stars.draw(matrices.peek().getPositionMatrix(), context.projectionMatrix(), GameRenderer.getPositionProgram());
             VertexBuffer.unbind();
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            begin(GLINT);
+            // (and some of them wink: they open and shut)
+            begin(STAR);
             for (int i = 0; i < BRIGHT.length; i++) {
                 float[] s = BRIGHT[i];
-                float a = (0.5F + 0.5F * MathHelper.sin(ticks * 0.05F * s[4] + s[3])) * night;
-                float warm = i % 4 == 0 ? 1.0F : 0.0F;
-                hang(matrices.peek().getPositionMatrix(), s[0], s[1], s[2], s[2], 0.0F, 0.92F, 0.93F - 0.1F * warm, 1.0F - 0.3F * warm, a, 0.0F, 0.0F, 1.0F, 1.0F);
+                float warm = i % 4 == 0 ? 1.0F : 0.0F, u = MathHelper.sin(ticks * 0.05F * s[4] + s[3]) > 0.2F ? 0.0F : 0.5F;
+                hang(matrices.peek().getPositionMatrix(), s[0], s[1], s[2], s[2], 0.0F, 0.92F, 0.93F - 0.1F * warm, 1.0F - 0.3F * warm, night, u, 0.0F, u + 0.5F, 1.0F);
             }
             end();
             matrices.pop();
         }
         float day = MathHelper.clamp((late - 436.0F) / 80.0F, 0.0F, 1.0F);
         if (day > 0.0F) {
-            // where the sun comes up
+            // where the sun comes up: it is as large as in the sky of the game
             RenderSystem.blendFuncSeparate(770, 1, 1, 0);
-            begin(HALO);
-            hang(m, 90.0F, -9.0F + day * 11.0F, 60.0F, 38.0F, 0.0F, 1.0F, 0.70F, 0.40F, day * 0.42F, 0.0F, 0.0F, 1.0F, 1.0F);
-            hang(m, 90.0F, -9.0F + day * 11.0F, 15.0F, 15.0F, 0.0F, 1.0F, 0.90F, 0.66F, day * 0.8F, 0.0F, 0.0F, 1.0F, 1.0F);
+            begin(SUN);
+            hang(m, 90.0F, -9.0F + day * 11.0F, 30.0F, 30.0F, 0.0F, 1.0F, 1.0F, 1.0F, day, 0.0F, 0.0F, 1.0F, 1.0F);
             end();
         }
         moon(m, late, night, ticks, delta);
@@ -226,9 +225,7 @@ final class QuietSky {
         float sway = struck < 1.0F ? MathHelper.sin(struck * 34.0F) * bright * 1.6F : 0.0F, there = 0.25F + 0.75F * night;
         RenderSystem.blendFuncSeparate(770, 1, 1, 0);
         begin(HALO);
-        float breath = 1.0F + MathHelper.sin(ticks * 0.02F) * 0.03F;
-        hang(m, 0.0F, HIGH, SIZE * 2.3F * breath, SIZE * 2.3F * breath, 0.0F, 0.62F, 0.72F, 1.0F, (0.34F + bright * 0.5F) * there, 0.0F, 0.0F, 1.0F, 1.0F);
-        hang(m, 0.0F, HIGH, SIZE * 1.45F, SIZE * 1.45F, 0.0F, 1.0F, 0.94F, 0.82F, (0.22F + bright * 0.5F) * there, 0.0F, 0.0F, 1.0F, 1.0F);
+        hang(m, 0.0F, HIGH, SIZE * 1.38F, SIZE * 1.38F, sway, 0.62F, 0.72F, 1.0F, (0.16F + bright * 0.34F) * there, 0.0F, 0.0F, 1.0F, 1.0F);
         end();
         if (struck < 1.0F) {
             // each stroke goes out from it in a ring
@@ -302,11 +299,11 @@ final class QuietSky {
     private static void mist(Matrix4f m, float late, Vec3d cam, float ticks) {
         float y = (float)Math.min(-6.0 - cam.y, -5.0);
         float[] radius = {0.0F, 45.0F, 100.0F, 170.0F, 260.0F}, thick = {1.0F, 1.0F, 0.85F, 0.45F, 0.0F};
-        begin(MIST);
+        begin(SEA);
         BufferBuilder buf = Tessellator.getInstance().getBuffer();
         for (int layer = 0; layer < 2; layer++) {
             float[] c = mix(at(layer == 0 ? 5 : 3, 180.0F, late), new float[]{0.62F, 0.68F, 0.90F}, layer == 0 ? 0.10F : 0.22F);
-            float tile = layer == 0 ? 120.0F : 52.0F, du = (float)(cam.x % tile / tile) + ticks * (layer == 0 ? 0.00022F : -0.00038F), dv = (float)(cam.z % tile / tile) + ticks * (layer == 0 ? 0.00014F : 0.0003F);
+            float tile = layer == 0 ? 320.0F : 192.0F, du = (float)(cam.x % tile / tile) + ticks * (layer == 0 ? 0.00022F : -0.00038F), dv = (float)(cam.z % tile / tile) + ticks * (layer == 0 ? 0.00014F : 0.0003F);
             float a = layer == 0 ? 0.62F : 0.34F, h = y - layer * 3.0F;
             for (int ring = 0; ring + 1 < radius.length; ring++) {
                 for (int s = 0; s < 24; s++) {
@@ -344,14 +341,15 @@ final class QuietSky {
         BufferBuilder buf = Tessellator.getInstance().getBuffer();
         buf.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
         float[] c = mix(LAMP, DAY, open);
-        float[] at = open > 0.0F ? new float[]{-1.75F, -0.75F, 0.75F, 1.75F} : new float[]{-4.2F, -0.45F, 0.45F, 4.2F}, a = {0.0F, light, light, 0.0F};
-        for (int s = 0; s < 48; s++) {
-            float a0 = s * 7.5F, a1 = a0 + 7.5F;
-            for (int k = 0; k < 3; k++) {
-                lid(buf, m, a0, at[k] * width(a0, wide, open), c, a[k]);
-                lid(buf, m, a0, at[k + 1] * width(a0, wide, open), c, a[k + 1]);
-                lid(buf, m, a1, at[k + 1] * width(a1, wide, open), c, a[k + 1]);
-                lid(buf, m, a1, at[k] * width(a1, wide, open), c, a[k]);
+        // (in two steps: the lashes, and what is between them)
+        for (int k = 0; k < 2; k++) {
+            float at = k == 1 ? open > 0.0F ? 1.0F : 0.5F : open > 0.0F ? 1.35F : 1.5F, a = k == 1 ? light : light * 0.4F;
+            for (int s = 0; s < 48; s++) {
+                float a0 = s * 7.5F, a1 = a0 + 7.5F;
+                lid(buf, m, a0, -at * width(a0, wide, open), c, a);
+                lid(buf, m, a0, at * width(a0, wide, open), c, a);
+                lid(buf, m, a1, at * width(a1, wide, open), c, a);
+                lid(buf, m, a1, -at * width(a1, wide, open), c, a);
             }
         }
         BufferRenderer.drawWithGlobalProgram(buf.end());

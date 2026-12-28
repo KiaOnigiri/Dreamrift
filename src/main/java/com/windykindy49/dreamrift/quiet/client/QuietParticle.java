@@ -10,10 +10,11 @@ import net.minecraft.particle.DefaultParticleType;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 
-/** What hangs in the air of such a night: the letters over a sleeper, the dark that stands up from the ground, moonlight, feathers, drops. */
+/**
+ * What hangs in the air of such a night: the letters over a sleeper, the dark that stands up from the ground, moonlight, feathers, drops. All of it is drawn as the game draws its own: a few whole pixels, and none of them half
+ * there. What comes out of nothing opens from a pixel or two, and goes back to them before it is gone.
+ */
 abstract class QuietParticle extends SpriteBillboardParticle {
-    protected float before, after;
-
     private QuietParticle(ClientWorld world, double x, double y, double z) {
         super(world, x, y, z);
         this.collidesWithWorld = false;
@@ -43,13 +44,12 @@ abstract class QuietParticle extends SpriteBillboardParticle {
 
     @Override
     public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT;
+        return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
     }
 
-    /** It shows itself, stays, and is gone: how far in, and for how long it goes. */
-    protected float shown(float in, float out) {
-        float f = (float)this.age / this.maxAge;
-        return MathHelper.clamp(Math.min(f / in, (1.0F - f) / out), 0.0F, 1.0F);
+    /** How far it is through its life. */
+    protected float far() {
+        return (float)this.age / this.maxAge;
     }
 
     @Override
@@ -68,36 +68,34 @@ abstract class QuietParticle extends SpriteBillboardParticle {
 
     abstract void goes();
 
-    /** A letter that goes up over a sleeper: the deeper the sleep the larger, the slower and the warmer. Of a snorer they come in jerks. */
+    /** A letter that goes up over a sleeper: large, slow and warm over a deep sleep, small and pale over a light one. Of a snorer they come in jerks. */
     static final class Letter extends QuietParticle {
-        private final float deep, sway, side, size, jerk;
+        private final float sway, side, size, jerk;
 
         Letter(ClientWorld world, double x, double y, double z, double deep, double jerk, double none, FabricSpriteProvider sprites) {
             super(world, x, y, z);
-            this.deep = MathHelper.clamp((float)deep, 0.0F, 1.0F);
+            float d = MathHelper.clamp((float)deep, 0.0F, 1.0F);
+            boolean large = d > 0.55F;
             this.jerk = (float)jerk;
             this.sway = this.random.nextFloat() * 6.28F;
             this.side = this.random.nextBoolean() ? 1.0F : -1.0F;
-            this.size = MathHelper.lerp(this.deep, 0.075F, 0.215F) * (0.9F + this.random.nextFloat() * 0.2F);
-            this.maxAge = (int)MathHelper.lerp(this.deep, 34.0F, 78.0F);
-            this.velocityY = MathHelper.lerp(this.deep, 0.030F, 0.019F);
+            this.size = large ? 0.19F : 0.15F;
+            this.maxAge = (int)MathHelper.lerp(d, 28.0F, 66.0F);
+            this.velocityY = MathHelper.lerp(d, 0.030F, 0.019F);
             // (cold and pale over a light sleep, like lamplight over a deep one)
-            this.setColor(MathHelper.lerp(this.deep, 0.66F, 1.0F), MathHelper.lerp(this.deep, 0.74F, 0.90F), MathHelper.lerp(this.deep, 0.98F, 0.62F));
-            this.setSprite(sprites.getSprites().get(this.deep > 0.55F ? this.random.nextInt(2) : 2 + this.random.nextInt(2)));
-            this.scale = 0.02F;
-            this.alpha = 0.0F;
+            this.setColor(MathHelper.lerp(d, 0.66F, 1.0F), MathHelper.lerp(d, 0.74F, 0.90F), MathHelper.lerp(d, 0.98F, 0.62F));
+            this.setSprite(sprites.getSprites().get(large ? this.random.nextInt(2) : 2 + this.random.nextInt(2)));
+            this.scale = this.size * 0.25F;
         }
 
         @Override
         void goes() {
             float t = this.age * 0.075F + this.sway;
-            this.velocityX = MathHelper.sin(t) * 0.0075 + this.side * 0.0035;
+            this.velocityX = MathHelper.sin(t) * 0.0075 + this.side * 0.0035 + (this.jerk > 0.0F ? MathHelper.sin(this.age * 0.9F) * 0.006 : 0.0);
             this.velocityZ = MathHelper.cos(t * 0.8F) * 0.005;
             this.velocityY *= 0.995;
-            this.angle = MathHelper.sin(t * 0.9F) * 0.22F * this.side + (this.jerk > 0.0F ? MathHelper.sin(this.age * 0.9F) * 0.06F : 0.0F);
-            float f = (float)this.age / this.maxAge;
-            this.scale = this.size * (0.35F + 0.65F * MathHelper.sin(Math.min(1.0F, f * 1.5F) * MathHelper.HALF_PI));
-            this.alpha = this.shown(0.14F, 0.42F) * MathHelper.lerp(this.deep, 0.62F, 0.96F);
+            // (it is up at once, as a note is; and at the end it is small again)
+            this.scale = this.size * MathHelper.clamp(Math.min(this.age / 4.0F, (this.maxAge - this.age) / 5.0F), 0.25F, 1.0F);
         }
 
         @Override
@@ -106,25 +104,26 @@ abstract class QuietParticle extends SpriteBillboardParticle {
         }
     }
 
-    /** The dark: it stands up from the ground, turns, and is gone. What light there is does not fall on it. */
+    /** The dark: it stands up from the ground in clots, and comes apart. What light there is does not fall on it. */
     static final class Mist extends QuietParticle {
-        private final float size, spin, thick;
+        private final FabricSpriteProvider sprites;
+        private final int kind;
 
         Mist(ClientWorld world, double x, double y, double z, double vx, double vy, double vz, FabricSpriteProvider sprites) {
             super(world, x, y, z);
+            this.sprites = sprites;
             this.velocityX = vx;
             this.velocityY = vy;
             this.velocityZ = vz;
-            this.maxAge = 34 + this.random.nextInt(26);
-            this.size = 0.34F + this.random.nextFloat() * 0.42F;
-            this.spin = (this.random.nextFloat() - 0.5F) * 0.05F;
-            this.angle = this.prevAngle = this.random.nextInt(4) * MathHelper.HALF_PI;
-            this.thick = 0.70F + this.random.nextFloat() * 0.3F;
-            this.setSprite(sprites);
-            float c = 0.8F + this.random.nextFloat() * 0.4F;
-            this.setColor(0.070F * c, 0.052F * c, 0.125F * c);
-            this.alpha = 0.0F;
-            this.scale = this.size * 0.4F;
+            this.maxAge = 26 + this.random.nextInt(24);
+            this.scale = 0.25F + this.random.nextInt(3) * 0.0625F;
+            this.kind = this.random.nextInt(2);
+            this.look();
+        }
+
+        private void look() {
+            float f = this.far();
+            this.setSprite(this.sprites.getSprites().get(f < 0.05F ? 4 : f < 0.12F ? 3 : f < 0.55F ? this.kind : f < 0.72F ? 2 : f < 0.88F ? 3 : 4));
         }
 
         @Override
@@ -132,10 +131,7 @@ abstract class QuietParticle extends SpriteBillboardParticle {
             this.velocityX *= 0.97;
             this.velocityZ *= 0.97;
             this.velocityY *= 0.985;
-            this.angle += this.spin;
-            float f = (float)this.age / this.maxAge;
-            this.scale = this.size * (0.4F + 0.9F * MathHelper.sin(f * MathHelper.HALF_PI));
-            this.alpha = this.shown(0.22F, 0.6F) * this.thick;
+            this.look();
         }
 
         @Override
@@ -144,21 +140,29 @@ abstract class QuietParticle extends SpriteBillboardParticle {
         }
     }
 
-    /** A crumb of moonlight. */
+    /** A crumb of moonlight: a spark that opens and winks, or a crescent. */
     static final class Moon extends QuietParticle {
-        private final float twinkle, size;
+        private final FabricSpriteProvider sprites;
+        private final int twinkle;
+        private final boolean crescent;
 
         Moon(ClientWorld world, double x, double y, double z, double vx, double vy, double vz, FabricSpriteProvider sprites) {
             super(world, x, y, z);
+            this.sprites = sprites;
             this.velocityX = vx + (this.random.nextDouble() - 0.5) * 0.02;
             this.velocityY = vy + 0.012;
             this.velocityZ = vz + (this.random.nextDouble() - 0.5) * 0.02;
             this.maxAge = 22 + this.random.nextInt(22);
-            this.size = 0.055F + this.random.nextFloat() * 0.06F;
-            this.twinkle = this.random.nextFloat() * 6.28F;
-            this.setSprite(sprites);
-            this.setColor(0.86F, 0.92F, 1.0F);
-            this.scale = this.size;
+            this.scale = 0.11F + this.random.nextFloat() * 0.04F;
+            this.twinkle = this.random.nextInt(12);
+            this.crescent = this.random.nextInt(4) == 0;
+            this.look();
+        }
+
+        private void look() {
+            float f = this.far();
+            int k = f < 0.12F ? 3 - (int)(f / 0.04F) : f > 0.64F ? Math.min(3, 1 + (int)((f - 0.64F) / 0.12F)) : !this.crescent && (this.age + this.twinkle) / 6 % 2 == 0 ? 1 : 0;
+            this.setSprite(this.sprites.getSprites().get(this.crescent && k < 2 ? 4 + k : k));
         }
 
         @Override
@@ -166,7 +170,7 @@ abstract class QuietParticle extends SpriteBillboardParticle {
             this.velocityX *= 0.95;
             this.velocityY = this.velocityY * 0.95 - 0.0008;
             this.velocityZ *= 0.95;
-            this.alpha = this.shown(0.1F, 0.5F) * (0.72F + 0.28F * MathHelper.sin(this.age * 0.7F + this.twinkle));
+            this.look();
         }
 
         @Override
@@ -187,7 +191,7 @@ abstract class QuietParticle extends SpriteBillboardParticle {
             this.velocityZ = vz * 1.6 + (this.random.nextDouble() - 0.5) * 0.12;
             this.collidesWithWorld = true;
             this.maxAge = 110 + this.random.nextInt(60);
-            this.scale = 0.085F + this.random.nextFloat() * 0.045F;
+            this.scale = 0.10F + this.random.nextFloat() * 0.04F;
             this.way = this.random.nextFloat() * 6.28F;
             this.wide = 0.018F + this.random.nextFloat() * 0.014F;
             this.setBoundingBoxSpacing(0.06F, 0.06F);
@@ -198,7 +202,7 @@ abstract class QuietParticle extends SpriteBillboardParticle {
         /** One of his: they are longer than a pillow has. */
         static Feather large(ClientWorld world, double x, double y, double z, double vx, double vy, double vz, FabricSpriteProvider sprites) {
             Feather f = new Feather(world, x, y, z, vx, vy, vz, sprites);
-            f.scale *= 1.9F;
+            f.scale *= 1.8F;
             return f;
         }
 
@@ -218,7 +222,6 @@ abstract class QuietParticle extends SpriteBillboardParticle {
                 this.velocityY = flung ? this.velocityY * 0.84 - 0.006 : -0.022 - 0.012 * Math.abs(MathHelper.sin(t));
                 this.angle += flung ? 0.16F : MathHelper.cos(t) * 0.075F;
             }
-            this.alpha = this.shown(0.01F, 0.12F);
         }
     }
 
@@ -231,10 +234,9 @@ abstract class QuietParticle extends SpriteBillboardParticle {
             this.velocityZ = vz * 0.9 + (this.random.nextDouble() - 0.5) * 0.05;
             this.collidesWithWorld = true;
             this.maxAge = 16 + this.random.nextInt(16);
-            this.scale = 0.045F + this.random.nextFloat() * 0.05F;
+            this.scale = 0.12F + this.random.nextFloat() * 0.04F;
             this.setBoundingBoxSpacing(0.04F, 0.04F);
             this.setSprite(sprites);
-            this.alpha = 0.85F;
         }
 
         @Override
@@ -245,7 +247,6 @@ abstract class QuietParticle extends SpriteBillboardParticle {
             if (this.onGround) {
                 this.markDead();
             }
-            this.alpha = this.shown(0.01F, 0.3F) * 0.85F;
         }
     }
 
@@ -260,8 +261,7 @@ abstract class QuietParticle extends SpriteBillboardParticle {
             this.velocityY = vy;
             this.velocityZ = vz;
             this.maxAge = 12;
-            this.scale = 0.30F;
-            this.setColor(0.93F, 0.97F, 1.0F);
+            this.scale = 0.40F;
             this.setSprite(sprites.getSprites().get(0));
             // (it is laid along its way as whoever looks at it sees that way)
             net.minecraft.client.render.Camera c = net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera();
@@ -274,28 +274,25 @@ abstract class QuietParticle extends SpriteBillboardParticle {
             this.velocityX *= 0.86;
             this.velocityY *= 0.86;
             this.velocityZ *= 0.86;
-            float f = (float)this.age / this.maxAge;
-            this.setSprite(this.sprites.getSprites().get(Math.min(this.sprites.getSprites().size() - 1, (int)(f * this.sprites.getSprites().size()))));
-            this.scale = 0.30F + 0.22F * f;
-            this.alpha = this.shown(0.06F, 0.6F) * 0.85F;
+            this.setSprite(this.sprites.getSprites().get(Math.min(this.sprites.getSprites().size() - 1, (int)(this.far() * this.sprites.getSprites().size()))));
         }
     }
 
     /** Dust from under the bed, in one piece. */
     static final class Fluff extends QuietParticle {
-        private final float spin, sway;
+        private final FabricSpriteProvider sprites;
+        private final float sway;
 
         Fluff(ClientWorld world, double x, double y, double z, double vx, double vy, double vz, FabricSpriteProvider sprites) {
             super(world, x, y, z);
+            this.sprites = sprites;
             this.velocityX = vx + (this.random.nextDouble() - 0.5) * 0.03;
             this.velocityY = vy + this.random.nextDouble() * 0.02;
             this.velocityZ = vz + (this.random.nextDouble() - 0.5) * 0.03;
-            this.maxAge = 34 + this.random.nextInt(26);
-            this.scale = 0.05F + this.random.nextFloat() * 0.045F;
-            this.spin = (this.random.nextFloat() - 0.5F) * 0.16F;
+            this.maxAge = 30 + this.random.nextInt(24);
+            this.scale = 0.11F + this.random.nextFloat() * 0.04F;
             this.sway = this.random.nextFloat() * 6.28F;
-            this.setSprite(sprites);
-            this.angle = this.prevAngle = this.random.nextFloat() * 6.28F;
+            this.setSprite(sprites.getSprites().get(this.random.nextInt(3)));
         }
 
         @Override
@@ -303,8 +300,9 @@ abstract class QuietParticle extends SpriteBillboardParticle {
             this.velocityX = this.velocityX * 0.93 + MathHelper.cos(this.age * 0.2F + this.sway) * 0.0016;
             this.velocityY = this.velocityY * 0.92 - 0.0014;
             this.velocityZ = this.velocityZ * 0.93 + MathHelper.sin(this.age * 0.17F + this.sway) * 0.0016;
-            this.angle += this.spin;
-            this.alpha = this.shown(0.08F, 0.4F) * 0.9F;
+            if (this.far() > 0.82F) {
+                this.setSprite(this.sprites.getSprites().get(3));
+            }
         }
     }
 
@@ -323,7 +321,7 @@ abstract class QuietParticle extends SpriteBillboardParticle {
             this.collidesWithWorld = true;
             this.setBoundingBoxSpacing(0.05F, 0.05F);
             this.maxAge = 40 + this.random.nextInt(34);
-            this.scale = 0.07F + this.random.nextFloat() * 0.035F;
+            this.scale = 0.11F + this.random.nextFloat() * 0.03F;
             this.kind = this.random.nextInt(2);
             this.turns = 0.24F + this.random.nextFloat() * 0.3F;
             this.setSprite(sprites.getSprites().get(this.kind * 3));
@@ -342,17 +340,21 @@ abstract class QuietParticle extends SpriteBillboardParticle {
             } else {
                 this.velocityX = this.velocityZ = 0.0;
             }
-            this.alpha = this.shown(0.04F, 0.25F);
         }
     }
 
-    /** What lies flat on a wall, on a floor, or on a ceiling. */
+    /** What lies flat on a wall, on a floor, or on a ceiling. It is only light, or less than that: one sees through it, and its pixels are as large as those of the wall. */
     private abstract static class Flat extends QuietParticle {
         protected final Direction on;
 
         Flat(ClientWorld world, double x, double y, double z, double side) {
             super(world, x, y, z);
             this.on = Direction.byId((int)side);
+        }
+
+        @Override
+        public ParticleTextureSheet getType() {
+            return ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT;
         }
 
         @Override
@@ -385,11 +387,11 @@ abstract class QuietParticle extends SpriteBillboardParticle {
         Spot(ClientWorld world, double x, double y, double z, double side, double shade, double none, FabricSpriteProvider sprites) {
             super(world, x, y, z, side);
             this.maxAge = 70 + this.random.nextInt(50);
-            this.scale = 0.12F + this.random.nextFloat() * 0.06F;
+            this.scale = 0.25F;
             this.pace = (this.random.nextFloat() - 0.5F) * 0.012F;
             this.setSprite(sprites.getSprites().get(Math.floorMod((int)shade, sprites.getSprites().size())));
             this.setColor(1.0F, 0.90F, 0.62F);
-            this.angle = this.prevAngle = (this.random.nextFloat() - 0.5F) * 0.7F;
+            this.alpha = 0.18F;
         }
 
         @Override
@@ -398,8 +400,8 @@ abstract class QuietParticle extends SpriteBillboardParticle {
             this.velocityX = way.getOffsetX() * this.pace;
             this.velocityZ = way.getOffsetZ() * this.pace;
             this.velocityY = this.on.getAxis().isVertical() ? 0.0 : Math.abs(this.pace) * 0.2;
-            this.angle += this.pace * 1.5F;
-            this.alpha = this.shown(0.25F, 0.35F) * 0.55F;
+            // (dim, then as light as it gets, and dim again)
+            this.alpha = this.age < 8 || this.age > this.maxAge - 8 ? 0.18F : 0.38F;
         }
     }
 
@@ -421,7 +423,7 @@ abstract class QuietParticle extends SpriteBillboardParticle {
             this.prevPosZ = this.z;
             this.setSprite(sprites.getSprites().get(0));
             this.setColor(0.80F, 0.84F, 1.0F);
-            this.alpha = 0.75F * this.strong;
+            this.alpha = 0.70F * this.strong;
         }
 
         private double snap(double v, int axis) {
@@ -430,9 +432,9 @@ abstract class QuietParticle extends SpriteBillboardParticle {
 
         @Override
         void goes() {
-            float f = (float)this.age / this.maxAge;
-            this.setSprite(this.sprites.getSprites().get(Math.min(this.sprites.getSprites().size() - 1, (int)(f * this.sprites.getSprites().size()))));
-            this.alpha = (1.0F - f * f) * 0.75F * this.strong;
+            int n = this.sprites.getSprites().size(), k = Math.min(n - 1, (int)(this.far() * n));
+            this.setSprite(this.sprites.getSprites().get(k));
+            this.alpha = (k < 2 ? 0.70F : k < n - 1 ? 0.45F : 0.22F) * this.strong;
         }
     }
 }

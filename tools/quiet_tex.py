@@ -243,57 +243,37 @@ def moonlight():
     for (x, y), c in {(12, 3): 6, (13, 9): 4, (2, 5): 5, (3, 14): 4, (12, 13): 5}.items():
         img.putpixel((x, y), LIGHT[c])
     for x, y in ((12, 2), (12, 4), (11, 3), (13, 3)):
-        img.putpixel((x, y), LIGHT[3][:3] + (190,))
+        img.putpixel((x, y), LIGHT[3])
     return img
+
+
+def about(cells, far):
+    """The places no farther than so many texels from these, and not of them: the light about a thing is of the thing's own shape, and of one tone."""
+    return {(x + i, y + j) for x, y in cells for i in range(-far, far + 1) for j in range(-far, far + 1) if abs(i) + abs(j) <= far + 1} - set(cells)
 
 
 @pic('entity/quiet/light')
 def light_drop():
+    """A drop of it, sixteen by sixteen; and by its side the air about it."""
     pal = {'o': LIGHT[2], 'b': LIGHT[4], 'w': LIGHT[7], 'l': LIGHT[5], 'd': LIGHT[1]}
-    return rows("""
-...o....
-...bo...
-..obbo..
-..owlb..
-.owwlbo.
-.bwwlbd.
-.obwlbd.
-..dbbd..""", pal)
-
-
-@pic('entity/quiet/light_glow')
-def light_glow():
-    img = new(32)
-    for y in range(32):
-        for x in range(32):
-            d = math.hypot(x - 15.5, y - 15.5) / 15.5
-            v = clamp(1.0 - d) ** 1.9 * 0.85
-            # in even steps, not a smear
-            v = math.floor(v * 9) / 9
-            if v > 0:
-                img.putpixel((x, y), (int(118 * v), int(156 * v), int(240 * v), 255))
+    img = new(32, 16)
+    cells = {(5 + x, 4 + y): pal[ch] for y, row in enumerate("""
+...b...
+..wbo..
+..wlo..
+.wwlbo.
+owwlbbd
+owllbbd
+.olbbd.
+..odd..""".strip().split()) for x, ch in enumerate(row) if ch != '.'}
+    for at_, c in cells.items():
+        img.putpixel(at_, c)
+    for x, y in about(cells, 1):
+        img.putpixel((16 + x, y), LIGHT[4])
     return img
 
 
 # ------------------------------------------------------------------------------------------------ in the air
-INK = rgb('1a1638', 210)
-
-
-def outlined(text, pal, ink=INK):
-    """A sign with a dark line about it, so that it is read against anything."""
-    img = rows(text, pal)
-    out = new(img.width + 2, img.height + 2)
-    for y in range(img.height):
-        for x in range(img.width):
-            if img.getpixel((x, y))[3]:
-                for dx in (-1, 0, 1):
-                    for dy in (-1, 0, 1):
-                        if dx == 0 or dy == 0:
-                            out.putpixel((x + 1 + dx, y + 1 + dy), ink)
-    out.alpha_composite(img, (1, 1))
-    return out
-
-
 _w = {'#': rgb('ffffff'), '+': rgb('d6d6de'), '-': rgb('b0b0c0')}
 LETTERS = ("""
 #######.
@@ -325,63 +305,116 @@ LETTERS = ("""
 
 @pic('particle/quiet_letter')
 def letters():
+    """White, with a tone or two of shade under every stroke, as the note of the game has it: what colour they are, the particle says."""
     out = []
     for t in LETTERS:
-        i = outlined(t, _w)
-        n = max(i.size)
-        q = new(n)
-        q.alpha_composite(i, ((n - i.width) // 2, (n - i.height) // 2))
+        i = rows(t, _w)
+        q = new(8)
+        q.alpha_composite(i, ((8 - i.width) // 2, (8 - i.height) // 2))
         out.append(q)
     return out
 
 
 @pic('particle/quiet_mist')
 def mist():
-    """The dark: clots with torn edges, in three depths."""
-    out = []
-    for k in range(4):
-        img = new(16)
-        for y in range(16):
-            for x in range(16):
-                dx, dy = (x - 7.5) / 7.8, (y - 7.5) / 7.8
-                a = math.atan2(dy, dx)
-                r = math.hypot(dx, dy) + (_smooth(x, y, 51 + k, 4) - 0.5) * 0.62 + math.sin(a * 3 + k * 1.7) * 0.07
-                if r < 0.86:
-                    deep = 0 if r > 0.66 else 1 if r > 0.42 else 2
-                    c = (235, 255, 214)[deep]
-                    img.putpixel((x, y), (c, c, c, (96, 176, 236)[deep]))
-        out.append(img)
-    return out
+    """The dark: a clot of it, another, and how it comes apart. Three tones, and no texel that is half there."""
+    p = {'a': rgb('07060f'), 'b': rgb('110d20'), 'c': rgb('1e1836')}
+    return [rows(t, p) for t in ("""
+..bc....
+.bbbcb..
+.abbbbc.
+aabbabb.
+.aaabbbb
+.aabaab.
+..aaab..
+...a....""", """
+....c...
+.bcbbb..
+bbbbabc.
+.abaabb.
+aabbaab.
+.aaabba.
+..baa...
+........""", """
+........
+..c..b..
+.bb.bb..
+..bab...
+.aabb.b.
+..a.aa..
+....a...
+........""", """
+........
+...c....
+.b......
+...ab...
+..a..b..
+....a...
+........
+........""", """
+........
+........
+...b....
+........
+....a...
+........
+........
+........""")]
 
 
 @pic('particle/quiet_moon')
 def moon_bits():
-    p = {'a': rgb('ffffff'), 'b': rgb('cfdcff', 230), 'c': rgb('8fa6ee', 140)}
-    return [rows("""
+    """A crumb of moonlight: a spark of four points, open, half shut, and down to its last texel; and a crescent, large and small."""
+    p = {'a': rgb('ffffff'), 'b': rgb('c4d8ff'), 'c': rgb('86a4e0')}
+    return [rows(t, p) for t in ("""
+........
 ...c....
 ...b....
-..cac...
-cbaaabc.
-..cac...
+.cbabc..
 ...b....
 ...c....
-........""", p), rows("""
+........
+........""", """
 ........
 ........
-..cbc...
-..bab...
-..cbc...
+...c....
+..cac...
+...c....
 ........
 ........
-........""", p), rows("""
+........""", """
 ........
-..bb....
-.ba.....
-.a......
-.ba.....
-..bb....
 ........
-........""", p)]
+...b....
+...cb...
+........
+........
+........
+........""", """
+........
+........
+........
+...c....
+........
+........
+........
+........""", """
+........
+..ab....
+.ab.....
+.ab.....
+.bb..c..
+..bbc...
+........
+........""", """
+........
+........
+..ab....
+..b.....
+..bc....
+........
+........
+........""")]
 
 
 @pic('particle/quiet_feather')
@@ -416,22 +449,23 @@ wwgggwl.
 
 @pic('particle/quiet_wet')
 def wet():
-    p = {'w': rgb('f4fdff', 240), 'b': rgb('9ed6ea', 225), 'd': rgb('4f8fb8', 215)}
+    """A drop, and a smaller one: no more texels than the splash of the game has."""
+    p = {'w': rgb('d6f2fb'), 'b': rgb('86c4e0'), 'd': rgb('4f8fb8')}
     return [rows("""
 ........
+........
 ...b....
-...bb...
-..bwbd..
-..bwbd..
-..bbbd..
-...dd...
+..wb....
+..bdd...
+...d....
+........
 ........""", p), rows("""
 ........
 ........
-...b....
-..bwd...
-..bbd...
+........
+...w....
 ...d....
+........
 ........
 ........""", p)]
 
@@ -526,126 +560,209 @@ def hands():
 
 @pic('environment/quiet_ring')
 def ring():
-    """What goes out from it with every stroke: as square as it is."""
+    """What goes out from it with every stroke: as square as it is, two texels wide, and of one tone."""
     img = new(48)
     for y in range(48):
         for x in range(48):
-            d = max(abs(x - 23.5), abs(y - 23.5)); a = {23: 200, 22: 255, 21: 110, 20: 60, 19: 30}.get(int(d), 0)
-            if a: img.putpixel((x, y), (255, 255, 255, a))
+            if max(abs(x - 23.5), abs(y - 23.5)) > 22:
+                img.putpixel((x, y), (255, 255, 255, 255))
+    return img
+
+
+@pic('environment/quiet_halo')
+def halo():
+    """The light about it: square too, and in two steps. It is laid over what is there, and black is nothing."""
+    img = new(46)
+    for y in range(46):
+        for x in range(46):
+            d = max(abs(x - 22.5), abs(y - 22.5)); v = 255 if d < 20 else 120
+            img.putpixel((x, y), (v, v, v, 255))
+    return img
+
+
+@pic('environment/quiet_star')
+def star():
+    """A star, open and shut."""
+    p = {'o': rgb('8f9cc8'), 'y': rgb('ccd6f4'), 'W': rgb('ffffff')}
+    img = new(16, 8)
+    for k, t in enumerate(("""
+........
+...o....
+...y....
+.oyWyo..
+...y....
+...o....
+........
+........""", """
+........
+........
+...o....
+..oWo...
+...o....
+........
+........
+........""")):
+        img.paste(rows(t, p), (k * 8, 0))
+    return img
+
+
+@pic('environment/quiet_sea')
+def sea():
+    """What lies under all of it, as one sees clouds from above: whole squares of them, and holes."""
+    import random
+    img = new(64)
+    def lay(n, seed):
+        r = random.Random(seed); return [[r.random() for _ in range(n)] for _ in range(n)]
+    a, b = lay(8, 5), lay(16, 6)
+    def at_(g, x, y):
+        n = len(g); u, v = x * n / 64.0, y * n / 64.0; i, j = int(u), int(v); f, h = u - i, v - j
+        f, h = f * f * (3 - 2 * f), h * h * (3 - 2 * h); q = lambda c, d: g[d % n][c % n]
+        return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - h) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * h
+    for y in range(64):
+        for x in range(64):
+            if at_(a, x, y) * 0.68 + at_(b, x, y) * 0.32 > 0.44:
+                img.putpixel((x, y), (255, 255, 255, 255))
     return img
 
 
 # ------------------------------------------------------------------------------------------------ other islands, other houses
-EARTH, TURF, WALL, ROOF = tones('2a2836', '3c3a48', '514e5c', '686472', n=6), tones('2c3a3c', '3e5250', '56706a', '74918a', n=6), tones('4a4654', '66616c', '848088', 'a19da2', n=6), tones('241f30', '383044', '50455a', '6a5d70', n=6)
-# for each island the houses on it: (left, floor, wide, high, roof: how it is built); and its windows, in the order in which they go dark
-PLACES = (
-    dict(top=26, half=26, houses=((18, 26, 16, 8, 'gable'), (35, 26, 8, 6, 'side')), trees=((9, 26, 5), (49, 26, 4)), lit=((38, 21), (22, 20), (28, 20))),
-    dict(top=27, half=20, houses=((24, 27, 13, 14, 'tall'),), trees=((17, 27, 4), (42, 27, 5)), lit=((31, 15), (27, 21), (32, 21))),
-    dict(top=25, half=29, houses=((10, 25, 11, 7, 'gable'), (24, 25, 17, 9, 'side'), (45, 25, 9, 6, 'gable')), trees=((57, 25, 3), (21, 25, 3)), lit=((48, 20), (13, 19), (34, 18))),
-    dict(top=28, half=17, houses=((23, 28, 15, 7, 'side'),), trees=((42, 28, 6),), lit=((26, 22), (33, 22), (30, 22))))
-
-
-def island(k):
-    q = PLACES[k]
-    img = new(64, 48)
-    top, half = q['top'], q['half']
-    for x in range(64):
-        u = (x + 0.5 - 32) / half
-        if abs(u) > 1.0:
-            continue
-        low = top + 3 + int((1 - abs(u) ** 1.7) * (15 + 4 * math.sin(k * 2.0 + x * 0.35)) + _hash(x // 2, k, 7) * 4)
-        rise = 1 if abs(u) < 0.72 + 0.1 * _hash(x // 3, k, 3) else 0
-        for y in range(top + 1 - rise, min(47, low)):
-            d = y - (top + 1 - rise)
-            if d == 0: c = TURF[4 if x % 5 else 5]
-            elif d == 1: c = TURF[3]
-            elif d == 2: c = TURF[1] if _hash(x, y, 5) > 0.4 else EARTH[2]
-            else: c = EARTH[int(clamp(round(3.4 - u * 1.0 - d * 0.10 + (_smooth(x, y * 1.4, 11 + k, 3) - 0.5) * 2.4), 0, 5))]
-            img.putpixel((x, y), c)
-    for tx, ty, r in q['trees']:
-        for y in range(ty - r * 2 - 2, ty + 1):
-            for x in range(tx - r, tx + r + 1):
-                d = math.hypot(x - tx, (y - (ty - r - 2)) * 0.95)
-                if d <= r + 0.2 * math.sin(x * 2 + y) and 0 <= x < 64:
-                    img.putpixel((x, y), TURF[int(clamp(round(3 - (x - tx + y - ty + r + 2) * 0.45), 0, 4))])
-                elif x == tx and y >= ty - 3:
-                    img.putpixel((x, y), EARTH[1])
-    for left, floor, wide, high, how in q['houses']:
-        for y in range(floor - high, floor + 1):
-            for x in range(left, left + wide):
-                img.putpixel((x, y), WALL[4 if x == left else 1 if x == left + wide - 1 else 3 if (y - floor) % 3 else 2])
-        tall = {'gable': wide // 2 + 1, 'side': 4, 'tall': wide // 2 + 3}[how]
-        for j in range(tall):
-            y = floor - high - 1 - j
-            if how == 'side': a, b = left - 1 + (j > 1), left + wide - (j > 1)
-            else:
-                f = j / tall; a, b = int(round(left - 1 + (wide / 2 + 1) * f)), int(round(left + wide - (wide / 2 + 1) * f))
-            for x in range(a, b + 1):
-                if 0 <= x < 64:
-                    img.putpixel((x, y), ROOF[4 if x == a or j == tall - 1 else 1 if x == b else 2 + (x + j) % 2])
-        # a chimney
-        cx = left + wide - 4
-        for y in range(floor - high - tall - 1, floor - high - 1):
-            img.putpixel((cx, y), WALL[3]); img.putpixel((cx + 1, y), WALL[1])
-    for x, y in q['lit']:
-        for dx in (0, 1):
-            for dy in (0, 1, 2):
-                img.putpixel((x + dx, y + dy), rgb('1b1a2c'))
-    return img
+# (as far off as they are, a texel of theirs is as large as one of the moon's; a figure is a window, and the least of them goes dark first)
+FAR = {'T': rgb('74918a'), 't': rgb('4d6660'), 'e': rgb('4a4757'), 'E': rgb('34313f'), 'w': rgb('8e8a93'), 'W': rgb('66616c'), 'R': rgb('50455a'), 'r': rgb('6a5d70'), 'c': rgb('66616c'), 'g': rgb('5a746e'), 'G': rgb('3e5250'),
+       'b': rgb('2e2b38'), 'k': rgb('1b1a2c'), '1': rgb('1b1a2c'), '2': rgb('1b1a2c'), '3': rgb('1b1a2c')}
+PLACES = ("""
+................................
+................................
+.............c..................
+...........rrc..................
+..........rRRrr.................
+.........rRRRRrr....c...........
+........rRRRRRRrr.rrcrr...gg....
+.......rRRRRRRRRrrRRRRRr.gGGg...
+..gg....wwwwwwwW.rRRRRRRrGGGGg..
+.gGGg...w2ww3wwW..wwwwwW.GGGGg..
+.GGGg...w2ww3wwW..w1wwkW..GGg...
+..GG....wwwwwwwW..wwwwwW...b....
+...b....wwwwwwwW..wwwwwW...b....
+.TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT.
+.tttTtttttTtttttttTttttttTttttt.
+..eeteeeeetteeeeeteeeeeeeeteee..
+...eeEeeeeeEeeeeeeeEeeeeeeee....
+....eeEEeeeeeeEeeeeeeeEeee......
+......eeEeeeeeeeEEeeeeee........
+........eeeeEeeeeeeeee..........
+...........eeEeeeee.............
+.............eeee...............
+..............ee................
+................................""", """
+................................
+...............c................
+...............r................
+..............rRr...............
+.............rRRRr..............
+............rRRRRRr.............
+...........rRRRRRRRr............
+............wwwwwwW.............
+............ww33wwW.............
+............ww33wwW.............
+....g.......wwwwwwW.......gg....
+...gGg......wwwwwwW......gGGg...
+..gGGGg.....w1ww2wW.....gGGGGg..
+..GGGGg.....w1ww2wW.....GGGGGg..
+...GGg......wwwwwwW......GGGg...
+....b.......wwwwwwW.......b.....
+....TTTTTTTTTTTTTTTTTTTTTTTT....
+....tttTttttttTttttttttTtttt....
+.....eeteeeeeeeeeteeeeeeeee.....
+......eeeEeeeeeEeeeeeeEeee......
+........eeeeeeeeeeeeeeee........
+..........eeeEeeeeeeee..........
+.............eeeeEe.............
+...............ee...............""", """
+................................
+................................
+................................
+................................
+.....c...........c..............
+....rcr........rrcrrrrr.........
+...rRRRr......rRRRRRRRRr....r...
+..rRRRRRr....rRRRRRRRRRRr..rRr..
+...wwwwW......wwwwwwwwwW..rRRRr.
+...w2wkW......wkww3wwkwW..wwwwW.
+...w2wkW..gg..wkww3wwkwW..w1wkW.
+...wwwwW.gGGg.wwwwwwwwwW..w1wkW.
+...wwwwW.GGGg.wwwwwwwwwW..wwwwW.
+.TTTTTTTTTbTTTTTTTTTTTTTTTTTTTT.
+.ttTtttttttttTttttttttTttttttTt.
+..eeeteeeeeeeeeeteeeeeeeeeteee..
+...eeeeeEeeeeeeeeeeEeeeeeeee....
+.....eeeeeeeeEeeeeeeeeeEee......
+.......eeEeeeeeeeeeeeeee........
+..........eeeeeeEeee............
+.............eeee...............
+................................
+................................
+................................""", """
+................................
+................................
+..................gggg..........
+................ggGGGGg.........
+...............gGGGGGGGg........
+...............GGGGGGGGGg.......
+......c........GGGGGGGGGg.......
+......crrrrrr...GGGGGGGG........
+.....rRRRRRRRr...GGGGGG.........
+....rRRRRRRRRRr....bb...........
+.....wwwwwwwwW.....bb...........
+.....w3ww1ww2W.....bb...........
+.....w3ww1ww2W.....bb...........
+.....wwwwwwwwW.....bb...........
+...TTTTTTTTTTTTTTTTTTTTTT.......
+...ttTtttttttTttttttTtttt.......
+....eeeteeeeeeeeeteeeee.........
+.....eeeeeEeeeeeeeeEee..........
+.......eeeeeeeeEeeee............
+.........eeEeeeee...............
+............eee.................
+................................
+................................
+................................""")
 
 
 @pic('environment/quiet_far')
 def far():
-    img = new(64, 192)
-    for k in range(4):
-        img.alpha_composite(island(k), (0, k * 48))
+    img = new(32, 96)
+    for k, t in enumerate(PLACES):
+        img.paste(rows(t, FAR), (0, k * 24))
     return img
 
 
 @pic('environment/quiet_far_lit')
 def far_lit():
     """The same windows with light in them: all three, two of them, the last."""
-    img = new(192, 192)
-    for k in range(4):
-        for out in range(3):
-            for x, y in PLACES[k]['lit'][out:]:
-                for dx in range(-4, 6):
-                    for dy in range(-4, 7):
-                        d = math.hypot(max(0, -dx, dx - 1), max(0, -dy, dy - 2))
-                        c = (255, 226, 150, 255) if d == 0 else (255, 176, 84, int(120 * clamp(1 - d / 4.6) ** 1.6))
-                        if c[3] > 6:
-                            px_ = (out * 64 + x + dx, k * 48 + y + dy)
-                            if img.getpixel(px_)[3] < c[3]:
-                                img.putpixel(px_, c)
+    img = new(96, 96)
+    for k, t in enumerate(PLACES):
+        for y, row in enumerate(t.strip('\n').split('\n')):
+            for x, ch in enumerate(row):
+                for out in range(3):
+                    if ch in '123'[out:]:
+                        img.putpixel((out * 32 + x, k * 24 + y), rgb('ffd98a'))
     return img
 
 
 @pic('environment/quiet_cloud')
 def cloud():
-    """Three long thin clouds, one under the other: flat beneath, torn at their ends, with light along the top."""
-    img = new(128, 96)
-    for k in range(3):
-        for x in range(128):
-            u = (x + 0.5) / 64 - 1
-            env = clamp(1 - abs(u) ** (1.6 + 0.4 * k)) ** 0.7
-            top = 17 - env * (2.5 + 5 * _smooth(x, 0, 21 + k, 19) + 3 * _smooth(x, 0, 31 + k, 7))
-            low = 17 + env * (2 + 3 * _smooth(x, 0, 41 + k, 14))
-            for y in range(32):
-                if env < 0.12 or y < top or y > low:
-                    continue
-                gap = _smooth(x * 0.42, y * 2.2, 61 + k, 5)
-                a = clamp((min(y - top, (low - y) * 1.4) + 1) / 4.0) * clamp(env * 1.8)
-                if gap > 0.60 + env * 0.10:
-                    a *= 0.35
-                lit = 1.0 if y - top < 1.6 else 0.78 if y - top < 3.2 else 0.52
-                a = math.ceil(a * 5) / 5
-                img.putpixel((x, k * 32 + y), (int(255 * lit), int(255 * lit), int(255 * min(1.0, lit * 1.06)), int(235 * a)))
+    """Three long thin clouds, one under the other, as square as those of the game: flat beneath, and light along the top."""
+    img = new(64, 48)
+    for k, blocks in enumerate((((4, 9, 56, 3), (12, 7, 34, 2), (20, 5, 14, 2), (0, 10, 64, 1)), ((8, 8, 44, 3), (2, 9, 58, 2), (28, 6, 18, 2), (14, 11, 22, 1)), ((6, 9, 24, 3), (24, 7, 34, 3), (34, 5, 16, 2), (18, 10, 46, 1)))):
+        cells = {(x, y) for x0, y0, w, h in blocks for x in range(x0, x0 + w) for y in range(y0, y0 + h)}
+        for x, y in cells:
+            img.putpixel((x, k * 16 + y), rgb('ffffff') if (x, y - 1) not in cells else rgb('b4b4be'))
     return img
 
 
 # ------------------------------------------------------------------------------------------------ on somebody
 @pic('entity/quiet/stain')
-@plainly(4, (130, 200, 255))
+@plainly(4)
 def stain():
     """What a wall looks like while one of them is in it: a hood, shoulders, hands pressed flat, and the dark runs down from them."""
     img = new(20, 33)
@@ -720,7 +837,7 @@ x.xxxxx.
 
 
 @pic('entity/quiet/shadow_flat')
-@plainly(3, (80, 160, 235))
+@plainly(2)
 def shadow_flat():
     """Somebody's shadow, as a low lamp throws it on a floor: drawn out and thin, and before it goes a hand with fingers that are too long; the other drags behind. Four pictures, in which it creeps."""
     w, h = SHADE['w'], SHADE['h']
@@ -752,29 +869,23 @@ def shadow_flat():
             limb(got, ((6, 18), (2, 17), (2, 11)), 2); palm(got, 0, 4, True)
             limb(got, ((15, 18), (19, 18), (18, 24)), 2); palm(got, 14, 24, False)
             limb(got, ((8, 29), (8, 36), (8, 43)), 2); limb(got, ((12, 29), (12, 36), (12, 43)), 2)
-        rim = {(x + i, y + j) for x, y in got for i, j in ((1, 0), (0, 1), (-1, 0))} - got
-        for (x, y), v in [(q, 1) for q in got] + [(q, 0) for q in rim]:
-            if f >= 2:
-                x = w - 1 - x
+        # (its feet belong to nobody: it is ragged towards them)
+        got = {(x, y) for x, y in got if y < 39 - int(_hash(x, f, 7) * 5) or y < 30}
+        for x, y in got:
+            x = w - 1 - x if f >= 2 else x
             if 0 <= x < w and 0 <= y < h:
-                # its feet belong to nobody: it thins out towards them
-                out = 1.0 - 0.70 * clamp((y - 29) / 14)
-                c = rgb('07060d' if _smooth(x, y, 5 + f, 3) > 0.42 else '0d0a18')
-                img.putpixel((f * w + x, y), c[:3] + (int((250 if v else 74) * out),))
+                img.putpixel((f * w + x, y), rgb('07060d' if _smooth(x, y, 5 + f, 3) > 0.42 else '110d20'))
     return img
 
 
 @pic('entity/quiet/breeze')
-@plainly(2, (60, 130, 200))
 def breeze():
-    """One long streak of wind: thin at both ends, and worn through here and there."""
+    """One long streak of wind, in two tones, and worn through here and there. How clear it is, whoever draws it says."""
     img = new(32, 2)
     for x in range(32):
-        k = math.sin(math.pi * (x + 0.5) / 32) ** 0.7
         for y in range(2):
-            v = k * (0.55 + 0.45 * _smooth(x, y * 5, 12, 4)) * (1.0 if y == 0 else 0.55)
-            if _hash(x // 2, y, 3) > 0.16:
-                img.putpixel((x, y), blend(rgb('a9c4ea'), rgb('ffffff'), clamp(v * 1.1))[:3] + (int(clamp(v) * 235),))
+            if 2 <= x < 30 - 6 * y and _hash(x // 3, y, 3) > 0.22:
+                img.putpixel((x, y), rgb('ffffff') if y == 0 and 6 <= x < 24 else rgb('b4c9ea'))
     return img
 
 
@@ -792,7 +903,6 @@ def thread():
 
 
 @pic('particle/quiet_streak')
-@plainly(2, (90, 170, 235))
 def streaks():
     """A puff that can be seen: it shoots out, coils up at its end, and comes apart."""
     path = []
@@ -802,7 +912,7 @@ def streaks():
     for k in range(1, 70):
         a = k / 69 * 4.9; r = 3.6 * (1 - k / 69 * 0.62)
         path.append((x0 + r * math.sin(a), y0 - 3.6 + r * math.cos(a)))
-    out = []
+    out = []; bright, dim = rgb('f4f8ff'), rgb('b4c9ea')
     for a, b, gap in ((0.0, 0.42, 0), (0.12, 0.78, 0), (0.38, 1.0, 3), (0.62, 1.0, 2)):
         img = new(16)
         n = len(path)
@@ -812,43 +922,48 @@ def streaks():
             x, y = int(path[i][0]), int(path[i][1])
             t = (i / n - a) / (b - a)
             if 0 <= x < 16 and 0 <= y < 16:
-                c = 'ffffff' if t > 0.6 else 'dfeafa' if t > 0.3 else 'b4c9ea'
-                img.putpixel((x, y), rgb(c, int(110 + 140 * t)))
-                if y + 1 < 16 and img.getpixel((x, y + 1))[3] == 0 and t > 0.5:
-                    img.putpixel((x, y + 1), rgb('a9c0e6', 90))
+                img.putpixel((x, y), bright if t > 0.45 else dim)
         out.append(img)
     return out
 
 
 @pic('particle/quiet_fluff')
 def fluff():
-    """Dust from under a bed: grey, soft, and a hair in it."""
-    p = {'a': rgb('d9d5e2', 235), 'b': rgb('b2adc0', 225), 'c': rgb('8781a0', 200), 'h': rgb('5d5876', 190)}
-    return [rows("""
+    """Dust from under a bed: grey, in clumps of a few texels; and the last of it."""
+    p = {'a': rgb('d2cede'), 'b': rgb('a6a1b8'), 'c': rgb('787292')}
+    return [rows(t, p) for t in ("""
 ........
+........
+...ba...
+..baab..
+.cbbab..
+..cbb...
+...c....
+........""", """
+........
+........
+..ab....
+..babc..
+...bbb..
+...cc.c.
+........
+........""", """
+........
+........
+........
+..aab...
+.cbbbc..
+...c....
+........
+........""", """
+........
+........
+........
+...b....
 ...cb...
-..baab.h
-.cbaabh.
-..bbahc.
-..hcbb..
-.h..c...
-........""", p), rows("""
-........
-.h.cbc..
-..hbaab.
-..baabc.
-.cbaahb.
-..cbb.h.
-...c...h
-........""", p), rows("""
 ........
 ........
-..bab.h.
-.cbabbh.
-h.cbabc.
-.hhcb...
-........
-........""", p)]
+........""")]
 
 
 @pic('particle/quiet_scrap')
@@ -919,35 +1034,22 @@ def noose():
 
 @pic('entity/quiet/sun')
 def sun():
-    """What he had swallowed: square, as it is in the sky of the game. It is laid over what is there, and black is nothing."""
-    img = new(16); px = img.load()
-    for y in range(16):
-        for x in range(16):
-            d = max(abs(x - 7.5), abs(y - 7.5))
-            px[x, y] = rgb('000000') if d > 6 else rgb('f0a020') if d > 5 else rgb('ffd040') if d > 4 else rgb('fff08c') if d > 2 else rgb('fffce0')
-    return img
-
-
-@pic('entity/quiet/sun_halo')
-def sun_halo():
-    img = Image.new('RGBA', (48, 48), (0, 0, 0, 255))
-    for y in range(48):
-        for x in range(48):
-            d = math.hypot(x - 23.5, y - 23.5) / 23.5
-            v = clamp(1 - d) ** 1.7
-            v = int(v * 9) / 9.0                                            # in steps, as everything here is
-            img.putpixel((x, y), (int(190 * v), int(112 * v), int(40 * v), 255))
+    """What he had swallowed: square, as it is in the sky of the game, with the light about it in two steps. It is laid over what is there, and black is nothing."""
+    img = new(32); px = img.load()
+    for y in range(32):
+        for x in range(32):
+            d = max(abs(x - 15.5), abs(y - 15.5))
+            px[x, y] = rgb('fffce0' if d < 2 else 'fff08c' if d < 4 else 'ffd040' if d < 5 else 'f0a020' if d < 6 else '5c3410' if d < 9 else '2a1807' if d < 13 else '000000')
     return img
 
 
 @pic('entity/quiet/ray')
 def ray():
-    img = Image.new('RGBA', (8, 32), (0, 0, 0, 255))
-    for y in range(32):
-        for x in range(8):
-            v = (1 - y / 31) ** 1.3 * (1 - abs(x - 3.5) / 4.6)
-            v = int(v * 8) / 8.0
-            img.putpixel((x, y), (int(255 * v), int(214 * v), int(122 * v), 255))
+    """A beam of it: light, and then half as light, and then there is none."""
+    img = Image.new('RGBA', (4, 8), (0, 0, 0, 255))
+    for y in range(8):
+        for x in range(4):
+            img.putpixel((x, y), rgb('8a6a2c' if y < 4 else '463516'))
     return img
 
 
@@ -1280,9 +1382,8 @@ def cushion():
 
 
 @pic('particle/quiet_ripple')
-@plainly(1, (110, 180, 255))
 def ripple():
-    """A ring that runs out over a wall as over still water: thin, whole at first, and in pieces before it is gone."""
+    """A ring that runs out over a wall as over still water: whole at first, and in pieces before it is gone. White, and a texel wide; how clear it is, the particle says."""
     out = []
     for k, r in enumerate((1.6, 3.1, 4.6, 6.0, 7.2)):
         img = new(16); px = img.load()
@@ -1290,9 +1391,7 @@ def ripple():
             for x in range(16):
                 dx, dy = x - 7.5, y - 7.5; far = math.hypot(dx, dy); a = math.atan2(dy, dx)
                 if abs(far - r) < 0.62 and (k < 2 or math.sin(a * (3 + k) + k * 1.3) > -1.15 + 0.42 * (k - 1)):
-                    px[x, y] = (255, 255, 255, (255, 255, 235, 205, 170)[k])
-                elif k in (2, 3) and abs(far - (r - 2.4)) < 0.5 and math.sin(a * 4 + k) > 0.1:
-                    px[x, y] = (255, 255, 255, 90)
+                    px[x, y] = (255, 255, 255, 255)
         out.append(img)
     return out
 
@@ -1478,11 +1577,11 @@ def egg_shine():
 """
     rows_ = [r for r in who.strip().split(chr(10))]
     def f(x, y, l, r, up):
-        d = math.hypot((x - 7.5) / 4.6, (y - 9.6) / 5.4)
-        t = 9.4 * (1.0 - d) + 2.0
+        # (three steps of light, and whoever is in there is dark)
+        d = max(abs(x - 7.5) / 4.6, abs(y - 9.6) / 5.4)
         i, j = x - 5, y - 7
-        if 0 <= j < len(rows_) and 0 <= i < 6 and rows_[j][i] == '#': t *= 0.16
-        return glow[int(clamp(round(t), 0, 8))]
+        if 0 <= j < len(rows_) and 0 <= i < 6 and rows_[j][i] == '#': return glow[1]
+        return glow[6 if d < 0.72 else 4 if d < 1.0 else 2]
     return _egg(f)
 
 
@@ -1491,8 +1590,7 @@ def egg_shine_top():
     img = new(16)
     for y in range(3, 13):
         for x in range(3, 13):
-            t = 1.0 - math.hypot(x - 7.5, y - 7.5) / 5.4
-            img.putpixel((x, y), blend(rgb('120602'), rgb('c26a1c'), clamp(t)))
+            img.putpixel((x, y), rgb('b8621a' if max(abs(x - 7.5), abs(y - 7.5)) < 3 else '5a2c0a'))
     return img
 
 
@@ -1592,7 +1690,7 @@ STILL = """
 
 @pic('block/quiet_still_flame')
 def still_flame():
-    pal = {'a': rgb('6f9be6', 200), 'b': rgb('b6d6ff'), 'c': rgb('eef7ff'), 'd': rgb('ffffff')}
+    pal = {'a': rgb('6f9be6'), 'b': rgb('b6d6ff'), 'c': rgb('eef7ff'), 'd': rgb('ffffff')}
     img = new(16)
     for y, r in enumerate(STILL.strip(chr(10)).split(chr(10))):
         for x, ch in enumerate(r):

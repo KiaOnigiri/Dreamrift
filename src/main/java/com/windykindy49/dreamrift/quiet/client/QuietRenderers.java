@@ -319,6 +319,8 @@ final class QuietRenderers {
     /** Nobody is to be seen; only a board gives, and comes back. And if somebody shows it: a man made of them. */
     private static final class Creak extends MobEntityRenderer<CreakEntity, QuietModels.Creak> {
         private static final Identifier SKIN = skin("creak");
+        /** From when on its boards are near enough to one another to be somebody. */
+        private static final float LOOSE = 0.22F;
         private final net.minecraft.client.render.block.BlockRenderManager blocks;
 
         Creak(EntityRendererFactory.Context context) {
@@ -333,7 +335,7 @@ final class QuietRenderers {
 
         @Override
         protected RenderLayer getRenderLayer(CreakEntity e, boolean showBody, boolean translucent, boolean outline) {
-            return e.shown > 0.02F ? RenderLayer.getEntityTranslucent(SKIN) : null;
+            return e.shown > LOOSE ? RenderLayer.getEntityCutoutNoCull(SKIN) : null;
         }
 
         @Override
@@ -352,7 +354,7 @@ final class QuietRenderers {
             for (CreakEntity.Board b : e.boards) {
                 this.board(e, b, delta, x, y, z, matrices, consumers);
             }
-            if (e.shown > 0.02F) {
+            if (e.shown > LOOSE) {
                 super.render(e, yaw, delta, matrices, consumers, light);
             }
         }
@@ -509,7 +511,7 @@ final class QuietRenderers {
                     float f = n / (float)(at.length - 1), q = from + f * (2.5F + 0.4F * k), r = (0.46F + 0.13F * k) * (1.0F + (1.0F - gone) * 1.4F) + MathHelper.sin(turns * 0.7F + k + f * 3.0F) * 0.05F;
                     at[n] = new Vec3d(MathHelper.cos(q) * r, 0.12 + 0.30 * k + MathHelper.sin(q * 1.3F + turns * 0.3F) * 0.09, MathHelper.sin(q) * r);
                 }
-                thread(v, matrices.peek(), eye, at, 0.035F, 0.055F, 1.0F, 0.52F * gone, light);
+                thread(v, matrices.peek(), eye, at, 0.0625F, 0.0625F, 1.0F, 0.52F * gone, light);
             }
         }
     }
@@ -570,10 +572,10 @@ final class QuietRenderers {
         }
     }
 
-    /** A drop of moonlight: it hangs a little over the ground, and shines. */
+    /** A drop of moonlight: it hangs a little over the ground, and shines: about it the air is of one tone, and has its shape. */
     private static final class Light extends EntityRenderer<LightEntity> {
         private static final Identifier SKIN = skin("light");
-        private static final RenderLayer DROP = RenderLayer.getEntityCutoutNoCull(SKIN), GLOW = RenderLayer.getEyes(skin("light_glow"));
+        private static final RenderLayer DROP = RenderLayer.getEntityCutoutNoCull(SKIN), AIR = RenderLayer.getEntityTranslucentEmissive(SKIN);
 
         Light(EntityRendererFactory.Context context) {
             super(context);
@@ -594,23 +596,22 @@ final class QuietRenderers {
         public void render(LightEntity e, float yaw, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
             float t = e.age + delta + e.getId() * 7;
             matrices.push();
-            matrices.translate(0.0F, 0.20F + MathHelper.sin(t * 0.09F) * 0.04F, 0.0F);
+            matrices.translate(0.0F, 0.32F + MathHelper.sin(t * 0.09F) * 0.04F, 0.0F);
             matrices.multiply(this.dispatcher.getRotation());
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
-            sheet(matrices, consumers.getBuffer(DROP), 0.17F, 1.0F);
-            float glow = 0.62F + 0.16F * MathHelper.sin(t * 0.13F);
-            sheet(matrices, consumers.getBuffer(GLOW), 0.42F, glow);
+            sheet(matrices, consumers.getBuffer(DROP), 0.0F, 1.0F);
+            sheet(matrices, consumers.getBuffer(AIR), 0.5F, MathHelper.sin(t * 0.13F) > 0.0F ? 0.34F : 0.24F);
             matrices.pop();
             super.render(e, yaw, delta, matrices, consumers, light);
         }
 
-        private static void sheet(MatrixStack matrices, VertexConsumer v, float w, float c) {
-            Matrix4f m = matrices.peek().getPositionMatrix();
-            Matrix3f n = matrices.peek().getNormalMatrix();
-            float[][] at = {{-w, -w, 0.0F, 1.0F}, {w, -w, 1.0F, 1.0F}, {w, w, 1.0F, 0.0F}, {-w, w, 0.0F, 0.0F}};
-            for (float[] p : at) {
-                v.vertex(m, p[0], p[1], 0.0F).color(c, c, c, 1.0F).texture(p[2], p[3]).overlay(OverlayTexture.DEFAULT_UV).light(15728880).normal(n, 0.0F, 1.0F, 0.0F).next();
-            }
+        /** Half the picture, a sixteenth of a block to the texel. */
+        private static void sheet(MatrixStack matrices, VertexConsumer v, float u, float a) {
+            MatrixStack.Entry m = matrices.peek();
+            corner(v, m, -0.5, -0.5, 0.0, u, 1.0F, 1.0F, a, 15728880);
+            corner(v, m, 0.5, -0.5, 0.0, u + 0.5F, 1.0F, 1.0F, a, 15728880);
+            corner(v, m, 0.5, 0.5, 0.0, u + 0.5F, 0.0F, 1.0F, a, 15728880);
+            corner(v, m, -0.5, 0.5, 0.0, u, 0.0F, 1.0F, a, 15728880);
         }
     }
 }

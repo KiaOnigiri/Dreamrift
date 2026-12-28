@@ -202,7 +202,7 @@ tag('entity_types', M, 'quiet_shuns_light', ['minecraft:phantom', 'minecraft:vex
 tag('items', M, 'quiet_covers', ['#minecraft:wool', '#minecraft:wool_carpets'])
 
 # ---------------------------------------------------------------- what is seen in the air
-for _n, _k in (('quiet_letter', 4), ('quiet_mist', 4), ('quiet_moon', 3), ('quiet_feather', 3), ('quiet_wet', 2), ('quiet_streak', 4), ('quiet_fluff', 3), ('quiet_scrap', 6), ('quiet_plume', 4), ('quiet_spot', 3), ('quiet_ripple', 5)):
+for _n, _k in (('quiet_letter', 4), ('quiet_mist', 5), ('quiet_moon', 6), ('quiet_feather', 3), ('quiet_wet', 2), ('quiet_streak', 4), ('quiet_fluff', 4), ('quiet_scrap', 6), ('quiet_plume', 4), ('quiet_spot', 3), ('quiet_ripple', 5)):
     w(f'{A}/particles/{_n}.json', {'textures': [f'{M}:{_n}_{_i}' for _i in range(_k)]})
 
 # ---------------------------------------------------------------- sounds (one file of a family is named: tools/sound/quiet.py says how many takes there are)
