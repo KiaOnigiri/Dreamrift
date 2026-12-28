@@ -52,11 +52,14 @@ public final class Hearing implements GameEventListener {
     private final PositionSource at;
     private final BlockPos bed;
     private GameEventDispatcher with;
+    /** How much farther than others whoever sleeps there hears. */
+    private final double keen;
 
     Hearing(Duty duty, BlockPos bed) {
         this.duty = duty;
         this.bed = bed;
         this.at = new BlockPositionSource(bed);
+        this.keen = duty.ward.keen();
     }
 
     /** Strikes such a blow. Whether it has gone home. */
@@ -102,6 +105,7 @@ public final class Hearing implements GameEventListener {
             LOUD.put(GameEvent.INSTRUMENT_PLAY, 30.0);
             LOUD.put(GameEvent.ENTITY_ROAR, 14.0);
             LOUD.put(GameEvent.SHRIEK, 30.0);
+            LOUD.put(GameEvent.SCULK_SENSOR_TENDRILS_CLICKING, 1.2);
         }
         if (event == GameEvent.STEP) {
             return STEP;
@@ -145,12 +149,18 @@ public final class Hearing implements GameEventListener {
 
     @Override
     public int getRange() {
-        return FAR;
+        return (int)Math.ceil(FAR * this.keen);
     }
 
     @Override
     public boolean listen(ServerWorld world, GameEvent event, GameEvent.Emitter by, Vec3d at) {
-        if (hush || !event.isIn(GameEventTags.VIBRATIONS)) {
+        if (by.sourceEntity() == null && com.windykindy49.dreamrift.quiet.Stripes.quietly(world, BlockPos.ofFloored(at))) {
+            // (somebody who stands guard, and has learnt to do it without a sound)
+            return false;
+        }
+        // (where the sculk grows it passes on what it has heard, to him who sleeps in it)
+        boolean told = event == GameEvent.SCULK_SENSOR_TENDRILS_CLICKING && this.duty.ward.sculk();
+        if (hush || !told && !event.isIn(GameEventTags.VIBRATIONS)) {
             return false;
         }
         Entity who = by.sourceEntity();
@@ -170,7 +180,8 @@ public final class Hearing implements GameEventListener {
             loud *= who instanceof com.windykindy49.dreamrift.quiet.entity.CockerelEntity ? FEATHERS : who instanceof PlayerEntity ? BITES : 1.0;
         }
         boolean step = event == GameEvent.STEP || event == GameEvent.SWIM || event == GameEvent.FLAP;
-        if (far > (step ? NEAR : FAR)) {
+        double near = NEAR * this.keen, most = FAR * this.keen;
+        if (far > (step ? near : most)) {
             return false;
         }
         if (step) {
@@ -179,7 +190,10 @@ public final class Hearing implements GameEventListener {
             // (what a flower lets go of rustles, and no more)
             loud *= SOFT;
         }
-        loud *= far <= NEAR ? 1.0 : 1.0 - 0.85 * (far - NEAR) / Math.max(1.0, FAR - NEAR);
+        loud *= far <= near ? 1.0 : 1.0 - 0.85 * (far - near) / Math.max(1.0, most - near);
+        if (com.windykindy49.dreamrift.quiet.block.SleepingHeartBlock.near(world, at)) {
+            loud *= com.windykindy49.dreamrift.quiet.block.SleepingHeartBlock.DREAMT;
+        }
         if (loud <= 0.0 || deadened(world, at, Vec3d.ofCenter(this.bed))) {
             return false;
         }

@@ -427,6 +427,7 @@ import quiet_cock                                                       # (the F
 import quiet_man                                                        # (the Night Watchman and his cart)
 import quiet_guards                                                     # (two guards made after his plans)
 import quiet_wards                                                      # (whoever comes for things, and a chick)
+import quiet2_mobs                                                      # (the second part of the chapter)
 
 
 

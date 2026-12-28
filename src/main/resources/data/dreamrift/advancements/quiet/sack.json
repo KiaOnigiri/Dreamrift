@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "dreamrift:sleepy_sand"
+    },
+    "title": {
+      "translate": "advancement.dreamrift.quiet.sack.title"
+    },
+    "description": {
+      "translate": "advancement.dreamrift.quiet.sack.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "dreamrift:quiet/watch"
+}

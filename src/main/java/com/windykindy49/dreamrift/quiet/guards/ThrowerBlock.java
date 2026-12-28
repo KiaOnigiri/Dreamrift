@@ -4,6 +4,7 @@ import com.windykindy49.dreamrift.guard.Comer;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.quiet.QuietThings;
+import com.windykindy49.dreamrift.quiet.Stripes;
 import com.windykindy49.dreamrift.quiet.entity.MosquitoEntity;
 import com.windykindy49.dreamrift.quiet.entity.PillowShotEntity;
 import java.util.List;
@@ -67,6 +68,8 @@ public class ThrowerBlock extends GuardBlock {
     }
 
     public static class Thrower extends Post {
+        /** Whether the second of two is on its way. */
+        private boolean again;
         private int load = LOADS;
         private int aims;
         /** Whom it aims at, by the number they have in this world; and on the side of whoever looks, how it is turned and tilted, and how long ago it has let go. */
@@ -115,8 +118,16 @@ public class ThrowerBlock extends GuardBlock {
             double t = MathHelper.clamp(at.distanceTo(from) / 0.95, 7.0, 26.0);
             // to where they will be by then
             Vec3d way = new Vec3d(e.getX() - e.lastRenderX, e.getY() - e.lastRenderY, e.getZ() - e.lastRenderZ);
-            PillowShotEntity.shot(world, from, at.add(MathHelper.clamp(way.x * t, -4.0, 4.0), MathHelper.clamp(way.y * t * 0.5, -2.0, 2.0), MathHelper.clamp(way.z * t, -4.0, 4.0)));
+            // (one that has learnt it has a second one ready when the first is hardly out of the spoon)
+            this.again = !this.again && Stripes.knows(world, this.pos);
+            PillowShotEntity.shot(world, from, at.add(MathHelper.clamp(way.x * t, -4.0, 4.0), MathHelper.clamp(way.y * t * 0.5, -2.0, 2.0), MathHelper.clamp(way.z * t, -4.0, 4.0))).harder(Stripes.grim(world, this.pos));
             this.fires(world);
+            if (this.again) {
+                this.load = 9;
+            } else if (Stripes.knows(world, this.pos)) {
+                // (and then it is out of breath for longer)
+                this.load = LOADS * 7 / 5;
+            }
         }
 
         private void fires(ServerWorld world) {
@@ -130,11 +141,11 @@ public class ThrowerBlock extends GuardBlock {
         private LivingEntity finds(ServerWorld world) {
             Vec3d from = this.muzzle();
             LivingEntity best = null;
-            double least = Double.MAX_VALUE;
-            List<LivingEntity> all = world.getEntitiesByClass(LivingEntity.class, new Box(this.pos).expand(FAR), e -> Foes.monster(e, Comer.Blow.DOWN));
+            double least = Double.MAX_VALUE, most = FAR * Stripes.better(world, this.pos);
+            List<LivingEntity> all = world.getEntitiesByClass(LivingEntity.class, new Box(this.pos).expand(most), e -> Foes.monster(e, Comer.Blow.DOWN));
             for (LivingEntity e : all) {
                 double far = Math.sqrt(e.squaredDistanceTo(from));
-                if (far < NEAR || far > FAR || !this.sees(world, from, e)) {
+                if (far < NEAR || far > most || !this.sees(world, from, e)) {
                     continue;
                 }
                 double score = far - (e instanceof MosquitoEntity || !e.isOnGround() ? 9.0 : 0.0) - (Foes.marked(e) ? 4.0 : 0.0);

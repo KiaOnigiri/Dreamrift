@@ -31,6 +31,10 @@ public class MoonSeedEntity extends ProjectileEntity {
     private static final int LIVES = 60;
     private static final TrackedData<Integer> AT = DataTracker.registerData(MoonSeedEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private UUID keeper;
+    /** How many more it goes through; and how many times as hard it strikes: what a flower has learnt by standing guard in the quiet hour, its seeds know as well. */
+    private int through;
+    private float harder = 1.0F;
+    private Entity passed;
 
     public MoonSeedEntity(EntityType<? extends MoonSeedEntity> type, World world) {
         super(type, world);
@@ -42,6 +46,8 @@ public class MoonSeedEntity extends ProjectileEntity {
         this.setPosition(from.x, from.y - 0.125, from.z);
         this.setVelocity(way.normalize().multiply(FLIES));
         this.keeper = keeper;
+        this.through = com.windykindy49.dreamrift.quiet.Stripes.knows(world, flower) ? 1 : 0;
+        this.harder = (float)com.windykindy49.dreamrift.quiet.Stripes.grim(world, flower);
         this.dataTracker.set(AT, at.getId());
         this.turnTo(this.getVelocity());
         this.prevYaw = this.getYaw();
@@ -106,7 +112,7 @@ public class MoonSeedEntity extends ProjectileEntity {
     /** Whoever it was meant for, and any enemy that gets in its way; but it goes past whoever is none, for they sleep, or listen to a story, or are somebody's. */
     @Override
     protected boolean canHit(Entity e) {
-        return super.canHit(e) && e instanceof LivingEntity l && (l instanceof Monster ? Foes.monster(l, Comer.Blow.LIGHT) : l.getId() == this.dataTracker.get(AT));
+        return super.canHit(e) && e != this.passed && e instanceof LivingEntity l && (l instanceof Monster ? Foes.monster(l, Comer.Blow.LIGHT) : l.getId() == this.dataTracker.get(AT));
     }
 
     @Override
@@ -119,13 +125,26 @@ public class MoonSeedEntity extends ProjectileEntity {
                 this.burst(hit.getPos());
                 return;
             }
-            if (Through.softly(e, NightGuards.bySeed(w), MoonflowerEntity.HURTS)) {
+            if (Through.softly(e, NightGuards.bySeed(w), MoonflowerEntity.HURTS * this.harder)) {
                 e.takeKnockback(0.12, -v.x, -v.z);
                 if (MoonflowerEntity.GLOWS > 0) {
                     e.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, MoonflowerEntity.GLOWS, 0, false, false, false));
                 }
                 if (e instanceof Monster) {
                     MoonflowerEntity.struck(w, this.keeper);
+                }
+            }
+            if (this.through > 0) {
+                this.through--;
+                LivingEntity next = Foes.first(w, e.getPos().add(0.0, e.getHeight() * 0.5, 0.0), 6.0, x -> x != e && Foes.monster(x, com.windykindy49.dreamrift.guard.Comer.Blow.LIGHT));
+                if (next != null) {
+                    // through this one, and on to the next, with half its strength
+                    this.passed = e;
+                    this.harder *= 0.5F;
+                    this.dataTracker.set(AT, next.getId());
+                    this.setVelocity(MoonflowerEntity.middle(next).subtract(this.getPos()).normalize().multiply(FLIES));
+                    w.spawnParticles(NightGuards.MOTE, hit.getPos().x, hit.getPos().y, hit.getPos().z, 6, 0.08, 0.08, 0.08, 0.05);
+                    return;
                 }
             }
             this.burst(hit.getPos());

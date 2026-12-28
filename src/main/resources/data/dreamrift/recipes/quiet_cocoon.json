@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "dreamrift:moth_lantern"
+    },
+    {
+      "item": "minecraft:string"
+    },
+    {
+      "item": "minecraft:string"
+    },
+    {
+      "item": "minecraft:string"
+    },
+    {
+      "item": "minecraft:string"
+    },
+    {
+      "item": "dreamrift:dream_thread"
+    },
+    {
+      "item": "dreamrift:dream_thread"
+    }
+  ],
+  "result": {
+    "item": "dreamrift:quiet_cocoon",
+    "count": 1
+  }
+}

@@ -351,7 +351,7 @@ public final class Patch extends Thing {
 
     @Override
     void leave(ServerWorld from, boolean well) {
-        if (!well || !this.duty.well) {
+        if (!well || !this.duty.won) {
             return;
         }
         for (Plant p : this.plants) {

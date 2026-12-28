@@ -6,9 +6,12 @@ import com.windykindy49.dreamrift.guard.Comer;
 import com.windykindy49.dreamrift.guard.Dreamt;
 import com.windykindy49.dreamrift.guard.Foes;
 import com.windykindy49.dreamrift.guard.Mind;
+import com.windykindy49.dreamrift.guard.Through;
 import com.windykindy49.dreamrift.guard.night.Grounds;
 import com.windykindy49.dreamrift.guard.night.SpindleEntity;
+import com.windykindy49.dreamrift.quiet.QuietMore;
 import com.windykindy49.dreamrift.quiet.QuietWorld;
+import com.windykindy49.dreamrift.quiet.Stripes;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -408,6 +411,7 @@ public class StorytellerEntity extends BlockEntity implements Dreamt {
         }
         if (this.since >= PAGE) {
             this.since = 0;
+            this.chills(w);
             if (++this.page >= this.length()) {
                 this.ends(w);
             } else {
@@ -481,6 +485,9 @@ public class StorytellerEntity extends BlockEntity implements Dreamt {
 
     /** One of those who listen has been hurt. If somebody has struck them everybody has seen it. */
     void disturbed(MobEntity e, LivingEntity by) {
+        if (this.chilling) {
+            return;
+        }
         if (by instanceof PlayerEntity && this.world instanceof ServerWorld w && this.telling) {
             this.breaks(w, by);
         } else {
@@ -490,14 +497,36 @@ public class StorytellerEntity extends BlockEntity implements Dreamt {
         }
     }
 
+    /** The story is one of those that are not read to children before they sleep, and this is a page of it. */
+    private boolean chilling;
+
+    /** Every page of such a one gets under the skin of whoever sits there; but nobody dies of a story. */
+    private void chills(ServerWorld w) {
+        double much = Stripes.SCARES;
+        if (much <= 0.0 || !Stripes.grimly(w, this.pos)) {
+            return;
+        }
+        this.chilling = true;
+        try {
+            for (Map.Entry<MobEntity, Seat> s : this.seats.entrySet()) {
+                MobEntity e = s.getKey();
+                if (s.getValue().sits && !(e instanceof VillagerEntity) && e.getHealth() > much + 0.5) {
+                    Through.presses(e, w.getDamageSources().create(QuietMore.GRIM), (float)much);
+                }
+            }
+        } finally {
+            this.chilling = false;
+        }
+    }
+
     /** The last page has been read. */
     private void ends(ServerWorld w) {
         int home = 0;
         ServerPlayerEntity p = this.owner == null ? null : w.getServer().getPlayerManager().getPlayer(this.owner);
         for (Map.Entry<MobEntity, Seat> s : List.copyOf(this.seats.entrySet())) {
             MobEntity e = s.getKey();
-            // (whoever has come in the second half has understood nothing of it)
-            boolean all = s.getValue().from * 2 <= this.length();
+            // (whoever has come in the second half has understood nothing of it, but from one that has learnt to tell a story)
+            boolean all = s.getValue().from * 2 <= this.length() || Stripes.knows(w, this.pos);
             if (e instanceof VillagerEntity v) {
                 Tales.rises(e, this);
                 if (all) {

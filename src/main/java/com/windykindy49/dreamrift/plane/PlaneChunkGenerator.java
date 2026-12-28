@@ -396,7 +396,7 @@ public class PlaneChunkGenerator extends ChunkGenerator {
             case PlaneField.RUIN -> set(chunk, i, Sights.of(i), i.x(), i.z(), false);
             case PlaneField.BARE -> set(chunk, i, Sights.of(i), i.x(), i.z(), false);
             case PlaneField.SHOP -> {
-                // the Sandman's stall. Where a stream leaves no room for its posts and counter, only the floor of it is laid
+                // the Sandman's stall. Where a stream leaves no room for its counter, only the floor of it is laid
                 for (int dz = -4; dz <= 4; dz++) {
                     for (int dx = -4; dx <= 4; dx++) {
                         int x = i.x() + dx, z = i.z() + dz;
@@ -489,13 +489,21 @@ public class PlaneChunkGenerator extends ChunkGenerator {
         }
     }
 
-    /** Whether the Sandman's stall has ground under its four posts, its counter and its keeper. */
+    /**
+     * Whether the Sandman's stall has ground enough: under its keeper, its counter and its board, and under two of its posts at the least.
+     * Where a stream runs under the other corner the tent hangs out over it, and whatever would have stood in the water is left out.
+     */
     public static boolean stallStands(PlaneField.Island i) {
-        boolean whole = true;
-        for (int[] c : new int[][]{{-3, -3}, {3, -3}, {-3, 3}, {3, 3}, {0, -3}, {0, 0}}) {
-            whole &= ground(i, i.x() + c[0], i.z() + c[1]);
+        for (int[] c : new int[][]{{0, 0}, {0, -3}, {2, -3}}) {
+            if (!ground(i, i.x() + c[0], i.z() + c[1])) {
+                return false;
+            }
         }
-        return whole;
+        int posts = 0;
+        for (int[] c : new int[][]{{-3, -3}, {3, -3}, {-3, 3}, {3, 3}}) {
+            posts += ground(i, i.x() + c[0], i.z() + c[1]) ? 1 : 0;
+        }
+        return posts >= 2;
     }
 
     private static void lay(Canvas canvas, int x, int y, int z, BlockState state) {

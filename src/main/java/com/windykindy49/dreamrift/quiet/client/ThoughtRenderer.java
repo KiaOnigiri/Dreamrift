@@ -1,6 +1,7 @@
 package com.windykindy49.dreamrift.quiet.client;
 
 import com.windykindy49.dreamrift.quiet.entity.ThoughtEntity;
+import com.windykindy49.dreamrift.quiet.entity.WardEntity;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -18,7 +19,7 @@ import net.minecraft.util.math.Vec3d;
 final class ThoughtRenderer extends EntityRenderer<ThoughtEntity> {
     private static final Identifier SKIN = QuietRenderers.skin("thought"), THREAD = QuietRenderers.skin("thread");
     /** How many things there are to lie awake over. */
-    private static final int WORDS = 16;
+    private static final int WORDS = 16, OWN = 10;
     /** Its model is as large as the least of them is, so that on none a texel is finer than those of the game. */
     private static final float GRAIN = 1.75F;
     private final QuietModels.Thought model;
@@ -75,6 +76,17 @@ final class ThoughtRenderer extends EntityRenderer<ThoughtEntity> {
         super.render(e, yaw, delta, matrices, consumers, light);
     }
 
+    /** By one's own bed they are one's own: where one's things have been lying since one died, how many levels one has, and the gate. */
+    private static Text own(int h) {
+        net.minecraft.client.network.ClientPlayerEntity me = net.minecraft.client.MinecraftClient.getInstance().player;
+        int n = h % (OWN + 2);
+        if (n == OWN && me != null && me.getLastDeathPos().isPresent()) {
+            net.minecraft.util.math.BlockPos at = me.getLastDeathPos().get().getPos();
+            return Text.translatable("quiet.dreamrift.thought.own.died", at.getX(), at.getZ());
+        }
+        return n == OWN + 1 && me != null && me.experienceLevel > 0 ? Text.translatable("quiet.dreamrift.thought.own.levels", me.experienceLevel) : Text.translatable("quiet.dreamrift.thought.own." + h % OWN);
+    }
+
     /** One after another, never two at once from the same thought: they come up, and are gone before one has quite read them. */
     private void words(ThoughtEntity e, float big, float t, Vec3d eye, MatrixStack matrices, VertexConsumerProvider consumers) {
         if (eye.lengthSquared() > 196.0) {
@@ -92,7 +104,9 @@ final class ThoughtRenderer extends EntityRenderer<ThoughtEntity> {
             return;
         }
         TextRenderer font = this.getTextRenderer();
-        Text word = Text.translatable("quiet.dreamrift.thought." + h % WORDS);
+        int whose = QuietClient.ward() == null ? -1 : QuietClient.ward().kind();
+        // (he who hears everything thinks of nothing else)
+        Text word = whose == WardEntity.SELF && (h >> 13 & 3) != 0 ? own(h >> 15) : Text.translatable(whose == WardEntity.WARDEN ? "quiet.dreamrift.thought.warden." + h % 8 : "quiet.dreamrift.thought." + h % WORDS);
         float side = ((h >> 5 & 15) / 7.5F - 1.0F) * big * 0.5F, s = 0.0125F + 0.0065F * big;
         matrices.push();
         matrices.translate(0.0F, big * 0.75F + f * 0.55F, 0.0F);

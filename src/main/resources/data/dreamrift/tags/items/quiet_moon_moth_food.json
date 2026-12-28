@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "dreamrift:dream_pollen",
+    "minecraft:honey_bottle",
+    "minecraft:sugar",
+    "minecraft:glow_berries",
+    "#minecraft:small_flowers"
+  ]
+}

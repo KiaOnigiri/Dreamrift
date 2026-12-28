@@ -48,6 +48,10 @@ public final class QuietLearn {
             m.put(QuietThings.TROPHY, "quiet_cockerel");
             m.put(QuietThings.FOLDING, "quiet_service");
             m.put(QuietGear.HOUR, "quiet_pay");
+            m.put(QuietGear.LOGBOOK, "quiet_logbook");
+            m.put(QuietThings.PLUSH_ITEM, "quiet_plush");
+            m.put(QuietMore.HEART_ITEM, "quiet_heart");
+            m.put(QuietMore.COCOON_ITEM, "quiet_cocoon");
             for (Item i : new Item[]{QuietGear.RATTLE, QuietGear.CAP, QuietGear.PLUGS, QuietGear.MASK}) {
                 m.put(i, "quiet_gear");
             }
@@ -71,6 +75,8 @@ public final class QuietLearn {
             m.put(QuietThings.CHILL, "quiet_chill");
             m.put(QuietThings.MOTH, "quiet_moth");
             m.put(QuietThings.SNAIL, "quiet_snail");
+            m.put(QuietMore.THIEF, "quiet_thief");
+            m.put(QuietMore.MAGPIE, "quiet_magpie");
             byFolk = m;
         }
         return byFolk;
@@ -103,6 +109,29 @@ public final class QuietLearn {
             player.getAdvancementTracker().grantCriterion(a, c);
         }
         return true;
+    }
+
+    /** Whoever sleeps wants five minutes more. How one says yes to that the light on one's chair shows, and the book tells. */
+    static void five(ServerPlayerEntity player) {
+        learn(player, "five");
+    }
+
+    /** They have had them, for the so-many-eth time, and have not woken. */
+    static void held(ServerPlayerEntity player, int time) {
+        grant(player, "five");
+        if (time >= 5) {
+            grant(player, "five_times_five");
+        }
+    }
+
+    /** They have watched over themselves for so many hours by now. */
+    static void alone(ServerPlayerEntity player, int hours) {
+        if (hours >= 12) {
+            grant(player, "self_twelve");
+        }
+        if (hours >= 24) {
+            grant(player, "self_round");
+        }
     }
 
     /** For everybody who watches there at this moment. */
@@ -183,6 +212,20 @@ public final class QuietLearn {
             learn(p, "things", "egg");
         } else if (duty.ward instanceof Patch) {
             learn(p, "things", "garden");
+        } else if (duty.ward instanceof Sleeper s && s.kind == Sleeper.Kind.SELF) {
+            learn(p, "self", "logbook");
+        } else if (duty.ward instanceof Sleeper s && s.kind == Sleeper.Kind.FRIEND) {
+            learn(p, "friend");
+        } else if (duty.ward instanceof Sleeper s && s.kind == Sleeper.Kind.GOLEM) {
+            learn(p, "golem");
+        } else if (duty.ward instanceof Below) {
+            learn(p, "warden", "heart");
+        } else if (duty.ward instanceof Heat) {
+            learn(p, "things", "forge");
+        } else if (duty.ward instanceof Sack) {
+            learn(p, "things", "sack");
+        } else if (duty.ward instanceof Silk) {
+            learn(p, "things", "cocoon");
         }
     }
 
@@ -206,11 +249,24 @@ public final class QuietLearn {
         }
         if (ward instanceof Sleeper s) {
             learn(p, "sleepers");
-            if (s.kind == Sleeper.Kind.SMITH) {
+            if (s.kind == Sleeper.Kind.SELF) {
+                grant(p, "self");
+            } else if (s.kind == Sleeper.Kind.GOLEM) {
+                grant(p, "golem");
+            } else if (s.kind == Sleeper.Kind.SMITH) {
                 grant(p, "smith");
             } else if (s.kind == Sleeper.Kind.CAT) {
                 grant(p, "catnap");
             }
+        } else if (ward instanceof Below) {
+            grant(p, "warden");
+        } else if (ward instanceof Heat) {
+            grant(p, "forge");
+        } else if (ward instanceof Sack) {
+            grant(p, "sack");
+        } else if (ward instanceof Silk) {
+            grant(p, "cocoon");
+            learn(p, "moon_moth");
         } else if (ward instanceof Flame) {
             grant(p, "candle");
         } else if (ward instanceof Egg) {

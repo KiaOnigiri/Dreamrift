@@ -8,6 +8,7 @@ import net.minecraft.sound.SoundCategory;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -41,6 +42,33 @@ public abstract class MuffleMixin {
     private void dreamrift$plugged(float volume, SoundCategory category, CallbackInfoReturnable<Float> cir) {
         if (dreamrift$worldly(category) && com.windykindy49.dreamrift.quiet.client.QuietClient.plugged()) {
             cir.setReturnValue(cir.getReturnValueF() * 0.4F);
+        }
+    }
+
+    private SoundInstance dreamrift$now;
+
+    /** (Near a heart that sleeps all is as if it were far away. What is begun there is asked for by how loud it is and not by where it is: so that is kept for as long as it takes.) */
+    @Inject(method = "play(Lnet/minecraft/client/sound/SoundInstance;)V", at = @At("HEAD"))
+    private void dreamrift$begins(SoundInstance sound, CallbackInfo ci) {
+        this.dreamrift$now = sound;
+    }
+
+    @Inject(method = "play(Lnet/minecraft/client/sound/SoundInstance;)V", at = @At("RETURN"))
+    private void dreamrift$begun(SoundInstance sound, CallbackInfo ci) {
+        this.dreamrift$now = null;
+    }
+
+    @Inject(method = "getAdjustedVolume(FLnet/minecraft/sound/SoundCategory;)F", at = @At("RETURN"), cancellable = true)
+    private void dreamrift$deadened(float volume, SoundCategory category, CallbackInfoReturnable<Float> cir) {
+        if (this.dreamrift$now != null && dreamrift$worldly(category)) {
+            cir.setReturnValue(cir.getReturnValueF() * com.windykindy49.dreamrift.quiet.client.QuietClient.deadened(this.dreamrift$now));
+        }
+    }
+
+    @Inject(method = "getAdjustedVolume(Lnet/minecraft/client/sound/SoundInstance;)F", at = @At("RETURN"), cancellable = true)
+    private void dreamrift$deadenedStill(SoundInstance sound, CallbackInfoReturnable<Float> cir) {
+        if (this.dreamrift$now == null && dreamrift$worldly(sound.getCategory())) {
+            cir.setReturnValue(cir.getReturnValueF() * com.windykindy49.dreamrift.quiet.client.QuietClient.deadened(sound));
         }
     }
 

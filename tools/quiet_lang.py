@@ -109,3 +109,4 @@ for _k, _en, _ru in (
         ('quiet.lullaby.box', 'Lullaby', 'Колыбельная'), ('quiet.lullaby.harp', 'Lullaby', 'Колыбельная'), ('quiet.lullaby.bow', 'Lullaby', 'Колыбельная'), ('quiet.lullaby.hum', 'Lullaby', 'Колыбельная'),
         ('quiet.lullaby.bells', 'Lullaby', 'Колыбельная'), ('quiet.lullaby.clock', 'A clock ticks', 'Тикают часы'), ('quiet.air', 'Night', 'Ночь')):
     t(f'subtitles.{M}.{_k}', _en, _ru)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'quiet2_lang.py'), encoding='utf-8').read())      # and of its second part

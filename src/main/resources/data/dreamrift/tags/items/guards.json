@@ -47,6 +47,7 @@
     {
       "id": "dreamrift:storyteller",
       "required": false
-    }
+    },
+    "dreamrift:quiet_plush_giant"
   ]
 }

@@ -48,7 +48,7 @@ final class QuietRenderers {
     static final EntityModelLayer MOSQUITO = layer("quiet_mosquito"), DROP = layer("quiet_drop"), QUILT = layer("quiet_quilt"), CREAK = layer("quiet_creak"), SHADOW = layer("quiet_shadow"),
         DRAUGHT = layer("quiet_draught"), THOUGHT = layer("quiet_thought"), ALARM = layer("quiet_alarm"), COCKEREL = layer("quiet_cockerel"), WATCHMAN = layer("quiet_watchman"), THROWER = layer("quiet_thrower"), SINGER = layer("quiet_lullabox"),
         CHILL = layer("quiet_chill"), MOTH = layer("quiet_moth"), SNAIL = layer("quiet_snail"), CHICK = layer("quiet_chick"),
-        NIGHTCAP = layer("quiet_nightcap"), SLEEP_MASK = layer("quiet_sleep_mask");
+        NIGHTCAP = layer("quiet_nightcap"), SLEEP_MASK = layer("quiet_sleep_mask"), PLUSH = layer("quiet_plush_giant"), HEART = layer("quiet_sleeping_heart"), THIEF = layer("quiet_thief"), MAGPIE = layer("quiet_magpie"), MOON_MOTH = layer("quiet_moon_moth"), SACK = layer("quiet_sack"), FLAG = layer("quiet_flag");
 
     /** The pillow as it is where nobody holds it: that this is the one makes it so (see {@link QuietClient}). */
     static final net.minecraft.item.ItemStack SOFT = new net.minecraft.item.ItemStack(QuietThings.PILLOW);
@@ -68,6 +68,14 @@ final class QuietRenderers {
     static void init() {
         EntityModelLayerRegistry.registerModelLayer(MOSQUITO, QuietForms::mosquito);
         EntityModelLayerRegistry.registerModelLayer(DROP, QuietForms::drop);
+        EntityModelLayerRegistry.registerModelLayer(PLUSH, QuietForms::plush);
+        EntityModelLayerRegistry.registerModelLayer(HEART, QuietForms::heart);
+        EntityModelLayerRegistry.registerModelLayer(THIEF, QuietForms::thief);
+        EntityModelLayerRegistry.registerModelLayer(MAGPIE, QuietForms::magpie);
+        EntityModelLayerRegistry.registerModelLayer(MOON_MOTH, QuietForms::moon_moth);
+        EntityModelLayerRegistry.registerModelLayer(SACK, QuietForms::sack);
+        EntityModelLayerRegistry.registerModelLayer(FLAG, QuietForms::flag);
+        Flags.init();
         EntityModelLayerRegistry.registerModelLayer(QUILT, QuietForms::quilt);
         EntityModelLayerRegistry.registerModelLayer(CREAK, QuietForms::creak);
         EntityModelLayerRegistry.registerModelLayer(SHADOW, QuietForms::shadow);
@@ -87,6 +95,7 @@ final class QuietRenderers {
         EntityRendererRegistry.register(QuietThings.LIGHT, Light::new);
         EntityRendererRegistry.register(QuietThings.MOSQUITO, Mosquito::new);
         EntityRendererRegistry.register(QuietThings.DROP, Drop::new);
+        EntityRendererRegistry.register(QuietThings.PLUSH, PlushRenderer::new);
         EntityRendererRegistry.register(QuietThings.SLEEPLESS, context -> (EntityRenderer)new Watcher(context));
         EntityRendererRegistry.register(QuietThings.CREAK, Creak::new);
         EntityRendererRegistry.register(QuietThings.SHADOW, Shadow::new);
@@ -102,6 +111,9 @@ final class QuietRenderers {
         EntityRendererRegistry.register(QuietThings.MOTH, ThingFolk.MothRenderer::new);
         EntityRendererRegistry.register(QuietThings.SNAIL, ThingFolk.SnailRenderer::new);
         EntityRendererRegistry.register(QuietThings.CHICK, ThingFolk.ChickRenderer::new);
+        EntityRendererRegistry.register(com.windykindy49.dreamrift.quiet.QuietMore.THIEF, MoreFolk.ThiefRenderer::new);
+        EntityRendererRegistry.register(com.windykindy49.dreamrift.quiet.QuietMore.MAGPIE, MoreFolk.MagpieRenderer::new);
+        EntityRendererRegistry.register(com.windykindy49.dreamrift.quiet.QuietMore.MOON_MOTH, MoreFolk.MoonMothRenderer::new);
         BlockEntityRendererFactories.register(QuietThings.GIANT_WAS, ThingRenderer.Giant::new);
         // (wax is of the colour of the candle it was; the brush is dipped in the same pots as the game's own)
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.BLOCK.register((state, view, pos, index) -> index == 0 ? wax(state.get(com.windykindy49.dreamrift.quiet.block.UnfadingCandleBlock.WAX)) : -1, QuietThings.UNFADING);
@@ -112,9 +124,11 @@ final class QuietRenderers {
         QuietWorn.register();
         BlockEntityRendererFactories.register(QuietThings.SPENT_WAS, SpentLightRenderer::new);
         BlockEntityRendererFactories.register(QuietThings.VANE_TURNS, VaneRenderer::new);
+        BlockEntityRendererFactories.register(com.windykindy49.dreamrift.quiet.QuietMore.HEART_IS, HeartRenderer::new);
         ModelLoadingPlugin.register(context -> {
             context.addModels(VaneRenderer.TURNS, ThingRenderer.SHINE);
             context.addModels(ThingRenderer.FROST);
+            context.addModels(ThingRenderer.COCOONS);
         });
         WardRenderer.lids();
     }

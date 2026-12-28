@@ -21,6 +21,7 @@
     {
       "id": "dreamrift:pinned_shadow",
       "required": false
-    }
+    },
+    "dreamrift:quiet_plush_giant"
   ]
 }
