@@ -99,6 +99,8 @@ public final class DevBed17 {
             good("the last of them comes off again", java.util.Arrays.equals(Stickers.on(screen.getCursorStack()), new int[]{3, 7}) && p.getInventory().containsAny(s -> s.isOf(BedItems.STICKER) && Stickers.which(s) == 21));
             screen.setCursorStack(ItemStack.EMPTY);
             p.getInventory().clear();
+            ItemStack pile = new ItemStack(Items.CARVED_PUMPKIN, 5), two = pile.copyWithCount(1);
+            good("on one pumpkin a sticker goes, and on a pile of them it does not: it would be on each", !Stickers.stick(pile, 3) && !pile.hasNbt() && Stickers.stick(two, 3) && Stickers.peel(two.copyWithCount(2)).isEmpty() && Stickers.which(Stickers.peel(two)) == 3);
             // ---- the ship
             int y = DevBedDoor.ground();
             for (BlockPos q : BlockPos.iterate(30, y - 2, 30, 40, y - 1, 40)) {
