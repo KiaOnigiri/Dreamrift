@@ -373,6 +373,9 @@ def walled(g, t, v):
     side = np.abs(t.n[:, 0]) > 0.5; end = np.abs(t.n[:, 2]) > 0.5; z, y = t.p[:, 2], t.p[:, 1]; run = np.where(side, z, t.p[:, 0]) + 600
     board = np.floor(run).astype(int) % 5; v = v + np.where((side | end) & (board == 0), -0.13, np.where((side | end) & (board == 1), 0.045, 0.0)) + (dice(np.floor(run / 5), seed=5) - 0.5) * 0.07
     layers = []; van = t.name.startswith('van')
+    # the paint has been out in all weathers as well: rubbed in spots, washed down along the boards; and each board has a nail under the roof and one over the sill
+    rp = g.stuff[t.name].ramp; way = flecks(t, 101, 0.85, 0.55, (5, 5)) * 1.0; way = np.where(drips(t, 103, 0.09, (3, 9), 3), -1.0, way); v = seen(v, rp, np.where((side | end) & (board != 0), way, 0.0) * 11.0, t.n)
+    nail = (side | end) & (board == 3); row = np.floor(y).astype(int); layers.append((nail & np.isin(row, (-21, 1)), rp, seen(v, rp, 13.0, t.n))); layers.append((nail & np.isin(row, (-20, 2)), rp, seen(v, rp, -9.0, t.n)))
     layers.append(((side | end) & (np.abs(y + 23.5) < 0.6), BRASS, 0.70)); layers.append(((side | end) & (np.abs(y - 3.5) < 0.6), BRASS, 0.62))
     if van and t.name == 'van_body':
         # a horn, and a letter in it
