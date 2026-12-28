@@ -285,7 +285,7 @@ public final class Named {
     // ---- a hoe: what stands about ripens
     static void reaped(ServerPlayerEntity p, ServerWorld world, BlockPos pos, ItemStack tool) {
         int now = p.getServer().getTicks();
-        if (!is(p, tool, Kind.HOE) || now < RIPENED.getOrDefault(p.getUuid(), 0)) {
+        if (p.isSneaking() || !is(p, tool, Kind.HOE) || now < RIPENED.getOrDefault(p.getUuid(), 0)) {
             return;
         }
         boolean any = false;
