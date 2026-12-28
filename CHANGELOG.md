@@ -120,12 +120,13 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
 **Looks.**
 
 - The bogeyman, large and small, and his pencils, the one on the chair, the moth and the hamster are built of fewer and larger pieces, with fur in strands, folds and shadows in pixels one can see, one eye on each side of the head.
+- The diving bell is cast anew: copper gone green under its ledges, rivets one can count, a lamp behind bars.
 - Insomnia folded up looks like her: her face, her ruff, and on each wing an eye that is shut.
 - The dust of a dream is sparks, that of a nightmare crumbs and that of the night ash, each in a few whole pixels, and no soft round spots.
 - A companion's collar is a band about its neck, and does not hang in the air beside it.
 - The weight of the pendulum goes to and fro in the window of a clock as tall as a man.
 - Every word on a screen is of the size the game writes in. What is too long goes to and fro, as on the game's own buttons.
-- Wings, fringes and ribbons do not flicker any more: a dream moth's, a woven guardian's, those of the Sleepless.
+- Wings, fringes and ribbons do not flicker any more: a dream moth's, a woven guardian's, those of the Sleepless. Nor does anything that is thin on some forty blocks and on those who live in the deep.
 - The game's own beds are as fine from far off again as they are without the mod.
 
 **The dream book is another book.**
@@ -160,6 +161,7 @@ and a cup of tea that does not get cold. All of them, and the heads of the Night
 - The deed of the first wonder has its title.
 - A parrot on the shoulder of whoever nods off by a spindle, a pillow or a potion stays where they are, and is not lost in the dream.
 - A false awakening finds its way about in a home with rugs on all floors, with floors of slabs or with a little snow, and never comes back for ever to one in which it has nothing to show.
+- A trophy that stands in a dream is not lost under a path that is laid there after it.
 - What stands about a spot of the plane is thought out beside the game: the first step onto it, a raft or a ruin no longer have the server stand still for a second or more.
 
 ## 1.3.1
