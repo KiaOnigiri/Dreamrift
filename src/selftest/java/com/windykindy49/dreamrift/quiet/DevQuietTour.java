@@ -24,7 +24,10 @@ import net.minecraft.village.VillagerProfession;
 
 /** Nights of the quiet hour for the tours: somebody or something that is watched over, two chairs, and one or two real games. Never shipped. */
 public final class DevQuietTour {
-    public static final int CHILD = 0, SMITH = 1, EGG = 2, GARDEN = 3;
+    public static final int CHILD = 0, SMITH = 1, COCK = 2, EGG = 3, GARDEN = 4;
+    /** Nobody wakes of anything while there is still something to be seen. */
+    public static boolean steady;
+    private static boolean beaten;
     private static BlockPos b = BlockPos.ORIGIN;
     private static final BlockPos[] CHAIRS = new BlockPos[2];
 
@@ -43,6 +46,7 @@ public final class DevQuietTour {
     public static void lays(ServerPlayerEntity one, int kind, BlockPos at) {
         ServerWorld w = one.getServer().getOverworld();
         b = at;
+        steady = true;
         w.setTimeOfDay(w.getTimeOfDay() / 24000L * 24000L + (kind == GARDEN ? 24000L : 0L) + 15200L);
         DevHouses.land(w, b, 24);
         BlockState chair = QuietThings.CHAIR.getDefaultState();
@@ -144,11 +148,19 @@ public final class DevQuietTour {
         }
         duty.ticks = Math.max(duty.ticks, duty.ten + Math.round(minutes / 60.0F * (Duty.HOUR + Duty.LULL)));
         QuietNet.clock(p, duty);
-        if (duty.ward instanceof Sleeper s) {
-            // (nobody is to wake while there is still something to be seen)
-            s.depth = Math.max(75.0F, s.depth);
-        }
         say(p, "it is " + minutes + " after ten, " + duty.foes.size() + " have come");
+    }
+
+    public static void tick(ServerPlayerEntity one) {
+        Duty duty = steady && there(one) ? Duty.of(one.getUuid()) : null;
+        if (duty != null && duty.ward instanceof Sleeper s) {
+            s.depth = Math.max(45.0F, s.depth);
+        }
+        // (he can be hurt only while he is down, or lies)
+        if (beaten && duty != null && duty.cock != null && duty.cock.damage(one.getDamageSources().playerAttack(one), 2000.0F)) {
+            beaten = false;
+            say(one, "he lies: " + !duty.cock.isAlive());
+        }
     }
 
     public static void cock(ServerPlayerEntity one) {
@@ -159,16 +171,13 @@ public final class DevQuietTour {
     }
 
     public static void beats(ServerPlayerEntity one) {
-        Duty duty = Duty.of(one.getUuid());
-        if (duty != null && duty.cock != null) {
-            duty.cock.damage(one.getDamageSources().playerAttack(one), 2000.0F);
-            say(one, "he lies: " + !duty.cock.isAlive());
-        }
+        beaten = true;
     }
 
     /** Whoever sleeps opens their eyes. */
     public static void wakes(ServerPlayerEntity one) {
         Duty duty = Duty.of(one.getUuid());
+        steady = false;
         if (duty != null && duty.ward instanceof Sleeper s) {
             s.depth = 0.0F;
         }
@@ -197,6 +206,8 @@ public final class DevQuietTour {
     /** What is told of the morning after, and the man with the cart, if he has come. */
     public static void morning(ServerPlayerEntity one) {
         ServerWorld w = one.getServer().getOverworld();
+        // (the hours of this night have been put forward, so that nobody has stood it: he is sent for)
+        Payday.comes(w, CHAIRS[0]);
         WatchmanEntity man = w.getEntitiesByClass(WatchmanEntity.class, new net.minecraft.util.math.Box(b).expand(40.0), e -> true).stream().findFirst().orElse(null);
         say(one, "the man with the cart: " + (man == null ? "nowhere" : man.getBlockPos().toShortString()) + ", sits " + one.hasVehicle());
         if (man != null) {
