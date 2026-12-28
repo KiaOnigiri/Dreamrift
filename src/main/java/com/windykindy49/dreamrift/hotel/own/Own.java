@@ -868,6 +868,17 @@ public final class Own {
         }
     }
 
+    /** The server stops, and they are in the midst of it: they see it through. Half a room would be taken for one that somebody has built, and stay half a room. */
+    static void hurry(MinecraftServer server) {
+        for (Iterator<Fitters> it = FITTING.values().iterator(); it.hasNext();) {
+            Fitters f = it.next();
+            if (f.begun() && Sight.there(world(server), f.suite.shell(f.suite.size))) {
+                f.finish();
+                it.remove();
+            }
+        }
+    }
+
     // ------------------------------------------------------------------------------------------------ the tick
 
     private static final long[] COST = new long[100];
@@ -1161,7 +1172,10 @@ public final class Own {
             forget();
             current = server;
         });
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> Gate.closeAll());
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            Gate.closeAll();
+            hurry(server);
+        });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             forget();
             current = null;

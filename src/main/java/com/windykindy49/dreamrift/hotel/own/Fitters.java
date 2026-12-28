@@ -100,6 +100,11 @@ final class Fitters {
         }
     }
 
+    /** Whether anything has been touched yet. */
+    boolean begun() {
+        return this.looked;
+    }
+
     private void work(int budget) {
         if (this.done) {
             return;
