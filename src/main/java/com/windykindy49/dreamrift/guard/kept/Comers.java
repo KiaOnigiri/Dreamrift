@@ -7,7 +7,10 @@ import com.windykindy49.dreamrift.guard.Mind;
 import com.windykindy49.dreamrift.guard.shade.Tales;
 import com.windykindy49.dreamrift.registry.ModParticles;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.WeakHashMap;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
@@ -80,6 +83,17 @@ final class Comers {
     }
 
     private final List<One> all = new ArrayList<>();
+    /** All who lead somebody to something, wherever that is: two flowers may be open in one night, and a star may lie beside them. */
+    private static final Set<Comers> LEAD = Collections.newSetFromMap(new WeakHashMap<>());
+    /** For so many ticks they are still led of whom nobody has asked meanwhile. */
+    private static final int ASKED = 400;
+    private long asked;
+
+    /** Whether somebody still knows what this one has come for. When the world was shut in the middle of it, nobody does any more. */
+    static boolean led(MobEntity e) {
+        long now = e.getWorld().getTime();
+        return LEAD.stream().anyMatch(c -> Math.abs(now - c.asked) <= ASKED && c.all.stream().anyMatch(o -> o.e == e));
+    }
 
     int here() {
         return this.all.size();
@@ -165,6 +179,8 @@ final class Comers {
     // ------------------------------------------------------------------------------------------------ five ticks
 
     void tick(ServerWorld w, Prize at) {
+        this.asked = w.getTime();
+        LEAD.add(this);
         if (w.getTime() % 100L < 5L) {
             this.strays(w, at);
         }
@@ -193,13 +209,12 @@ final class Comers {
         }
     }
 
-    /** Whoever has come for it while somebody else led the game is sent away: what they are after nobody knows any more. */
+    /** Whoever has come for it while somebody else led the game is sent away: what they are after nobody knows any more. (Whoever has come for the next flower is none of its business.) */
     private void strays(ServerWorld w, Prize p) {
-        List<MobEntity> known = this.mobs();
         BlockPos at = BlockPos.ofFloored(p.at());
         for (MobEntity e : w.getEntitiesByClass(MobEntity.class, Box.of(p.at(), 100.0, 60.0, 100.0), e -> e instanceof HungryPhantomEntity || e instanceof SleeplessEntity s && s.pulls() && (s.pullsAt(at) || s instanceof SackThiefEntity || s instanceof DuskHareEntity))) {
-            if (!known.contains(e)) {
-                this.gone(w, e);
+            if (!led(e)) {
+                gone(w, e);
             }
         }
     }
@@ -218,7 +233,7 @@ final class Comers {
                 w.spawnParticles(p.spark(), o.last.x, o.last.y, o.last.z, 2, 0.3, 0.1, 0.3, 0.01);
             }
             if (f.squaredDistanceTo(at) > (OFF - 5.0) * (OFF - 5.0) || o.goes > GIVES_UP) {
-                this.gone(w, f);
+                gone(w, f);
                 this.all.remove(o);
             }
             return;
@@ -257,7 +272,7 @@ final class Comers {
                 w.spawnParticles(p.spark(), o.last.x, o.last.y + 0.2, o.last.z, 2, 0.2, 0.25, 0.2, 0.01);
             }
             if (s.squaredDistanceTo(p.at()) > (OFF - 4.0) * (OFF - 4.0) || o.goes > GIVES_UP) {
-                this.gone(w, s);
+                gone(w, s);
                 this.all.remove(o);
             }
             return;
@@ -325,7 +340,7 @@ final class Comers {
         w.playSound(null, to.x, to.y, to.z, p.heardBack(), SoundCategory.BLOCKS, 1.0F, 0.95F + w.random.nextFloat() * 0.1F);
     }
 
-    private void gone(ServerWorld w, MobEntity e) {
+    static void gone(ServerWorld w, MobEntity e) {
         w.spawnParticles(ModParticles.NIGHT_DUST, e.getX(), e.getBodyY(0.5), e.getZ(), 12, 0.3, 0.5, 0.3, 0.02);
         e.discard();
     }
@@ -339,7 +354,7 @@ final class Comers {
             if (o.e instanceof DreamMothEntity m) {
                 m.lured(null);
             } else if (!o.e.isRemoved()) {
-                this.gone(w, o.e);
+                gone(w, o.e);
             }
         }
         this.all.clear();

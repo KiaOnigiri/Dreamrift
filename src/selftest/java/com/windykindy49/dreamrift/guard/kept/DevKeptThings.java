@@ -375,6 +375,38 @@ public final class DevKeptThings {
 
     // ------------------------------------------------------------------------------------------------ the flower
 
+    private static Comers next;
+    private static long asked;
+
+    /** What grows in the next garden, for those who come for it: there is always some of it left. */
+    private static Comers.Prize beyond() {
+        return new Comers.Prize() {
+            @Override
+            public Vec3d at() {
+                return Vec3d.ofBottomCenter(DevKeptThings.at.add(0, 0, 40));
+            }
+
+            @Override
+            public int left() {
+                return 9;
+            }
+
+            @Override
+            public int takes(int n) {
+                return 0;
+            }
+
+            @Override
+            public void back(int n) {
+            }
+
+            @Override
+            public net.minecraft.particle.ParticleEffect spark() {
+                return KeptThings.POLLEN;
+            }
+        };
+    }
+
     private static OneNightFlowerEntity it() {
         return ow.getBlockEntity(at) instanceof OneNightFlowerEntity e ? e : null;
     }
@@ -486,8 +518,22 @@ public final class DevKeptThings {
             List<MobEntity> all = it().comers().mobs();
             check("hares come, and a phantom", all.stream().filter(e -> e instanceof DuskHareEntity).count() == 2 && all.stream().filter(e -> e instanceof HungryPhantomEntity).count() == 1);
             all.stream().filter(e -> e instanceof HungryPhantomEntity).forEach(Entity::discard);
+            asked = ow.getTime();
         });
-        until("a hare has got in through the glass and had its bite", 500, () -> it().left() < OneNightFlowerEntity.DROPS);
+        after(1, () -> {
+            next = new Comers();
+            check("somebody comes for the next flower too, forty blocks off", next.walks(ow, KeptThings.DUSK_HARE, beyond(), 1, 100000));
+        });
+        until("a hare has got in through the glass and had its bite", 500, () -> {
+            if (ow.getTime() % 5L == 0L) {
+                next.tick(ow, beyond());
+            }
+            return it().left() < OneNightFlowerEntity.DROPS && ow.getTime() - asked > 105L;
+        });
+        after(1, () -> {
+            check("two that are open in one night do not send each other's guests away", next.here() == 1 && next.mobs().get(0).isAlive());
+            next.off(ow);
+        });
         after(5, () -> {
             it().comers().mobs().forEach(e -> e.damage(ow.getDamageSources().playerAttack(p), 1000.0F));
         });
