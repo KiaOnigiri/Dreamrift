@@ -136,7 +136,7 @@ public class PassingModel extends SinglePartEntityModel<PassingEntity> {
         coverLeft.addChild("coverrim_left", ModelPartBuilder.create().uv(992, 165).cuboid(0.0F, -20.2F, 0.0F, 3.0F, 46.0F, 4.0F), ModelTransform.pivot(0.6F, 0.0F, -1.0F));
         coverRight.addChild("coverrim_right", ModelPartBuilder.create().uv(992, 165).mirrored().cuboid(-3.0F, -20.2F, 0.0F, 3.0F, 46.0F, 4.0F), ModelTransform.pivot(-0.6F, 0.0F, -1.0F));
         // the lower jaw stands out beyond the upper one all round, and its teeth stand outside the lip
-        ModelPartData jaw = head.addChild("jaw", ModelPartBuilder.create().uv(515, 567).cuboid(-43.0F, 0.0F, -62.0F, 86.0F, 26.0F, 68.0F).uv(528, 759).cuboid(-29.0F, -2.0F, -104.0F, 58.0F, 25.0F, 46.0F).uv(356, 929).cuboid(-22.0F, -7.0F, -130.0F, 44.0F, 20.0F, 38.0F).uv(0, 597).cuboid(-38.0F, 21.0F, -84.0F, 76.0F, 15.0F, 90.0F), ModelTransform.pivot(0.0F, 8.0F, 118.0F));
+        ModelPartData jaw = head.addChild("jaw", ModelPartBuilder.create().uv(515, 567).cuboid(-43.0F, 0.0F, -62.0F, 86.0F, 26.0F, 68.0F, new Dilation(0.15F)).uv(528, 759).cuboid(-29.0F, -2.0F, -104.0F, 58.0F, 25.0F, 46.0F).uv(356, 929).cuboid(-22.0F, -7.0F, -130.0F, 44.0F, 20.0F, 38.0F).uv(0, 597).cuboid(-38.0F, 21.0F, -84.0F, 76.0F, 15.0F, 90.0F), ModelTransform.pivot(0.0F, 8.0F, 118.0F));
         jaw.addChild("board0_left", ModelPartBuilder.create().uv(870, 319).cuboid(-5.0F, -1.6F, -63.0F, 6.0F, 27.0F, 69.0F), ModelTransform.of(47.0F, 0.0F, 2.0F, 0.0F, 0.112F, 0.0F));
         jaw.addChild("board0_right", ModelPartBuilder.create().uv(870, 319).mirrored().cuboid(-1.0F, -1.6F, -63.0F, 6.0F, 27.0F, 69.0F), ModelTransform.of(-47.0F, 0.0F, 2.0F, 0.0F, -0.112F, 0.0F));
         jaw.addChild("board1_left", ModelPartBuilder.create().uv(846, 165).cuboid(-5.0F, -3.0F, -74.0F, 6.0F, 25.0F, 78.0F), ModelTransform.of(40.4F, 0.0F, -57.0F, -0.07F, 0.207F, 0.0F));
@@ -224,7 +224,7 @@ public class PassingModel extends SinglePartEntityModel<PassingEntity> {
         loin.addChild("side2", ModelPartBuilder.create().uv(530, 450).cuboid(-39.0F, -8.0F, 6.0F, 78.0F, 21.0F, 84.0F), ModelTransform.NONE);
         loin.addChild("hump2", ModelPartBuilder.create().uv(735, 573).cuboid(-17.0F, -37.0F, 4.0F, 34.0F, 6.0F, 88.0F), ModelTransform.NONE);
         loin.addChild("under2", ModelPartBuilder.create().uv(204, 833).cuboid(-16.0F, 29.0F, 8.0F, 32.0F, 4.0F, 80.0F), ModelTransform.NONE);
-        ModelPartData stem = loin.addChild("stem", ModelPartBuilder.create().uv(293, 516).cuboid(-27.0F, -13.0F, 0.0F, 54.0F, 28.0F, 91.0F).uv(241, 635).cuboid(-18.0F, -24.0F, -0.2F, 36.0F, 12.0F, 91.0F).uv(410, 661).cuboid(-18.0F, 14.0F, -0.4F, 36.0F, 7.0F, 91.0F), ModelTransform.pivot(0.0F, 0.0F, 92.0F));
+        ModelPartData stem = loin.addChild("stem", ModelPartBuilder.create().uv(293, 516).cuboid(-27.0F, -13.0F, 0.0F, 54.0F, 28.0F, 91.0F).uv(241, 635).cuboid(-18.0F, -24.0F, -0.2F, 36.0F, 12.0F, 91.0F).uv(410, 661).cuboid(-18.0F, 14.0F, -0.4F, 36.0F, 7.0F, 91.0F, new Dilation(-0.15F)), ModelTransform.pivot(0.0F, 0.0F, 92.0F));
         stem.addChild("side3", ModelPartBuilder.create().uv(242, 759).cuboid(-29.0F, -6.0F, 6.0F, 58.0F, 15.0F, 74.0F), ModelTransform.NONE);
         stem.addChild("hump3", ModelPartBuilder.create().uv(763, 667).cuboid(-12.0F, -28.0F, 4.0F, 24.0F, 5.0F, 78.0F), ModelTransform.NONE);
         stem.addChild("under3", ModelPartBuilder.create().uv(156, 917).cuboid(-11.0F, 20.0F, 8.0F, 22.0F, 3.0F, 70.0F), ModelTransform.NONE);
