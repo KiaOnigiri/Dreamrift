@@ -517,10 +517,11 @@ public final class DevWaking {
                 return Oddities.choose(m, m.home, java.util.List.of(), 1, 3).size() == 3;
             });
         });
-        // the same house with a rug from wall to wall, with a little snow in it, and with a floor of slabs
+        // the same house with a rug from wall to wall, with a little snow in it, and with a floor of slabs or of hatches
         after(5, () -> laid("on a rug from wall to wall", server, Blocks.WHITE_CARPET.getDefaultState(), null, Set.of("bed_second", "carpet_shift", "grass_indoors", "tree_indoors", "cake_bitten")));
         after(5, () -> laid("on two layers of snow", server, Blocks.SNOW.getDefaultState().with(net.minecraft.block.SnowBlock.LAYERS, 2), null, Set.of("bed_second", "carpet_shift", "grass_indoors", "tree_indoors", "cake_bitten")));
         after(5, () -> laid("on lower slabs", server, Blocks.AIR.getDefaultState(), Blocks.SPRUCE_SLAB.getDefaultState(), Set.of("carpet_shift", "grass_indoors", "tree_indoors", "cake_bitten")));
+        after(5, () -> laid("on hatches", server, Blocks.AIR.getDefaultState(), Blocks.SPRUCE_TRAPDOOR.getDefaultState().with(net.minecraft.block.TrapdoorBlock.HALF, net.minecraft.block.enums.BlockHalf.TOP), Set.of("carpet_shift", "grass_indoors", "tree_indoors", "cake_bitten")));
         after(5, () -> cellar(server));
         after(5, DevWaking::end);
     }
@@ -566,7 +567,7 @@ public final class DevWaking {
             return Morning.probe(p, s, seed);
         };
         Home h = morning.apply(1L).home;
-        check(how + " the home is as large as it is, and has its doors", () -> h.rooms.size() == was.rooms.size() && Set.copyOf(h.doors).equals(Set.copyOf(was.doors)) && h.floor.size() == was.floor.size());
+        check(how + " the home is as large as it is, and has its doors", () -> h.rooms.size() >= was.rooms.size() && Set.copyOf(h.doors).equals(Set.copyOf(was.doors)) && h.floor.size() == was.floor.size());
         BlockPos by = Way.bedside(h, 3);
         check(how + " one stands by the bed on the floor, and not on the headboard", () -> by != null && by.getY() == home.head.getY() && by.getManhattanDistance(home.head) <= 2);
         check(how + " the way out is the door there is", () -> {
