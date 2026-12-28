@@ -71,6 +71,11 @@ final class Fitters {
         return RoomPlans.plan("number_" + Suite.SIZE[size]);
     }
 
+    /** Whether there is a plan for what this number is to be: a data pack may have spoilt it, and then what stands there has to do. */
+    static boolean can(Suite s) {
+        return plan(s.size) != null && decor(s) != null;
+    }
+
     static Decor decor(Suite s) {
         Decor d = Plans.decor(s.decor);
         return d != null ? d : Plans.decor("own_navy");

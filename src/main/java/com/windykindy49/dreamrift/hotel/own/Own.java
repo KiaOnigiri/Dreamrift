@@ -831,7 +831,7 @@ public final class Own {
     /** Has the number put up, or made larger, if it is not yet what has been paid for. Nobody moves walls about somebody who is inside, or on the threshold; whoever has left the game there is in nobody's way. */
     static void fit(Suite s) {
         Gate g = Gate.of(s);
-        if (s.laid != s.size && !lodges(s) && (g == null || !g.open) && !FITTING.containsKey(s.slot) && world(current) != null) {
+        if (s.laid != s.size && !lodges(s) && (g == null || !g.open) && !FITTING.containsKey(s.slot) && world(current) != null && Fitters.can(s)) {
             FITTING.put(s.slot, new Fitters(s, world(current)));
         }
     }
