@@ -334,7 +334,14 @@ public final class DevKeptThings {
             for (BlockPos q : BlockPos.iterate(star.ground().add(-8, 0, -8), star.ground().add(8, 2, 8))) {
                 if (ow.getBlockState(q.up()).isOf(Blocks.COARSE_DIRT) && ow.getBlockState(q).isOf(Blocks.GRASS_BLOCK)) {
                     ow.setBlockState(q.toImmutable(), Blocks.DIRT.getDefaultState());
+                    // (and it has snowed)
+                    ow.setBlockState(q.up(2), Blocks.SNOW.getDefaultState());
                     heaps++;
+                }
+            }
+            for (BlockPos q : BlockPos.iterate(star.ground().add(-3, -3, -3), star.ground().add(3, 0, 3))) {
+                if (ow.getBlockState(q).isAir() && Blocks.SNOW.getDefaultState().canPlaceAt(ow, q)) {
+                    ow.setBlockState(q.toImmutable(), Blocks.SNOW.getDefaultState());
                 }
             }
             note("the star: the grass has died under " + heaps + " heaps");
@@ -342,7 +349,15 @@ public final class DevKeptThings {
         });
         after(8, () -> check("with the first light it is cold, and whoever has come for it is gone", star.phase() == FallenStar.COLD && star.seen().state() == FallenStarEntity.COLD
             && ow.getEntitiesByClass(SleeplessEntity.class, new Box(at).expand(40.0), e -> e.pulls()).isEmpty()));
-        until("the ground closes", 400, () -> star.crater() == null);
+        until("the ground closes", 400, () -> {
+            // (grass is quick: whatever earth lies open meanwhile is green at once)
+            for (BlockPos q : BlockPos.iterate(star.ground().add(-5, -4, -5), star.ground().add(5, 0, 5))) {
+                if (star.crater() != null && ow.getBlockState(q).isOf(Blocks.DIRT) && ow.getBlockState(q.up()).isAir() && was.get(q).isOf(Blocks.DIRT)) {
+                    ow.setBlockState(q.toImmutable(), Blocks.GRASS_BLOCK.getDefaultState());
+                }
+            }
+            return star.crater() == null;
+        });
         after(3, () -> {
             List<BlockPos> unlike = was.entrySet().stream().filter(e -> !ow.getBlockState(e.getKey()).equals(e.getValue())).map(Map.Entry::getKey).toList();
             if (!unlike.isEmpty()) {

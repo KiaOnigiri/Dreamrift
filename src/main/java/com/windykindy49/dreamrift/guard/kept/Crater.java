@@ -210,7 +210,8 @@ final class Crater {
             BlockPos p = e.getKey();
             BlockState to = e.getValue();
             this.was.remove(p);
-            if (!own(w.getBlockState(p), to)) {
+            BlockState is = w.getBlockState(p);
+            if (!own(is, to)) {
                 continue;
             }
             if (!to.getCollisionShape(w, p).isEmpty()) {
@@ -220,6 +221,14 @@ final class Crater {
                 }
             }
             w.setBlockState(p, to, Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
+            if (is.isOf(Blocks.COARSE_DIRT) && to.isReplaceable() && w.getBlockState(p.up()).isOf(Blocks.SNOW)) {
+                // (it has snowed since, and what the snow lay on is gone)
+                w.setBlockState(p.up(), Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
+            }
+            if (to.isOpaqueFullCube(w, p) && w.getBlockState(p.down()).getBlock() instanceof SpreadableBlock) {
+                // (earth that lay open for a moment, and grass has crept onto it)
+                w.setBlockState(p.down(), Blocks.DIRT.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+            }
             if (w.random.nextInt(4) == 0 && !to.isAir()) {
                 w.playSound(null, p, to.getSoundGroup().getPlaceSound(), SoundCategory.BLOCKS, 0.4F, 0.7F + w.random.nextFloat() * 0.2F);
             }
