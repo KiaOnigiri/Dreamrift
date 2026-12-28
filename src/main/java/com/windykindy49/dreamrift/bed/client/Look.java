@@ -56,7 +56,6 @@ final class Look {
         layer("hush", BedForms::hush);
         layer("bogey", BedForms::bogey);
         layer("bogle", BedForms::bogle);
-        layer("bogling", BedForms::bogling);
     }
 
     private static void layer(String name, Supplier<TexturedModelData> form) {

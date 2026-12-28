@@ -44,7 +44,7 @@ final class Creatures5 {
             if (seen < LESS) {
                 boolean whole = e.stage() < BogeyEntity.LUMP;
                 p.drawn = whole ? 1 : 0;
-                this.look.small(p, whole, m, to, light, overlay);
+                this.look.small(p, 1.0F, whole, m, to, light, overlay);
             } else {
                 p.drawn = e.drawn();
                 this.look.large(p, seen * BogeyLook.COARSE, m, to, light, overlay);

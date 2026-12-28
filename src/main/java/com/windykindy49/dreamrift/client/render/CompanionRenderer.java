@@ -145,7 +145,7 @@ public class CompanionRenderer extends EntityRenderer<CompanionEntity> {
             p.into = 0.0F;
             p.gone = age * 0.16F;
             p.leans = 1.0F - goes;
-            this.bogey.least(p, matrices, vertexConsumers, light, OverlayTexture.DEFAULT_UV);
+            this.bogey.small(p, 0.52F, true, matrices, vertexConsumers, light, OverlayTexture.DEFAULT_UV);
         }
     }
 
