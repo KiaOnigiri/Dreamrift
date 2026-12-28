@@ -263,7 +263,7 @@ public class MoonflowerEntity extends BlockEntity implements Dreamt, Fitted {
         }
         BlockState up = w.getBlockState(this.pos.up());
         if (this.getCachedState().get(Moonflower.AGE) == Moonflower.GROWN && up.getBlock() instanceof Moonflower) {
-            this.hurt = Grounds.day(w);
+            this.hurt = Grounds.morning(w);
             this.bare = 6;
             this.target = null;
             w.setBlockState(this.pos.up(), up.with(Moonflower.OPEN, 0), Block.NOTIFY_ALL);
@@ -333,7 +333,7 @@ public class MoonflowerEntity extends BlockEntity implements Dreamt, Fitted {
         }
         float late = (pos.asLong() * 0x9E3779B9L >>> 40 & 255L) / 255.0F * 0.010F;
         this.asleep = Grounds.nightmare(world, pos);
-        if (this.hurt >= 0L && Grounds.day(world) != this.hurt) {
+        if (this.hurt >= 0L && Grounds.morning(world) != this.hurt) {
             this.hurt = -1L;
             this.cuts = this.bare = 0;
             this.markDirty();

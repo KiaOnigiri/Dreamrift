@@ -89,6 +89,7 @@ public final class Shadows {
         Dreamer d = owner == null ? null : DreamerState.peek(server, owner);
         if (without(d)) {
             d.memory.getCompound(KEY).putBoolean("Out", true);
+            d.memory.getCompound(KEY).putLong("Day", Grounds.morning(server.getOverworld()));
         }
     }
 
@@ -117,7 +118,7 @@ public final class Shadows {
     /** Whether it is theirs again: because it is another day (and be it an earlier one: a clock can be set back), or by the mere end of what it was left in, a dream, if no light has wiped it out there, or a watch. */
     private static boolean over(ServerPlayerEntity p, NbtCompound n) {
         return n.getBoolean("Lent") ? !OUT.containsKey(p.getUuid()) && !QuietWorld.is(p.getWorld())
-            : Grounds.day(p.getServer().getOverworld()) != n.getLong("Day") || n.getBoolean("Dreamt") && !n.getBoolean("Out") && !SleepManager.isAsleep(p);
+            : (n.getBoolean("Out") ? Grounds.morning(p.getServerWorld()) : Grounds.day(p.getServerWorld())) != n.getLong("Day") || n.getBoolean("Dreamt") && !n.getBoolean("Out") && !SleepManager.isAsleep(p);
     }
 
     /** Tells one, or everybody, who has no shadow. */

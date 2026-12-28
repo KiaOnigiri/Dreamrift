@@ -508,6 +508,15 @@ public final class DevShadeGuards {
             DevDeepDoor.told(p);
             check("nor can one be pinned down", !pin(0, 0) && said("without"));
             p.getInventory().clear();
+            // (where the sun has been told to stand still there is no morning, and yet one comes)
+            net.minecraft.world.GameRules.BooleanRule sun = ow.getGameRules().get(net.minecraft.world.GameRules.DO_DAYLIGHT_CYCLE);
+            boolean goes = sun.get();
+            sun.set(true, server);
+            long a = com.windykindy49.dreamrift.guard.night.Grounds.morning(ow);
+            sun.set(false, server);
+            long b = com.windykindy49.dreamrift.guard.night.Grounds.morning(ow);
+            sun.set(goes, server);
+            check("a morning is waited for by the sun, or, if that stands still, by the clock", a == com.windykindy49.dreamrift.guard.night.Grounds.day(ow) && b - (1L << 40) == ow.getTime() / 24000L);
             hour(23200L);
         });
         after(30, () -> {

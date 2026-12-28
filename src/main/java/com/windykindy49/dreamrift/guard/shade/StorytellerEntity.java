@@ -340,7 +340,7 @@ public class StorytellerEntity extends BlockEntity implements Dreamt {
     }
 
     private static long night(ServerWorld w) {
-        return QuietWorld.is(w) ? -2L : Grounds.day(w);
+        return QuietWorld.is(w) ? -2L : Grounds.morning(w);
     }
 
     /** All who sit here have had their share of it. */

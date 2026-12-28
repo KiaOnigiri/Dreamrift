@@ -187,7 +187,7 @@ public class SpindleEntity extends BlockEntity implements Dreamt {
         if (!(this.world instanceof ServerWorld w) || !Muster.won(w.getServer(), this.owner, Muster.Won.EATER)) {
             return false;
         }
-        this.hurt = Grounds.day(w);
+        this.hurt = Grounds.morning(w);
         this.still = true;
         this.loose();
         this.go(RESTS);
@@ -435,7 +435,7 @@ public class SpindleEntity extends BlockEntity implements Dreamt {
         this.since++;
         if (now % 20L == 0L) {
             this.farther = Grounds.sight(world, this.pos, this.owner);
-            if (this.hurt() && Grounds.day(world) != this.hurt) {
+            if (this.hurt() && Grounds.morning(world) != this.hurt) {
                 this.hurt = -1L;
                 this.markDirty();
                 this.go(RESTS);
