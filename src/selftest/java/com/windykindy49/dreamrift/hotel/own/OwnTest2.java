@@ -47,7 +47,8 @@ public final class OwnTest2 {
     private static Suite suite;
     private static Suite.Second cut;
     private static Map<String, Integer> had;
-    private static BlockPos bed, dreamt;
+    private static BlockPos bed, dreamt, stood;
+    private static net.minecraft.entity.passive.CatEntity cat;
     private static float health;
 
     private OwnTest2() {
@@ -328,17 +329,54 @@ public final class OwnTest2 {
             room().setBlockState(d.add(3, 0, 2), Blocks.GOLD_BLOCK.getDefaultState());
             room().setBlockState(d.add(3, 0, 1), Blocks.CHEST.getDefaultState());
             ((ChestBlockEntity)room().getBlockEntity(d.add(3, 0, 1))).setStack(4, new ItemStack(Items.EMERALD, 11));
+            OwnTest1.night(13500L);
+        });
+        in(() -> vera, () -> DOOR, OwnThings.KEY, "Vera goes in before it is made larger");
+        after(2, () -> {
+            stood = soon(1, false);
+            vera.stand(Vec3d.ofBottomCenter(stood), 0.0F);
             suite.size = 1;
             Own.fit(suite);
+            check("nobody moves walls about somebody who is inside", Own.FITTING.isEmpty() && suite.laid == 0);
+        });
+        after(3, () -> {
+            had = pockets(vera);
+            vera.leaveGame();
+        });
+        after(3, () -> {
+            Own.fit(suite);
+            check("but whoever has left the game there is in nobody's way", Own.FITTING.containsKey(suite.slot) && suite.awake.size() == 1);
         });
         wait("the fitters make a suite of it", 900, () -> suite.laid == 1 && Own.fitted(suite));
-        after(2, () -> grown("in the suite"));
-        after(1, () -> {
+        after(2, () -> {
+            grown("in the suite");
+            check("something stands now where she stood: " + room().getBlockState(stood), !room().getBlockState(stood).getCollisionShape(room(), stood).isEmpty());
+            vera = HotelBot.join(OwnTest1.server(), "Vera");
+        });
+        after(5, () -> {
+            check("and she comes back into the room, and not into that (" + vera.p.getPos() + ")", Own.inside(vera.p) == suite && suite.contains(vera.p.getPos()) && room().isSpaceEmpty(vera.p));
+            check("with all that she had in her pockets then: " + pockets(vera), pockets(vera).equals(had));
+            // a still larger one is paid for while she is at home, as by somebody who sleeps there and has gone to the desk
             suite.size = 2;
+        });
+        out(() -> vera, "with a larger one on order she goes out as ever");
+        after(2, () -> {
+            cat = net.minecraft.entity.EntityType.CAT.create(room());
+            Vec3d at = Vec3d.ofBottomCenter(soon(2, true));
+            cat.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
+            cat.setAiDisabled(true);
+            cat.setPersistent();
+            room().spawnEntity(cat);
             Own.fit(suite);
         });
-        wait("and a penthouse", 1600, () -> suite.laid == 2 && Own.fitted(suite));
-        after(2, () -> grown("in the penthouse"));
+        wait("the fitters are at it again", 300, () -> Own.FITTING.containsKey(suite.slot) && Own.FITTING.get(suite.slot).begun());
+        after(1, () -> {
+            Own.hurry(OwnTest1.server());
+            check("when the server stops in the midst of it they see it through", suite.laid == 2 && Own.fitted(suite));
+            grown("in the penthouse");
+            check("a cat that was left where a wall is now sits by the door (" + cat.getPos() + ")", cat.isAlive() && !cat.isInsideWall() && cat.getPos().distanceTo(suite.entry()) < 1.0);
+            cat.discard();
+        });
 
         // ------------------------------------------------------------------------------------------------ the ways of the staff, and other ways of playing
         after(2, () -> OwnTest1.night(13500L));
@@ -445,6 +483,20 @@ public final class OwnTest2 {
             vera.leaveGame();
             gleb.leaveGame();
         });
+    }
+
+    /** A place where one can stand now, and where in a number of this size something will be that one cannot stand in, or that would even smother one. */
+    private static BlockPos soon(int size, boolean smothers) {
+        int[] now = suite.walls(suite.laid), then = suite.walls(size);
+        int y = suite.door().getY();
+        for (BlockPos p : BlockPos.iterate(now[0] + 1, y, now[2] + 1, now[3] - 1, y, now[5] - 1)) {
+            BlockState st = com.windykindy49.dreamrift.hotel.Plans.at(Fitters.plan(size), Fitters.decor(suite), p.getX() - then[0], y - then[1], p.getZ() - then[2]);
+            if (st != null && Fitters.pieces(st, p).isEmpty() && (smothers ? st.shouldSuffocate(room(), p) : st.getCollisionShape(room(), p).getMax(Direction.Axis.Y) > 0.3)
+                && room().getBlockState(p).isAir() && room().getBlockState(p.up()).isAir() && room().getBlockState(p.down()).isSideSolidFullSquare(room(), p.down(), Direction.UP)) {
+                return p.toImmutable();
+            }
+        }
+        throw new IllegalStateException("there is no such place in " + Suite.SIZE[suite.laid]);
     }
 
     /** What has been put there by hand stands where it stood; and round it there is a room without a hole in it. */

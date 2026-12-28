@@ -13,6 +13,7 @@ import net.minecraft.block.DoorBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.AbstractDecorationEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
@@ -22,6 +23,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 
 import com.windykindy49.dreamrift.Dreamrift;
 import com.windykindy49.dreamrift.hotel.Decor;
@@ -163,7 +165,7 @@ final class Fitters {
     }
 
     /** The other half of something that takes up two blocks; empty for anything else. */
-    private static List<BlockPos> pieces(BlockState st, BlockPos p) {
+    static List<BlockPos> pieces(BlockState st, BlockPos p) {
         if (st.getBlock() instanceof BedBlock) {
             return List.of(p.offset(BedBlock.getOppositePartDirection(st)));
         }
@@ -274,6 +276,11 @@ final class Fitters {
                 Block.getDroppedStacks(st, this.world, p, this.world.getBlockEntity(p)).forEach(this::keep);
                 this.set(p, Blocks.AIR.getDefaultState());
             }
+        }
+        // whoever has been left here and is in the middle of a wall now, or of a shelf, waits by the door
+        for (LivingEntity e : this.world.getEntitiesByClass(LivingEntity.class, this.suite.space(this.to), LivingEntity::isInsideWall)) {
+            Vec3d at = this.suite.entry();
+            e.refreshPositionAndAngles(at.x, at.y, at.z, e.getYaw(), e.getPitch());
         }
         this.suite.laid = this.to;
         OwnState.of(this.world.getServer()).markDirty();
