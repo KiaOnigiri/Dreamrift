@@ -397,7 +397,7 @@ final class QuietForms {
     static TexturedModelData magpie() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
-        ModelPartData p_body = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-2F, -2F, -4F, 4.0F, 4.0F, 6.0F).uv(20, 0).cuboid(-1.5F, -1.8F, 2F, 3.0F, 3.0F, 2.0F), ModelTransform.of(0F, 19F, 0F, 0F, 0F, 0F));
+        ModelPartData p_body = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-2F, -2F, -4F, 4.0F, 4.0F, 6.0F).uv(20, 0).cuboid(-1.5F, -1.8F, 2F, 3.0F, 3.0F, 2.0F, new Dilation(0.06F)), ModelTransform.of(0F, 19F, 0F, 0F, 0F, 0F));
         p_body.addChild("head", ModelPartBuilder.create().uv(30, 0).cuboid(-1.5F, -3F, -2F, 3.0F, 3.0F, 3.0F).uv(42, 0).cuboid(-0.5F, -2F, -4F, 1.0F, 1.0F, 2.0F), ModelTransform.of(0F, -1F, -4F, 0F, 0F, 0F));
         p_body.addChild("tail", ModelPartBuilder.create().uv(42, 3).cuboid(-1.5F, 0F, 0F, 3.0F, 1.0F, 6.0F).uv(20, 6).cuboid(-0.5F, 0.1F, 4F, 1.0F, 1.0F, 5.0F), ModelTransform.of(0F, -1F, 3F, -0.139626F, 0F, 0F));
         p_body.addChild("wing_l", ModelPartBuilder.create().uv(0, 10).cuboid(0F, 0F, -1F, 1.0F, 4.0F, 6.0F), ModelTransform.of(2F, -2F, -2F, 0F, 0F, 0F));
@@ -430,7 +430,7 @@ final class QuietForms {
         p_sack.addChild("rim_back", ModelPartBuilder.create().uv(52, 17).cuboid(-6F, -4F, -0.5F, 12.0F, 4.0F, 1.0F), ModelTransform.of(0F, -11.5F, 4.5F, -0.453786F, 0F, 0F));
         p_sack.addChild("rim_left", ModelPartBuilder.create().uv(0, 21).cuboid(-0.5F, -4F, -5F, 1.0F, 4.0F, 10.0F), ModelTransform.of(5.5F, -11.5F, 0F, 0F, 0F, 0.488692F));
         p_sack.addChild("rim_right", ModelPartBuilder.create().uv(22, 21).cuboid(-0.5F, -4F, -5F, 1.0F, 4.0F, 10.0F), ModelTransform.of(-5.5F, -11.5F, 0F, 0F, 0F, -0.558505F));
-        ModelPartData p_sand = p_sack.addChild("sand", ModelPartBuilder.create().uv(44, 22).cuboid(-6F, 0F, -5F, 12.0F, 2.0F, 10.0F), ModelTransform.of(0F, -14F, 0F, 0F, 0F, 0F));
+        ModelPartData p_sand = p_sack.addChild("sand", ModelPartBuilder.create().uv(44, 22).cuboid(-6F, 0F, -5F, 12.0F, 2.0F, 10.0F, new Dilation(-0.06F)), ModelTransform.of(0F, -14F, 0F, 0F, 0F, 0F));
         p_sand.addChild("mound", ModelPartBuilder.create().uv(44, 34).cuboid(-3.5F, -1.4F, -3.5F, 7.0F, 2.0F, 7.0F), ModelTransform.of(0.4F, 0F, -0.2F, 0F, 0.785398F, 0F));
         p_sand.addChild("peak", ModelPartBuilder.create().uv(72, 34).cuboid(-2.5F, -1.6F, -2.5F, 5.0F, 2.0F, 5.0F), ModelTransform.of(-0.3F, -1.4F, 0.3F, 0F, 0.314159F, 0F));
         return TexturedModelData.of(data, 96, 64);
