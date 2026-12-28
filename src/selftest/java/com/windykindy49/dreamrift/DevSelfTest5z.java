@@ -194,6 +194,25 @@ public final class DevSelfTest5z {
         check("in a bedroom " + what + " one comes to oneself inside, by the bed (" + String.format("%.1f %.1f %.1f", in.x, in.y, in.z) + ")", Math.abs(in.x) < wx && in.z > -wz + 1 && in.z < wz + 1 && in.y > -0.6 && in.y < 1.6);
         check("the insomniac hangs on hers, and all nine trophies have a pillar there, and none cuts the room in two (" + pillars + ", " + cut + " of " + cells + ")", pillars == all.size() + 1 && cells > 2 && cut == 0);
         d.known.removeAll(all);
+        if (kind == 0) {
+            // and with nothing won, for somebody whose twin chest stands in another room at home
+            NbtCompound twin = d.memory.contains("twin_at") ? d.memory.getCompound("twin_at") : null, far = new NbtCompound();
+            far.putString("world", "minecraft:overworld");
+            far.putLong("pos", new BlockPos(400, Y, 400).asLong());
+            d.memory.put("twin_at", far);
+            DreamWorld.build(server, d, 191L, BED, p);
+            int twins = 0;
+            for (BlockPos q : BlockPos.iterate(o.add(-wx, 0, -wz + 1), o.add(wx, 1, wz + 1))) {
+                twins += dw.getBlockState(q).isOf(com.windykindy49.dreamrift.registry.ModBlocks.TWIN_CHEST) ? 1 : 0;
+            }
+            int n = twins;
+            check("in a bedroom with a carpet from wall to wall the twin of one's chest has its place by the bed", n == 1);
+            if (twin == null) {
+                d.memory.remove("twin_at");
+            } else {
+                d.memory.put("twin_at", twin);
+            }
+        }
         d.known.addAll(won);
         d.bedroom = was;
         for (BlockPos q : BlockPos.iterate(at.add(-6, -1, -6), at.add(6, 4, 6))) {

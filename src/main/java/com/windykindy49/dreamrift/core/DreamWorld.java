@@ -300,7 +300,7 @@ public final class DreamWorld {
                             head = sp;
                         }
                     }
-                    if (world.getBlockState(head).isAir()) {
+                    if (Ground.bare(world, head)) {
                         plan.set(head, ModBlocks.MEMORY_PIN.getDefaultState());
                     }
                 }
