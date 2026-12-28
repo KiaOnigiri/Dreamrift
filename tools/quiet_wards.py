@@ -1,9 +1,12 @@
 """«The quiet hour»: whoever comes for things that need a quiet night, and what comes out of one of them. The Chill, who is cold himself and wants to sit by something warm; the moth that has tied a napkin
 round its neck; the snail with a cottage on its back; and the chick that hatches from an egg out of a dream. Told as the others are (bed_form.py); quiet_mobs.py writes their forms and skins with theirs."""
+import math
 from bed_form import SCALE, POSES
 from px import rgb
 from skin import Skin
-from quiet_skin import Mob, pal, clump, flat, art, both, dots, SIDES, ROUND, CLEAR
+from quiet_skin import Mob, pal, clump, flat, art, both, dots, lay, key, step, Fur, Down, Hide, Grain, SIDES, ROUND, CLEAR, BOG, AROUND
+from tone import tones
+from bed_form import _hash
 
 INK = rgb('07060c')
 
@@ -31,7 +34,7 @@ m.part('head', 'torso', (0, -12, -1), (-18, 0, 0))
 m.box('head', 'head', (-4, -7, -5), (8, 7, 8))
 m.box('head', 'rime', (-4, -7, -5), (8, 7, 8), grow=0.5)
 m.part('jaw', 'head', (0, 0, 0))
-m.box('jaw', 'jaw', (-3, 0, -4), (6, 2, 6))
+m.box('jaw', 'jaw', (-3, 0, -4), (6, 2, 6), grow=-0.03)
 m.part('nose', 'head', (0, -3, -5))
 m.box('nose', 'nose', (-1, 0, -2), (2, 2, 2))
 m.box('nose', 'drip', (-0.5, 2, -2), (1, 2, 1))
@@ -105,9 +108,9 @@ POSES['chill'] = [{}, _chill(1), _chill(1, 1), _chill(0, 0, 1)]
 
 # ================================================================== the moth that eats
 # as soft as a chair, and patterned like the curtains it has lived on; it has tied a napkin round its neck, and means to stay for the pudding
-PELT = pal('5a4434', '745a45', '91735a', 'ad8f72')
-MANE = pal('c4aa86', 'dcc8a6', 'f0e4c8')
-WINGS = pal('7a5344', 'a5766a', 'c99a86', 'e4c3a8')
+PELT = tones('2f2119', '4a3529', '68503d', '876b53', 'a68a6d', 'c3aa8c', 'dfcbb0', n=9)
+MANE = tones('77603f', '9f8560', 'c4aa86', 'dcc8a6', 'f0e4c8', 'fffaf0', n=9)
+WINGS = tones('4e2f28', '7a5344', 'a5766a', 'c99a86', 'e4c3a8', 'f8e6d2', n=9)
 t = Mob('moth', 64, 64)
 t.part('body', None, (0, 15, 0))
 t.box('body', 'chest', (-3, -3, -3), (6, 6, 5))
@@ -157,28 +160,47 @@ abbbbba
  aaaaa   """]
 
 
-@t.paint
-def _(s, v):
-    clump(s, 'chest', PELT, 1.8, amp=0.7, cell=2.6, seed=21); clump(s, 'head', PELT, 2.0, amp=0.6, cell=2.6, seed=22)
-    clump(s, 'mane', MANE, 1.2, amp=0.8, cell=2.2, seed=23, light={'back': 0}); flat(s, 'mane', CLEAR, ('back',))
-    for f in ('left', 'right'): art(s, 'mane', f, ['..', '. ', '..', ' .', '..', '. '] if f == 'left' else ['..', ' .', '..', '. ', '..', ' .'], {}, at=(1 if f == 'left' else 0, 0))
-    # a large eye on each side of its face
-    art(s, 'head', 'front', ['.....', 'k...k', 'k...k', 'k...k', '.mmm.'], {'k': INK, 'm': MANE[1]})
-    # rings round its belly
-    clump(s, 'belly', PELT, 2.0, amp=0.6, cell=2.6, seed=24)
-    for f in ('left', 'right', 'top', 'bottom'):
-        fx, fy, fw, fh = s.faces('belly')[f]
+def _wing(f, name, rows, face):
+    """The scales on a wing lie along its veins, which run out from where it is fastened: pale between them, darker on them, and its rim is frayed. The letters say what is where: a the rim, b a band,
+    c and d what is pale, k the eye on it."""
+    rows = rows.strip('\n').split('\n'); rows = rows[::-1] if face == 'top' else rows; high = len(rows)
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row.ljust(f.faces(name)[face][2])):
+            if c == ' ': f.put(name, face, x, y, CLEAR); continue
+            if c == 'k': f.put(name, face, x, y, INK); continue
+            r = (y if face == 'top' else high - 1 - y) - high * 0.55; a = math.degrees(math.atan2(r, x + 2.5)); vein = min(abs(a - g) for g in (-40, -18, 2, 22, 44)) < 60.0 / (x + 4)
+            t = {'a': 1.4, 'b': 3.4, 'c': 6.4, 'd': 7.2}[c] - (1.3 if vein and c != 'a' else 0) + (_hash(x + 31, y, len(name)) - 0.5) * (1.5 if c in 'ab' else 0.9) - (0.8 if x == 0 else 0)
+            f.put(name, face, x, y, WINGS[max(0, min(8, int(round(t - (1 if face == 'bottom' else 0)))))])
+
+
+@t.live
+def _(f, v):
+    lay(f, 'chest', PELT, Fur('chest', (6, 6, 5)), lift=0.02)
+    lay(f, 'mane', MANE, Fur('mane', (6, 6, 3), 3, (1, 2), deep=1.2, ragged=True), contrast=0.7, rise=0.0, lift=0.02, solid=False)
+    lay(f, 'head', PELT, lambda n: Down(n, 9, 0.8), lift=0.04); lay(f, 'belly', PELT, Fur('belly', (5, 5, 8), 3, (1, 2), lies='back'), lift=0.04)
+    lay(f, 'leg', PELT, lambda n: Grain(n, 'y', 9, 0.8), lift=-0.10); lay(f, 'horn', MANE, None, solid=False); lay(f, 'tongue', tones('8a3f48', 'b05a60', 'd17f80', 'eeb0a8', n=5), None, round=0.5)
+    f.paint(tidy=False)
+    f.over(f.stuff['mane'].grain.cut, ['mane']); flat(f, 'mane', CLEAR, ('back',))
+    # a large eye on each side of its face, and a pale muzzle
+    art(f, 'head', 'front', ['.4.4.', 'k...k', 'k.5.k', 'k565k', '.454.'], key(MANE, k=INK))
+    for face, x in (('left', 0), ('right', 3)):
+        for y in (1, 2, 3): f.put('head', face, x, y, INK)
+    art(f, 'belly', 'back', ['43434', '32223', '42124', '32223', '43434'], key(PELT))
+    # rings round its belly, ragged as the fur is
+    for face in ('left', 'right', 'top', 'bottom'):
+        fw, fh = f.faces('belly')[face][2:]
         for y in range(fh):
             for x in range(fw):
-                a = x if f == 'left' else fw - 1 - x if f == 'right' else fh - 1 - y
-                if a in (1, 4, 7): s.px[fx + x, fy + y] = MANE[0 if f == 'bottom' else 1] if a != 7 else PELT[0]
-    clump(s, 'leg', PELT, 1.0, amp=0.5, seed=25); flat(s, 'tongue', rgb('c9767a')); dots(s, 'tongue', {'front': [(0, 0)]}, rgb('a3555c'))
-    for f in ('top', 'bottom'):
-        flat(s, 'horn', CLEAR, (f,)); art(s, 'horn', f, [' a ', 'aaa', ' a ', 'aaa', ' a '], {'a': MANE[0]})
-        for n, rows, keys in (('wing', FORE[0], dict(zip('abck', (WINGS[0], WINGS[1], WINGS[3], INK)))), ('hind', FORE[1], dict(zip('abcdk', (WINGS[0], WINGS[1], WINGS[2], WINGS[3], INK))))):
-            rows = rows.strip('\n').split('\n'); flat(s, n, CLEAR, (f,)); art(s, n, f, rows[::-1] if f == 'top' else rows, keys)
-    # white with a red check; and it has been at something already
-    for f in ('front', 'back'): art(s, 'napkin', f, ['wrwrw', 'rwrwr', 'wrwrw', ' wrw ', '  w  '], {'w': rgb('f3f1ea'), 'r': rgb('c4413f')})
+                a, q = (x, y) if face == 'left' else (fw - 1 - x, y) if face == 'right' else (fh - 1 - y, x)
+                b = a + (1 if _hash(q + AROUND[face], a // 3, 8) > 0.7 else 0)
+                if b in (1, 4): f.put('belly', face, x, y, MANE[(5 if b == a else 4) - (2 if face == 'bottom' else 0) + (1 if q % 2 else 0)])
+                elif b >= 7: step(f, 'belly', face, x, y, -2)
+    for face in ('top', 'bottom'):
+        flat(f, 'horn', CLEAR, (face,)); art(f, 'horn', face, [' 5 ', '363', ' 5 ', '363', ' 4 '], key(MANE))
+        for n, rows in (('wing', FORE[0]), ('hind', FORE[1])): _wing(f, n, rows, face)
+    # white with a red check, tucked in; and it has been at something already
+    L = tones('b8323a', 'd9696a', 'efb3ab', 'f6efe6', 'ffffff', n=6)
+    for face in ('front', 'back'): art(f, 'napkin', face, ['42424', '20202', '42424', ' 202 ', '  4  '] if face == 'front' else ['31313', '20202', '31313', ' 202 ', '  3  '], key(L)); dots(f, 'napkin', {face: [(3, 2)]}, rgb('8a5a34'))
 
 
 SCALE['moth'] = 12
@@ -189,11 +211,11 @@ POSES['moth'] = [_fly, _sit]
 
 # ================================================================== the snail that has brought its house along
 # a cottage as the villagers build them: a sill of stone, walls of plaster between beams, a roof in steps, and somebody's lamp in the window. When it is frightened it goes in, and shuts the shutters
-SLUG = pal('6d7259', '868b6e', 'a1a585', 'bec19f')
-ROOF = pal('5b2a22', '74382c', '8f4a38', 'a86149')
-WALL = pal('c9b995', 'ddcfae', 'ece2c6')
-BEAM = pal('4a3322', '65472f', '7f5c3d')
-STONE = pal('6f6f6f', '868686', '9d9d9d')
+SLUG = tones('3d422e', '59603f', '788058', '979e75', 'b5ba94', 'd3d6b6', 'eff0da', n=9)
+ROOF = tones('3a1512', '5b241c', '80372a', 'a04d39', 'bd6b50', 'd8906f', 'efbb9c', n=9)
+WALL = tones('9c8a68', 'c0ad88', 'ddcfae', 'ece2c6', 'f9f3e0', n=7)
+STONE = tones('45454a', '606065', '7d7d80', '9a9a9b', 'b8b8b6', 'd4d4d0', n=8)
+SHUT = tones('27434b', '3b5c65', '557a83', '7a9da3', 'a4c0c2', n=6)
 LAMP = pal('f0a93a', 'ffd978')
 n_ = Mob('snail', 64, 64)
 n_.part('rear', None, (0, 24, 5))
@@ -220,32 +242,65 @@ n_.box('house', 'eaves', (-5, -9, -5), (10, 2, 11))
 n_.box('house', 'roof', (-3, -11, -5), (6, 2, 11))
 n_.box('house', 'ridge', (-1, -12, -5), (2, 1, 11))
 n_.part('stack', 'house', (2, -11, 3))
-n_.box('stack', 'stack', (-1, -4, -1), (2, 5, 2))
+n_.box('stack', 'stack', (-1, -4, -1), (2, 5, 2), grow=-0.03)
 for s_, side in ((1, 'l'), (-1, 'r')):
     n_.part(f'shut_{side}', 'house', (4.1 * s_, -4, -1))
     if s_ == 1: n_.box('shut_l', 'shutter', (0, -1, 0), (0, 3, 3))
     else: n_.box('shut_r', 'shutter_', (0, -1, 0), (0, 3, 3), like='shutter', mirror=True)
 
 
-@n_.paint
-def _(s, v):
-    for k, (n, b) in enumerate((('rear', 1.4), ('tip', 1.6), ('mid', 1.2), ('fore', 1.5), ('neck', 1.7), ('head', 2.0), ('stalk', 1.8), ('eye', 2.4))):
-        clump(s, n, SLUG, b, amp=0.8, cell=2.6, seed=31 + k, run=(lambda u, w: 0.0) if n in ('stalk', 'eye') else (lambda u, w: 0.5 - 0.9 * w))
-    # eyes at the ends of its stalks, half shut: it is only half awake itself. And somebody's lettuce
-    art(s, 'eye', 'front', ['..', 'kk'], {'k': INK})
-    art(s, 'head', 'front', ['.....', '.....', '.....', '.ddd.', '.....'], {'d': SLUG[0]}); dots(s, 'head', {'front': [(1, 4), (3, 3)]}, rgb('7fae4a'))
-    # the walls: a sill of stones, posts at the corners and a beam under the roof, and a window
-    flat(s, 'house', WALL[1]); clump(s, 'house', WALL, 1.4, amp=0.8, cell=2.4, seed=41, faces=ROUND)
-    wall = ['bbbbbbbbb', 'b.......b', 'b..www..b', 'b..wlw..b', 'b..lww..b', 'bttssttsb', 'sttsstsss']
-    key = {'b': BEAM[1], 'w': LAMP[0], 'l': LAMP[1], 's': STONE[1], 't': STONE[2]}
-    art(s, 'house', 'right', wall, key, turn=True); art(s, 'house', 'left', wall, key)
-    art(s, 'house', 'back', ['bbbbbbbb', 'b......b', 'b..bb..b', 'b......b', 'b......b', 'bttssttb', 'sttsstss'], key)
-    art(s, 'house', 'front', ['bbbbbbbb', 'b.bbbb.b', 'b.bkkb.b', 'b.bkkb.b', 'b.bkkb.b', 'bsbkkbtb', 'stbkkbss'], {**key, 'k': INK})
-    # the roof in steps, its rows of shingles one over another
-    for n, b in (('eaves', 1.3), ('roof', 1.6), ('ridge', 2.2)):
-        clump(s, n, ROOF, b, amp=0.8, cell=2.0, seed=44, grain=(0.8, 1.6), light={'top': 0.5, 'bottom': -1.2})
-    clump(s, 'stack', STONE, 0.9, amp=0.7, cell=1.8, seed=45); flat(s, 'stack', INK, ('top',))
-    for f in ('left', 'right'): art(s, 'shutter', f, ['aaa', 'bab', 'aaa'], {'a': rgb('5d8088'), 'b': rgb('46636b')})
+def _shingles(f, name, face, ramp, base):
+    """A row of them to every two texels, each two wide and of a tone of its own, light along its upper edge; the next row begins half a shingle further on."""
+    fw, fh = f.faces(name)[face][2:]
+    out = face in ('top', 'bottom')                                              # (there the rows run along the house, and each lies over the one further out)
+    for y in range(fh):
+        for x in range(fw):
+            a, q = (y, min(x, fw - 1 - x)) if out else (x, y)
+            row = q // 2 if out else (q + (0 if fh > 1 else 1)) // 2; s = a + row % 2; one = _hash(s // 2, row + len(name) * 7, AROUND[face] + 5)
+            t = base + (one - 0.5) * 2.6 + (0.9 if q % 2 == 0 else -0.9) - (0.7 if s % 2 else 0)
+            f.put(name, face, x, y, ramp[max(0, min(len(ramp) - 1, int(round(t))))])
+
+
+@n_.live
+def _(f, v):
+    for n in ('rear', 'tip', 'mid', 'fore', 'neck', 'head'): lay(f, n, SLUG, Hide, round=0.45, rise=0.0, lift=0.02)
+    lay(f, ('stalk', 'eye'), SLUG, (1.6, 0.10), round=0.5, rise=0.0, lift=0.06)
+    lay(f, 'house', WALL, (1.8, 0.10), round=0.1, contrast=0.7, rise=0.0, shade=0.30, lift=0.06); lay(f, ('eaves', 'roof', 'ridge'), ROOF, None, shade=0.0); lay(f, 'stack', STONE, None); lay(f, 'shutter', SHUT, None, solid=False)
+    f.paint(tidy=False)
+    # the edge of its foot is pale and frilled; and it is wet, so that the light sits on its back in spots
+    for n in ('rear', 'tip', 'mid', 'fore'):
+        for face in ROUND:
+            fw, fh = f.faces(n)[face][2:]
+            for x in range(fw): f.put(n, face, x, fh - 1, SLUG[7 if (x + AROUND[face]) % 3 else 5])
+    for n, at in (('fore', ((1, 3), (4, 1))), ('head', ((1, 2), (3, 3))), ('neck', ((1, 2),)), ('rear', ((2, 1), (4, 3))), ('tip', ((1, 2),))): dots(f, n, {'top': at}, SLUG[8])
+    # eyes at the ends of its stalks, half shut: it is only half awake itself. A mouth like a crease; and somebody's lettuce
+    art(f, 'eye', 'front', ['67', 'kk'], key(SLUG, k=INK)); art(f, 'eye', 'top', ['67', '78'], key(SLUG))
+    art(f, 'head', 'front', ['.....', '.....', '.....', '.222.', '.....'], key(SLUG)); f.put('head', 'front', 3, 4, rgb('8fbe55')); f.put('head', 'front', 2, 4, rgb('5f8f3a'))
+    # the walls: plaster that has cracked, posts at the corners and a beam under the roof with the grain in them, a sill of stones, a window
+    g = Grain('beams', 'x', 9, 1.4)
+    wall = ['bbbbbbbbb', 'b.....c.b', 'b.fwwwc.b', 'b.fwlw..b', 'bcflww..b', 'b.ffff..b', 'stsstssts']
+    seen = {'right': [r[::-1] for r in wall], 'left': wall, 'back': ['bbbbbbbb', 'b..c...b', 'b.c.b..b', 'b...b..b', 'b...bc.b', 'b...b..b', 'stsststs'], 'front': ['bbbbbbbb', 'b.ffff.b', 'bcfkkf.b', 'b.fkkfcb', 'b.fkkf.b', 'b.fkkf.b', 'stskkstt']}
+    for face, rows in seen.items():
+        fw = f.faces('house')[face][2]; dark = {'front': 0, 'left': 0, 'right': 0, 'back': 1}[face]
+        for y, row in enumerate(rows):
+            for x, c in enumerate(row):
+                if c == 'b': f.put('house', face, x, y, BOG[max(0, min(8, int(round(5 - dark + g.push('front', x if y == 0 else y, 0 if y == 0 else 1 + x, 9, 9, None)))))])
+                elif c == 'f': f.put('house', face, x, y, BOG[3 if (x + y) % 2 else 4])
+                elif c in 'wl': f.put('house', face, x, y, LAMP['wl'.index(c)])
+                elif c == 'k': f.put('house', face, x, y, INK)
+                elif c == 'c': step(f, 'house', face, x, y, -3)
+                elif c in 'st': f.put('house', face, x, y, STONE[(6 if c == 't' else 4) - dark - (1 if x and row[x - 1] == c else 0)])
+    for x in range(1, 8): step(f, 'house', 'left', x, 1, -1); step(f, 'house', 'right', x, 1, -1)                    # (the shadow of the roof)
+    # the roof in steps, its rows of shingles one over another, and moss on it where nobody looks
+    for n, b in (('eaves', 4.0), ('roof', 4.6), ('ridge', 4.8)):
+        for face in ROUND + ('top',): _shingles(f, n, face, ROOF, b + (0.8 if face == 'top' else -0.6 if face == 'back' else 0))
+        flat(f, n, ROOF[1], ('bottom',))
+    moss = (rgb('4f6b34'), rgb('6f8c45'))
+    dots(f, 'eaves', {'back': [(1, 0), (2, 0), (2, 1)], 'right': [(1, 1), (2, 1), (2, 0)], 'left': [(9, 0)]}, moss[1]); dots(f, 'eaves', {'back': [(1, 1)], 'right': [(3, 1)], 'left': [(9, 1), (8, 1)]}, moss[0])
+    # the chimney of bricks, with soot at its mouth
+    for face in ROUND: art(f, 'stack', face, ['22', '53', '46', '64', '35'] if face in ('front', 'left') else ['11', '42', '35', '53', '24'], key(STONE))
+    flat(f, 'stack', INK, ('top',))
+    for face in ('left', 'right'): art(f, 'shutter', face, ['434', '252', '323'], key(SHUT))
 
 
 def snail_glow(s):
@@ -261,15 +316,15 @@ def snail_glow(s):
 
 n_.glow = snail_glow
 SCALE['snail'] = 12
-_in = {'neck': {'move': (0, -1, 7), 'rot': (24, 0, 0), 'scale': (1, 1, 0.7)}, 'head': {'rot': (-24, 0, 0), 'move': (0, 0, 1)}, 'fore': {'move': (0, 0, 4), 'scale': (1, 0.6, 0.6)}, 'rear': {'move': (0, 0, -4), 'scale': (1, 0.7, 0.6)}, 'stalk_l': {'rot': (8, 0, -14), 'scale': (1, 0.4, 1)}, 'stalk_r': {'rot': (8, 0, 14), 'scale': (1, 0.4, 1)}, 'mid': {'scale': (1, 0.5, 1)}, 'shell': {'move': (0, 4, 0)}}
+_in = {'neck': {'move': (0, -1, 7), 'rot': (24, 0, 0), 'scale': (1, 1, 0.7)}, 'head': {'rot': (-24, 0, 0), 'move': (0, 0, 1)}, 'fore': {'move': (0, 0, 4), 'scale': (0.98, 0.6, 0.6)}, 'rear': {'move': (0, 0, -4), 'scale': (0.96, 0.7, 0.6)}, 'stalk_l': {'rot': (8, 0, -14), 'scale': (1, 0.4, 1)}, 'stalk_r': {'rot': (8, 0, 14), 'scale': (1, 0.4, 1)}, 'mid': {'scale': (1, 0.5, 1)}, 'shell': {'move': (0, 4, 0)}}
 POSES['snail'] = [{'shut_l': {'rot': (0, 160, 0)}, 'shut_r': {'rot': (0, -160, 0)}}, _in]
 
 
 # ================================================================== the chick of the First Cockerel
 # a chick as they all are, but that its down is of the colour of the sky a little before six, half its egg is still on its head for a nightcap, and in its throat there is a very small sun
-DOWN = pal('c98a45', 'e5ab58', 'f6c873', 'fbdf9b')
-SHELL = pal('bdb8cc', 'd9d5e1', 'efecf2')
-HORNY = pal('b9701f', 'e29a33')
+DOWN = tones('b06a24', 'd48f35', 'eeb146', 'fac95c', 'fedb7c', 'ffe9a6', 'fff6d4', n=9)
+SHELL = tones('8580a0', 'a7a2bc', 'c5c1d3', 'dedbe6', 'f1eff5', 'ffffff', n=8)
+HORNY = tones('7c3f12', 'a55c18', 'c97d24', 'e59f38', 'f7c05c', 'ffdc92', n=7)
 SUN = pal('ff9a2e', 'fff0b0')
 k_ = Mob('chick', 64, 32)
 k_.part('body', None, (0, 19, 0))
@@ -288,19 +343,30 @@ for s_, side in ((1, 'l'), (-1, 'r')):
     else: k_.box('wing_r', 'wing_', (-1, 0, -1), (1, 3, 3), like='wing', mirror=True); k_.box('leg_r', 'leg_', (-0.5, 0, -0.5), (1, 3, 1), like='leg', mirror=True); k_.box('leg_r', 'toes_', (-1.5, 3, -2), (3, 0, 3), like='toes', mirror=True)
 
 
-@k_.paint
-def _(s, v):
-    clump(s, 'body', DOWN, 1.8, amp=0.7, cell=2.4, seed=51, run=lambda u, w: 0.5 - 1.0 * w); clump(s, 'head', DOWN, 2.0, amp=0.6, cell=2.4, seed=52); clump(s, 'wing', DOWN, 1.4, amp=0.6, cell=2.0, seed=53)
-    art(s, 'head', 'front', ['....', '....', 'k..k', '....', '....'], {'k': INK})
-    flat(s, 'beak', HORNY[1]); flat(s, 'beak', HORNY[0], ('bottom',)); flat(s, 'low', HORNY[0]); flat(s, 'leg', HORNY[1])
-    for f in ('top', 'bottom'): flat(s, 'toes', CLEAR, (f,)); art(s, 'toes', f, ['a a', 'aaa', ' a '], {'a': HORNY[1]})
-    # the shell: chalk-white, with specks like a starry sky, broken off in points
-    clump(s, 'cap', SHELL, 1.4, amp=0.5, cell=2.4, seed=54); flat(s, 'cap', CLEAR, ('bottom',))
-    dots(s, 'cap', {'front': [(1, 1)], 'left': [(3, 0), (1, 2)], 'right': [(1, 1), (4, 0)], 'back': [(3, 1)], 'top': [(1, 1), (3, 3)]}, rgb('6b72ac'))
-    for f in ROUND:
+@k_.live
+def _(f, v):
+    lay(f, ('body', 'head'), DOWN, lambda n: Down(n, 9, 0.95, 0.7), round=0.35, contrast=0.7, rise=0.0, shade=0.22, lift=0.10); lay(f, 'wing', DOWN, None, lift=0.04)
+    lay(f, ('beak', 'low', 'leg', 'toes'), HORNY, None, round=0.4, rise=0.05, shade=0.2); lay(f, 'cap', SHELL, (1.6, 0.05), round=0.55, contrast=0.9, shade=0.0, lift=0.08, solid=False)
+    f.paint(tidy=False)
+    # its wings have quills already: two rows of them, pale at the ends; and beneath it the down is palest
+    for face in ('left', 'right'): art(f, 'wing', face, ['676', '343', '676'], key(DOWN))
+    for face in ROUND:
+        for x in range(5): step(f, 'body', face, x, 3, 2 if x % 2 else 1)
+    for x in (0, 3): f.put('head', 'front', x, 2, INK)
+    f.put('head', 'right', 3, 2, INK); f.put('head', 'left', 0, 2, INK)
+    art(f, 'beak', 'front', ['43'], key(HORNY)); art(f, 'beak', 'top', ['65', '54'], key(HORNY)); art(f, 'low', 'front', ['22'], key(HORNY))
+    for face in ROUND: art(f, 'leg', face, ['4', '3', '2'] if face != 'back' else ['3', '2', '1'], key(HORNY))
+    for face in ('top', 'bottom'): flat(f, 'toes', CLEAR, (face,)); art(f, 'toes', face, ['5 5', '434', ' 3 '], key(HORNY))
+    # the shell: chalk-white, with specks like a starry sky, broken off in points; along the break one sees how thin it is
+    flat(f, 'cap', CLEAR, ('bottom',))
+    for face in ROUND:
         for x in range(5):
-            for y in range(4 - (1, 2, 0, 1, 2, 0, 1)[(s.strip_x('cap', f, x)) % 7], 4): s.put('cap', f, x, y, CLEAR)
-    art(s, 'body', 'front', ['.oo.', '.xx.'], {'o': SUN[0], 'x': SUN[1]}, at=(0, 1)); art(s, 'body', 'front', ['.oxo.', '.oxo.', '.....', '.....'], {'o': SUN[0], 'x': SUN[1]})
+            n = (1, 2, 0, 1, 2, 0, 1)[f.strip_x('cap', face, x) % 7]
+            for y in range(4 - n, 4): f.put('cap', face, x, y, CLEAR)
+            f.put('cap', face, x, 3 - n, SHELL[3 if face != 'back' else 2])
+    dots(f, 'cap', {'front': [(1, 1)], 'left': [(3, 0), (1, 1)], 'right': [(1, 1), (4, 0)], 'back': [(3, 1)], 'top': [(1, 1), (3, 3), (3, 0)]}, rgb('6b72ac'))
+    dots(f, 'cap', {'front': [(3, 1)], 'top': [(0, 3)], 'left': [(4, 1)], 'right': [(2, 0)]}, rgb('a3a7cd'))
+    art(f, 'body', 'front', ['.oo.', '.xx.'], {'o': SUN[0], 'x': SUN[1]}, at=(0, 1)); art(f, 'body', 'front', ['.oxo.', '.oxo.'], {'o': SUN[0], 'x': SUN[1]})
 
 
 def chick_glow(s):

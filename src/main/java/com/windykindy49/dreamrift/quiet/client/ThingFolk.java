@@ -301,9 +301,12 @@ final class ThingFolk {
             turn(this.stalkL, 0.0F, 0.0F, -14.0F * in);
             turn(this.stalkR, 0.0F, 0.0F, 14.0F * in);
             this.fore.pivotZ += 4.0F * in;
+            // (each length of it a little narrower than the one it goes into: in one plane they would flicker)
+            this.fore.xScale = 1.0F - 0.02F * in;
             this.fore.yScale = 1.0F - 0.4F * in;
             this.fore.zScale *= 1.0F - 0.4F * in;
             this.rear.pivotZ -= 4.0F * in;
+            this.rear.xScale = 1.0F - 0.04F * in;
             this.rear.yScale = 1.0F - 0.3F * in;
             this.rear.zScale *= 1.0F - 0.5F * in;
             this.mid.yScale *= 1.0F - 0.5F * in;
