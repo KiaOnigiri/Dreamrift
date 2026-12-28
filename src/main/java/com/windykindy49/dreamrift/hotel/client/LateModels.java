@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.ModelPartBuilder;
@@ -18,6 +19,9 @@ import net.minecraft.util.math.MathHelper;
 
 /** Those one meets above the sixtieth number: how they are built, and how they move. */
 public final class LateModels {
+    /** For one of two boxes whose faces would lie in one plane: it stands a hair out of the other. */
+    private static final Dilation HAIR = new Dilation(0.04F), LESS = new Dilation(-0.04F);
+
     private static final float DEG = 0.017453292F, PI = 3.1415927F;
     private static final String[] SIDES = {"left", "right"};
 
@@ -131,11 +135,11 @@ public final class LateModels {
             body.addChild("left_stile", ModelPartBuilder.create().uv(32, 0).cuboid(6.0F, -31.0F, -6.5F, 4.0F, 26.0F, 10.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
             body.addChild("right_stile", ModelPartBuilder.create().mirrored().uv(32, 0).cuboid(-10.0F, -31.0F, -6.5F, 4.0F, 26.0F, 10.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
             body.addChild("door", ModelPartBuilder.create().uv(138, 29).cuboid(-12.0F, 0.0F, -1.0F, 12.0F, 22.0F, 1.0F).uv(82, 77).cuboid(-11.5F, 10.0F, -2.0F, 1.0F, 3.0F, 1.0F), ModelTransform.pivot(6.0F, -29.0F, -6.5F));
-            body.addChild("pendulum", ModelPartBuilder.create().uv(250, 0).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 13.0F, 1.0F).uv(142, 99).cuboid(-3.5F, 12.0F, -1.0F, 7.0F, 7.0F, 2.0F).uv(160, 104).cuboid(-4.5F, 13.0F, -0.5F, 9.0F, 5.0F, 1.0F).uv(244, 84).cuboid(-2.5F, 11.0F, -0.5F, 5.0F, 9.0F, 1.0F), ModelTransform.pivot(0.0F, -28.5F, -2.5F));
+            body.addChild("pendulum", ModelPartBuilder.create().uv(250, 0).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 13.0F, 1.0F).uv(142, 99).cuboid(-3.5F, 12.0F, -1.0F, 7.0F, 7.0F, 2.0F).uv(160, 104).cuboid(-4.5F, 13.0F, -0.5F, 9.0F, 5.0F, 1.0F).uv(244, 84).cuboid(-2.5F, 11.0F, -0.5F, 5.0F, 9.0F, 1.0F, HAIR), ModelTransform.pivot(0.0F, -28.5F, -2.5F));
             body.addChild("left_weight", ModelPartBuilder.create().uv(250, 14).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 8.0F, 1.0F).uv(156, 52).cuboid(-1.0F, 8.0F, -1.0F, 2.0F, 7.0F, 2.0F), ModelTransform.pivot(4.2F, -29.0F, 1.6F));
             body.addChild("right_weight", ModelPartBuilder.create().mirrored().uv(250, 14).cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 8.0F, 1.0F).uv(156, 52).cuboid(-1.0F, 8.0F, -1.0F, 2.0F, 7.0F, 2.0F), ModelTransform.pivot(-4.2F, -26.0F, 1.6F));
             // the tailcoat
-            body.addChild("coat", ModelPartBuilder.create().uv(138, 0).cuboid(-12.0F, -31.0F, 6.5F, 24.0F, 27.0F, 2.0F).uv(214, 47).cuboid(-1.0F, -8.0F, 8.2F, 2.0F, 2.0F, 1.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+            body.addChild("coat", ModelPartBuilder.create().uv(138, 0).cuboid(-12.0F, -31.0F, 6.5F, 24.0F, 27.0F, 2.0F, HAIR).uv(214, 47).cuboid(-1.0F, -8.0F, 8.2F, 2.0F, 2.0F, 1.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
             body.addChild("left_flank", ModelPartBuilder.create().uv(0, 0).cuboid(10.0F, -31.0F, -7.0F, 2.0F, 27.0F, 14.0F).uv(226, 29).cuboid(8.0F, -17.0F, -7.6F, 4.0F, 12.0F, 1.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
             body.addChild("right_flank", ModelPartBuilder.create().mirrored().uv(0, 0).cuboid(-12.0F, -31.0F, -7.0F, 2.0F, 27.0F, 14.0F).uv(226, 29).cuboid(-12.0F, -17.0F, -7.6F, 4.0F, 12.0F, 1.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
             body.addChild("left_lapel", ModelPartBuilder.create().uv(18, 41).cuboid(-6.0F, 0.0F, -1.0F, 6.0F, 15.0F, 1.0F).uv(116, 64).cuboid(-7.0F, 3.0F, -1.4F, 4.0F, 5.0F, 1.0F), ModelTransform.of(12.4F, -31.4F, -6.9F, 0.0F, 0.12F, -0.05F));
@@ -179,8 +183,8 @@ public final class LateModels {
             hood.addChild("dial", ModelPartBuilder.create().uv(164, 29).cuboid(-10.0F, -10.0F, -1.0F, 20.0F, 20.0F, 1.0F), ModelTransform.pivot(0.0F, -12.0F, -7.4F));
             hood.addChild("left_column", ModelPartBuilder.create().uv(242, 0).cuboid(10.8F, -22.0F, -9.2F, 2.0F, 20.0F, 2.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
             hood.addChild("right_column", ModelPartBuilder.create().mirrored().uv(242, 0).cuboid(-12.8F, -22.0F, -9.2F, 2.0F, 20.0F, 2.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
-            hood.addChild("left_horn", ModelPartBuilder.create().uv(120, 101).cuboid(8.0F, -27.0F, -9.0F, 5.0F, 3.0F, 5.0F).uv(22, 94).cuboid(5.0F, -30.0F, -9.0F, 5.0F, 4.0F, 5.0F).uv(54, 77).cuboid(2.6F, -34.0F, -9.4F, 5.0F, 5.0F, 6.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
-            hood.addChild("right_horn", ModelPartBuilder.create().mirrored().uv(120, 101).cuboid(-13.0F, -27.0F, -9.0F, 5.0F, 3.0F, 5.0F).uv(22, 94).cuboid(-10.0F, -30.0F, -9.0F, 5.0F, 4.0F, 5.0F).uv(54, 77).cuboid(-7.6F, -34.0F, -9.4F, 5.0F, 5.0F, 6.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+            hood.addChild("left_horn", ModelPartBuilder.create().uv(120, 101).cuboid(8.0F, -27.0F, -9.0F, 5.0F, 3.0F, 5.0F).uv(22, 94).cuboid(5.0F, -30.0F, -9.0F, 5.0F, 4.0F, 5.0F, HAIR).uv(54, 77).cuboid(2.6F, -34.0F, -9.4F, 5.0F, 5.0F, 6.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+            hood.addChild("right_horn", ModelPartBuilder.create().mirrored().uv(120, 101).cuboid(-13.0F, -27.0F, -9.0F, 5.0F, 3.0F, 5.0F).uv(22, 94).cuboid(-10.0F, -30.0F, -9.0F, 5.0F, 4.0F, 5.0F, HAIR).uv(54, 77).cuboid(-7.6F, -34.0F, -9.4F, 5.0F, 5.0F, 6.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
             hood.addChild("urn", ModelPartBuilder.create().uv(180, 104).cuboid(-1.5F, -28.0F, -8.0F, 3.0F, 2.0F, 3.0F).uv(60, 101).cuboid(-2.0F, -33.0F, -8.5F, 4.0F, 5.0F, 4.0F).uv(122, 57).cuboid(-0.5F, -37.0F, -7.0F, 1.0F, 4.0F, 1.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
             hood.addChild("left_ball", ModelPartBuilder.create().uv(160, 96).cuboid(-1.5F, -4.0F, -1.5F, 3.0F, 3.0F, 3.0F).uv(82, 81).cuboid(-0.5F, -7.0F, -0.5F, 1.0F, 3.0F, 1.0F).uv(206, 47).cuboid(-1.0F, -1.0F, -1.0F, 2.0F, 1.0F, 2.0F), ModelTransform.pivot(12.0F, -24.0F, 5.6F));
             hood.addChild("right_ball", ModelPartBuilder.create().mirrored().uv(160, 96).cuboid(-1.5F, -4.0F, -1.5F, 3.0F, 3.0F, 3.0F).uv(82, 81).cuboid(-0.5F, -7.0F, -0.5F, 1.0F, 3.0F, 1.0F).uv(206, 47).cuboid(-1.0F, -1.0F, -1.0F, 2.0F, 1.0F, 2.0F), ModelTransform.pivot(-12.0F, -24.0F, 5.6F));
@@ -747,8 +751,8 @@ public final class LateModels {
             ModelData data = new ModelData();
             ModelPartData root = data.getRoot();
             root.addChild("hub", ModelPartBuilder.create().uv(76, 26).cuboid(-12.0F, -1.5F, -7.0F, 24.0F, 3.0F, 14.0F).uv(84, 43).cuboid(-7.0F, -1.5F, -12.0F, 14.0F, 3.0F, 5.0F).uv(122, 43).cuboid(-7.0F, -1.5F, 7.0F, 14.0F, 3.0F, 5.0F).uv(44, 43).cuboid(-5.0F, -3.0F, -5.0F, 10.0F, 2.0F, 10.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
-            root.addChild("shaft", ModelPartBuilder.create().uv(0, 0).cuboid(-3.0F, -1.0F, 0.0F, 6.0F, 2.0F, 32.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
-            root.addChild("head", ModelPartBuilder.create().uv(76, 0).cuboid(-12.0F, -1.0F, 0.0F, 24.0F, 2.0F, 24.0F).uv(172, 24).cuboid(-3.0F, -1.0F, 24.0F, 6.0F, 2.0F, 20.0F).uv(172, 0).cuboid(-7.0F, -1.0F, 40.0F, 14.0F, 2.0F, 22.0F).uv(0, 34).cuboid(-4.0F, -1.0F, 62.0F, 8.0F, 2.0F, 14.0F)
+            root.addChild("shaft", ModelPartBuilder.create().uv(0, 0).cuboid(-3.0F, -1.0F, 0.0F, 6.0F, 2.0F, 32.0F, LESS), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+            root.addChild("head", ModelPartBuilder.create().uv(76, 0).cuboid(-12.0F, -1.0F, 0.0F, 24.0F, 2.0F, 24.0F).uv(172, 24).cuboid(-3.0F, -1.0F, 24.0F, 6.0F, 2.0F, 20.0F).uv(172, 0).cuboid(-7.0F, -1.0F, 40.0F, 14.0F, 2.0F, 22.0F, HAIR).uv(0, 34).cuboid(-4.0F, -1.0F, 62.0F, 8.0F, 2.0F, 14.0F)
                 .uv(224, 24).cuboid(-1.5F, -1.0F, 76.0F, 3.0F, 2.0F, 12.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
             return TexturedModelData.of(data, 256, 128);
         }

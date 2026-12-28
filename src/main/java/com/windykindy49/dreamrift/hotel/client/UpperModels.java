@@ -16,6 +16,9 @@ import net.minecraft.util.math.MathHelper;
 
 /** Those one meets above the twentieth number: how they are built, and how each of them moves. */
 public final class UpperModels {
+    /** For one of two boxes whose faces would lie in one plane: it stands a hair out of the other. */
+    private static final Dilation HAIR = new Dilation(0.04F), BROAD = new Dilation(0.12F);
+
     private static final float DEG = 0.017453292F, PI = 3.1415927F;
     private static final String[] SIDES = {"left", "right"};
 
@@ -390,7 +393,7 @@ public final class UpperModels {
             body.addChild("left_hem", ModelPartBuilder.create().uv(16, 33).cuboid(-0.5F, 0.0F, -3.0F, 1.0F, 5.0F, 6.0F), ModelTransform.of(4.9F, 2.4F, 0.0F, 0.0F, 0.0F, -0.1F));
             body.addChild("right_hem", ModelPartBuilder.create().mirrored().uv(16, 33).cuboid(-0.5F, 0.0F, -3.0F, 1.0F, 5.0F, 6.0F), ModelTransform.of(-4.9F, 2.4F, 0.0F, 0.0F, 0.0F, 0.1F));
             ModelPartData neck = body.addChild("neck", ModelPartBuilder.create().uv(0, 53).cuboid(-1.5F, -3.0F, -1.5F, 3.0F, 4.0F, 3.0F), ModelTransform.of(0.0F, -13.4F, -0.8F, 0.2F, 0.0F, 0.0F));
-            ModelPartData head = neck.addChild("head", ModelPartBuilder.create().uv(88, 0).cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 6.0F, 8.0F).uv(0, 44).cuboid(-3.5F, -3.0F, -3.4F, 7.0F, 2.0F, 7.0F).uv(112, 55).cuboid(-1.0F, -5.0F, -5.6F, 2.0F, 3.0F, 2.0F).uv(28, 56).cuboid(-4.6F, -5.4F, -0.6F, 1.0F, 3.0F, 2.0F).uv(20, 59).cuboid(3.6F, -5.4F, -0.6F, 1.0F, 3.0F, 2.0F), ModelTransform.of(0.0F, -2.2F, -0.2F, 0.12F, 0.0F, 0.0F));
+            ModelPartData head = neck.addChild("head", ModelPartBuilder.create().uv(88, 0).cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 6.0F, 8.0F).uv(0, 44).cuboid(-3.5F, -3.0F, -3.4F, 7.0F, 2.0F, 7.0F).uv(112, 55).cuboid(-1.0F, -5.0F, -5.6F, 2.0F, 3.0F, 2.0F, HAIR).uv(28, 56).cuboid(-4.6F, -5.4F, -0.6F, 1.0F, 3.0F, 2.0F).uv(20, 59).cuboid(3.6F, -5.4F, -0.6F, 1.0F, 3.0F, 2.0F), ModelTransform.of(0.0F, -2.2F, -0.2F, 0.12F, 0.0F, 0.0F));
             head.addChild("left_lid", ModelPartBuilder.create().uv(110, 60).cuboid(-1.5F, -0.5F, -0.6F, 3.0F, 2.0F, 1.0F).uv(12, 64).cuboid(-1.6F, -1.6F, -0.9F, 3.2F, 1.0F, 1.0F), ModelTransform.pivot(2.0F, -5.6F, -4.0F));
             head.addChild("right_lid", ModelPartBuilder.create().mirrored().uv(110, 60).cuboid(-1.5F, -0.5F, -0.6F, 3.0F, 2.0F, 1.0F).uv(12, 64).cuboid(-1.6F, -1.6F, -0.9F, 3.2F, 1.0F, 1.0F), ModelTransform.pivot(-2.0F, -5.6F, -4.0F));
             ModelPartData jaw = head.addChild("jaw", ModelPartBuilder.create().uv(58, 55).cuboid(-3.0F, 0.0F, -3.6F, 6.0F, 2.0F, 4.0F), ModelTransform.of(0.0F, -2.4F, -0.4F, 0.16F, 0.0F, 0.0F));
@@ -707,8 +710,8 @@ public final class UpperModels {
             ModelPartData nose = head.addChild("nose", ModelPartBuilder.create().uv(190, 148).cuboid(-6.0F, -8.0F, -8.0F, 12.0F, 20.0F, 10.0F).uv(0, 400).cuboid(-10.0F, 7.0F, -16.0F, 20.0F, 15.0F, 18.0F), ModelTransform.pivot(0.0F, -36.0F, -30.0F));
             nose.addChild("left_wing", ModelPartBuilder.create().uv(476, 73).cuboid(-1.0F, -5.0F, -8.0F, 6.0F, 10.0F, 10.0F), ModelTransform.pivot(9.0F, 16.0F, 0.0F));
             nose.addChild("right_wing", ModelPartBuilder.create().mirrored().uv(476, 73).cuboid(-5.0F, -5.0F, -8.0F, 6.0F, 10.0F, 10.0F), ModelTransform.pivot(-9.0F, 16.0F, 0.0F));
-            head.addChild("left_cheek", ModelPartBuilder.create().uv(424, 155).cuboid(-8.0F, -7.0F, -6.0F, 18.0F, 14.0F, 9.0F), ModelTransform.pivot(20.0F, -20.0F, -27.0F));
-            head.addChild("right_cheek", ModelPartBuilder.create().mirrored().uv(424, 155).cuboid(-10.0F, -7.0F, -6.0F, 18.0F, 14.0F, 9.0F), ModelTransform.pivot(-20.0F, -20.0F, -27.0F));
+            head.addChild("left_cheek", ModelPartBuilder.create().uv(424, 155).cuboid(-8.0F, -7.0F, -6.0F, 18.0F, 14.0F, 9.0F, BROAD), ModelTransform.pivot(20.0F, -20.0F, -27.0F));
+            head.addChild("right_cheek", ModelPartBuilder.create().mirrored().uv(424, 155).cuboid(-10.0F, -7.0F, -6.0F, 18.0F, 14.0F, 9.0F, BROAD), ModelTransform.pivot(-20.0F, -20.0F, -27.0F));
             head.addChild("left_ear", ModelPartBuilder.create().uv(356, 379).cuboid(-1.0F, -11.0F, -6.0F, 7.0F, 21.0F, 13.0F).uv(478, 155).cuboid(0.0F, 8.0F, -5.0F, 5.0F, 8.0F, 8.0F), ModelTransform.of(31.0F, -32.0F, 2.0F, 0.0F, 0.25F, 0.0F));
             head.addChild("right_ear", ModelPartBuilder.create().mirrored().uv(356, 379).cuboid(-6.0F, -11.0F, -6.0F, 7.0F, 21.0F, 13.0F).uv(478, 155).cuboid(-5.0F, 8.0F, -5.0F, 5.0F, 8.0F, 8.0F), ModelTransform.of(-31.0F, -32.0F, 2.0F, 0.0F, -0.25F, 0.0F));
             ModelPartData leftMoustache = head.addChild("left_moustache", ModelPartBuilder.create().uv(400, 235).cuboid(-3.0F, -5.0F, -6.0F, 21.0F, 11.0F, 10.0F), ModelTransform.of(2.0F, -13.0F, -31.0F, 0.0F, -0.10F, 0.16F));
@@ -727,7 +730,7 @@ public final class UpperModels {
             ModelPartData capB = cap.addChild("cap_b", ModelPartBuilder.create().uv(240, 93).cuboid(-23.0F, -34.0F, -23.0F, 46.0F, 40.0F, 46.0F), ModelTransform.of(0.0F, -31.0F, 4.0F, 0.20F, 0.0F, 0.62F));
             ModelPartData capC = capB.addChild("cap_c", ModelPartBuilder.create().uv(272, 179).cuboid(-16.0F, -40.0F, -16.0F, 32.0F, 46.0F, 32.0F), ModelTransform.of(0.0F, -31.0F, 0.0F, 0.22F, 0.0F, 0.66F));
             ModelPartData capD = capC.addChild("cap_d", ModelPartBuilder.create().uv(424, 93).cuboid(-9.0F, -38.0F, -9.0F, 18.0F, 44.0F, 18.0F), ModelTransform.of(0.0F, -36.0F, 0.0F, 0.16F, 0.0F, 0.52F));
-            capD.addChild("pompon", ModelPartBuilder.create().uv(0, 348).cuboid(-13.0F, -25.0F, -13.0F, 26.0F, 26.0F, 26.0F).uv(432, 321).cuboid(-9.0F, -29.0F, -9.0F, 18.0F, 34.0F, 18.0F).uv(252, 379).cuboid(-17.0F, -21.0F, -9.0F, 34.0F, 18.0F, 18.0F).uv(104, 348).cuboid(-9.0F, -21.0F, -17.0F, 18.0F, 18.0F, 34.0F), ModelTransform.pivot(0.0F, -38.0F, 0.0F));
+            capD.addChild("pompon", ModelPartBuilder.create().uv(0, 348).cuboid(-13.0F, -25.0F, -13.0F, 26.0F, 26.0F, 26.0F).uv(432, 321).cuboid(-9.0F, -29.0F, -9.0F, 18.0F, 34.0F, 18.0F, BROAD).uv(252, 379).cuboid(-17.0F, -21.0F, -9.0F, 34.0F, 18.0F, 18.0F).uv(104, 348).cuboid(-9.0F, -21.0F, -17.0F, 18.0F, 18.0F, 34.0F), ModelTransform.pivot(0.0F, -38.0F, 0.0F));
             return TexturedModelData.of(data, 512, 512);
         }
 
@@ -787,7 +790,7 @@ public final class UpperModels {
             ModelPartData top = data.getRoot();
             ModelPartData upper = top.addChild("upper", ModelPartBuilder.create().uv(0, 0).cuboid(-20.0F, -20.0F, -70.0F, 40.0F, 40.0F, 90.0F), ModelTransform.NONE);
             ModelPartData fore = upper.addChild("fore", ModelPartBuilder.create().uv(260, 0).cuboid(-18.0F, -18.0F, -60.0F, 36.0F, 36.0F, 66.0F).uv(260, 102).cuboid(-21.0F, -21.0F, -72.0F, 42.0F, 42.0F, 15.0F).uv(374, 102).cuboid(-13.0F, -11.0F, -84.0F, 26.0F, 22.0F, 26.0F), ModelTransform.pivot(0.0F, 0.0F, -65.0F));
-            ModelPartData hand = fore.addChild("hand", ModelPartBuilder.create().uv(0, 130).cuboid(-19.0F, -9.0F, -36.0F, 38.0F, 18.0F, 38.0F).uv(348, 186).cuboid(-18.4F, -10.6F, -38.0F, 37.0F, 5.0F, 8.0F).uv(220, 159).cuboid(12.0F, -5.0F, -22.0F, 13.0F, 14.0F, 20.0F), ModelTransform.pivot(0.0F, 0.0F, -82.0F));
+            ModelPartData hand = fore.addChild("hand", ModelPartBuilder.create().uv(0, 130).cuboid(-19.0F, -9.0F, -36.0F, 38.0F, 18.0F, 38.0F).uv(348, 186).cuboid(-18.4F, -10.6F, -38.0F, 37.0F, 5.0F, 8.0F).uv(220, 159).cuboid(12.0F, -5.0F, -22.0F, 13.0F, 14.0F, 20.0F, BROAD), ModelTransform.pivot(0.0F, 0.0F, -82.0F));
             ModelPartData finger0 = hand.addChild("finger0", ModelPartBuilder.create().uv(286, 159).cuboid(-4.5F, -5.5F, -20.0F, 9.0F, 11.0F, 22.0F), ModelTransform.of(-14.4F, -1.0F, -34.0F, 0.10F, 0.14F, 0.0F));
             ModelPartData middle0 = finger0.addChild("middle0", ModelPartBuilder.create().uv(464, 0).cuboid(-4.0F, -5.0F, -13.0F, 8.0F, 10.0F, 15.0F), ModelTransform.of(0.0F, 0.0F, -19.0F, 0.16F, 0.0F, 0.0F));
             middle0.addChild("tip0", ModelPartBuilder.create().uv(464, 71).cuboid(-3.6F, -4.5F, -11.0F, 7.0F, 9.0F, 13.0F).uv(478, 127).cuboid(-2.6F, -5.4F, -12.0F, 5.0F, 2.0F, 8.0F), ModelTransform.of(0.0F, 0.0F, -12.4F, 0.16F, 0.0F, 0.0F));

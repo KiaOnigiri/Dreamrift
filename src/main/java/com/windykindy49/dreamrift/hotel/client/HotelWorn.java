@@ -55,7 +55,7 @@ public final class HotelWorn {
             right.addChild("right_cuff", ModelPartBuilder.create().uv(34, 20).cuboid(-3.0F, 6.8F, -2.0F, 4.0F, 2.0F, 4.0F, new Dilation(0.72F)), ModelTransform.NONE);
             ModelPartData left = data.getRoot().addChild("left_arm", ModelPartBuilder.create().uv(24, 0).mirrored().cuboid(-1.0F, -2.0F, -2.0F, 4.0F, 11.0F, 4.0F, new Dilation(0.46F)), ModelTransform.pivot(5.0F, 2.0F, 0.0F));
             left.addChild("left_cuff", ModelPartBuilder.create().uv(34, 20).mirrored().cuboid(-1.0F, 6.8F, -2.0F, 4.0F, 2.0F, 4.0F, new Dilation(0.72F)), ModelTransform.NONE);
-            data.getRoot().addChild("right_leg", ModelPartBuilder.create().uv(40, 0).cuboid(-2.0F, -0.8F, -2.0F, 4.0F, 9.0F, 4.0F, new Dilation(0.52F)), ModelTransform.pivot(-1.9F, 12.0F, 0.0F));
+            data.getRoot().addChild("right_leg", ModelPartBuilder.create().uv(40, 0).cuboid(-2.0F, -0.8F, -2.0F, 4.0F, 9.0F, 4.0F, new Dilation(0.54F)), ModelTransform.pivot(-1.9F, 12.0F, 0.0F));
             data.getRoot().addChild("left_leg", ModelPartBuilder.create().uv(40, 0).mirrored().cuboid(-2.0F, -0.8F, -2.0F, 4.0F, 9.0F, 4.0F, new Dilation(0.50F)), ModelTransform.pivot(1.9F, 12.0F, 0.0F));
             return TexturedModelData.of(data, 64, 64);
         }
